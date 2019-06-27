@@ -1,0 +1,41 @@
+version: 2
+
+jobs:
+  run_test:
+    docker:
+      -image: circleci/python:3.7
+    steps:
+      - checkout
+      - run:
+          name: Setup VirtualEnv
+          command: |
+            virtualenv buildtest
+            . buildtest/bin/activate
+            pip install -r build/test-requirements.txt
+      - run:
+          name: Run Tests
+          command: |
+            . buildtest/bin/activate
+            python test/bin/run_test.py
+  build_and_deploy:
+    steps:
+      - checkout
+      - run:
+          name: Update Job schedule
+          commands: |
+            aws s3 cp ./deploy/jobs.yml s3://data-config/deng_sql_controller.yml
+      - run:
+          name: Build and Deploy
+          commands: |
+            cd build
+            ./build.sh aws
+
+workflow:
+  version: 2
+  test_build_and_deploy:
+    jobs:
+      # - run_test
+      - build_and_deploy:
+          name: "deploy to ecr"
+          # requires:
+          #   - run_test

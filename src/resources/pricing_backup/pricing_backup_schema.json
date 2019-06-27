@@ -1,0 +1,44 @@
+{
+  "database": "prod_repl",
+  "schema": "dashboards",
+  "tablename": "price_histories",
+  "columns": [
+    [
+      "date_pricing_id",
+      "integer"
+    ],
+    [
+      "price_dt",
+      "date"
+    ],
+    [
+      "unit_id",
+      "integer"
+    ],
+    [
+      "price",
+      "integer"
+    ],
+    [
+      "recorded_at",
+      "TIMESTAMP_NTZ(9)"
+    ],
+    [
+      "block_type",
+      "varchar(25)"
+    ],
+    [
+      "object_id",
+      "integer"
+    ],
+    [
+      "life_status",
+      "varchar(25)"
+    ],
+    [
+      "recorded_date",
+      "date"
+    ]
+  ],
+  "timestamp_field": "recorded_date"
+}

@@ -1,0 +1,17 @@
+pricing_backup:
+  name: pricing_backup
+  schedule_interval: daily
+  schedule: 2019-05-01T07:00:00-07:00
+  retries: 2
+  downstream: sonder_calendar_snapshots
+  transform_method: append
+  timestamp_field: recorded_date
+  email_on_failure: True
+  email: noelle.li@sonder.com
+sonder_calendar_snapshots:
+  name: sonder_calendar_snapshots
+  retries: 2
+  upstream: pricing_backup
+  transform_method: append
+  timestamp_field: snapshot_date
+  email_on_failure: False

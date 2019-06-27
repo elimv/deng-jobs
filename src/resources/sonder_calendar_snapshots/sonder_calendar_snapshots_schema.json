@@ -1,0 +1,14 @@
+{
+  "database": "prod_repl",
+  "schema": "dashboards",
+  "tablename": "unit_calendars_snapshots",
+  "columns": [
+    ["date", "date"],
+    ["unit_id", "integer"],
+    ["date_status", "text"],
+    ["date_status_id", "integer"],
+    ["days_on_str", "float"],
+    ["snapshot_date", "date"]
+  ],
+  "timestamp_field": "snapshot_date"
+}
