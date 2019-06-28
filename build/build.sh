@@ -1,7 +1,7 @@
 #!/bin/bash
 
 IMAGE_NAME=deng-sql-controller
-AWS_ECR_REPO=/$IMAGE_NAME
+AWS_ECR_REPO=382627676829.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME
 
 
 if [ $# -lt 1 ]
