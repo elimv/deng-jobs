@@ -1,0 +1,29 @@
+version: 2
+jobs:
+  build_and_deploy:
+    docker:
+      - image: circleci/python:3.7
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
+            sudo pip install awscli
+      - run:
+          name: Update Job Schedule YML
+          command: |
+            aws s3 cp jobs.yml s3://data-config/deng_sql_controller/jobs.yml
+      - run:
+          name: Build and Deploy
+          command: |
+            cd build
+            ./build.sh aws
+workflows:
+  version: 2
+  test_build_and_deploy:
+    jobs:
+      #- update_job_schedule
+      - build_and_deploy
