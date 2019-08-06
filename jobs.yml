@@ -1,0 +1,30 @@
+tasks:
+  pricing_backup
+  sonder_calendar_snapshots:
+    transform_method: append
+  sonder_calendar_snapshots_1
+    transform_method: truncate
+  sonder_calendar_snapshots_2
+    transform_method: truncate
+jobs:
+  pricing_backup:
+    pipeline:
+      - pricing_backup >> sonder_calendar_snapshots_1
+      - pricing_backup >> sonder_calender_snapshots_2
+    schedule_interval: 24
+    schedule: 07:00:00
+    args:
+      - email: email
+      - email_on_failure: True
+      - retry: True
+      - num_retries: 3
+  sonder_calendar_snapshots_2:
+    pipeline:
+      - sonder_calendar_snapshots_2
+    schedule_interval: 24
+    schedule: 07:00:00
+    args:
+      - email: email
+      - email_on_failure: True
+      - retry: True
+      - num_retries: 3
