@@ -1,0 +1,38 @@
+tasks:
+  - task_1:
+      command: 'echo bash 1'
+  - task_2:
+      command: 'echo bash 2'
+jobs:
+  - job_1:
+    execution_order:
+      - task_1 >> task_2
+      - task_1 >> task_3
+    scheduler_args:
+      owner : user_name
+      depends_on_past: True/False
+      start_date: '2015-6-1'
+      email:
+        - user1@gmail.com
+        - user_2@gmail.com
+      email_on_failure: True
+      email_on_retry: True
+      retries: 1
+      scheduler_interval: '0 5 * * *'
+      catchup: False
+      dagrun_timeout: timedelta(minutes=60)
+      max_active_runs: 2
+    target_database: 
+  - job_2:
+    execution_order:
+      - task_4
+    scheduler_args:
+      owner : user2
+      depends_on_past: True/False
+      start_date: '2015-6-1'
+      email:
+        - user1@gmail.com
+        - user_2@gmail.com
+      email_on_failure: True
+      email_on_retry: True
+      retries: 1
