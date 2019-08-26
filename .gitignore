@@ -12,6 +12,11 @@ venv/
 *.dump*
 .idea/*
 
+# dbt  #
+sql/target/*
+sql/dbt_modules/*
+sql/logs/*
+
 # packages #
 *.tgz
 *.gz

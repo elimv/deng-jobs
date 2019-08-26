@@ -13,7 +13,11 @@ jobs:
           command: |
             sudo pip install awscli
       - run:
-          name: Update Job Schedule YML
+          name: Test jobs.yml file
+          command: |
+            python -c 'import yaml, sys; yaml.safe_load(sys.stdin)' < jobs.yml
+      - run:
+          name: Push jobs.yml to s3
           command: |
             aws s3 cp jobs.yml s3://data-config/deng_sql_controller/jobs.yml
       - run:
