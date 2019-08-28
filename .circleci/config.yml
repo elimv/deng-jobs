@@ -49,12 +49,11 @@ workflows:
           filters:              
             branches:           
               only: master      
-                                 
-       # - deploy_to_ecr:          
-       #     name: "Deploy to ECR" 
-       #     requires:             
-       #       - build_and_test    
-       #     filters:              
-       #       branches:           
-       #         only: master      
+      - deploy_to_ecr:          
+          name: "Deploy to ECR" 
+          requires:             
+            - build_and_test    
+          filters:              
+            branches:           
+              only: master      
       
