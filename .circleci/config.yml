@@ -17,7 +17,6 @@ jobs:
           command: |
             python -c 'import yaml, sys; yaml.safe_load(sys.stdin)' < deng-jobs.yml
 
-  
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
@@ -35,7 +34,6 @@ jobs:
           name: Build and Deploy                                        
           command: |                                                    
             ./build.sh aws                                              
-  
 
 workflows:
   version: 2
