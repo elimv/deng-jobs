@@ -7,13 +7,11 @@ jobs:
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
-      ##################################
-      # - run:                         #
-      #     name: Install Dependencies #
-      #     working_directory: /       #
-      #     command: |                 #
-      #       sudo pip install awscli  #
-      ##################################
+      - run:                         
+          name: Install Dependencies 
+          working_directory: /       
+          command: |                 
+            sudo pip install pyyaml
       - run:
           name: Test jobs.yml file # This should ideally be just nosetests
           command: |
