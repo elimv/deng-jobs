@@ -1,8 +1,7 @@
 #!/bin/bash
 
-IMAGE_NAME=deng-sql-controller
+IMAGE_NAME=deng-jobs
 AWS_ECR_REPO=382627676829.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME
-
 
 if [ $# -lt 1 ]
   then
@@ -13,21 +12,8 @@ fi
 WHERE="$1"
 
 ## set these when building without circleci
-# CIRCLE_BRANCH="wip"
-# CIRCLE_SHA1="dev"
-
-rm -rf src/
-
-mkdir -p src/resources
-mkdir -p src/bin
-
-cp -rp ../src/resources/* src/resources/
-cp -rp ../src/bin/* src/bin/
-
-echo '#!/bin/bash
-set -e
-exec "$@"' > src/exec.sh
-chmod +x src/exec.sh
+#CIRCLE_BRANCH="wip"
+#CIRCLE_SHA1="dev"
 
 if [ $WHERE == "local" ]; then
    docker build -t $IMAGE_NAME:$WHERE .

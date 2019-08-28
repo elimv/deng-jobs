@@ -1,6 +1,6 @@
 version: 2
 jobs:
-  build_and_deploy:
+  build_and_test:
     docker:
       - image: circleci/python:3.7
     steps:
@@ -13,21 +13,37 @@ jobs:
           command: |
             sudo pip install awscli
       - run:
-          name: Test jobs.yml file
+          name: Test jobs.yml file # This should ideally be just nosetests
           command: |
             python -c 'import yaml, sys; yaml.safe_load(sys.stdin)' < jobs.yml
+
+  deploy_to_s3:
+    steps:
       - run:
-          name: Push jobs.yml to s3
+          name: Copy deng-jobs.yml to s3
           command: |
-            aws s3 cp jobs.yml s3://data-config/deng_sql_controller/jobs.yml
+            aws s3 cp deng-jobs.yml s3://data-config/ally/deng-jobs.yml
+
+  deploy_to_ecr:
+    steps:
       - run:
           name: Build and Deploy
           command: |
-            cd build
             ./build.sh aws
+
 workflows:
   version: 2
-  test_build_and_deploy:
+  build_test_push:
     jobs:
-      #- update_job_schedule
       - build_and_deploy
+      - deploy_to_s3:
+          name: "Deploy to S3"
+          filters:
+            branches:
+              only: master
+
+      - deploy_to_ecr:
+          name: "Deploy to ECR"
+          filters:
+            branches:
+              only: master

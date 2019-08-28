@@ -1,10 +1,12 @@
 tasks:
-  - task_1:
-      command: 'echo bash 1'
-  - task_2:
-      command: 'echo bash 2'
+  task_1:
+    command: 'echo 1'
+  task_2:
+    command: 'echo 2'
+  task_3:
+    command: 'echo 3'
 jobs:
-  - job_1:
+  - job_name: job_1
     execution_order:
       - task_1 >> task_2
       - task_1 >> task_3
@@ -13,8 +15,8 @@ jobs:
       depends_on_past: True/False
       start_date: '2015-6-1'
       email:
-        - user1@gmail.com
-        - user_2@gmail.com
+        - santosh.nagaral@sonder.com
+        - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: True
       retries: 1
@@ -23,16 +25,16 @@ jobs:
       dagrun_timeout: timedelta(minutes=60)
       max_active_runs: 2
     target_database: 
-  - job_2:
+  - job_name: job_2
     execution_order:
-      - task_4
+      - task_1
     scheduler_args:
       owner : user2
       depends_on_past: True/False
       start_date: '2015-6-1'
       email:
-        - user1@gmail.com
-        - user_2@gmail.com
+        - santosh.nagaral@sonder.com
+        - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: True
       retries: 1

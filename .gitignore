@@ -1,5 +1,4 @@
 # python pacakges #
-build/src/*
 *.env
 */__pycache__/
 *.pyc
