@@ -17,45 +17,44 @@ jobs:
           command: |
             python -c 'import yaml, sys; yaml.safe_load(sys.stdin)' < deng-jobs.yml
 
-  #########################################################################
-  # deploy_to_s3:                                                         #
-  #   docker:                                                             #
-  #     - image: circleci/python:3.7                                      #
-  #   steps:                                                              #
-  #     - run:                                                            #
-  #         name: Copy deng-jobs.yml to s3                                #
-  #         command: |                                                    #
-  #           aws s3 cp deng-jobs.yml s3://data-config/ally/deng-jobs.yml #
-  #                                                                       #
-  # deploy_to_ecr:                                                        #
-  #   docker:                                                             #
-  #     - image: circleci/python:3.7                                      #
-  #   steps:                                                              #
-  #     - run:                                                            #
-  #         name: Build and Deploy                                        #
-  #         command: |                                                    #
-  #           ./build.sh aws                                              #
-  #########################################################################
+  
+  deploy_to_s3:                                                         
+    docker:                                                             
+      - image: circleci/python:3.7                                      
+    steps:                                                              
+      - run:                                                            
+          name: Copy deng-jobs.yml to s3                                
+          command: |                                                    
+            aws s3 cp deng-jobs.yml s3://data-config/ally/deng-jobs.yml 
+                                                                        
+  deploy_to_ecr:                                                        
+    docker:                                                             
+      - image: circleci/python:3.7                                      
+    steps:                                                              
+      - run:                                                            
+          name: Build and Deploy                                        
+          command: |                                                    
+            ./build.sh aws                                              
+  
 
 workflows:
   version: 2
   build_test_push:
     jobs:
       - build_and_test
-      #############################
-      # - deploy_to_s3:           #
-      #     name: "Deploy to S3"  #
-      #     requires:             #
-      #       - build_and_test    #
-      #     filters:              #
-      #       branches:           #
-      #         only: master      #
-      #                           #
-      # - deploy_to_ecr:          #
-      #     name: "Deploy to ECR" #
-      #     requires:             #
-      #       - build_and_test    #
-      #     filters:              #
-      #       branches:           #
-      #         only: master      #
-      #############################
+       # - deploy_to_s3:           
+       #     name: "Deploy to S3"  
+       #     requires:             
+       #       - build_and_test    
+       #     filters:              
+       #       branches:           
+       #         only: master      
+                                 
+       # - deploy_to_ecr:          
+       #     name: "Deploy to ECR" 
+       #     requires:             
+       #       - build_and_test    
+       #     filters:              
+       #       branches:           
+       #         only: master      
+      
