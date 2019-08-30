@@ -38,3 +38,16 @@ jobs:
       email_on_failure: True
       email_on_retry: True
       retries: 1
+  - job_name: test_ally_job
+    execution_order:
+      - task_1 >> task_2
+      - task_3 >> task_2
+    scheduler_args:
+      owner : santosh.nagaral@outlook.com
+      depends_on_past: True/False
+      start_date: '2015-6-1'
+      email:
+        - santosh.nagaral@sonder.com
+      email_on_failure: True
+      email_on_retry: True
+      retries: 1
