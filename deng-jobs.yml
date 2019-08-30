@@ -1,10 +1,15 @@
 tasks:
   task_1:
-    command: 'python python/demo/python_demo.py'
+    command: 'echo python/demo/python_demo.py'
   task_2:
     command: 'echo 2'
   task_3:
     command: 'echo 3'
+  dsml_demo_1:
+    command: 'python python/demo/dsml_demo.py'
+  dsml_demo_2:
+    command: 'python python/demo/dsml_demo.py'
+
 jobs:
   - job_name: job_1
     execution_order:
@@ -43,11 +48,23 @@ jobs:
       - task_1 >> task_2
       - task_3 >> task_2
     scheduler_args:
-      owner : santosh.nagaral@outlook.com
+      owner : santosh.nagaral@sonder.com
       depends_on_past: True/False
       start_date: '2015-6-1'
       email:
         - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: True
+      retries: 1
+  - job_name: dsml_demo_job
+    execution_order:
+      - dsml_demo_1 >> dsml_demo_2
+    scheduler_args:
+      owner : santosh.nagaral@sonder.com
+      depends_on_past: True/False
+      start_date: '2015-6-1'
+      email:
+        - santosh.nagaral@sonder.com
+      email_on_failure: False
+      email_on_retry: False
       retries: 1
