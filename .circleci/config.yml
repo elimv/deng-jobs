@@ -33,20 +33,6 @@ jobs:
           command: |                                                    
             aws s3 cp deng-jobs.yml s3://data-config/ally/deng-jobs.yml 
                                                                         
-  deploy_to_ecr:                                                        
-    docker:                                                             
-      - image: circleci/python:3.7                                      
-    steps:
-      - checkout
-      - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            sudo pip install awscli
-      - run:                                                            
-          name: Build and Deploy                                        
-          command: |                                                    
-            ./build.sh aws                                              
 
 workflows:
   version: 2
@@ -61,7 +47,7 @@ workflows:
             branches:           
               only: master
       - aws-ecr/build-and-push-image:
-          account-url: 382627676829.dkr.ecr.us-east-1.amazonaws.com
+          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           #aws-access-key-id: ACCESS_KEY_ID_ENV_VAR_NAME
           #aws-secret-access-key: SECRET_ACCESS_KEY_ENV_VAR_NAME
           #context: myContext
@@ -69,7 +55,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           #profile-name: myProfileName
-          region: us-east-1
+          region: AWS_REGION_ENV_VAR_NAME
           repo: deng-jobs
           tag: latest
 
