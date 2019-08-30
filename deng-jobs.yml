@@ -2,15 +2,16 @@ tasks:
   task_1:
     command: 'echo python/demo/python_demo.py'
   task_2:
-    command: 'echo 2'
+    command: '/bin/bash -c "cd /path/to/somewhere; python a.py"'
   task_3:
     command: 'echo 3'
   dsml_demo_1:
     command: 'python python/demo/dsml_demo.py'
   dsml_demo_2:
-    command: 'python python/demo/dsml_demo.py'
+    command: 'python python/demo/dsml_demo2.py'
 
 jobs:
+  # Job 1
   - job_name: job_1
     execution_order:
       - task_1 >> task_2
@@ -29,7 +30,8 @@ jobs:
       catchup: False
       dagrun_timeout: timedelta(minutes=60)
       max_active_runs: 2
-    target_database: 
+
+    # Job 2
   - job_name: job_2
     execution_order:
       - task_1
@@ -43,12 +45,14 @@ jobs:
       email_on_failure: True
       email_on_retry: True
       retries: 1
-  - job_name: test_ally_job
+
+    # Job 3
+  - job_name: dsml_live_demo
     execution_order:
-      - task_1 >> task_2
-      - task_3 >> task_2
+      - dsml_demo_1 >> dsml_demo_2
+      - dsml_demo_1 >> task_2
     scheduler_args:
-      owner : santosh.nagaral@sonder.com
+      owner : santosh
       depends_on_past: True/False
       start_date: '2015-6-1'
       email:
@@ -56,15 +60,5 @@ jobs:
       email_on_failure: True
       email_on_retry: True
       retries: 1
-  - job_name: dsml_demo_job
-    execution_order:
-      - dsml_demo_1 >> dsml_demo_2
-    scheduler_args:
-      owner : santosh.nagaral@sonder.com
-      depends_on_past: True/False
-      start_date: '2015-6-1'
-      email:
-        - santosh.nagaral@sonder.com
-      email_on_failure: False
-      email_on_retry: False
-      retries: 1
+
+
