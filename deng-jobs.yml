@@ -1,6 +1,6 @@
 tasks:
   task_1:
-    command: 'echo 1'
+    command: 'python python/demo/python_demo.py'
   task_2:
     command: 'echo 2'
   task_3:
