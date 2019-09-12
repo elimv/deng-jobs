@@ -35,8 +35,6 @@ jobs:
 
     # Job 2
   - job_name: job_2
-    env:
-      - prod/snowflake/airflow_etl_1
     execution_order:
       - task_1
     scheduler_args:
@@ -52,8 +50,6 @@ jobs:
 
     # Job 3
   - job_name: dsml_live_demo
-    env:
-      - prod/snowflake/airflow_etl_1
     execution_order:
       - dsml_demo_1 >> dsml_demo_2
       - dsml_demo_1 >> task_2
