@@ -13,8 +13,6 @@ tasks:
 jobs:
   # Job 1
   - job_name: job_1
-    env:
-      - prod/snowflake/airflow_etl_1
     execution_order:
       - task_1 >> task_2
       - task_1 >> task_3
