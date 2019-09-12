@@ -23,6 +23,8 @@ jobs:
       email:
         - santosh.nagaral@sonder.com
         - santosh.nagaral@sonder.com
+      env:
+        - prod/snowflake/airflow_etl
       email_on_failure: True
       email_on_retry: True
       retries: 1
