@@ -9,6 +9,7 @@ RUN pip install --upgrade pip setuptools \
 RUN mkdir -p /var/src/deng-jobs/
 
 ADD . /var/src/deng-jobs/
+RUN chown -R sonder:sonder /var/src/deng-jobs/
 
 # user sonder is created in the deng-base image
 USER sonder

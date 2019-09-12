@@ -33,6 +33,8 @@ models:
   #transient: false
   ally:
       # Applies to all files under models/example/
+      dwh_dev:
+        tag: dwh_dev
       dwh:
           post-hook:
             - "grant usage on schema {{ this.schema }} to prod_readonly"
