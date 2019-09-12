@@ -1,5 +1,4 @@
-#ephemeral table based on update or created at then left join to dim_units where row does not exist in dim_units- partial incremental dimension
-#this is SCD type 2
+
 
 {{
     config(
@@ -41,4 +40,6 @@ WHERE u.life_status <> 'dead' #Ask Analytics about this
   #If something is new, is both created_at and updated_at populated?
   #We don't want to use timestamps to create partitions
   #partition column >= today-2 days to ensure we capture late arriving data
+  #ephemeral table based on update or created at then left join to dim_units where row does not exist in dim_units- partial incremental dimension
+#this is SCD type 2
 {% endif %}
