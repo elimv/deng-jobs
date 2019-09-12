@@ -1,6 +1,6 @@
 tasks:
   task_1:
-    command: '/bin/bash -c "cd sql/; dbt run --profiles-dir sql/.dbt/profiles.yml"'
+    command: '/bin/bash -c "cd sql && dbt run  --profiles-dir .dbt --exclude tag:dwh_dev"
   task_2:
     command: '/bin/bash -c "cd python/demo/; python dsml_demo.py"'
   task_3:
