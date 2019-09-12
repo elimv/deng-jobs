@@ -1,8 +1,8 @@
 tasks:
   task_1:
-    command: 'echo python/demo/python_demo.py'
+    command: '/bin/bash -c "cd sql/; dbt run --profiles-dir sql/.dbt/profiles.yml"'
   task_2:
-    command: '/bin/bash -c "cd /path/to/somewhere; python a.py"'
+    command: '/bin/bash -c "cd python/demo/; python dsml_demo.py"'
   task_3:
     command: 'echo 3'
   dsml_demo_1:

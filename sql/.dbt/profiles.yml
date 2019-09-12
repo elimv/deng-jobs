@@ -1,0 +1,50 @@
+# For more information on how to configure this file, please see:
+# https://docs.getdbt.com/docs/profile
+
+sonder-snowflake-db:
+  target: staging
+  outputs:
+    prod:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: santosh.nagaral@sonder.com
+      authenticator: 'externalbrowser'
+      role: sysadmin
+      database: prod_repl
+      warehouse: data
+      schema: dashboards
+      threads: 1
+      client_session_keep_alive: True
+    staging:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: santosh.nagaral@sonder.com
+      authenticator: 'externalbrowser'
+      role: sysadmin
+      database: prod_repl
+      warehouse: data
+      schema: dashboards_staging
+      threads: 1
+      client_session_keep_alive: True
+
+#default:
+  #outputs:
+   # dev:
+      #type: redshift
+      #threads: 1
+      #host: 127.0.0.1
+      #port: 5439
+      #user: alice
+      #pass: pa55word
+      #dbname: warehouse
+      #schema: dbt_alice
+    #prod:
+      #type: redshift
+      #threads: 1
+      #host: 127.0.0.1
+      #port: 5439
+      #user: alice
+      #pass: pa55word
+      #dbname: warehouse
+      #schema: analytics
+  #target: dev
