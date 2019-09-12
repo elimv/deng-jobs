@@ -18,8 +18,8 @@ sonder-snowflake-db:
     staging:
       type: snowflake
       account: yq44389.us-east-1
-      user: santosh.nagaral@sonder.com
-      authenticator: 'externalbrowser'
+      user: airflow_etl
+      password: 6LcGPXJwicR*EX23B0PRtRT@eA3Ie
       role: sysadmin
       database: prod_repl
       warehouse: data
