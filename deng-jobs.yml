@@ -7,7 +7,7 @@ tasks:
     command: 'echo 3'
 
 jobs:
-  - job_name: 
+  - job_name: dbt
     env:
       - snowflake_user
       - snowflake_password
