@@ -1,0 +1,12 @@
+
+[s3_to_snowflake.py]
+glue_crawler                    = {
+      "name"                    : "{{POPULATED_IN_CODE}}",
+      "role"                    : "AWSGlueServiceRole-asana",
+      "database"                : "{{POPULATED_IN_CODE}}",
+      "targets"                 : "{{POPULATED_IN_CODE}}",
+      "schema_change_policy"    : {'UpdateBehavior': 'UPDATE_IN_DATABASE', 'DeleteBehavior': 'DEPRECATE_IN_DATABASE'},
+      "configuration"           : '{"Version": 1.0, "CrawlerOutput": {"Tables": { "AddOrUpdateBehavior": "MergeNewColumns" },"Partitions": { "AddOrUpdateBehavior": "InheritFromTable" }}, "Grouping": {"TableGroupingPolicy": "CombineCompatibleSchemas"}}'
+      }
+sf_load_stage_name              = asana_stage_{unique_name}
+approvers                       = ['Christian Tan', 'Prabal Tiwaree', 'Santosh Nagaral', 'Joe Zhou', 'Erica Washington', 'Kristin Sapelak', 'Binay Jena']
