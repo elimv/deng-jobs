@@ -1,6 +1,6 @@
 tasks:
   task_1:
-    command: '/bin/bash -c "cd sql && dbt run  --profiles-dir .dbt --exclude tag:exclude'
+    command: '/bin/bash -c "cd sql && dbt run  --profiles-dir .dbt --exclude tag:exclude"'
   task_2:
     command: 'echo 2'
   task_3:
