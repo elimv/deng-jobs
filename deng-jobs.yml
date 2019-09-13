@@ -2,10 +2,11 @@ tasks:
   task_1:
     command: '/bin/bash -c "cd sql && dbt run  --profiles-dir .dbt --exclude tag:dwh_dev"'
   task_2:
-    command: '/bin/bash -c "cd python/demo/; python dsml_demo.py"'
+    command: 'echo 2'
   task_3:
     command: 'echo 3'
-
+  task_4:
+    command: 'echo 4'
 jobs:
   - job_name: dbt
     env:
@@ -14,6 +15,7 @@ jobs:
     execution_order:
       - task_1 >> task_2
       - task_1 >> task_3
+      - task_1 >> task_4
     scheduler_args:
       owner : Santosh
       depends_on_past: True/False
