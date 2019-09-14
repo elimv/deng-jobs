@@ -23,7 +23,7 @@ clean-targets:         # directories to be removed by `dbt clean`
     - "dbt_modules"
 
 on-run-start:
-    - "create table if not exists dwh._dbt.audit (event_name text, event_timestsamp timestamp, event_schema text, event_table text)"
+    - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_schema text, event_table text)"
 
 # You can define configurations for models in the `source-paths` directory here.
 # Using these configurations, you can enable or disable models, change how they
