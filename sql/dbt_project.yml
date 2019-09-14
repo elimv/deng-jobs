@@ -23,7 +23,7 @@ clean-targets:         # directories to be removed by `dbt clean`
     - "dbt_modules"
 
 on-run-start:
-    - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_schema text, event_table text)"
+    - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_database text, event_schema text, event_table text)"
 
 # You can define configurations for models in the `source-paths` directory here.
 # Using these configurations, you can enable or disable models, change how they
@@ -35,8 +35,8 @@ on-run-start:
 models:
   #transient: false
   ally:
-      pre-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_schema, event_table) values ( 'starting model deployment', current_date(), '{{this.schema}}', '{{this.name}}')"
-      post-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_schema, event_table) values ( 'completed model deployment', current_date(), '{{this.schema}}', '{{this.name}}')"
+      pre-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_database, event_schema, event_table) values ( 'starting model deployment', current_date(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')"
+      post-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_database, event_schema, event_table) values ( 'completed model deployment', current_date(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')"
       dwh_dev:
         tag: exclude
       dwh:
