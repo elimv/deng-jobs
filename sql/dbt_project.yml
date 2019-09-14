@@ -22,6 +22,9 @@ clean-targets:         # directories to be removed by `dbt clean`
     - "target"
     - "dbt_modules"
 
+on-run-start:
+    - "create table if not exists dwh._dbt.audit (model text, state text, time timestamp)"
+
 # You can define configurations for models in the `source-paths` directory here.
 # Using these configurations, you can enable or disable models, change how they
 # are materialized, and more!
@@ -32,7 +35,8 @@ clean-targets:         # directories to be removed by `dbt clean`
 models:
   #transient: false
   ally:
-      # Applies to all files under models/example/
+      pre-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_schema, event_model) values ( 'starting model deployment', getdate(), '{{this.schema}}', '{{this.name}}')"
+      post-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_schema, event_model) values ( 'completed model deployment', getdate(), '{{this.schema}}', '{{this.name}}')"
       dwh_dev:
         tag: exclude
       dwh:
