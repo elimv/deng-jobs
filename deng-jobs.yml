@@ -22,7 +22,6 @@ jobs:
       start_date: '2015-6-1'
       email:
         - santosh.nagaral@sonder.com
-      execution_timeout: timedelta(minutes=30)
       email_on_failure: True
       email_on_retry: True
       retries: 1
