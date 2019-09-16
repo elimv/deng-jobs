@@ -1,5 +1,5 @@
 tasks:
-  task_6:
+  task_1:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards  --profiles-dir .dbt --exclude tag:exclude"'
   task_2:
     command: 'echo 2'
@@ -7,7 +7,7 @@ tasks:
     command: 'echo 3'
   task_4:
     command: 'echo 4'
-  task_1:
+  task_6:
     command: 'echo 1'
   task_5:
     command: '$(aws ecr get-login --no-include-email --region us-east-1)'
