@@ -51,7 +51,7 @@ models:
           - "grant select on all tables in schema {{ this.schema }} to role metabase_readonly"
           - "grant all on all tables in schema {{ this.schema }} to role dwh_writeread"
           - "grant all on all tables in schema {{ this.schema }} to role prod_writeread"
-        materialized: view
+        materialized: table
         core_data_models:
           tag: exclude
       
