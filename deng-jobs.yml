@@ -7,6 +7,9 @@ tasks:
     command: 'echo 3'
   task_4:
     command: 'echo 4'
+  task_5:
+    command: '$(aws ecr get-login --no-include-email --region us-east-1)'
+
 jobs:
   - job_name: dbt
     env:
@@ -26,6 +29,22 @@ jobs:
       email_on_retry: True
       retries: 1
       scheduler_interval: '0 5 * * *'
+      catchup: False
+      dagrun_timeout: timedelta(minutes=60)
+      max_active_runs: 1
+  - job_name: ecr_login
+    execution_order:
+      - task_5
+    scheduler_args:
+      owner : Santosh
+      depends_on_past: True/False
+      start_date: '2019-9-15'
+      email:
+        - santosh.nagaral@sonder.com
+      email_on_failure: False
+      email_on_retry: False
+      retries: 1
+      scheduler_interval: '0 1 * * *'
       catchup: False
       dagrun_timeout: timedelta(minutes=60)
       max_active_runs: 1
