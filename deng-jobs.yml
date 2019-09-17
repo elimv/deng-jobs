@@ -34,19 +34,3 @@ jobs:
       catchup: False
       dagrun_timeout: timedelta(minutes=60)
       max_active_runs: 1
-  - job_name: ecr_login
-    execution_order:
-      - task_2
-    scheduler_args:
-      owner : Santosh
-      depends_on_past: True/False
-      start_date: '2019-9-15'
-      email:
-        - santosh.nagaral@sonder.com
-      email_on_failure: False
-      email_on_retry: False
-      retries: 1
-      scheduler_interval: '0 1 * * *'
-      catchup: False
-      dagrun_timeout: timedelta(minutes=60)
-      max_active_runs: 1
