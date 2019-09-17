@@ -15,7 +15,7 @@ sonder-snowflake-db:
       database: prod_repl
       warehouse: data
       schema: dashboards
-      threads: 1
+      threads: 4
       client_session_keep_alive: True
     staging:
       type: snowflake
@@ -26,7 +26,7 @@ sonder-snowflake-db:
       database: prod_repl
       warehouse: data
       schema: dashboards_staging
-      threads: 1
+      threads: 4
       client_session_keep_alive: True
 
 #default:
