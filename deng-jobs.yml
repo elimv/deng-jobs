@@ -36,7 +36,7 @@ jobs:
       max_active_runs: 1
   - job_name: ecr_login
     execution_order:
-      - task_5
+      - task_2
     scheduler_args:
       owner : Santosh
       depends_on_past: True/False
