@@ -85,3 +85,26 @@ models:
           description: This is the timestamp for when the last batch process finished running to update this table.
           tests:
               - not_null
+
+  - name: dim_currency
+    description: This table contains the daily exchange rate that can be used to convert any currency to USD.  To use this table, join on date and currency_code, then multiply your financial data by the us_exchange_rate to present that data as USD.
+
+    columns:
+        - name: date
+          description: This the date associated with a specific exchange rate
+          tests:
+              - not_null
+
+        - name: currency_code
+          description: This the 3 digit currency code associated with the foreign currency to be converted to USD.
+          tests:
+              - not_null
+
+        - name: us_exchange_rate
+          description: This the rate that can be multiplied by the foreign currency amount to convert it to USD.
+          tests:
+              - not_null
+
+
+
+
