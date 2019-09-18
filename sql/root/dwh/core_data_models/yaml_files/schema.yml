@@ -54,53 +54,34 @@ models:
           description: ID of the city
           tests:
               - accepted_values:
-                  values: ['building_dim']
+                  values: ['apartment','hotel','loft','condo','studio','house','townhouse']
                   severity: warn
 
         - name: bedroom_count
-          description: ID of the city
+          description: number of bedrooms in unit
           tests:
-              - relationships:
-                  to: ref('building_dim')
-                  field: id
-
+              - accepted_values:
+                  values: [0,1,2,3,4,5,6,7,8,9,10]
+                  
         - name: max_occupancy
-          description: ID of the city
+          description: The maximum number of people who can stay in the unit.  Called "sleeps" in upstream data.
           tests:
-              - relationships:
-                  to: ref('building_dim')
-                  field: id
+              - accepted_values:
+                  values: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
 
         - name: availability_start_date
-          description: This is a unique identifier for the unit
-          tests:
-              - unique
-              - not_null
+          description: This is the date the lease commences.
 
         - name: availability_end_date
-          description: ID of the city
-          tests:
-              - relationships:
-                  to: ref('city_dim')
-                  field: city_id
+          description: This is the date the lease ends.
 
         - name: bookable_at
-          description: ID of the city
-          tests:
-              - relationships:
-                  to: ref('building_dim')
-                  field: id
+          description: This is the first date, after final_guest_ready_date that represents three things - 1) we can legally  host guests, usually after we have a certificate of occupancy, 2) The unit is priced, and 3) The unit is listed on at least one OTA.
 
         - name: final_guest_ready_date
-          description: ID of the city
-          tests:
-              - relationships:
-                  to: ref('building_dim')
-                  field: id
+          description: This date indicates that the unit has finished onboarding.
 
         - name: bi_updated_at
-          description: ID of the city
+          description: This is the timestamp for when the last batch process finished running to update this table.
           tests:
-              - relationships:
-                  to: ref('building_dim')
-                  field: id
+              - not_null
