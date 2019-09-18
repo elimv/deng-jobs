@@ -17,8 +17,6 @@ jobs:
       - snowflake_password
     execution_order:
       - task_6 >> task_2
-      - task_6 >> task_3
-      - task_6 >> task_4
     scheduler_args:
       owner : Santosh
       depends_on_past: False
