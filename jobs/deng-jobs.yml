@@ -13,7 +13,7 @@ tasks:
     command: '$(aws ecr get-login --no-include-email --region us-east-1)'
 
 jobs:
-  - job_name: dbt
+  - job_name: dbt_super_
     env:
       - snowflake_user
       - snowflake_password
@@ -32,3 +32,5 @@ jobs:
       catchup: False
       dagrun_timeout: timedelta(minutes=60)
       max_active_runs: 1
+
+
