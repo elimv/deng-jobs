@@ -7,10 +7,12 @@ sonder-snowflake-db:
     prod:
       type: snowflake
       account: yq44389.us-east-1
+      user: airflow_etl
+      password: 6LcGPXJwicR*EX23B0PRtRT@eA3Ie
       #user: santosh.nagaral@sonder.com
       #authenticator: 'externalbrowser'
-      user: "{{ env_var('snowflake_user) }}"
-      password: "{{ env_var('snowflake_password) }}"
+      #user: "{{ env_var('snowflake_user) }}"
+      #password: "{{ env_var('snowflake_password) }}"
       role: sysadmin
       database: prod_repl
       warehouse: data
