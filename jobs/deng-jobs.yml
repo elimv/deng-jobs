@@ -11,8 +11,8 @@ tasks:
 jobs:
   - job_name: dbt_dag_dependacy
     env:
-      - snowflake_user
-      - snowflake_password
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
     execution_order:
       - task_2 >> task_1
       - task_2 >> task_1
