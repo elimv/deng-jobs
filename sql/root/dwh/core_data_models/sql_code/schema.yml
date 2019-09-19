@@ -159,7 +159,7 @@ models:
         - name: updated_at
           description: date derived from the timestamp when flatbook updated the record in upstream flatbook table
 
-- name: fact_inquiry_bill
+ - name: fact_inquiry_bill
     description: This table contains the daily exchange rate that can be used to convert any currency to USD.  To use this table, join on date and currency_code, then multiply your financial data by the us_exchange_rate to present that data as USD.
 
     columns:
