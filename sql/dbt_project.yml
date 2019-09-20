@@ -53,6 +53,5 @@ models:
           - "grant all on all tables in schema {{ this.schema }} to role prod_writeread"
         materialized: table
         core_data_models:
-          tag: exclude
-      
+          tag: exclude      
           #schema: "{{ 'staging' if env_var('DBT_ENV') != 'production' else }}"
