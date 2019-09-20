@@ -10,12 +10,12 @@ SELECT
 	 (AVG(CASE WHEN me.rent_tax_adj <= -500 THEN me.rent_tax_adj END) OVER(partition by me.unit_id ORDER BY me.months_live ROWS BETWEEN CURRENT ROW AND 11 following) * 12) as ntm_rent,
 	 CASE 
      --     WHEN (COALESCE(me.rent_tax_adj,0) = 0 OR me.months_live <= 3) THEN ntm_rent ELSE historical_rent END AS rent_at_model,
-            WHEN ((COALESCE(me.rent_tax_adj,0) = 0 OR me.months_live <= 3) AND ntm_rent <> 0) THEN ntm_rent 
-            ELSE historical_rent    
+            WHEN ((COALESCE(me.rent_tax_adj,0) = 0 OR me.months_live <= 3) AND ntm_rent <> 0) THEN ntm_rent
+            ELSE historical_rent
             END AS rent_at_model,
 		(adj_rev + rent_at_model) as gross_profit,
-	  to_date('{{ snapshot_yyyymmdd}}', 'YYYYMMDD') as snapshot_date
-FROM dashboards.raw_derived_me me
+	  to_date('{{run_started_at.strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
+  FROM dashboards.raw_derived_me me
 	LEFT JOIN utils.temp_ramp_data ramp ON me.adj_months_live = ramp.months_live
 	LEFT JOIN dashboards.units_derived u ON me.unit_id = u.id
 	LEFT JOIN utils.temp_seasonality_index si ON u.city = si.city

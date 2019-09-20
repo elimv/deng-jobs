@@ -2,17 +2,13 @@
 # https://docs.getdbt.com/docs/profile
 
 sonder-snowflake-db:
-  target: staging
+  target: local
   outputs:
     prod:
       type: snowflake
       account: yq44389.us-east-1
-      user: airflow_etl
-      password: 6LcGPXJwicR*EX23B0PRtRT@eA3Ie
-      #user: santosh.nagaral@sonder.com
-      #authenticator: 'externalbrowser'
-      #user: "{{ env_var('snowflake_user) }}"
-      #password: "{{ env_var('snowflake_password) }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
       role: sysadmin
       database: prod_repl
       warehouse: data
@@ -22,8 +18,30 @@ sonder-snowflake-db:
     staging:
       type: snowflake
       account: yq44389.us-east-1
-      user: airflow_etl
-      password: 6LcGPXJwicR*EX23B0PRtRT@eA3Ie
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: prod_repl
+      warehouse: data
+      schema: dashboards_staging
+      threads: 4
+      client_session_keep_alive: True
+    dwh_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: dwh_dev
+      warehouse: data
+      schema: core_data_models
+      threads: 4
+      client_session_keep_alive: True
+    local:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
+      authenticator: externalbrowser
       role: sysadmin
       database: prod_repl
       warehouse: data
@@ -31,24 +49,3 @@ sonder-snowflake-db:
       threads: 4
       client_session_keep_alive: True
 
-#default:
-  #outputs:
-   # dev:
-      #type: redshift
-      #threads: 1
-      #host: 127.0.0.1
-      #port: 5439
-      #user: alice
-      #pass: pa55word
-      #dbname: warehouse
-      #schema: dbt_alice
-    #prod:
-      #type: redshift
-      #threads: 1
-      #host: 127.0.0.1
-      #port: 5439
-      #user: alice
-      #pass: pa55word
-      #dbname: warehouse
-      #schema: analytics
-  #target: dev
