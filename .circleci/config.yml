@@ -53,6 +53,8 @@ workflows:
           region: AWS_REGION_ENV_VAR_NAME
           repo: deng-jobs
           tag: latest
+          requires:             
+            - build_and_test    
           filters:              
             branches:           
               only: master

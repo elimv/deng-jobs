@@ -27,5 +27,3 @@ jobs:
       catchup: False
       dagrun_timeout: timedelta(minutes=45)
       max_active_runs: 1
-
-
