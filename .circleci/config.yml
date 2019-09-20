@@ -15,9 +15,9 @@ jobs:
           command: |                 
             sudo pip install pyyaml
       - run:
-          name: Test jobs.yml file # This should ideally be just nosetests
+          name: Validate YML files # This should ideally be just nosetests
           command: |
-            python -c 'import yaml, sys; yaml.safe_load(sys.stdin)' < jobs/sql_transform.yml
+            sh validate_yml.sh
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
