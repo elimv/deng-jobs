@@ -2,7 +2,7 @@
 # https://docs.getdbt.com/docs/profile
 
 sonder-snowflake-db:
-  target: dev
+  target: local
   outputs:
     prod:
       type: snowflake
@@ -40,7 +40,7 @@ sonder-snowflake-db:
     local:
       type: snowflake
       account: yq44389.us-east-1
-      user: santosh.nagaral@sonder.com
+      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
       authenticator: externalbrowser
       role: sysadmin
       database: prod_repl
