@@ -40,6 +40,7 @@ models:
       dwh_dev:
         tag: exclude
       dwh:
+        tag: include
         post-hook:
           - "grant usage on schema {{ this.schema }} to prod_readonly"
           - "grant usage on schema {{ this.schema }} to bi_team"
