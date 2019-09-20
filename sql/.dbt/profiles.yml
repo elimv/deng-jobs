@@ -26,7 +26,18 @@ sonder-snowflake-db:
       schema: dashboards_staging
       threads: 4
       client_session_keep_alive: True
-    dev:
+    dwh_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: dwh_dev
+      warehouse: data
+      schema: core_data_models
+      threads: 4
+      client_session_keep_alive: True
+    local:
       type: snowflake
       account: yq44389.us-east-1
       user: santosh.nagaral@sonder.com
