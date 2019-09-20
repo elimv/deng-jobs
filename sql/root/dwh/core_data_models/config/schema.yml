@@ -2,8 +2,8 @@ version: 2
 
 models:
 
-  - name: dim_units
-    description: This table contains important, descriptive details about Sonder units. This table is a slow changing dimension, type 2. That means that it contains one row of data for each id + bi_updated_at combination, and will retain the history of any changes made to any relevant information about Sonder Units contained in the table.
+  - name: dim_unit
+    description: This table contains important, descriptive details about Sonder unit. This table is a slow changing dimension, type 2. That means that it contains one row of data for each id + bi_updated_at combination, and will retain the history of any changes made to any relevant information about Sonder unit contained in the table.
 
     columns:
         - name: id
@@ -23,15 +23,15 @@ models:
           description: ID of the building 
 
         - name: created_at
-          description: date derived from the timestamp when flatbook created the record in upstream units table
+          description: date derived from the timestamp when flatbook created the record in upstream unit table
           tests:
               - not_null
 
         - name: updated_at
-          description: date derived from the timestamp when flatbook updated the record in upstream units table
+          description: date derived from the timestamp when flatbook updated the record in upstream unit table
 
         - name: internal_ref
-          description: The unique code that sonder assigns to units.  Will always follow the following format "BOS-STREET###-###" with the last few numbers being the unit number.
+          description: The unique code that sonder assigns to unit.  Will always follow the following format "BOS-STREET###-###" with the last few numbers being the unit number.
           tests: 
               - not_null
   
@@ -130,7 +130,7 @@ models:
               - not_null
         
         - name: updated_at
-          description: date derived from the timestamp when flatbook updated the record in upstream units table
+          description: date derived from the timestamp when flatbook updated the record in upstream unit table
           
         - name: country
           description: country name of residing city.
@@ -159,7 +159,7 @@ models:
         - name: updated_at
           description: date derived from the timestamp when flatbook updated the record in upstream flatbook table
 
- - name: fact_inquiry_bill
+  - name: fact_inquiry_bill
     description: This table contains the daily exchange rate that can be used to convert any currency to USD.  To use this table, join on date and currency_code, then multiply your financial data by the us_exchange_rate to present that data as USD.
 
     columns:
@@ -175,41 +175,43 @@ models:
           description: the name of the line item.  Cleaning Fee, Base Fee, etc. are example line item types.  These should mostly map to NetSuite Item types, but NetSuite will have more item types since it is an accounting system, and credit memos and invoices must net to zero.  Therefore credit memo item types have slightly different names form invoice types in some scenarios.
         
         - name: line_item_id
-          description: 
+          description: tbd
         
         - name: guest_account_id
-          description:
+          description: tbd
+          tests:
               - relationships:
                   to: ref('dim_guest')
                   field: guest_account_id
         
         - name: unit_id
-          description:
+          description: tbd
           tests:
               - relationships:
                   to: ref('dim_unit')
                   field: id            
 
         - name: bi_updated_at
-          description:
+          description: tbd
         
         - name: currency_code
-          description:
+          description: tbd
+          tests:           
               - relationships:
                   to: ref('dim_currency')
                   field: currency_code
         
         - name: booking_id
-          description:
+          description: tbd
         
         - name: inquiry_id
-          description:
+          description: tbd
         
         - name: bill_date
-          description:  
+          description: tbd
         
         - name: partition
-          description: 
+          description: tbd
         
         - name: gross_total_local
           description: the total value of the line item, represented in local currency 
