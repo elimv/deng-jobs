@@ -3,7 +3,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: revenu_model_test
+  - job_name: revenue_model_test
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
