@@ -3,7 +3,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: sql_transform
+  - job_name: revenu_model_test
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
@@ -14,12 +14,7 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1'
       email:
-        - santosh.nagaral@sonder.com
-        - erica.washington@sonder.com
         - kristin.sapelak@sonder.com
-        - binay.jena@sonder.com
-        - prabal.tiwaree@sonder.com
-        - joe.zhou@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
