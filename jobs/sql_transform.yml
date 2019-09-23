@@ -3,7 +3,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod  --profiles-dir .dbt --exclude tag:exclude"'
 
 jobs:
-  - job_name: sql_transform
+  - job_name: sql_transform_
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
@@ -25,5 +25,3 @@ jobs:
       retries: 1
       scheduler_interval: '0 */3 * * *' # run every 5 hours
       catchup: False
-      dagrun_timeout: timedelta(minutes=45)
-      max_active_runs: 1
