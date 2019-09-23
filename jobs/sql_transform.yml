@@ -3,7 +3,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod  --profiles-dir .dbt --exclude tag:exclude"'
 
 jobs:
-  - job_name: sql_transform_
+  - job_name: post_postgres_to_snowflake_syn_jobs
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
