@@ -1,6 +1,6 @@
 {{
     config(
-        materialized='incremental',
+        materialized='incremental', --Table, as long as dbt run reloads table each time
         unique_key='id' 
     )
 }}
@@ -10,12 +10,7 @@ id
 ,lat as latitude
 ,lng as longitude
 ,created_at
-,updated_at
 ,country
 ,timezone
 ,currency as currency_code
-FROM flatbook.cities
-
-{% if is_incremental() %}
-  and updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
-{% endif %}
+FROM {{core('cities')}}
