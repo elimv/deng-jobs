@@ -4,7 +4,6 @@ tasks:
 
 jobs:
   - job_name: revenue_model_test
-    image_name : 382627676829.dkr.ecr.us-east-1.amazonaws.com/pronto:latest
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
