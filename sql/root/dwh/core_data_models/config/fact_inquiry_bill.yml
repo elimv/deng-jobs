@@ -1,0 +1,62 @@
+version: 2
+
+models:
+
+  - name: fact_inquiry_bill
+    description: This table contains the daily exchange rate that can be used to convert any currency to USD.  To use this table, join on date and currency_code, then multiply your financial data by the us_exchange_rate to present that data as USD.
+
+    columns:
+        - name: created_at
+          description: date derived from the timestamp when flatbook created the record in upstream flatbook table
+          tests:
+              - not_null
+        
+        - name: updated_at
+          description: date derived from the timestamp when flatbook updated the record in upstream flatbook table
+
+        - name: item_type
+          description: the name of the line item.  Cleaning Fee, Base Fee, etc. are example line item types.  These should mostly map to NetSuite Item types, but NetSuite will have more item types since it is an accounting system, and credit memos and invoices must net to zero.  Therefore credit memo item types have slightly different names form invoice types in some scenarios.
+        
+        - name: line_item_id
+          description: tbd
+        
+        - name: guest_account_id
+          description: tbd
+          tests:
+              - relationships:
+                  to: ref('dim_guest')
+                  field: guest_account_id
+        
+        - name: unit_id
+          description: tbd
+          tests:
+              - relationships:
+                  to: ref('dim_unit')
+                  field: id            
+
+        - name: bi_updated_at
+          description: tbd
+        
+        - name: currency_code
+          description: tbd
+          tests:           
+              - relationships:
+                  to: ref('dim_currency')
+                  field: currency_code
+        
+        - name: booking_id
+          description: tbd
+        
+        - name: inquiry_id
+          description: tbd
+        
+        - name: bill_date
+          description: tbd
+        
+        - name: partition
+          description: tbd
+        
+        - name: gross_total_local
+          description: the total value of the line item, represented in local currency 
+
+

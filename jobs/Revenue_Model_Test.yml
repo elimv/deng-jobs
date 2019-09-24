@@ -3,7 +3,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: sql_transform
+  - job_name: revenue_model_test
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
@@ -14,16 +14,11 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1'
       email:
-        - santosh.nagaral@sonder.com
-        - erica.washington@sonder.com
         - kristin.sapelak@sonder.com
-        - binay.jena@sonder.com
-        - prabal.tiwaree@sonder.com
-        - joe.zhou@sonder.com
+        - erica.washington@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
       scheduler_interval: '0 */3 * * *' # run every 5 hours
       catchup: False
-      dagrun_timeout: timedelta(minutes=45)
-      max_active_runs: 1
+      dagrun_timeout: timedelta(minutes=2)
