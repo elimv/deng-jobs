@@ -37,6 +37,17 @@ sonder-snowflake-db:
       schema: core_data_models
       threads: 4
       client_session_keep_alive: True
+    dwh:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: dwh
+      warehouse: data
+      schema: core_data_models
+      threads: 4
+      client_session_keep_alive: True
     local:
       type: snowflake
       account: yq44389.us-east-1
