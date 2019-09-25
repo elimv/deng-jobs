@@ -5,12 +5,12 @@
 }}
 
 SELECT 
-date
+dt as date
 ,target as currency_code
 ,rate as us_exchange_rate
-FROM flatbook.currency_exchange_rates
+FROM {{source('utils', 'currency_exchange')}}
 WHERE base = 'USD'
 
 {% if is_incremental() %}
-  and date > (select max(date) from {{ this }}) 
+  and dt > (select dateadd(day, -3, max(date)) from {{ this }}) 
 {% endif %}

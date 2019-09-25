@@ -1,7 +1,7 @@
 WITH dead_dates AS (
     SELECT auditable_id, max(audits.created_at::date) as dead_date
-    FROM {{ source('prod_repl', 'audits') }}
-    LEFT JOIN {{ source('prod_repl', 'inquiries') }} i on i.id = audits.auditable_id
+    FROM {{ source('flatbook', 'audits') }}
+    LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = audits.auditable_id
     WHERE auditable_type = 'Inquiry'
         AND i.state = 'dead'
         AND audits.audited_changes LIKE '%%state%%'
@@ -35,9 +35,9 @@ SELECT
     , str_cancelled_usd
     , channel_commission_usd
     , cc_fees_usd
-FROM {{ source('prod_repl', 'inquiries') }} i
+FROM {{ source('flatbook', 'inquiries') }} i
     LEFT JOIN dead_dates dd on dd.auditable_id = i.id
-    LEFT JOIN {{ source('prod_repl', 'rental_sites') }} rs on rs.id = i.rental_site_id
+    LEFT JOIN {{ source('flatbook', 'rental_sites') }} rs on rs.id = i.rental_site_id
     LEFT JOIN (
         SELECT
             date_status_id

@@ -2,7 +2,7 @@ WITH
 	building_refs_1 AS (
 		select DISTINCT internal_ref
 		, rtrim(REGEXP_SUBSTR(internal_ref, '^\\D{3,5}[[:space:]]{1}\\-[[:space:]]{1,2}(\\D{1,2}[[:space:]]{1}\\-[[:space:]]{1}){0,1}[A-Z0-9]+([[:space:]])?'), ' - ')::text as building_ref_adj
-		FROM {{ source('prod_repl', 'units') }}
+		FROM {{ source('flatbook', 'units') }}
 	)
 SELECT
   u.id as id
@@ -22,12 +22,12 @@ SELECT
 , u.bookable_at::date as bookable_at
 , COALESCE(CASE WHEN life_status = 'dead' THEN a.max_created_at ELSE NULL END,'3000-01-01') as approx_dead_date
 , building_ref_adj as building_ref_adj
-FROM {{ source('prod_repl', 'units') }} u
-	LEFT JOIN (select unit_id, min(sign_date) as min_sign_date from {{ source('prod_repl', 'contracts') }} group by 1) c on c.unit_id = u.id
-	LEFT JOIN {{ source('prod_repl', 'cities') }} on cities.id = u.city_id
-	LEFT JOIN {{ source('prod_repl', 'sources') }} on sources.id = u.source_id
-	LEFT JOIN {{ source('prod_repl', 'neighborhoods') }} n on n.id = u.neighborhood_id
+FROM {{ source('flatbook', 'units') }} u
+	LEFT JOIN (select unit_id, min(sign_date) as min_sign_date from {{ source('flatbook', 'contracts') }} group by 1) c on c.unit_id = u.id
+	LEFT JOIN {{ source('flatbook', 'cities') }} on cities.id = u.city_id
+	LEFT JOIN {{ source('flatbook', 'sources') }} on sources.id = u.source_id
+	LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 	LEFT JOIN building_refs_1 br on br.internal_ref = u.internal_ref
-	LEFT JOIN (select auditable_id, max(created_at::date) as max_created_at from {{ source('prod_repl', 'audits') }} where auditable_type = 'Unit' and audited_changes like '%%dead%%' group by 1) a on a.auditable_id = u.id
+	LEFT JOIN (select auditable_id, max(created_at::date) as max_created_at from {{ source('flatbook', 'audits') }} where auditable_type = 'Unit' and audited_changes like '%%dead%%' group by 1) a on a.auditable_id = u.id
 WHERE source_id in (2,4)
 ORDER BY 1

@@ -1,7 +1,7 @@
 version: 2
 
 sources:
-  - name: prod_repl_1
+  - name: utils
     database: prod_repl
     schema: utils
     loader: emr # informational only (free text)
@@ -12,8 +12,9 @@ sources:
       identifier: false
     tables:
       - name: currency_exchange
+        loaded_at_field: rate_date
 
-  - name: prod_repl_dashboards
+  - name: dashboards
     database: prod_repl
     schema: dashboards
     loader: emr # informational only (free text)
@@ -25,7 +26,7 @@ sources:
     tables:
       - name: booked_rev_forecast_inputs
 
-  - name: prod_repl
+  - name: flatbook
     database: prod_repl
     schema: flatbook
     loader: emr # informational only (free text)
