@@ -1,0 +1,140 @@
+version: 2
+
+sources:
+  - name: utils
+    database: prod_repl
+    schema: utils
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: currency_exchange
+        loaded_at_field: rate_date
+
+  - name: dashboards
+    database: prod_repl
+    schema: dashboards
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: booked_rev_forecast_inputs
+
+  - name: flatbook
+    database: prod_repl
+    schema: flatbook
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: let_entries
+      - name: inquiries
+      - name: daily_booking_revenues
+      - name: audits
+      - name: units
+      - name: sources
+      - name: cities
+      - name: rental_sites
+      - name: flatbook_charges
+      - name: flatbook_refunds
+      - name: contracts
+      - name: neighborhoods
+      - name: random_table
+      - name: dates
+      - name: lease_inquiries
+      - name: internal_holds
+      - name: internal_hold_types
+      - name: let_entries
+        description: let_entries table description
+        columns:
+          - name: id
+            description: id column for let_entries
+            tests:
+              - unique             
+              - not_null
+
+  - name: flatbook_public
+    database: prod_repl
+    schema: flatbook_public
+    loaded_at_field: _loaded_at
+    
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+      
+    tables:
+
+      - name: accounts
+        identifier: accounts
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+      - name: buildings
+        identifier: buildings
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+      - name: revenue_receivable_invoices
+        identifier: revenue_receivable_invoices
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+      - name: revenue_line_items
+        identifier: revenue_line_items
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+      - name: revenue_line_item_types
+        identifier: revenue_line_item_types
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+
+  - name: netsuite
+    database: prod_repl
+    schema: netsuite_public
+    loaded_at_field: -_loaded_at
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: billing_schedule
+      - name: transactions
+      - name: transaction_lines
+      - name: master_lease
+      - name: items 
+      - name: currencies
+
+
+

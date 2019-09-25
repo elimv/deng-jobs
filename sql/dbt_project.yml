@@ -16,6 +16,9 @@ analysis-paths: ["analysis"]
 test-paths: ["tests"]
 data-paths: ["data"]
 macro-paths: ["macros"]
+# snapshot-paths: Specify with path(s) dbt should look in to finds napshots.
+# Running `dbt snapshot` will run these snapshots.
+snapshot-paths: ["snapshots"]
 
 target-path: "target"  # directory which will store compiled SQL files
 clean-targets:         # directories to be removed by `dbt clean`
@@ -24,6 +27,19 @@ clean-targets:         # directories to be removed by `dbt clean`
 
 on-run-start:
     - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_database text, event_schema text, event_table text)"
+
+on-run-end:
+    - "grant usage on schema {{ target.schema }} to prod_readonly"
+    - "grant usage on schema {{ target.schema }} to bi_team"
+    - "grant usage on schema {{ target.schema }} to metabase_readonly"
+    - "grant all privileges on schema {{ target.schema }}  to dwh_writeread"
+    - "grant all privileges on schema {{ target.schema }}  to prod_writeread"
+    - "grant select on all tables in schema {{ target.schema }} to role prod_readonly"
+    - "grant select on all tables in schema {{ target.schema }} to role bi_team"
+    - "grant select on all tables in schema {{ target.schema }} to role metabase_readonly"
+    - "grant all on all tables in schema {{ target.schema }} to role dwh_writeread"
+    - "grant all on all tables in schema {{ target.schema }} to role prod_writeread"
+
 
 # You can define configurations for models in the `source-paths` directory here.
 # Using these configurations, you can enable or disable models, change how they
