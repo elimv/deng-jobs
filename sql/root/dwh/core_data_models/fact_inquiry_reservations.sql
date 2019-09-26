@@ -44,7 +44,7 @@ u.city_id = c.id
 
 {% if is_incremental() %}
 WHERE 
-str.created_at > (select max(str.created_at) from {{ this }})
+to_date(str.updated_at) > (select max(to_date(str.updated_at)) from {{ this }})
 
 {% endif %}
 ) 
@@ -88,7 +88,7 @@ u.id = ltr.unit_id
 
 {% if is_incremental() %}
 WHERE 
-ltr.created_at > (select max(ltr.created_at) from {{ this }})
+to_date(ltr.updated_at) > (select max(to_date(ltr.updated_at)) from {{ this }})
 
 {% endif %}
 )

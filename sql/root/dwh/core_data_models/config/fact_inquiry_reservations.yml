@@ -59,7 +59,7 @@ models:
           tests:
               - not_null
 
-        - name: gross_booking_amt
+        - name: gross_booking_amt_local
           description: For STR bookings, the the final gross price associated with the inquiry; for LTR, the total rent paid
           tests:
               - not_null
