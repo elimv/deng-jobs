@@ -6,6 +6,7 @@ import json
 #from snowflake_connector import Snowflake
 from dateutil.relativedelta import relativedelta
 from sonder_snowflake import SonderSnowflake
+import os
 
 CUSTOM_FIELD_NAME_TO_ID = {
     'sonder-gmail' : 1134349199788709,
@@ -19,7 +20,7 @@ DATA_ENG_USERS = ['prabal.tiwaree@sonder.com'] # Add more people later
 DATA_ENG_USER_FULLNAMES = ['prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou']
 
 # - Initialize asana and snowflake objects
-asana_obj = AsanaBase(asaccess_token_env=anaos.environ['ASANA_PAT'], workspace='sonder.com')
+asana_obj = AsanaBase(asaccess_token_env=os.environ['ASANA_PAT'], workspace='sonder.com')
 #snowflake_obj = Snowflake(SF_USERNAME, SF_ACCOUNT)
 snowflake_obj = SonderSnowflake(user=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_USER'],
                 account='yq44389.us-east-1',
