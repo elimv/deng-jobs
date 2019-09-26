@@ -30,15 +30,15 @@ str.booked_at AS booked_at,
 
 
 FROM
-{{ source('flatbook','inquiries') }} str
+{{source('flatbook','inquiries')}} str
 
 LEFT JOIN
-{{ source('flatbook','units') }} u
+{{source('flatbook','units')}} u
 ON
 str.unit_id = u.id
 
 LEFT JOIN
-{{ source('flatbook','cities') }} c
+{{source('flatbook','cities')}} c
 ON
 u.city_id = c.id
 
@@ -73,15 +73,15 @@ ltr.created_at AS booked_at,
 'LTR' AS rental_type
 
 FROM
-{{ source('flatbook','lease_inquiries') }} ltr
+{{source('flatbook','lease_inquiries')}} ltr
 
 LEFT JOIN
-{{ source('flatbook','cities') }} c
+{{source('flatbook','cities')}} c
 ON
 ltr.city = c.name
 
 LEFT JOIN
-{{ source('flatbook','units') }} u
+{{source('flatbook','units')}} u
 ON
 u.id = ltr.unit_id
 
