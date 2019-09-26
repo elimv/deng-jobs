@@ -10,7 +10,7 @@ id
 ,name as city_name
 ,lat as latitude
 ,lng as longitude
-,created_at
+,created_at as created_timestamp
 ,country
 ,timezone
 ,currency as currency_code

@@ -13,7 +13,7 @@ models:
               - unique
 
         - name: city_name
-          description: The name of the City.  # Need to determine how the city boundaries are defined.
+          description: The name of a city that is stored in BEN.  This represents the greater municipal area.  For example, Tempe is stored as Phoenix.
 
         - name: latitude
           description: the horizontal geographic coordinate associated with city center of the downtown area for the city.
@@ -25,13 +25,10 @@ models:
           tests:
               - not_null
               
-        - name: created_at
-          description: date derived from the timestamp when flatbook created the record in upstream cities table
+        - name: created_timestamp
+          description: the timestamp when flatbook created the record in upstream cities table
           tests:
               - not_null
-        
-        - name: updated_at
-          description: date derived from the timestamp when flatbook updated the record in upstream unit table
           
         - name: country
           description: country name of residing city.

@@ -13,8 +13,8 @@ WITH  min_signed as
 
 SELECT 
        u.id,
-       u.created_at::timestamp_ntz as created_at,
-       u.updated_at::timestamp_ntz as updated_at,
+       u.created_at::timestamp_ntz as created_timestamp,
+       u.updated_at::timestamp_ntz as updated_timestamp,
        u.internal_ref,
        u.latitude,
        u.longitude,
@@ -38,11 +38,7 @@ SELECT
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as bi_updated_at,
-       current_date as partition,
-       CASE 
-         WHEN uf.id is null then 'NO'
-         ELSE 'YES' 
-      END as current_row
+       current_date as partition
 FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id

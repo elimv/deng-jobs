@@ -16,7 +16,7 @@ analysis-paths: ["analysis"]
 test-paths: ["tests"]
 data-paths: ["data"]
 macro-paths: ["macros"]
-# snapshot-paths: Specify with path(s) dbt should look in to finds napshots.
+# snapshot-paths: Specify which path(s) dbt should look in to finds napshots.
 # Running `dbt snapshot` will run these snapshots.
 snapshot-paths: ["snapshots"]
 

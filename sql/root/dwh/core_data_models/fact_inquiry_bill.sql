@@ -13,13 +13,12 @@ i.displayname as item_type,
 --ml.unit_id as unit_id,
 0 as unit_id,
 to_date(bs.bill_date) as bill_date,
-tl.date_created::timestamp_ntz as created_at,
-tl.date_last_modified::timestamp_ntz as updated_at,
-current_date() as bi_updated_at,
+tl.date_created::timestamp_ntz as created_timestamp,
+tl.date_last_modified::timestamp_ntz as updated_timestamp,
+current_date() as latest_updated_at,
 coalesce(cur.SYMBOL, 'no currency') as currency_code,
 'manual' as booking_id,
 bs.ben_inquiry_number as inquiry_id,
-to_date(tl.date_created) as partition,
 bs.bill_amount_foreign as gross_total_local,
 'LTR' as revenue_type
 
@@ -38,13 +37,12 @@ li.id as line_item_id
 ,i.account_id as guest_account_id
 ,i.unit_id
 ,to_date(rri.created_at::timestamp_ntz) as bill_date
-,li.created_at::timestamp_ntz
-,li.updated_at::timestamp_ntz as updated_at
-,current_date() as bi_updated_at
+,li.created_at::timestamp_ntz as created_timestamp
+,li.updated_at::timestamp_ntz as updated_timestamp
+,current_date() as latest_updated_at
 ,li.currency as currency_code
 ,i.uniq_key as booking_id
 ,i.id as inquiry_id
-,to_date(li.updated_at::timestamp_ntz) as partition
 ,li.total_amount as gross_total_local
 ,'STR' as revenue_type
 
