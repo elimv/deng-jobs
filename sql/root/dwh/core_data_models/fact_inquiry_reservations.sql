@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='inquiry_id' 
+        materialized='incremental'
     )
 }}
 
@@ -12,7 +11,7 @@ WITH str_inquiries AS
 SELECT
 str.id AS inquiry_id,
 str.created_at AS create_timestamp,
-str.account_id AS customer_acct_id,
+str.account_id AS guest_acct_id,
 str.unit_id,
 u.city_id,
 c.name AS city_name,
@@ -21,11 +20,12 @@ u.latitude,
 u.longitude,
 c.timezone,
 str.quote_currency AS currency,
-str.final_gross_price AS gross_booking_amt,
+str.final_gross_price AS gross_booking_amt_local,
 str.check_in_dt AS checkin_date,
 str.check_out_dt AS checkout_date,
 str.uniq_key AS booking_id,
 str.booked_at AS booked_at,
+str.updated_at AS update_timestamp,
 'STR' AS rental_type
 
 
@@ -56,7 +56,7 @@ ltr_inquiries AS
 SELECT
 ltr.id AS inquiry_id,
 ltr.created_at AS create_timestamp,
-ltr.account_id AS customer_acct_id,
+ltr.account_id AS guest_acct_id,
 ltr.unit_id,
 c.id AS city_id,
 ltr.city AS city_name,
@@ -65,11 +65,12 @@ u.latitude,
 u.longitude,
 c.timezone,
 ltr.currency,
-ltr.rent_paid AS gross_booking_amt,
+ltr.rent_paid AS gross_booking_amt_local,
 to_date(ltr.start_dt) AS checkin_date,
 to_date(ltr.end_dt) AS checkout_date,
 ltr.uniq_key AS booking_id,
 ltr.created_at AS booked_at,
+ltr.updated_at AS update_timestamp,
 'LTR' AS rental_type
 
 FROM
