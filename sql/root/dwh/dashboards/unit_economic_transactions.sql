@@ -15,9 +15,9 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      FROM {{ source('prod_repl', 'let_entries') }}
-        LEFT JOIN (SELECT id, type FROM  {{ source('prod_repl', 'inquiries') }})  i on i.id = inquiry_id
-        LEFT JOIN {{ source('prod_repl', 'daily_booking_revenues') }} cr on
+      FROM {{ source('flatbook', 'let_entries') }}
+        LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
+        LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
           cr.booking_id = let_entries.inquiry_id
           AND cr.booking_revenue_date = let_entries.date
           AND (let_entries.tx_type = 'Revenue' and let_entries.category = 'booking' and revenue_taxes_excluded = let_entries.amount)
@@ -48,8 +48,8 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      FROM {{ source('prod_repl', 'let_entries') }}
-        LEFT JOIN (SELECT id, type FROM {{ source('prod_repl', 'inquiries' ) }}) i on i.id = inquiry_id
+      FROM {{ source('flatbook', 'let_entries') }}
+        LEFT JOIN (SELECT id, type FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
@@ -72,19 +72,19 @@ WITH FINANCIALS AS (
       , i.quote_currency
       , null
       , null
-      FROM {{ source('prod_repl', 'flatbook_charges') }} fc
-        LEFT JOIN {{ source('prod_repl', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
-        LEFT JOIN {{ source('prod_repl', 'inquiries') }} i on i.id = fc.inquiry_id
-        LEFT JOIN {{ source('prod_repl', 'units') }} u on u.id = i.unit_id
-        LEFT JOIN {{ source('prod_repl', 'sources') }} on sources.id = u.source_id
-        LEFT JOIN {{ source('prod_repl', 'cities') }} on cities.id = u.city_id
-        LEFT JOIN {{ source('prod_repl', 'rental_sites') }} rs on rs.id = i.rental_site_id
+      FROM {{ source('flatbook', 'flatbook_charges') }} fc
+        LEFT JOIN {{ source('flatbook', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
+        LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
+        LEFT JOIN {{ source('flatbook', 'units') }} u on u.id = i.unit_id
+        LEFT JOIN {{ source('flatbook', 'sources') }} on sources.id = u.source_id
+        LEFT JOIN {{ source('flatbook', 'cities') }} on cities.id = u.city_id
+        LEFT JOIN {{ source('flatbook', 'rental_sites') }} rs on rs.id = i.rental_site_id
         LEFT JOIN (
           SELECT
           auditable_id as inquiry_id
           , max(audits.created_at)::date as max_date
-          FROM {{ source('prod_repl', 'audits') }}
-          LEFT JOIN {{ source('prod_repl', 'inquiries') }} i on i.id = audits.auditable_id
+          FROM {{ source('flatbook', 'audits') }}
+          LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = audits.auditable_id
           WHERE auditable_type = 'Inquiry'
           AND i.state = 'dead'
           GROUP BY 1) cancellation_date on cancellation_date.inquiry_id = fc.inquiry_id
@@ -110,8 +110,8 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
-      FROM {{ source('prod_repl', 'daily_booking_revenues') }} dbr
-        LEFT JOIN {{ source('prod_repl', 'inquiries') }} i on i.id = dbr.booking_id
+      FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
+        LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
 
   ),
@@ -135,12 +135,12 @@ ue_trx as (
     , COALESCE(lac,FALSE) as is_lac
     , asset_type
   FROM financials f
-    LEFT JOIN  {{ source('prod_repl', 'units') }} u on u.id = f.unit_id
+    LEFT JOIN  {{ source('flatbook', 'units') }} u on u.id = f.unit_id
 )
   SELECT
   ue_trx.*
   , round(ue_trx.amount_native*1.0/COALESCE(fx.rate,1)*1.0,4)::real as amount_usd
   FROM ue_trx
-  LEFT JOIN {{ source('prod_repl_1', 'currency_exchange') }} fx on (case when ue_trx.date <= current_date
+  LEFT JOIN {{ source('utils', 'currency_exchange') }} fx on (case when ue_trx.date <= current_date
     then fx.base = ue_trx.currency and fx.target = 'USD' and ue_trx.date = fx.dt
     else fx.base = ue_trx.currency and fx.target = 'USD' and current_date = fx.dt end)
