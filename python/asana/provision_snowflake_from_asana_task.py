@@ -9,25 +9,32 @@ from sonder_snowflake import SonderSnowflake
 import os
 
 CUSTOM_FIELD_NAME_TO_ID = {
-    'sonder-gmail' : 1134349199788709,
-    'firstname' : 1134349199788712,
-    'lastname' : 1134349199788715,
-    'default-role' : 1134349199788719,
-    'team' : 1134349199788739
+    'sonder-gmail': 1134349199788709,
+    'firstname': 1134349199788712,
+    'lastname': 1134349199788715,
+    'default-role': 1134349199788719,
+    'team': 1134349199788739
 }
 
-DATA_ENG_USERS = ['prabal.tiwaree@sonder.com'] # Add more people later
-DATA_ENG_USER_FULLNAMES = ['prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou']
+DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
+DATA_ENG_USER_FULLNAMES = [
+    'prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou'
+]
 
 # - Initialize asana and snowflake objects
-asana_obj = AsanaBase(asaccess_token_env=os.environ['ASANA_PAT'], workspace='sonder.com')
+asana_obj = AsanaBase(access_token_env=os.environ['ASANA_PAT'],
+                      workspace='sonder.com')
 #snowflake_obj = Snowflake(SF_USERNAME, SF_ACCOUNT)
-snowflake_obj = SonderSnowflake(user=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_USER'],
-                account='yq44389.us-east-1',
-                role='ACCOUNTADMIN',
-                password=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_PW']) # TODO: need to fill in priv_key_info
+snowflake_obj = SonderSnowflake(
+    user=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_USER'],
+    account='yq44389.us-east-1',
+    role='ACCOUNTADMIN',
+    password=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_PW']
+)  # TODO: need to fill in priv_key_info
 '''[completed_since] : {String} Only return tasks that are either incomplete or that have been completed since this time.'''
-tasks = asana_obj.get_tasks_by_project(project_name='Snowflake Access Requests', completed_since=date.today() + relativedelta(days=+1))
+tasks = asana_obj.get_tasks_by_project(
+    project_name='Snowflake Access Requests',
+    completed_since=date.today() + relativedelta(days=+1))
 logger.info('Retrieving tasks!')
 """
 For each of the task returned, do the following:
@@ -41,17 +48,24 @@ For each of the task returned, do the following:
 """
 custom_field_to_value = {}
 for t in tasks:
-    print_(json.dumps(t, indent=4)) #Each task t is a dictionary with default fields returned to be: id, gid, name, resource_type
+    print_(
+        json.dumps(t, indent=4)
+    )  #Each task t is a dictionary with default fields returned to be: id, gid, name, resource_type
     """Get custom fields"""
     if 'snowflake access request' in t['name'].lower():
         try:
-            custom_fields = asana_obj.get_task_custom_fields(t['gid'], custom_field_ids=CUSTOM_FIELD_NAME_TO_ID.values())
-            custom_field_to_value = AsanaBase.parse_custom_field_to_value(custom_fields)
+            custom_fields = asana_obj.get_task_custom_fields(
+                t['gid'], custom_field_ids=CUSTOM_FIELD_NAME_TO_ID.values())
+            custom_field_to_value = AsanaBase.parse_custom_field_to_value(
+                custom_fields)
             #TODO:Make sure custom_field_to_value has all fields and values populated otherwise we could insert nulls
             logger.info(f'Custom field to value: {custom_field_to_value}')
             """Add DEng team members as followers"""
-            logger.info(f"Adding following Data Engineering members as task followers! {DATA_ENG_USERS}")
-            asana_obj.client.tasks.add_followers(t['gid'], params={'followers' : DATA_ENG_USERS})
+            logger.info(
+                f"Adding following Data Engineering members as task followers! {DATA_ENG_USERS}"
+            )
+            asana_obj.client.tasks.add_followers(
+                t['gid'], params={'followers': DATA_ENG_USERS})
         except:
             logger.error(f'Error parsing custom fields! Skipping this task')
             continue
@@ -63,23 +77,44 @@ for t in tasks:
         stories = asana_obj.client.tasks.stories(t['gid'])
         success = False
         for story in stories:
-            if story["resource_subtype"] == 'comment_added' and story['type'] == 'comment':
-                if story['created_by']['name'].lower() in DATA_ENG_USER_FULLNAMES and story['text'].lower() == 'approved': #FIXME: This could be exploited as users can change their name to whatever they want and comment Approved
+            if story["resource_subtype"] == 'comment_added' and story[
+                    'type'] == 'comment':
+                if story['created_by']['name'].lower(
+                ) in DATA_ENG_USER_FULLNAMES and story['text'].lower(
+                ) == 'approved':  #FIXME: This could be exploited as users can change their name to whatever they want and comment Approved
                     print_(json.dumps(story, indent=4))
-                    logger.info('The request is approved by DEng users so creating snowflake account')
+                    logger.info(
+                        'The request is approved by DEng users so creating snowflake account'
+                    )
                     try:
-                        success = snowflake_obj.create_snowflake_account(custom_field_to_value['firstname'], custom_field_to_value['lastname'], custom_field_to_value['sonder-gmail'], custom_field_to_value['default-role'])
+                        success = snowflake_obj.create_snowflake_account(
+                            custom_field_to_value['firstname'],
+                            custom_field_to_value['lastname'],
+                            custom_field_to_value['sonder-gmail'],
+                            custom_field_to_value['default-role'])
                         break
-                    except:
-                        logger.error(f'Unable to create snowflake account for this user!')
+                    except Exception as e:
+                        logger.error(
+                            f'Unable to create snowflake account for this user!'
+                        )
+                        raise e
                         break
         if success:
             logger.info('Completing the task')
-            asana_obj.client.tasks.add_comment(t['gid'], params={'text' : f'Snowflake account has been created! Please use https://{SF_ACCOUNT}.snowflakecomputing.com and your sonder gmail to login!'})
-            asana_obj.client.tasks.update(t['gid'], params={'completed' : True})
+            asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':
+                    f'Snowflake account has been created! Please use https://{SF_ACCOUNT}.snowflakecomputing.com and your sonder gmail to login!'
+                })
+            asana_obj.client.tasks.update(t['gid'], params={'completed': True})
         else:
-            logger.error(f'Could not create snowflake account for user: {custom_field_to_value["sonder-gmail"]}!')
+            logger.error(
+                f'Could not create snowflake account for user: {custom_field_to_value["sonder-gmail"]}!'
+            )
     else:
-        logger.error(f'Task name should say "snowflake access request"! Skipping this user!')
+        logger.error(
+            f'Task name should say "snowflake access request"! Skipping this user!'
+        )
 # - End snowflake connection by calling the destroyer
 snowflake_obj.close()
