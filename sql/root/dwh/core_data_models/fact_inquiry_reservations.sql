@@ -44,7 +44,7 @@ u.city_id = c.id
 {% if is_incremental() %}
 
 WHERE 
-to_date(str.created_at::timestamp_ntz) > (select dateadd(day, -1, max(create_timestamp::timestamp_ntz)) from {{ this }})
+to_date(str.updated_at::timestamp_ntz) > (select dateadd(day, -1, max(update_timestamp::timestamp_ntz)) from {{ this }})
 
 {% endif %}
 ) 
@@ -89,7 +89,7 @@ u.id = ltr.unit_id
 {% if is_incremental() %}
 
 WHERE 
-to_date(ltr.created_at::timestamp_ntz) > (select dateadd(day, -1, max(create_timestamp::timestamp_ntz)) from {{ this }})
+to_date(ltr.updated_at::timestamp_ntz) > (select dateadd(day, -1, max(update_timestamp::timestamp_ntz)) from {{ this }})
 
 {% endif %}
 )
