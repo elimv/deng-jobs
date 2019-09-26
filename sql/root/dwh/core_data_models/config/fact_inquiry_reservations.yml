@@ -17,6 +17,7 @@ models:
               - not_null
 
         - name: guest_acct_id
+
           description: account id for the guest
 
         - name: unit_id

@@ -106,3 +106,4 @@ ltr.*
 
 FROM
 ltr_inquiries ltr
+
