@@ -28,7 +28,6 @@ str.booked_at AS booked_at,
 str.updated_at AS update_timestamp,
 'STR' AS rental_type
 
-
 FROM
 {{source('flatbook','inquiries')}} str
 
@@ -43,8 +42,9 @@ ON
 u.city_id = c.id
 
 {% if is_incremental() %}
+
 WHERE 
-to_date(str.updated_at) > (select max(to_date(str.updated_at)) from {{ this }})
+to_date(str.created_at::timestamp_ntz) > (select dateadd(day, -1, max(create_timestamp::timestamp_ntz)) from {{ this }})
 
 {% endif %}
 ) 
@@ -87,8 +87,9 @@ ON
 u.id = ltr.unit_id
 
 {% if is_incremental() %}
+
 WHERE 
-to_date(ltr.updated_at) > (select max(to_date(ltr.updated_at)) from {{ this }})
+to_date(ltr.created_at::timestamp_ntz) > (select dateadd(day, -1, max(create_timestamp::timestamp_ntz)) from {{ this }})
 
 {% endif %}
 )
