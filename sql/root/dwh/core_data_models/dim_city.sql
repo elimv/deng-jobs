@@ -1,21 +1,17 @@
 {{
     config(
-        materialized='incremental',
+        materialized='table',
         unique_key='id' 
     )
 }}
+
 SELECT DISTINCT
 id
 ,name as city_name
 ,lat as latitude
 ,lng as longitude
-,created_at
-,updated_at
+,created_at as created_timestamp
 ,country
 ,timezone
 ,currency as currency_code
-FROM flatbook.cities
-
-{% if is_incremental() %}
-  and updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
-{% endif %}
+FROM {{source('flatbook', 'cities')}}
