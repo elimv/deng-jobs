@@ -105,7 +105,7 @@ for t in tasks:
                 t['gid'],
                 params={
                     'text':
-                    f'Snowflake account has been created! Please use https://{SF_ACCOUNT}.snowflakecomputing.com and your sonder gmail to login!'
+                    f'Snowflake account has been created! Please use https://yq44389.snowflakecomputing.com and your sonder gmail to login!'
                 })
             asana_obj.client.tasks.update(t['gid'], params={'completed': True})
         else:
