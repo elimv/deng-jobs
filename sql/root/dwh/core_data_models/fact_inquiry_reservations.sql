@@ -20,13 +20,14 @@ u.latitude,
 u.longitude,
 c.timezone,
 str.quote_currency AS currency,
-str.final_gross_price AS gross_booking_amt_local,
+COALESCE(str.final_gross_price,0) AS gross_booking_amt_local,
 str.check_in_dt AS checkin_date,
 str.check_out_dt AS checkout_date,
 str.uniq_key AS booking_id,
 str.booked_at AS booked_at,
 str.updated_at AS update_timestamp,
-'STR' AS rental_type
+'STR' AS rental_type,
+to_date(str.updated_at) AS datestr
 
 FROM
 {{source('flatbook','inquiries')}} str
@@ -65,13 +66,14 @@ u.latitude,
 u.longitude,
 c.timezone,
 ltr.currency,
-ltr.rent_paid AS gross_booking_amt_local,
+COALESCE(ltr.rent_paid,0) AS gross_booking_amt_local,
 to_date(ltr.start_dt) AS checkin_date,
 to_date(ltr.end_dt) AS checkout_date,
 ltr.uniq_key AS booking_id,
 ltr.created_at AS booked_at,
 ltr.updated_at AS update_timestamp,
-'LTR' AS rental_type
+'LTR' AS rental_type,
+to_date(ltr.updated_at) AS datestr
 
 FROM
 {{source('flatbook','lease_inquiries')}} ltr
