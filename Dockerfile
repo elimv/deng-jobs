@@ -12,5 +12,6 @@ ADD . /var/src/deng-jobs/
 RUN chown -R sonder:sonder /var/src/deng-jobs/
 
 # user sonder is created in the deng-base image
+#
 USER sonder
 WORKDIR /var/src/deng-jobs
