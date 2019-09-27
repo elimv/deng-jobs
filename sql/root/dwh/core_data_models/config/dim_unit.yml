@@ -3,7 +3,7 @@ version: 2
 models:
 
   - name: dim_unit
-    description: This table contains important, descriptive details about Sonder unit. This table is a slow changing dimension, type 2. That means that it contains one row of data for each id + bi_updated_at combination, and will retain the history of any changes made to any relevant information about Sonder unit contained in the table.
+    description: This table contains important, descriptive details about Sonder unit. This table is a slow changing dimension, type 2. That means that it contains one row of data for each id + last_updated_at combination, and will retain the history of any changes made to any relevant information about Sonder unit contained in the table.
 
     columns:
         - name: id

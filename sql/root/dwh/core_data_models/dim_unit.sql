@@ -37,7 +37,7 @@ SELECT
        TO_DATE(u.bookable_at::timestamp_ntz )as bookable_at,
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        ms.min_sign_date as min_sign_date,
-       current_timestamp::timestamp_ntz as bi_updated_at,
+       current_timestamp::timestamp_ntz as last_updated_at,
        current_date as partition
 FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id
