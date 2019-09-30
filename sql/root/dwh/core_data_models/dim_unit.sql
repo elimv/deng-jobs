@@ -38,15 +38,14 @@ SELECT
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as last_updated_at,
-       to_date(updated_at) as datestr
+       to_date(u.updated_at) as datestr
 FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
-LEFT JOIN {{this}} uf on u.id = uf.id 
 
 {% if is_incremental() %}
-  WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }})
+  WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} )
 {% endif %}
 
 
