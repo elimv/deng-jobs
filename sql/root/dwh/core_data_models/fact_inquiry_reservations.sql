@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        partition_by=['datestr']
     )
 }}
 
@@ -45,7 +46,7 @@ u.city_id = c.id
 {% if is_incremental() %}
 
 WHERE 
-to_date(str.updated_at::timestamp_ntz) > (select dateadd(day, -1, max(update_timestamp::timestamp_ntz)) from {{ this }})
+to_date(str.updated_at::timestamp_ntz) >= CURRENT_TIMESTAMP() - INTERVAL '1 DAY'
 
 {% endif %}
 ) 
@@ -91,7 +92,7 @@ u.id = ltr.unit_id
 {% if is_incremental() %}
 
 WHERE 
-to_date(ltr.updated_at::timestamp_ntz) > (select dateadd(day, -1, max(update_timestamp::timestamp_ntz)) from {{ this }})
+to_date(str.updated_at::timestamp_ntz) >= CURRENT_TIMESTAMP() - INTERVAL '1 DAY'
 
 {% endif %}
 )
