@@ -43,6 +43,7 @@ sources:
       - name: units
       - name: sources
       - name: cities
+      - name: dates
       - name: rental_sites
       - name: flatbook_charges
       - name: flatbook_refunds
