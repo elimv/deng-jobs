@@ -1,7 +1,8 @@
 {{
     config(
         materialized='incremental',
-        unique_key='line_item_id' 
+        unique_key='line_item_id',
+        partition_by=['datestr'] 
     )
 }}
 
@@ -14,7 +15,7 @@ ml.unit_id as unit_id,
 to_date(bs.bill_date) as bill_date,
 tl.date_created::timestamp_ntz as created_timestamp,
 tl.date_last_modified::timestamp_ntz as updated_timestamp,
-current_date() as latest_updated_date,
+to_date(tl.date_last_modified::timestamp_ntz) as datestr,
 coalesce(mli.currency, c.currency) as currency_code,
 mli.uniq_key as booking_id,
 ml.master_lease_id as inquiry_id,
@@ -39,7 +40,7 @@ li.id as line_item_id
 ,to_date(rri.created_at::timestamp_ntz) as bill_date
 ,li.created_at::timestamp_ntz as created_timestamp
 ,li.updated_at::timestamp_ntz as updated_timestamp
-,current_date() as latest_updated_date
+,to_date(li.updated_at::timestamp_ntz) as datestr
 ,li.currency as currency_code
 ,i.uniq_key as booking_id
 ,i.id as inquiry_id
@@ -58,5 +59,5 @@ c.*
 from combined c
 
 {% if is_incremental() %}
-  where c.updated_timestamp::timestamp_ntz > (select dateadd(day, -1, max(updated_timestamp::timestamp_ntz)) from {{ this }}) 
+  where to_date(c.updated_timestamp::timestamp_ntz) >= CURRENT_TIMESTAMP() - INTERVAL '1 DAY' 
 {% endif %}
