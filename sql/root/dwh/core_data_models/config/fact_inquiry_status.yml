@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  ally:
+      dwh:
+       core_data_models:
+         file_name: fact_inquiry_status
+             description: This table helps users to understand the status of an inquiry at any given point in time. It includes data for both STR and LTR.
+
+                columns:
+                    - name: inquiry_id
+                      description: unique identifier for the inquiry
+                      tests:
+                          - not_null            
+
+                    - name: booking_id
+                      description: id that is generated if a booking is generated from the initial inquiry or lease agreement
+
+                    - name: unit_id
+                      description: id of the unit associated with the inquiry
+                      tests:
+                          - not_null  
+
+                    - name: booking_status
+                      description: status of the inquiry at a specific point in time
+                      tests:
+                          - not_null
+
+                    - name: update_timestamp
+                      description: timestamp of the last time the inquiry was updated
+                      tests:
+                          - not_null
+
+                    - name: rental_type
+                      description: LTR or STR
+                      tests:
+                          - not_null
+
+                    - name: datestr
+                      description: Partition column
+                      tests:
+                          - not_null
+
