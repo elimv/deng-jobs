@@ -84,3 +84,8 @@ models:
                       description: LTR or STR
                       tests:
                           - not_null
+
+                    - name: datestr
+                      description: Partition column
+                      tests:
+                          - not_null
