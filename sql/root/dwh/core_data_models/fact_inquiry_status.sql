@@ -14,7 +14,7 @@ str.unit_id,
 CASE WHEN str.state = 'booked' AND str.check_out_time <= CURRENT_TIMESTAMP() THEN 'completed'
     ELSE str.state
     END AS booking_status,
-str.updated_at:::timestamp_ntz AS update_timestamp,
+str.updated_at::timestamp_ntz AS update_timestamp,
 'STR' AS rental_type,
 to_date(updated_at) AS datestr
 
@@ -29,7 +29,7 @@ WHERE
 to_date(str.updated_at::timestamp_ntz) > (select dateadd(day, -1, max(update_timestamp::timestamp_ntz)) from {{ this }})
 
 {% endif %}
-
+)
 ,
 
 
