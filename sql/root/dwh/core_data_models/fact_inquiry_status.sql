@@ -54,6 +54,7 @@ from
 WHERE 
 to_date(ltr.updated_at::timestamp_ntz) >= CURRENT_TIMESTAMP() - INTERVAL '1 DAY'
 
+
 {% endif %}
 )
 
