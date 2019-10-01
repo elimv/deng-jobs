@@ -1,6 +1,6 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_currency --target dwh  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_currency --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
   - job_name: dim_currency

@@ -1,7 +1,8 @@
 
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        severity='warn'
     )
 }}
 
@@ -45,7 +46,7 @@ LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
 
 {% if is_incremental() %}
-  WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} )
+  WHERE u.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} )
 {% endif %}
 
 
