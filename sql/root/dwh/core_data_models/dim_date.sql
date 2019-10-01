@@ -19,7 +19,7 @@ dayofmonth(date::timestamp_ntz) as day_of_month,
 dayofyear(date::timestamp_ntz) as day_of_year,
 case  
 				when dayname(date::timestamp_ntz) in ('Sun', 'Sat') then 
-                 'Not-Weekday'
+                 'Weekend'
 				else 'Weekday' end as weekday_ind,
 case 
 				when month(date::timestamp_ntz) = 1 and day(date::timestamp_ntz) = 1 then  

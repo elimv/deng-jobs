@@ -44,7 +44,7 @@ models:
           description: number 1-365 for day number
 
         - name: weekday_ind
-          description: Will say "Weekday" for day_names mon - fri, and "Not-Weekday" for Sun and Sat
+          description: Will say "Weekday" for day_names mon - fri, and "Weekend" for Sun and Sat
 
         - name: us_holiday_ind
           description: Will say "Holiday" for the 10 US Holidays that Sonder recognizes, and "Not-Holiday" for all other days of the year.
