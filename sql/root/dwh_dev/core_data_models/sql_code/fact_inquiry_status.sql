@@ -47,7 +47,7 @@ updated_at::timestamp_ntz AS update_timestamp,
 to_date(updated_at) AS datestr
 
 from 
-{{source('flatbook','inquiries')}} ltr
+{{source('flatbook','lease_inquiries')}} ltr
 
 {% if is_incremental() %}
 
