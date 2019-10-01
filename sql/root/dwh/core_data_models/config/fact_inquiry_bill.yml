@@ -12,7 +12,8 @@ models:
         - name: created_timestamp
           description: the timestamp when flatbook created the record in upstream flatbook table
           tests:
-              - not_null
+              - not_null:
+                  severity: warn
         
         - name: updated_timestamp
           description: the timestamp when flatbook updated the record in upstream flatbook table
@@ -22,7 +23,7 @@ models:
         
         - name: guest_account_id
           description: The BEN Generated unique number that maps to dim_guest, where more descriptive information can be found about a guest and their Sonder account.
-          tests:
+          #tests:
               #- relationships:
                #   to: ref('dim_guest')
                 #  field: guest_account_id
@@ -57,6 +58,6 @@ models:
           description: the total value of the line item, represented in local currency
 
         - name: revenue_type
-          description: this column is manually populated with either "STR" or "LTR".  STR represents that the source data for this column comes from the refactored revenue tables built by the revenue team.  LTR signifies that the data comes from a mix of BEN inquiries data, with line item amount breakouts derived from NetSuite's billing schedule.  This is currently necessary as LTR is not on the Revenue Core team's roadmap, but may change in future releases of core data models. 
+          description: this column is manually populated with either "STR" or "LTR".  STR represents that the source data for this column comes from the refactored revenue tables built by the revenue team.  There is not currently a reliable data source for LTR, therefore it is not included in the first version of this table.
 
 
