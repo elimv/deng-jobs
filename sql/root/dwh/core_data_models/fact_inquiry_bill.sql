@@ -1,14 +1,13 @@
 {{
     config(
         materialized='incremental',
-        unique_key='line_item_id',
-        partition_by=['datestr'] 
+        unique_key='line_item_id'
     )
 }}
 
 with combined as(
 SELECT DISTINCT
-row_number() over ( order by bs.bill_date) as line_item_id,
+concat(000,row_number() over ( order by bs.bill_date)) as line_item_id,
 li.displayname as item_type,
 mli.account_id as guest_account_id,
 ml.unit_id as unit_id,
@@ -59,5 +58,5 @@ c.*
 from combined c
 
 {% if is_incremental() %}
-  where to_date(c.updated_timestamp::timestamp_ntz) >= CURRENT_TIMESTAMP() - INTERVAL '1 DAY' 
+  where c.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 {% endif %}
