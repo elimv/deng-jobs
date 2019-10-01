@@ -258,14 +258,15 @@ class S3ToSnowflake:
             cs = self.db.ctx.cursor()
             try:
                 sql = self.gen_sf_create_csv_file_format()
-                # print(sql)
+                print(sql)
                 cs.execute(sql)
                 sql = self.gen_sf_create_csv_stage()
-                # print(sql)
+                print(sql)
                 cs.execute(sql)
             except Exception as e:
                 # default error message
                 cs.close()
+                print(str(e))
                 return str(e)
             finally:
                 cs.close()
@@ -381,14 +382,16 @@ class S3ToSnowflake:
 
                 # execute copy command in snowflake to load data from staging area
                 sql = self.gen_sf_copy_load()
-                # print(sql)
+                print(sql)
                 cs.execute(sql)
 
                 # return copy output
                 result = self.ret_sf_load_result(last_load_time)
+                print(result)
 
             except Exception as e:
                 # default error message
+                print(str(e))
                 cs.close()
                 return str(e)
 
@@ -442,7 +445,7 @@ class S3ToSnowflake:
             print(result)
 
             # add comment in asana task with result if result is not empty, i.e. nothing loaded
-            if result.strip():
+            if result:
                 asana.asana.add_comment(task['gid'], str(result))
 
             # mark task resolved if one time load
