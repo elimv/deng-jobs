@@ -1,4 +1,3 @@
-
 {{
     config(
         materialized='incremental',
@@ -44,9 +43,23 @@ FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
+LEFT JOIN {{this}} t on u.id = t.id
 
 {% if is_incremental() %}
   WHERE u.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} )
+  AND(
+       u.internal_ref <> t.internal_ref OR
+       b.name <> t.building_name OR
+       COALESCE(b.street_address, u.street_address) <> t.street_address OR
+       u.brand_id <> t.brand_id OR
+       u.property_type <> t.property_type OR
+       u.life_status <> t.life_status OR
+       TO_DATE(u.availability_start_dt::timestamp_ntz) <> t.availability_start_date OR
+       TO_DATE(u.availability_end_dt::timestamp_ntz) <> t.availability_end_date OR
+       TO_DATE(u.bookable_at::timestamp_ntz )<> t.bookable_at OR
+       TO_DATE(u.final_guest_ready_dt::timestamp_ntz) <> t.final_guest_ready_date OR
+       ms.min_sign_date <> t.min_sign_date
+    )
 {% endif %}
 
 
