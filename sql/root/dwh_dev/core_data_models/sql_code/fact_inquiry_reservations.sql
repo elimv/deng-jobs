@@ -14,12 +14,12 @@ str.id AS inquiry_id,
 str.created_at AS create_timestamp,
 str.account_id AS guest_acct_id,
 str.unit_id,
-u.city_id,
+COALESCE(b.city_id,u.city_id) AS city_id,
 c.name AS city_name,
-c.country,
-u.latitude,
-u.longitude,
-c.timezone,
+COALESCE(c.country,b.country) AS country,
+COALESCE(b.latitude,u.latitude) AS latitude,
+COALESCE(b.longitude,u.longitude) AS longitude,
+COALESCE(c.timezone,b.timezone) AS timezone,
 COALESCE(str.quote_currency,c.currency) AS currency,
 COALESCE(str.final_gross_price,0) AS gross_booking_amt_local,
 str.check_in_dt AS checkin_date,
@@ -43,6 +43,11 @@ LEFT JOIN
 ON
 u.city_id = c.id
 
+LEFT JOIN 
+{{source('flatbook_public', 'buildings')}} b --buildings table not available in prod_repl.flatbook
+ON
+u.building_id = b.id
+
 {% if is_incremental() %}
 
 WHERE 
@@ -60,12 +65,12 @@ ltr.id AS inquiry_id,
 ltr.created_at AS create_timestamp,
 ltr.account_id AS guest_acct_id,
 ltr.unit_id,
-c.id AS city_id,
+COALESCE(b.city_id,u.city_id) AS city_id,
 ltr.city AS city_name,
-c.country,
-u.latitude,
-u.longitude,
-c.timezone,
+COALESCE(c.country,b.country) AS country,
+COALESCE(b.latitude,u.latitude) AS latitude,
+COALESCE(b.longitude,u.longitude) AS longitude,
+COALESCE(c.timezone,b.timezone) AS timezone,
 COALESCE(ltr.currency,c.currency) AS currency,
 COALESCE(ltr.rent_paid,0) AS gross_booking_amt_local,
 to_date(ltr.start_dt) AS checkin_date,
@@ -80,14 +85,19 @@ FROM
 {{source('flatbook','lease_inquiries')}} ltr
 
 LEFT JOIN
+{{source('flatbook','units')}} u
+ON
+u.id = ltr.unit_id
+
+LEFT JOIN
 {{source('flatbook','cities')}} c
 ON
 ltr.city = c.name
 
-LEFT JOIN
-{{source('flatbook','units')}} u
+LEFT JOIN 
+{{source('flatbook_public', 'buildings')}} b --buildings table not available in prod_repl.flatbook
 ON
-u.id = ltr.unit_id
+u.building_id = b.id
 
 {% if is_incremental() %}
 

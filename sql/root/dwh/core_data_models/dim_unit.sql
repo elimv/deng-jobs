@@ -17,13 +17,13 @@ SELECT
        u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
        u.internal_ref,
-       u.latitude,
-       u.longitude,
+       CCOALESCE(b.latitude,u.latitude) AS latitude,
+       COALESCE(b.longitude,u.longitude) AS longitude,
        u.building_id,
        b.name as building_name,
-       b.street_address,
-       b.postal_code,
-       COALESCE(u.city_id, b.city_id) as city_id,
+       COALESCE(b.street_address, u.street_address) AS street_address,
+       COALESCE(b.postal_code, u.postal_code) AS postal_code,
+       COALESCE(b.city_id, u.city_id) as city_id,
        c.name as city_name,
        coalesce(b.country, u.country) as country_name,
        coalesce(b.country_code, u.country_code) as country_code,
@@ -41,7 +41,7 @@ SELECT
        current_timestamp::timestamp_ntz as last_updated_at,
        to_date(u.updated_at) as datestr
 FROM {{source('flatbook', 'units')}} u
-LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id
+LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
 
