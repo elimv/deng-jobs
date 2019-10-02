@@ -17,7 +17,7 @@ SELECT
        u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
        u.internal_ref,
-       CCOALESCE(b.latitude,u.latitude) AS latitude,
+       COALESCE(b.latitude,u.latitude) AS latitude,
        COALESCE(b.longitude,u.longitude) AS longitude,
        u.building_id,
        b.name as building_name,
