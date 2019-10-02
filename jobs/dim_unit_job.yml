@@ -19,6 +19,6 @@ jobs:
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '10 */12 * * *' 
+      scheduler_interval: '10 */13 * * *' 
       catchup: False
       dagrun_timeout: timedelta(minutes=2)
