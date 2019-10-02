@@ -261,7 +261,7 @@ class S3ToSnowflake:
                 print(sql)
                 cs.execute(sql)
                 sql = self.gen_sf_create_csv_stage()
-                print(sql)
+                print(sql[:30])
                 cs.execute(sql)
             except Exception as e:
                 # default error message
