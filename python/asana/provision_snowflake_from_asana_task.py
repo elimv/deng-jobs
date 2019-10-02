@@ -27,10 +27,12 @@ asana_obj = AsanaBase(access_token_env=os.environ['ASANA_PAT'],
 #snowflake_obj = Snowflake(SF_USERNAME, SF_ACCOUNT)
 snowflake_obj = SonderSnowflake(
     user=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_USER'],
+    password=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_PW'],
+    warehouse='data_etl',
     account='yq44389.us-east-1',
     role='ACCOUNTADMIN',
-    password=os.environ['AIRFLOW_SNOWFLAKE_ACCTADMIN_PW']
-)  # TODO: need to fill in priv_key_info
+    database='dwh',
+    schema='airdna')  # TODO: need to fill in priv_key_info
 '''[completed_since] : {String} Only return tasks that are either incomplete or that have been completed since this time.'''
 tasks = asana_obj.get_tasks_by_project(
     project_name='Snowflake Access Requests',
