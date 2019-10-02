@@ -25,7 +25,7 @@ case
 				when month(date::timestamp_ntz) = 1 and day(date::timestamp_ntz) = 1 then  
 				'Holiday'
                 
-                when week(date::timestamp_ntz) = 3 and dayname(date::timestamp_ntz) = 'Mon' then  
+                when month(date::timestamp_ntz) = 1 and dayname(date::timestamp_ntz) = 'Mon' and day(date::timestamp_ntz) between 15 and 21 then  
 				'Holiday'
                 
                 when month(date::timestamp_ntz) = 5 and dayname(date::timestamp_ntz) = 'Mon' and day(date::timestamp_ntz) > 24 then  
@@ -46,10 +46,13 @@ case
                 when month(date::timestamp_ntz) = 11 and dayname(date::timestamp_ntz) = 'Fri' and day(date::timestamp_ntz) between 23 and 29 then  
 				'Holiday'
                 
-                when month(date::timestamp_ntz) = 12 and day(date::timestamp_ntz) in (24,25) and dayname(date::timestamp_ntz) = 'Fri' then  
+                when month(date::timestamp_ntz) = 12 and day(date::timestamp_ntz) = 24 and dayname(date::timestamp_ntz) = 'Fri' then  
 				'Holiday'
                 
-                when month(date::timestamp_ntz) = 12 and day(date::timestamp_ntz) in (26,25) and dayname(date::timestamp_ntz) = 'Mon' then  
+                when month(date::timestamp_ntz) = 12 and day(date::timestamp_ntz) = 26 and dayname(date::timestamp_ntz) = 'Mon' then  
+				'Holiday'
+                
+                when month(date::timestamp_ntz) = 12 and day(date::timestamp_ntz) = 25 and dayname(date::timestamp_ntz) not in ('Sun', 'Sat') then  
 				'Holiday'
 				
 				else
