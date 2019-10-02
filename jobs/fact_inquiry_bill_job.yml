@@ -14,10 +14,11 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1' #Santosh removing this
       email:
-        - krsitin.sapelak@sonder.com
+        - kristin.sapelak@sonder.com
+        - erica.washington@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '0 */12 * * *' 
+      scheduler_interval: '40 */12 * * *' 
       catchup: False
       dagrun_timeout: timedelta(minutes=2)

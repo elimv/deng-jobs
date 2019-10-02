@@ -15,6 +15,7 @@ jobs:
       start_date: '2015-9-1' #Santosh removing this
       email:
         - erica.washington@sonder.com
+        - kristin.sapelak@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
