@@ -13,8 +13,6 @@ WITH  min_signed as
 
 SELECT 
        u.id,
-       u.created_at::timestamp_ntz as created_timestamp,
-       u.updated_at::timestamp_ntz as updated_timestamp,
        u.internal_ref,
        COALESCE(b.latitude,u.latitude) AS latitude,
        COALESCE(b.longitude,u.longitude) AS longitude,
@@ -39,6 +37,8 @@ SELECT
        ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as last_updated_at,
        to_date(u.updated_at) as datestr
+       u.created_at::timestamp_ntz as created_timestamp,
+       u.updated_at::timestamp_ntz as updated_timestamp,
 FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
