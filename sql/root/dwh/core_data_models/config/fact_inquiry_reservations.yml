@@ -33,7 +33,7 @@ models:
             - not_null:
                 severity: warn
 
-        - name: city_name
+        - name: city
           description: name of the city in which the unit in question is located
 
   
@@ -87,6 +87,15 @@ models:
 
         - name: update_timestamp
           description: Timestamp of the last time the inquiry was updated
+
+        - name: inquiry_status
+          description: Status of the inquiry at a specific point time 
+
+        - name: rental_site_id
+          description: id of the OTA site through which the booking was made
+
+        - name: rental_site_name
+          description: Name of the OTA site through which the booking was made 
 
         - name: rental_type
           description: LTR or STR
