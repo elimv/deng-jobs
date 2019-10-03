@@ -2,7 +2,7 @@ version: 2
 
 models:
 
-  - name: dim_unit
+  - name: dim_unit_current
     description: This table will only contain 1 row for each unit id with only the most current information about that unit.  
  
   - name: dim_unit
