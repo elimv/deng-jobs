@@ -31,8 +31,8 @@ jobs:
       - run:                                                            
           name: Copy deng-jobs.yml to s3                                
           command: |                                                    
-            aws s3 sync jobs s3://data-config/ally/jobs/deng-base/ --delete
-                                                                        
+            aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
+
 
 workflows:
   version: 2
