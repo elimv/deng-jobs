@@ -14,7 +14,7 @@ jobs:
           working_directory: /       
           command: |                 
             sudo pip install pyyaml
-            pip install dbt
+            sudo pip install dbt
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
