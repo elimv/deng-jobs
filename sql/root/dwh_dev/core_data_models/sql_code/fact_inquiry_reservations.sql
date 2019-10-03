@@ -58,7 +58,7 @@ str.rental_site_id = r.id
 {% if is_incremental() %}
 
 WHERE 
-str.updated_at::timestamp_ntz > (select max(update_timestamp::timestamp_ntz) from {{ this }} ) 
+str.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 AND
 to_date(str.updated_at) >= '2017-01-01' --hard coding date to exclude historical data with sparse completeness
 
@@ -116,7 +116,7 @@ ltr.rental_site_id = r.id
 {% if is_incremental() %}
 
 WHERE 
-ltr.updated_at::timestamp_ntz > (select max(update_timestamp::timestamp_ntz) from {{ this }} ) 
+ltr.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 AND
 to_date(ltr.updated_at) >= '2017-01-01' --hard coding date to exclude historical data with sparse completeness
 

@@ -85,7 +85,7 @@ models:
         - name: booked_at
           description: For STR, timestamp at which the booking_id was generated; for LTR, the created_at timestamp for the lease
 
-        - name: update_timestamp
+        - name: updated_timestamp
           description: Timestamp of the last time the inquiry was updated
 
         - name: inquiry_status
