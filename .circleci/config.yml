@@ -18,6 +18,10 @@ jobs:
           name: Validate YML files # This should ideally be just nosetests
           command: |
             sh validate_yml.sh
+      - run:
+          name: Run dbt tests # This should ideally be just nosetests
+          command: |
+            dbt test --profiles-dir .dbt
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
