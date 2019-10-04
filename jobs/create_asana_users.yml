@@ -8,7 +8,7 @@ jobs:
       - ASANA_PAT
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
-      - CONFIG_ENV=prod
+      - CONFIG_ENV:prod
     execution_order:
       - run_asana
     scheduler_args:
