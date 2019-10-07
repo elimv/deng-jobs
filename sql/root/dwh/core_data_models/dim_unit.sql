@@ -35,13 +35,14 @@ SELECT
          ELSE 'STR' END AS rental_type,
        TO_DATE(u.availability_start_dt::timestamp_ntz) as availability_start_date, 
        TO_DATE(u.availability_end_dt::timestamp_ntz) as availability_end_date,
-       TO_DATE(u.bookable_at::timestamp_ntz )as bookable_at,
+       TO_DATE(u.bookable_at::timestamp_ntz )as bookable_date,
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as last_updated_at,
-       to_date(u.updated_at) as datestr,
        u.created_at::timestamp_ntz as created_timestamp,
-       u.updated_at::timestamp_ntz as updated_timestamp
+       u.updated_at::timestamp_ntz as updated_timestamp,
+       to_date(u.updated_at) as datestr
+
 FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
