@@ -55,7 +55,7 @@ LEFT JOIN {{this}} t on u.id = t.id
        u.internal_ref <> t.internal_ref OR
        b.name <> t.building_name OR
        COALESCE(b.street_address, u.street_address) <> t.street_address OR
-       n.name <> t.neighborhood OR
+       n.name <> t.name OR
        u.property_type <> t.property_type OR
        u.life_status <> t.life_status OR
        TO_DATE(u.availability_start_dt::timestamp_ntz) <> t.availability_start_date OR
