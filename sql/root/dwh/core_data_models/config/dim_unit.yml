@@ -43,6 +43,9 @@ models:
         - name: building_ref
           description:  This column is derived from the middle portion of the internal_ref.
 
+        - name: source
+          description: this is taken directly from flatbook.  There are currently 4 sources - hotel, sublet, lease, and partnership.  Only Lease and partnership are currently included in metrics.
+
         - name: building_name
           description: The building name listed in Flatbook
 

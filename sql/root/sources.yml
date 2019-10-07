@@ -55,6 +55,7 @@ sources:
       - name: internal_holds
       - name: internal_hold_types
       - name: let_entries
+      - name: sources
         description: let_entries table description
         columns:
           - name: id
