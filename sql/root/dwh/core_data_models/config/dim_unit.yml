@@ -76,7 +76,7 @@ models:
         - name: availability_end_date
           description: This is the date the lease ends.
 
-        - name: bookable_at
+        - name: bookable_date
           description: This is the first date, after final_guest_ready_date that represents three things - 1) we can legally  host guests, usually after we have a certificate of occupancy, 2) The unit is priced, and 3) The unit is listed on at least one OTA.
 
         - name: final_guest_ready_date

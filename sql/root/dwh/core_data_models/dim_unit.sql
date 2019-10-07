@@ -61,10 +61,10 @@ LEFT JOIN {{this}} t on u.id = t.id
        u.life_status <> t.life_status OR
        TO_DATE(u.availability_start_dt::timestamp_ntz) <> t.availability_start_date OR
        TO_DATE(u.availability_end_dt::timestamp_ntz) <> t.availability_end_date OR
-       TO_DATE(u.bookable_at::timestamp_ntz )<> t.bookable_at OR
+       TO_DATE(u.bookable_at::timestamp_ntz )<> t.bookable_date OR
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) <> t.final_guest_ready_date OR
        ms.min_sign_date <> t.min_sign_date
-    )
+     )
 {% endif %}
 
 
