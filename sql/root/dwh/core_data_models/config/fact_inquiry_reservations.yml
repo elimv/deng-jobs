@@ -61,8 +61,8 @@ models:
             - not_null:
                 severity: warn
 
-        - name: currency
-          description: currency in which the quote was given for this inquiry or lease
+        - name: currency_code
+          description: id of the currency in which the quote was given for this inquiry or lease
           tests:
             - not_null:
                 severity: warn
