@@ -56,7 +56,7 @@ LEFT JOIN {{this}} t on u.id = t.id
        u.internal_ref <> t.internal_ref OR
        b.name <> t.building_name OR
        COALESCE(b.street_address, u.street_address) <> t.street_address OR
-       n.name <> t.neighborhood OR
+       n.name <> t.name OR
        u.property_type <> t.property_type OR
        u.life_status <> t.life_status OR
        TO_DATE(u.availability_start_dt::timestamp_ntz) <> t.availability_start_date OR
@@ -64,7 +64,7 @@ LEFT JOIN {{this}} t on u.id = t.id
        TO_DATE(u.bookable_at::timestamp_ntz )<> t.bookable_date OR
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) <> t.final_guest_ready_date OR
        ms.min_sign_date <> t.min_sign_date
-    )
+     )
 {% endif %}
 
 
