@@ -15,6 +15,7 @@ SELECT
        u.internal_ref,
        rtrim(REGEXP_SUBSTR(u.internal_ref, '^\\D{3,5}[[:space:]]{1}\\-[[:space:]]{1,2}(\\D{1,2}[[:space:]]{1}\\-[[:space:]]{1}){0,1}[A-Z0-9]+([[:space:]])?'), ' - ')::text as building_ref,
        s.name as source,
+       u.source_id,
        COALESCE(b.latitude,u.latitude) AS latitude,
        COALESCE(b.longitude,u.longitude) AS longitude,
        u.building_id,

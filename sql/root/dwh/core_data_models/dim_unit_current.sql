@@ -11,6 +11,7 @@ SELECT DISTINCT
        internal_ref,
        building_ref,
        source,
+       source_id,
        latitude,
        longitude,
        building_id,
@@ -39,9 +40,10 @@ SELECT DISTINCT
        max(updated_timestamp) as updated_timestamp
 FROM {{ref('dim_unit')}} 
 
-{% if is_incremental() %}
+
   WHERE updated_timestamp > (select max(updated_timestamp::timestamp_ntz) from {{ this }})
 
+
 GROUP BY
-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28
-  {% endif %}
+1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
+
