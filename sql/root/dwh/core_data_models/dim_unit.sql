@@ -39,7 +39,7 @@ SELECT
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as last_updated_at,
-              u.created_at::timestamp_ntz as created_timestamp,
+       u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
        to_date(u.updated_at) as datestr
 
