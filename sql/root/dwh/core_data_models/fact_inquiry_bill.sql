@@ -26,6 +26,17 @@ JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rri.ID = li.invoi
 JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
 LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
 LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
+  JOIN (
+    SELECT 
+    i.id, 
+    max(li.created_at::timestamp_ntz) as created_at 
+    FROM {{source('flatbook', 'inquiries')}} i
+    JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id
+    JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rri.ID = li.invoice_id
+      group by i.id) as a  
+  on
+   li.created_at::timestamp_ntz >= timestampadd('hour',-1,a.created_at::timestamp_ntz)
+  and i.id = a.id
 WHERE li.invoice_type = 'Revenue::ReceivableInvoice'
 AND to_date(li.created_at::timestamp_ntz) > '2019-09-29'
 
