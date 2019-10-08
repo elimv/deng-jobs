@@ -14,6 +14,8 @@ SELECT
        u.id,
        u.internal_ref,
        rtrim(REGEXP_SUBSTR(u.internal_ref, '^\\D{3,5}[[:space:]]{1}\\-[[:space:]]{1,2}(\\D{1,2}[[:space:]]{1}\\-[[:space:]]{1}){0,1}[A-Z0-9]+([[:space:]])?'), ' - ')::text as building_ref,
+       s.name as source,
+       u.source_id,
        COALESCE(b.latitude,u.latitude) AS latitude,
        COALESCE(b.longitude,u.longitude) AS longitude,
        u.building_id,
@@ -47,6 +49,7 @@ FROM {{source('flatbook', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
+LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
 LEFT JOIN {{this}} t on u.id = t.id
 
