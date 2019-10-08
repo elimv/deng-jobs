@@ -34,5 +34,5 @@ WHERE created_order = 1
 
 
 {% if is_incremental() %}
-  AND li.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
+  AND updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 {% endif %}
