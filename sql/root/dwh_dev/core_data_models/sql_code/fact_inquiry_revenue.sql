@@ -27,7 +27,7 @@ fb.inquiry_id = i.inquiry_id
 LEFT JOIN
 {{source('flatbook','units')}} u
 ON
-i.unit_id = u.id WHERE u.source_id IN (2,4)
+i.unit_id = u.id 
 
 LEFT JOIN
 {{source('flatbook','cities')}} c
@@ -48,6 +48,8 @@ AND
 to_date(fb.updated_timestamp) >= '2017-01-01'
 AND
 i.reservation_status = 'completed'
+AND
+u.source_id IN (2,4)
 {% endif %}
 
 GROUP BY 1,2,3,4,5,6,8
