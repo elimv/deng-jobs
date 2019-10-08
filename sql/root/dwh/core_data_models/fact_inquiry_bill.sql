@@ -20,7 +20,7 @@ SELECT * FROM (
     ,'STR' as revenue_type
     ,li.created_at::timestamp_ntz as created_timestamp
     ,li.updated_at::timestamp_ntz as updated_timestamp
-    ,rank() over (partition by concat(i.id, lit.item_type) order by li.created_at) as created_order
+    ,row_number() over (partition by concat(i.id, lit.item_type) order by li.created_at desc) as created_order
     
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id
