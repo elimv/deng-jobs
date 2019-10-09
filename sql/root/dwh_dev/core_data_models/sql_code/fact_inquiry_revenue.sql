@@ -41,9 +41,9 @@ u.building_id = b.id
 
 {% if is_incremental() %}
 WHERE
-fb.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
+fb.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ref('fact_inquiry_bill')}}) 
 AND
-i.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
+i.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ref('fact_inquiry_reservations')}}) 
 AND
 to_date(fb.updated_timestamp) >= '2017-01-01'
 AND
