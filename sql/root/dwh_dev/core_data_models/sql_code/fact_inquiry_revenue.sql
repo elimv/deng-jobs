@@ -47,7 +47,7 @@ i.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_nt
 AND
 to_date(fb.updated_timestamp) >= '2017-01-01'
 AND
-i.reservation_status = 'completed'
+i.inquiry_status = 'completed'
 AND
 u.source_id IN (2,4)
 {% endif %}
