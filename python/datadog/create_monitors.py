@@ -1,11 +1,11 @@
 import yaml
-from s3 import S3
+from s3_hook import S3Hook
 from datadog import initialize, api
 import yaml
 import json
 import boto3
 import base64
-from os import path
+import os
 from collections import OrderedDict
 
 
@@ -26,9 +26,11 @@ configs = []
 new_message = ""
 
 S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
-s3_hook = S3(aws_default_region='us-east-1')
-s3_keys = s3_hook.ret_list_file_names(bucket_name=S3_BUCKET_NAME,
-                                      prefix="ally/jobs")
+
+s3_hook = S3Hook(aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
+                 aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                 aws_session_token=os.environ['AWS_SESSION_TOKEN'])
+s3_keys = s3_hook.list_keys(bucket_name=S3_BUCKET_NAME, prefix="ally/jobs")
 print("List of jobs to create: {}".format(s3_keys))
 
 for s3_key in s3_keys:
