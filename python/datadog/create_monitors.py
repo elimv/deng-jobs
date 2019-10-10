@@ -35,7 +35,7 @@ print("List of jobs to create: {}".format(s3_keys))
 
 for s3_key in s3_keys:
     if ".yml" not in s3_key:
-        print("Skipping s3_key: {}").format(s3_key)
+        print("Skipping s3_key: {}".format(s3_key))
         continue
     job_config = s3_hook.read_key(key=s3_key, bucket_name=S3_BUCKET_NAME)
     parsed_job_config = ordered_load(job_config, yaml.SafeLoader)
