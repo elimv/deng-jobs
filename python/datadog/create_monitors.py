@@ -27,9 +27,9 @@ new_message = ""
 
 S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
 
-s3_hook = S3Hook(aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                 aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-                 aws_session_token=os.environ['AWS_SESSION_TOKEN'])
+s3_hook = S3Hook(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                 aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                 aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
 s3_keys = s3_hook.list_keys(bucket_name=S3_BUCKET_NAME, prefix="ally/jobs")
 print("List of jobs to create: {}".format(s3_keys))
 
