@@ -51,9 +51,9 @@ LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN min_signed ms ON ms.unit_id = u.id
-LEFT JOIN {{this}} t on u.id = t.id
 
 {% if is_incremental() %}
+LEFT JOIN {{this}} t on u.id = t.id
   WHERE u.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} )
   AND(
        u.internal_ref <> t.internal_ref OR
