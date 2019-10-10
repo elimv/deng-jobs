@@ -48,7 +48,7 @@ for s3_key in s3_keys:
     email_list = job['scheduler_args']['email']
     email_list = ['@' + email for email in email_list]
     email_list_str = " ".join(email_list)
-    new_message = new_message + '{{#is_match "event.title" "{}"}}{{event.title}} {{event.text}}   {} {{/is_match}} \n'.format(
+    new_message = new_message + '{{{{#is_match "event.title" "{}"}}}} {{{{event.title}}}} {{{{event.text}}}}   {} {{{{/is_match}}}} \n'.format(
         "airflow.jobs." + dag_id, email_list_str)
 
 options = {
