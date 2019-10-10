@@ -8,7 +8,8 @@ new_message = ""
 
 S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
 s3_hook = S3(aws_default_region='us-east-1')
-s3_keys = s3_hook.ret_list_file_names(bucket_name=S3_BUCKET_NAME, prefix="ally/jobs")
+s3_keys = s3_hook.ret_list_file_names(bucket_name=S3_BUCKET_NAME,
+                                      prefix="ally/jobs")
 print("List of jobs to create: {}".format(s3_keys))
 
 for s3_key in s3_keys:
@@ -71,7 +72,7 @@ if new_message != message:
             print(new_message.strip())
             print("raise error")
         if updated_message.strip() != new_message.strip():
-            rasie Exception("monitor was unable to be updated")
+            print("monitor was unable to be updated")
 
     print("successfully updated on the retry: {}".format(retry))
     print(response)
