@@ -33,7 +33,7 @@ models:
             - not_null:
                 severity: warn
 
-        - name: city_name
+        - name: city
           description: name of the city in which the unit in question is located
 
   
@@ -61,8 +61,8 @@ models:
             - not_null:
                 severity: warn
 
-        - name: currency
-          description: currency in which the quote was given for this inquiry or lease
+        - name: currency_code
+          description: id of the currency in which the quote was given for this inquiry or lease
           tests:
             - not_null:
                 severity: warn
@@ -85,8 +85,17 @@ models:
         - name: booked_at
           description: For STR, timestamp at which the booking_id was generated; for LTR, the created_at timestamp for the lease
 
-        - name: update_timestamp
+        - name: updated_timestamp
           description: Timestamp of the last time the inquiry was updated
+
+        - name: inquiry_status
+          description: Status of the inquiry at a specific point time 
+
+        - name: rental_site_id
+          description: id of the OTA site through which the booking was made
+
+        - name: rental_site_name
+          description: Name of the OTA site through which the booking was made 
 
         - name: rental_type
           description: LTR or STR

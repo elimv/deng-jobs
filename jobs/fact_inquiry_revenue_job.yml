@@ -1,9 +1,9 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models.sql_code.fact_inquiry_status --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models.fact_inquiry_revenue --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: fact_inquiry_status
+  - job_name: fact_inquiry_revenue
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
@@ -14,11 +14,11 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1' #Santosh removing this
       email:
-        - erica.washington@sonder.com
         - kristin.sapelak@sonder.com
+        - erica.washington@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '30 */12 * * *' 
+      scheduler_interval: '45 */9 * * *'
       catchup: False
       dagrun_timeout: timedelta(minutes=2)
