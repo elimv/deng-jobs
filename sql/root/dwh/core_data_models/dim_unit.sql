@@ -76,7 +76,19 @@ SELECT
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
-       row_number() over (partition by u.id order by u.updated_at::timestamp_ntz desc) as row_number,
+       row_number() over (partition by concat(u.id,
+                                              coalesce(u.internal_ref,''),
+                                              coalesce(b.name,''),
+                                              COALESCE(b.street_address, u.street_address),
+                                              coalesce(n.name,''),
+                                              coalesce(u.property_type,''),
+                                              coalesce(u.life_status,''),
+                                              coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01'),
+                                              coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01'),
+                                              coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01'),
+                                              coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'), 
+                                              coalesce(ms.min_sign_date,'2001-01-01'))
+        order by u.updated_at::timestamp_ntz desc) as row_number,
        to_date(u.updated_at) as datestr
 
 FROM {{source('flatbook', 'units')}} u
