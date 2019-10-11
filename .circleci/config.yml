@@ -14,11 +14,15 @@ jobs:
           working_directory: /       
           command: |                 
             sudo pip install pyyaml
+            sudo pip install dbt
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
             sh validate_yml.sh
-
+      - run:
+          name: Run dbt compile # This should ideally be just nosetests
+          command: |
+            cd sql && dbt compile --profiles-dir .dbt --target circleci
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
@@ -43,7 +47,7 @@ workflows:
       - deploy_to_s3:           
           name: "Deploy to S3"  
           requires:             
-            - build_and_test    
+            - build_and_test
           filters:              
             branches:           
               only: master
