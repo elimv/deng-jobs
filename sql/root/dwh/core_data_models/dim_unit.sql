@@ -108,7 +108,7 @@ LEFT JOIN {{this}} t on u.id = t.id
        coalesce(n.name,'') <> coalesce(t.neighborhood,'') OR
        coalesce(u.property_type,'') <> coalesce(t.property_type,'') OR
        coalesce(u.life_status,'') <> coalesce(t.life_status,'') OR
-       coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01') <> coalesce(t.availability_start_date, '2001-01-01') OR
+       coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01') <> coalesce(t.availability_start_date, '2001-01-01') OR -- adding arbitrary dates here to ensure this logic captures nulls
        coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.availability_end_date,'2001-01-01') OR
        coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01')<> coalesce(t.bookable_date,'2001-01-01') OR
        coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.final_guest_ready_date,'2001-01-01') OR
