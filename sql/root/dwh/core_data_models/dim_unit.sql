@@ -4,7 +4,40 @@
     )
 }}
 
+SELECT  
+       id,
+       internal_ref,
+       building_ref,
+       source,
+       source_id,
+       latitude,
+       longitude,
+       building_id,
+       building_name,
+       street_address,
+       postal_code,
+       city_id,
+       city,
+       neighborhood,
+       country_name,
+       country_code,
+       timezone,
+       property_type,
+       bedroom_count,
+       sleeps,
+       life_status,
+       rental_type,
+       availability_start_date, 
+       availability_end_date,
+       bookable_date,
+       final_guest_ready_date,
+       min_sign_date,
+       last_updated_at,
+       created_timestamp,
+       updated_timestamp,
+       datestr
 
+FROM(
 WITH  min_signed as
   (SELECT unit_id , min(sign_date) AS min_sign_date
    FROM prod_repl.flatbook_public.contracts
@@ -43,6 +76,7 @@ SELECT
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
+       row_number() over (partition by u.id order by u.updated_at::timestamp_ntz desc) as row_number,
        to_date(u.updated_at) as datestr
 
 FROM {{source('flatbook', 'units')}} u
@@ -56,19 +90,21 @@ LEFT JOIN min_signed ms ON ms.unit_id = u.id
 LEFT JOIN {{this}} t on u.id = t.id
   WHERE u.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} )
   AND(
-       u.internal_ref <> t.internal_ref OR
-       b.name <> t.building_name OR
-       COALESCE(b.street_address, u.street_address) <> t.street_address OR
-       n.name <> t.neighborhood OR
-       u.property_type <> t.property_type OR
-       u.life_status <> t.life_status OR
-       TO_DATE(u.availability_start_dt::timestamp_ntz) <> t.availability_start_date OR
-       TO_DATE(u.availability_end_dt::timestamp_ntz) <> t.availability_end_date OR
-       TO_DATE(u.bookable_at::timestamp_ntz )<> t.bookable_date OR
-       TO_DATE(u.final_guest_ready_dt::timestamp_ntz) <> t.final_guest_ready_date OR
-       ms.min_sign_date <> t.min_sign_date
+       coalesce(u.internal_ref,'') <> coalesce(t.internal_ref,'') OR
+       coalesce(b.name,'') <> coalesce(t.building_name,'') OR
+       COALESCE(b.street_address, u.street_address) <> coalesce(t.street_address,'') OR
+       coalesce(n.name,'') <> coalesce(t.neighborhood,'') OR
+       coalesce(u.property_type,'') <> coalesce(t.property_type,'') OR
+       coalesce(u.life_status,'') <> coalesce(t.life_status,'') OR
+       coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01') <> coalesce(t.availability_start_date, '2001-01-01') OR
+       coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.availability_end_date,'2001-01-01') OR
+       coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01')<> coalesce(t.bookable_date,'2001-01-01') OR
+       coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.final_guest_ready_date,'2001-01-01') OR
+       coalesce(ms.min_sign_date,'2001-01-01') <> coalesce(t.min_sign_date,'2001-01-01')
      )
-{% endif %}
+  {% endif %}
+     ) WHERE row_number = 1
+
 
 
 
