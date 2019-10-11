@@ -20,7 +20,7 @@ jobs:
           command: |
             sh validate_yml.sh
       - run:
-          name: Run dbt tests # This should ideally be just nosetests
+          name: Run dbt compile # This should ideally be just nosetests
           command: |
             cd sql && dbt compile --profiles-dir .dbt --target circleci
   deploy_to_s3:                                                         
