@@ -100,7 +100,7 @@ LEFT JOIN min_signed ms ON ms.unit_id = u.id
 
 {% if is_incremental() %}
 LEFT JOIN (select * from {{this}} 
-           where last_updated_at::timestamp_ntz > (select timestampadd(hour,-1,max(last_updated_at::timestamp_ntz)) from {{this}})) t on u.id = t.id 
+           where last_updated_at::timestamp_ntz = (select max(last_updated_at::timestamp_ntz) from {{this}})) t on u.id = t.id 
   WHERE u.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) -- ensuring that only changes since the last table refresh in the subset of attributes we're pulling flatbook.units will be added to dim_unit
   AND(
        coalesce(u.internal_ref,'') <> coalesce(t.internal_ref,'') OR
