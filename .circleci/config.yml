@@ -33,7 +33,6 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
-            sudo pip install dbt
       - run:                                                            
           name: Copy deng-jobs.yml to s3                                
           command: |                                                    
@@ -54,6 +53,7 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
+            sudo pip install dbt
       - run:                                                            
           name: Push dbt docs to s3
           command: |
