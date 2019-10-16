@@ -69,8 +69,8 @@ workflows:
       - build_and_test
       - deploy_dbt_docs_to_s3:           
           name: "Deploy dbt docs to s3"  
-          requires:             
-            - build_and_test
+          #requires:             
+            #- build_and_test
       - deploy_to_s3:           
           name: "Deploy to S3"  
           requires:             
