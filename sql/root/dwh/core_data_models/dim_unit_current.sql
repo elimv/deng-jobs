@@ -7,7 +7,7 @@
 
 
 SELECT DISTINCT
-       id,
+       u.id,
        internal_ref,
        building_ref,
        source,
@@ -36,12 +36,21 @@ SELECT DISTINCT
        min_sign_date,
        last_updated_at,
        created_timestamp,
-       max(updated_timestamp) as updated_timestamp,
+       max(u.updated_timestamp) as updated_timestamp,
        datestr
-FROM {{ref('dim_unit')}} 
+FROM {{ref('dim_unit')}} as u 
+JOIN
+(select 
+  id,
+  updated_timestamp,
+row_number() over (partition by id order by updated_timestamp desc) as row_number
+from {{ref('dim_unit')}}) as o 
+    on u.id = o.id 
+    and o.updated_timestamp::timestamp_ntz = u.updated_timestamp::timestamp_ntz
 
 {% if is_incremental() %}
-  WHERE updated_timestamp > (select max(updated_timestamp::timestamp_ntz) from {{ this }})
+  WHERE u.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }})
+AND o.row_number = 1
 {% endif %}
 
 GROUP BY
