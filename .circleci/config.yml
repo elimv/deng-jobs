@@ -53,8 +53,8 @@ jobs:
           name: Push dbt docs to s3
           command: |
             cd sql
-            dbt docs generate
-            dbt docs serve
+            dbt docs generate --profiles-dir .dbt --target circleci
+            dbt docs serve --profiles-dir .dbt --target circleci
             aws s3 sync target s3://sonder-data-dictionary/ --delete
 
 
