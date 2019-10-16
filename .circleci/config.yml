@@ -37,13 +37,7 @@ jobs:
           name: Copy deng-jobs.yml to s3                                
           command: |                                                    
             aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
-      - run:                                                            
-          name: Push dbt docs to s3
-          command: |
-            cd sql
-            dbt docs generate
-            dbt docs serve
-            aws s3 sync target s3://sonder-data-dictionary/ --delete
+
   deploy_dbt_docs_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
@@ -58,9 +52,10 @@ jobs:
       - run:                                                            
           name: Push dbt docs to s3
           command: |
+            cd sql
             dbt docs generate
             dbt docs serve
-            aws s3 sync sql/target s3://sonder-data-dictionary/ --delete
+            aws s3 sync target s3://sonder-data-dictionary/ --delete
 
 
 workflows:
