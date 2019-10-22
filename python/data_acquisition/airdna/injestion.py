@@ -15,7 +15,7 @@ def read_file(dir_path, file_name):
     return output
 
 
-S3Hook = S3Hook()
+s3_connection = S3Hook()
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -89,7 +89,8 @@ def main():
         staging_schema.metadata = {}
         #latest_table_schema.columns.append(['snapshot_date', 'date'])
         latest_table_schema = None
-        for s3_key in S3.list_keys(BUCKET_NAME, prefix=s3_file_key_full):
+        for s3_key in s3_connection.list_keys(BUCKET_NAME,
+                                              prefix=s3_file_key_full):
             report_date = s3_key.split("_")[-1].split(".")[0]
             try:
                 # only work on csv files
@@ -126,20 +127,20 @@ def main():
                            staging_table=staging_table,
                            yyyy_mm_dd=report_date))
 
-                S3.copy_object(
+                s3_connection.copy_object(
                     BUCKET_NAME, s3_key, BUCKET_NAME,
                     s3_key.replace("working",
                                    "done/report_date={}").format(report_date))
-                S3.delete_object(BUCKET_NAME, s3_key)
+                s3_connection.delete_object(BUCKET_NAME, s3_key)
                 LOG.info("Move to new dest")
             except Exception as e:
                 print("Moving to file to failed")
-                S3.copy_object(
+                s3_connection.copy_object(
                     BUCKET_NAME, s3_key, BUCKET_NAME,
                     s3_key.replace(
                         "working",
                         "failed/report_date={}").format(report_date))
-                S3.delete_object(BUCKET_NAME, s3_key)
+                s3_connection.delete_object(BUCKET_NAME, s3_key)
                 raise e
             break
     LOG.info("All done :D")
