@@ -13,7 +13,7 @@ SELECT
 str.id AS inquiry_id,
 str.created_at AS create_timestamp,
 str.account_id AS guest_acct_id,
-str.unit_id,
+COALESCE(str.unit_id,u.id) AS unit_id,
 COALESCE(b.city_id,u.city_id) AS city_id,
 c.name AS city,
 COALESCE(c.country,b.country) AS country,
@@ -29,7 +29,11 @@ CASE WHEN str.state = 'booked' AND str.check_out_time <= CURRENT_TIMESTAMP() THE
     END AS inquiry_status,
 str.rental_site_id,
 r.name AS rental_site_name,
-'STR' AS revenue_type,
+CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'LTR'
+	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partner_inquiry'
+	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employee_inquiry'
+     ELSE 'STR' 
+     END AS inquiry_type,
 to_date(str.updated_at) AS datestr
 
 FROM
@@ -38,7 +42,7 @@ FROM
 LEFT JOIN
 {{source('flatbook','units')}} u
 ON
-str.unit_id = u.id AND u.source_id IN (2,4)
+str.unit_id = u.id
 
 LEFT JOIN
 {{source('flatbook','cities')}} c
@@ -60,7 +64,7 @@ str.rental_site_id = r.id
 WHERE 
 str.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 AND
-to_date(str.updated_at) >= '2017-01-01' --hard coding date to exclude historical data with sparse completeness
+to_date(str.updated_at) >= '2017-07-01' --hard coding date to exclude historical data with sparse completeness
 
 {% endif %}
 ) 
@@ -73,7 +77,7 @@ SELECT
 ltr.id AS inquiry_id,
 ltr.created_at AS create_timestamp,
 ltr.account_id AS guest_acct_id,
-ltr.unit_id,
+COALESCE(ltr.unit_id,u.id) AS unit_id,
 COALESCE(b.city_id,u.city_id) AS city_id,
 COALESCE(c.name,ltr.city) AS city,
 COALESCE(c.country,b.country) AS country,
@@ -87,7 +91,7 @@ ltr.updated_at AS updated_timestamp,
 ltr.state AS inquiry_status,
 ltr.rental_site_id,
 r.name AS rental_site_name,
-'LTR' AS revenue_type,
+'LTR' AS inquiry_type,
 to_date(ltr.updated_at) AS datestr
 
 FROM
@@ -118,7 +122,7 @@ ltr.rental_site_id = r.id
 WHERE 
 ltr.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
 AND
-to_date(ltr.updated_at) >= '2017-01-01' --hard coding date to exclude historical data with sparse completeness
+to_date(ltr.updated_at) >= '2017-07-01' --hard coding date to exclude historical data with sparse completeness
 
 {% endif %}
 )
