@@ -1,0 +1,21 @@
+tasks:
+  airdna_download:
+    command: '/bin/bash -c "cd python/data_acquisition/airdna && python injestion.py"'
+
+jobs:
+  - job_name: airdna_download_test
+    env:
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - CONFIG_ENV:prod
+    execution_order:
+      - airdna_download
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' #Santosh removing this
+      email:
+        - santosh.nagaral@sonder.com
+      retries: 1
+      scheduler_interval: '5 */15 * * *' 
+      catchup: False
