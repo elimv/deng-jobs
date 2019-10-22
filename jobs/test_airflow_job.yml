@@ -16,6 +16,6 @@ jobs:
       start_date: '2015-9-1' #Santosh removing this
       email:
         - santosh.nagaral@sonder.com
-      retries: 1
+      retries: 0
       scheduler_interval: '5 */15 * * *' 
       catchup: False

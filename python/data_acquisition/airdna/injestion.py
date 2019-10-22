@@ -102,17 +102,16 @@ def main():
 
                 print("Creating and clearing staging table")
                 DWH.create_table(staging_schema, if_not_exists=True)
-                DWH.truncate_table(table=staging_table,
-                                   namespace=staging_namespace)
+                DWH.truncate_table(staging_schema)
 
                 # upload the files into relavant staging table w/ out the report_date column
-                DWH.load_from_s3_fileformat(
-                    table=staging_table,
-                    namespace=staging_namespace,
-                    s3_bucket=BUCKET_NAME,
-                    s3_key=s3_key,
-                    file_format='DWH.STAGING.AIRDNA_ETL',
-                    on_error='continue')
+                DWH.load_csv_from_s3(staging_schema,
+                                     s3_bucket=BUCKET_NAME,
+                                     s3_key=s3_key,
+                                     file_format='DWH.STAGING.AIRDNA_ETL',
+                                     on_error='continue',
+                                     date_format='AUTO',
+                                     time_format='AUTO')
                 print(s3_key)
                 print(report_date)
                 DWH.execute_sql("""
@@ -135,17 +134,16 @@ def main():
                 LOG.info("Move to new dest")
             except Exception as e:
                 print("Moving to file to failed")
+                print("FIX THIS .. MOVING FAILING")
                 s3_connection.copy_object(
                     BUCKET_NAME, s3_key, BUCKET_NAME,
                     s3_key.replace(
-                        "working",
-                        "failed/report_date={}").format(report_date))
+                        "working/",
+                        "failed/report_date={}/").format(report_date)) + "/"
                 s3_connection.delete_object(BUCKET_NAME, s3_key)
                 raise e
-            break
+        break
     LOG.info("All done :D")
-    DWH.connection.close()
-    DWH.engine.dispose()
 
 
 if __name__ == '__main__':
