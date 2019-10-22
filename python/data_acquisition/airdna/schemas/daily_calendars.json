@@ -1,0 +1,39 @@
+{
+  "db_alias": "dwh",
+  "namespace": "airdna",
+  "name": "daily_calendars",
+  "columns": [
+    [
+      "property_id",
+      "varchar(56)"
+    ],
+    [
+      "target_date",
+      "date"
+    ],
+    [
+      "status",
+      "varchar(16)"
+    ],
+    [
+      "status_date",
+      "date"
+    ],
+    [
+      "price_usd",
+      "date"
+    ],
+    [
+      "price_native",
+      "float"
+    ],
+    [
+      "currency_native",
+      "varchar(16)"
+    ],
+    [
+      "report_date",
+      "date"
+    ]
+  ]
+}
