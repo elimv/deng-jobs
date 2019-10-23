@@ -30,9 +30,9 @@ CASE WHEN str.state = 'booked' AND str.check_out_time <= CURRENT_TIMESTAMP() THE
 str.rental_site_id,
 r.name AS rental_site_name,
 CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'LTR'
-	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partner_inquiry'
-	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employee_inquiry'
-     ELSE 'STR' 
+	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partner_inquiry'	
+	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employee_inquiry'	
+     ELSE 'STR' 	
      END AS inquiry_type,
 to_date(str.updated_at) AS datestr
 
@@ -42,7 +42,7 @@ FROM
 LEFT JOIN
 {{source('flatbook','units')}} u
 ON
-str.unit_id = u.id
+str.unit_id = u.id 
 
 LEFT JOIN
 {{source('flatbook','cities')}} c
@@ -60,12 +60,10 @@ ON
 str.rental_site_id = r.id
 
 {% if is_incremental() %}
-
 WHERE 
-str.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
-AND
-to_date(str.updated_at) >= '2017-07-01' --hard coding date to exclude historical data with sparse completeness
-
+str.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }}) 
+AND 
+to_date(str.updated_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
 {% endif %}
 ) 
 ,
@@ -100,7 +98,7 @@ FROM
 LEFT JOIN
 {{source('flatbook','units')}} u
 ON
-u.id = ltr.unit_id AND u.source_id IN (2,4)
+u.id = ltr.unit_id 
 
 LEFT JOIN
 {{source('flatbook','cities')}} c
@@ -118,12 +116,10 @@ ON
 ltr.rental_site_id = r.id
 
 {% if is_incremental() %}
-
 WHERE 
-ltr.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
-AND
-to_date(ltr.updated_at) >= '2017-07-01' --hard coding date to exclude historical data with sparse completeness
-
+ltr.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }}) 
+AND 
+to_date(ltr.updated_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
 {% endif %}
 )
 
@@ -140,4 +136,3 @@ ltr.*
 
 FROM
 ltr_inquiries ltr
-
