@@ -54,7 +54,6 @@ jobs:
           command: |
             cd sql
             dbt docs generate --profiles-dir .dbt --target circleci
-            dbt docs serve --profiles-dir .dbt --target circleci
             aws s3 sync target s3://sonder-data-dictionary/ --delete
 
 
