@@ -1,6 +1,6 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.sql_code.fact_inquiry_reservations --target dwh  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_reservations --target dwh  --profiles-dir .dbt"'
 
 jobs:
   - job_name: fact_inquiry_reservations
