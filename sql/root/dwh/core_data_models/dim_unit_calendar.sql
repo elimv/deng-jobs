@@ -42,7 +42,7 @@ internal_holds as (
   )
 
 SELECT DISTINCT
-    concat('date', 'unit_id') as primary_key
+    concat(d.date, u.unit_id) as primary_key
   , d.date
   , u.id as unit_id
   , u.rental_type
