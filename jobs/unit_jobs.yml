@@ -1,14 +1,18 @@
 tasks:
-  run_dbt:
+  run_dim_unit:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit --target dwh_dev  --profiles-dir .dbt"'
+  run_dim_unit_current:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_current --target dwh_dev  --profiles-dir .dbt"'
+  run_dim_unit_calendar:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_calendar --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: dim_unit_current
+  - job_name: units
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
     execution_order:
-      - run_dbt
+      - run_dim_unit >> run_dim_unit_current >> run_dim_unit_calendar
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
@@ -16,9 +20,10 @@ jobs:
       email:
         - kristin.sapelak@sonder.com
         - erica.washington@sonder.com
+        - data-eng-alerts-all@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '45 */12 * * *' 
+      scheduler_interval: '55 */12 * * *' 
       catchup: False
       dagrun_timeout: timedelta(minutes=2)
