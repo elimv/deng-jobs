@@ -1,6 +1,6 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_date --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_date --target dwh  --profiles-dir .dbt"'
 
 jobs:
   - job_name: dim_date
@@ -14,8 +14,7 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1' #Santosh removing this
       email:
-        - Kristin.sapelak@sonder.com
-        - erica.washington@sonder.com
+        - data-eng-alerts-all@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
