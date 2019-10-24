@@ -29,7 +29,7 @@ SELECT * FROM (
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE li.invoice_type <> 'Revenue::DraftReceivableInvoice'
-    AND li.updated_at::timestamp_ntz >= '01-07-2017') 
+    AND to_date(li.updated_at::timestamp_ntz) >= '04-01-2018') 
 WHERE created_order = 1
 
 
