@@ -17,10 +17,10 @@ round(sum(fb.gross_total_local),2) AS total_revenue_local,
 to_date(fb.updated_timestamp) AS datestr
 
 FROM
-{{ref('fact_inquiry_bill')}} fb --CHANGE AFTER TESTING PHASE
+{{ref('fact_inquiry_bill')}} fb 
 
 LEFT JOIN
-{{ref('fact_inquiry_reservations')}} i --CHANGE AFTER TESTING PHASE
+{{ref('fact_inquiry_reservations')}} i 
 ON
 fb.inquiry_id = i.inquiry_id
 
