@@ -118,6 +118,9 @@ class AirdnaDispatcher():
             if '.csv' not in source_key:
                 print("Skipping {} as it is not a csv file".format(source_key))
                 continue
+            if '2019-10' in source_key or '2019-11' in source_key:
+                print("Skipping latest file: {}".format(source_key))
+                continue
             destination_bucket_keys = self._generate_destination_keys(
                 source_key)
             if destination_bucket_keys is not None:
