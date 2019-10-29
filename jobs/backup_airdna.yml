@@ -1,0 +1,23 @@
+tasks:
+  backup_airdna:
+    command: '/bin/bash -c "cd python/data_acquisition/airdna && python backup_raw_data.py'
+
+jobs:
+  - job_name: backup_raw_airdna_data
+    env:
+      - CONFIG_ENV:prod
+    execution_order:
+      - backup_airdna
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - santosh.nagaral@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      retries: 1
+      #scheduler_interval: '@daily' # run every 5 hours
+      catchup: False
+      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      max_active_runs: 1 # Santosh will look into removing this for future jobs
