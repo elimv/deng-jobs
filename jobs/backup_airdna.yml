@@ -17,7 +17,7 @@ jobs:
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: None
+      scheduler_interval: 0 0 */5 * *
       catchup: False
       dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
       max_active_runs: 1 # Santosh will look into removing this for future jobs
