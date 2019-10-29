@@ -19,5 +19,5 @@ jobs:
       retries: 1
       scheduler_interval: 0 0 */5 * *
       catchup: False
-      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      #dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
       max_active_runs: 1 # Santosh will look into removing this for future jobs
