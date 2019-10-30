@@ -36,7 +36,7 @@ jobs:
       - run:                                                            
           name: Copy deng-jobs.yml to s3                                
           command: |                                                    
-            aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
+            aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete --acl public-read
 
   deploy_dbt_docs_to_s3:                                                         
     docker:                                                             
