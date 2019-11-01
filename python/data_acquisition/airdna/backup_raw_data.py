@@ -1,52 +1,15 @@
-#################################################
-# 1. Not null                                   #
-# 2. unique                                     #
-# 3. accepted_values                            #
-# 4.                                            #
-#                                               #
-#                                               #
-# Implement severity                            #
-#                                               #
-# version: 2                                    #
-#                                               #
-# files:                                        #
-#   s3_file_path: s3://raw_data_stream/forward* #
-#   prefix: yes                                 #
-#   - name: people                              #
-#     columns:                                  #
-#       - name: id                              #
-#         tests:                                #
-#           - not_null                          #
-#           - unique                            #
-#                                               #
-#       - name: account_id                      #
-#         tests:                                #
-#           - not_null:                         #
-#               severity: warn                  #
-#           - relationships:                    #
-#               to: ref('accounts')             #
-#               field: id                       #
-#               severity: error                 #
-#                                               #
-#       - name: status                          #
-#         tests:                                #
-#           - not_null                          #
-#           - accepted_values:                  #
-#               values: ['active', 'cancelled'] #
-#               severity: warn                  #
-#################################################
-
 import os
 import requests
 from s3_hook import S3Hook
 
 
-class AirdnaDispatcher():
-    def __init__(self):
+class S3Dispatcher():
+    def __init__():
         self.source_bucket_name = 'airdna-data-feed'
-        self.destination_bucket = 'sonder-ds-datalake'
-        self.source_prefix = 'Raw_data_stream_dc'
+        self.destination_bucket = 'Raw_data_stream_dc'
+        self.source_prefix = 'sonder-ds-datalake'
         self.archive_prefix = 'archive_dc'
+        self.file_type = 'csv'
         self.s3_hook = S3Hook()
         self.file_prefix_map = {
             'airdna_booking_daily_forward_export': 'daily_calendars',
@@ -86,7 +49,6 @@ class AirdnaDispatcher():
         return response
 
     def _generate_destination_keys(self, source_key):
-        env = 'dev'
         actual_file_name = source_key.split('/')[-1].replace("+", "_")
         report_date = actual_file_name[-14:-4]
         destination_old_key = None
@@ -97,26 +59,26 @@ class AirdnaDispatcher():
             if expected_file_prefix in actual_file_name:
                 destination_key_prefix = self.file_prefix_map[
                     expected_file_prefix]
-                #destination_old_key = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/report_date={report_date}/{actual_file_name}'
+                destination_old_key = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/report_date={report_date}/{actual_file_name}'
                 destination_key_archive = 's3://{}'.format(
                     self.source_bucket_name) + '/' + source_key.replace(
                         self.source_prefix, "archive_dc")
-                #destination_key_old_working = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/working/{actual_file_name}'
-                #destination_key_new_working = f's3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}'
-        #if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
-        #print("Send datadog alert to pagerduty")
-        # return [
-        #     destination_old_key, destination_key_new_working,
-        #     destination_key_old_working, destination_key_archive
-        # ]
-        return [destination_key_archive]
+                destination_key_old_working = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/working/{actual_file_name}'
+                destination_key_new_working = f's3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}'
+        if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
+            print("Send datadog alert to pagerduty")
+         return [
+             destination_old_key, destination_key_new_working,
+             destination_key_old_working, destination_key_archive
+         ]
 
     def main(self):
         s3_keys = self.s3_hook.list_keys(bucket_name=self.source_bucket_name,
-                                         prefix="Raw_data_stream_dc")
+                                         prefix=self.source_prefix)
         for source_key in s3_keys:
-            if '.csv' not in source_key:
-                print("Skipping {} as it is not a csv file".format(source_key))
+            if self.file_type not in source_key:
+                print("Skipping {} as it is not a {} file".format(
+                    source_key, self.file_type))
                 continue
             destination_bucket_keys = self._generate_destination_keys(
                 source_key)
