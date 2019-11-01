@@ -4,7 +4,7 @@ from s3_hook import S3Hook
 
 
 class AirdnaDispatcher():
-    def __init__():
+    def __init__(self):
         self.source_bucket_name = 'airdna-data-feed'
         self.destination_bucket = 'Raw_data_stream_dc'
         self.source_prefix = 'sonder-ds-datalake'
