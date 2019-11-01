@@ -1,6 +1,6 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.ds_models.ds_price_history --target dwh_dev_ds_models  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.ds_models.ds_price_history --target dwh_ds_models  --profiles-dir .dbt"'
 
 jobs:
   - job_name: ds_price_history
