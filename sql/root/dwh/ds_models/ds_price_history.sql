@@ -54,7 +54,7 @@ pricing as
 (
 select 
     coalesce(old.date_pricing_id,new.date_pricing_id) as date_pricing_id,
-    coalesce(old.unit_id,old.unit_id) as unit_id,
+    coalesce(old.unit_id,new.unit_id) as unit_id,
     to_date(coalesce(old.price_date,new.price_date)) as price_date,
     greatest(new.price,old.price) as price, /* opted for greatest() with assumption/bias that price updates for a unit intend to maximize revenue through price increase */
     least(new.created_at,old.created_at) as created_at,

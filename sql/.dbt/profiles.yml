@@ -48,13 +48,13 @@ sonder-snowflake-db:
       schema: core_data_models
       threads: 4
       client_session_keep_alive: True
-    dwh_dev_ds_models:
+    dwh_ds_models:
       type: snowflake
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
       role: sysadmin
-      database: dwh_dev
+      database: dwh
       warehouse: data
       schema: ds_models
       threads: 4

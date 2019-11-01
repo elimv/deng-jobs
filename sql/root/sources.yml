@@ -76,8 +76,7 @@ sources:
         columns:
           - name: date_pricing_id
             description: changes owed to multiple sources to pricing id for a unit for a given target date captured through mutiple timestamp updates
-            tests:
-              - unique             
+            tests:    
               - not_null                            
 
   - name: flatbook_public
