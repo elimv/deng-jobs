@@ -16,7 +16,7 @@ jobs:
         - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: False
-      retries: 10
+      retries: 2
       scheduler_interval: 0 */6 * * *
       catchup: False
       #dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
