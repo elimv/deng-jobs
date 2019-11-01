@@ -1,10 +1,10 @@
 tasks:
   run_dim_unit:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit --target dwh  --profiles-dir .dbt"'
   run_dim_unit_current:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_current --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_current --target dwh  --profiles-dir .dbt"'
   run_dim_unit_calendar:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_calendar --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_calendar --target dwh  --profiles-dir .dbt"'
 
 jobs:
   - job_name: units
