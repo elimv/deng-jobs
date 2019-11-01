@@ -28,9 +28,9 @@ SELECT * FROM (
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    WHERE li.invoice_type <> 'Revenue::DraftReceivableInvoice'
-    AND li.updated_at::timestamp_ntz >= '01-07-2017') 
-WHERE created_order = 1
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01') 
+AND created_order = 1
+AND li.invoice_type <> 'Revenue::DraftReceivableInvoice'
 
 
 
