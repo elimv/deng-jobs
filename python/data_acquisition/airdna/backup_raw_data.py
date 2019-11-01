@@ -67,10 +67,10 @@ class S3Dispatcher():
                 destination_key_new_working = f's3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}'
         if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
             print("Send datadog alert to pagerduty")
-         return [
-             destination_old_key, destination_key_new_working,
-             destination_key_old_working, destination_key_archive
-         ]
+        return [
+            destination_old_key, destination_key_new_working,
+            destination_key_old_working, destination_key_archive
+        ]
 
     def main(self):
         s3_keys = self.s3_hook.list_keys(bucket_name=self.source_bucket_name,
