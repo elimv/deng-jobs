@@ -6,8 +6,7 @@ from s3_hook import S3Hook
 class AirdnaDispatcher():
     def __init__(self):
         self.source_bucket_name = 'airdna-data-feed'
-        self.destination_bucket = 'Raw_data_stream_dc'
-        self.source_prefix = 'sonder-ds-datalake'
+        self.source_prefix = 'Raw_data_stream_dc'
         self.archive_prefix = 'archive_dc'
         self.file_type = 'csv'
         self.s3_hook = S3Hook()
@@ -59,11 +58,11 @@ class AirdnaDispatcher():
             if expected_file_prefix in actual_file_name:
                 destination_key_prefix = self.file_prefix_map[
                     expected_file_prefix]
-                destination_old_key = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/report_date={report_date}/{actual_file_name}'
+                destination_old_key = f's3://sonder-ds-datalake/datalake-dev/{self.destination_key_type}/{destination_key_prefix}/report_date={report_date}/{actual_file_name}'
+                destination_key_old_working = f's3://sonder-ds-datalake/datalake-dev/{self.destination_key_type}/{destination_key_prefix}/working/{actual_file_name}'
                 destination_key_archive = 's3://{}'.format(
                     self.source_bucket_name) + '/' + source_key.replace(
                         self.source_prefix, "archive_dc")
-                destination_key_old_working = f's3://sonder-ds-datalake-dev/{self.destination_key_type}/{destination_key_prefix}/working/{actual_file_name}'
                 destination_key_new_working = f's3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}'
         if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
             print("Send datadog alert to pagerduty")
