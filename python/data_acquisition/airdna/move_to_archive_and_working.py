@@ -30,6 +30,9 @@ class AirdnaDispatcher():
         if not isinstance(destination_bucket_keys, list):
             destination_bucket_keys = [destination_bucket_keys]
         for destination_bucket_key in destination_bucket_keys:
+            print("Working on source: {}/{} and destination_key: {}/{}".format(
+                source_bucket_name, source_bucket_key, destination_bucket_name,
+                destination_bucket_key))
             response = self.s3_hook.copy_object(source_bucket_key,
                                                 destination_bucket_key,
                                                 source_bucket_name,
