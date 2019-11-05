@@ -54,8 +54,11 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
-            sudo pip install dbt==0.14.2
-
+            sudo pip install azure-common==1.1.23
+            sudo pip install azure-storage-blob==2.1.0
+            sudo pip install snowflake-connector-python==2.0.2
+            sudo pip install dbt==0.14.3
+            
       - run:                                                            
           name: Push dbt docs to s3
           command: |
