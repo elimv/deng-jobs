@@ -54,7 +54,7 @@ jobs:
           command: |
             sudo pip install awscli
             sudo pip install azure-common==1.1.23
-            # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
+            # dbt failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
             sudo pip "azure-storage-blob==2.1.0" 
             sudo pip snowflake-connector-python==2.0.2
       - run:                                                            
