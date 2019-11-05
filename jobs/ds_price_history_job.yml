@@ -1,9 +1,9 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit --target dwh_dev  --profiles-dir .dbt"'
-
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.ds_price_history --target dwh  --profiles-dir .dbt"'
+    
 jobs:
-  - job_name: dim_unit
+  - job_name: ds_price_history
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
@@ -12,13 +12,12 @@ jobs:
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
-      start_date: '2015-9-1' #Santosh removing this
+      start_date: '2016-08-04' #Santosh removing this
       email:
-        - kristin.sapelak@sonder.com
-        - erica.washington@sonder.com
+        - binay.jena@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '10 */13 * * *' 
+      scheduler_interval: '45 */12 * * *' 
       catchup: False
       dagrun_timeout: timedelta(minutes=2)

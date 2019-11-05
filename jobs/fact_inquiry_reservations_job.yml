@@ -1,6 +1,6 @@
 tasks:
   run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.core_data_models.sql_code.fact_inquiry_reservations --target dwh_dev  --profiles-dir .dbt"'
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_reservations --target dwh  --profiles-dir .dbt"'
 
 jobs:
   - job_name: fact_inquiry_reservations
@@ -12,7 +12,7 @@ jobs:
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
-      start_date: '2015-9-1' #Santosh removing this
+      start_date: '2017-01-01'
       email:
         - erica.washington@sonder.com
         - kristin.sapelak@sonder.com

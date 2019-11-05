@@ -1,0 +1,37 @@
+version: 2
+
+models:
+
+  - name: dim_unit_calendar
+    description: This table will only contain 1 row for each unit id and date combination with only the most current hold, revervation, or availability status for that unit.  
+ 
+    columns:
+        - name: primary_key
+          description: This is a unique combination of date + unit_id, and there will only ever be one row per primary key.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: date
+          description: This is the date, based on UTC for which the unit's status applies
+          tests:
+              - not_null:
+                  severity: warn       
+
+        - name: unit_id
+          description: This is a unique identifier for the unit
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: rental_type
+          description: This is a unit level description that will either be LTR or STR based on whether or not the corporate_booking flag is True in the flatbook.units table.
+
+        - name: status
+          description: This status is derived by determining if a Unit is on hold or has a reservation.  The Reservation type from fact_inquiry_reservation will appear in this column for dates between check-in and check-out for the reservation.  Otherwise this column will say "available days".
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: status_id
+          description: If a Unit is on hold, the hold ID will be in this column, if there is a reservation, then the inquiry ID will appear, otherwise this column will have '0' on available days.

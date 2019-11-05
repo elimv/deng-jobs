@@ -282,7 +282,7 @@ class S3ToSnowflake:
 
         def gen_sf_create_json_stage(self):
             """create snowflake stage to use for loading data"""
-            sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " \
+            sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " + \
                   "file_format={file_format} credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')" \
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
                         file_format=self.sf_json_load_format_name, aws_key_id=self.parent.aws_access_key_id,

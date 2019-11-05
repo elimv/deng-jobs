@@ -24,6 +24,10 @@ jobs:
       #     name: Run dbt test # This should ideally be just nosetests
       #     command: |
       #       cd sql && dbt run --profiles-dir .dbt --target circleci && dbt test --profiles-dir .dbt --target circleci
+      #- run:
+          #name: Run dbt compile # This should ideally be just nosetests
+          #command: |
+            #cd sql && dbt compile --profiles-dir .dbt --target circleci
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      

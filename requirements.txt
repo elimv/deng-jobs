@@ -2,5 +2,6 @@ azure-storage-blob==2.1.0 # DBT failing with error. Had to pin as a work around.
 dbt == 0.14.2
 jsonschema==3.0.2
 datadog==0.30.0
+pandas
 
 

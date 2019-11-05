@@ -63,6 +63,21 @@ sources:
             tests:
               - unique             
               - not_null
+      - name: date_pricings
+        description: unit price points across dates 
+        columns:
+          - name: id
+            description: date pricing id uniquely identifies the price point for a unit for a given target date 
+            tests:
+              - unique             
+              - not_null              
+      - name: date_pricing_changes
+        description: changes to unit price points across dates 
+        columns:
+          - name: date_pricing_id
+            description: changes owed to multiple sources to pricing id for a unit for a given target date captured through mutiple timestamp updates
+            tests:    
+              - not_null                            
 
   - name: flatbook_public
     database: prod_repl

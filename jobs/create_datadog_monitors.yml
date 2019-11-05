@@ -16,12 +16,11 @@ jobs:
       depends_on_past: False
       start_date: '2015-9-1' # Santosh will look into removing this for future jobs
       email:
-        - prabal.tiwaree@sonder.com
         - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1
-      scheduler_interval: '@daily' # run every 5 hours
+      scheduler_interval: '*/5 * * * *' #run every 5 mins
       catchup: False
       dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
       max_active_runs: 1 # Santosh will look into removing this for future jobs
