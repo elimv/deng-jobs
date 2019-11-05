@@ -30,6 +30,7 @@ class Asanatos3:
         self.s3_bucket = self.gv['s3_bucket']
         self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
         self.required_fields = eval(self.gv['required_fields'])
+        self.s3_filename = self.project_gid + '/' + self.created_before + '_to_' + self.created_after + '.json'
 
     ####################################################################################
     class AsanaOperations:
@@ -75,22 +76,36 @@ class Asanatos3:
 
             return actionable_tasks
 
+        def write_to_s3(self):
+            """ pull tasks and write to s3"""
+            asana = Asanatos3.AsanaOperations(self)
+            tasks = asana.get_tasks()
+            # print(tasks)
+            # escape quotes and remove '[' and ']' at beginning and end of line
+            tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
+            print(tasks)
+            # split each array into new lines
+            tasks = tasks.replace('"},', '"},\n')
+            print(tasks)
+            self.parent.s3.put_object(tasks, self.parent.s3_bucket, self.parent.s3_filename)
+
     ########################## M A I N #######################
 
     def main(self):
         """ main program """
 
         asana = Asanatos3.AsanaOperations(self)
-        tasks = asana.get_tasks()
+        asana.write_to_s3()
+
+        # tasks = asana.get_tasks()
+        # # print(tasks)
+        # # escape quotes and remove '[' and ']' at beginning and end of line
+        # tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
         # print(tasks)
-        # escape quotes and remove '[' and ']' at beginning and end of line
-        tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
-        #
-        print(tasks)
-        tasks = tasks.replace('"},', '"},\n')
-        print(tasks)
-        key_name = self.project_gid + '/' + self.created_before + '_to_' + self.created_after + '.json'
-        self.s3.put_object(tasks, self.s3_bucket, key_name)
+        # tasks = tasks.replace('"},', '"},\n')
+        # print(tasks)
+        # key_name = self.project_gid + '/' + self.created_before + '_to_' + self.created_after + '.json'
+        # self.s3.put_object(tasks, self.s3_bucket, key_name)
 
 
 class Launcher:

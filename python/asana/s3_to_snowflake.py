@@ -70,7 +70,8 @@ class S3ToSnowflake:
                 fields = self.asana.ret_task_fields(task['gid'])
 
                 ### check 0: cron schedule
-                cron_schedule = fields['cron schedule (optional)']
+                print(fields)
+                cron_schedule = fields['cron_schedule__optional_']
                 if cron_schedule:
                     if not self.parent.util.chk_execute_now(cron_schedule, curr_datetime):
                         print(cron_schedule + "\tschedule is not yet executable.")
@@ -412,11 +413,11 @@ class S3ToSnowflake:
             database = self.util.ret_cleansed_name(task['database'])
             schema = self.util.ret_cleansed_name(task['schema'])
             table = self.util.ret_cleansed_name(task['table'])
-            s3_location = task['s3 location']
+            s3_location = task['s3_location']
             (s3_bucket, s3_folder, s3_tail) = self.s3.ret_s3_bucket_and_folder(s3_location)
             s3_tail = self.util.ret_cleansed_name(s3_tail)
 
-            if not task['cron schedule (optional)']:
+            if not task['cron_schedule__optional_']:
                 # no value in cron schedule means it's a one time load
                 one_time_load = True
             else:
@@ -438,6 +439,7 @@ class S3ToSnowflake:
             else:
                 print('File format not supported: %s' % table_details['Parameters']['classification'])
                 return
+            print('File format is %s' % file_format)
 
             # begin snowflake operations to load files
             sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema, table, s3_location, file_format)
