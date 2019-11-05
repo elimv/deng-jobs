@@ -14,11 +14,16 @@ jobs:
           working_directory: /       
           command: |                 
             sudo pip install pyyaml
-            sudo pip install dbt
+            sudo pip install dbt==0.14.2
+            sudo pip install azure-storage-blob==2.1.0 # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
             sh validate_yml.sh
+      # - run:
+      #     name: Run dbt test # This should ideally be just nosetests
+      #     command: |
+      #       cd sql && dbt run --profiles-dir .dbt --target circleci && dbt test --profiles-dir .dbt --target circleci
       #- run:
           #name: Run dbt compile # This should ideally be just nosetests
           #command: |
@@ -38,12 +43,38 @@ jobs:
           command: |                                                    
             aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
 
+  deploy_dbt_docs_to_s3:                                                         
+    docker:                                                             
+      - image: circleci/python:3.7                                      
+    steps:
+      - checkout
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
+            sudo pip install awscli
+            sudo pip install azure-storage-blob==2.1.0 # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
+            sudo pip install dbt==0.14.2
+      - run:                                                            
+          name: Push dbt docs to s3
+          command: |
+            cd sql
+            dbt docs generate --profiles-dir .dbt --target circleci
+            aws s3 sync target s3://sonder-data-dictionary/ --delete --acl public-read
+
 
 workflows:
   version: 2
   build_test_push:
     jobs:
       - build_and_test
+      - deploy_dbt_docs_to_s3:           
+          name: "Deploy dbt docs to s3"  
+          requires:             
+            - build_and_test
+          filters:              
+            branches:           
+              only: master
       - deploy_to_s3:           
           name: "Deploy to S3"  
           requires:             
