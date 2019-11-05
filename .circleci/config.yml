@@ -20,10 +20,10 @@ jobs:
           name: Validate YML files # This should ideally be just nosetests
           command: |
             sh validate_yml.sh
-      # - run:
-      #     name: Run dbt test # This should ideally be just nosetests
-      #     command: |
-      #       cd sql && dbt run --profiles-dir .dbt --target circleci && dbt test --profiles-dir .dbt --target circleci
+      - run:
+          name: Run dbt test # This should ideally be just nosetests
+          command: |
+            cd sql && dbt run --profiles-dir .dbt --target circleci && dbt test --profiles-dir .dbt --target circleci
       #- run:
           #name: Run dbt compile # This should ideally be just nosetests
           #command: |
@@ -43,26 +43,26 @@ jobs:
           command: |                                                    
             aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
 
-  # deploy_dbt_docs_to_s3:                                                         
-  #   docker:                                                             
-  #     - image: circleci/python:3.7                                      
-  #   steps:
-  #     - checkout
-  #     - run:
-  #         name: Install Dependencies
-  #         working_directory: /
-  #         command: |
-  #           sudo pip install awscli
-  #           sudo pip install azure-common==1.1.23
-  #           # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
-  #           sudo pip "azure-storage-blob==2.1.0" 
-  #           sudo pip snowflake-connector-python==2.0.2
-  #     - run:                                                            
-  #         name: Push dbt docs to s3
-  #         command: |
-  #           cd sql
-  #           dbt docs generate --profiles-dir .dbt --target circleci
-  #           aws s3 sync target s3://sonder-data-dictionary/ --delete --acl public-read
+  deploy_dbt_docs_to_s3:                                                         
+    docker:                                                             
+      - image: circleci/python:3.7                                      
+    steps:
+      - checkout
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
+            sudo pip install awscli
+            sudo pip install azure-common==1.1.23
+            # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
+            sudo pip "azure-storage-blob==2.1.0" 
+            sudo pip snowflake-connector-python==2.0.2
+      - run:                                                            
+          name: Push dbt docs to s3
+          command: |
+            cd sql
+            dbt docs generate --profiles-dir .dbt --target circleci
+            aws s3 sync target s3://sonder-data-dictionary/ --delete --acl public-read
 
 
 workflows:
