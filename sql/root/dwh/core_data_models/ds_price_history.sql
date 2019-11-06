@@ -91,8 +91,8 @@ select
  a.rental_type,
  a.status as status_detail,
  a.status_id,
- case when a.status in ('st_booked','lt_booked','partner_booked','employee_booked') then 'B'
-      when a.status in ('internal_hold') then 'H'
+ case when a.status in ('st_booked','lt_booked','partner_booked','employee_booked') then 'R'
+      when a.status in ('internal_hold') then 'B'
       when a.status in ('available') then 'A' else 'A' end as status  
 from avail_stat a, dates d
 where a.date >= d.snapshot_date
@@ -114,6 +114,8 @@ select
 from ds_availability a
 left join ds_price_history p on a.snapshot_date = p.snapshot_date and a.target_date = p.target_date and a.unit_id = p.unit_id
 where 1=1
+--only interested in target_dates that are a year ahead from the as-of snapshot_date
+ and datediff(day,a.snapshot_date,a.target_date) <=366 
 
 {% if is_incremental() %}
   and a.snapshot_date::date > (select max(snapshot_date::date) from {{ this }} ) 
