@@ -10,7 +10,7 @@ dead_units as (
     select 
         a.auditable_id 
         ,max(a.created_at::date) as dead_date
-    from {{source('flatbook', 'audits')}} a
+    from {{source('flatbook','audits')}} a
     left join {{ref('dim_unit_current')}} u on u.id = a.auditable_id
       where a.auditable_type = 'Unit' and a.audited_changes like '%%dead%%'
       and u.life_status = 'dead'
@@ -21,24 +21,26 @@ reservations as (
       inquiry_id
     , unit_id
     , inquiry_type
+    , inquiry_status
     , checkin_date
     , checkout_date
-    , row_number() over (partition by unit_id order by updated_timestamp desc) as row_num
-    FROM {{ref('fact_inquiry_reservations')}} 
-    WHERE inquiry_status in ('completed', 'booked', 'rented')),
+    , row_number() over (partition by inquiry_id, inquiry_type order by updated_timestamp desc) as row_num
+    FROM {{ref('fact_inquiry_reservations')}} ),
 
 internal_holds as (
     SELECT
      ih.id
     ,'internal_hold'::varchar as status
     , ih.unit_id
-    , to_date(start_at::timestamp_ntz) as start_date
-    , to_date(end_at::timestamp_ntz) as end_date
+    , to_date(convert_timezone(u.timezone,'UTC',start_at::timestamp_ntz)) as start_date
+    , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
     , iht.name
-    , row_number() over (partition by ih.unit_id order by ih.created_at desc) as row_num
-    FROM {{source('flatbook', 'internal_holds')}} ih
-      LEFT JOIN {{source('flatbook', 'internal_hold_types')}} iht on iht.id = ih.internal_hold_type_id
-    WHERE ih.state = 'live'
+    ,ih.state
+    , row_number() over (partition by ih.id order by ih.updated_at::timestamp_ntz desc) as row_num
+    FROM {{source('flatbook','internal_holds')}} ih
+      LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
+      LEFT JOIN {{ref('dim_unit_current')}} u on u.id = ih.unit_id
+   
   )
 
 SELECT DISTINCT
@@ -47,9 +49,14 @@ SELECT DISTINCT
   , u.id as unit_id
   , u.rental_type
   , COALESCE (
+       CASE
+     WHEN r.inquiry_type = 'STR' THEN 'inquiry'
+     WHEN r.inquiry_type = 'LTR' THEN 'lease_inquiry'
+     END, 'no_inquiry' ) as inquiry_type
+  , COALESCE (
         CASE
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'STR' THEN 'st_booked'
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'LTR' THEN 'lt_booked'
+      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'STR' THEN 'booked' 
+      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'LTR' THEN 'booked' 
       WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'partner_inquiry' THEN 'partner_booked'
       WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'employee_inquiry' THEN 'employee_booked' END
       , ih.status
@@ -62,9 +69,9 @@ SELECT DISTINCT
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_timestamp desc) as row_num from {{ref('dim_unit_current')}} u 
-  LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between u.availability_start_date and coalesce(u.dead_date, dateadd('year',2,current_date()))
-  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.checkin_date) AND (d.date < r.checkout_date)
-  LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1
+  LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between coalesce(u.bookable_date,u.availability_start_date) and coalesce(u.dead_date, u.availability_end_date, dateadd('year',2,current_date()))
+  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.checkin_date) AND (d.date < r.checkout_date) and r.row_num = 1 and r.inquiry_status in ('completed', 'booked', 'rented')
+  LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
 
 {% if is_incremental() %}
   WHERE u.row_num = 1 and r.row_num = 1 and ih.row_num = 1
