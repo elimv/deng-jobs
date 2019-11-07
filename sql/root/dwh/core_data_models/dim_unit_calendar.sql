@@ -21,11 +21,13 @@ reservations as (
       inquiry_id
     , unit_id
     , inquiry_type
+    , table_source
     , inquiry_status
     , checkin_date
     , checkout_date
-    , row_number() over (partition by inquiry_id, inquiry_type order by updated_timestamp desc) as row_num
-    FROM {{ref('fact_inquiry_reservations')}} ),
+    , row_number() over (partition by inquiry_id, table_source order by updated_timestamp desc) as row_num
+    FROM {{ref('fact_inquiry_reservations')}}
+    WHERE inquiry_id <>677272 ),
 
 internal_holds as (
     SELECT
@@ -36,7 +38,7 @@ internal_holds as (
     , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
     , iht.name
     ,ih.state
-    , row_number() over (partition by ih.id order by ih.updated_at::timestamp_ntz desc) as row_num
+    , row_number() over (partition by ih.unit_id, ih.created_at order by ih.updated_at::timestamp_ntz desc) as row_num
     FROM {{source('flatbook','internal_holds')}} ih
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit_current')}} u on u.id = ih.unit_id
@@ -44,15 +46,11 @@ internal_holds as (
   )
 
 SELECT DISTINCT
-    concat(d.date, u.id) as primary_key
+    concat(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) THEN r.inquiry_id END, ih.id,0)) as primary_key
   , d.date
   , u.id as unit_id
   , u.rental_type
-  , COALESCE (
-       CASE
-     WHEN r.inquiry_type = 'STR' THEN 'inquiry'
-     WHEN r.inquiry_type = 'LTR' THEN 'lease_inquiry'
-     END, 'no_inquiry' ) as inquiry_type
+  , COALESCE (r.table_source,ih.status,'Not Applicable') as status_source
   , COALESCE (
         CASE
       WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'STR' THEN 'booked' 
@@ -76,5 +74,3 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (par
 {% if is_incremental() %}
   WHERE u.row_num = 1 and r.row_num = 1 and ih.row_num = 1
 {% endif %}
-
-order by 2,1
