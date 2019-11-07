@@ -27,7 +27,7 @@ reservations as (
     , checkout_date
     , row_number() over (partition by inquiry_id, table_source order by updated_timestamp desc) as row_num
     FROM {{ref('fact_inquiry_reservations')}}
-    WHERE inquiry_id <>677272 ),
+    WHERE inquiry_id <>677272), -- This is a duplicate inquiry from an issue with Homeaway.  Best way to maintain unique contraint of primary key is to remove it. 
 
 internal_holds as (
     SELECT
