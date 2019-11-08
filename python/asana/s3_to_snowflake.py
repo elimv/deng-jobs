@@ -21,6 +21,7 @@ class S3ToSnowflake:
         self.base = Base(config_section=config_section, config_file=config_file)
         self.gv = self.base.config
 
+        #
         # self.s3 = S3(aws_access_key_id=self.aws_access_key_id,
         #              aws_secret_access_key=self.aws_secret_access_key,
         #              aws_default_region=self.aws_default_region)
@@ -28,13 +29,13 @@ class S3ToSnowflake:
         # calling S3 class init will call Aws class init which will retrieve temporary aws credentials and set env vars
         self.s3 = S3()
         # aws env vars are set by above s3 class instantiation
-        self.aws_access_key_id = self.s3.aws_access_key_id
-        self.aws_secret_access_key = self.s3.aws_secret_access_key
-        self.aws_default_region = self.s3.aws_default_region
+        # self.aws_access_key_id = self.s3.aws_access_key_id
+        # self.aws_secret_access_key = self.s3.aws_secret_access_key
+        # self.aws_default_region = self.s3.aws_default_region
 
-        # self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
-        # self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
-        # self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
+        self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
+        self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
+        self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
@@ -222,7 +223,7 @@ class S3ToSnowflake:
             self.sf_load_stage_name = self.parent.gv['sf_load_stage_name'].format(unique_name=sf_stage_load_unique_name)
 
             self.sf_json_load_format_name = 'asana_json'
-            self.json_table = 'json_' + self.table
+            self.json_table = 'tmp_' + self.table
 
         ####### SnowflakeOperations: CSV specific #######
 
@@ -283,17 +284,29 @@ class S3ToSnowflake:
 
         def gen_sf_create_json_stage(self):
             """create snowflake stage to use for loading data"""
-            sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " + \
-                  "file_format={file_format} credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')" \
+            sql = """create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' file_format={file_format} 
+                    credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')""" \
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
                         file_format=self.sf_json_load_format_name, aws_key_id=self.parent.aws_access_key_id,
                         aws_secret_key=self.parent.aws_secret_access_key)
             return sql
 
-        def gen_sf_create_json_table(self):
+        def gen_sf_create_json_load_table(self):
             """generate create table statement"""
-            sql = 'create or replace table ' + self.schema + '.' + self.table + ' (value variant);'
-            # print(sql)
+            sql = 'create or replace table ' + self.schema + '.' + self.json_table + ' (value variant);'
+            return sql
+
+        def gen_sf_rebuild_json_final_table(self, cols_meta):
+            """generate recreate table statement"""
+            sql = 'create or replace table ' + self.schema + '.' + self.table + ' ('
+            for field in cols_meta:
+                column = self.parent.util.ret_cleansed_name(field['Name'])
+                sql = sql + ' ' + column + ','
+            sql = sql[:-1] + ') as select '
+            for field in cols_meta:
+                column = self.parent.util.ret_cleansed_name(field['Name'])
+                sql = sql + ' value:' + column + '::string,'
+            sql = sql[:-1] + ' from ' + self.schema + '.tmp_' + self.table + ';'
             return sql
 
         def create_sf_json_stage(self):
@@ -301,13 +314,15 @@ class S3ToSnowflake:
             cs = self.db.ctx.cursor()
             try:
                 sql = self.gen_sf_create_json_file_format()
-                # print(sql)
-                cs.execute(sql)
+                print(sql)
+                result = cs.execute(sql)
+                print(result)
                 sql = self.gen_sf_create_json_stage()
-                # print(sql)
+                print(sql)
                 cs.execute(sql)
             except Exception as e:
                 # default error message
+                print(e)
                 cs.close()
                 return str(e)
             finally:
@@ -339,9 +354,9 @@ class S3ToSnowflake:
                 result = result + '\n' + str(row)
             return result
 
-        def gen_sf_copy_load(self):
+        def gen_sf_copy_load(self, table_name):
             """generate copy command"""
-            sql = 'copy into ' + self.schema + '.' + self.table + ' from '
+            sql = 'copy into ' + self.schema + '.' + table_name + ' from '
             sql = sql + ' @' + self.sf_load_stage_name + ' on_error = \'skip_file\''
             # print(sql)
             return sql
@@ -373,7 +388,7 @@ class S3ToSnowflake:
                     if self.file_format == 'csv':
                         sql = self.gen_sf_create_csv_table(cols_meta)
                     elif self.file_format == 'json':
-                        sql = self.gen_sf_create_json_table()
+                        sql = self.gen_sf_create_json_load_table()
                     print(sql)
                     cs.execute(sql)
 
@@ -381,10 +396,18 @@ class S3ToSnowflake:
                 last_load_time = self.ret_sf_max_last_load_time()
                 # print(last_load_time)
 
-                # execute copy command in snowflake to load data from staging area
-                sql = self.gen_sf_copy_load()
-                print(sql)
-                cs.execute(sql)
+                if self.file_format == 'csv':
+                    # execute copy command in snowflake to load data from staging area
+                    sql = self.gen_sf_copy_load(self.table)
+                    print(sql)
+                    cs.execute(sql)
+                elif self.file_format == 'json':
+                    sql = self.gen_sf_copy_load(self.json_table)
+                    print(sql)
+                    cs.execute(sql)
+                    sql = self.gen_sf_rebuild_json_final_table(cols_meta)
+                    print(sql)
+                    cs.execute(sql)
 
                 # return copy output
                 result = self.ret_sf_load_result(last_load_time)
@@ -425,7 +448,7 @@ class S3ToSnowflake:
 
             # crawl s3 location to derive schema
             glue_ops = S3ToSnowflake.GlueCrawlOperations(self, database, schema, table, s3_location)
-            glue_ops.crawl_main(one_time_load)
+            #temp glue_ops.crawl_main(one_time_load)
 
             # grab metadata about table from glue catalog; schema needed for creating table in snowflake
             table_details = glue_ops.glue.get_table_details(database, s3_tail)
