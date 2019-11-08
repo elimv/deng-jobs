@@ -35,7 +35,7 @@ CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'LTR'
      ELSE 'STR' 	
      END AS inquiry_type,
 'inquiries' AS table_source,
-to_date(str.updated_at) AS datestr
+to_date(str.created_at) AS datestr
 
 FROM
 {{source('flatbook','inquiries')}} str
@@ -93,7 +93,7 @@ ltr.rental_site_id,
 r.name AS rental_site_name,
 'LTR' AS inquiry_type,
 'lease_inquiries' AS table_source,
-to_date(ltr.updated_at) AS datestr
+to_date(ltr.created_at) AS datestr
 
 FROM
 {{source('flatbook','lease_inquiries')}} ltr
