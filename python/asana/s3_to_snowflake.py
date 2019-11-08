@@ -448,7 +448,7 @@ class S3ToSnowflake:
 
             # crawl s3 location to derive schema
             glue_ops = S3ToSnowflake.GlueCrawlOperations(self, database, schema, table, s3_location)
-            #temp glue_ops.crawl_main(one_time_load)
+            glue_ops.crawl_main(one_time_load)
 
             # grab metadata about table from glue catalog; schema needed for creating table in snowflake
             table_details = glue_ops.glue.get_table_details(database, s3_tail)
