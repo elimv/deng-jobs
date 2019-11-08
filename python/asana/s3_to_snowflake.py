@@ -318,7 +318,7 @@ class S3ToSnowflake:
                 result = cs.execute(sql)
                 print(result)
                 sql = self.gen_sf_create_json_stage()
-                print(sql)
+                print(sql[:30])
                 cs.execute(sql)
             except Exception as e:
                 # default error message
