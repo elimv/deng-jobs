@@ -1,4 +1,4 @@
-import argparse, datetime
+import argparse, datetime, sys
 from base import Base
 from util import Util
 from s3 import S3
@@ -24,9 +24,9 @@ class Asanatos3:
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
         self.created_before = created_before
+        print('Processing ' + self.created_before + '...')
         self.created_after = created_after
         self.project_gid = self.gv['project_gid']
-        self.tasks_exclude = eval(self.gv['tasks_exclude'])
         self.s3_bucket = self.gv['s3_bucket']
         self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
         self.required_fields = eval(self.gv['required_fields'])
@@ -44,6 +44,7 @@ class Asanatos3:
         def get_tasks(self):
             """return tasks to process"""
             condition = ""
+            # print(self.parent.aws_access_key_id)
             if self.parent.created_before is not None or self.parent.created_after is not None:
                 if self.parent.created_before:
                     condition = condition + "&created_on.before=" + self.parent.created_before
@@ -52,12 +53,9 @@ class Asanatos3:
             tasks = self.asana.tasks_search('completed=false&projects.all=%s%s' % (self.parent.project_gid, condition))
             actionable_tasks = []
             for task in tasks['data']:
-                # print(task)
-                if task['gid'] in self.parent.tasks_exclude:
-                    continue
-
                 # print(task['gid'])
                 fields = self.asana.ret_task_fields(task['gid'])
+                fields.update({"created_dt": "%s" % self.parent.created_after})
 
                 passed_fields_check = True
                 # filter out tasks that don't have enough fields
@@ -78,12 +76,10 @@ class Asanatos3:
 
         def write_to_s3(self):
             """ pull tasks and write to s3"""
-            asana = Asanatos3.AsanaOperations(self)
-            tasks = asana.get_tasks()
+            tasks = self.get_tasks()
             # print(tasks)
             # escape quotes and remove '[' and ']' at beginning and end of line
             tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
-            print(tasks)
             # split each array into new lines
             tasks = tasks.replace('"},', '"},\n')
             print(tasks)
@@ -93,19 +89,8 @@ class Asanatos3:
 
     def main(self):
         """ main program """
-
         asana = Asanatos3.AsanaOperations(self)
         asana.write_to_s3()
-
-        # tasks = asana.get_tasks()
-        # # print(tasks)
-        # # escape quotes and remove '[' and ']' at beginning and end of line
-        # tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
-        # print(tasks)
-        # tasks = tasks.replace('"},', '"},\n')
-        # print(tasks)
-        # key_name = self.project_gid + '/' + self.created_before + '_to_' + self.created_after + '.json'
-        # self.s3.put_object(tasks, self.s3_bucket, key_name)
 
 
 class Launcher:
