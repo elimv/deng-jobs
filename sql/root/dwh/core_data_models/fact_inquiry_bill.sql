@@ -5,7 +5,6 @@
     )
 }}
 
-SELECT * FROM (
     SELECT DISTINCT
     li.id as line_item_id
     ,lit.item_type
@@ -30,7 +29,7 @@ SELECT * FROM (
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
 
-UNION
+UNION -- First Result set is recivable invoices, and all amoints are positive values.  Result set below is all credit memos and ampunts are all negative values
 
     SELECT DISTINCT
     li.id as line_item_id
@@ -55,8 +54,7 @@ UNION
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01') 
-WHERE created_order = 1
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
 
 
 
