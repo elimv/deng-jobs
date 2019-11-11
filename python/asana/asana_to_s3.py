@@ -8,8 +8,6 @@ from asana_api import Asana
 class Asanatos3:
     """Retrieve Procurement Requests tasks from Asana and load into Snowflake"""
 
-    TASK_DATA_FIELDS = ['name', 'completed', 'completed_at', 'created_at']
-
     def __init__(self, config_file=None, config_section=None, created_before=None, created_after=None):
         """ constructor class"""
         self.util = Util()
@@ -28,6 +26,8 @@ class Asanatos3:
         self.created_before = created_before
         self.created_after = created_after
         print('Processing ' + self.created_after + '...')
+
+        self.task_data_fields_to_include = eval(self.gv['task_data_fields_to_include'])
         self.project_gid = self.gv['project_gid']
         self.s3_bucket = self.gv['s3_bucket']
         self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
@@ -57,7 +57,7 @@ class Asanatos3:
             actionable_tasks = []
             for task in tasks['data']:
                 # print(task['gid'])
-                fields = self.asana.ret_task_fields(task['gid'], Asanatos3.TASK_DATA_FIELDS)
+                fields = self.asana.ret_task_fields(task['gid'], self.parent.task_data_fields_to_include)
 
                 passed_fields_check = True
                 # filter out tasks that don't have enough fields

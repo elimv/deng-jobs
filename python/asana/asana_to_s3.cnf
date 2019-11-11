@@ -5,3 +5,4 @@ project_gid                     = 583899121477534
 min_fields_present_cnt          = 4
 #required_fields                 = ['gid', 'item_type', 'item_category', 'item_description']
 required_fields                 = ['gid']
+task_data_fields_to_include     = ['name', 'completed', 'completed_at', 'created_at']
