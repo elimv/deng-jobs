@@ -8,6 +8,8 @@ from asana_api import Asana
 class Asanatos3:
     """Retrieve Procurement Requests tasks from Asana and load into Snowflake"""
 
+    TASK_DATA_FIELDS = ['name', 'completed', 'completed_at', 'created_at']
+
     def __init__(self, config_file=None, config_section=None, created_before=None, created_after=None):
         """ constructor class"""
         self.util = Util()
@@ -24,13 +26,13 @@ class Asanatos3:
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
         self.created_before = created_before
-        print('Processing ' + self.created_before + '...')
         self.created_after = created_after
+        print('Processing ' + self.created_after + '...')
         self.project_gid = self.gv['project_gid']
         self.s3_bucket = self.gv['s3_bucket']
         self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
         self.required_fields = eval(self.gv['required_fields'])
-        self.s3_filename = self.project_gid + '/' + self.created_before + '_to_' + self.created_after + '.json'
+        self.s3_filename = self.project_gid + '/' + self.created_after + '.json'
 
     ####################################################################################
     class AsanaOperations:
@@ -50,12 +52,12 @@ class Asanatos3:
                     condition = condition + "&created_on.before=" + self.parent.created_before
                 if self.parent.created_after:
                     condition = condition + "&created_on.after=" + self.parent.created_after
-            tasks = self.asana.tasks_search('completed=false&projects.all=%s%s' % (self.parent.project_gid, condition))
+            tasks = self.asana.tasks_search('projects.all=%s%s' % (self.parent.project_gid, condition))
+            print(tasks)
             actionable_tasks = []
             for task in tasks['data']:
                 # print(task['gid'])
-                fields = self.asana.ret_task_fields(task['gid'])
-                fields.update({"created_dt": "%s" % self.parent.created_after})
+                fields = self.asana.ret_task_fields(task['gid'], Asanatos3.TASK_DATA_FIELDS)
 
                 passed_fields_check = True
                 # filter out tasks that don't have enough fields
@@ -79,7 +81,7 @@ class Asanatos3:
             tasks = self.get_tasks()
             # print(tasks)
             # escape quotes and remove '[' and ']' at beginning and end of line
-            tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""')[1:-1]
+            tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""').replace('""""', '""')[1:-1]
             # split each array into new lines
             tasks = tasks.replace('"},', '"},\n')
             print(tasks)
