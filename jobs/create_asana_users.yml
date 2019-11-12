@@ -20,7 +20,7 @@ jobs:
         - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: False
-      page_on_alert: True
+      page_on_failure: True
       pager_address: pagerduty-DataEngineering-Datadog
       retries: 1
       scheduler_interval: '@daily' # run every 5 hours

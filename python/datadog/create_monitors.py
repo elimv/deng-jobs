@@ -47,8 +47,8 @@ for s3_key in s3_keys:
     dag_id = 'ally__{}'.format(job['job_name'])
     email_list = job['scheduler_args']['email']
     email_list = ['@' + email for email in email_list]
-    if 'page_on_alert' in job['scheduler_args']:
-        alert = job['scheduler_args']['page_on_alert']
+    if 'page_on_failure' in job['scheduler_args']:
+        alert = job['scheduler_args']['page_on_failure']
         if alert:
             if 'pager_address' in job['scheduler_args']:
                 pager_address = job['scheduler_args']['pager_address'].strip()
