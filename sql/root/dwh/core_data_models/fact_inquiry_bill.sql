@@ -19,7 +19,6 @@
     ,'STR' as revenue_type
     ,li.created_at::timestamp_ntz as created_timestamp
     ,li.updated_at::timestamp_ntz as updated_timestamp
-    ,row_number() over (partition by concat(i.id, lit.item_type) order by li.created_at desc) as created_order
     
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
@@ -29,7 +28,7 @@
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
 
-UNION -- First Result set is recivable invoices, and all amoints are positive values.  Result set below is all credit memos and ampunts are all negative values
+UNION -- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
 
     SELECT DISTINCT
     li.id as line_item_id
@@ -45,7 +44,6 @@ UNION -- First Result set is recivable invoices, and all amoints are positive va
     ,'STR' as revenue_type
     ,li.created_at::timestamp_ntz as created_timestamp
     ,li.updated_at::timestamp_ntz as updated_timestamp
-    ,row_number() over (partition by concat(i.id, lit.item_type) order by li.created_at desc) as created_order
     
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
