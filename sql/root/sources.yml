@@ -118,6 +118,15 @@ sources:
               - unique
               - not_null
 
+      - name: revenue_credit_invoices
+        identifier: revenue_credit_invoices
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
       - name: revenue_line_items
         identifier: revenue_line_items
         loaded_at_field: updated_at 
