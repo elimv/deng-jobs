@@ -58,6 +58,8 @@ for t in tasks:
         try:
             custom_fields = asana_obj.get_task_custom_fields(
                 t['gid'], custom_field_ids=CUSTOM_FIELD_NAME_TO_ID.values())
+            if custom_fields is None:
+                continue
             custom_field_to_value = AsanaBase.parse_custom_field_to_value(
                 custom_fields)
             #TODO:Make sure custom_field_to_value has all fields and values populated otherwise we could insert nulls
