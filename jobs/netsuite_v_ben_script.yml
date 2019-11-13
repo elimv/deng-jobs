@@ -1,5 +1,5 @@
 tasks:
-  create_monitors:
+  netsuite_ben_comparison:
     command: '/bin/bash -c "cd python/datadog && python netsuite_v_ben_script.py"'
 
 jobs:
@@ -9,8 +9,8 @@ jobs:
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
       - CONFIG_ENV:prod
-    #execution_order:
-     # - create_monitors
+    execution_order:
+      - netsuite_ben_comparison
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
