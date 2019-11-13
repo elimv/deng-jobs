@@ -29,6 +29,10 @@ class Asanatos3:
 
         self.task_data_fields_to_include = eval(self.gv['task_data_fields_to_include'])
         self.project_gid = self.gv['project_gid']
+        if 'section_gid' in self.gv.keys():
+            self.section_gid = self.gv['section_gid']
+        else:
+            self.section_gid = None
         self.s3_bucket = self.gv['s3_bucket']
         self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
         self.required_fields = eval(self.gv['required_fields'])
@@ -49,10 +53,13 @@ class Asanatos3:
             # print(self.parent.aws_access_key_id)
             if self.parent.created_before is not None or self.parent.created_after is not None:
                 if self.parent.created_before:
-                    condition = condition + "&created_on.before=" + self.parent.created_before
+                    condition = condition + "created_on.before=" + self.parent.created_before
                 if self.parent.created_after:
                     condition = condition + "&created_on.after=" + self.parent.created_after
-            tasks = self.asana.tasks_search('projects.all=%s%s' % (self.parent.project_gid, condition))
+            if self.parent.section_gid:
+                condition = condition + "&sections.all=%s" % self.parent.section_gid
+            condition = condition + "&projects.all=%s" % self.parent.project_gid
+            tasks = self.asana.tasks_search(condition)
             print(tasks)
             actionable_tasks = []
             for task in tasks['data']:
@@ -84,7 +91,7 @@ class Asanatos3:
             tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""').replace('""""', '""')[1:-1]
             # split each array into new lines
             tasks = tasks.replace('"},', '"},\n')
-            print(tasks)
+            # print(tasks)
             self.parent.s3.put_object(tasks, self.parent.s3_bucket, self.parent.s3_filename)
 
     ########################## M A I N #######################

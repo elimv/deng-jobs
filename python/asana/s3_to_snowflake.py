@@ -302,7 +302,7 @@ class S3ToSnowflake:
             for field in cols_meta:
                 column = self.parent.util.ret_cleansed_name(field['Name'])
                 sql = sql + ' ' + column + ','
-            sql = sql[:-1] + ') as select '
+            sql = sql[:-1] + ') as select distinct '
             for field in cols_meta:
                 column = self.parent.util.ret_cleansed_name(field['Name'])
                 sql = sql + ' value:' + column + '::string,'
