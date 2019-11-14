@@ -3,8 +3,8 @@ import datetime
 from calendar import monthrange
 
 MONTH = 10
-DAY_FROM = 1
-DAY_TO = 10
+DAY_FROM = 10
+DAY_TO = 31
 
 
 def all_dates_in_month(month, day_from, day_to=None, year=2019):

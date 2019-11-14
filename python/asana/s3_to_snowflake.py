@@ -187,11 +187,13 @@ class S3ToSnowflake:
         def crawl_main(self, one_time_load):
             """ main entry point for glue crawl operations """
             # get crawler info if it already exists
-            crawler = self.glue.get_crawler(self.crawler_name)
-            print(crawler)
-            if not crawler:
-                # crawler does not exist
-                self.create_glue_crawler()
+            # crawler = self.glue.get_crawler(self.crawler_name)
+            # print(crawler)
+            # if not crawler:
+            #     # crawler does not exist
+
+            # create glue crawler
+            self.create_glue_crawler()
             # start glue crawler
             self.glue_crawl(self.crawler_name)
 
