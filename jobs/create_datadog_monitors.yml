@@ -8,6 +8,8 @@ jobs:
       - ASANA_PAT
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+      #- DATA_ENG_DATADOG_API_KEY
+      #- DATA_ENG_DATADOG_APP_KEY
       - CONFIG_ENV:prod
     execution_order:
       - create_monitors
@@ -19,6 +21,8 @@ jobs:
         - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: False
+      page_on_failure: True
+      pager_address: pagerduty-DataEngineering-Datadog
       retries: 1
       scheduler_interval: '*/5 * * * *' #run every 5 mins
       catchup: False
