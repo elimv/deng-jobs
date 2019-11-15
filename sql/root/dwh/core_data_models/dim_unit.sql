@@ -96,7 +96,10 @@ SELECT
                                               coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01'),
                                               coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01'),
                                               coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01'),
-                                              coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'))
+                                              coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'),
+                                              coalesce(TO_DATE(co.sign_date::timestamp_ntz),'2001-01-01'),
+                                              coalesce(TO_DATE(co.contract_start_date::timestamp_ntz),'2001-01-01'),
+                                              coalesce(TO_DATE(co.contract_end_date::timestamp_ntz),'2001-01-01'))
         order by u.updated_at::timestamp_ntz desc) as row_number, -- Since upstream units table has hundreds of columns, sometimes multiple updated_ats appear when only one of the columns used in this table have changed.  This enables us to avoid adding duplicate rows to the table through incremental loads. 
        to_date(u.updated_at) as datestr
 
@@ -121,7 +124,10 @@ LEFT JOIN (select * from {{this}}
        coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01') <> coalesce(t.availability_start_date, '2001-01-01') OR -- adding arbitrary dates here to ensure this logic captures nulls
        coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.availability_end_date,'2001-01-01') OR
        coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01')<> coalesce(t.bookable_date,'2001-01-01') OR
-       coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.final_guest_ready_date,'2001-01-01')
+       coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.final_guest_ready_date,'2001-01-01') OR
+       coalesce(TO_DATE(co.sign_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.sign_date::timestamp_ntz),'2001-01-01')
+       coalesce(TO_DATE(co.contract_start_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.contract_start_date::timestamp_ntz),'2001-01-01')
+       coalesce(TO_DATE(co.contract_end_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.contract_end_date::timestamp_ntz),'2001-01-01')
      )
   {% endif %}
      ) WHERE row_number = 1
