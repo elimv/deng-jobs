@@ -5,6 +5,10 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_current --target dwh  --profiles-dir .dbt"'
   run_dim_unit_calendar:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_calendar --target dwh  --profiles-dir .dbt"'
+  run_fact_rent_costs:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_rent_costs --target dwh  --profiles-dir .dbt"'
+  run_fact_rent_calendar:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_rent_calendar --target dwh  --profiles-dir .dbt"'
 
 jobs:
   - job_name: units
@@ -12,7 +16,7 @@ jobs:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
     execution_order:
-      - run_dim_unit >> run_dim_unit_current >> run_dim_unit_calendar
+      - run_dim_unit >> run_dim_unit_current >> run_dim_unit_calendar >> run_fact_rent_costs >> run_fact_rent_calendar
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
