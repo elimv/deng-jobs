@@ -5,7 +5,7 @@ tasks:
 jobs:
   - job_name: netsuite_v_ben_script
     env:
-      #- SNOWFLAKE_USER
+      - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
     execution_order:
       - netsuite_ben_comparison
