@@ -3,7 +3,7 @@
         materialized='incremental',
     )
 }}
-SELECT  
+SELECT  -- This block of code returns the final result set and filters out the row_number column used below
        id,
        internal_ref,
        building_ref,
@@ -40,7 +40,7 @@ SELECT
        datestr
 
 FROM(
-WITH  contract as
+WITH  contract as -- This block of code finds only the most recent rent contract (lease) information to join to the units table below
   (SELECT 
    unit_id , 
    sign_date,
@@ -97,7 +97,7 @@ SELECT
                                               coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01'),
                                               coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01'),
                                               coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'))
-        order by u.updated_at::timestamp_ntz desc) as row_number,
+        order by u.updated_at::timestamp_ntz desc) as row_number, -- Since upstream units table has hundreds of columns, sometimes multiple updated_ats appear when only one of the columns used in this table have changed.  This enables us to avoid adding duplicate rows to the table through incremental loads. 
        to_date(u.updated_at) as datestr
 
 FROM {{source('flatbook', 'units')}} u
