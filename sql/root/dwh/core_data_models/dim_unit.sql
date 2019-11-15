@@ -3,7 +3,8 @@
         materialized='incremental',
     )
 }}
-SELECT  -- This block of code returns the final result set and filters out the row_number column used below
+
+SELECT  
        id,
        internal_ref,
        building_ref,
@@ -30,25 +31,17 @@ SELECT  -- This block of code returns the final result set and filters out the r
        availability_end_date,
        bookable_date,
        final_guest_ready_date,
-       sign_date,
-       contract_id,
-       contract_start_date,
-       contract_end_date,
+       min_sign_date,
        last_updated_at,
        created_timestamp,
        updated_timestamp,
        datestr
 
 FROM(
-WITH  contract as -- This block of code finds only the most recent rent contract (lease) information to join to the units table below
-  (SELECT 
-   unit_id , 
-   sign_date,
-   id as contract_id,
-   operations_start_date as contract_start_date,
-   end_date as contract_end_date,
-   row_number() over (partition by unit_id order by updated_at desc) as update_order
-   FROM {{source('flatbook', 'contracts')}})
+WITH  min_signed as
+  (SELECT unit_id , min(sign_date) AS min_sign_date
+   FROM prod_repl.flatbook_public.contracts
+   GROUP BY 1)
 
 SELECT 
        u.id,
@@ -79,10 +72,7 @@ SELECT
        TO_DATE(u.availability_end_dt::timestamp_ntz) as availability_end_date,
        TO_DATE(u.bookable_at::timestamp_ntz )as bookable_date,
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
-       co.sign_date,
-       co.contract_id,
-       co.contract_start_date,
-       co.contract_end_date,
+       ms.min_sign_date as min_sign_date,
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_timestamp,
        u.updated_at::timestamp_ntz as updated_timestamp,
@@ -96,11 +86,9 @@ SELECT
                                               coalesce(TO_DATE(u.availability_start_dt::timestamp_ntz), '2001-01-01'),
                                               coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01'),
                                               coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01'),
-                                              coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'),
-                                              coalesce(TO_DATE(co.sign_date::timestamp_ntz),'2001-01-01'),
-                                              coalesce(TO_DATE(co.contract_start_date::timestamp_ntz),'2001-01-01'),
-                                              coalesce(TO_DATE(co.contract_end_date::timestamp_ntz),'2001-01-01'))
-        order by u.updated_at::timestamp_ntz desc) as row_number, -- Since upstream units table has hundreds of columns, sometimes multiple updated_ats appear when only one of the columns used in this table have changed.  This enables us to avoid adding duplicate rows to the table through incremental loads. 
+                                              coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01'), 
+                                              coalesce(ms.min_sign_date,'2001-01-01'))
+        order by u.updated_at::timestamp_ntz desc) as row_number,
        to_date(u.updated_at) as datestr
 
 FROM {{source('flatbook', 'units')}} u
@@ -108,7 +96,7 @@ LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id -
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
-LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
+LEFT JOIN min_signed ms ON ms.unit_id = u.id
 
 {% if is_incremental() %}
 LEFT JOIN (select * from {{this}} 
@@ -125,9 +113,7 @@ LEFT JOIN (select * from {{this}}
        coalesce(TO_DATE(u.availability_end_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.availability_end_date,'2001-01-01') OR
        coalesce(TO_DATE(u.bookable_at::timestamp_ntz ),'2001-01-01')<> coalesce(t.bookable_date,'2001-01-01') OR
        coalesce(TO_DATE(u.final_guest_ready_dt::timestamp_ntz),'2001-01-01') <> coalesce(t.final_guest_ready_date,'2001-01-01') OR
-       coalesce(TO_DATE(co.sign_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.sign_date::timestamp_ntz),'2001-01-01')
-       coalesce(TO_DATE(co.contract_start_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.contract_start_date::timestamp_ntz),'2001-01-01')
-       coalesce(TO_DATE(co.contract_end_date::timestamp_ntz),'2001-01-01') <> coalesce(TO_DATE(t.contract_end_date::timestamp_ntz),'2001-01-01')
+       coalesce(ms.min_sign_date,'2001-01-01') <> coalesce(t.min_sign_date,'2001-01-01')
      )
   {% endif %}
      ) WHERE row_number = 1
