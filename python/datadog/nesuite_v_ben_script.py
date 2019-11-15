@@ -18,12 +18,15 @@ def sql_query_reader(file):
 
 
 def main():
-	data_pull = dwh_snowflake.query_to_df(sql_query_reader(SQL_QUERY))
-
-	for i in data_pull.PCT_DIFF:
-		if i < float(5.0):
+	data_pull = sql_query_parser(sql_file)
+	for i in data_pull.pct_diff:
+		if i < float(5.0) and i > float(-5.0):
 			continue
 		else:
+			test_dict = dict(zip(data_pull.city, data_pull.pct_diff))
+			for k,v in test_dict.items():
+				if v >= 5.0 or v <= -5.0:
+					print(k,v)
 			raise ValueError("ALERT. There is greater than a 5 percent difference between Netsuite and BEN values for yesterday's date.")
 
 
