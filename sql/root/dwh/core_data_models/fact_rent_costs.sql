@@ -17,7 +17,7 @@ WITH
     , row_number() OVER (PARTITION BY unit_id ORDER BY ps.start_date desc) as payment_structure_order --This represents the year of the rent contract (lease), in opposite order (so the last year = 1) since different monthly amounts are usually paid each year
     , ps.updated_at
     FROM {{source('flatbook','payment_structures')}} ps 
-    JOIN {{ref('dim_unit_current')}} u on ps.contract_id = u.contract_id
+    JOIN {{ref('dim_unit_current_test')}} u on ps.contract_id = u.contract_id
     )
 
   SELECT
