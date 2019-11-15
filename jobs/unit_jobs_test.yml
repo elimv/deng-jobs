@@ -11,7 +11,7 @@ tasks:
     command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_rent_calendar --target dwh_dev  --profiles-dir .dbt"'
 
 jobs:
-  - job_name: units
+  - job_name: units_test
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
