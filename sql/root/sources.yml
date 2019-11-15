@@ -39,6 +39,7 @@ sources:
       - name: let_entries
       - name: inquiries
       - name: daily_booking_revenues
+      - name: payment_structures
       - name: audits
       - name: units
       - name: sources
