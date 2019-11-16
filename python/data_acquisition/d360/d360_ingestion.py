@@ -58,7 +58,7 @@ def load_files_to_s3(dir):
             s3_hook.load_file(local_dir + category + "/" + file,
                               'demand360/' + category + '/' + file,
                               bucket_name=demand360_bucket,
-                              replace=False)
+                              replace=True)
         else:
             print("no matching ", category, " files to load...")
 
