@@ -47,7 +47,7 @@ SELECT
        (SELECT DISTINCT
        *
        ,row_number() over (partition by id order by updated_timestamp desc) as row_number
-FROM {{ref('dim_unit')}}) 
+FROM {{ref('dim_unit_test')}}) 
 
 {% if is_incremental() %}
   WHERE row_number = 1
