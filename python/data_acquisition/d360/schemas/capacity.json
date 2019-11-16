@@ -1,0 +1,31 @@
+{
+  "database": "dwh",
+  "schema": "demand360",
+  "tablename": "capacity",
+  "columns": [
+    [
+      "property_id",
+      "number"
+    ],
+    [
+      "start_date",
+      "date"
+    ],
+    [
+      "end_date",
+      "date"
+    ],
+    [
+      "capacity",
+      "number"
+    ],
+    [
+      "file_ref_datetime_str",
+      "string"
+    ],
+    [
+      "dw_load_date",
+      "date"
+    ]
+  ]
+}
