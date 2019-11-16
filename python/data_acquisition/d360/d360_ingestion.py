@@ -1,6 +1,5 @@
 import json
 import fnmatch
-import logging
 import table_schema
 from ssh_hook import SSHHook
 from sftp_hook import SFTPHook
@@ -16,8 +15,11 @@ username = "sonderdata"
 password = "Fir$tP@Ss"
 remote_dir = '/Demand/data/'
 local_dir = '/var/src/deng-jobs/'
-ignore_dir = ['/var/src/deng-jobs/jobs', '/var/src/deng-jobs/python', '/var/src/deng-jobs/sql', '/var/src/deng-jobs/.circleci', '/var/src/deng-jobs/.git']
-subdir = [f.path for f in os.scandir(local_dir) if f.is_dir()]
+
+s3_hook = S3Hook()
+
+#to-do: 1. publish to datadag
+#to-do: 2. credentials in secrets manager
 
 ##########################################--- get files from sftp host ---####################################
 ssh_hook = SSHHook(remote_host=remote_host,
@@ -44,25 +46,9 @@ for filename in sftp_hook.list_dir(remote_dir):
         create_intermediate_dirs=True)
 ##########################################--- get files from sftp host ---####################################
 
-#ssh_hook = SSHHook(remote_host=remote_host,
-#                   username=username,
-#                   password=password)
-#sftp_hook = SFTPHook(ssh_hook=ssh_hook)
-#
-#sftp_hook.copy(
-#    local_filepath=local_dir+'file_group_h'+'/'+'176922_proplus_group_h_20191112_170033.csv.gz',
-#    remote_filepath=remote_dir+'176922_proplus_group_h_20191112_170033.csv.gz',
-#    operation="get",
-#    create_intermediate_dirs=True)
-#
-#sftp_hook.copy(
-#    local_filepath=local_dir+'file_group'+'/'+'176922_proplus_group_20190912_000000.csv.gz',
-#    remote_filepath=remote_dir+'176922_proplus_group_20190912_000000.csv.gz',
-#    operation="get",
-#    create_intermediate_dirs=True)
 
-######################################-- load files to s3 --###################################
-s3_hook = S3Hook()
+
+###############################################-- load files to s3 --###########################################
 def load_files_to_s3(dir):
     category = dir.split('/')[4]
     files = [f for f in listdir(dir) if isfile(join(dir, f))]
@@ -76,13 +62,16 @@ def load_files_to_s3(dir):
         else:
             print("no matching ", category, " files to load...")
 
-#load_files_to_s3('/var/src/deng-jobs/capacity/')
-#load_files_to_s3('/var/src/deng-jobs/compset/')
+load_files_to_s3('/var/src/deng-jobs/capacity/')
+load_files_to_s3('/var/src/deng-jobs/compset/')
 load_files_to_s3('/var/src/deng-jobs/file_group/')
 load_files_to_s3('/var/src/deng-jobs/file_group_h/')
-#load_files_to_s3('/var/src/deng-jobs/standard/')
-#load_files_to_s3('/var/src/deng-jobs/standard_h/')
-##########################################-- load files to s3 --#########################################
+load_files_to_s3('/var/src/deng-jobs/standard/')
+load_files_to_s3('/var/src/deng-jobs/standard_h/')
+###############################################-- load files to s3 --###########################################
+
+
+##################################################-- S3 to Snowflake: csv.gzip --################################################
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -226,5 +215,5 @@ for entry in d360_tables:
         except Exception as e:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
-
+#################################################-- S3 to Snowflake: csv.gzip --############################################################
 print("All Done :-) Good day !!!")
