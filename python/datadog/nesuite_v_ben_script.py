@@ -4,7 +4,6 @@ import pandas as pd
 
 
 SQL_QUERY = os.path.join(os.path.dirname(__file__),'netsuite_v_ben_alert.sql')
-LOG = setl.utils.get_logger(__name__)
 
 
 # snowflake connection
