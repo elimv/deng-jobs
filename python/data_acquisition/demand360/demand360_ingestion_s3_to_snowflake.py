@@ -161,7 +161,7 @@ for entry in d360_tables:
         except Exception as e:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
-        print("completed loading " + s3_folder_ref + " files to Snowflake table :" + namespace + "." + table)
+        print("completed loading " + s3_folder_ref.split("/")[1] + " files to Snowflake table : " + namespace + "." + table)
 #################################################-- S3 to Snowflake: csv.gzip --############################################################
 
 print("D360 - Files ingestion to Snowflake, All Done :-) Good day !!!")
