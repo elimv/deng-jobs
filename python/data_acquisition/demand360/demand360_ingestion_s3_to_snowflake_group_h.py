@@ -11,10 +11,6 @@ demand360_bucket = 'sonder-datalake-prod'
 
 s3_hook = S3Hook()
 
-#to-do: 1. publish to datadag
-#to-do: 2. credentials in secrets manager
-
-
 ##################################################-- S3 to Snowflake: csv.gzip --################################################
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
@@ -140,4 +136,4 @@ for entry in d360_tables:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
 #################################################-- S3 to Snowflake: csv.gzip --############################################################
-print("All Done :-) Good day !!!")
+print("D360 - Group_h files ingestion to Snowflake - DEMAND360.FILE_GROUP_H, All Done :-) Good day !!!")

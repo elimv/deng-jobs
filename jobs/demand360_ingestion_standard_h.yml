@@ -19,9 +19,14 @@ jobs:
       start_date: '2015-9-1' # Santosh will look into removing this for future jobs
       email:
         - binay.jena@sonder.com
+        - dhruv.tyagi@sonder.com
+        - robbie.schneidman@sonder.com
+        - data-eng-alerts-all@sonder.com
       email_on_failure: True
       email_on_retry: False
+      page_on_failure: True
+      pager_address: pagerduty-DataEngineering-Datadog
       retries: 2
-      scheduler_interval: '0 4 * * 3,6'
+      scheduler_interval: '30 2 * * 3,6'
       catchup: False
       max_active_runs: 1 # Santosh will look into removing this for future jobs

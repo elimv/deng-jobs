@@ -17,9 +17,6 @@ local_dir = '/var/src/deng-jobs/'
 
 s3_hook = S3Hook()
 
-#to-do: 1. publish to datadag
-#to-do: 2. credentials in secrets manager
-
 def derive_filename_category(file):
     if len(file.split('_')) == 5:
         if file.split('_')[2] == 'group':
@@ -40,7 +37,7 @@ def load_files_to_s3(dir):
     files = [f for f in listdir(dir) if isfile(join(dir, f))]
     for file in files:
         if fnmatch.fnmatch(file, "*.csv.gz"):
-            print("loading  " + category + " file from : " + local_dir + category + "/" + file + " to S3 bucket s3://" + demand360_bucket + "/" + category)
+            print("loading  " + category + " file from : " + local_dir + category + "/" + file + " to S3 bucket as s3://" + demand360_bucket + "/" + category + file)
             s3_hook.load_file(local_dir + category + "/" + file,
                               'demand360/' + category + '/' + file,
                               bucket_name=demand360_bucket,
