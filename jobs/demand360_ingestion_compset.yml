@@ -1,0 +1,28 @@
+tasks:
+  demand360_ingestion_sftp_to_s3_compset:
+    command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_sftp_to_s3_compset.py"'
+  demand360_ingestion_s3_to_snowflake_compset:
+    command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_s3_to_snowflake_compset.py"'
+
+jobs:
+  - job_name: demand360_ingestion_compset
+    env:
+      - D360_SFTP_USER
+      - D360_SFTP_PASSWORD
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - CONFIG_ENV:prod
+    execution_order:
+      - demand360_ingestion_sftp_to_s3_compset >> demand360_ingestion_s3_to_snowflake_compset
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - binay.jena@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      retries: 2
+      scheduler_interval: '0 1 * * 3,6'
+      catchup: False
+      max_active_runs: 1 # Santosh will look into removing this for future jobs
