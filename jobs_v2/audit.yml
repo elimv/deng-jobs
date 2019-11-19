@@ -1,0 +1,15 @@
+dag:
+  dag_args:
+    dag_name: audit_import
+    scheduler_interval: '* 0-23/12 * * *' # run every 12 hours
+    description: "Audit job for  aly"
+  default_args:
+    owner : Data Engineering
+    email:
+      - santosh.nagaral@sonder.com
+    retries: 1
+  tasks:
+    - task_name: audit
+      command: '/bin/bash -c "cd python/data_acuisition/aidrna && python audit_import.py"'
+
+
