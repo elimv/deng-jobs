@@ -21,6 +21,7 @@ class S3ToSnowflake:
         self.base = Base(config_section=config_section, config_file=config_file)
         self.gv = self.base.config
 
+        #
         # self.s3 = S3(aws_access_key_id=self.aws_access_key_id,
         #              aws_secret_access_key=self.aws_secret_access_key,
         #              aws_default_region=self.aws_default_region)
@@ -28,13 +29,13 @@ class S3ToSnowflake:
         # calling S3 class init will call Aws class init which will retrieve temporary aws credentials and set env vars
         self.s3 = S3()
         # aws env vars are set by above s3 class instantiation
-        self.aws_access_key_id = self.s3.aws_access_key_id
-        self.aws_secret_access_key = self.s3.aws_secret_access_key
-        self.aws_default_region = self.s3.aws_default_region
+        # self.aws_access_key_id = self.s3.aws_access_key_id
+        # self.aws_secret_access_key = self.s3.aws_secret_access_key
+        # self.aws_default_region = self.s3.aws_default_region
 
-        # self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
-        # self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
-        # self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
+        self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
+        self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
+        self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
@@ -70,7 +71,8 @@ class S3ToSnowflake:
                 fields = self.asana.ret_task_fields(task['gid'])
 
                 ### check 0: cron schedule
-                cron_schedule = fields['cron schedule (optional)']
+                print(fields)
+                cron_schedule = fields['cron_schedule__optional_']
                 if cron_schedule:
                     if not self.parent.util.chk_execute_now(cron_schedule, curr_datetime):
                         print(cron_schedule + "\tschedule is not yet executable.")
@@ -185,11 +187,13 @@ class S3ToSnowflake:
         def crawl_main(self, one_time_load):
             """ main entry point for glue crawl operations """
             # get crawler info if it already exists
-            crawler = self.glue.get_crawler(self.crawler_name)
-            print(crawler)
-            if not crawler:
-                # crawler does not exist
-                self.create_glue_crawler()
+            # crawler = self.glue.get_crawler(self.crawler_name)
+            # print(crawler)
+            # if not crawler:
+            #     # crawler does not exist
+
+            # create glue crawler
+            self.create_glue_crawler()
             # start glue crawler
             self.glue_crawl(self.crawler_name)
 
@@ -221,7 +225,7 @@ class S3ToSnowflake:
             self.sf_load_stage_name = self.parent.gv['sf_load_stage_name'].format(unique_name=sf_stage_load_unique_name)
 
             self.sf_json_load_format_name = 'asana_json'
-            self.json_table = 'json_' + self.table
+            self.json_table = 'tmp_' + self.table
 
         ####### SnowflakeOperations: CSV specific #######
 
@@ -282,17 +286,29 @@ class S3ToSnowflake:
 
         def gen_sf_create_json_stage(self):
             """create snowflake stage to use for loading data"""
-            sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " + \
-                  "file_format={file_format} credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')" \
+            sql = """create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' file_format={file_format} 
+                    credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')""" \
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
                         file_format=self.sf_json_load_format_name, aws_key_id=self.parent.aws_access_key_id,
                         aws_secret_key=self.parent.aws_secret_access_key)
             return sql
 
-        def gen_sf_create_json_table(self):
+        def gen_sf_create_json_load_table(self):
             """generate create table statement"""
-            sql = 'create or replace table ' + self.schema + '.' + self.table + ' (value variant);'
-            # print(sql)
+            sql = 'create or replace table ' + self.schema + '.' + self.json_table + ' (value variant);'
+            return sql
+
+        def gen_sf_rebuild_json_final_table(self, cols_meta):
+            """generate recreate table statement"""
+            sql = 'create or replace table ' + self.schema + '.' + self.table + ' ('
+            for field in cols_meta:
+                column = self.parent.util.ret_cleansed_name(field['Name'])
+                sql = sql + ' ' + column + ','
+            sql = sql[:-1] + ') as select distinct '
+            for field in cols_meta:
+                column = self.parent.util.ret_cleansed_name(field['Name'])
+                sql = sql + ' value:' + column + '::string,'
+            sql = sql[:-1] + ' from ' + self.schema + '.tmp_' + self.table + ';'
             return sql
 
         def create_sf_json_stage(self):
@@ -300,13 +316,15 @@ class S3ToSnowflake:
             cs = self.db.ctx.cursor()
             try:
                 sql = self.gen_sf_create_json_file_format()
-                # print(sql)
-                cs.execute(sql)
+                print(sql)
+                result = cs.execute(sql)
+                print(result)
                 sql = self.gen_sf_create_json_stage()
-                # print(sql)
+                print(sql[:30])
                 cs.execute(sql)
             except Exception as e:
                 # default error message
+                print(e)
                 cs.close()
                 return str(e)
             finally:
@@ -338,9 +356,9 @@ class S3ToSnowflake:
                 result = result + '\n' + str(row)
             return result
 
-        def gen_sf_copy_load(self):
+        def gen_sf_copy_load(self, table_name):
             """generate copy command"""
-            sql = 'copy into ' + self.schema + '.' + self.table + ' from '
+            sql = 'copy into ' + self.schema + '.' + table_name + ' from '
             sql = sql + ' @' + self.sf_load_stage_name + ' on_error = \'skip_file\''
             # print(sql)
             return sql
@@ -372,7 +390,7 @@ class S3ToSnowflake:
                     if self.file_format == 'csv':
                         sql = self.gen_sf_create_csv_table(cols_meta)
                     elif self.file_format == 'json':
-                        sql = self.gen_sf_create_json_table()
+                        sql = self.gen_sf_create_json_load_table()
                     print(sql)
                     cs.execute(sql)
 
@@ -380,10 +398,18 @@ class S3ToSnowflake:
                 last_load_time = self.ret_sf_max_last_load_time()
                 # print(last_load_time)
 
-                # execute copy command in snowflake to load data from staging area
-                sql = self.gen_sf_copy_load()
-                print(sql)
-                cs.execute(sql)
+                if self.file_format == 'csv':
+                    # execute copy command in snowflake to load data from staging area
+                    sql = self.gen_sf_copy_load(self.table)
+                    print(sql)
+                    cs.execute(sql)
+                elif self.file_format == 'json':
+                    sql = self.gen_sf_copy_load(self.json_table)
+                    print(sql)
+                    cs.execute(sql)
+                    sql = self.gen_sf_rebuild_json_final_table(cols_meta)
+                    print(sql)
+                    cs.execute(sql)
 
                 # return copy output
                 result = self.ret_sf_load_result(last_load_time)
@@ -412,11 +438,11 @@ class S3ToSnowflake:
             database = self.util.ret_cleansed_name(task['database'])
             schema = self.util.ret_cleansed_name(task['schema'])
             table = self.util.ret_cleansed_name(task['table'])
-            s3_location = task['s3 location']
+            s3_location = task['s3_location']
             (s3_bucket, s3_folder, s3_tail) = self.s3.ret_s3_bucket_and_folder(s3_location)
             s3_tail = self.util.ret_cleansed_name(s3_tail)
 
-            if not task['cron schedule (optional)']:
+            if not task['cron_schedule__optional_']:
                 # no value in cron schedule means it's a one time load
                 one_time_load = True
             else:
@@ -438,6 +464,7 @@ class S3ToSnowflake:
             else:
                 print('File format not supported: %s' % table_details['Parameters']['classification'])
                 return
+            print('File format is %s' % file_format)
 
             # begin snowflake operations to load files
             sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema, table, s3_location, file_format)

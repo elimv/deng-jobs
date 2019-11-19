@@ -1,7 +1,19 @@
 
-[asana_to_s3.py]
+[procurement_requests]
 s3_bucket                       = asana-snowflake-load
 project_gid                     = 583899121477534
-tasks_exclude                   = ['1137732538091045', '1137732538091043', '1137732538091048']
-min_fields_present_cnt          = 3
-required_fields                 = ['gid', 'item_type', 'item_category', 'item_description']
+min_fields_present_cnt          = 4
+required_fields                 = ['gid']
+task_data_fields_to_include     = ['name', 'notes', 'completed', 'completed_at', 'created_at']
+
+
+
+[lease_commencements]
+s3_bucket                       = asana-snowflake-load
+project_gid                     = 772224731144335
+section_gid                     = 1142138347770906
+min_fields_present_cnt          = 4
+required_fields                 = ['gid']
+task_data_fields_to_include     = ['name', 'notes', 'completed', 'completed_at', 'created_at']
+
+

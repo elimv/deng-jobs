@@ -41,6 +41,11 @@ models:
           tests:
               - not_null
 
+        - name: revenue_status
+          description: Denotes if the revenue total is earned or projected to be earned with a future booking
+          tests:
+              - not_null
+
         - name: datestr
           description: Partition column
           tests:
