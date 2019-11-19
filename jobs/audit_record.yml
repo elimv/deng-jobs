@@ -9,7 +9,7 @@ jobs:
       - SNOWFLAKE_PASSWORD
       - CONFIG_ENV:dev
     execution_order:
-      - ingestion
+      - audit
     scheduler_args:
       owner : Data Engineering
       depends_on_past: False
