@@ -11,5 +11,10 @@ dag:
   tasks:
     - task_name: audit
       command: '/bin/bash -c "cd python/data_acuisition/aidrna && python audit_import.py"'
+  env:
+    - ASANA_PAT
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    - CONFIG_ENV: prod
 
 
