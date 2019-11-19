@@ -8,7 +8,7 @@ dag:
     email:
       - santosh.nagaral@sonder.com
   tasks:
-    - task_name: run_asana_1
+    - task_name: run_asana
       command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'
   execution_order:
     - run_asana
