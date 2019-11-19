@@ -1,0 +1,45 @@
+from sonder_snowflake import SonderSnowflake
+from datetime import datetime
+
+
+def main():
+
+
+
+    result_list = []
+
+    try:
+
+        sf = SonderSnowflake(schema='airdna_monitoring')
+
+        results = sf.execute('select current_version()').fetchone()
+        print(results[0])
+
+
+        sql = '''with history as (
+                select * from {}.airdna_monitoring.data_job_history where snapshot_date = '{}')
+            select m.name from history as h
+            right join {}.airdna_monitoring.markets m
+            on m.name = h.city and m.file_type = h.file_type
+            where m.file_type = '{}' and h.city is null'''
+
+        today = datetime.now().strftime('%Y-%m-%d')
+        cal_query = sql.format(sf.database, today, sf.database, 'calendar_snapshots')
+        property_query = sql.format(sf.database, today, sf.database, 'daily_properties')
+
+        #execute query
+        results = sf.execute(cal_query)
+        result_list_calendar = [row[0] for row in results]
+
+        results = sf.execute(property_query)
+        result_list_property = [row[0] for row in results]
+
+    finally:
+        sf.close()
+
+    if len(result_list_calendar) > 0 or len(result_list_property) > 0:
+        raise Exception('The following cities are missing for calendar snapshots in airdna files: {}. The following cities are missing for property snapshots in airdna files: {}'
+                        .format(','.join(result_list_calendar), ','.join(result_list_property)))
+
+if __name__ == '__main__':
+    main()
