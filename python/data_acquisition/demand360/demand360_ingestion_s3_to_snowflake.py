@@ -22,10 +22,36 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       schema='demand360')
 
 d360_tables = [{
+    'dwh_table': 'demand360.capacity',
+    'files_key': 'demand360/capacity',
+    'schema': 'schemas/capacity.json'
+},
+{
     'dwh_table': 'demand360.compset',
     'files_key': 'demand360/compset',
     'schema': 'schemas/compset.json'
-}]
+},
+{
+    'dwh_table': 'demand360.file_group',
+    'files_key': 'demand360/file_group',
+    'schema': 'schemas/file_group.json'
+},
+{
+    'dwh_table': 'demand360.file_group_h',
+    'files_key': 'demand360/file_group_h',
+    'schema': 'schemas/file_group_h.json'
+},
+{
+    'dwh_table': 'demand360.standard',
+    'files_key': 'demand360/standard',
+    'schema': 'schemas/standard.json'
+},
+{
+    'dwh_table': 'demand360.standard_h',
+    'files_key': 'demand360/standard_h',
+    'schema': 'schemas/standard_h.json'
+}
+]
 
 def read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -100,7 +126,7 @@ for entry in d360_tables:
             # insert records from file only if not present, file is identified from the date-timestamp
             DWH.execute("""
                 insert into {namespace}.{table} (
-                select 
+                select distinct
                 {staging_schema_columns_str},
                 file_ref_datetime_str,
                 current_date as dw_load_date
@@ -125,7 +151,7 @@ for entry in d360_tables:
                        staging_table=staging_table,
                        yyyymmdd_HHMMSS=file_ref_datetime_str,
                        staging_schema_columns_str=staging_schema_columns_str))
-            print("inserted net-new records to: ", namespace + "." + table)
+            print("inserted net-new records to: " + namespace + "." + table)
             DWH.execute("""
             drop table {staging_namespace}.{staging_table};
             """.format(staging_namespace=staging_schema.to_dict()['schema'],
@@ -135,5 +161,7 @@ for entry in d360_tables:
         except Exception as e:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
+        print("completed loading " + s3_folder_ref + " files to Snowflake table :" + namespace + "." + table)
 #################################################-- S3 to Snowflake: csv.gzip --############################################################
-print("D360 - Compset files ingestion to Snowflake, All Done :-) Good day !!!")
+
+print("D360 - Files ingestion to Snowflake, All Done :-) Good day !!!")
