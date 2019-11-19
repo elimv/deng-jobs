@@ -1,0 +1,26 @@
+tasks:
+  audit:
+    command: '/bin/bash -c "cd python/data_acuisition/aidrna && python audit_import.py"'
+
+jobs:
+  - job_name: audit_import
+    env:
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - CONFIG_ENV:dev
+    execution_order:
+      - ingestion
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - joe.zhou@sonder.com
+        - santosh.nagaral@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      retries: 1
+      scheduler_interval: '* 0-23/12 * * *' # run every 12 hours
+      catchup: False
+      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      max_active_runs: 1 # Santosh will look into removing this for future jobs
