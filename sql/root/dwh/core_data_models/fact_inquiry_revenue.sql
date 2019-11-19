@@ -13,7 +13,7 @@ COALESCE(b.city_id,u.city_id) AS city_id,
 c.name AS city,
 i.rental_site_id,
 fb.currency_code,
-round(sum(fb.gross_total_local),2) AS total_revenue_local,
+round(sum(fb.gross_total_local),2) AS net_revenue_local,
 CASE WHEN i.inquiry_status = 'booked' THEN 'projected_revenue'
 	 WHEN i.inquiry_status = 'completed' THEN 'earned_revenue' --not including cancelations at this time, as there is not a clear way to discern them
 	 END AS revenue_status,
