@@ -90,5 +90,5 @@ sonder-snowflake-db:
       warehouse: data
       schema: CIRCLECI_TEST_SCHEMA
       threads: 4
-      client_session_keep_alive: True
+      client_session_keep_alive: False
 

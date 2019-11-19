@@ -27,6 +27,9 @@ models:
         - name: rental_type
           description: This is a unit level description that will either be LTR or STR based on whether or not the corporate_booking flag is True in the flatbook.units table.
 
+        - name: status_source
+          description: This indicates whether the status ID can be found in the internal holds, inquiries, or lease_inquiries table.
+
         - name: status
           description: This status is derived by determining if a Unit is on hold or has a reservation.  The Reservation type from fact_inquiry_reservation will appear in this column for dates between check-in and check-out for the reservation.  Otherwise this column will say "available days".
           tests:

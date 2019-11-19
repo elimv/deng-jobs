@@ -39,6 +39,7 @@ sources:
       - name: let_entries
       - name: inquiries
       - name: daily_booking_revenues
+      - name: payment_structures
       - name: audits
       - name: units
       - name: sources
@@ -111,6 +112,15 @@ sources:
 
       - name: revenue_receivable_invoices
         identifier: revenue_receivable_invoices
+        loaded_at_field: updated_at 
+        columns:
+          - name: id
+            tests:
+              - unique
+              - not_null
+
+      - name: revenue_credit_invoices
+        identifier: revenue_credit_invoices
         loaded_at_field: updated_at 
         columns:
           - name: id

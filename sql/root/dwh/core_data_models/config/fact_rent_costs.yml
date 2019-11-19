@@ -1,0 +1,31 @@
+version: 2
+
+models:
+
+  - name: fact_rent_costs
+    description: This table contains contains one row for every payment structure associated with a unit lease.  A payment structure is usually the monthly rent in the lease, and there is usually one payment structure per unit, per year, with a few exceptions.
+
+    columns:
+        - name: payment_structure_id
+          description: a BEN Generated number that represents a unique line item of a payment structure.
+
+        - name: unit_id
+          description: The BEN Generated unique number that maps to dim_unit, where more descriptive information can be found about the unit.
+        
+        - name: updated_at
+          description: The timestamp when flatbook updated the record in upstream flatbook table.
+
+        - name: payment_start_date
+          description: First date that the monthly amount applies in the unit contract.
+
+        - name: payment_end_date
+          description: Last date that the monthly amount applies in the unit contract.
+
+        - name: payment_period
+          description: length of time the payment structure applies (usually 365 days).
+
+        - name: monthly amount
+          description: Unit rent payment amount in the lease contract.
+
+        - name: payment_structure_order
+          description: Signifies which year the montly amount applies to, for the Unit contract.

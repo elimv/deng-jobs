@@ -34,7 +34,8 @@ CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'LTR'
 	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employee_inquiry'	
      ELSE 'STR' 	
      END AS inquiry_type,
-to_date(str.updated_at) AS datestr
+'inquiries' AS table_source,
+to_date(str.created_at) AS datestr
 
 FROM
 {{source('flatbook','inquiries')}} str
@@ -52,18 +53,19 @@ u.city_id = c.id
 LEFT JOIN 
 {{source('flatbook_public', 'buildings')}} b --buildings table not available in prod_repl.flatbook
 ON
-u.building_id = b.id
+u.building_id = b.id AND lower(b._fivetran_deleted) = 'false'
 
 LEFT JOIN 
 {{source('flatbook', 'rental_sites')}} r
 ON
 str.rental_site_id = r.id
 
+WHERE
+to_date(str.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
+
 {% if is_incremental() %}
-WHERE 
+AND
 str.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }}) 
-AND 
-to_date(str.updated_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
 {% endif %}
 ) 
 ,
@@ -90,7 +92,8 @@ ltr.state AS inquiry_status,
 ltr.rental_site_id,
 r.name AS rental_site_name,
 'LTR' AS inquiry_type,
-to_date(ltr.updated_at) AS datestr
+'lease_inquiries' AS table_source,
+to_date(ltr.created_at) AS datestr
 
 FROM
 {{source('flatbook','lease_inquiries')}} ltr
@@ -108,18 +111,19 @@ ltr.city = c.name
 LEFT JOIN 
 {{source('flatbook_public', 'buildings')}} b --buildings table not available in prod_repl.flatbook
 ON
-u.building_id = b.id
+u.building_id = b.id AND lower(b._fivetran_deleted) = 'false'
 
 LEFT JOIN
 {{source('flatbook', 'rental_sites')}} r
 ON
 ltr.rental_site_id = r.id
 
+WHERE
+to_date(ltr.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
+
 {% if is_incremental() %}
-WHERE 
+AND
 ltr.updated_at::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }}) 
-AND 
-to_date(ltr.updated_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
 {% endif %}
 )
 

@@ -1,0 +1,27 @@
+tasks:
+  fact_inquiry_reservations:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_reservations --target dwh --profiles-dir .dbt"'
+  fact_inquiry_bill:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_bill --target dwh  --profiles-dir .dbt"'
+  fact_inquiry_revenue:
+    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_revenue --target dwh  --profiles-dir .dbt"'
+
+jobs:
+  - job_name: reservations_revenue
+    env:
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+    execution_order:
+      - fact_inquiry_reservations >> fact_inquiry_bill >> fact_inquiry_revenue
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' #Santosh removing this
+      email:
+        - data-eng-alerts-all@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      retries: 1
+      scheduler_interval: '45 */10 * * *'
+      catchup: False
+      dagrun_timeout: timedelta(minutes=2)

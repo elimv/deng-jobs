@@ -1,0 +1,19 @@
+dag:
+  dag_args:
+    dag_name: create_asana_users
+    scheduler_interval: '0 */3 * * *'
+    description: "Test job for v2 aly"
+  default_args:
+    owner : Data Engineering
+    email:
+      - santosh.nagaral@sonder.com
+  tasks:
+    - task_name: run_asana
+      command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'
+  execution_order:
+    - run_asana
+  env:
+    - ASANA_PAT
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    - CONFIG_ENV: prod

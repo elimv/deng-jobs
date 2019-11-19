@@ -85,6 +85,12 @@ models:
             - not_null:
                 severity: warn
 
+        - name: table_source
+          description: shows whether the inquiry was populated in flatbook.inquiries or flatbook.lease_inquiries for classification purposes
+          tests:
+            - not_null:
+                severity: warn
+
         - name: datestr
           description: Partition column
           tests:

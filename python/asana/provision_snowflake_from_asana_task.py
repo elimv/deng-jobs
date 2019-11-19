@@ -68,8 +68,9 @@ for t in tasks:
             )
             asana_obj.client.tasks.add_followers(
                 t['gid'], params={'followers': DATA_ENG_USERS})
-        except:
+        except Exception as e:
             logger.error(f'Error parsing custom fields! Skipping this task')
+            logger.error(e)
             continue
         """
             Parse "approved" from tasks comment from one of the DEng members
