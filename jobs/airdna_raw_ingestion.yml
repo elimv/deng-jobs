@@ -1,6 +1,6 @@
 tasks:
   ingestion:
-    command: '/bin/bash -c "cd python/data_acuisition/aidrna && python raw_data_ingestion.py"'
+    command: '/bin/bash -c "cd python/data_acquisition/aidrna && python raw_data_ingestion.py"'
 
 jobs:
   - job_name: raw_airdna_ingestion

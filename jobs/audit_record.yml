@@ -1,6 +1,6 @@
 tasks:
   audit:
-    command: '/bin/bash -c "cd python/data_acuisition/aidrna && python audit_import.py"'
+    command: '/bin/bash -c "cd python/data_acquisition/aidrna && python audit_import.py"'
 
 jobs:
   - job_name: audit_import
