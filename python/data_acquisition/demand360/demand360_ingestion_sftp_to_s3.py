@@ -71,7 +71,7 @@ print("completed file transfer from sftp host: " + remote_host + " remote direct
 
 ##########################################--- get files from sftp host ---#####################################
 
-########################################-- load files to s3 & archive in sftp host --####################################
+########################################-- load files to s3 --####################################
 file_category = [
 {
     'category': 'capacity',
@@ -103,17 +103,6 @@ for entry in file_category:
     category = entry['category']
     loc_dir = entry['local_dir']
     load_files_to_s3(loc_dir)
-    #print(category + " file load to S3 completed, proceed for archiving processed files on sftp host...")
-    #if exists(loc_dir) == True:
-    #    for file_name in listdir(loc_dir):
-    #        sftp_hook.copy(
-    #            local_filepath=loc_dir+file_name,
-    #            remote_filepath=remote_dir+'archived/'+file_name,
-    #            operation="put",
-    #            create_intermediate_dirs=True)
-    #    print(category + " files archiving completed; archive location sftp host: " + remote_host + " location : " + archive_dir )
-
-
-########################################-- load files to s3 & archive in sftp host --####################################
+########################################-- load files to s3  --####################################
 
 print("All Files in sftp host " + remote_host + " copied to S3 s3://" + demand360_bucket + "/demand360/ Transferred files archived to " + archive_dir + " ; proceeding to next step...")

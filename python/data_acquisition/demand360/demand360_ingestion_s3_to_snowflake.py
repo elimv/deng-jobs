@@ -194,21 +194,6 @@ for entry in d360_tables:
                 "s3://" + demand360_bucket + "/" + s3_key + " file load to staging table  " + staging_schema.to_dict()[
                     'schema'] + "." + staging_table + "  -- DONE")
 
-            print("generating archive path for the files worked on as... ", generate_archive_path(s3_key))
-            print("archiving processed files - moving from s3://" + demand360_bucket + "/" +
-                  generate_archive_path(s3_key)[0] + " to archive path s3://" + demand360_bucket + "/" +
-                  generate_archive_path(s3_key)[1])
-
-            move_file_to_archive_s3(generate_archive_path(s3_key)[0],
-                                    generate_archive_path(s3_key)[1],
-                                    source_bucket_name=demand360_bucket,
-                                    destination_bucket_name=demand360_bucket)
-
-            print("archiving processed file " + generate_archive_path(s3_key)[1].split("/")[-1] + " to local " + local_dir)
-            s3_hook.download_file(bucket_name=demand360_bucket,
-                                  key=generate_archive_path(s3_key)[1],
-                                  download_file=generate_archive_path(s3_key)[1].split("/")[-1])
-
             # insert records from file only if not present, file is identified from the date-timestamp
             DWH.execute("""
                 insert into {namespace}.{table} (
@@ -243,8 +228,22 @@ for entry in d360_tables:
             """.format(staging_namespace=staging_schema.to_dict()['schema'],
                        staging_table=staging_table))
             print("dropped staging table: ", staging_schema.to_dict()['schema'] + "." + staging_table)
-            print(
-                "doing it again for rest of files matching S3 file path : s3://" + demand360_bucket + "/" + s3_folder_ref)
+
+            print("generating archive path for the files worked on as... ", generate_archive_path(s3_key))
+            print("archiving processed files - moving from s3://" + demand360_bucket + "/" +
+                  generate_archive_path(s3_key)[0] + " to archive path s3://" + demand360_bucket + "/" +
+                  generate_archive_path(s3_key)[1])
+
+            move_file_to_archive_s3(generate_archive_path(s3_key)[0],
+                                    generate_archive_path(s3_key)[1],
+                                    source_bucket_name=demand360_bucket,
+                                    destination_bucket_name=demand360_bucket)
+
+            print("archiving processed file " + generate_archive_path(s3_key)[1].split("/")[-1] + " to local " + local_dir)
+            s3_hook.download_file(bucket_name=demand360_bucket,
+                                  key=generate_archive_path(s3_key)[1],
+                                  download_file=generate_archive_path(s3_key)[1].split("/")[-1])
+            print("doing it again for rest of files matching S3 file path : s3://" + demand360_bucket + "/" + s3_folder_ref)
         except Exception as e:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
@@ -252,6 +251,7 @@ for entry in d360_tables:
 
 #################################################-- S3 to Snowflake: csv.gzip --############################################################
 
+#################################################-- archiving to sftp from local --############################################################
 print("archiving processed files to sftp host: " + remote_host + remote_archive_dir)
 local_dir_file_list = sftp_hook.list_dir(local_dir)
 for file_name in local_dir_file_list:
@@ -262,6 +262,7 @@ for file_name in local_dir_file_list:
             operation="put",
             create_intermediate_dirs=True)
 print("completed - archiving processed files to sftp host: " + remote_host + remote_archive_dir)
+#################################################-- archiving to sftp from local --############################################################
 
 
 print("D360 - Files ingestion to Snowflake, All Done :-) Good day !!!")
