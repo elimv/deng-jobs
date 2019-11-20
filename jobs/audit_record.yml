@@ -16,7 +16,6 @@ jobs:
       start_date: '2015-9-1' # Santosh will look into removing this for future jobs
       email:
         - joe.zhou@sonder.com
-        - santosh.nagaral@sonder.com
       email_on_failure: True
       email_on_retry: False
       retries: 1

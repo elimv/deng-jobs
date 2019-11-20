@@ -3,6 +3,7 @@ dag:
     dag_name: audit_import
     scheduler_interval: '* 0-23/12 * * *' # run every 12 hours
     description: "Audit job for  aly"
+    image_name: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
     email:
