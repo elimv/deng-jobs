@@ -1,6 +1,7 @@
 tasks:
   check:
-    command: '/bin/bash -c "cd python/data_acquisition/aidrna && python import_check.py"'
+    command: '/bin/bash -c "cd python/data_acquisition/airdna && python import_check.py"'
+
 
 jobs:
   - job_name: import_check
