@@ -21,7 +21,8 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='dwh',
                       schema='demand360')
 
-d360_tables = [{
+d360_tables = [
+{
     'dwh_table': 'demand360.capacity',
     'files_key': 'demand360/capacity',
     'schema': 'schemas/capacity.json'
@@ -32,24 +33,9 @@ d360_tables = [{
     'schema': 'schemas/compset.json'
 },
 {
-    'dwh_table': 'demand360.file_group',
-    'files_key': 'demand360/file_group',
-    'schema': 'schemas/file_group.json'
-},
-{
-    'dwh_table': 'demand360.file_group_h',
-    'files_key': 'demand360/file_group_h',
-    'schema': 'schemas/file_group_h.json'
-},
-{
     'dwh_table': 'demand360.standard',
     'files_key': 'demand360/standard',
     'schema': 'schemas/standard.json'
-},
-{
-    'dwh_table': 'demand360.standard_h',
-    'files_key': 'demand360/standard_h',
-    'schema': 'schemas/standard_h.json'
 }
 ]
 
@@ -57,6 +43,44 @@ def read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
+def generate_archive_path(source_key):
+    actual_file_name = source_key.split('/')[-1]
+    #s3_folder_ref = source_key.split('/')[-3] + "/" + source_key.split('/')[-2]
+    archive_folder_ref = 'archived_demand360' + "/" + source_key.split('/')[-2]
+    archived_file_key = archive_folder_ref + "/" + actual_file_name
+    if source_key is None or archived_file_key is None:
+        print("s3 file not available... something bad happened, DEBUG/FIX !!")
+    return [source_key, archived_file_key]
+
+def move_file_to_archive(source_bucket_key,
+                         destination_bucket_keys,
+                         source_bucket_name=None,
+                         destination_bucket_name=None,
+                         source_version_id=None):
+    if not isinstance(destination_bucket_keys, list):
+        destination_bucket_keys = [destination_bucket_keys]
+    for destination_bucket_key in destination_bucket_keys:
+        print("Working on source: {}/{} and destination_key: {}/{}".format(
+            source_bucket_name, source_bucket_key, destination_bucket_name,
+            destination_bucket_key))
+        response = s3_hook.copy_object(source_bucket_key,
+                                       destination_bucket_key,
+                                       source_bucket_name,
+                                       destination_bucket_name)
+
+        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+            raise e
+        else:
+            print("Copied s3://{}/{} to s3://{}/{}".format(source_bucket_name,
+                                                           source_bucket_key,
+                                                           destination_bucket_name,
+                                                           destination_bucket_key))
+
+    response = s3_hook.delete_objects(source_bucket_name,
+                                      source_bucket_key)
+    print("Deleted {}/{}".format(source_bucket_name, source_bucket_key))
+    return response
 
 for entry in d360_tables:
     s3_folder_ref = entry['files_key']
@@ -85,20 +109,33 @@ for entry in d360_tables:
 
     staging_schema.metadata = {}
 
-    s3_key = s3_hook.list_keys(demand360_bucket,
-                               prefix=s3_folder_ref)
+    archived_s3_key = s3_hook.list_keys(demand360_bucket,
+                               prefix='archived_'+s3_folder_ref)
+    extract_key = [s.replace('archived_', '') for s in archived_s3_key]
+
     for s3_key in s3_hook.list_keys(demand360_bucket,
                                     prefix=s3_folder_ref):
         print("Working on S3 file: s3://" + demand360_bucket + "/" + s3_key)
         file_ref_datetime_str = s3_key.split("_")[-2]+"_"+s3_key.split("_")[-1].split(".")[0]
         try:
+            # if key name contains archived then skip
+            #if s3_key.find('archived') != -1:
+                #print("Filename " + s3_key.split('/')[-1] + " exists in archived location s3://" + demand360_bucket + "/" + generate_archive_path(s3_key)[1] + " ...skipping steps for Snowflake load, moving to next file")
+                #continue
+
+            # if key present in archive folder then skip
+            if s3_key in extract_key:
+                print("Filename " + s3_key.split('/')[-1] + " exists in archived location s3://" + demand360_bucket + "/" + generate_archive_path(s3_key)[1] + " ...skipping steps for Snowflake load, moving to next file")
+                continue
+
             # only work on csv.gz files
             if not s3_key.endswith(".csv.gz"):
                 print(demand360_bucket + "/" + s3_key + " doesn't end with .csv.gz Skipping")
                 continue
 
             print("compare S3 file path (extract) literal : " + s3_key.split("/")[1] + " to match schema-table : " + s3_folder_ref.split("/")[1])
-            # for group_h or standard_h in group or standard file key matches(respectively)
+
+            # skip '_h' matches group_h or standard_h in group or standard file key matches(respectively)
             if s3_key.split("/")[1] != s3_folder_ref.split("/")[1]:
                 print("S3 file path literal : " + s3_key.split("/")[1] + " didn't match schema-table : " + s3_folder_ref.split("/")[1] + "... skipping S3 file path; moving to next S3 file path location...")
                 continue
@@ -122,6 +159,17 @@ for entry in d360_tables:
             print("sftp source file identifier : date-timestamp = ", file_ref_datetime_str)
             print("loading S3 file to Snowflake table, status ...")
             print("s3://" + demand360_bucket + "/" + s3_key + " file load to staging table  " + staging_schema.to_dict()['schema'] + "." + staging_table + "  -- DONE")
+
+            print("generating archive path", generate_archive_path(s3_key))
+            print("archiving processed files - moving from s3://" + demand360_bucket + "/" +
+                  generate_archive_path(s3_key)[0] + " to archive path s3://" + demand360_bucket + "/" +
+                  generate_archive_path(s3_key)[1])
+
+            move_file_to_archive(generate_archive_path(s3_key)[0],
+                                 generate_archive_path(s3_key)[1],
+                                 source_bucket_name=demand360_bucket,
+                                 destination_bucket_name=demand360_bucket)
+
 
             # insert records from file only if not present, file is identified from the date-timestamp
             DWH.execute("""
@@ -161,7 +209,7 @@ for entry in d360_tables:
         except Exception as e:
             print("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
-        print("completed loading " + s3_folder_ref.split("/")[1] + " files to Snowflake table : " + namespace + "." + table)
+    print("completed load of " + s3_folder_ref.split("/")[1] + " files to Snowflake table : " + namespace + "." + table)
 #################################################-- S3 to Snowflake: csv.gzip --############################################################
 
 print("D360 - Files ingestion to Snowflake, All Done :-) Good day !!!")
