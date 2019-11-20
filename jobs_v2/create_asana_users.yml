@@ -3,7 +3,7 @@ dag:
     dag_name: create_asana_users
     scheduler_interval: '0 */3 * * *'
     description: "Test job for v2 aly"
-    image_name: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
     email:
