@@ -37,6 +37,8 @@ on-run-end:
     - "grant select on all tables in schema {{ target.schema }} to role prod_readonly"
     - "grant select on all tables in schema {{ target.schema }} to role bi_team"
     - "grant select on all tables in schema {{ target.schema }} to role metabase_readonly"
+    - "grant select on all tables in schema {{ target.schema }} to role data"
+    - "grant select on all tables in schema {{ target.schema }} to role engineering"
     - "grant all on all tables in schema {{ target.schema }} to role dwh_writeread"
     - "grant all on all tables in schema {{ target.schema }} to role prod_writeread"
 
@@ -66,9 +68,13 @@ models:
           - "grant select on all tables in schema {{ this.schema }} to role prod_readonly"
           - "grant select on all tables in schema {{ this.schema }} to role bi_team"
           - "grant select on all tables in schema {{ this.schema }} to role metabase_readonly"
+          - "grant select on all tables in schema {{ this.schema }} to role data"
+          - "grant select on all tables in schema {{ this.schema }} to role engineering"
           - "grant all on all tables in schema {{ this.schema }} to role dwh_writeread"
           - "grant all on all tables in schema {{ this.schema }} to role prod_writeread"
         materialized: table
         core_data_models:
           tag: exclude      
           #schema: "{{ 'staging' if env_var('DBT_ENV') != 'production' else }}"
+        demand360:
+          tag: exclude

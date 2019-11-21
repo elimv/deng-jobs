@@ -1,0 +1,67 @@
+version: 2
+
+models:
+
+  - name: hotel_occupancy_snapshot
+    description: derived table for Demand360 properties mapped to Sonder units using demand360.COMPSET and flatbook sources BUILDINGS and CITIES
+
+    columns:
+        - name: snapshot_date
+          description:
+
+        - name: target_date
+          description:
+
+        - name: source_file
+          description:
+
+        - name: city
+          description: Sonder city name (from flatbook-cities)
+
+        - name: city_id
+          description: Sonder city id (from flatbook-cities)
+
+        - name: comp_set_id
+          description: TravelClick identifier for the comp set. P.S. This value CAN/WILL change when comp sets are changed and/or TravelClick “reload”(s) comp set definitions for the D360EE subscription.
+
+        - name: mapped_building_id
+          description: The provider_prop_id maps to the sonder building_id that the comp/property maps to
+
+        - name: mapped_internal_ref
+          description: The unique code that sonder assigns to unit.  Will always follow the following format "BOS-STREET###-###" with the last few numbers being the unit number (from flatbook-buildings).
+
+        - name: booked_rooms
+          description:
+
+        - name: total_rooms
+          description:
+
+        - name: revenue
+          description:
+
+        - name: currency_code
+          description:
+
+        - name: t0_pickup
+          description:
+
+        - name: t3_pickup
+          description:
+
+        - name: t7_pickup
+          description:
+
+        - name: t14_pickup
+          description:
+
+        - name: t30_pickup
+          description:
+
+        - name: t100_pickup
+          description:
+
+        - name: group_blocks_unsold
+          description:
+
+        - name: group_rooms_sold
+          description:
