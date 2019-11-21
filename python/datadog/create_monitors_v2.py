@@ -134,7 +134,7 @@ class UpdateMonitor():
         return new_message
 
     def generate_monitor_message(self, job):
-        dag_id = 'ally_v2__{}'.format(job['dag_args']['dag_name'])
+        dag_id = 'v2_ally__{}'.format(job['dag_args']['dag_name'])
         default_args = job['default_args']
         email_list = default_args['email']
         email_list = ['@' + email for email in email_list]
