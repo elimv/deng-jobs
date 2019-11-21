@@ -13,11 +13,10 @@ S3_PREFIX = 'ally/v2_jobs'
 
 
 class UpdateMonitor():
-    def __init__(self, monitor_query):
+    def __init__(self):
         configs = []
         self.s3_hook = S3Hook()
         self.datadog = DatadogHook()
-        self.monitor_query = monitor_query
         self.ally_monitor_tile = "Ally V2 Alerts"
         self.ally_monitor_query = "type: event {}".format(
             self.ally_monitor_tile)
@@ -55,7 +54,7 @@ class UpdateMonitor():
                 .format(query))
 
     def run(self):
-        self.create_ally_monitor_if_not_exists(self.monitor_query)
+        self.create_ally_monitor_if_not_exists(self.ally_monitor_query)
         s3_keys = self.s3_hook.list_keys(bucket_name=S3_BUCKET_NAME,
                                          prefix=S3_PREFIX)
         print("List of jobs to create: {}".format(s3_keys))
