@@ -19,7 +19,7 @@ jobs:
       email_on_retry: False
       page_on_failure: False
       pager_address: pagerduty-DataEngineering-Datadog
-      retries: 2
+      retries: 0
       scheduler_interval: '30 */12 * * *' #runs at minute 30 every 12 hours
       catchup: False
       dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
