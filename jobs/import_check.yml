@@ -23,7 +23,7 @@ jobs:
       page_on_failure: True
       pager_address: pagerduty-DataEngineering-Datadog
       retries: 1
-      scheduler_interval: '* 20 * * *'
+      scheduler_interval: '0 20 * * *'
       catchup: False
       dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
       max_active_runs: 1 # Santosh will look into removing this for future jobs

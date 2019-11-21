@@ -1,20 +1,18 @@
 from sonder_snowflake import SonderSnowflake
 from datetime import datetime
+import os
 
 
 def main():
-
-
-
     result_list = []
 
     try:
 
-        sf = SonderSnowflake(schema='airdna_monitoring')
+        sf = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'), password=os.getenv('SNOWFLAKE_PASSWORD'),
+                             chema='airdna_monitoring')
 
         results = sf.execute('select current_version()').fetchone()
         print(results[0])
-
 
         sql = '''with history as (
                 select * from {}.airdna_monitoring.data_job_history where snapshot_date = '{}')
@@ -27,7 +25,7 @@ def main():
         cal_query = sql.format(sf.database, today, sf.database, 'calendar_snapshots')
         property_query = sql.format(sf.database, today, sf.database, 'daily_properties')
 
-        #execute query
+        # execute query
         results = sf.execute(cal_query)
         result_list_calendar = [row[0] for row in results]
 
@@ -38,8 +36,11 @@ def main():
         sf.close()
 
     if len(result_list_calendar) > 0 or len(result_list_property) > 0:
-        raise Exception('The following cities are missing for calendar snapshots in airdna files: {}. The following cities are missing for property snapshots in airdna files: {}'
-                        .format(','.join(result_list_calendar), ','.join(result_list_property)))
+        raise Exception(
+            'The following cities are missing for calendar snapshots in airdna files: {}. The following cities are '
+            'missing for property snapshots in airdna files: {} '
+            .format(','.join(result_list_calendar), ','.join(result_list_property)))
+
 
 if __name__ == '__main__':
     main()

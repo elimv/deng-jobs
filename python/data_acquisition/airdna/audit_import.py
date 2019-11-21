@@ -4,6 +4,7 @@ import s3_hook
 import re
 from sonder_snowflake import SonderSnowflake
 
+
 def import_log(s3, sf_engine, db, path, type):
     files = s3.list_keys('sonder-datalake-prod', prefix=path)
 
@@ -28,33 +29,36 @@ def import_log(s3, sf_engine, db, path, type):
                                                           row['count']))
                         sf_engine.execute(insert_str)
 
-                    s3.copy_object( each_file, each_file.replace('logging', 'archive/logging'), 'sonder-datalake-prod', 'sonder-datalake-prod')
+                    s3.copy_object(each_file, each_file.replace('logging', 'archive/logging'), 'sonder-datalake-prod',
+                                   'sonder-datalake-prod')
                     s3.delete_objects('sonder-datalake-prod', each_file)
-            else :
+            else:
                 raise Exception('Unable to parse {}'.format(each_file))
         else:
             print(each_file)
-            s3.copy_object(each_file, each_file.replace('logging', 'archive/logging'), 'sonder-datalake-prod', 'sonder-datalake-prod')
+            s3.copy_object(each_file, each_file.replace('logging', 'archive/logging'), 'sonder-datalake-prod',
+                           'sonder-datalake-prod')
             s3.delete_objects('sonder-datalake-prod', each_file)
 
 
 def main():
-
     aws_access_key_id = os.getenv('AWS_ACCESS_KEY_ID')
     aws_secret_access_key = os.getenv('AWS_SECRET_ACCESS_KEY')
 
     S3 = s3_hook.S3Hook(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key)
 
     try:
-        sf = SonderSnowflake(schema = 'airdna_monitoring')
+        sf = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'), password=os.getenv('SNOWFLAKE_PASSWORD'),
+                             chema='airdna_monitoring')
 
         results = sf.execute('select current_version()').fetchone()
         print(results[0])
 
-        import_log(S3, sf, sf.database , 'airdna/logging/daily_properties_new', 'daily_properties')
+        import_log(S3, sf, sf.database, 'airdna/logging/daily_properties_new', 'daily_properties')
         import_log(S3, sf, sf.database, 'airdna/logging/daily_calendars_new', 'calendar_snapshots')
     finally:
         sf.close()
+
 
 if __name__ == '__main__':
     main()
