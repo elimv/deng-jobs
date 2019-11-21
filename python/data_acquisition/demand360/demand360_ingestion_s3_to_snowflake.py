@@ -15,6 +15,7 @@ username = os.getenv("D360_SFTP_USER")
 password = os.getenv("D360_SFTP_PASSWORD")
 remote_archive_dir = '/Demand/data/archived/'
 local_dir = '/var/src/deng-jobs/'
+file_download_path = 'python/data_acquisition/demand360/'
 
 s3_hook = S3Hook()
 ssh_hook = SSHHook(remote_host=remote_host,
@@ -239,7 +240,7 @@ for entry in d360_tables:
                                     source_bucket_name=demand360_bucket,
                                     destination_bucket_name=demand360_bucket)
 
-            print("archiving processed file " + generate_archive_path(s3_key)[1].split("/")[-1] + " to local " + local_dir)
+            print("archiving processed file " + generate_archive_path(s3_key)[1].split("/")[-1] + " to local " + local_dir + file_download_path)
             s3_hook.download_file(bucket_name=demand360_bucket,
                                   key=generate_archive_path(s3_key)[1],
                                   download_file=generate_archive_path(s3_key)[1].split("/")[-1])
@@ -253,11 +254,11 @@ for entry in d360_tables:
 
 #################################################-- archiving to sftp from local --############################################################
 print("archiving processed files to sftp host: " + remote_host + remote_archive_dir)
-local_dir_file_list = sftp_hook.list_dir(local_dir)
+local_dir_file_list = listdir(local_dir+file_download_path)
 for file_name in local_dir_file_list:
     if fnmatch.fnmatch(file_name, "*.csv.gz"):
         sftp_hook.copy(
-            local_filepath=local_dir+file_name,
+            local_filepath=local_dir+file_download_path+file_name,
             remote_filepath=remote_archive_dir+file_name,
             operation="put",
             create_intermediate_dirs=True)
