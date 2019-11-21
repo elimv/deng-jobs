@@ -1,0 +1,23 @@
+dag:
+  dag_args:
+    dag_name: create_datadog_monitors_2
+    scheduler_interval: '*/5 * * * *' 
+    description: "Create datadog monitors for Ally V2 jobs"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    email:
+      - santosh.nagaral@sonder.com
+  tasks:
+    - task_name: create_monitors_v2
+      command: '/bin/bash -c "cd python/datadog && python create_monitors_v2.py"'
+  execution_order:
+    - create_monitors_v2
+  env:
+    - ASANA_PAT
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    - DATA_ENG_DATADOG_API_KEY
+    - DATA_ENG_DATADOG_APP_KEY
+    - CONFIG_ENV:prod
