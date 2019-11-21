@@ -30,7 +30,7 @@ class UpdateMonitor():
             response = self.datadog.create_monitor(
                 monitor_type='event alert',
                 query=
-                "events('priority:all airflow.jobs.* status:error tags:environment:test').rollup('count').last('2d') > 0",
+                "events('priority:all airflow.jobs.* status:error tags:environment:prod').rollup('count').last('2d') > 0",
                 name=self.ally_monitor_tile,
                 message=
                 "Creating new monitor programmatically. It will populated soon",
