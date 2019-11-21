@@ -12,11 +12,11 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
 print("starting to update date format in DWH.DEMAND360.CAPACITY")
 print("creating temp table with formatted date ...")
 DWH.execute("""
-    create or replace table dwh.demand360.capacity_temp as 
+    create or replace table dwh.staging.capacity_temp as 
     (select * from dwh.demand360.capacity where 1=0);
         """)
 DWH.execute("""
-    insert into dwh.demand360.capacity_temp
+    insert into dwh.staging.capacity_temp
     (   select
             property_id,
             start_date,
@@ -64,12 +64,12 @@ DWH.execute("""
         capacity,
         file_ref_datetime_str,
         dw_load_date
-     from dwh.demand360.capacity_temp);
+     from dwh.staging.capacity_temp);
         """)
 print("inserted formatted records into DWH.DEMAND360.CAPACITY")
 
-print("dropping temp table")
+print("deleting temp table")
 DWH.execute("""
-    drop table dwh.demand360.capacity_temp;
+    delete from dwh.staging.capacity_temp where 1=1;
         """)
 print("completed updating DWH.DEMAND360.CAPACITY")
