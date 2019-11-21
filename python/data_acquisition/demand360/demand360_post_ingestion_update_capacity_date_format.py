@@ -5,14 +5,18 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='SYSADMIN',
+                      role='DWH_WRITEREAD',
                       database='dwh',
                       schema='demand360')
 
 print("starting to update date format in DWH.DEMAND360.CAPACITY")
 print("creating temp table with formatted date ...")
 DWH.execute("""
-    create or replace table dwh.demand360.capacity_temp as
+    create or replace table dwh.demand360.capacity_temp as 
+    (select * from dwh.demand360.capacity where 1=0);
+        """)
+DWH.execute("""
+    insert into dwh.demand360.capacity_temp
     (   select
             property_id,
             start_date,

@@ -30,7 +30,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='SYSADMIN',
+                      role='DWH_WRITEREAD',
                       database='dwh',
                       schema='demand360')
 
