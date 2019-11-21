@@ -163,5 +163,24 @@ sources:
       - name: items 
       - name: currencies
 
+  - name: demand360
+    database: dwh
+    schema: demand360
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: dw_load_date
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: capacity
+      - name: compset
+      - name: file_group
+      - name: file_group_h
+      - name: market_segment
+      - name: standard
+      - name: standard_h
+      - name: sources
+
 
 

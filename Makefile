@@ -18,4 +18,3 @@ clean: delete_images delete_stopped_containers
 
 bash:
 	docker run -it deng-jobs:local /bin/bash
-
