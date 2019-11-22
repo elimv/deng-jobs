@@ -15,6 +15,7 @@ jobs:
       start_date: '2015-9-1' # Santosh will look into removing this for future jobs
       email:
         - slack-money-eng-alerts
+        - santosh.nagaral@sonder.com
       email_on_failure: True 
       email_on_retry: False
       page_on_failure: False
