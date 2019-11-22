@@ -2,13 +2,12 @@ tasks:
   check:
     command: '/bin/bash -c "cd python/data_acquisition/airdna && python import_check.py"'
 
-
 jobs:
   - job_name: import_check
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
-      - CONFIG_ENV:dev
+      - CONFIG_ENV: dev
     execution_order:
       - check
     scheduler_args:

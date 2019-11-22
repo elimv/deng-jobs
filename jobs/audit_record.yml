@@ -7,7 +7,7 @@ jobs:
     env:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
-      - CONFIG_ENV:dev
+      - CONFIG_ENV: dev
     execution_order:
       - audit
     scheduler_args:
