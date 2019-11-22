@@ -9,7 +9,8 @@ def main():
     try:
 
         sf = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'), password=os.getenv('SNOWFLAKE_PASSWORD'),
-                             chema='airdna_monitoring')
+                             schema='airdna_monitoring')
+
 
         results = sf.execute('select current_version()').fetchone()
         print(results[0])
