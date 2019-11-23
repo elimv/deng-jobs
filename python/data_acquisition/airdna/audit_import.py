@@ -4,6 +4,7 @@ import s3_hook
 import re
 from sonder_snowflake import SonderSnowflake
 
+os.environ['CONFIG_ENV'] = 'dev'
 
 def import_log(s3, sf_engine, db, path, type):
     files = s3.list_keys('sonder-datalake-prod', prefix=path)
@@ -48,6 +49,7 @@ def main():
     S3 = s3_hook.S3Hook(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key)
 
     try:
+
         sf = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'), password=os.getenv('SNOWFLAKE_PASSWORD'),
                              schema='airdna_monitoring')
 

@@ -9,7 +9,7 @@ jobs:
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
       - DATABRICKS_TOKEN
-      - CONFIG_ENV:dev
+      - CONFIG_ENV: dev
     execution_order:
       - ingestion
     scheduler_args:

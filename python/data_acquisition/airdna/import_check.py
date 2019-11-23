@@ -2,6 +2,7 @@ from sonder_snowflake import SonderSnowflake
 from datetime import datetime
 import os
 
+os.environ['CONFIG_ENV'] = 'dev'
 
 def main():
     result_list = []
