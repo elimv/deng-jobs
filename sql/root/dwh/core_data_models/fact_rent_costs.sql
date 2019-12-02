@@ -7,7 +7,7 @@
 
 WITH 
   rents AS (
-    SELECT
+    SELECT DISTINCT
      ps.id as payment_structure_id
     , u.id as unit_id
     , ps.start_date as payment_start_date
@@ -20,7 +20,7 @@ WITH
     JOIN {{ref('dim_unit_current_test')}} u on ps.contract_id = u.contract_id
     )
 
-  SELECT
+  SELECT DISTINCT
     *
     , CASE 
        WHEN payment_structure_order <> 1 AND monthly_amount = 0 THEN TRUE
