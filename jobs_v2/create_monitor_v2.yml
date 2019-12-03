@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: create_datadog_monitors_2
+    dag_name: create_monitors_for_ally
     scheduler_interval: '*/5 * * * *' 
     description: "Create datadog monitors for Ally V2 jobs"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
