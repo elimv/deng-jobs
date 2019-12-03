@@ -44,7 +44,7 @@ def create_monitor(query, monitor_name, message):
             "no_data_timeframe": 5760,
             "new_host_delay": 300,
             "notify_no_data": False,
-            "renotify_interval": 0,
+            "renotify_interval": 120,
             "thresholds": {}
         })
     print(response)
