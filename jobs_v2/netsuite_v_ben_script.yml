@@ -7,7 +7,7 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 0
-    page_on_failure: False
+    page_on_failure: True
     pager_address: pagerduty-DataEngineering-Datadog
     email:
       - slack-money-eng-alerts
