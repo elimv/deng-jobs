@@ -18,7 +18,3 @@ dag:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
-
-
-
-
