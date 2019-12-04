@@ -132,7 +132,10 @@ def add_pager_duty_to_monitor(email_list, default_args):
 def generate_monitor_message(job):
     dag_id = ALLY_MONITOR_NAME_TEMPLATE.format(job['dag_args']['dag_name'])
     default_args = job['default_args']
-    email_list = default_args['email']
+    email_list = []
+    if 'email' in default_args:
+        email_list = default_args['email']
+
     email_list = ['@' + email for email in email_list]
     email_list = add_pager_duty_to_monitor(email_list, default_args)
     email_list_str = " ".join(email_list)
