@@ -1,0 +1,28 @@
+dag:
+  dag_args:
+    dag_name: demand360_create_summary_views
+    scheduler_interval: '30 */6 * * *'
+    description: "D360 Summary Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - binay.jena@sonder.com
+      - dhruv.tyagi@sonder.com
+      - robbie.schneidman@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: demand360_create_summary_view_d360_properties
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.d360_properties --target dwh_d360  --profiles-dir .dbt"'
+    - task_name: demand360_create_summary_view_hotel_occupancy_snapshot
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.hotel_occupancy_snapshot --target dwh_d360  --profiles-dir .dbt"'
+  execution_order:
+    - demand360_create_summary_view_d360_properties >> demand360_create_summary_view_hotel_occupancy_snapshot
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
