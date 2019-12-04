@@ -5,12 +5,12 @@
 }}
 
 with latest_comp_response as (
-    select
-        co.handoff_prop_id as hotelid,
-        co.comp_set_id,
-        max(co.last_update_date) as last_updated
-    from {{source('demand360', 'compset')}} co
-    group by 1,2
+  select
+    co.handoff_prop_id as hotelid,
+    co.comp_set_id,
+    max(co.last_update_date) as last_updated
+  from {{source('demand360', 'compset')}} co
+  group by 1,2
 ),
 
 properties as (
@@ -31,11 +31,11 @@ properties as (
     co.group_data_indicator,
     co.last_update_date as updated_at
   from latest_comp_response l
-    join {{source('demand360', 'compset')}} co on co.comp_set_id = l.comp_set_id
+  join {{source('demand360', 'compset')}} co on co.comp_set_id = l.comp_set_id
         and co.handoff_prop_id = l.hotelid
         and l.last_updated = co.last_update_date
-    join {{source('flatbook_public', 'buildings')}} b on co.provider_prop_id = b.id
-    join {{source('flatbook', 'cities')}} c on b.city_id = c.id
+  join {{source('flatbook_public', 'buildings')}} b on co.provider_prop_id = b.id
+  join {{source('flatbook', 'cities')}} c on b.city_id = c.id
   ),
 
 comp_set_total as (
@@ -50,19 +50,23 @@ comp_set_total as (
   where comp_type = 'Comp'
   group by 1,2,3,4,5),
 
-  last_snapshot as (
-  select s.as_of_date as snapshot_date,
+last_snapshot as (
+  select
+    s.as_of_date as snapshot_date,
     s.stay_date as target_date,
+    s.comp_set_id,
     max(to_number(split_part(file_ref_datetime_str,'_',1))) as last_snapshot
   from {{source('demand360', 'standard')}} s
-  group by 1,2),
+  group by 1,2,3),
 
-    last_snapshot_h as (
-  select s.as_of_date as snapshot_date,
+last_snapshot_h as (
+  select
+    s.as_of_date as snapshot_date,
     s.stay_date as target_date,
+    s.comp_set_id,
     max(to_number(split_part(file_ref_datetime_str,'_',1))) as last_snapshot
   from {{source('demand360', 'standard_h')}} s
-  group by 1,2),
+  group by 1,2,3),
 
 standard_file as (
   select
@@ -74,6 +78,7 @@ standard_file as (
     s.comp_set_id,
     co.mapped_building_id,
     co.mapped_internal_ref,
+    to_number(split_part(s.file_ref_datetime_str,'_',1)) as file_date_str,
     sum(s.market_room_nights - s.hotel_room_nights) as booked_rooms,
     co.room_count as total_rooms,
     sum(s.market_revenue - s.hotel_revenue) as revenue,
@@ -86,8 +91,8 @@ standard_file as (
     sum(s.market_lead_time_31_days - s.hotel_lead_time_31_days) as t100_pickup
   from {{source('demand360', 'standard')}} s
     join comp_set_total co on s.comp_set_id = co.comp_set_id
-    join last_snapshot ls on s.as_of_date = ls.snapshot_date and s.stay_date = ls.target_date and ls.last_snapshot = to_number(split_part(s.file_ref_datetime_str,'_',1))
-group by 1,2,3,4,5,6,7,8,10,12
+    join last_snapshot ls on s.as_of_date = ls.snapshot_date and s.stay_date = ls.target_date and ls.last_snapshot = to_number(split_part(s.file_ref_datetime_str,'_',1)) and ls.comp_set_id = s.comp_set_id
+group by 1,2,3,4,5,6,7,8,9,11,13
 ),
 
 historical_file as (
@@ -100,6 +105,7 @@ historical_file as (
     s.comp_set_id,
     co.mapped_building_id,
     co.mapped_internal_ref,
+    to_number(split_part(s.file_ref_datetime_str,'_',1)) as file_date_str,
     sum(s.market_room_nights - s.hotel_room_nights) as booked_rooms,
     co.room_count as total_rooms,
     sum(s.market_revenue - s.hotel_revenue) as revenue,
@@ -112,8 +118,8 @@ historical_file as (
     sum(s.market_lead_time_31_days - s.hotel_lead_time_31_days) as t100_pickup
   from {{source('demand360', 'standard_h')}} s
     join comp_set_total co on s.comp_set_id = co.comp_set_id
-    join last_snapshot_h ls on s.as_of_date = ls.snapshot_date and s.stay_date = ls.target_date and ls.last_snapshot = to_number(split_part(s.file_ref_datetime_str,'_',1))
-group by 1,2,3,4,5,6,7,8,10,12
+    join last_snapshot_h ls on s.as_of_date = ls.snapshot_date and s.stay_date = ls.target_date and ls.last_snapshot = to_number(split_part(s.file_ref_datetime_str,'_',1)) and ls.comp_set_id = s.comp_set_id
+group by 1,2,3,4,5,6,7,8,9,11,13
 ),
 
 full_history as (
@@ -121,16 +127,18 @@ full_history as (
     g.market_unsold_block - g.hotel_unsold_block as group_blocks_unsold,
     g.market_group_room_nights - g.hotel_group_room_nights as group_rooms_sold
   from standard_file s
-      join {{source('demand360', 'file_group')}} g on s.comp_set_id = g.comp_set_id
+  join {{source('demand360', 'file_group')}} g on s.comp_set_id = g.comp_set_id
         and s.snapshot_date = g.as_of_date
+        and s.file_date_str = to_number(split_part(g.file_ref_datetime_str,'_',1))
         and s.target_date = g.stay_date
-    union all
+  union all
   select s.*,
     g.market_unsold_block - g.hotel_unsold_block as group_blocks_unsold,
     g.market_group_room_nights - g.hotel_group_room_nights as group_rooms_sold
   from historical_file s
-      join {{source('demand360', 'file_group_h')}} g on s.comp_set_id = g.comp_set_id
+  join {{source('demand360', 'file_group_h')}} g on s.comp_set_id = g.comp_set_id
         and s.snapshot_date = g.as_of_date
+        and s.file_date_str = to_number(split_part(g.file_ref_datetime_str,'_',1))
         and s.target_date = g.stay_date)
 
 select *
