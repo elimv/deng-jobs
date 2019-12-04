@@ -29,4 +29,4 @@ dag:
     - D360_SFTP_PASSWORD
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - CONFIG_ENV:prod
+    - CONFIG_ENV: prod
