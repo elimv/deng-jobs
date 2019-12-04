@@ -1,13 +1,14 @@
 dag:
   dag_args:
     dag_name: create_asana_users
-    scheduler_interval: '0 */3 * * *'
-    description: "Test job for v2 aly"
+    scheduler_interval: '@daily'
+    description: "Create Asana Users Job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
-    email:
-      - santosh.nagaral@sonder.com
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 0
   tasks:
     - task_name: run_asana
       command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'

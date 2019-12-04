@@ -1,21 +1,23 @@
 dag:
   dag_args:
     dag_name: audit_import
-    scheduler_interval: '* 0-23/12 * * *' # run every 12 hours
+    scheduler_interval: '* */12 * * *'
     description: "Audit job for  aly"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
     email:
-      - santosh.nagaral@sonder.com
+      - joe.zhou@sonder.com
     retries: 1
   tasks:
     - task_name: audit
       command: '/bin/bash -c "cd python/data_acuisition/aidrna && python audit_import.py"'
+  execution_order:
+    - audit
   env:
-    - ASANA_PAT
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
-    - CONFIG_ENV: prod
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: dev
+
 
 
