@@ -108,7 +108,9 @@ def validate_config(job):
         print("default_args MISSING")
         return False
 
-    if 'email' not in job['default_args']:
+    default_args = job['default_args']
+
+    if 'email' not in default_args:
         print("email is missing")
         if 'page_on_failure' not in default_args:
             print("pager info is missing")
