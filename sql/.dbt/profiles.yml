@@ -59,6 +59,28 @@ sonder-snowflake-db:
       schema: demand360
       threads: 4
       client_session_keep_alive: True
+    rmp_rmp:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: rm_platform
+      warehouse: data_etl
+      schema: rm_platform
+      threads: 4
+      client_session_keep_alive: True
+    local_rmp:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
+      authenticator: externalbrowser
+      role: sysadmin
+      database: rm_platform_dev
+      warehouse: data_etl
+      schema: rm_platform
+      threads: 4
+      client_session_keep_alive: True
     local_d360:
       type: snowflake
       account: yq44389.us-east-1
