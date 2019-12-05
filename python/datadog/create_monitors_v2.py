@@ -15,6 +15,10 @@ def check_if_monitor_exists(query, monitor_name):
     query = query.format(monitor_name)
     print("Searching for query: {}".format(query))
     monitor = get_monitor(query=query)
+
+    if len(monitor['monitors']) > 1:
+        raise Exception("Too many monitors with the same name")
+
     if len(monitor['counts']) == 0:
         print("Monitor for query: {} doesn't exist. Creating new one".format(
             query))
@@ -48,42 +52,6 @@ def create_monitor(query, monitor_name, message):
             "thresholds": {}
         })
     print(response)
-
-
-def create_monitors_for_ally():
-    s3_keys = S3_HOOK.list_keys(bucket_name=S3_BUCKET_NAME, prefix=S3_PREFIX)
-    print("List of jobs to create: {}".format(s3_keys))
-    for s3_key in s3_keys:
-        print("******************************")
-        if is_yaml_file(s3_key) is False:
-            continue
-
-        job_config = S3_HOOK.read_key(key=s3_key, bucket_name=S3_BUCKET_NAME)
-        job = parse_config(job_config)
-
-        if validate_config(job) is False:
-            continue
-
-        monitor_name = ALLY_MONITOR_NAME_TEMPLATE.format(
-            job['dag_args']['dag_name'])
-        new_message = generate_monitor_message(job)
-        monitor_id = check_if_monitor_exists(ALLY_MONITOR_QUERY, monitor_name)
-        if monitor_id is None:
-            create_monitor(ALLY_MONITOR_QUERY, monitor_name, new_message)
-            print("Created monitor: {}".format(monitor_name))
-
-        else:
-            current_message = get_current_monitor_message(monitor_id)
-            current_message = current_message.strip()
-            if current_message != new_message:
-                response = update_message(monitor_id, current_message,
-                                          new_message)
-                print(current_message)
-                print(new_message)
-                print("successfully updated monitor")
-            else:
-                print(current_message)
-                print("Monitor message didn't change. No need to update")
 
 
 def ordered_load(stream, Loader=yaml.Loader, object_pairs_hook=OrderedDict):
@@ -197,10 +165,67 @@ def get_current_monitor_message(monitor_id):
 
 def get_monitor(query):
     response = DATADOG_HOOK.search_monitor(query=query)
-    if len(response['monitors']) > 1:
-        raise Exception("Too many monitors with the same name")
     return response
 
 
+def delete_orphan_monitors(valid_datadog_monitors):
+    monitors = get_monitor("type: event Ally V2 Job failed")
+    actual_datadog_monitors = []
+    for monitor in monitors['monitors']:
+        monitor_name = monitor['name']
+        monitor_id = monitor['id']
+        monitor_name = monitor_name.split(":")[1].strip()
+        actual_datadog_monitors.append(monitor_name.strip())
+        if monitor_name not in valid_datadog_monitors:
+            print(
+                "Uh oh ! monitor name: {} monitor id: {} is not present in any of the Ally YAMLs. Deleting it."
+                .format(monitor_name, monitor_id))
+            DATADOG_HOOK.delete_monitor(monitor_id)
+        else:
+            print("Monitor: {} is present".format(monitor_name))
+
+
+def create_monitors_for_ally():
+    s3_keys = S3_HOOK.list_keys(bucket_name=S3_BUCKET_NAME, prefix=S3_PREFIX)
+    print("List of monitors to create: {}".format(s3_keys))
+    valid_datadog_monitors = []
+    for s3_key in s3_keys:
+        if is_yaml_file(s3_key) is False:
+            continue
+
+        job_config = S3_HOOK.read_key(key=s3_key, bucket_name=S3_BUCKET_NAME)
+        job = parse_config(job_config)
+
+        if validate_config(job) is False:
+            continue
+
+        monitor_name = ALLY_MONITOR_NAME_TEMPLATE.format(
+            job['dag_args']['dag_name'])
+        new_message = generate_monitor_message(job)
+        monitor_id = check_if_monitor_exists(ALLY_MONITOR_QUERY, monitor_name)
+        valid_datadog_monitors.append(monitor_name)
+
+        if monitor_id is None:
+            create_monitor(ALLY_MONITOR_QUERY, monitor_name, new_message)
+            print("Created monitor: {}".format(monitor_name))
+
+        else:
+            # check and update if the monitor message has changed
+            current_message = get_current_monitor_message(monitor_id)
+            current_message = current_message.strip()
+            if current_message != new_message:
+                response = update_message(monitor_id, current_message,
+                                          new_message)
+                print("successfully updated monitor")
+            else:
+                print("Monitor message didn't change. No need to update")
+    return valid_datadog_monitors
+
+
+def main():
+    valid_datadog_monitors = create_monitors_for_ally()
+    delete_orphan_monitors(valid_datadog_monitors)
+
+
 if __name__ == '__main__':
-    create_monitors_for_ally()
+    main()
