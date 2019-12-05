@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  
+  - name: daily_unit_economics
+    description: This table has a column for all revenue and expenses related to the onboarding and operations of a unit, per day.
+
+    columns:
+        - name: date_status_adj
+          description: Status of a unit.  For example, if a unit is booked, available, or on internal hold.  This column also indicates if a unit is long term or short term, using recently adjusted logic.
+
+        - name: 
+          description:
+
+        - name: 
+          description:
