@@ -18,11 +18,11 @@ def check_if_monitor_exists(query, monitor_name):
     if len(monitor['counts']) == 0:
         print("Monitor for query: {} doesn't exist. Creating new one".format(
             query))
-        return False
+        return None
     else:
         print("Monitor for query: {} alreay exists. No need to create new one".
               format(query))
-        return True
+        return monitor['monitors'][0]['id']
 
 
 def create_monitor(query, monitor_name, message):
@@ -66,13 +66,24 @@ def create_monitors_for_ally():
 
         monitor_name = ALLY_MONITOR_NAME_TEMPLATE.format(
             job['dag_args']['dag_name'])
-        message = generate_monitor_message(job)
-        monitor_exists = check_if_monitor_exists(ALLY_MONITOR_QUERY,
-                                                 monitor_name)
-        if not monitor_exists:
-            create_monitor(ALLY_MONITOR_QUERY, monitor_name, message)
+        new_message = generate_monitor_message(job)
+        monitor_id = check_if_monitor_exists(ALLY_MONITOR_QUERY, monitor_name)
+        if monitor_id is None:
+            create_monitor(ALLY_MONITOR_QUERY, monitor_name, new_message)
             print("Created monitor: {}".format(monitor_name))
-        print("******************************")
+
+        else:
+            current_message = get_current_monitor_message(monitor_id)
+            current_message = current_message.strip()
+            if current_message != new_message:
+                response = update_message(monitor_id, current_message,
+                                          new_message)
+                print(current_message)
+                print(new_message)
+                print("successfully updated monitor")
+            else:
+                print(current_message)
+                print("Monitor message didn't change. No need to update")
 
 
 def ordered_load(stream, Loader=yaml.Loader, object_pairs_hook=OrderedDict):
@@ -129,6 +140,33 @@ def add_pager_duty_to_monitor(email_list, default_args):
     return email_list
 
 
+def update_message(monitor_id, message, new_message):
+    retry = 0
+    response = DATADOG_HOOK.update_monitor(monitor_id, message=new_message)
+    updated_message = DATADOG_HOOK.get_monitor(monitor_id,
+                                               group_states='all')['message']
+    if updated_message is None:
+        updated_message = ""
+
+    # For some reason, monitor was not updating on first go.
+    # Retrying made it work. Could just be lag between the update
+    # but didn't get the chance to look further into this
+    if updated_message.strip() != new_message.strip():
+        while (updated_message.strip() != new_message.strip() and retry < 3):
+            retry = retry + 1
+            print("Retrying. Retry count: {}".format(retry))
+            #response = api.Monitor.update(monitor_id, message=new_message)
+            response = DATADOG_HOOK_monitor.update_monitor(
+                monitor_id=monitor_id, message=new_message)
+            #updated_message = api.Monitor.get(
+            #monitor_id, group_states='all')['message']
+            updated_message = DATADOG_HOOK_monitor.get_monitor(
+                monitor_id)['message']
+        if updated_message.strip() != new_message.strip():
+            raise Exception("monitor was unable to be updated")
+    return response
+
+
 def generate_monitor_message(job):
     dag_id = ALLY_MONITOR_NAME_TEMPLATE.format(job['dag_args']['dag_name'])
     default_args = job['default_args']
@@ -139,7 +177,7 @@ def generate_monitor_message(job):
     email_list = ['@' + email for email in email_list]
     email_list = add_pager_duty_to_monitor(email_list, default_args)
     email_list_str = " ".join(email_list)
-    new_message = '{{{{event.title}}}} {{{{event.text}}}} {}  \n'.format(
+    new_message = '{{{{event.title}}}} {{{{event.text}}}} {}'.format(
         email_list_str)
     return new_message
 
@@ -149,6 +187,12 @@ def is_yaml_file(s3_key):
         print("Skipping s3_key: {}".format(s3_key))
         return False
     return True
+
+
+def get_current_monitor_message(monitor_id):
+    response = DATADOG_HOOK.get_monitor(monitor_id, group_states='all')
+    message = response['message']
+    return message
 
 
 def get_monitor(query):
