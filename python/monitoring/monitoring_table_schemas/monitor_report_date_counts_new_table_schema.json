@@ -1,0 +1,14 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "name": "monitor_report_date_counts_new",
+  "columns": [
+    ["report_date", "date"],
+    ["n_daily_listings", "int"],
+    ["n_daily_properties", "int"]
+  ],
+  "metadata": {
+    "sortkey": "report_date",
+    "distkey": "report_date"
+  }
+}

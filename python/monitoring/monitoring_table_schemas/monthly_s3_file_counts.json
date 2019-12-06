@@ -1,0 +1,11 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monthly_s3_file_counts",
+  "columns": [
+    ["file_tablename", "text"],
+    ["file_count", "int"],
+    ["missing_market", "array"],
+    ["report_date", "date"]
+  ]
+}

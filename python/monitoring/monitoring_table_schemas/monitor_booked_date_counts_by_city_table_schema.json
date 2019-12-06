@@ -1,0 +1,14 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monitor_booked_date_counts_by_city",
+  "columns": [
+    ["city", "varchar(50)"],
+    ["booked_date", "date"],
+    ["count", "int"]
+  ],
+  "metadata": {
+    "sortkey": "city, booked_date",
+    "distkey": "city"
+  }
+}

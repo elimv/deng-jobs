@@ -1,0 +1,15 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monitor_missing_report_dates",
+  "columns": [
+    ["report_date", "date"],
+    ["n_daily_listings", "int"],
+    ["n_daily_properties", "int"],
+    ["n_snapshots", "int"]
+  ],
+  "metadata": {
+    "sortkey": "report_date",
+    "distkey": "report_date"
+  }
+}

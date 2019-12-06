@@ -1,0 +1,10 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monthly_performance_property_counts",
+  "columns": [
+    ["city", "varchar(50)"],
+    ["property_count", "int"],
+    ["report_date", "date"]
+  ]
+}

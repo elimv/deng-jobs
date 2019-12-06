@@ -1,0 +1,14 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monitor_monthly_performance_counts_by_city",
+  "columns": [
+    ["city", "varchar(50)"],
+    ["report_date", "date"],
+    ["count", "int"]
+  ],
+  "metadata": {
+    "sortkey": "city, report_date",
+    "distkey": "city"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "historic_bookings_property_count",
+  "columns": [
+    ["city", "varchar(50)"],
+    ["property_count", "int"],
+    ["report_date", "date"]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "database": "dwh",
+  "schema": "airdna_monitoring",
+  "tablename": "monitor_monthly_performance_counts",
+  "columns": [
+    ["report_date", "date"],
+    ["count", "int"]
+  ],
+  "metadata": {
+    "sortkey": "report_date",
+    "distkey": "report_date"
+  }
+}
