@@ -316,7 +316,7 @@ select
  a.snapshot_date,
  a.unit_id,
  a.target_date,
- a.inquiry_type,
+ a.inquiry_type as status_detail,
  a.avail_status,
  p.price,
  p.date_pricing_id,
