@@ -23,25 +23,18 @@ models:
         - name: target_date
           description: This is the date, based on UTC for which the unit's status and price value applies.
         
-        - name: rental_type
+        - name: inquiry_type
           description: This is a unit level description that will either be LTR or STR based on whether or not the corporate_booking flag is True in the flatbook.units table.
           tests:
               - relationships:
-                  to: ref('dim_unit_calendar')
-                  field: rental_type
-        
-        - name: status_detail
-          description: This status is derived by determining if a Unit is on hold or has a reservation.  The Reservation type from fact_inquiry_reservation will appear in this column for dates between check-in and check-out for the reservation.  Otherwise this column will say "available".
-          tests:
-              - relationships:
-                  to: ref('dim_unit_calendar')
-                  field: status            
+                  to: ref('fact_inquiry_reservations')
+                  field: inquiry_type
 
-        - name: status
-          description: This is derived from the status_detail identifying flag values for available, booked and internal hold status.
+        - name: avail_status
+          description: This is derived from multiple sources (eg - inquiries, lease_inquiries, booking_modifications, audits, internal_holds) identifying flag values for available, blocked, reserved, unavailable status.
           tests:
               - accepted_values:
-                  values: ['A','B','H']
+                  values: ['A','B','R','U']
                   severity: warn
         
         - name: price
