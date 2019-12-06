@@ -252,7 +252,7 @@ select
 from {{source('flatbook','internal_holds')}} ih
 left join {{source('flatbook','internal_hold_types')}} iht on iht.id = ih.internal_hold_type_id
   )
-where rn =1
+where rn =1 and state = 'live'
 ),
 
 bookings as
@@ -316,7 +316,7 @@ select
  a.snapshot_date,
  a.unit_id,
  a.target_date,
- a.inquiry_type,
+ a.inquiry_type as status_detail,
  a.avail_status,
  p.price,
  p.date_pricing_id,
