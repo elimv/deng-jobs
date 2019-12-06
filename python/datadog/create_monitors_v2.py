@@ -47,8 +47,8 @@ def create_monitor(query, monitor_name, message):
             "notify_no_data": False,
             "renotify_interval": "0",
             "escalation_message": "",
-            "no_data_timeframe": null,
-            "include_tags": true,
+            "no_data_timeframe": None,
+            "include_tags": True,
             "thresholds": {
                 "critical": 1
             }
