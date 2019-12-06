@@ -78,7 +78,8 @@ sources:
           - name: date_pricing_id
             description: changes owed to multiple sources to pricing id for a unit for a given target date captured through mutiple timestamp updates
             tests:    
-              - not_null                            
+              - not_null
+      - name: booking_modifications
 
   - name: flatbook_public
     database: prod_repl
