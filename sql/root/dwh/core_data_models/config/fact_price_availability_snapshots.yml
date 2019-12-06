@@ -23,8 +23,8 @@ models:
         - name: target_date
           description: This is the date, based on UTC for which the unit's status and price value applies.
         
-        - name: inquiry_type
-          description: This is a unit level description that will either be LTR or STR based on whether or not the corporate_booking flag is True in the flatbook.units table.
+        - name: status_detail
+          description: This is a unit level description that will either be LTR or STR based on whether or not the corporate_booking flag is True in the flatbook.units table. It presents informational detail regarding the availability status. 
           tests:
               - relationships:
                   to: ref('fact_inquiry_reservations')
