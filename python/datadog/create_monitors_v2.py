@@ -32,6 +32,33 @@ def check_if_monitor_exists(query, monitor_name):
 def create_monitor(query, monitor_name, message):
     query = query.format(monitor_name)
     response = DATADOG_HOOK.create_monitor(
+        monitor_type='metric alert',
+        query="avg(last_5m):avg:ally.jobs.{monitor_name}{*} > 1".format(
+            monitor_name=monitor_name),
+        name="Ally V2 Job failed: {} ".format(monitor_name),
+        message=message,
+        tags=[],
+        options={
+            "notify_audit": false,
+            "locked": false,
+            "timeout_h": 0,
+            "new_host_delay": 300,
+            "require_full_window": false,
+            "notify_no_data": false,
+            "renotify_interval": "0",
+            "escalation_message": "",
+            "no_data_timeframe": null,
+            "include_tags": true,
+            "thresholds": {
+                "critical": 1
+            }
+        })
+    print(response)
+
+
+def create_old_monitor(query, monitor_name, message):
+    query = query.format(monitor_name)
+    response = DATADOG_HOOK.create_monitor(
         monitor_type='event alert',
         query=
         "events('priority:all {monitor_name} status:error tags:environment:prod').rollup('count').last('2d') > 0"
