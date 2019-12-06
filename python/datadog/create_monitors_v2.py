@@ -33,7 +33,7 @@ def create_monitor(query, monitor_name, message):
     query = query.format(monitor_name)
     response = DATADOG_HOOK.create_monitor(
         monitor_type='metric alert',
-        query="avg(last_5m):avg:ally.jobs.{monitor_name}{*} > 1".format(
+        query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 1".format(
             monitor_name=monitor_name),
         name="Ally V2 Job failed: {} ".format(monitor_name),
         message=message,
