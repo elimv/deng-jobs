@@ -7,7 +7,7 @@ S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
 S3_PREFIX = 'ally/v2_jobs'
 S3_HOOK = S3Hook()
 DATADOG_HOOK = DatadogHook()
-ALLY_MONITOR_NAME_TEMPLATE = "v2_ally__{}"
+ALLY_MONITOR_NAME_TEMPLATE = "v2_ally_{}"
 ALLY_MONITOR_QUERY = "type: metric {}"
 
 
