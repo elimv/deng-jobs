@@ -15,7 +15,7 @@ dag:
   execution_order:
     - run_asana
   env:
-    - ASANA_PAT
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
-    - CONFIG_ENV: prod
+    # - ASANA_PAT
+    # - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
+    # - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    # - CONFIG_ENV: prod
