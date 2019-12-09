@@ -8,7 +8,7 @@ S3_PREFIX = 'ally/v2_jobs'
 S3_HOOK = S3Hook()
 DATADOG_HOOK = DatadogHook()
 ALLY_MONITOR_NAME_TEMPLATE = "v2_ally__{}"
-ALLY_MONITOR_QUERY = "type: event {}"
+ALLY_MONITOR_QUERY = "type: metric {}"
 
 
 def check_if_monitor_exists(query, monitor_name):
@@ -31,6 +31,11 @@ def check_if_monitor_exists(query, monitor_name):
 
 def create_monitor(query, monitor_name, message):
     query = query.format(monitor_name)
+    print("*****************************")
+    print("avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 1".format(
+        monitor_name=monitor_name))
+    print(monitor_name)
+    print("*****************************")
     response = DATADOG_HOOK.create_monitor(
         monitor_type='metric alert',
         query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 1".format(
@@ -52,31 +57,6 @@ def create_monitor(query, monitor_name, message):
             "thresholds": {
                 "critical": 1
             }
-        })
-    print(response)
-
-
-def create_old_monitor(query, monitor_name, message):
-    query = query.format(monitor_name)
-    response = DATADOG_HOOK.create_monitor(
-        monitor_type='event alert',
-        query=
-        "events('priority:all {monitor_name} status:error tags:environment:prod').rollup('count').last('2d') > 0"
-        .format(monitor_name=monitor_name),
-        name="Ally V2 Job failed: {} ".format(monitor_name),
-        message=message,
-        tags=[],
-        options={
-            "notify_audit": False,
-            "locked": False,
-            "timeout_h": 0,
-            "silenced": {},
-            "include_tags": True,
-            "no_data_timeframe": 5760,
-            "new_host_delay": 300,
-            "notify_no_data": False,
-            "renotify_interval": 120,
-            "thresholds": {}
         })
     print(response)
 
@@ -196,7 +176,7 @@ def get_monitor(query):
 
 
 def delete_orphan_monitors(valid_datadog_monitors):
-    monitors = get_monitor("type: event Ally V2 Job failed")
+    monitors = get_monitor("type: metric Ally V2 Job failed")
     actual_datadog_monitors = []
     for monitor in monitors['monitors']:
         monitor_name = monitor['name']
@@ -210,6 +190,20 @@ def delete_orphan_monitors(valid_datadog_monitors):
             DATADOG_HOOK.delete_monitor(monitor_id)
         else:
             print("Monitor: {} is present".format(monitor_name))
+
+
+def delete_all():
+    monitors = get_monitor("Ally V2 Job failed")
+    print(monitors)
+    actual_datadog_monitors = []
+    print(len(monitors['monitors']))
+    for monitor in monitors['monitors']:
+        monitor_name = monitor['name']
+        monitor_id = monitor['id']
+        monitor_name = monitor_name.split(":")[1].strip()
+        DATADOG_HOOK.delete_monitor(monitor_id)
+        print("Deleted monitor_name: {} monitor_id: {}".format(
+            monitor_name, monitor_id))
 
 
 def create_monitors_for_ally():
