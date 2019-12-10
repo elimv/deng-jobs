@@ -1,0 +1,18 @@
+dag:
+  dag_args:
+    dag_name: move_to_arcihive_and_working
+    scheduler_interval: 0 * * * * # run every hour
+    description: "Create Asana Users Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 2
+  tasks:
+    - task_name: move_from_landing_to_staging_and_archive
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python move_to_archive_and_working.py"'
+  execution_order:
+    - move_from_landing_to_staging_and_archive
+  env:
+    - CONFIG_ENV: prod
