@@ -32,13 +32,13 @@ def check_if_monitor_exists(query, monitor_name):
 def create_monitor(query, monitor_name, message):
     query = query.format(monitor_name)
     print("*****************************")
-    print("avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 1".format(
+    print("avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0".format(
         monitor_name=monitor_name))
     print(monitor_name)
     print("*****************************")
     response = DATADOG_HOOK.create_monitor(
         monitor_type='metric alert',
-        query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 1".format(
+        query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0".format(
             monitor_name=monitor_name),
         name="Ally V2 Job failed: {} ".format(monitor_name),
         message=message,
