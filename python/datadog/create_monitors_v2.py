@@ -17,7 +17,13 @@ def check_if_monitor_exists(query, monitor_name):
     monitor = get_monitor(query=query)
 
     if len(monitor['monitors']) > 1:
-        raise Exception("Too many monitors with the same name")
+        monitor_names = set()
+        # Making sure monitor names are same
+        for current_monitor in monitor['monitors']:
+            monitor_names.add(current_monitor['name'])
+
+        if len(monitor['monitors']) != len(monitor_names):
+            raise Exception("Too many monitors with the same name")
 
     if len(monitor['counts']) == 0:
         print("Monitor for query: {} doesn't exist. Creating new one".format(
