@@ -152,8 +152,7 @@ def generate_monitor_message(job):
     email_list = ['@' + email for email in email_list]
     email_list = add_pager_duty_to_monitor(email_list, default_args)
     email_list_str = " ".join(email_list)
-    new_message = '{{{{event.title}}}} {{{{event.text}}}} {}'.format(
-        email_list_str)
+    new_message = '{}'.format(email_list_str)
     return new_message
 
 
