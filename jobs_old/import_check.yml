@@ -1,0 +1,28 @@
+tasks:
+  check:
+    command: '/bin/bash -c "cd python/data_acquisition/airdna && python import_check.py"'
+
+jobs:
+  - job_name: import_check
+    env:
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - CONFIG_ENV: dev
+    execution_order:
+      - check
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - joe.zhou@sonder.com
+        - santosh.nagaral@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      page_on_failure: True
+      pager_address: pagerduty-DataEngineering-Datadog
+      retries: 1
+      scheduler_interval: '0 20 * * *'
+      catchup: False
+      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      max_active_runs: 1 # Santosh will look into removing this for future jobs

@@ -1,23 +1,20 @@
-tasks:
-  run_dbt:
-    command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_date --target dwh  --profiles-dir .dbt"'
-
-jobs:
-  - job_name: dim_date
-    env:
-      - SNOWFLAKE_USER
-      - SNOWFLAKE_PASSWORD
-    execution_order:
-      - run_dbt
-    scheduler_args:
-      owner : Data Engineering
-      depends_on_past: False
-      start_date: '2015-9-1' #Santosh removing this
-      email:
-        - data-eng-alerts-all@sonder.com
-      email_on_failure: True
-      email_on_retry: False
-      retries: 1
-      scheduler_interval: '5 */20 * * *' 
-      catchup: False
-      dagrun_timeout: timedelta(minutes=2)
+dag:
+  dag_args:
+    dag_name: dim_date
+    scheduler_interval: '5 */20 * * *'
+    description: "Dim date job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    email:
+      - data-eng-alerts-all@sonder.com
+    retries: 1
+  tasks:
+    - task_name: run_dbt
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_date --target dwh  --profiles-dir .dbt"'
+  execution_order:
+    - run_dbt
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod

@@ -1,0 +1,25 @@
+tasks:
+  move_from_landing_to_staging_and_archive:
+    command: '/bin/bash -c "cd python/data_acquisition/airdna && python move_to_archive_and_working.py"'
+
+jobs:
+  - job_name: move_to_arcihive_and_working
+    env:
+      - CONFIG_ENV:prod
+    execution_order:
+      - move_from_landing_to_staging_and_archive
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - santosh.nagaral@sonder.com
+      email_on_failure: True
+      email_on_retry: False
+      page_on_failure: True
+      pager_address: pagerduty-DataEngineering-Datadog
+      retries: 2
+      scheduler_interval: 0 * * * * # run every hour
+      catchup: False
+      #dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      max_active_runs: 1 # Santosh will look into removing this for future jobs

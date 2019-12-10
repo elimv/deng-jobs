@@ -1,30 +1,21 @@
-tasks:
-  run_asana:
-    command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'
-
-jobs:
-  - job_name: create_asana_users
-    env:
-      - ASANA_PAT
-      - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
-      - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
-      - CONFIG_ENV:prod
-    execution_order:
-      - run_asana
-    scheduler_args:
-      owner : Data Engineering
-      depends_on_past: False
-      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
-      email:
-        - prabal.tiwaree@sonder.com
-        - santosh.nagaral@sonder.com
-        - airdnarategain_alerts
-      email_on_failure: False
-      email_on_retry: False
-      page_on_failure: True
-      pager_address: pagerduty-DataEngineering-Datadog
-      retries: 0
-      scheduler_interval: '@daily' # run every 5 hours
-      catchup: False
-      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
-      max_active_runs: 1 # Santosh will look into removing this for future jobs
+dag:
+  dag_args:
+    dag_name: create_asana_users
+    scheduler_interval: '@daily'
+    description: "Create Asana Users Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 0
+  tasks:
+    - task_name: run_asana
+      command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'
+  execution_order:
+    - run_asana
+  env:
+    - ASANA_PAT
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
+    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    - CONFIG_ENV: prod
