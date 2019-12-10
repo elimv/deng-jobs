@@ -55,7 +55,7 @@ def create_monitor(query, monitor_name, message):
             "no_data_timeframe": None,
             "include_tags": True,
             "thresholds": {
-                "critical": 1
+                "critical": 0
             }
         })
     print(response)
