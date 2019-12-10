@@ -1,0 +1,29 @@
+dag:
+  dag_args:
+    dag_name: units
+    scheduler_interval: '55 */12 * * *' 
+    description: "Units"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email:
+      - kristin.sapelak@sonder.com
+      - erica.washington@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: run_dim_unit
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit --target dwh  --profiles-dir .dbt"'
+    - task_name: run_dim_unit_current
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_current --target dwh  --profiles-dir .dbt"'
+    - task_name: run_dim_unit_calendar
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.dim_unit_calendar --target dwh  --profiles-dir .dbt"'
+  execution_order:
+    - run_dim_unit >> run_dim_unit_current >> run_dim_unit_calendar 
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
+
