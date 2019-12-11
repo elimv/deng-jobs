@@ -5,7 +5,7 @@
     )
 }}
 
-SELECT
+SELECT DISTINCT
      concat(d.date,'-', u.id) as primary_key
     , d.date
     , u.id as unit_id
