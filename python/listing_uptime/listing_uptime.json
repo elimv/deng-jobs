@@ -1,0 +1,15 @@
+{
+  "database": "dwh",
+  "schema": "DASHBOARDS",
+  "tablename": "LISTING_UPTIME",
+  "columns": [
+    ["success_nb", "int"],
+    ["total_nb", "int"],
+    ["channel", "text"],
+    ["date", "timestamp_ntz"]
+  ],
+  "metadata": {
+    "distkey": "unit_id",
+    "sortkey": "date"
+  }
+}
