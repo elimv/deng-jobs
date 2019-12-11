@@ -7,7 +7,7 @@ S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
 S3_PREFIX = 'ally/v2_jobs'
 S3_HOOK = S3Hook()
 DATADOG_HOOK = DatadogHook()
-ALLY_MONITOR_NAME_TEMPLATE = "v2_ally_{}"
+ALLY_MONITOR_NAME_TEMPLATE = "ally_{}"
 ALLY_MONITOR_QUERY = "type: metric {}"
 
 
@@ -46,7 +46,7 @@ def create_monitor(query, monitor_name, message):
         monitor_type='metric alert',
         query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0".format(
             monitor_name=monitor_name),
-        name="Ally V2 Job failed: {} ".format(monitor_name),
+        name="Ally Job failed: {} ".format(monitor_name),
         message=message,
         tags=[],
         options={
@@ -181,7 +181,7 @@ def get_monitor(query):
 
 
 def delete_orphan_monitors(valid_datadog_monitors):
-    monitors = get_monitor("type: metric Ally V2 Job failed")
+    monitors = get_monitor("type: metric Ally Job failed")
     actual_datadog_monitors = []
     for monitor in monitors['monitors']:
         monitor_name = monitor['name']
@@ -198,7 +198,7 @@ def delete_orphan_monitors(valid_datadog_monitors):
 
 
 def delete_all():
-    monitors = get_monitor("Ally V2 Job failed")
+    monitors = get_monitor("Ally Job failed")
     print(monitors)
     actual_datadog_monitors = []
     print(len(monitors['monitors']))
