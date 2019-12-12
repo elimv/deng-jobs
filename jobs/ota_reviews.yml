@@ -1,0 +1,27 @@
+tasks:
+  netsuite_ben_comparison:
+    command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
+
+jobs:
+  - job_name: ota_reviews_script
+    env:
+      - SNOWFLAKE_USER
+      - SNOWFLAKE_PASSWORD
+      - CONFIG_ENV: BOOKINGCOM_AUTH_PASSWORD
+    execution_order:
+      - ota_reviews
+    scheduler_args:
+      owner : Data Engineering
+      depends_on_past: False
+      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
+      email:
+        - erica.washington@sonder.com
+      email_on_failure: True 
+      email_on_retry: False
+      page_on_failure: True
+      pager_address: pagerduty-DataEngineering-Datadog
+      retries: 1
+      scheduler_interval: '30 10 * * *' #runs at 10:30
+      catchup: False
+      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
+      max_active_runs: 1 # Santosh will look into removing this for future jobs
