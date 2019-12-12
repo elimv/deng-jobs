@@ -1,5 +1,5 @@
 {
-  "database": "dwh",
+  "database": "prod_repl",
   "schema": "DASHBOARDS",
   "tablename": "LISTING_UPTIME",
   "columns": [

@@ -53,10 +53,11 @@ def get_uptime_data(channels, key):
 def insert(cols, row, channel):
     row_str = ", ".join(row) + ", '" + channel + "', '" + TS_NOW + "'"
     query = """
-    insert into {schema}.{table}({cols})
+    insert into {database}.{schema}.{table}({cols})
     values ({rows})
     """.format(schema=TARGET_SCHEMA['schema'],
                table=TARGET_SCHEMA['tablename'],
+               database=TARGET_SCHEMA['database'],
                cols=', '.join(cols),
                rows=row_str)
     print(query)
