@@ -92,7 +92,6 @@ def _response_has_more_pages(response):
 
 
 def _call_pipedrive_api(url):
-    print(urlopen(url).read())
     return json.loads(urlopen(url).read())
 
 
