@@ -1,0 +1,26 @@
+dag:
+  dag_args:
+    dag_name: ota_reviews
+    scheduler_interval: '30 10 * * *'
+    description: "job for ingesting reviews data into Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: run_ota_reviews
+      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
+  execution_order:
+    - run_ota_reviews
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - BOOKINGCOM_AUTH_PASSWORD
+    - BOOKINGCOM_PROXY_USER
+    - BOOKINGCOM_PROXY_PASSWORD
+    - CONFIG_ENV: prod
