@@ -1,27 +1,23 @@
-tasks:
-  netsuite_ben_comparison:
-    command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
-
-jobs:
-  - job_name: ota_reviews_script
-    env:
-      - SNOWFLAKE_USER
-      - SNOWFLAKE_PASSWORD
-      - CONFIG_ENV: BOOKINGCOM_AUTH_PASSWORD
-    execution_order:
-      - ota_reviews
-    scheduler_args:
-      owner : Data Engineering
-      depends_on_past: False
-      start_date: '2015-9-1' # Santosh will look into removing this for future jobs
-      email:
-        - erica.washington@sonder.com
-      email_on_failure: True 
-      email_on_retry: False
-      page_on_failure: True
-      pager_address: pagerduty-DataEngineering-Datadog
-      retries: 1
-      scheduler_interval: '30 10 * * *' #runs at 10:30
-      catchup: False
-      dagrun_timeout: timedelta(minutes=45) # Santosh will look into removing this for future jobs
-      max_active_runs: 1 # Santosh will look into removing this for future jobs
+dag:
+  dag_args:
+    dag_name: ota_reviews
+    scheduler_interval: '30 10 * * *'
+    description: "job for ingesting reviews data into Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: run_ota_reviews
+      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
+  execution_order:
+    - ota_reviews
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - - CONFIG_ENV: BOOKINGCOM_AUTH_PASSWORD
