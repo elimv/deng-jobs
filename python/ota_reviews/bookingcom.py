@@ -48,8 +48,9 @@ BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
 BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
 
 PROXY = {
-    'https': os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD'),
-    'http': os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD')}
+    'https:' + os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD'),
+    'http:' + os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD')}
+
 
 # it's bad to have global variables, but it is a quick solution
 global_headers = []
