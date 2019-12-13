@@ -1,0 +1,45 @@
+version: 2
+
+models:
+
+  - name: lease_inquiries
+    description: This table is replicated from Flatbook Lease_Inquiries for use by RM Platform / Pricing application.
+
+    columns:
+        - name: id
+        - name: city
+        - name: neighborhood
+        - name: bedroom_count
+        - name: price_low
+        - name: price_high
+        - name: movein_on
+        - name: lease_duration
+        - name: anything_else
+        - name: current_address
+        - name: created_at
+        - name: updated_at
+        - name: unit_id
+        - name: rent_paid
+        - name: length_of_lease
+        - name: landlord_name
+        - name: landlord_phone
+        - name: name_of_employer
+        - name: position_held
+        - name: position_since_date
+        - name: avg_monthly_salary
+        - name: start_dt
+        - name: end_dt
+        - name: state
+        - name: link_to_documents
+        - name: uniq_key
+        - name: previous_start_dt
+        - name: previous_end_dt
+        - name: security_deposit
+        - name: category
+        - name: signed_dt
+        - name: salesperson_id
+        - name: stripe_customer_id
+        - name: currency
+        - name: account_id
+        - name: booking_mode
+        - name: rental_site_id
