@@ -16,7 +16,7 @@ dag:
     - task_name: run_ota_reviews
       command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
   execution_order:
-    - ota_reviews
+    - run_ota_reviews
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
