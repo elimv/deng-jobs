@@ -1,0 +1,38 @@
+{
+  "database": "prod_repl", 
+  "schema": "DASHBOARDS",
+  "tablename": "OTA_REVIEWS",
+  "columns": [
+    ["uuid", "varchar(36)"],
+    ["created_timestamp", "timestamp without time zone"],
+    ["updated_timestamp", "timestamp without time zone"],
+    ["property_id", "number"],
+    ["building_id", "int"],
+    ["building_ref", "varchar(36)"],
+    ["external_booking_id", "varchar(50)"],
+    ["unit_id", "number"],
+    ["city_id", "number"],
+    ["city", "varchar(255)"],
+    ["country", "varchar(50)"],
+    ["ota_id", "varchar(36)"],
+    ["review_language", "varchar(10)"],
+    ["review_title", "varchar(255)"],
+    ["review_content", "varchar(1024)"],
+    ["cleanliness_score", "number"],
+    ["comfort_score", "number"],
+    ["facilities_score", "number"],
+    ["location_score", "number"],
+    ["staff_score", "number"],
+    ["value_score", "number"],
+    ["accuracy_score", "number"],
+    ["checkin_score", "number"],
+    ["communication_score", "number"],
+    ["overall_review_score", "number"],
+    ["upload_date", "date"]
+
+  ],
+  "metadata": {
+    "distkey": "uuid",
+    "sortkey": "upload_date"
+  }
+}
