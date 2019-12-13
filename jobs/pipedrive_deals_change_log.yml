@@ -1,0 +1,23 @@
+dag:
+  dag_args:
+    dag_name: pipedrive_deals_change_log
+    scheduler_interval: '0 15 * * *'
+    description: "Pipedrive Deals Change Log"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: pipedrive_deals
+      command: '/bin/bash -c "cd python/pipedrive/ && python deals_change_log_etl.py"'
+  execution_order:
+    - pipedrive_deals
+  env:
+    - POSTGRES_USER
+    - POSTGRES_PASSWORD
+    - CONFIG_ENV: prod
