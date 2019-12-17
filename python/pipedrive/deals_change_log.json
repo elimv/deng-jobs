@@ -9,9 +9,9 @@
     ["new_value", "varchar(128)"],
     ["deal_id", "bigint"],
     ["user_id", "bigint"],
-    ["timestamp", "datetime"],
+    ["timestamp", "timestamp"],
     ["snapshot_date", "date"],
-    ["snapshot_at", "datetime"]
+    ["snapshot_at", "timestamp"]
   ],
   "metadata": {
     "sortkey": "deal_id",

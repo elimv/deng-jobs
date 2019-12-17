@@ -1,4 +1,5 @@
 import os
+import io
 try:
     from urllib.request import urlopen
 except ImportError:
@@ -19,6 +20,7 @@ DWH = PostgresHook(
     host="dragonfly-underwriting.cuvrzqaoldzk.us-east-1.rds.amazonaws.com",
     port="5432",
     schema="dragonfly_underwriting")
+
 API_TOKEN_S3_BUCKET_NAME = 'data-config'
 API_TOKEN_S3_KEY = 'api-master.json'
 PIPEDRIVE_API_TOKEN_KEY = 'pipedrive_api_key'
@@ -114,10 +116,10 @@ def _build_deals_change_logs_df(raw_deals_change_logs, last_snapshot_timestamp,
 def _build_change_log_entry(raw_change_log_entry, field_changed,
                             snapshot_timestamp):
     change_log_entry = {
-        'id': raw_change_log_entry['data.id'],
+        'id': int(raw_change_log_entry['data.id']),
         'field_changed': field_changed,
-        'deal_id': raw_change_log_entry['data.item_id'],
-        'user_id': raw_change_log_entry['data.user_id'],
+        'deal_id': int(raw_change_log_entry['data.item_id']),
+        'user_id': int(raw_change_log_entry['data.user_id']),
         'timestamp': raw_change_log_entry['timestamp'],
         'snapshot_date': snapshot_timestamp.date(),
         'snapshot_at': snapshot_timestamp.strftime("%Y-%m-%d %H:%M:%S")
@@ -136,6 +138,18 @@ def _build_change_log_entry(raw_change_log_entry, field_changed,
             'new_value': 'new'
         })
     return change_log_entry
+
+
+def _prepare_df_for_write(df, table_name, table_namespace):
+    target_columns = self.get_table_schema(table=table_name,
+                                           namespace=table_namespace).columns
+    # Ensure we have all of the right columns
+    for col in target_columns:
+        if col[0] not in df.columns:
+            raise ValueError("Dataframe missing column %s", col[0])
+    # Ensure column ordering is appropriate
+    df = df.loc[:, [col[0] for col in target_columns]]
+    return df
 
 
 def main():
@@ -157,11 +171,13 @@ def main():
                                                     last_snapshot_timestamp,
                                                     snapshot_time)
     print("Loaded %s deal change logs", len(deals_change_logs))
+    print(deals_change_logs)
+
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
 
     if len(deals_change_logs) > 0:
-        DWH.df_to_table(df=deals_change_logs,
-                        table_name=schema.name,
-                        table_namespace=schema.namespace)
+        df_to_table(deals_change_logs, schema_json)
         print("Wrote %s deal change logs", len(deals_change_logs))
 
 

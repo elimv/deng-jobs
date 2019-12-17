@@ -56,7 +56,7 @@ def create_monitor(query, monitor_name, message):
             "new_host_delay": 300,
             "require_full_window": False,
             "notify_no_data": False,
-            "renotify_interval": "0",
+            "renotify_interval": 1440,
             "escalation_message": "",
             "no_data_timeframe": None,
             "include_tags": True,
