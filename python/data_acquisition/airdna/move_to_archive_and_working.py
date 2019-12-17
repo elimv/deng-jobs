@@ -69,6 +69,15 @@ class AirdnaDispatcher():
                 destination_key_new_working = f's3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}'
         if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
             print("Send datadog alert to pagerduty")
+
+        if destination_old_key is None or destination_key_new_working is None or destination_key_old_working is None or destination_key_archive is None:
+            print("####################ERROR#################")
+            print(
+                "Source key: {} has a file name which doesn't map to any of our expected prefixes"
+                .format(source_key))
+            print("####################ERROR#################")
+            return None
+
         return [
             destination_old_key, destination_key_new_working,
             destination_key_old_working, destination_key_archive
@@ -77,6 +86,7 @@ class AirdnaDispatcher():
     def main(self):
         s3_keys = self.s3_hook.list_keys(bucket_name=self.source_bucket_name,
                                          prefix=self.source_prefix)
+        files_with_unexpected_names = False
         for source_key in s3_keys:
             if self.file_type not in source_key:
                 print("Skipping {} as it is not a {} file".format(
@@ -84,10 +94,17 @@ class AirdnaDispatcher():
                 continue
             destination_bucket_keys = self._generate_destination_keys(
                 source_key)
+
             if destination_bucket_keys is not None:
                 self._move_object_to_destinations(source_key,
                                                   destination_bucket_keys,
                                                   self.source_bucket_name)
+            else:
+                files_with_unexpected_names = True
+        if files_with_unexpected_names is True:
+            raise Exception(
+                "There are files in s3://airdna-data-feed/archive_dc whose files names don't match our expected prefixes. Please check above logs for the file name"
+            )
 
 
 airdna = AirdnaDispatcher()
