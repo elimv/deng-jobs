@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: pipedrive_deals_change_log
+    dag_name: pipedrive_deals_change_log_job
     scheduler_interval: '0 15 * * *'
     description: "Pipedrive Deals Change Log"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
