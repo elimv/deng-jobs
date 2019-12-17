@@ -1,0 +1,31 @@
+version: 2
+
+models:
+
+  - name: buildings
+    description: This table is replicated from (flatbook_public schema) Flatbook Buildings for use by RM Platform / Pricing application.
+
+    columns:
+        - name: id
+        - name: created_at
+        - name: updated_at
+        - name: name
+        - name: city_id
+        - name: street_number
+        - name: street
+        - name: state
+        - name: country
+        - name: postal_code
+        - name: state_code
+        - name: country_code
+        - name: longitude
+        - name: latitude
+        - name: town
+        - name: address
+        - name: street_address
+        - name: timezone
+        - name: internal_ref
+        - name: _fivetran_synced
+        - name: _fivetran_deleted
+        - name: display_name
+        - name: closed_loop

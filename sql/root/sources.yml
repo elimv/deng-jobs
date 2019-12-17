@@ -25,6 +25,7 @@ sources:
       identifier: false
     tables:
       - name: booked_rev_forecast_inputs
+      - name: units_derived
 
   - name: flatbook
     database: prod_repl
