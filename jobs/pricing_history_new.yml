@@ -1,0 +1,20 @@
+dag:
+  dag_args:
+    dag_name: pricing_history_new
+    scheduler_interval: '0 20 * * *'
+    description: "Pricing History New"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: run_pricing_history
+      command: '/bin/bash -c "cd python/pricing_backup/ && python pricing_backup_new.py"'
+  execution_order:
+    - run_pricing_history
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
