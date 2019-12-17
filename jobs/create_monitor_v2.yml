@@ -17,6 +17,6 @@ dag:
   execution_order:
     - create_monitors_v2
   env:
-    # - DATA_ENG_DATADOG_API_KEY
-    # - DATA_ENG_DATADOG_APP_KEY
-    # - CONFIG_ENV:prod
+    - DATA_ENG_DATADOG_API_KEY
+    - DATA_ENG_DATADOG_APP_KEY
+    - CONFIG_ENV:prod
