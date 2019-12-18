@@ -168,7 +168,7 @@ def main():
     
 
     if existing_data.size != 0:
-        final_data_to_load = existing_data.append(final_data_to_load.iloc[::-1]).drop_duplicates(keep='last', subset=dedupe_columns)
+        final_data_to_load = existing_data.append(merged_df.iloc[::-1]).drop_duplicates(keep='last', subset=dedupe_columns)
     else:
         final_data_to_load = merged_df.drop_duplicates(keep='last', subset=dedupe_columns)
 
