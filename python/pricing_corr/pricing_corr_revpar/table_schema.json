@@ -1,0 +1,17 @@
+{
+  "db_alias": "prod_repl",
+  "namespace": "dashboards",
+  "name": "pricing_corr_revpar",
+  "columns": [
+
+    ["city", "varchar"],
+    ["date", "date"],
+    ["br_count", "integer"],
+    ["str_rev", "float"],
+    ["st_available_days", "integer"],
+    ["revpar", "float"],
+    ["num_units", "integer"]
+
+  ],
+  "metadata": {"sortkey": "city"}
+}

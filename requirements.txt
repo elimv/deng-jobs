@@ -5,3 +5,5 @@ dbt==0.14.3
 jsonschema==3.0.2
 datadog==0.30.0
 pandas
+numpy
+scipy

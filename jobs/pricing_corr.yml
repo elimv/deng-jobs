@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: pricing_corr
+    scheduler_interval: '0 13 * * *'
+    description: "Pricing Corr"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: pricing_corr_revpar
+      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_revpar"'
+    - task_name: pricing_corr_adr
+    command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_adr"'
+  execution_order:
+    - pricing_corr_revpar >> pricing_corr_adr
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
