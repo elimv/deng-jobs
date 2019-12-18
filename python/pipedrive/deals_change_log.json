@@ -1,5 +1,5 @@
 {
-    "database": "dragonfly_underwriting",
+  "database": "dragonfly_underwriting",
   "schema": "pipedrive",
   "tablename": "deals_change_log",
   "columns": [

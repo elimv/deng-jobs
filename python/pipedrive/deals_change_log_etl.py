@@ -165,7 +165,10 @@ def main():
     schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
 
     if len(deals_change_logs) > 0:
-        DWH.df_to_table(deals_change_logs, schema_json)
+        DWH.df_to_table(deals_change_logs, schema_json['database'],
+                        schema_json['schema'], schema_json['tablename'],
+                        schema_json['columns'])
+
         print("Wrote %s deal change logs", len(deals_change_logs))
 
 
