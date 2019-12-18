@@ -13,10 +13,11 @@ dag:
     - task_name: pricing_corr_revpar
       command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_revpar"'
     - task_name: pricing_corr_adr
-    command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_adr"'
+      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_adr"'
   execution_order:
     - pricing_corr_revpar >> pricing_corr_adr
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
+
