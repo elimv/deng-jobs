@@ -140,18 +140,6 @@ def _build_change_log_entry(raw_change_log_entry, field_changed,
     return change_log_entry
 
 
-def _prepare_df_for_write(df, table_name, table_namespace):
-    target_columns = self.get_table_schema(table=table_name,
-                                           namespace=table_namespace).columns
-    # Ensure we have all of the right columns
-    for col in target_columns:
-        if col[0] not in df.columns:
-            raise ValueError("Dataframe missing column %s", col[0])
-    # Ensure column ordering is appropriate
-    df = df.loc[:, [col[0] for col in target_columns]]
-    return df
-
-
 def main():
     api_token = _get_api_token_from_s3()
     snapshot_time = datetime.utcnow()
@@ -177,7 +165,7 @@ def main():
     schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
 
     if len(deals_change_logs) > 0:
-        df_to_table(deals_change_logs, schema_json)
+        DWH.df_to_table(deals_change_logs, schema_json)
         print("Wrote %s deal change logs", len(deals_change_logs))
 
 
