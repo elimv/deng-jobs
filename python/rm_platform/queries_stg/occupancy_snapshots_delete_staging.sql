@@ -1,0 +1,1 @@
+    delete from dwh.staging.occupancy_snapshots where 1=1;

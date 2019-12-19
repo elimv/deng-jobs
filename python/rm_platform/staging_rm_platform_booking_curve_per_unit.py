@@ -1,6 +1,12 @@
 import os
 from sonder_snowflake import SonderSnowflake
 
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    print(output)
+    return output
+
 RMP_STG = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -17,68 +23,37 @@ rmp_bc_inquiries_count = count_rmp_bc_inquiries.fetchone()
 
 record_count_check = dwh_dba_serie_count[0] * rmp_bc_inquiries_count[0]
 
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries_stg"
+
 if record_count_check == 0:
     print("Source table blank...")
     print("Skipping table update steps...")
 else:
-    RMP_STG.execute('''
-    create or replace table dwh.staging.booking_curve_per_unit as 
-    (select * from rm_platform_staging.rm_platform.booking_curve_per_unit where 1=0);
-    ''')
+    create_staging = os.path.join(os.path.dirname(__file__), 'booking_curve_per_unit_create_staging.sql')
+    sql_create_staging = _read_file(dir_path, create_staging)
+    RMP_STG.execute(sql_create_staging)
     print("staging table created...")
-    RMP_STG.execute('''
-    insert into dwh.staging.booking_curve_per_unit
-    (
-      select
-            unit_id,
-            neighborhood,
-            neighborhood_id,
-            city,
-            city_id,
-            br_count,
-            dba,
-            sum(greatest(days_before_end - greatest(days_before_start, dba), 0)) as booking_counter
-      from rm_platform_staging.rm_platform.booking_curve_inquiries 
-      inner join dwh.utils.dba_serie_180 on days_before_end > dba
-      group by 
-            unit_id, 
-            neighborhood, 
-            neighborhood_id, 
-            city, 
-            city_id, 
-            br_count, 
-            dba
-    )
-    ''')
+
+    insert_staging = os.path.join(os.path.dirname(__file__), 'booking_curve_per_unit_insert_staging.sql')
+    sql_insert_staging = _read_file(dir_path, insert_staging)
+    RMP_STG.execute(sql_insert_staging)
     print("staging table populated...")
 
     print("deleting records from rm_platform_staging.rm_platform.booking_curve_per_unit ...")
-    RMP_STG.execute('''
-    delete from rm_platform_staging.rm_platform.booking_curve_per_unit where 1=1;    
-    ''')
+    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'booking_curve_per_unit_truncate_rmp_stg.sql')
+    sql_truncate_rmp_stg = _read_file(dir_path, truncate_rmp_stg)
+    RMP_STG.execute(sql_truncate_rmp_stg)
 
     print("inserting records from staging table to rm_platform_staging.rm_platform.booking_curve_per_unit ...")
-    RMP_STG.execute('''
-    insert into rm_platform_staging.rm_platform.booking_curve_per_unit
-    (
-    select
-        unit_id,
-        neighborhood,
-        neighborhood_id,
-        city,
-        city_id,
-        br_count,
-        dba,
-        booking_counter
-    from dwh.staging.booking_curve_per_unit
-    );
-    ''')
+    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'booking_curve_per_unit_load_rmp_stg.sql')
+    sql_load_rmp_stg = _read_file(dir_path, load_rmp_stg)
+    RMP_STG.execute(sql_load_rmp_stg)
 
     print("records updated rm_platform_staging.rm_platform.booking_curve_per_unit ...")
 
     print("deleting staging table...")
-    RMP_STG.execute('''
-    delete from dwh.staging.booking_curve_per_unit where 1=1;
-    ''')
+    delete_staging = os.path.join(os.path.dirname(__file__), 'booking_curve_per_unit_delete_staging.sql')
+    sql_delete_staging = _read_file(dir_path, delete_staging)
+    RMP_STG.execute(sql_delete_staging)
 
 print("completed rm_platform_staging.rm_platform.booking_curve_per_unit update")

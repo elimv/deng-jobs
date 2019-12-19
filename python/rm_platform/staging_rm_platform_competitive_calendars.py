@@ -1,6 +1,12 @@
 import os
 from sonder_snowflake import SonderSnowflake
 
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    print(output)
+    return output
+
 RMP_STG = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -23,72 +29,37 @@ rmp_ucid_translation_count = count_rmp_ucid_translation.fetchone()
 
 record_count_check = airdna_properties_count[0] * airdna_calendars_count[0] * rmp_competitive_set_count[0] * rmp_ucid_translation_count[0]
 
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries_stg"
+
 if record_count_check == 0:
     print("Source table blank...")
     print("Skipping table update steps...")
 else:
-    RMP_STG.execute('''
-    create or replace table dwh.staging.competitive_calendars as 
-    (select * from rm_platform_staging.rm_platform.competitive_calendars where 1=0);
-    ''')
+    create_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_create_staging.sql')
+    sql_create_staging = _read_file(dir_path, create_staging)
+    RMP_STG.execute(sql_create_staging)
     print("staging table created...")
-    RMP_STG.execute('''
-    insert into dwh.staging.competitive_calendars
-    (
-    select
-        unit_id,
-        comp_weight,
-        sonder_ucid,
-        target_date,
-        cl.report_date AS snapshot_date,
-        case when status='R' then 1 else 0 end as is_occupied,
-        case when status in ('R','A') then 1 else 0 end as is_available,
-        price_native as price,
-        coalesce(cl.currency_native, 'USD') as currency,
-        'AIRBNB_AIRDNA' as comp_type,
-        bedrooms as br_count,
-        max_guests as sleep_count,
-        status
-    from rm_platform_staging.rm_platform.competitive_set cs join rm_platform_staging.rm_platform.ucid_translation using (sonder_ucid)
-    join dwh.airdna.daily_calendars_new_latest cl on airdna_id is not null and airdna_id = cl.property_id
-        and target_date >= current_date and datediff(day, current_date, target_date) < 366
-    join dwh.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_id
-    )
-    ''')
+
+    insert_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_insert_staging.sql')
+    sql_insert_staging = _read_file(dir_path, insert_staging)
+    RMP_STG.execute(sql_insert_staging)
     print("staging table populated...")
 
     print("deleting records from rm_platform_staging.rm_platform.competitive_calendars ...")
-    RMP_STG.execute('''
-    delete from rm_platform_staging.rm_platform.competitive_calendars where 1=1;    
-    ''')
+    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'competitive_calendars_truncate_rmp_stg.sql')
+    sql_truncate_rmp_stg = _read_file(dir_path, truncate_rmp_stg)
+    RMP_STG.execute(sql_truncate_rmp_stg)
 
     print("inserting records from staging table to rm_platform_staging.rm_platform.competitive_calendars ...")
-    RMP_STG.execute('''
-    insert into rm_platform_staging.rm_platform.competitive_calendars
-    (
-    select
-        unit_id,
-        comp_weight,
-        sonder_ucid,
-        to_date(to_date(target_date)::timestamp_ntz) as target_date,
-        to_date(to_date(snapshot_date)::timestamp_ntz) as snapshot_date,
-        is_occupied,
-        is_available,
-        price,
-        currency,
-        comp_type,
-        br_count,
-        sleep_count,
-        status
-    from dwh.staging.competitive_calendars
-    );
-    ''')
+    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'competitive_calendars_load_rmp_stg.sql')
+    sql_load_rmp_stg = _read_file(dir_path, load_rmp_stg)
+    RMP_STG.execute(sql_load_rmp_stg)
 
     print("records updated rm_platform_staging.rm_platform.competitive_calendars ...")
 
     print("deleting staging table...")
-    RMP_STG.execute('''
-    delete from dwh.staging.competitive_calendars where 1=1;
-    ''')
+    delete_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_delete_staging.sql')
+    sql_delete_staging = _read_file(dir_path, delete_staging)
+    RMP_STG.execute(sql_delete_staging)
 
 print("completed rm_platform_staging.rm_platform.competitive_calendars update")

@@ -1,6 +1,12 @@
 import os
 from sonder_snowflake import SonderSnowflake
 
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    print(output)
+    return output
+
 RMP_STG = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -17,67 +23,37 @@ flatbook_derived_units_count = count_flatbook_derived_units.fetchone()
 
 record_count_check = prod_sync_units_count[0] * flatbook_derived_units_count[0]
 
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries_stg"
+
 if record_count_check == 0:
     print("Source table blank...")
     print("Skipping table update steps...")
 else:
-    RMP_STG.execute('''
-    create or replace table dwh.staging.active_units as 
-    (select * from rm_platform_staging.rm_platform.active_units where 1=0);
-    ''')
+    create_staging = os.path.join(os.path.dirname(__file__), 'active_units_create_staging.sql')
+    sql_create_staging = _read_file(dir_path, create_staging)
+    RMP_STG.execute(sql_create_staging)
     print("staging table created...")
-    RMP_STG.execute('''
-    insert into dwh.staging.active_units
-    (
-      select 
-            pub.id as unit_id,
-            pub.neighborhood,
-            pro.neighborhood_id,
-            pub.city,
-            pro.city_id,
-            pro.building_id,
-            pub.br_count,
-            pub.internal_ref,
-            pub.address_adj as address,
-            sha1(concat(address_adj, concat(pub.city, concat(pub.br_count, pro.sleeps)))) as location_id
-      from prod_repl.dashboards.units_derived pub
-      join rm_platform_staging.prod_sync.units pro using (id)
-      where pub.life_status in ('complete','on_boarding')
-            and pro.bookable_at is not null
-            and pro.corporate_sales_booking = FALSE    
-    )
-    ''')
+
+    insert_staging = os.path.join(os.path.dirname(__file__), 'active_units_insert_staging.sql')
+    sql_insert_staging = _read_file(dir_path, insert_staging)
+    RMP_STG.execute(sql_insert_staging)
     print("staging table populated...")
 
     print("deleting records from rm_platform_staging.rm_platform.active_units ...")
-    RMP_STG.execute('''
-    delete from rm_platform_staging.rm_platform.active_units where 1=1;    
-    ''')
+    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'active_units_truncate_rmp_stg.sql')
+    sql_truncate_rmp_stg = _read_file(dir_path, truncate_rmp_stg)
+    RMP_STG.execute(sql_truncate_rmp_stg)
 
     print("inserting records from staging table to rm_platform_staging.rm_platform.active_units ...")
-    RMP_STG.execute('''
-    insert into rm_platform_staging.rm_platform.active_units
-    (
-    select
-        unit_id,
-        neighborhood,
-        neighborhood_id,
-        city,
-        city_id,
-        building_id,
-        br_count,
-        internal_ref,
-        address,
-        location_id
-    from dwh.staging.active_units
-    );
-    ''')
+    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'active_units_load_rmp_stg.sql')
+    sql_load_rmp_stg = _read_file(dir_path, load_rmp_stg)
+    RMP_STG.execute(sql_load_rmp_stg)
 
     print("records updated rm_platform_staging.rm_platform.active_units ...")
 
     print("deleting staging table...")
-    RMP_STG.execute('''
-    delete from dwh.staging.active_units where 1=1;
-    ''')
+    delete_staging = os.path.join(os.path.dirname(__file__), 'active_units_delete_staging.sql')
+    sql_delete_staging = _read_file(dir_path, delete_staging)
+    RMP_STG.execute(sql_delete_staging)
 
 print("completed rm_platform_staging.rm_platform.active_units update")

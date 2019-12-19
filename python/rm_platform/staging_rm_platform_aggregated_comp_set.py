@@ -1,6 +1,12 @@
 import os
 from sonder_snowflake import SonderSnowflake
 
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    print(output)
+    return output
+
 RMP_STG = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -14,104 +20,37 @@ rmp_agg_comp_set_pu_count = count_rmp_agg_comp_set_pu.fetchone()
 
 record_count_check = rmp_agg_comp_set_pu_count[0]
 
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries_stg"
+
 if record_count_check == 0:
     print("Source table blank...")
     print("Skipping table update steps...")
 else:
-    RMP_STG.execute('''
-    create or replace table dwh.staging.aggregated_comp_set as 
-    (select * from rm_platform_staging.rm_platform.aggregated_comp_set where 1=0);
-    ''')
+    create_staging = os.path.join(os.path.dirname(__file__), 'aggregated_comp_set_create_staging.sql')
+    sql_create_staging = _read_file(dir_path, create_staging)
+    RMP_STG.execute(sql_create_staging)
     print("staging table created...")
-    RMP_STG.execute('''
-    insert into dwh.staging.aggregated_comp_set
-    (
-	with comp_set_pu as 
-	(
-	select
-		target_date,
-		avg(occupancy_rate) as occupancy_rate,
-		avg(average_daily_rate) as average_daily_rate,
-		avg(available_adr) as available_adr,
-		sum(unit_availability) as or_den,
-		sum(unit_occupancy) as or_num,
-		sum(unit_price*unit_availability) as adr_num,
-		sum(unit_price*unit_availability*(1-unit_occupancy)) as as_adr_num,
-		sum(unit_availability*(1-unit_occupancy)) as as_adr_den,
-		listagg(distinct currency) as currency,
-		neighborhood,
-		neighborhood_id,
-		city,
-		city_id,
-		br_count,
-		count(unit_id) as unit_count,
-		distance_miles
-	from rm_platform_staging.rm_platform.aggregated_comp_set_per_unit
-	group by 
-		target_date, 
-		neighborhood, 
-		br_count, 
-		city, 
-		neighborhood_id, 
-		city_id, 
-		distance_miles
-	)
 
-	select
-		target_date,
-		occupancy_rate,
-		average_daily_rate,
-		available_adr,
-		case when or_den > 0 then or_num/or_den else 0 end as sonder_or,
-		case when or_den > 0 then adr_num/or_den else 0 end as sonder_adr,
-		case when as_adr_den > 0 then as_adr_num/as_adr_den else 0 end as sonder_as_adr,
-		currency,
-		neighborhood,
-		neighborhood_id,
-		city,
-		city_id,
-		br_count,
-		unit_count,
-		distance_miles
-	from comp_set_pu
-    )
-    ''')
+    insert_staging = os.path.join(os.path.dirname(__file__), 'aggregated_comp_set_insert_staging.sql')
+    sql_insert_staging = _read_file(dir_path, insert_staging)
+    RMP_STG.execute(sql_insert_staging)
     print("staging table populated...")
 
     print("deleting records from rm_platform_staging.rm_platform.aggregated_comp_set ...")
-    RMP_STG.execute('''
-    delete from rm_platform_staging.rm_platform.aggregated_comp_set where 1=1;    
-    ''')
+    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'aggregated_comp_set_truncate_rmp_stg.sql')
+    sql_truncate_rmp_stg = _read_file(dir_path, truncate_rmp_stg)
+    RMP_STG.execute(sql_truncate_rmp_stg)
 
     print("inserting records from staging table to rm_platform_staging.rm_platform.aggregated_comp_set ...")
-    RMP_STG.execute('''
-    insert into rm_platform_staging.rm_platform.aggregated_comp_set
-    (
-    select
-		to_date(to_date(target_date)::timestamp_ntz) as target_date,
-		occupancy_rate,
-		average_daily_rate,
-		available_adr,
-		sonder_or,
-		sonder_adr,
-		sonder_as_adr,
-		currency,
-		neighborhood,
-		neighborhood_id,
-		city,
-		city_id,
-		br_count,
-		unit_count,
-		distance_miles
-    from dwh.staging.aggregated_comp_set
-    );
-    ''')
+    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'aggregated_comp_set_load_rmp_stg.sql')
+    sql_load_rmp_stg = _read_file(dir_path, load_rmp_stg)
+    RMP_STG.execute(sql_load_rmp_stg)
 
     print("records updated rm_platform_staging.rm_platform.aggregated_comp_set ...")
 
     print("deleting staging table...")
-    RMP_STG.execute('''
-    delete from dwh.staging.aggregated_comp_set where 1=1;
-    ''')
+    delete_staging = os.path.join(os.path.dirname(__file__), 'aggregated_comp_set_delete_staging.sql')
+    sql_delete_staging = _read_file(dir_path, delete_staging)
+    RMP_STG.execute(sql_delete_staging)
 
 print("completed rm_platform_staging.rm_platform.aggregated_comp_set update")

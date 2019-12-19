@@ -1,0 +1,1 @@
+    delete from dwh.staging.ucid_translation where 1=1;

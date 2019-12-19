@@ -1,0 +1,1 @@
+    delete from rm_platform_staging.rm_platform.unit_occupancy_calendar where 1=1 ;
