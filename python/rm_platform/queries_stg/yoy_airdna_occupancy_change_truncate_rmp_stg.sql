@@ -1,0 +1,1 @@
+    delete from rm_platform_staging.rm_platform.yoy_airdna_occupancy_change where 1=1;

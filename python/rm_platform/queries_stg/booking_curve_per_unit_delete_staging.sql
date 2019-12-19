@@ -1,0 +1,1 @@
+    delete from dwh.staging.booking_curve_per_unit where 1=1;
