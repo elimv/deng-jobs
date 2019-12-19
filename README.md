@@ -1,7 +1,7 @@
 ### deng-jobs
 
 ----
-- This repo will have all data jobs.
+- This repo will have all data jobs
 
 ---
 
