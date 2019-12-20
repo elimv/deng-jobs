@@ -38,7 +38,7 @@ table_query = """SELECT * FROM prod_repl.flatbook_test.table_names;"""
 table_names = pd.read_sql_query(table_query, DWH)
 
 ##Create Flatbook Tables from Flatbook_Public Tables
-'''
+
 for index, row in table_names.iterrows():
 	table = row['name']
 
@@ -74,7 +74,7 @@ for index, row in table_names.iterrows():
 
 
 ###############################    Create CSV's in S3     #####################################
-'''
+
 #Loop through table names to create a dictionary with paired table names and s3 file keys
 keys = ('dwh_table', 'files')
 values = [(row['name'], row['name']) for index, row in table_names.iterrows() if row['name'] != 'FIVETRAN_AUDIT']
