@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: trustyou_reviews_backfill
-    scheduler_interval: ''
+    scheduler_interval: '@daily'
     description: "Trustyou reviews"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
