@@ -208,7 +208,7 @@ def main():
             lambda row: url_parser2(row), axis=1)
 
         #reading report
-        report_data = report.getvalue().decode('utf-8').split("::")[
+        report_data = report.getvalue().decode('utf-8', 'ignore').split("::")[
             -1]  #splits title of report to get report name
         try:
             trustyou_raw_data = pd.read_excel(report_data,
