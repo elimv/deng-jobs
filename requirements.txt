@@ -7,3 +7,4 @@ datadog==0.30.0
 pandas
 numpy
 scipy
+xlrd

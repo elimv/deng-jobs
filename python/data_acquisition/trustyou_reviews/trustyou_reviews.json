@@ -1,0 +1,29 @@
+{
+    "database": "prod_repl",
+    "schema": "dashboards",
+    "tablename": "TRUSTYOU_REVIEWS",
+    "columns": [
+        ["uuid", "VARCHAR(36)"],
+        ["unit_id", "INT"],
+        ["unit_address", "VARCHAR(1024)"],
+        ["date", "DATE"],
+        ["hotel_name", "VARCHAR(255)"],
+        ["building_refs", "VARCHAR(30)"],
+        ["source", "VARCHAR(32)"],
+        ["language", "VARCHAR(32)"],
+        ["score", "INT"],
+        ["url", "VARCHAR(255)"],
+        ["key", "VARCHAR(20)"],
+        ["author", "VARCHAR(255)"],
+        ["title", "VARCHAR(1024)"],
+        ["text", "VARCHAR(16384)"],
+        ["response_text", "VARCHAR(1024)"],
+        ["upload_date", "DATE"]
+
+    ],
+    "METADATA": {
+        "DISTKEY": "unit_id",
+        "SORTKEY": "date"
+    }
+}
+

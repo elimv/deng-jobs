@@ -20,7 +20,6 @@ if __name__ == '__main__':
                           role='PROD_WRITEREAD',
                           database='dwh',
                           schema='dashboards')
-
     today = date.today()
     formatted_today = today.strftime("%Y%m%d")
     sql = sql.format(YYYYMMDD=formatted_today)
