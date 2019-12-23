@@ -1,0 +1,18 @@
+{
+  "db_alias": "prod_repl",
+  "namespace": "dashboards",
+  "name": "unit_calendars_snapshots",
+  "columns": [
+    ["date", "date"],
+    ["unit_id", "integer"],
+    ["date_status", "text"],
+    ["date_status_id", "integer"],
+    ["days_on_str", "float"],
+    ["snapshot_date", "date"],
+    ["date_status_old", "text"]
+  ],
+  "metadata": {
+    "sortkey": "unit_id",
+    "distkey": "unit_id"
+  }
+}
