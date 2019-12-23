@@ -45,11 +45,16 @@ parser.add_argument('-t', '--test',
 
 
 BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
-BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
+#BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
+BOOKINGCOM_AUTH_PASSWORD = 'DYVAJJ@ac!^1-0TLNZ^Tfjb.VNW??rar2WXW/_X0'
 
-PROXY = {
+"""PROXY = {
     'https:' + os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD'),
-    'http:' + os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD')}
+    'http:' + os.getenv('BOOKINGCOM_PROXY_USER')+':'+os.getenv('BOOKINGCOM_PROXY_PASSWORD')}"""
+PROXY = {
+    'https': 'http://JPpd3xR2JCpsGmRH4PAxBpVRcKRrjYcqP7yPLEwACw7y2tAXTkAAsdakKVCjULWW:frQeMKdnozdnmBet4hakKR7UCjFxdrpPosqdB93up7fBo5JXLWvdRu375zZvNjXK@54.91.182.132:55577',
+    'http': 'http://JPpd3xR2JCpsGmRH4PAxBpVRcKRrjYcqP7yPLEwACw7y2tAXTkAAsdakKVCjULWW:frQeMKdnozdnmBet4hakKR7UCjFxdrpPosqdB93up7fBo5JXLWvdRu375zZvNjXK@54.91.182.132:55577'}
+
 
 
 # it's bad to have global variables, but it is a quick solution
@@ -57,7 +62,7 @@ global_headers = []
 pickle_file_name = ".bookingcom_api_data.pkl"
 
 # start date defaults to last week
-from_date = datetime.date.today() - datetime.timedelta(weeks=1)
+from_date = datetime.date.today() - datetime.timedelta(weeks=106)
 
 class Property:
     property_id = None
