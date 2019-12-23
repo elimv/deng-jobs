@@ -12,7 +12,7 @@ dag:
     email_on_failure: False
   tasks:
     - task_name: run_trustyou_reviews
-      command: '/bin/bash -c "cd python/data_acquisition/airdna && python injgest_review_spreadsheet_v2.py"'
+      command: '/bin/bash -c "cd python/data_acquisition/trustyou_reviews && python ingest_review_spreadsheet_v2.py"'
   execution_order:
     - run_trustyou_reviews
   env:
