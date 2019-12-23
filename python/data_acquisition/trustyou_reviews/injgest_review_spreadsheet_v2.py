@@ -210,26 +210,7 @@ def main():
         #reading report
         report_data = report.getvalue().decode('utf-8', 'ignore').split("::")[
             -1]  #splits title of report to get report name
-        try:
-            trustyou_raw_data = pd.read_excel(report_data,
-                                              header=7,
-                                              usecols="B:K")
-        except Exception:
-            last_forward_slash_index = s3_key.rfind('/')
-            done_s3_key = s3_key[:last_forward_slash_index] + '/done' + s3_key[
-                last_forward_slash_index:]
-            s3_controller.copy_object(
-                s3_key,
-                done_s3_key,
-                BUCKET_NAME,
-                BUCKET_NAME,
-            )
-            s3_controller.delete_objects(BUCKET_NAME, s3_key)
-            continue
-        #trustyou_raw_data.columns = map(str.lower, trustyou_raw_data.columns)
-        print("$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
-        print(trustyou_raw_data.columns)
-        print("$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
+        trustyou_raw_data = pd.read_excel(report_data, header=7, usecols="B:K")
 
         if not (trustyou_raw_data.columns == EXPECTED_COLUMN_NAMES).all():
             LOG.info("Unexpected Column Names. Format may have changed %s" %
@@ -314,23 +295,15 @@ def main():
         LOG.info("starting to dedupe")
         if existing_data.size != 0:
             LOG.info("starting")
-            print(existing_data.columns)
-            print(final_data_to_load.columns)
 
             final_data_to_load = existing_data.append(
                 final_data_to_load.iloc[::-1]).drop_duplicates(
                     keep='last', subset=DEDUPE_COLUMNS)
 
-        print("&&&&&&&&&&&&&&&&&&&&")
-        print(data_to_load.columns)
-        print(existing_data.columns)
-        print(final_data_to_load.columns)
-        print("&&&&&&&&&&&&&&&&&&&&")
-
         LOG.info("final length being loaded")
         LOG.info(len(final_data_to_load))
 
-        LOG.info("final length being loaded")
+        LOG.info("Existing data")
         LOG.info(len(existing_data))
 
         # Append the new data (reversed, date-asc) to the existing data. Drop duplicates, keeping the newest record.
@@ -339,24 +312,11 @@ def main():
             "Merged data prepared for writing with shape %s and head:\n%s",
             final_data_to_load.shape, final_data_to_load.head())
 
-        LOG.info("Drop table ...")
-        #dwh_snowflake.truncate_table(write_schema)
-        dwh_snowflake.execute(
-            "drop table prod_repl.dashboards.TRUSTYOU_REVIEWS")
-
+        LOG.info("Truncate table ...")
+        dwh_snowflake.truncate_table(write_schema)
         LOG.info("Writing new data to table...")
 
         # Splitting into chunks because can't insert more thatn 16k rows at once
-        chunks_to_loads = split_data_frame_into_smaller(final_data_to_load,
-                                                        chunk_size=15000)
-        # for count, chunk_to_load in enumerate(chunks_to_loads):
-        #     LOG.info("Working on chunk {}".format(count))
-        #     prod_repl.dashboards.TRUSTYOU_REVIEWS
-        #     dwh_snowflake.insert_from_df(chunk_to_load,
-        #                                  write_schema,
-        #                                  if_exists="replace")
-        #     LOG.info("Finished working on  chunk {}".format(count))
-
         engine = sqlalchemy.create_engine(
             URL(user=os.environ['SNOWFLAKE_USER'],
                 password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -366,11 +326,12 @@ def main():
                 database='prod_repl',
                 schema='dashboards'))
 
-        chunks_to_loads[0].to_sql(write_schema['tablename'],
+        final_data_to_load.to_sql(write_schema['tablename'],
                                   con=engine,
                                   index=False,
                                   schema=write_schema['schema'],
-                                  if_exists='append')
+                                  if_exists='append',
+                                  chunksize=15000)
         engine.dispose()
         last_forward_slash_index = s3_key.rfind('/')
         done_s3_key = s3_key[:last_forward_slash_index] + '/done' + s3_key[
