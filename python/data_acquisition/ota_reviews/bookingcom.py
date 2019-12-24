@@ -72,7 +72,7 @@ global_headers = []
 pickle_file_name = ".bookingcom_api_data.pkl"
 
 # start date defaults to last week
-from_date = datetime.date.today() - datetime.timedelta(weeks=108)
+from_date = datetime.date.today() - datetime.timedelta(weeks=1)
 
 
 class Property:
