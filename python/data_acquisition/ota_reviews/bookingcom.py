@@ -143,6 +143,7 @@ def get_property_list():
     uri = "https://supply-xml.booking.com/hotels/ota/OTA_HotelSearch"
     authorization = requests.auth.HTTPBasicAuth(BOOKINGCOM_AUTH_USER_NAME,
                                                 BOOKINGCOM_AUTH_PASSWORD)
+
     try:
         request_body = '<OTA_HotelSearchRQ xmlns="http://www.opentravel.org/OTA/2003/05" Version="2.001"></OTA_HotelSearchRQ>'
         response = requests.post(uri,
@@ -186,6 +187,9 @@ def fetch_data(property):
             response = requests.get(next_page,
                                     auth=authorization,
                                     proxies=PROXY)
+            print(PROXY)
+            print(BOOKINGCOM_AUTH_PASSWORD)
+            print(BOOKINGCOM_AUTH_USER_NAME)
             response_data = response.json()
         except:
             logger.error(
