@@ -13,6 +13,8 @@ dag:
     email:
       - data-eng-alerts-all@sonder.com
   tasks:
+    - task_name: run_bookingcom
+      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python bookingcom.py"'
     - task_name: run_ota_reviews
       command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
   execution_order:

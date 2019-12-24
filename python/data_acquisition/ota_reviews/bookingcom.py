@@ -56,8 +56,7 @@ parser.add_argument('-t',
 
 BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
 BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
-print(BOOKINGCOM_AUTH_PASSWORD)
-print(BOOKINGCOM_AUTH_PASSWORD)
+
 
 PROXY = {
     'https':
@@ -67,13 +66,13 @@ PROXY = {
     'http://' + os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
     os.getenv('BOOKINGCOM_PROXY_PASSWORD') + '@54.91.182.132:55577'
 }
-print(PROXY)
+
 # it's bad to have global variables, but it is a quick solution
 global_headers = []
 pickle_file_name = ".bookingcom_api_data.pkl"
 
 # start date defaults to last week
-from_date = datetime.date.today() - datetime.timedelta(weeks=106)
+from_date = datetime.date.today() - datetime.timedelta(weeks=108)
 
 
 class Property:
