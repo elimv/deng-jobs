@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: ota_reviews
-    scheduler_interval: '30 10 * * *'
+    scheduler_interval: '30 11 * * *'
     description: "job for ingesting reviews data into Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
