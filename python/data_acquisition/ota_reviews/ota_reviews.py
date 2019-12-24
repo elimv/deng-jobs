@@ -162,15 +162,11 @@ def main():
                         'comfort_score','facilities_score','location_score','staff_score','value_score','accuracy_score','checkin_score','communication_score',
                         'overall_review_score','upload_date'])
 
-    dedupe_columns = ['created_timestamp','updated_timestamp','property_id','building_id','building_ref','external_booking_id','unit_id',
-                        'city_id','city','country','ota_channel','ota_id','review_language','review_title','review_content','cleanliness_score',
-                        'comfort_score','facilities_score','location_score','staff_score','value_score','overall_review_score']
+    dedupe_columns = ['external_booking_id']
     
 
-    if existing_data.size != 0:
-        final_data_to_load = existing_data.append(merged_df.iloc[::-1]).drop_duplicates(keep='last', subset=dedupe_columns)
-    else:
-        final_data_to_load = merged_df.drop_duplicates(keep='last', subset=dedupe_columns)
+
+    final_data_to_load= pd.concat([existing_data, merged_df]).drop_duplicates(subset=dedupe_columns, keep='last')
 
     dwh_snowflake.truncate_table(json_schema)
 
@@ -180,7 +176,6 @@ def main():
 
 
     dwh_snowflake.load_csv_from_s3(json_schema,'ota-reviews-data','bookingcom_data.csv',date_format='AUTO',time_format='AUTO',compression='NONE') 
-
 
 
 
