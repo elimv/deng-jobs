@@ -33,7 +33,10 @@ SELECT
        availability_end_date,
        bookable_date,
        final_guest_ready_date,
-       min_sign_date,
+       sign_date,
+       contract_id,
+       contract_start_date,
+       contract_end_date,
        last_updated_at,
        created_timestamp,
        updated_timestamp,
@@ -44,7 +47,7 @@ SELECT
        (SELECT DISTINCT
        *
        ,row_number() over (partition by id order by updated_timestamp desc) as row_number
-FROM {{ref('dim_unit')}}) 
+FROM {{ref('dim_unit_test')}}) 
 
 {% if is_incremental() %}
   WHERE row_number = 1
