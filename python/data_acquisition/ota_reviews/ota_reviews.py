@@ -10,7 +10,7 @@ import logging
 import pandas as pd
 import dateutil.parser
 from io import StringIO
-from s3_hook import S3Hook
+from aws_hook import AwsHook
 from collections import defaultdict
 from botocore.exceptions import ClientError
 from sonder_snowflake import SonderSnowflake
@@ -27,6 +27,7 @@ dwh_snowflake = SonderSnowflake(database='prod_repl',
                                 user=os.getenv('SNOWFLAKE_USER'),
                                 password=os.getenv("SNOWFLAKE_PASSWORD"))
 
+aws_creds = AwsHook().get_credentials(region_name = 'us-east-1')
 
 def get_bookingcom_files():
     empty_list = []
