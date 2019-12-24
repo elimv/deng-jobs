@@ -15,6 +15,8 @@ class AirdnaDispatcher():
             'airdna_property_export_sonder': 'daily_properties',
             '_forward_': 'daily_calendars_new',
             '_property_extended_': 'daily_properties_new',
+            # Temporary file map below till Airdna fix below error. Remove fixes file name error from sonder_rosemarybeach_property to sonder_rosemarybeach_property_extended
+            'sonder_rosemarybeach_property': 'daily_properties_new',
             '_Property_': 'monthly_extended_properties',
             '_Daily_': 'monthly_historic_bookings',
             '_Monthly_': 'monthly_performance'
