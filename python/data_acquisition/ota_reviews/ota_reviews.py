@@ -28,6 +28,7 @@ dwh_snowflake = SonderSnowflake(database='prod_repl',
                                 user=os.getenv('SNOWFLAKE_USER'),
                                 password=os.getenv("SNOWFLAKE_PASSWORD"))
 
+aws_creds = AwsHook().get_credentials(region_name = 'us-east-1')
 
 def get_bookingcom_files():
     empty_list = []
