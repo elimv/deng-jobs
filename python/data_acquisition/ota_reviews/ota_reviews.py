@@ -15,13 +15,14 @@ from collections import defaultdict
 from botocore.exceptions import ClientError
 from sonder_snowflake import SonderSnowflake
 
-
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__),'ota_reviews_schema.json') #table schema
+SCHEMA_PATH = os.path.join(os.path.dirname(__file__),
+                           'ota_reviews_schema.json')  #table schema
 S3 = boto3.resource('s3')
 BOOKINGCOM_BUCKET = S3.Bucket('bookingcom-data')
 S3_CLIENT = boto3.client('s3')
 SQL_QUERY = os.path.join(os.path.dirname(__file__), 'ota_reviews_sql.sql')
-EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_data_query.sql')
+EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),
+                                   'existing_data_query.sql')
 dwh_snowflake = SonderSnowflake(database='prod_repl',
                                 schema='flatbook',
                                 user=os.getenv('SNOWFLAKE_USER'),
@@ -40,7 +41,8 @@ def load_booking_dfs():
     for i in get_bookingcom_files():
         i = str(i)
         s3key = i[53:94]
-        s3_object = S3_CLIENT.get_object(Bucket = 'bookingcom-data', Key = '%s' %(s3key))
+        s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',
+                                         Key='%s' % (s3key))
 
         df = pd.read_csv(io.BytesIO(s3_object['Body'].read()))
         empty_list.append(df)
@@ -58,6 +60,7 @@ def sql_query_reader(file):
 
     return sql_file
 
+
 def read_file(file_name):
     file = open(file_name, 'r')
     file = file.read()
@@ -65,35 +68,45 @@ def read_file(file_name):
     return file
 
 
-
 def main():
     current_timestamp = time.strftime("%Y-%m-%d:%H:%M:%S")
 
     bookingcom_data = load_booking_dfs()
-    bookingcom_data[['reservation_id']] = bookingcom_data[['reservation_id']].fillna(value=0) #filling in NaN values so type can later be converted
-    bookingcom_data[['reservation_id']] = bookingcom_data[['reservation_id']].astype(int)
-    
+    bookingcom_data[['reservation_id']] = bookingcom_data[[
+        'reservation_id'
+    ]].fillna(value=0)  #filling in NaN values so type can later be converted
+    bookingcom_data[['reservation_id']] = bookingcom_data[['reservation_id'
+                                                           ]].astype(int)
+
     current_date = time.strftime("%Y-%m-%d")
 
-    bookingcom_data['uuid'] = [str(uuid.uuid4()) for x in range(len(bookingcom_data))]
-    bookingcom_data['upload_date'] = [current_date for x in range(len(bookingcom_data))]
-    bookingcom_data['updated_timestamp'] = bookingcom_data['last_change_timestamp']
+    bookingcom_data['uuid'] = [
+        str(uuid.uuid4()) for x in range(len(bookingcom_data))
+    ]
+    bookingcom_data['upload_date'] = [
+        current_date for x in range(len(bookingcom_data))
+    ]
+    bookingcom_data['updated_timestamp'] = bookingcom_data[
+        'last_change_timestamp']
     bookingcom_data['cleanliness_score'] = bookingcom_data['scoring/clean']
     bookingcom_data['location_score'] = bookingcom_data['scoring/location']
     bookingcom_data['value_score'] = bookingcom_data['scoring/value']
     bookingcom_data['staff_score'] = bookingcom_data['scoring/staff']
     bookingcom_data['review_title'] = bookingcom_data['content/headline']
-    bookingcom_data['review_language'] = bookingcom_data['content/language_code']
-    bookingcom_data['overall_review_score'] = bookingcom_data['scoring/review_score']
+    bookingcom_data['review_language'] = bookingcom_data[
+        'content/language_code']
+    bookingcom_data['overall_review_score'] = bookingcom_data[
+        'scoring/review_score']
     bookingcom_data['comfort_score'] = bookingcom_data['scoring/comfort']
     bookingcom_data['facilities_score'] = bookingcom_data['scoring/facilities']
     bookingcom_data['country'] = bookingcom_data['reviewer/country_code']
-    bookingcom_data['external_booking_id'] = bookingcom_data['reservation_id'].astype(str)
-    bookingcom_data['review_content'] = bookingcom_data['content/positive'] + str(" ") + bookingcom_data['content/negative']
+    bookingcom_data['external_booking_id'] = bookingcom_data[
+        'reservation_id'].astype(str)
+    bookingcom_data['review_content'] = bookingcom_data[
+        'content/positive'] + str(" ") + bookingcom_data['content/negative']
     bookingcom_data['accuracy_score'] = None
     bookingcom_data['checkin_score'] = None
     bookingcom_data['communication_score'] = None
-
 
     del bookingcom_data['last_change_timestamp']
     del bookingcom_data['scoring/clean']
@@ -116,9 +129,13 @@ def main():
     del bookingcom_data['url']
     del bookingcom_data['content']
 
-    query_data_pull = pd.DataFrame(sql_query_reader(SQL_QUERY), 
-        columns = ['inquiry_id','unit_id','building_ref','city_id','city','building_id','building_name','country','ota_id','external_booking_id','ota_channel'])
-    
+    query_data_pull = pd.DataFrame(sql_query_reader(SQL_QUERY),
+                                   columns=[
+                                       'inquiry_id', 'unit_id', 'building_ref',
+                                       'city_id', 'city', 'building_id',
+                                       'building_name', 'country', 'ota_id',
+                                       'external_booking_id', 'ota_channel'
+                                   ])
 
     merged_df = pd.merge(bookingcom_data,
                          query_data_pull,
@@ -134,7 +151,6 @@ def main():
     del merged_df['country_y']
     del merged_df['country_x']
 
-
     merged_df = merged_df.drop_duplicates('uuid')
     merged_df.loc[merged_df.external_booking_id == "0", 'inquiry_id'] = None
     merged_df.loc[merged_df.external_booking_id == "0", 'unit_id'] = None
@@ -144,40 +160,57 @@ def main():
     merged_df.loc[merged_df.external_booking_id == "0", 'building_id'] = None
     merged_df.loc[merged_df.external_booking_id == "0", 'building_name'] = None
     merged_df.loc[merged_df.external_booking_id == "0", 'ota_id'] = 13
-    merged_df.loc[merged_df.external_booking_id == "0", 'ota_channel'] = "booking.com"
+    merged_df.loc[merged_df.external_booking_id ==
+                  "0", 'ota_channel'] = "booking.com"
     merged_df.loc[merged_df.external_booking_id == "0", 'country'] = None
 
-    merged_df = merged_df[['uuid','created_timestamp','updated_timestamp','property_id','building_id','building_ref','external_booking_id','unit_id',
-                        'city_id','city','country','ota_channel','ota_id','review_language','review_title','review_content','cleanliness_score',
-                        'comfort_score','facilities_score','location_score','staff_score','value_score','accuracy_score','checkin_score','communication_score',
-                        'overall_review_score','upload_date']]
+    merged_df = merged_df[[
+        'uuid', 'created_timestamp', 'updated_timestamp', 'property_id',
+        'building_id', 'building_ref', 'external_booking_id', 'unit_id',
+        'city_id', 'city', 'country', 'ota_channel', 'ota_id',
+        'review_language', 'review_title', 'review_content',
+        'cleanliness_score', 'comfort_score', 'facilities_score',
+        'location_score', 'staff_score', 'value_score', 'accuracy_score',
+        'checkin_score', 'communication_score', 'overall_review_score',
+        'upload_date'
+    ]]
 
-
-    json_schema = json.loads(read_file(SCHEMA_PATH)) #converts to a dict
+    json_schema = json.loads(read_file(SCHEMA_PATH))  #converts to a dict
     dwh_snowflake.create_table(json_schema, env="")
 
-    existing_data = pd.DataFrame(sql_query_reader(EXISTING_DATA_QUERY), 
-        columns = ['uuid','created_timestamp','updated_timestamp','property_id','building_id','building_ref','external_booking_id','unit_id',
-                        'city_id','city','country','ota_channel','ota_id','review_language','review_title','review_content','cleanliness_score',
-                        'comfort_score','facilities_score','location_score','staff_score','value_score','accuracy_score','checkin_score','communication_score',
-                        'overall_review_score','upload_date'])
+    existing_data = pd.DataFrame(
+        sql_query_reader(EXISTING_DATA_QUERY),
+        columns=[
+            'uuid', 'created_timestamp', 'updated_timestamp', 'property_id',
+            'building_id', 'building_ref', 'external_booking_id', 'unit_id',
+            'city_id', 'city', 'country', 'ota_channel', 'ota_id',
+            'review_language', 'review_title', 'review_content',
+            'cleanliness_score', 'comfort_score', 'facilities_score',
+            'location_score', 'staff_score', 'value_score', 'accuracy_score',
+            'checkin_score', 'communication_score', 'overall_review_score',
+            'upload_date'
+        ])
 
     dedupe_columns = ['external_booking_id']
-    
 
-
-    final_data_to_load= pd.concat([existing_data, merged_df]).drop_duplicates(subset=dedupe_columns, keep='last')
+    final_data_to_load = pd.concat([existing_data, merged_df
+                                    ]).drop_duplicates(subset=dedupe_columns,
+                                                       keep='last')
 
     dwh_snowflake.truncate_table(json_schema)
 
     csv_buffer = StringIO()
     final_data_to_load.to_csv(csv_buffer, sep=',', index=False)
-    S3.Object('ota-reviews-data', 'bookingcom_data.csv').put(Body=csv_buffer.getvalue())
+    S3.Object('ota-reviews-data',
+              'bookingcom_data.csv').put(Body=csv_buffer.getvalue())
 
-
-    dwh_snowflake.load_csv_from_s3(json_schema,'ota-reviews-data','bookingcom_data.csv',date_format='AUTO',time_format='AUTO',compression='NONE') 
-
+    dwh_snowflake.load_csv_from_s3(json_schema,
+                                   'ota-reviews-data',
+                                   'bookingcom_data.csv',
+                                   date_format='AUTO',
+                                   time_format='AUTO',
+                                   compression='NONE')
 
 
 if __name__ == "__main__":
-   main()
+    main()

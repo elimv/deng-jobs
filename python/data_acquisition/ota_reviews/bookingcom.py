@@ -56,7 +56,7 @@ parser.add_argument('-t',
 
 BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
 BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
-
+print(BOOKINGCOM_AUTH_PASSWORD)
 
 PROXY = {
     'https':
