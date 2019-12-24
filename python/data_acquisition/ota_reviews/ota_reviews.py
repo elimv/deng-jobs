@@ -10,7 +10,7 @@ import logging
 import pandas as pd
 import dateutil.parser
 from io import StringIO
-from s3_hook import S3Hook
+from aws_hook import AwsHook
 from collections import defaultdict
 from botocore.exceptions import ClientError
 from sonder_snowflake import SonderSnowflake
@@ -203,6 +203,8 @@ def main():
     final_data_to_load.to_csv(csv_buffer, sep=',', index=False)
     S3.Object('ota-reviews-data',
               'bookingcom_data.csv').put(Body=csv_buffer.getvalue())
+
+    aws_hook = AwsHook()
 
     dwh_snowflake.load_csv_from_s3(json_schema,
                                    'ota-reviews-data',
