@@ -56,17 +56,15 @@ parser.add_argument('-t',
 
 BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
 BOOKINGCOM_AUTH_PASSWORD = os.getenv('BOOKINGCOM_AUTH_PASSWORD')
-print(BOOKINGCOM_AUTH_PASSWORD)
 
 PROXY = {
     'https':
-    'http://' + os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
+    os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
     os.getenv('BOOKINGCOM_PROXY_PASSWORD') + '@54.91.182.132:55577',
     'http':
-    'http://' + os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
+    os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
     os.getenv('BOOKINGCOM_PROXY_PASSWORD') + '@54.91.182.132:55577'
 }
-print(PROXY)
 
 # it's bad to have global variables, but it is a quick solution
 global_headers = []
