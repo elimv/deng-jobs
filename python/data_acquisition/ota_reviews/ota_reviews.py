@@ -28,7 +28,8 @@ dwh_snowflake = SonderSnowflake(database='prod_repl',
                                 user=os.getenv('SNOWFLAKE_USER'),
                                 password=os.getenv("SNOWFLAKE_PASSWORD"))
 
-aws_creds = AwsHook().get_credentials(region_name = 'us-east-1')
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+
 
 def get_bookingcom_files():
     empty_list = []
@@ -207,6 +208,7 @@ def main():
 
     # Using aws_hook just to export aws creds as env variables.
     aws_hook = AwsHook(region_name='us-east-1')
+    print(aws_hook.get_credentials())
 
     dwh_snowflake.load_csv_from_s3(json_schema,
                                    'ota-reviews-data',
