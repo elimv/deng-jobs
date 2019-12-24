@@ -207,12 +207,13 @@ def main():
               'bookingcom_data.csv').put(Body=csv_buffer.getvalue())
 
     # Using aws_hook just to export aws creds as env variables.
-    aws_hook = AwsHook(region_name='us-east-1')
-    print(aws_hook.get_credentials())
 
     dwh_snowflake.load_csv_from_s3(json_schema,
                                    'ota-reviews-data',
                                    'bookingcom_data.csv',
+                                   aws_key_id=creds[0],
+                                   aws_secret_key=creds[1],
+                                   aws_session_token=creds[2],
                                    date_format='AUTO',
                                    time_format='AUTO',
                                    compression='NONE')
