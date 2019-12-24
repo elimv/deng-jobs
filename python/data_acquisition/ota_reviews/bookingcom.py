@@ -66,6 +66,7 @@ PROXY = {
     'http://' + os.getenv('BOOKINGCOM_PROXY_USER') + ':' +
     os.getenv('BOOKINGCOM_PROXY_PASSWORD') + '@54.91.182.132:55577'
 }
+print(PROXY)
 
 # it's bad to have global variables, but it is a quick solution
 global_headers = []
