@@ -186,9 +186,6 @@ def fetch_data(property):
             response = requests.get(next_page,
                                     auth=authorization,
                                     proxies=PROXY)
-            print(PROXY)
-            print(BOOKINGCOM_AUTH_PASSWORD)
-            print(BOOKINGCOM_AUTH_USER_NAME)
             response_data = response.json()
         except:
             logger.error(
