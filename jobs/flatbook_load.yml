@@ -15,7 +15,7 @@ dag:
   execution_order:
     - load_flatbook
   env:
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_USER
-    - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
 
