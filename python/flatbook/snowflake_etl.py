@@ -12,9 +12,9 @@ import pandas as pd
 import snowflake.connector
 
 
-s3_connection = S3Hook()
-DWH = snowflake.connector.connect(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
+s3_connection = S3()
+DWH = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
+                      password=os.getenv('SNOWFLAKE_PASSWORD'),
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='SYSADMIN',
@@ -24,18 +24,18 @@ DWH = snowflake.connector.connect(user=os.environ['SNOWFLAKE_USER'],
 
 #Get Flatbook_Public Table Names
 
-DWH.cursor().execute("""
+DWH.execute("""
 	DROP TABLE IF EXISTS prod_repl.flatbook_test.table_names;""")
 
-DWH.cursor().execute("""
+DWH.execute("""
 	SHOW TABLES in prod_repl.flatbook_public;""")
 
-DWH.cursor().execute(""" 
+DWH.execute(""" 
 	CREATE TEMP TABLE prod_repl.flatbook_test.table_names as select "name" from table(result_scan(last_query_id()));""")
 
 table_query = """SELECT * FROM prod_repl.flatbook_test.table_names;"""
 
-table_names = pd.read_sql_query(table_query, DWH)
+table_names = DWH.query_to_df(table_query)
 
 ##Create Flatbook Tables from Flatbook_Public Tables
 
@@ -44,11 +44,11 @@ for index, row in table_names.iterrows():
 
 	if table != 'FIVETRAN_AUDIT':
 
-		DWH.cursor().execute("""desc table prod_repl.flatbook_public.{0}""".format(table))
+		DWH.execute("""desc table prod_repl.flatbook_public.{0}""".format(table))
 	
 		##Changing timestamp_tz to timestamp_ntz
 	
-		columns = pd.read_sql_query("""select "name" ,case when "type" = 'TIMESTAMP_TZ(9)' then 'TIMESTAMP' else "type" end as type from table(result_scan(last_query_id()))""", DWH)
+		columns = DWH.query_to_df("""select "name" ,case when "type" = 'TIMESTAMP_TZ(9)' then 'TIMESTAMP' else "type" end as type from table(result_scan(last_query_id()))""")
 		
 		column_set = [row['name']+' '+row['TYPE'] for index, row in columns.iterrows()]
 	
@@ -65,7 +65,7 @@ for index, row in table_names.iterrows():
 
 #Running Create Table statement with modified column types
 		print('creating table {0}'.format(table))		
-		DWH.cursor().execute("""create table if not exists
+		DWH.execute("""create table if not exists
 			prod_repl.flatbook_test.{tablename} {column_string}
     	    stage_copy_options = (SIZE_LIMIT = 4900000000
     	    ON_ERROR = CONTINUE) 
@@ -89,7 +89,7 @@ for task in EXECUTION_TASKS:
 	s3_key = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+task['files']+'.csv.gz'
 	select_query = """select * from prod_repl.flatbook_public."""+task['dwh_table']+""" where _fivetran_deleted = FALSE and _fivetran_synced > (select coalesce(max(_fivetran_synced::timestamp_ntz),'1900-01-01') from prod_repl.flatbook_test."""+task['dwh_table']+""")""" 
 	print('adding file to S3 {0}'.format(task['dwh_table']))
-	DWH.cursor().execute( """
+	DWH.execute( """
             copy into {s3_key}
             from (
                 {select_query}
@@ -108,9 +108,9 @@ for task in EXECUTION_TASKS:
             overwrite=true
             ;""".format(s3_key=s3_key,
             	   select_query=select_query,
-                   aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                   aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-                   aws_session_token=os.environ['AWS_SESSION_TOKEN'])) 
+                   aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
+                   aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
+                   aws_session_token=os.getenv('AWS_SESSION_TOKEN'))) 
 
 
 ###############################    Copy data from S3 into Flatbook     #####################################
@@ -118,7 +118,7 @@ for task in EXECUTION_TASKS:
 	s3_key=FILE_KEY+'/{0}'.format(task['files'])+'.csv.gz'
 	#print(table_schema)
 	print('adding s3 to flatbook_test {0}'.format(task['dwh_table']))
-	DWH.cursor().execute("""
+	DWH.execute("""
     copy into {database}.{schema}.{tablename}
     from 's3://{s3_bucket}/{s3_key}'
     credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
