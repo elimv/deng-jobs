@@ -1,0 +1,10 @@
+version: "3.7"
+services:
+  deng-jobs:
+    command: /bin/bash  -c "cd python/search_rank_entries/ && python cli.py 'bookingcom'"
+    image: "deng-jobs:local"
+    build: .
+    volumes:
+      - .:/var/src/deng-jobs
+
+

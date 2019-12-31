@@ -91,6 +91,7 @@ def main():
     CONTROLLER.create_table(schema_json, "")
     df = query_revpar_adr_data()
     output_data = calculate_correlation_values(df)
+    print(output_data)
     write_to_snowflake(output_data)
 
 

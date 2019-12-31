@@ -1,0 +1,20 @@
+dag:
+  dag_args:
+    dag_name: search_rank_entries
+    scheduler_interval: '0 22 * * *'
+    description: "Search Rank Entries"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: search_rank_entries
+      command: '/bin/bash -c "cd python/search_rank_entries/ && python cli.py bookingcom"
+  execution_order:
+    - search_rank_entries
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
