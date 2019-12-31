@@ -7,7 +7,7 @@ def extract_importio(extractor_id):
         + extractor_id \
         + "/csv/latest" \
         + "?_apikey=" + _import_io_api_key()
-    print(url)
+    #print(url)
     return pd.read_csv(url)
 
 
