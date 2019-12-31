@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: search_rank_entries
-      command: '/bin/bash -c "cd python/search_rank_entries/ && python cli.py bookingcom"
+      command: '/bin/bash -c "cd python/search_rank_entries/ && python cli.py bookingcom"'
   execution_order:
     - search_rank_entries
   env:
