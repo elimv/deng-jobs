@@ -1,4 +1,4 @@
-insert into dashboards.price_histories_new (
+insert into prod_repl.dashboards.price_histories_new (
 with most_recent_changes as
 (
     select
@@ -7,14 +7,14 @@ with most_recent_changes as
     from
         prod_repl.flatbook.date_pricing_changes
     where
-        created_at < '{{recorded_at}}'
+    created_at < '{recorded_at}'
     group by
         date_pricing_id
 ),
 price_histories as
 (
     select
-        '{{recorded_at}}' as recorded_at,
+        '{recorded_at}' as recorded_at,
         to_date(recorded_at) as snapshot_date,
         to_date(price_date) as target_date,
         unit_id,
@@ -32,7 +32,7 @@ price_histories as
 unit_status as
 (
     select
-        to_date('{{recorded_at}}') as snapshot_date,
+        to_date('{recorded_at}') as snapshot_date,
         date as target_date,
         unit_id,
         date_status as status
@@ -46,4 +46,4 @@ from
         join
     unit_status
         using (snapshot_date, target_date, unit_id)
- )
+)

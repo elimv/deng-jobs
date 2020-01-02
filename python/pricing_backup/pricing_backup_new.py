@@ -23,7 +23,7 @@ if __name__ == '__main__':
                           schema='dashboards')
 
     today = date.today()
-    formatted_today = today.strftime("%Y%m%d")
-    sql = sql.format(YYYYMMDD=formatted_today)
+    formatted_today = today.strftime("%Y-%m-%d")
+    sql = sql.format(recorded_at=formatted_today)
     print(sql)
     DWH.execute(sql)
