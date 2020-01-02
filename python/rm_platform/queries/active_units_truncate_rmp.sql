@@ -1,0 +1,1 @@
+    delete from rm_platform.rm_platform.active_units where 1=1;

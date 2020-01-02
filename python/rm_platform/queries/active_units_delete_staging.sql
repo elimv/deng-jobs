@@ -1,0 +1,1 @@
+    delete from dwh.staging.active_units where 1=1;

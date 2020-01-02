@@ -1,0 +1,1 @@
+    delete from dwh.staging.aggregated_comp_set where 1=1;

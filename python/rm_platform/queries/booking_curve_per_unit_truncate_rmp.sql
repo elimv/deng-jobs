@@ -1,0 +1,1 @@
+    delete from rm_platform.rm_platform.booking_curve_per_unit where 1=1;

@@ -32,30 +32,30 @@ if record_count_check == 0:
     print("Source table blank...")
     print("Skipping table update steps...")
 else:
-    create_staging = os.path.join(os.path.dirname(__file__), 'competitive_set_create_staging.sql')
+    create_staging = os.path.join(os.path.dirname(__file__), 'unit_occupancy_calendar_create_staging.sql')
     sql_create_staging = _read_file(dir_path, create_staging)
     RMP_STG.execute(sql_create_staging)
     print("staging table created...")
 
-    insert_staging = os.path.join(os.path.dirname(__file__), 'competitive_set_insert_staging.sql')
+    insert_staging = os.path.join(os.path.dirname(__file__), 'unit_occupancy_calendar_insert_staging.sql')
     sql_insert_staging = _read_file(dir_path, insert_staging)
     RMP_STG.execute(sql_insert_staging)
     print("staging table populated...")
 
     print("deleting records from rm_platform_staging.rm_platform.unit_occupancy_calendar ...")
-    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'competitive_set_truncate_rmp_stg.sql')
+    truncate_rmp_stg = os.path.join(os.path.dirname(__file__), 'unit_occupancy_calendar_truncate_rmp_stg.sql')
     sql_truncate_rmp_stg = _read_file(dir_path, truncate_rmp_stg)
     RMP_STG.execute(sql_truncate_rmp_stg)
 
     print("inserting records from staging table to rm_platform_staging.rm_platform.unit_occupancy_calendar ...")
-    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'competitive_set_load_rmp_stg.sql')
+    load_rmp_stg = os.path.join(os.path.dirname(__file__), 'unit_occupancy_calendar_load_rmp_stg.sql')
     sql_load_rmp_stg = _read_file(dir_path, load_rmp_stg)
     RMP_STG.execute(sql_load_rmp_stg)
 
     print("records updated rm_platform_staging.rm_platform.unit_occupancy_calendar ...")
 
     print("deleting staging table...")
-    delete_staging = os.path.join(os.path.dirname(__file__), 'competitive_set_delete_staging.sql')
+    delete_staging = os.path.join(os.path.dirname(__file__), 'unit_occupancy_calendar_delete_staging.sql')
     sql_delete_staging = _read_file(dir_path, delete_staging)
     RMP_STG.execute(sql_delete_staging)
 

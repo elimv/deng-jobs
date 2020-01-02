@@ -1,0 +1,1 @@
+    delete from rm_platform.rm_platform.aggregated_comp_set where 1=1;

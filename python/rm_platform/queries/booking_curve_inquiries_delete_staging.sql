@@ -1,0 +1,1 @@
+    delete from dwh.staging.booking_curve_inquiries where 1=1;

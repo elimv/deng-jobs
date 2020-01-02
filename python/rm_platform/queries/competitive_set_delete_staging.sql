@@ -1,0 +1,1 @@
+    delete from dwh.staging.competitive_set where 1=1;

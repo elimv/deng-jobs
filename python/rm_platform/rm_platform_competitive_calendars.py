@@ -1,0 +1,65 @@
+import os
+from sonder_snowflake import SonderSnowflake
+
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    print(output)
+    return output
+
+RMP = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
+                      password=os.environ['SNOWFLAKE_PASSWORD'],
+                      warehouse='data_etl',
+                      account='yq44389.us-east-1',
+                      role='DWH_WRITEREAD',
+                      database='rm_platform',
+                      schema='rm_platform')
+
+count_airdna_properties = RMP.execute('''select count(*) as count from dwh.airdna.daily_properties_new_latest''')
+airdna_properties_count = count_airdna_properties.fetchone()
+
+count_airdna_calendars = RMP.execute('''select count(*) as count from dwh.airdna.daily_calendars_new_latest''')
+airdna_calendars_count = count_airdna_calendars.fetchone()
+
+count_rmp_competitive_set = RMP.execute('''select count(*) as count from rm_platform.rm_platform.competitive_set''')
+rmp_competitive_set_count = count_rmp_competitive_set.fetchone()
+
+count_rmp_ucid_translation = RMP.execute('''select count(*) as count from rm_platform.rm_platform.ucid_translation''')
+rmp_ucid_translation_count = count_rmp_ucid_translation.fetchone()
+
+record_count_check = airdna_properties_count[0] * airdna_calendars_count[0] * rmp_competitive_set_count[0] * rmp_ucid_translation_count[0]
+
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries"
+
+if record_count_check == 0:
+    print("Source table blank...")
+    print("Skipping table update steps...")
+else:
+    create_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_create_staging.sql')
+    sql_create_staging = _read_file(dir_path, create_staging)
+    RMP.execute(sql_create_staging)
+    print("staging table created...")
+
+    insert_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_insert_staging.sql')
+    sql_insert_staging = _read_file(dir_path, insert_staging)
+    RMP.execute(sql_insert_staging)
+    print("staging table populated...")
+
+    print("deleting records from rm_platform.rm_platform.competitive_calendars ...")
+    truncate_rmp_prod = os.path.join(os.path.dirname(__file__), 'competitive_calendars_truncate_rmp.sql')
+    sql_truncate_rmp_prod = _read_file(dir_path, truncate_rmp_prod)
+    RMP.execute(sql_truncate_rmp_prod)
+
+    print("inserting records from staging table to rm_platform.rm_platform.competitive_calendars ...")
+    load_rmp_prod = os.path.join(os.path.dirname(__file__), 'competitive_calendars_load_rmp.sql')
+    sql_load_rmp_prod = _read_file(dir_path, load_rmp_prod)
+    RMP.execute(sql_load_rmp_prod)
+
+    print("records updated rm_platform.rm_platform.competitive_calendars ...")
+
+    print("deleting staging table...")
+    delete_staging = os.path.join(os.path.dirname(__file__), 'competitive_calendars_delete_staging.sql')
+    sql_delete_staging = _read_file(dir_path, delete_staging)
+    RMP.execute(sql_delete_staging)
+
+print("completed rm_platform.rm_platform.competitive_calendars update")

@@ -1,0 +1,1 @@
+delete from rm_platform.rm_platform.competitive_calendars where 1=1;

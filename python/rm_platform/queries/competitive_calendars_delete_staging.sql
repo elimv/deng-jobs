@@ -1,0 +1,1 @@
+delete from dwh.staging.competitive_calendars where 1=1;
