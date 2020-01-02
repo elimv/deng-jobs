@@ -1,0 +1,75 @@
+{
+  "columns": [
+    [
+      "target_date",
+      "date"
+    ],
+    [
+      "unit_id",
+      "integer"
+    ],
+    [
+      "unit_status",
+      "varchar(50)"
+    ],
+    [
+      "internal_price_usd",
+      "real"
+    ],
+    [
+      "block_status",
+      "varchar(50)"
+    ],
+    [
+      "block_subcategory",
+      "varchar(50)"
+    ],
+    [
+      "block_object_id",
+      "integer"
+    ],
+    [
+      "block_start_dt",
+      "date"
+    ],
+    [
+      "block_end_dt",
+      "date"
+    ],
+    [
+      "block_created_at",
+      "timestamp"
+    ],
+    [
+      "block_updated_at",
+      "timestamp"
+    ],
+    [
+      "block_state",
+      "varchar(50)"
+    ],
+    [
+      "daily_revenue_usd",
+      "real"
+    ],
+    [
+      "channel_commission_usd",
+      "real"
+    ],
+    [
+      "rental_site",
+      "varchar(50)"
+    ],
+    [
+      "snapshot_date",
+      "date"
+    ]
+  ],
+  "database": "prod_repl",
+  "metadata": {
+    "distkey": "unit_id",
+    "sortkey": "unit_id, target_date, snapshot_date"
+  },
+  "tablename": "calendar_snapshots",
+  "schema": "dashboards"
+}
