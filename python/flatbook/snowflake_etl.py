@@ -10,6 +10,12 @@ from s3 import S3
 from sonder_snowflake import SonderSnowflake
 import pandas as pd
 import snowflake.connector
+from aws_hook import AwsHook
+
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+aws_key_id=aws_creds[0]
+aws_secret_key=aws_creds[1]
+aws_session_token=aws_creds[2]
 
 
 s3_connection = S3()
@@ -108,9 +114,9 @@ for task in EXECUTION_TASKS:
             overwrite=true
             ;""".format(s3_key=s3_key,
             	   select_query=select_query,
-                   aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
-                   aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
-                   aws_session_token=os.getenv('AWS_SESSION_TOKEN'))) 
+                   aws_key_id=aws_key_id,
+                   aws_secret_key=aws_secret_key,
+                   aws_session_token=aws_session_token)) 
 
 
 ###############################    Copy data from S3 into Flatbook     #####################################
@@ -136,9 +142,9 @@ for task in EXECUTION_TASKS:
                tablename=table_schema['tablename'],
                s3_key=s3_key,
                s3_bucket=BUCKET_NAME,
-               aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
-               aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
-               aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
+               aws_key_id=aws_key_id,
+               aws_secret_key=aws_secret_key,
+               aws_session_token=aws_session_token,
                compression='GZIP'))
 
 
