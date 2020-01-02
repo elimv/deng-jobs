@@ -12,8 +12,11 @@ dag:
   tasks:
     - task_name: run_pricing_history
       command: '/bin/bash -c "cd python/pricing_backup/ && python pricing_backup.py"'
+    - task_name: run_calendar_snapshots
+      command: '/bin/bash -c "cd python/calendar_snapshots/ && python calendar_snapshots.py"'
+      
   execution_order:
-    - run_pricing_history
+    - run_pricing_history >> run_calendar_snapshots 
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

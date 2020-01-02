@@ -1,4 +1,4 @@
-insert into dashboards.calendar_snapshots (
+insert into prod_repl.dashboards.calendar_snapshots (
 select distinct ph.price_dt as target_date
     , ph.unit_id
     , ph.life_status as unit_status

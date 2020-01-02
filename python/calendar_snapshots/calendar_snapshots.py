@@ -18,10 +18,10 @@ if __name__ == '__main__':
                           warehouse='PROD_ETL',
                           account='yq44389.us-east-1',
                           role='PROD_WRITEREAD',
-                          database='dwh',
+                          database='prod_repl',
                           schema='dashboards')
     today = date.today()
     formatted_today = today.strftime("%Y%m%d")
     sql = sql.format(YYYYMMDD=formatted_today)
     print(sql)
-    #DWH.execute(sql)
+    DWH.execute(sql)
