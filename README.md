@@ -51,7 +51,7 @@ dag:
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
 ```
-Th
+
 - dag_args:
   - dag_name: sample_dag # put you dag name here
   - scheduler_interval: '* */12 * * *' # schedule_interval receives preferably a cron expression as a str. Alternatively, you can also use one of these cron “preset”. None, @once, @hourly, @daily, @weekly, @monthly, @yearly
