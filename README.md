@@ -26,13 +26,13 @@ dag:
     dag_name: sample_dag_name
     scheduler_interval: '0 * * * *' # Dag runs on this cron schedule
     description: "This is a sample Ally job"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest # This shouldn't change for deng-jobs repo
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: True *# Default is False. If True, you will receive a page on below pager_address when the job fails.*
+    page_on_failure: True # Default is False. If True, you will receive a page on below pager_address when the job fails.*
     pager_address: pagerduty-DataEngineering-Datadog # This pager address will get paged when job fails
-    email_on_failure: True **# Default is False. This is send emails to below defined email list when the job fails**
+    email_on_failure: True # Default is False. This is send emails to below defined email list when the job fails**
     email: #  Below two email address will get paged when job fails
       - your_email@sonder.com 
       - another_email@sonder.com

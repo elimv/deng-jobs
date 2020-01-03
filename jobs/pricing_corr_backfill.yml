@@ -1,0 +1,20 @@
+dag:
+  dag_args:
+    dag_name: pricing_corr_backfill
+    scheduler_interval: '0 0 * * 0'
+    description: "Pricing Corr backfill runs one a week to include any new booking that might have happened after we calculated the score previously"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: pricing_corr_backfill
+      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr_backfill.py"'
+  execution_order:
+    - pricing_corr_backfill
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
