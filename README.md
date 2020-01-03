@@ -30,9 +30,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: True # Default is False. If True, you will receive a page on below pager_address when the job fails. 
+    page_on_failure: True *# Default is False. If True, you will receive a page on below pager_address when the job fails.*
     pager_address: pagerduty-DataEngineering-Datadog # This pager address will get paged when job fails
-    email_on_failure: True # Default is False. This is send emails to below defined email list when the job fails
+    email_on_failure: True **# Default is False. This is send emails to below defined email list when the job fails**
     email: #  Below two email address will get paged when job fails
       - your_email@sonder.com 
       - another_email@sonder.com
