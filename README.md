@@ -1,9 +1,79 @@
-### deng-jobs
+# Deng-jobs
 
-----
-- This repo will have all data jobs.
+## Overview
+This repo all the python and sql jobs owned by the Data Engineering team. 
 
----
+You'll need to have your AWS key env variables set up for the server to connect to redshift. 
+
+## Project Organization
+Below are the important parts of project you need to know to get familiar with this repo:
+1. **jobs/**
+   This folder consists of the Ally Job description.
+2. **python/**
+   This folder contains python projects owned by the Data Eng team
+2. **sql/**
+   This folder contains DBT project. DBT project contains multiple sql files.
+
+## How to create an Ally Job
+Once you are finished coding and testing your python or sql project, you can schedule your
+project on Airflow using Ally. All you need to do is fill create a yml file in jobs/ folder
+and fill in the details related to your job.
+
+Here is a sample yaml to get you started:
+```
+dag:
+  dag_args:
+    dag_name: demand360_create_summary_views
+    scheduler_interval: '30 */6 * * *'
+    description: "D360 Summary Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - binay.jena@sonder.com
+      - dhruv.tyagi@sonder.com
+      - robbie.schneidman@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: demand360_create_summary_view_d360_properties
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.d360_properties --target dwh_d360  --profiles-dir .dbt"'
+    - task_name: demand360_create_summary_view_hotel_occupancy_snapshot
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.hotel_occupancy_snapshot --target dwh_d360  --profiles-dir .dbt"'
+  execution_order:
+    - demand360_create_summary_view_d360_properties >> demand360_create_summary_view_hotel_occupancy_snapshot
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
+```
+- dag_args:
+  - dag_name: sample_dag # put you dag name here
+  - scheduler_interval: '* */12 * * *' # schedule_interval receives preferably a cron expression as a str. Alternatively, you can also use one of these cron “preset”. None, @once, @hourly, @daily, @weekly, @monthly, @yearly
+  - description: 'This is a sample job ' # describe your job here
+  - image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest # This is constant for deng-jobs repo. Use this as is.
+- default_args:
+  - owner : Data Engineering 
+  - page_on_failure: True # If True, you will receive a page on below pager_address when the job fails. Default is False
+  - pager_address: pagerduty-DataEngineering-Datadog # 
+  - email:
+      - joe.zhou@sonder.com
+  - retries: 1
+- tasks:
+  - task_name: audit
+  - command: '/bin/bash -c "cd python/data_acquisition/airdna && python audit_import.py"'
+- execution_order:
+  - audit
+- env:
+  - SNOWFLAKE_USER
+  - SNOWFLAKE_PASSWORD
+  - CONFIG_ENV: dev
+```
+### Testing your job locally
+
 
 # dbt coding conventions
 
