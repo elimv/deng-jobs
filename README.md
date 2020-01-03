@@ -19,9 +19,9 @@ Once you are finished coding and testing your python or sql project, you can sch
 project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder
 and fill in the details related to your job.
 
-Here is a sample yaml to get you started:
+# Here is a sample yaml to get you started:
 ```
-dag:
+dag: 
   dag_args:
     dag_name: sample_dag_name
     scheduler_interval: '0 * * * *'
@@ -30,55 +30,31 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: True
-    pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: True
-    email:
-      - your_email@sonder.com
+    page_on_failure: True # Default is False. If True, you will receive a page on below pager_address when the job fails. 
+    pager_address: pagerduty-DataEngineering-Datadog # This pager address will get paged when job fails
+    email_on_failure: True # Default is False. This is send emails to below defined email list when the job fails
+    email: #  Below two email address will get paged when job fails
+      - your_email@sonder.com 
       - another_email@sonder.com
-  tasks:
-    - task_name: sample_task1
+  tasks: # Think of a dag as a group of tasks which may or may not dependant on each other. We define the tasks below
+    - task_name: sample_task1 
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
     - task_name: sample_task2
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
     - task_name: sample_task3
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
-  execution_order:
-    - sample_task1 >> sample_task2
-    - sample_task1 >> sample_task3
-  env:
-    - SNOWFLAKE_USER
-    - SNOWFLAKE_PASSWORD
-    - CONFIG_ENV: prod
+  execution_order: # Below defines the tasks execution order. Refer https://airflow.apache.org/docs/stable/tutorial.html#setting-up-dependencies for more info
+    - sample_task1 >> sample_task2 # This means sample_task2 depends on sample_task1
+    - sample_task1 >> sample_task3 # This means sample_task3 depends on sample_task1
+  env: # ENV variables in Ally can be a key value pair or a string
+    - SECRET_ENV_1 # If env is a string, we will pull the value from AWS Secrets Manager and pass them to the dag . Work with someone of the deng team to setup the value in AWS Secrets Manager
+    - SECRET_ENV_2 
+    - CONFIG_ENV: prod # If env is a dict, we pass them as is to the dag
 ```
 Above YAML code translates to below dag in Airflow:
 
 ![Image of Ally](https://github.com/Flatbook/deng-jobs/blob/master/img/Ally.png)
 
-![Image of Yaktocat](https://octodex.github.com/images/yaktocat.png)
-
-- dag_args:
-  - dag_name: sample_dag # put you dag name here
-  - scheduler_interval: '* */12 * * *' # schedule_interval receives preferably a cron expression as a str. Alternatively, you can also use one of these cron “preset”. None, @once, @hourly, @daily, @weekly, @monthly, @yearly
-  - description: 'This is a sample job ' # describe your job here
-  - image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest # This is constant for deng-jobs repo. Use this as is.
-- default_args:
-  - owner : Data Engineering 
-  - page_on_failure: True # If True, you will receive a page on below pager_address when the job fails. Default is False
-  - pager_address: pagerduty-DataEngineering-Datadog # 
-  - email:
-      - joe.zhou@sonder.com
-  - retries: 1
-- tasks:
-  - task_name: audit
-  - command: '/bin/bash -c "cd python/data_acquisition/airdna && python audit_import.py"'
-- execution_order:
-  - audit
-- env:
-  - SNOWFLAKE_USER
-  - SNOWFLAKE_PASSWORD
-  - CONFIG_ENV: dev
-```
 ### Testing your job locally
 
 
