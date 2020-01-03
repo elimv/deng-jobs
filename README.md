@@ -1,18 +1,18 @@
 # Deng-jobs
 
 ## Overview
-This repo all the python and sql jobs owned by the Data Engineering team. 
+This repo has all the python and sql jobs owned by the Data Engineering team. 
 
 You'll need to have your AWS key env variables set up for the server to connect to redshift. 
 
 ## Project Organization
 Below are the important parts of project you need to know to get familiar with this repo:
 1. **jobs/**
-   This folder consists of the Ally Job description.
+   - This folder consists of the Ally Job description.
 2. **python/**
-   This folder contains python projects owned by the Data Eng team
+   - This folder contains python projects owned by the Data Eng team
 2. **sql/**
-   This folder contains DBT project. DBT project contains multiple sql files.
+   - This folder contains DBT project. DBT project contains multiple sql files.
 
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
