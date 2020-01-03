@@ -19,12 +19,12 @@ Once you are finished coding and testing your python or sql project, you can sch
 project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder
 and fill in the details related to your job.
 
-# Here is a sample yaml to get you started:
-```
+### Here is a sample yaml to get you started:
+```yaml
 dag: 
   dag_args:
     dag_name: sample_dag_name
-    scheduler_interval: '0 * * * *'
+    scheduler_interval: '0 * * * *' # Dag runs on this cron schedule
     description: "This is a sample Ally job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
@@ -51,6 +51,7 @@ dag:
     - SECRET_ENV_2 
     - CONFIG_ENV: prod # If env is a dict, we pass them as is to the dag
 ```
+
 Above YAML code translates to below dag in Airflow:
 
 ![Image of Ally](https://github.com/Flatbook/deng-jobs/blob/master/img/Ally.png)
