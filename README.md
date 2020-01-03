@@ -51,7 +51,9 @@ dag:
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
 ```
-
+Above YAML code translates to below dag in Airflow:
+![Image of Yaktocat]
+(https://octodex.github.com/images/yaktocat.png)
 - dag_args:
   - dag_name: sample_dag # put you dag name here
   - scheduler_interval: '* */12 * * *' # schedule_interval receives preferably a cron expression as a str. Alternatively, you can also use one of these cron “preset”. None, @once, @hourly, @daily, @weekly, @monthly, @yearly
