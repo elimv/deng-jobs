@@ -16,16 +16,16 @@ Below are the important parts of project you need to know to get familiar with t
 
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
-project on Airflow using Ally. All you need to do is fill create a yml file in jobs/ folder
+project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder
 and fill in the details related to your job.
 
 Here is a sample yaml to get you started:
 ```
 dag:
   dag_args:
-    dag_name: demand360_create_summary_views
-    scheduler_interval: '30 */6 * * *'
-    description: "D360 Summary Job"
+    dag_name: sample_dag_name
+    scheduler_interval: '0 * * * *'
+    description: "This is a sample Ally job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
@@ -34,22 +34,24 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
     email_on_failure: True
     email:
-      - binay.jena@sonder.com
-      - dhruv.tyagi@sonder.com
-      - robbie.schneidman@sonder.com
-      - data-eng-alerts-all@sonder.com
+      - your_email@sonder.com
+      - another_email@sonder.com
   tasks:
-    - task_name: demand360_create_summary_view_d360_properties
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.d360_properties --target dwh_d360  --profiles-dir .dbt"'
-    - task_name: demand360_create_summary_view_hotel_occupancy_snapshot
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.demand360.hotel_occupancy_snapshot --target dwh_d360  --profiles-dir .dbt"'
+    - task_name: sample_task1
+      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
+    - task_name: sample_task2
+      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
+    - task_name: sample_task3
+      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
   execution_order:
-    - demand360_create_summary_view_d360_properties >> demand360_create_summary_view_hotel_occupancy_snapshot
+    - sample_task1 >> sample_task2
+    - sample_task1 >> sample_task3
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
 ```
+Th
 - dag_args:
   - dag_name: sample_dag # put you dag name here
   - scheduler_interval: '* */12 * * *' # schedule_interval receives preferably a cron expression as a str. Alternatively, you can also use one of these cron “preset”. None, @once, @hourly, @daily, @weekly, @monthly, @yearly
