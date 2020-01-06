@@ -60,9 +60,3 @@ else:
     RMP.execute(sql_delete_staging)
 
 print("completed rm_platform.rm_platform.unit_occupancy_calendar update...")
-
-print("deleting older records from OCCUPANCY_SNAPSHOTS , retention period = 21 days ...")
-RMP.execute('''
-delete from rm_platform.rm_platform.occupancy_snapshots where snapshot_date < dateadd(day, -21, current_date) ;
-''')
-print("completed deletion OCCUPANCY_SNAPSHOTS per retention period")

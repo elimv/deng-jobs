@@ -105,4 +105,4 @@ for entry in file_category:
     load_files_to_s3(loc_dir)
 ########################################-- load files to s3  --####################################
 
-print("All Files in sftp host " + remote_host + " copied to S3 s3://" + demand360_bucket + "/demand360/ Transferred files archived to " + archive_dir + " ; proceeding to next step...")
+print("All Files in sftp host " + remote_host + " copied to S3 s3://" + demand360_bucket + "/demand360/  ; proceeding to next step...")
