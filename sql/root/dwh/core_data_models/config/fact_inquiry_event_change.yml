@@ -1,0 +1,28 @@
+version: 2
+
+models:
+
+  - name: fact_inquiry_reservations
+    description: This table contains transactional information about individual Sonder inquiries. The grain is inquiry_id.
+    
+    columns:
+        - name: inquiry_id
+          description: unique identifier for the inquiry
+          tests:
+            - not_null:
+                severity: warn          
+
+        - name: create_timestamp
+          description: timestamp at which the inquiry was created
+          tests:
+            - not_null:
+                severity: warn
+
+        - name: guest_acct_id
+          description: account id for the guest
+
+        - name: unit_id
+          description: id of the unit being reviewed in the inquiry
+          tests:
+            - not_null:
+                severity: warn
