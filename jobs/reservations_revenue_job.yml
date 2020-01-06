@@ -13,7 +13,7 @@ dag:
     - task_name: fact_inquiry_reservations
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_reservations --target dwh --profiles-dir .dbt"'
     - task_name: fact_inquiry_event_change
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_event_change --target dwh_dev --profiles-dir .dbt"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_event_change --target dwh --profiles-dir .dbt"'
     - task_name: fact_inquiry_bill
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_bill --target dwh  --profiles-dir .dbt"'
     - task_name: fact_inquiry_revenue
