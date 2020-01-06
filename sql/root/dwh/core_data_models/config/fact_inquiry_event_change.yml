@@ -2,8 +2,8 @@ version: 2
 
 models:
 
-  - name: fact_inquiry_reservations
-    description: This table contains transactional information about individual Sonder inquiries. The grain is inquiry_id.
+  - name: fact_inquiry_event_change
+    description: This table contains information related to an inquiry's change in status resulting in a cancellation, relocation, or extension.
     
     columns:
         - name: inquiry_id
@@ -12,17 +12,15 @@ models:
             - not_null:
                 severity: warn          
 
-        - name: create_timestamp
-          description: timestamp at which the inquiry was created
+        - name: event_timestamp
+          description: timestamp at which the cancellation, relocation, or extension occurred
           tests:
             - not_null:
                 severity: warn
 
-        - name: guest_acct_id
-          description: account id for the guest
-
-        - name: unit_id
-          description: id of the unit being reviewed in the inquiry
+        - name: event_type
+          description: cancellation, relocation, or extension
           tests:
             - not_null:
                 severity: warn
+
