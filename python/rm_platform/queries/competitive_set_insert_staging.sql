@@ -58,7 +58,7 @@
 		            where is_sonder.id is null
 		          ) raw_distances
 		      ) ranked_distances
-		where distance_rank <= 10000
+		where distance_rank <= 1000
 		)
 
 		select
