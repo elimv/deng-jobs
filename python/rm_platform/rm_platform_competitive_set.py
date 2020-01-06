@@ -29,7 +29,7 @@ flatbook_derived_units_count = count_flatbook_derived_units.fetchone()
 
 record_count_check = airdna_properties_count[0] * rmp_active_units_count[0] * prod_sync_units_count[0] * flatbook_derived_units_count[0]
 
-dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries_stg"
+dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries"
 
 if record_count_check == 0:
     print("Source table blank...")
