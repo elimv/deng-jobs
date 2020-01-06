@@ -10,7 +10,11 @@ models:
           description: unique identifier for the inquiry
           tests:
             - not_null:
-                severity: warn          
+                severity: warn    
+
+        - name: new_inquiry_id
+          description: new unique identifier for the inquiry if a relocation takes place
+        
 
         - name: event_timestamp
           description: timestamp at which the cancellation, relocation, or extension occurred
