@@ -7,7 +7,7 @@
 SELECT 
 a.inquiry_id,
 b.new_inquiry_id,
-a.event_timestamp AS event_timestamp,
+COALESCE(b.created_at,a.event_timestamp) AS event_timestamp,
 CASE WHEN b.type ilike '%cancellation%' THEN 'cancellation' 
      WHEN b.type IS NULL then 'cancellation'
      WHEN b.type ilike '%relocation%' THEN 'relocation'
