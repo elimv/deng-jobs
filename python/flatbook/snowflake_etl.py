@@ -55,7 +55,7 @@ for index, row in table_names.iterrows():
 	
 		columns = DWH.query_to_df("""select "name" ,case when "type" = 'TIMESTAMP_TZ(9)' then 'TIMESTAMP' else "type" end as type from table(result_scan(last_query_id()))""")
 		
-		column_set = [row['name']+' '+row['TYPE'] for index, row in columns.iterrows()]
+		column_set = [row['name']+'" '+row['TYPE'] for index, row in columns.iterrows()]
 	
 		keys = ('dwh_table', 'column')
 		values = [table, column_set]
@@ -64,9 +64,9 @@ for index, row in table_names.iterrows():
 		i=1
 		column_string1=''
 		while i < len(table_schema['column']):
-			column_string1+=(', '+table_schema['column'][i])
+			column_string1+=(', "'+table_schema['column'][i])
 			i = i + 1
-		column_string='({first}'.format(first=table_schema['column'][0])+column_string1+')'
+		column_string='("{first}'.format(first=table_schema['column'][0])+column_string1+')'
 
 #Running Create Table statement with modified column types
 		print('creating table {0}'.format(table))		
