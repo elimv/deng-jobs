@@ -1,0 +1,30 @@
+version: 2
+
+models:
+
+  - name: fact_inquiry_status_change
+    description: This table contains information related to an inquiry's change in status resulting in a cancellation or relocation.
+    
+    columns:
+        - name: inquiry_id
+          description: unique identifier for the inquiry
+          tests:
+            - not_null:
+                severity: warn    
+
+        - name: new_inquiry_id
+          description: new unique identifier for the inquiry if a relocation takes place
+        
+
+        - name: event_timestamp
+          description: timestamp at which the cancellation or relocation occurred
+          tests:
+            - not_null:
+                severity: warn
+
+        - name: event_type
+          description: cancellation or relocation
+          tests:
+            - not_null:
+                severity: warn
+
