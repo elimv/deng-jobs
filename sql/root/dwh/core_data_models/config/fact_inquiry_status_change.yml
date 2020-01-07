@@ -2,7 +2,7 @@ version: 2
 
 models:
 
-  - name: fact_inquiry_event_change
+  - name: fact_inquiry_status_change
     description: This table contains information related to an inquiry's change in status resulting in a cancellation, relocation, or extension.
     
     columns:
