@@ -5,7 +5,6 @@ import table_schema
 from s3_hook import S3Hook
 from base import Base
 from util import Util
-from glue import Glue
 from s3 import S3
 from sonder_snowflake import SonderSnowflake
 import pandas as pd
