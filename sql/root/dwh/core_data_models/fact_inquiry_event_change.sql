@@ -11,7 +11,6 @@ COALESCE(b.created_at,a.event_timestamp) AS event_timestamp,
 CASE WHEN b.type ilike '%cancellation%' THEN 'cancellation' 
      WHEN b.type IS NULL then 'cancellation'
      WHEN b.type ilike '%relocation%' THEN 'relocation'
-     WHEN b.type ilike '%extension%' THEN 'extension'
      END AS event_type
 
 FROM
@@ -33,6 +32,12 @@ WHERE
 a.event_timestamp IS NOT NULL
 AND
 a.event_timestamp >= '2019-11-01'
+AND
+(b.type ilike '%relocation%'
+OR
+b.type ilike '%cancellation%'
+OR
+b.type IS NULL)
 
 {% if is_incremental() %}
 AND
