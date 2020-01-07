@@ -1,0 +1,1 @@
+truncate table rm_platform.rm_platform.booking_curve_inquiries ;

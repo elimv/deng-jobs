@@ -1,0 +1,1 @@
+create or replace table dwh.staging.active_units like rm_platform.rm_platform.active_units ;

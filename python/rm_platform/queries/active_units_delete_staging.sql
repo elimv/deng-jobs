@@ -1,0 +1,1 @@
+truncate table dwh.staging.active_units ;

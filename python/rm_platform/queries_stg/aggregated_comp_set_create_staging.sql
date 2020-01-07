@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.aggregated_comp_set as
-    (select * from rm_platform_staging.rm_platform.aggregated_comp_set where 1=0);
+create or replace table dwh_dev.staging.aggregated_comp_set like rm_platform_staging.rm_platform.aggregated_comp_set ;

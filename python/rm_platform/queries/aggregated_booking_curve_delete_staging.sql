@@ -1,0 +1,1 @@
+truncate table dwh.staging.aggregated_booking_curve ;

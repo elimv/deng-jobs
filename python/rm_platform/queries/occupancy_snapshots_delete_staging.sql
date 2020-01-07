@@ -1,0 +1,1 @@
+truncate table dwh.staging.occupancy_snapshots ;

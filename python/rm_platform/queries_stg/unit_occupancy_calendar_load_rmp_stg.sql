@@ -24,5 +24,5 @@
         occupancy_t_14,
         availability_t_14,
         data_freshness
-    from dwh.staging.unit_occupancy_calendar
+    from dwh_dev.staging.unit_occupancy_calendar
     );

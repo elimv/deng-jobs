@@ -1,0 +1,1 @@
+create or replace table dwh.staging.booking_curve_inquiries like rm_platform.rm_platform.booking_curve_inquiries ;

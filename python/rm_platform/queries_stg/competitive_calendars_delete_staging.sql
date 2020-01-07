@@ -1,1 +1,1 @@
-delete from dwh.staging.competitive_calendars where 1=1;
+truncate table dwh_dev.staging.competitive_calendars ;

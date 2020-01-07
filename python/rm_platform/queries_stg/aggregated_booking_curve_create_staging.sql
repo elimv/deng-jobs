@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.aggregated_booking_curve as
-    (select * from rm_platform_staging.rm_platform.aggregated_booking_curve where 1=0);
+create or replace table dwh_dev.staging.aggregated_booking_curve like rm_platform_staging.rm_platform.aggregated_booking_curve ;

@@ -1,1 +1,1 @@
-    delete from dwh.staging.active_units where 1=1;
+truncate table dwh_dev.staging.active_units ;

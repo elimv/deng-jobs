@@ -1,0 +1,1 @@
+truncate table dwh.staging.unit_occupancy_calendar ;

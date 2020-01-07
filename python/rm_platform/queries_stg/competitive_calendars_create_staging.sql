@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.competitive_calendars as
-    (select * from rm_platform_staging.rm_platform.competitive_calendars where 1=0);
+create or replace table dwh_dev.staging.competitive_calendars like rm_platform_staging.rm_platform.competitive_calendars ;

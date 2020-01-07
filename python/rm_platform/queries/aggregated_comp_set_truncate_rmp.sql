@@ -1,0 +1,1 @@
+truncate table rm_platform.rm_platform.aggregated_comp_set ;

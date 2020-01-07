@@ -10,5 +10,5 @@
          booked_volume,
          bookable_volume,
          yoy_percent_change
-    from dwh.staging.yoy_airdna_occupancy_change
+    from dwh_dev.staging.yoy_airdna_occupancy_change
     );

@@ -1,0 +1,1 @@
+create or replace table dwh.staging.aggregated_comp_set like rm_platform.rm_platform.aggregated_comp_set ;

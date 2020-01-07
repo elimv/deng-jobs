@@ -1,4 +1,4 @@
-    insert into dwh.staging.competitive_calendars
+    insert into dwh_dev.staging.competitive_calendars
     (
     select
         unit_id,

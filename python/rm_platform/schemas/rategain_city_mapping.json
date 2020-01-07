@@ -1,0 +1,27 @@
+{
+  "database": "dwh",
+  "schema": "rategain",
+  "tablename": "rategain_city_mapping",
+  "columns": [
+    [
+      "sonder_city_id",
+      "number"
+    ],
+    [
+      "rategain_city_id",
+      "number"
+    ],
+    [
+      "sonder_city",
+      "string"
+    ],
+    [
+      "rategain_city",
+      "string"
+    ],
+    [
+      "country",
+      "string"
+    ]
+  ]
+}

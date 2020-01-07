@@ -1,4 +1,4 @@
-    insert into dwh.staging.occupancy_snapshots
+    insert into dwh_dev.staging.occupancy_snapshots
     (
     select
         dates.dt as target_date,

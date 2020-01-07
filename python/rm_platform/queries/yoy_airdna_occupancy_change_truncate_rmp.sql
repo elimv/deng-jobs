@@ -1,0 +1,1 @@
+truncate table rm_platform.rm_platform.yoy_airdna_occupancy_change ;

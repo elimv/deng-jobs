@@ -10,5 +10,5 @@
         inquiries_id,
         days_before_start,
         days_before_end
-    from dwh.staging.booking_curve_inquiries
+    from dwh_dev.staging.booking_curve_inquiries
     );

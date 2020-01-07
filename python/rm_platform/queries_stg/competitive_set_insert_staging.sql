@@ -1,4 +1,4 @@
-    insert into dwh.staging.competitive_set
+    insert into dwh_dev.staging.competitive_set
     (
     with locations_with_coo as
 		(
@@ -50,11 +50,6 @@
 		            join dwh.airdna.daily_properties_new_latest pl
 		            	on pl.listing_type = 'Entire home/apt'
 		                and u.currency=pl.currency_native
-		                and pl.minimum_stay <= 4
-		                and pl.number_of_reviews > 5
-		                and pl.rating_overall > 60
-		                and least(coalesce(u.br_count, 0), 4) = least(coalesce(pl.bedrooms, 0), 4)
-		                and abs(u.lat - pl.latitude) + abs(u.long - pl.longitude) < 1
 		                and datediff(day, pl.report_date, current_date ) < 30 -- We skip dead comparables
 		                and pl.amenities is not null --We skip properties without amenities informations
 		                and pl.property_id like 'ab-%'
@@ -63,7 +58,7 @@
 		            where is_sonder.id is null
 		          ) raw_distances
 		      ) ranked_distances
-		where distance_rank <= 100
+		where distance_rank <= 1000
 		)
 
 		select

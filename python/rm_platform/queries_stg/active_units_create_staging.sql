@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.active_units as
-    (select * from rm_platform_staging.rm_platform.active_units where 1=0);
+create or replace table dwh_dev.staging.active_units like rm_platform_staging.rm_platform.active_units ;

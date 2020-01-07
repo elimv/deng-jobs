@@ -9,5 +9,5 @@
         br_count,
         dba,
         booking_counter
-    from dwh.staging.booking_curve_per_unit
+    from dwh_dev.staging.booking_curve_per_unit
     );

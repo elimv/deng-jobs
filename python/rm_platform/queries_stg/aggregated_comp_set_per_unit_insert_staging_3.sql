@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_comp_set_per_unit_3
+    insert into dwh_dev.staging.aggregated_comp_set_per_unit_3
     (
     with sub_totals as
     (

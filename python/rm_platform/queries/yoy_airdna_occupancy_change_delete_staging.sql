@@ -1,0 +1,1 @@
+truncate table dwh.staging.yoy_airdna_occupancy_change ;

@@ -1,0 +1,1 @@
+truncate table dwh.staging.aggregated_comp_set_per_unit_0_2 ;

@@ -1,0 +1,1 @@
+create or replace table dwh.staging.ucid_translation like rm_platform.rm_platform.ucid_translation ;

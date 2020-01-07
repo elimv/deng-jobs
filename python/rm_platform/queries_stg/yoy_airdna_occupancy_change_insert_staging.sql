@@ -1,4 +1,4 @@
-    insert into dwh.staging.yoy_airdna_occupancy_change
+    insert into dwh_dev.staging.yoy_airdna_occupancy_change
     (
          with this_year_otb as
          (

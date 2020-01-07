@@ -8,6 +8,7 @@ from os import listdir
 from os.path import isfile, join
 from s3_hook import S3Hook
 from sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
 
 demand360_bucket = 'sonder-datalake-prod'
 remote_host = "sftp.travelclick.com"
@@ -16,6 +17,8 @@ password = os.getenv("D360_SFTP_PASSWORD")
 remote_archive_dir = '/Demand/data/archived/'
 local_dir = '/var/src/deng-jobs/'
 file_download_path = 'python/data_acquisition/demand360/'
+
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 
 s3_hook = S3Hook()
 ssh_hook = SSHHook(remote_host=remote_host,
@@ -186,6 +189,9 @@ for entry in d360_tables:
             DWH.load_csv_from_s3(staging_schema.to_dict(),
                                  s3_bucket=demand360_bucket,
                                  s3_key=s3_key,
+                                 aws_key_id=aws_creds[0],
+                                 aws_secret_key=aws_creds[1],
+                                 aws_session_token=aws_creds[2],
                                  date_format='AUTO',
                                  time_format='AUTO',
                                  compression='GZIP')
@@ -208,9 +214,7 @@ for entry in d360_tables:
                 {staging_schema_columns_str},
                 cast('{yyyymmdd_HHMMSS}' as varchar) as file_ref_datetime_str
                 from {staging_namespace}.{staging_table}
-
                 minus
-
                 select
                 {staging_schema_columns_str},
                 file_ref_datetime_str

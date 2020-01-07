@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.ucid_translation as
-    (select * from rm_platform_staging.rm_platform.ucid_translation where 1=0);
+create or replace table dwh_dev.staging.ucid_translation like rm_platform_staging.rm_platform.ucid_translation ;

@@ -1,0 +1,1 @@
+    delete from rm_platform.rm_platform.occupancy_snapshots where snapshot_date = current_date::date ;
