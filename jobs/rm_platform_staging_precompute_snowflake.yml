@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: rm_platform_stg_snowflake_precompute
-    scheduler_interval: '15 */5 * * *'
+    scheduler_interval: '15 */4 * * *'
     description: "RM Platform STAGING Precompute SNOWFLAKE : Run every 4 hours"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
