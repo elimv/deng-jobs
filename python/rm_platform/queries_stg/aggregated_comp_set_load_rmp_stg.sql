@@ -16,5 +16,5 @@
 		br_count,
 		unit_count,
 		distance_miles
-    from dwh.staging.aggregated_comp_set
+    from dwh_dev.staging.aggregated_comp_set
     );

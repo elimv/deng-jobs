@@ -1,4 +1,4 @@
-    insert into dwh.staging.active_units
+    insert into dwh_dev.staging.active_units
     (
       select
             pub.id as unit_id,

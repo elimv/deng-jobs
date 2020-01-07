@@ -19,5 +19,5 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit
+    from dwh_dev.staging.aggregated_comp_set_per_unit
     );

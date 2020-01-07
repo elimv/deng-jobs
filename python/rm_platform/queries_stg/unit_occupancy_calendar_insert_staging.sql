@@ -1,4 +1,4 @@
-    insert into dwh.staging.unit_occupancy_calendar
+    insert into dwh_dev.staging.unit_occupancy_calendar
     (
     SELECT
         date_list.target_date,

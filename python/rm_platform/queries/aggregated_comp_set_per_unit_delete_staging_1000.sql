@@ -1,1 +1,1 @@
-    delete from dwh.staging.aggregated_comp_set_per_unit_1000 where 1=1;
+truncate table dwh.staging.aggregated_comp_set_per_unit_1000 ;

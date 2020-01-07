@@ -1,1 +1,1 @@
-delete from rm_platform.rm_platform.competitive_set where 1=1;
+truncate table rm_platform.rm_platform.competitive_set ;

@@ -1,1 +1,1 @@
-    delete from rm_platform.rm_platform.yoy_airdna_occupancy_change where 1=1;
+truncate table rm_platform.rm_platform.yoy_airdna_occupancy_change ;

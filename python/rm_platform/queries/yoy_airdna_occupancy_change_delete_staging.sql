@@ -1,1 +1,1 @@
-    delete from dwh.staging.yoy_airdna_occupancy_change where 1=1;
+truncate table dwh.staging.yoy_airdna_occupancy_change ;

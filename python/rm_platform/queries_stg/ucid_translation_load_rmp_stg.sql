@@ -3,5 +3,5 @@
     select
         sonder_ucid,
         airdna_id
-    from dwh.staging.ucid_translation
+    from dwh_dev.staging.ucid_translation
     );

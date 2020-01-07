@@ -1,1 +1,1 @@
-    delete from rm_platform.rm_platform.aggregated_booking_curve where 1=1;
+truncate table rm_platform.rm_platform.aggregated_booking_curve ;

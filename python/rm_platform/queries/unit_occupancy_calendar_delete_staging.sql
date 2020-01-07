@@ -1,1 +1,1 @@
-    delete from dwh.staging.unit_occupancy_calendar where 1=1;
+truncate table dwh.staging.unit_occupancy_calendar ;

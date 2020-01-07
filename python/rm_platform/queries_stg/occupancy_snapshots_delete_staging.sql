@@ -1,1 +1,1 @@
-    delete from dwh.staging.occupancy_snapshots where 1=1;
+truncate table dwh_dev.staging.occupancy_snapshots ;

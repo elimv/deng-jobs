@@ -1,4 +1,4 @@
-    insert into dwh.staging.ucid_translation
+    insert into dwh_dev.staging.ucid_translation
     (
     select distinct
         sonder_ucid,

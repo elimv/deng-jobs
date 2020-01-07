@@ -1,1 +1,1 @@
-    delete from dwh.staging.ucid_translation where 1=1;
+truncate table dwh.staging.ucid_translation ;

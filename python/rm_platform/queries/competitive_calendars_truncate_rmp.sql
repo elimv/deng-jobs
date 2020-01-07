@@ -1,1 +1,1 @@
-delete from rm_platform.rm_platform.competitive_calendars where 1=1;
+truncate table rm_platform.rm_platform.competitive_calendars ;

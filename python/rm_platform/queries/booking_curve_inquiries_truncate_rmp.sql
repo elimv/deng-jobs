@@ -1,1 +1,1 @@
-    delete from rm_platform.rm_platform.booking_curve_inquiries where 1=1;
+truncate table rm_platform.rm_platform.booking_curve_inquiries ;

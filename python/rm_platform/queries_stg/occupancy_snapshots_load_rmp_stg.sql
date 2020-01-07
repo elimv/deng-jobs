@@ -17,5 +17,5 @@
         day_available,
         day_booked,
         snapshot_date
-    from dwh.staging.occupancy_snapshots
+    from dwh_dev.staging.occupancy_snapshots
     );

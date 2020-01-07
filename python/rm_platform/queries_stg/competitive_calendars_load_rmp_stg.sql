@@ -14,5 +14,5 @@
         br_count,
         sleep_count,
         status
-    from dwh.staging.competitive_calendars
+    from dwh_dev.staging.competitive_calendars
     );

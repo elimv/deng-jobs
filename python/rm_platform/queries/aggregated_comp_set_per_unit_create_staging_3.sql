@@ -1,2 +1,1 @@
-    create or replace table dwh.staging.aggregated_comp_set_per_unit_3 as
-    (select * from rm_platform.rm_platform.aggregated_comp_set_per_unit where 1=0);
+create or replace table dwh.staging.aggregated_comp_set_per_unit_3 like rm_platform.rm_platform.aggregated_comp_set_per_unit ;

@@ -1,1 +1,1 @@
-    delete from dwh.staging.booking_curve_inquiries where 1=1;
+truncate table dwh.staging.booking_curve_inquiries ;

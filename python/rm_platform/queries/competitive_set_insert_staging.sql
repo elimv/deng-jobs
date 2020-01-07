@@ -68,5 +68,5 @@
 		    distance_meters,
 		    distance_rank
 		from comp_candidates
-		join rm_platform_staging.rm_platform.active_units using (location_id)
+		join rm_platform.rm_platform.active_units using (location_id)
     )

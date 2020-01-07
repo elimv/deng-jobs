@@ -11,5 +11,5 @@
         internal_ref,
         address,
         location_id
-    from dwh.staging.active_units
+    from dwh_dev.staging.active_units
     );

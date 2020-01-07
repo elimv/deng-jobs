@@ -1,4 +1,4 @@
-    insert into dwh.staging.competitive_set
+    insert into dwh_dev.staging.competitive_set
     (
     with locations_with_coo as
 		(

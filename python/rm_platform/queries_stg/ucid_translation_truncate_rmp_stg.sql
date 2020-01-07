@@ -1,1 +1,1 @@
-    delete from rm_platform_staging.rm_platform.ucid_translation where 1=1;
+truncate table rm_platform_staging.rm_platform.ucid_translation ;

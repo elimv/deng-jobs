@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_booking_curve
+    insert into dwh_dev.staging.aggregated_booking_curve
     (
       select
             neighborhood,

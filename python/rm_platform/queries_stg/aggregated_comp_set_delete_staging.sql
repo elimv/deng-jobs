@@ -1,1 +1,1 @@
-    delete from dwh.staging.aggregated_comp_set where 1=1;
+truncate table dwh_dev.staging.aggregated_comp_set ;

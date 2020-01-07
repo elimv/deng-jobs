@@ -1,4 +1,4 @@
-    insert into dwh.staging.booking_curve_per_unit
+    insert into dwh_dev.staging.booking_curve_per_unit
     (
       select
             unit_id,

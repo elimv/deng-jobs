@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_comp_set
+    insert into dwh_dev.staging.aggregated_comp_set
     (
 	with comp_set_pu as
 	(

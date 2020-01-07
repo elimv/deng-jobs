@@ -10,5 +10,5 @@
         booking_count,
         unit_count,
         unit_list
-    from dwh.staging.aggregated_booking_curve
+    from dwh_dev.staging.aggregated_booking_curve
     );

@@ -6,5 +6,5 @@
         sonder_ucid,
         distance_meters,
         distance_rank
-    from dwh.staging.competitive_set
+    from dwh_dev.staging.competitive_set
     );
