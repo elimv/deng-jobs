@@ -66,17 +66,8 @@ for index, row in table_names.iterrows():
 			column_string1+=(', "'+table_schema['column'][i])
 			i = i + 1
 		column_string='("{first}'.format(first=table_schema['column'][0])+column_string1+')'
-'''
-    ##Dropping tables with schema changes so they can be recreated with new schema
-		DWH.execute("""desc table prod_repl.flatbook_test.{0}""".format(table))
-  
-		existing_columns = DWH.query_to_df("""select "name" from table(result_scan(last_query_id()))""")
-		existing_column_set = [row['name'] for index, row in columns.iterrows()]
 
-		if len(existing_column_set) != len(table_schema['column']):
-			DWH.execute("""drop table prod_repl.flatbook_test.{tablename}""".format(tablename=table))
-
-#Running Create Table statement with modified column types
+##Running Create Table statement with modified column types
 		print('creating table {0}'.format(table))		
 		DWH.execute("""create table if not exists
 			prod_repl.flatbook_test.{tablename} {column_string}
@@ -85,7 +76,21 @@ for index, row in table_names.iterrows():
 			""".format(tablename=table,
 				column_string=column_string))
 
-'''
+##Dropping tables with schema changes so they can be recreated with new schema
+		DWH.execute("""desc table prod_repl.flatbook_test.{0}""".format(table))
+  
+		existing_columns = DWH.query_to_df("""select "name" from table(result_scan(last_query_id()))""")
+		existing_column_set = [row['name'] for index, row in columns.iterrows()]
+
+		if len(existing_column_set) != len(table_schema['column']):
+			DWH.execute("""drop table prod_repl.flatbook_test.{tablename};""".format(tablename=table)) 
+			DWH.execute("""create table if not exists
+			prod_repl.flatbook_test.{tablename} {column_string}
+    	    stage_copy_options = (SIZE_LIMIT = 4900000000
+    	    ON_ERROR = CONTINUE)""".format(tablename=table,
+					column_string=column_string))
+
+
 ###############################    Create CSV's in S3     #####################################
 
 #Loop through table names to create a dictionary with paired table names and s3 file keys
@@ -153,5 +158,37 @@ for task in EXECUTION_TASKS:
                aws_secret_key=aws_secret_key,
                aws_session_token=aws_session_token,
                compression='GZIP'))
+
+	##Add Grants
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role bi_team;
+		  """)
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role metabase_readonly;
+		  """)
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role prod_readonly;
+		  """)
+	DWH.execute("""
+		grant all on all tables in schema prod_repl.flatbook_test to role dwh_writeread;
+		  """)
+	DWH.execute("""
+		grant all on all tables in schema prod_repl.flatbook_test to role sysadmin;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role bi_team;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role metabase_readonly;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role prod_readonly;
+		  """)
+	DWH.execute("""
+		grant all on schema prod_repl.flatbook_test to role dwh_writeread;
+		  """)
+	DWH.execute("""
+		grant all on schema prod_repl.flatbook_test to role sysadmin;
+		  """)
 
 
