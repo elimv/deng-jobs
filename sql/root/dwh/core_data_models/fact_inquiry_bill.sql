@@ -27,6 +27,7 @@
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    AND rri.state <> 'cancelled'
 
 UNION -- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
 
@@ -53,6 +54,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    AND rri.state <> 'cancelled'
 
 
 
