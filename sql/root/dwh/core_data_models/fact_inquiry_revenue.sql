@@ -1,11 +1,28 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='inquiry_id',
-        partition_by=['datestr']
+        materialized='table'
     )
 }}
 
+SELECT
+b.inquiry_id,
+b.unit_id,
+b.city_id,
+b.city,
+b.rental_site_id,
+b.currency_code,
+b.net_revenue_local,
+b.revenue_status,
+b.updated_timestamp
+
+FROM
+(
+SELECT
+a.*,
+ROW_NUMBER() OVER (PARTITION BY inquiry_id, revenue_status ORDER BY updated_timestamp ASC) AS rn
+
+FROM
+(
 SELECT
 fb.inquiry_id,
 u.id AS unit_id,
@@ -17,7 +34,7 @@ round(sum(fb.gross_total_local),2) AS net_revenue_local,
 CASE WHEN i.inquiry_status = 'booked' THEN 'projected_revenue'
 	 WHEN i.inquiry_status = 'completed' THEN 'earned_revenue' --not including cancelations at this time, as there is not a clear way to discern them
 	 END AS revenue_status,
-to_date(i.datestr) AS datestr
+i.updated_timestamp
 
 FROM
 {{ref('fact_inquiry_bill')}} fb 
@@ -43,15 +60,16 @@ ON
 u.building_id = b.id AND lower(b._fivetran_deleted) = 'false'
 
 WHERE
-to_date(i.datestr) >= '2019-11-01'
+to_date(i.updated_timestamp) >= '2019-11-01' --filters for revenue as of November 1, 2019 when new RevCore rules were rolled out
 AND
 i.inquiry_status IN ('completed','booked')
 
-{% if is_incremental() %}
-AND
-fb.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ref('fact_inquiry_bill')}}) 
-AND
-i.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ref('fact_inquiry_reservations')}}) 
-{% endif %}
 
 GROUP BY 1,2,3,4,5,6,8,9
+)a
+)b
+
+WHERE
+b.rn = 1
+
+ORDER BY b.inquiry_id ASC

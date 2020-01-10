@@ -46,8 +46,8 @@ models:
           tests:
               - not_null
 
-        - name: datestr
-          description: Partition column
+        - name: updated_timetamp
+          description: Minimum timestamp after Nov 1, 2019 when either projected or earned revenue was first recognized
           tests:
             - not_null:
                 severity: warn
