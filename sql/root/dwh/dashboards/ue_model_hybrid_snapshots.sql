@@ -6,7 +6,7 @@ SELECT
 	 (me.str / adj_seasonal_factor) AS sa_rev,
 	 (coalesce(me.str / COALESCE(adj_ramp_index,1) / adj_seasonal_factor,0)) + COALESCE(ltr,0) AS dr_ds_monthly_rev,
 	 (AVG(CASE WHEN dr_ds_monthly_rev > 0 THEN dr_ds_monthly_rev END) OVER (partition by me.unit_id ORDER BY me.months_live, unit_id ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) * 12) AS adj_rev,
-	 (AVG(CASE WHEN me.rent_tax_adj <= -500 THEN me.rent_tax_adj END) OVER(partition by me.unit_id ORDER BY me.months_live ROWS BETWEEN 10 PRECEDING AND CURRENT ROW) * 12) as historical_rent,
+	 (AVG(CASE WHEN me.rent_tax_adj <= -500 THEN me.rent_tax_adj END) OVER(partition by me.unit_id ORDER BY me.months_live ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) * 12) as historical_rent,
 	 (AVG(CASE WHEN me.rent_tax_adj <= -500 THEN me.rent_tax_adj END) OVER(partition by me.unit_id ORDER BY me.months_live ROWS BETWEEN CURRENT ROW AND 11 following) * 12) as ntm_rent,
 	 CASE 
      --     WHEN (COALESCE(me.rent_tax_adj,0) = 0 OR me.months_live <= 3) THEN ntm_rent ELSE historical_rent END AS rent_at_model,
