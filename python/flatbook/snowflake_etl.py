@@ -93,21 +93,16 @@ for index, row in table_names.iterrows():
 
 ###############################    Create CSV's in S3     #####################################
 
-#Loop through table names to create a dictionary with paired table names and s3 file keys
-keys = ('dwh_table', 'files')
-values = [(row['name'], row['name']) for index, row in table_names.iterrows() if row['name'] != 'FIVETRAN_AUDIT']
-EXECUTION_TASKS = [dict(zip(keys, v)) for v in values]
+#Loop through table names and select most recent data since last job run (incremental load)
 
-#Loop through Dictionary to copy flatbook_public data into S3 as CSVs
-
-BUCKET_NAME = 'flatbookstaging-test'
-FILE_KEY = "staging_data"
-
-for task in EXECUTION_TASKS:
-	s3_key = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+task['files']+'.csv.gz'
-	select_query = """select * from prod_repl.flatbook_public.{table} where _fivetran_deleted = FALSE and {ID} in (select A.{ID} from flatbook_public.{table} A left join flatbook_test.{table} B on A.{ID} = B.{ID} where B.{ID} is null)""".format(ID=columns['name'][0], table = task['dwh_table']) 
-	print('adding file to S3 {0}'.format(task['dwh_table']))
-	DWH.execute( """
+		BUCKET_NAME = 'flatbookstaging-test'
+		FILE_KEY = "staging_data"
+		s3_key = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+table+'.csv.gz'
+		
+		select_query = """select * from prod_repl.flatbook_public.{table} where _fivetran_deleted = FALSE and {ID} in (select A.{ID} from flatbook_public.{table} A left join flatbook_test.{table} B on A.{ID} = B.{ID} where B.{ID} is null)""".format(ID=columns['name'][0], table = table) 
+		
+		print('adding file to S3 {0}'.format(table))
+		DWH.execute( """
             copy into {s3_key}
             from (
                 {select_query}
@@ -132,63 +127,63 @@ for task in EXECUTION_TASKS:
 
 
 ###############################    Copy data from S3 into Flatbook     #####################################
-	table_schema = {'database':'prod_repl', 'schema':'flatbook_test', 'tablename':task['dwh_table']}
-	s3_key=FILE_KEY+'/{0}'.format(task['files'])+'.csv.gz'
-	#print(table_schema)
-	print('adding s3 to flatbook_test {0}'.format(task['dwh_table']))
-	DWH.execute("""
-    copy into {database}.{schema}.{tablename}
-    from 's3://{s3_bucket}/{s3_key}'
-    credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-    file_format=(
-        TYPE ='csv'
-        COMPRESSION={compression}
-        FIELD_DELIMITER =','
-        TIMESTAMP_FORMAT='YYYY-MM-DD HH24:MI:SS.FF3'
-        FIELD_OPTIONALLY_ENCLOSED_BY = '0x27'
-        NULL_IF = ('\\N', 'NULL', 'NUL', '', '\116') 
-        TRIM_SPACE=True)
-        PURGE = TRUE
-    """.format(database=table_schema['database'],
-               schema=table_schema['schema'],
-               tablename=table_schema['tablename'],
-               s3_key=s3_key,
-               s3_bucket=BUCKET_NAME,
-               aws_key_id=aws_key_id,
-               aws_secret_key=aws_secret_key,
-               aws_session_token=aws_session_token,
-               compression='GZIP'))
-
-	##Add Grants
-	DWH.execute("""
-		grant select on all tables in schema prod_repl.flatbook_test to role bi_team;
-		  """)
-	DWH.execute("""
-		grant select on all tables in schema prod_repl.flatbook_test to role metabase_readonly;
-		  """)
-	DWH.execute("""
-		grant select on all tables in schema prod_repl.flatbook_test to role prod_readonly;
-		  """)
-	DWH.execute("""
-		grant all on all tables in schema prod_repl.flatbook_test to role dwh_writeread;
-		  """)
-	DWH.execute("""
-		grant all on all tables in schema prod_repl.flatbook_test to role sysadmin;
-		  """)
-	DWH.execute("""
-		grant usage on schema prod_repl.flatbook_test to role bi_team;
-		  """)
-	DWH.execute("""
-		grant usage on schema prod_repl.flatbook_test to role metabase_readonly;
-		  """)
-	DWH.execute("""
-		grant usage on schema prod_repl.flatbook_test to role prod_readonly;
-		  """)
-	DWH.execute("""
-		grant all on schema prod_repl.flatbook_test to role dwh_writeread;
-		  """)
-	DWH.execute("""
-		grant all on schema prod_repl.flatbook_test to role sysadmin;
-		  """)
+		table_schema = {'database':'prod_repl', 'schema':'flatbook_test', 'tablename':table}
+		s3_key=FILE_KEY+'/{0}'.format(table)+'.csv.gz'
+		#print(table_schema)
+		print('adding s3 to flatbook_test {0}'.format(table))
+		DWH.execute("""
+    	copy into {database}.{schema}.{tablename}
+    	from 's3://{s3_bucket}/{s3_key}'
+    	credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    	file_format=(
+    	    TYPE ='csv'
+    	    COMPRESSION={compression}
+    	    FIELD_DELIMITER =','
+    	    TIMESTAMP_FORMAT='YYYY-MM-DD HH24:MI:SS.FF3'
+    	    FIELD_OPTIONALLY_ENCLOSED_BY = '0x27'
+    	    NULL_IF = ('\\N', 'NULL', 'NUL', '', '\116') 
+    	    TRIM_SPACE=True)
+    	    PURGE = TRUE
+    	""".format(database=table_schema['database'],
+    	           schema=table_schema['schema'],
+    	           tablename=table_schema['tablename'],
+    	           s3_key=s3_key,
+    	           s3_bucket=BUCKET_NAME,
+    	           aws_key_id=aws_key_id,
+    	           aws_secret_key=aws_secret_key,
+    	           aws_session_token=aws_session_token,
+    	           compression='GZIP'))
+	
+##Add Grants
+DWH.execute("""
+	grant select on all tables in schema prod_repl.flatbook_test to role bi_team;
+	  """)
+DWH.execute("""
+	grant select on all tables in schema prod_repl.flatbook_test to role metabase_readonly;
+	  """)
+DWH.execute("""
+	grant select on all tables in schema prod_repl.flatbook_test to role prod_readonly;
+	  """)
+DWH.execute("""
+	grant all on all tables in schema prod_repl.flatbook_test to role dwh_writeread;
+	  """)
+DWH.execute("""
+	grant all on all tables in schema prod_repl.flatbook_test to role sysadmin;
+	  """)
+DWH.execute("""
+	grant usage on schema prod_repl.flatbook_test to role bi_team;
+	  """)
+DWH.execute("""
+	grant usage on schema prod_repl.flatbook_test to role metabase_readonly;
+	  """)
+DWH.execute("""
+	grant usage on schema prod_repl.flatbook_test to role prod_readonly;
+	  """)
+DWH.execute("""
+	grant all on schema prod_repl.flatbook_test to role dwh_writeread;
+	  """)
+DWH.execute("""
+	grant all on schema prod_repl.flatbook_test to role sysadmin;
+	  """)
 
 
