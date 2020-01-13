@@ -50,6 +50,9 @@
 		            join dwh.airdna.daily_properties_new_latest pl
 		            	on pl.listing_type = 'Entire home/apt'
 		                and u.currency=pl.currency_native
+		                and pl.minimum_stay <= 4
+		                and pl.number_of_reviews > 5
+		                and pl.rating_overall > 60
 		                and least(coalesce(u.br_count, 0), 4) = least(coalesce(pl.bedrooms, 0), 4)
 		                and abs(u.lat - pl.latitude) + abs(u.long - pl.longitude) < 1
 		                and datediff(day, pl.report_date, current_date ) < 30 -- We skip dead comparables
