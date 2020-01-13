@@ -2,14 +2,13 @@ import os, argparse, time, datetime, hashlib
 import json
 import logging
 import table_schema
-from s3_hook import S3Hook
 from base import Base
 from util import Util
+from s3_hook import S3Hook
 from s3 import S3
-from sonder_snowflake import SonderSnowflake
-import pandas as pd
-import snowflake.connector
 from aws_hook import AwsHook
+from sonder_snowflake import SonderSnowflake
+
 
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 aws_key_id=aws_creds[0]
@@ -22,7 +21,7 @@ DWH = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
                       password=os.getenv('SNOWFLAKE_PASSWORD'),
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='SYSADMIN',
+                      role='PROD_WRITEREAD',
                       database='prod_repl',
                       schema='flatbook_test'
                       )  
@@ -68,7 +67,7 @@ for index, row in table_names.iterrows():
 			i = i + 1
 		column_string='("{first}'.format(first=table_schema['column'][0])+column_string1+')'
 
-#Running Create Table statement with modified column types
+##Running Create Table statement with modified column types
 		print('creating table {0}'.format(table))		
 		DWH.execute("""create table if not exists
 			prod_repl.flatbook_test.{tablename} {column_string}
@@ -76,6 +75,20 @@ for index, row in table_names.iterrows():
     	    ON_ERROR = CONTINUE) 
 			""".format(tablename=table,
 				column_string=column_string))
+
+##Dropping tables with schema changes so they can be recreated with new schema
+		DWH.execute("""desc table prod_repl.flatbook_test.{0}""".format(table))
+  
+		existing_columns = DWH.query_to_df("""select "name" from table(result_scan(last_query_id()))""")
+		existing_column_set = [row['name'] for index, row in columns.iterrows()]
+
+		if len(existing_column_set) != len(table_schema['column']):
+			DWH.execute("""drop table prod_repl.flatbook_test.{tablename};""".format(tablename=table)) 
+			DWH.execute("""create table if not exists
+			prod_repl.flatbook_test.{tablename} {column_string}
+    	    stage_copy_options = (SIZE_LIMIT = 4900000000
+    	    ON_ERROR = CONTINUE)""".format(tablename=table,
+					column_string=column_string))
 
 
 ###############################    Create CSV's in S3     #####################################
@@ -92,7 +105,7 @@ FILE_KEY = "staging_data"
 
 for task in EXECUTION_TASKS:
 	s3_key = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+task['files']+'.csv.gz'
-	select_query = """select * from prod_repl.flatbook_public."""+task['dwh_table']+""" where _fivetran_deleted = FALSE and _fivetran_synced > (select coalesce(max(_fivetran_synced::timestamp_ntz),'1900-01-01') from prod_repl.flatbook_test."""+task['dwh_table']+""")""" 
+	select_query = """select * from prod_repl.flatbook_public.{table} where _fivetran_deleted = FALSE and {ID} in (select A.{ID} from flatbook_public.{table} A left join flatbook_test.{table} B on A.{ID} = B.{ID} where B.{ID} is null)""".format(ID=columns['name'][0], table = task['dwh_table']) 
 	print('adding file to S3 {0}'.format(task['dwh_table']))
 	DWH.execute( """
             copy into {s3_key}
@@ -146,10 +159,36 @@ for task in EXECUTION_TASKS:
                aws_session_token=aws_session_token,
                compression='GZIP'))
 
-
-
-
-
-
+	##Add Grants
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role bi_team;
+		  """)
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role metabase_readonly;
+		  """)
+	DWH.execute("""
+		grant select on all tables in schema prod_repl.flatbook_test to role prod_readonly;
+		  """)
+	DWH.execute("""
+		grant all on all tables in schema prod_repl.flatbook_test to role dwh_writeread;
+		  """)
+	DWH.execute("""
+		grant all on all tables in schema prod_repl.flatbook_test to role sysadmin;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role bi_team;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role metabase_readonly;
+		  """)
+	DWH.execute("""
+		grant usage on schema prod_repl.flatbook_test to role prod_readonly;
+		  """)
+	DWH.execute("""
+		grant all on schema prod_repl.flatbook_test to role dwh_writeread;
+		  """)
+	DWH.execute("""
+		grant all on schema prod_repl.flatbook_test to role sysadmin;
+		  """)
 
 
