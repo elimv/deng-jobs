@@ -1,3 +1,10 @@
+{{
+    config(
+        materialized='incremental',
+        unique_key='line_item_id'
+    )
+}}
+
 with monthly_data as
 (
 with mu as
@@ -49,3 +56,7 @@ group by unit_id, date_trunc('month', check_in_dt)
 select
 md.*, bd.count_bookings as count_bookings
 from monthly_data md left join booking_data bd on md.unit_id = bd.unit_id and md.month_date = bd.check_in_month
+
+{% if is_incremental() %}
+  AND updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
+{% endif %}

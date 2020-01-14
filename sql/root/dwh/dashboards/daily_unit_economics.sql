@@ -1,3 +1,10 @@
+{{
+    config(
+        materialized='incremental',
+        unique_key='unit_id'
+    )
+}}
+
 WITH ue_financials AS (
 		SELECT
 			unit_id
@@ -20,9 +27,10 @@ WITH ue_financials AS (
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory = 'ha direct' THEN amount_usd END) as ha_costs
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory in ('electricity', 'gas', 'water', 'internet') THEN amount_usd END) as utilities
 			, SUM(CASE WHEN is_lac = false THEN amount_usd END) as contribution
+			, ue_trx.updated_at
 		FROM {{ ref('unit_economic_transactions') }} ue_trx
 		LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
-		GROUP BY 1,2
+		GROUP BY 1,2,ue_trx.updated_at
 	)
 
 	SELECT
@@ -51,8 +59,13 @@ WITH ue_financials AS (
 		- COALESCE(ha_costs,0)
 		- COALESCE(utilities,0) as other_direct_costs
 	, contribution
+	, f.updated_at
 	FROM {{ ref('unit_calendars') }} uc
         LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 	WHERE ((contribution is not null) OR (date_status is not null))
 	ORDER BY 2,1
+
+	{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}

@@ -1,3 +1,10 @@
+{{
+    config(
+        materialized='incremental',
+        unique_key='id'
+    )
+}}
+
 WITH FINANCIALS AS (
 
       SELECT --LET
@@ -15,6 +22,7 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
+      ,let_entries.updated_at
       FROM {{ source('flatbook', 'let_entries') }}
         LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
         LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
@@ -48,12 +56,13 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
+      ,let_entries.updated_at
       FROM {{ source('flatbook', 'let_entries') }}
         LEFT JOIN (SELECT id, type FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
-       GROUP BY 2,3,4,5,6,7,8,10,11,12,13,14
+       GROUP BY 2,3,4,5,6,7,8,10,11,12,13,14,15
 
     UNION ALL
 
@@ -72,6 +81,7 @@ WITH FINANCIALS AS (
       , i.quote_currency
       , null
       , null
+      ,fc.updated_at
       FROM {{ source('flatbook', 'flatbook_charges') }} fc
         LEFT JOIN {{ source('flatbook', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
@@ -91,7 +101,7 @@ WITH FINANCIALS AS (
         WHERE (i.state = 'dead')
           AND fc.paid = TRUE
           AND fc.name not in ('Tax Fee')
-        GROUP BY 1,2,4,12
+        GROUP BY 1,2,4,12,15
 
     UNION ALL
 
@@ -110,6 +120,7 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
+        ,dbr.updated_at
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
@@ -134,13 +145,18 @@ ue_trx as (
       ELSE 'n/a' END as inquiry_type
     , COALESCE(lac,FALSE) as is_lac
     , asset_type
+    ,f.updated_at
   FROM financials f
     LEFT JOIN  {{ source('flatbook', 'units') }} u on u.id = f.unit_id
 )
   SELECT
   ue_trx.*
-  , round(ue_trx.amount_native*1.0/COALESCE(fx.rate,1)*1.0,4)::real as amount_usd
+  , round(ue_trx.amount_native*COALESCE(fx.us_exchange_rate,1),4)::real as amount_usd
   FROM ue_trx
-  LEFT JOIN {{ source('utils', 'currency_exchange') }} fx on (case when ue_trx.date <= current_date
-    then fx.base = ue_trx.currency and fx.target = 'USD' and ue_trx.date = fx.dt
-    else fx.base = ue_trx.currency and fx.target = 'USD' and current_date = fx.dt end)
+  LEFT JOIN {{ref('dim_currency')}} fx on (case when ue_trx.date <= current_date
+    then fx.currency_code = ue_trx.currency and ue_trx.date = fx.date
+    else fx.currency_code = ue_trx.currency and current_date = fx.date end)
+
+  {% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
