@@ -1,7 +1,7 @@
 {{
     config(
         materialized='incremental',
-        unique_key='id'
+        unique_key='primary_key'
     )
 }}
 
@@ -22,7 +22,6 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      ,let_entries.updated_at
       FROM {{ source('flatbook', 'let_entries') }}
         LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
         LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
@@ -56,13 +55,12 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      ,let_entries.updated_at
       FROM {{ source('flatbook', 'let_entries') }}
         LEFT JOIN (SELECT id, type FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
-       GROUP BY 2,3,4,5,6,7,8,10,11,12,13,14,15
+       GROUP BY 2,3,4,5,6,7,8,10,11,12,13,14
 
     UNION ALL
 
@@ -81,7 +79,6 @@ WITH FINANCIALS AS (
       , i.quote_currency
       , null
       , null
-      ,fc.updated_at
       FROM {{ source('flatbook', 'flatbook_charges') }} fc
         LEFT JOIN {{ source('flatbook', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
@@ -101,7 +98,7 @@ WITH FINANCIALS AS (
         WHERE (i.state = 'dead')
           AND fc.paid = TRUE
           AND fc.name not in ('Tax Fee')
-        GROUP BY 1,2,4,12,15
+        GROUP BY 1,2,4,12
 
     UNION ALL
 
@@ -120,40 +117,42 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
-        ,dbr.updated_at
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
 
   ),
 ue_trx as (
-  SELECT
+  SELECT DISTINCT
       f.id
-    , date
-    , unit_id
-    , tx_type
-    , category
-    , subcategory
-    , title
-    , amount as amount_native
+    , f.date
+    , f.unit_id
+    , f.tx_type
+    , f.category
+    , f.subcategory
+    , f.title
+    , sum(f.amount) as amount_native
     , COALESCE(f.currency,u.currency) as currency
-    , COALESCE(amount_type,'n/a') as amount_type
-    , COALESCE(inquiry_id,flex_lease_id) as inquiry_id
+    , COALESCE(f.amount_type,'n/a') as amount_type
+    , COALESCE(f.inquiry_id,f.flex_lease_id) as inquiry_id
     , CASE
-      WHEN inquiry_id IS NOT NULL THEN 'booking'
-      WHEN flex_lease_id IS NOT NULL THEN 'guest lease'
+      WHEN f.inquiry_id IS NOT NULL THEN 'booking'
+      WHEN f.flex_lease_id IS NOT NULL THEN 'guest lease'
       ELSE 'n/a' END as inquiry_type
-    , COALESCE(lac,FALSE) as is_lac
-    , asset_type
-    ,f.updated_at
+    , COALESCE(f.lac,FALSE) as is_lac
+    , f.asset_type
   FROM financials f
     LEFT JOIN  {{ source('flatbook', 'units') }} u on u.id = f.unit_id
+    GROUP BY 1,2,3,4,5,6,7,9,10,11,12,13,14
 )
-  SELECT
+  SELECT DISTINCT
   ue_trx.*
+  , concat(ue_trx.id, ue_trx.date) as primary_key
   , round(ue_trx.amount_native*COALESCE(fx.us_exchange_rate,1),4)::real as amount_usd
+  , coalesce(l.updated_at, ue_trx.date) as updated_at
   FROM ue_trx
-  LEFT JOIN {{ref('dim_currency')}} fx on (case when ue_trx.date <= current_date
+  LEFT JOIN  {{ source('flatbook', 'let_entries') }} l on ue_trx.id = l.id 
+  LEFT JOIN dwh.core_data_models.dim_currency fx on (case when ue_trx.date <= current_date
     then fx.currency_code = ue_trx.currency and ue_trx.date = fx.date
     else fx.currency_code = ue_trx.currency and current_date = fx.date end)
 

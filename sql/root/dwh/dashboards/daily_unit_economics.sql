@@ -1,13 +1,14 @@
 {{
     config(
         materialized='incremental',
-        unique_key='unit_id'
+        unique_key='primary_key'
     )
 }}
 
 WITH ue_financials AS (
-		SELECT
-			unit_id
+		SELECT DISTINCT
+		ue_trx.primary_key
+			, unit_id
 			, date
 			, SUM(CASE WHEN tx_type = 'Revenue' THEN amount_usd END) as total_rev
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'short term' AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_net
@@ -27,14 +28,15 @@ WITH ue_financials AS (
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory = 'ha direct' THEN amount_usd END) as ha_costs
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory in ('electricity', 'gas', 'water', 'internet') THEN amount_usd END) as utilities
 			, SUM(CASE WHEN is_lac = false THEN amount_usd END) as contribution
-			, ue_trx.updated_at
+			, max(ue_trx.updated_at) as updated_at
 		FROM {{ ref('unit_economic_transactions') }} ue_trx
 		LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
-		GROUP BY 1,2,ue_trx.updated_at
+		GROUP BY 1,2,3
 	)
 
-	SELECT
-	uc.*
+	SELECT DISTINCT
+	coalesce(f.primary_key, concat(uc.unit_id, uc.date)) as primary_key
+	,uc.*
     , case when u.corporate_sales_booking = FALSE and uc.date_status = 'available_days' then 'st_available'
         when u.corporate_sales_booking = TRUE and uc.date_status = 'available_days' then 'lt_available'
         else uc.date_status end as date_status_adj
@@ -64,7 +66,6 @@ WITH ue_financials AS (
         LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 	WHERE ((contribution is not null) OR (date_status is not null))
-	ORDER BY 2,1
 
 	{% if is_incremental() %}
   AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 

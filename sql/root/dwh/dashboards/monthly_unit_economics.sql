@@ -1,7 +1,7 @@
 {{
     config(
         materialized='incremental',
-        unique_key='unit_id'
+        unique_key='primary_key'
     )
 }}
 
@@ -16,7 +16,7 @@ with mu as
     select distinct date_trunc('month', date) from {{ ref('unit_calendars') }} where date <= dateadd('month',12,date_trunc('month', CURRENT_DATE))
     )
 )
-select du.unit_id, date_trunc('month', date) as month_date,
+select concat(du.unit_id, date_trunc('month', date)) as primary_key, du.unit_id, date_trunc('month', date) as month_date,
 sum(total_rev)  as total_rev,
 sum(str_net) as str_net,
 sum(str_cleaning) as str_cleaning,
@@ -39,10 +39,10 @@ sum(case when date_status_adj = 'st_booked' or date_status_adj = 'lt_booked' the
 sum(case when date_status is null then 0 else 1 end) / (1.0 * extract( day from last_day(date_trunc('month', date)))) as implied_units,
 sum(case when date_status in ('Employee','Partner') then 1.0 else 0 end)/1.0::float as blocked_days,
 u.source as source, mu.is_mature as is_mature,
-du.updated_at
+max(du.updated_at) as updated_at
 from {{ ref('daily_unit_economics') }} du join  mu on mu.unit_id = du.unit_id
 and mu.year_month = date_trunc('month', date) join {{ ref('units_derived') }} u on u.id = du.unit_id
-group by 1,2, mu.is_mature, u.source, du.updated_at
+group by 1,2,3, mu.is_mature, u.source
 )
 ,
 booking_data as
