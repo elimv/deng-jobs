@@ -7,8 +7,7 @@
 
 WITH ue_financials AS (
 		SELECT DISTINCT
-		ue_trx.primary_key
-			, unit_id
+			 unit_id
 			, date
 			, SUM(CASE WHEN tx_type = 'Revenue' THEN amount_usd END) as total_rev
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'short term' AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_net
@@ -31,42 +30,50 @@ WITH ue_financials AS (
 			, max(ue_trx.updated_at) as updated_at
 		FROM {{ ref('unit_economic_transactions') }} ue_trx
 		LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
-		GROUP BY 1,2,3
+		GROUP BY 1,2
 	)
 
 	SELECT DISTINCT
-	coalesce(f.primary_key, concat(uc.unit_id, uc.date)) as primary_key
-	,uc.*
+	concat(uc.unit_id, uc.date) as primary_key
+	,uc.unit_id
+	,uc.date
+	,uc.date_status
+	,uc.date_status_old
+	,uc.days_on_str
     , case when u.corporate_sales_booking = FALSE and uc.date_status = 'available_days' then 'st_available'
         when u.corporate_sales_booking = TRUE and uc.date_status = 'available_days' then 'lt_available'
-        else uc.date_status end as date_status_adj
-	, total_rev
-	, str_net
-	, str_cleaning
-	, str_cancelled
-	, ltr
-	, rent
-	, total_direct_costs
-	, turnover
-	, channel_commission
-	, cc_fees
-	, customer_service
-	, ha_costs
-	, utilities
-	, COALESCE(total_direct_costs,0)
+        else uc.date_status end as date_status_adj 
+    ,max(uc.date_status_id) as date_status_id
+        ,sum( total_rev) as 
+        total_rev , sum( str_net) as 
+        str_net , sum( str_cleaning) as 
+        str_cleaning , sum( str_cancelled) as 
+        str_cancelled , sum( ltr) as 
+        ltr , sum( rent) as 
+        rent , sum( total_direct_costs) as 
+        total_direct_costs , sum( turnover) as 
+        turnover , sum( channel_commission) as 
+        channel_commission , sum( cc_fees) as 
+        cc_fees , sum( customer_service) as 
+        customer_service , sum( ha_costs) as 
+        ha_costs , sum( utilities) as 
+        utilities , sum( COALESCE(total_direct_costs,0)
 		- COALESCE(turnover,0)
 		- COALESCE(channel_commission,0)
 		- COALESCE(cc_fees,0)
 		- COALESCE(customer_service,0)
 		- COALESCE(ha_costs,0)
-		- COALESCE(utilities,0) as other_direct_costs
-	, contribution
+		- COALESCE(utilities,0)) as other_direct_costs
+	, sum(contribution) as contribution
 	, f.updated_at
 	FROM {{ ref('unit_calendars') }} uc
         LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 	WHERE ((contribution is not null) OR (date_status is not null))
+	
 
 	{% if is_incremental() %}
   AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
 {% endif %}
+
+GROUP BY 1,2,3,4,5,6,7, f.updated_at
