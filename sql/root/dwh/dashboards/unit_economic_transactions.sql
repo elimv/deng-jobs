@@ -7,8 +7,8 @@
 
 WITH FINANCIALS AS (
 
-      SELECT --LET
-      let_entries.id
+      SELECT DISTINCT--LET
+      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(let_entries.unit_id, 0), coalesce(inquiry_id, flex_lease_id, 0), coalesce(category, 'null'), coalesce(subcategory, 'null'), coalesce(title, 'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
       , date
       , tx_type
       , let_entries.unit_id
@@ -22,7 +22,8 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      FROM {{ source('flatbook', 'let_entries') }}
+      , let_entries.updated_at
+      FROM {{ source('flatbook', 'let_entries') }} 
         LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
         LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
           cr.booking_id = let_entries.inquiry_id
@@ -32,10 +33,14 @@ WITH FINANCIALS AS (
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory not in ('rent')
 
+{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
+
   UNION ALL
 
       SELECT --LET
-      min(let_entries.id) as id
+      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(let_entries.unit_id,0), coalesce(inquiry_id,0), coalesce(category,'null'), coalesce(subcategory,'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
       , date
       , tx_type
       , let_entries.unit_id
@@ -55,17 +60,23 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
+      ,max(let_entries.updated_at) as updated_at
       FROM {{ source('flatbook', 'let_entries') }}
         LEFT JOIN (SELECT id, type FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
-       GROUP BY 2,3,4,5,6,7,8,10,11,12,13,14
+
+{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
+
+       GROUP BY 1,2,3,4,5,6,7,8,10,11,12,13,14
 
     UNION ALL
 
       SELECT --CANCELLATION REVENUE
-      fc.inquiry_id
+      concat(COALESCE(fr.authorized_at::date,cancellation_date.max_date), 'Revenue', coalesce(unit_id,0), coalesce(fc.inquiry_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
       , COALESCE(fr.authorized_at::date,cancellation_date.max_date) AS cancellation_date
       , 'Revenue'
       , unit_id
@@ -79,6 +90,7 @@ WITH FINANCIALS AS (
       , i.quote_currency
       , null
       , null
+      , max(fc.updated_at) as updated_at
       FROM {{ source('flatbook', 'flatbook_charges') }} fc
         LEFT JOIN {{ source('flatbook', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
@@ -98,12 +110,17 @@ WITH FINANCIALS AS (
         WHERE (i.state = 'dead')
           AND fc.paid = TRUE
           AND fc.name not in ('Tax Fee')
-        GROUP BY 1,2,4,12
+
+{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
+
+        GROUP BY 1,2,4,5,12
 
     UNION ALL
 
         SELECT
-        dbr.id
+        concat(coalesce(dbr.booking_revenue_date,'null'), 'Revenue', coalesce(dbr.unit_id,0), coalesce(dbr.booking_id,0), 'cleaning revenue', 'cleaning revenue', 'cleaning revenue', 'Actual', FALSE) as primary_key
         , dbr.booking_revenue_date
         , 'Revenue'::text
         , dbr.unit_id
@@ -117,14 +134,19 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
+        , dbr.updated_at
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
 
+{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
+
   ),
 ue_trx as (
   SELECT DISTINCT
-      f.id
+      f.primary_key
     , f.date
     , f.unit_id
     , f.tx_type
@@ -141,21 +163,17 @@ ue_trx as (
       ELSE 'n/a' END as inquiry_type
     , COALESCE(f.lac,FALSE) as is_lac
     , f.asset_type
+    , max(f.updated_at) as updated_at
   FROM financials f
     LEFT JOIN  {{ source('flatbook', 'units') }} u on u.id = f.unit_id
     GROUP BY 1,2,3,4,5,6,7,9,10,11,12,13,14
 )
   SELECT DISTINCT
   ue_trx.*
-  , concat(ue_trx.id, ue_trx.date) as primary_key
   , round(ue_trx.amount_native*COALESCE(fx.us_exchange_rate,1),4)::real as amount_usd
-  , coalesce(l.updated_at, ue_trx.date) as updated_at
   FROM ue_trx
-  LEFT JOIN  {{ source('flatbook', 'let_entries') }} l on ue_trx.id = l.id 
   LEFT JOIN dwh.core_data_models.dim_currency fx on (case when ue_trx.date <= current_date
     then fx.currency_code = ue_trx.currency and ue_trx.date = fx.date
     else fx.currency_code = ue_trx.currency and current_date = fx.date end)
 
-  {% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
+
