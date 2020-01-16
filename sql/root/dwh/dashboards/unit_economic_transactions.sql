@@ -33,9 +33,6 @@ WITH FINANCIALS AS (
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory not in ('rent')
 
-{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
 
   UNION ALL
 
@@ -66,10 +63,6 @@ WITH FINANCIALS AS (
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
-
-{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
 
        GROUP BY 1,2,3,4,5,6,7,8,10,11,12,13,14
 
@@ -111,10 +104,6 @@ WITH FINANCIALS AS (
           AND fc.paid = TRUE
           AND fc.name not in ('Tax Fee')
 
-{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
-
         GROUP BY 1,2,4,5,12
 
     UNION ALL
@@ -138,10 +127,6 @@ WITH FINANCIALS AS (
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
-
-{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
 
   ),
 ue_trx as (
@@ -176,4 +161,7 @@ ue_trx as (
     then fx.currency_code = ue_trx.currency and ue_trx.date = fx.date
     else fx.currency_code = ue_trx.currency and current_date = fx.date end)
 
+{% if is_incremental() %}
+  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+{% endif %}
 
