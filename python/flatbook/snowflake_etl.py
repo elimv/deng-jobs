@@ -23,21 +23,21 @@ DWH = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
                       account='yq44389.us-east-1',
                       role='PROD_WRITEREAD',
                       database='prod_repl',
-                      schema='flatbook_test'
+                      schema='flatbook'
                       )  
 
 #Get Flatbook_Public Table Names
 
 DWH.execute("""
-	DROP TABLE IF EXISTS prod_repl.flatbook_test.table_names;""")
+	DROP TABLE IF EXISTS prod_repl.flatbook.table_names;""")
 
 DWH.execute("""
 	SHOW TABLES in prod_repl.flatbook_public;""")
 
 DWH.execute(""" 
-	CREATE TEMP TABLE prod_repl.flatbook_test.table_names as select "name" from table(result_scan(last_query_id()));""")
+	CREATE TEMP TABLE prod_repl.flatbook.table_names as select "name" from table(result_scan(last_query_id()));""")
 
-table_query = """SELECT * FROM prod_repl.flatbook_test.table_names;"""
+table_query = """SELECT * FROM prod_repl.flatbook.table_names;"""
 
 table_names = DWH.query_to_df(table_query)
 
@@ -70,22 +70,22 @@ for index, row in table_names.iterrows():
 ##Running Create Table statement with modified column types
 		print('creating table {0}'.format(table))		
 		DWH.execute("""create table if not exists
-			prod_repl.flatbook_test.{tablename} {column_string}
+			prod_repl.flatbook.{tablename} {column_string}
     	    stage_copy_options = (SIZE_LIMIT = 4900000000
     	    ON_ERROR = CONTINUE) 
 			""".format(tablename=table,
 				column_string=column_string))
 
 ##Dropping tables with schema changes so they can be recreated with new schema
-		DWH.execute("""desc table prod_repl.flatbook_test.{0}""".format(table))
+		DWH.execute("""desc table prod_repl.flatbook.{0}""".format(table))
   
 		existing_columns = DWH.query_to_df("""select "name" from table(result_scan(last_query_id()))""")
 		existing_column_set = [row['name'] for index, row in columns.iterrows()]
 
 		if len(existing_column_set) != len(table_schema['column']):
-			DWH.execute("""drop table prod_repl.flatbook_test.{tablename};""".format(tablename=table)) 
+			DWH.execute("""drop table prod_repl.flatbook.{tablename};""".format(tablename=table)) 
 			DWH.execute("""create table if not exists
-			prod_repl.flatbook_test.{tablename} {column_string}
+			prod_repl.flatbook.{tablename} {column_string}
     	    stage_copy_options = (SIZE_LIMIT = 4900000000
     	    ON_ERROR = CONTINUE)""".format(tablename=table,
 					column_string=column_string))
@@ -99,7 +99,7 @@ for index, row in table_names.iterrows():
 		FILE_KEY = "staging_data"
 		s3_key = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+table+'.csv.gz'
 		
-		select_query = """select * from prod_repl.flatbook_public.{table} where _fivetran_deleted = FALSE and {ID} in (select A.{ID} from flatbook_public.{table} A left join flatbook_test.{table} B on A.{ID} = B.{ID} where B.{ID} is null)""".format(ID=columns['name'][0], table = table) 
+		select_query = """select * from prod_repl.flatbook_public.{table} where _fivetran_deleted = FALSE and {ID} in (select A.{ID} from flatbook_public.{table} A left join flatbook.{table} B on A.{ID} = B.{ID} where B.{ID} is null)""".format(ID=columns['name'][0], table = table) 
 		
 		print('adding file to S3 {0}'.format(table))
 		DWH.execute( """
@@ -127,10 +127,10 @@ for index, row in table_names.iterrows():
 
 
 ###############################    Copy data from S3 into Flatbook     #####################################
-		table_schema = {'database':'prod_repl', 'schema':'flatbook_test', 'tablename':table}
+		table_schema = {'database':'prod_repl', 'schema':'flatbook', 'tablename':table}
 		s3_key=FILE_KEY+'/{0}'.format(table)+'.csv.gz'
 		#print(table_schema)
-		print('adding s3 to flatbook_test {0}'.format(table))
+		print('adding s3 to flatbook {0}'.format(table))
 		DWH.execute("""
     	copy into {database}.{schema}.{tablename}
     	from 's3://{s3_bucket}/{s3_key}'
@@ -153,37 +153,43 @@ for index, row in table_names.iterrows():
     	           aws_secret_key=aws_secret_key,
     	           aws_session_token=aws_session_token,
     	           compression='GZIP'))
-	
-##Add Grants
+################### Remove Deleted Data ###################################
+
+		delete_query = """delete from prod_repl.flatbook.{table} where {ID} in (select {ID} from flatbook_public.{table} where _fivetran_deleted = TRUE)""".format(ID=columns['name'][0], table = table) 		
+
+		print('removing deleted rows {0}'.format(table))
+		DWH.execute("""{delete_query}""".format(delete_query=delete_query))
+
+################### Add Grants ############################################
 DWH.execute("""
-	grant select on all tables in schema prod_repl.flatbook_test to role bi_team;
+	grant select on all tables in schema prod_repl.flatbook to role bi_team;
 	  """)
 DWH.execute("""
-	grant select on all tables in schema prod_repl.flatbook_test to role metabase_readonly;
+	grant select on all tables in schema prod_repl.flatbook to role metabase_readonly;
 	  """)
 DWH.execute("""
-	grant select on all tables in schema prod_repl.flatbook_test to role prod_readonly;
+	grant select on all tables in schema prod_repl.flatbook to role prod_readonly;
 	  """)
 DWH.execute("""
-	grant all on all tables in schema prod_repl.flatbook_test to role dwh_writeread;
+	grant all on all tables in schema prod_repl.flatbook to role dwh_writeread;
 	  """)
 DWH.execute("""
-	grant all on all tables in schema prod_repl.flatbook_test to role sysadmin;
+	grant all on all tables in schema prod_repl.flatbook to role sysadmin;
 	  """)
 DWH.execute("""
-	grant usage on schema prod_repl.flatbook_test to role bi_team;
+	grant usage on schema prod_repl.flatbook to role bi_team;
 	  """)
 DWH.execute("""
-	grant usage on schema prod_repl.flatbook_test to role metabase_readonly;
+	grant usage on schema prod_repl.flatbook to role metabase_readonly;
 	  """)
 DWH.execute("""
-	grant usage on schema prod_repl.flatbook_test to role prod_readonly;
+	grant usage on schema prod_repl.flatbook to role prod_readonly;
 	  """)
 DWH.execute("""
-	grant all on schema prod_repl.flatbook_test to role dwh_writeread;
+	grant all on schema prod_repl.flatbook to role dwh_writeread;
 	  """)
 DWH.execute("""
-	grant all on schema prod_repl.flatbook_test to role sysadmin;
+	grant all on schema prod_repl.flatbook to role sysadmin;
 	  """)
 
 
