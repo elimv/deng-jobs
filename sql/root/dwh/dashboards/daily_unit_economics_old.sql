@@ -7,10 +7,7 @@ WITH ue_financials AS (
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cleaning revenue' THEN amount_usd END) as str_cleaning
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cancellation revenue' THEN amount_usd END) as str_cancelled
 				, COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND category = 'guest lease' THEN amount_usd END),0) +
-				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'corporate' THEN amount_usd END),0) +
-				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'short term' THEN amount_usd END),0) +
-				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cleaning revenue' THEN amount_usd END),0) +
-				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cancellation revenue' THEN amount_usd END),0) ltr
+				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'corporate' THEN amount_usd END),0) as ltr
 			, SUM(CASE WHEN tx_type in ('Expense','COGS') and category in ('cost of sales') THEN amount_usd END) as rent
 			, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND category not in ('cost of sales') THEN amount_usd END) as total_direct_costs
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND category = 'turnover' THEN amount_usd END) as turnover
