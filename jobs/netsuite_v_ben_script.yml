@@ -1,8 +1,7 @@
 dag:
   dag_args:
     dag_name: netsuite_ben_comparison
-    #scheduler_interval: '30 */12 * * *'
-    scheduler_interval: 'weekly'
+    scheduler_interval: '30 */12 * * *'
     description: "Netsuite Ben Comparision"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
