@@ -65,7 +65,7 @@ WITH ue_financials AS (
 		- COALESCE(ha_costs,0)
 		- COALESCE(utilities,0)) as other_direct_costs
 	, sum(contribution) as contribution
-	, f.updated_at
+	, coalesce(f.updated_at, uc.date) as updated_at
 	FROM {{ ref('unit_calendars') }} uc
         LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
@@ -76,4 +76,4 @@ WITH ue_financials AS (
   AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
 {% endif %}
 
-GROUP BY 1,2,3,4,5,6,7, f.updated_at
+GROUP BY 1,2,3,4,5,6,7, updated_at
