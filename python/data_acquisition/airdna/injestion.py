@@ -107,11 +107,11 @@ def main():
                 # upload the files into relavant staging table w/ out the report_date column
                 DWH.load_csv_from_s3(staging_schema,
                                      s3_bucket=BUCKET_NAME,
-                                     s3_key=s3_key,
-                                     file_format='DWH.STAGING.AIRDNA_ETL',
-                                     on_error='continue',
-                                     date_format='AUTO',
-                                     time_format='AUTO')
+                                     s3_key=s3_key)
+                #file_format='DWH.STAGING.AIRDNA_ETL',
+                #on_error='continue',
+                #date_format='AUTO',
+                #time_format='AUTO)
                 print(s3_key)
                 print(report_date)
                 DWH.execute_sql("""
