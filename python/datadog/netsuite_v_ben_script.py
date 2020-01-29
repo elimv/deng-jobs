@@ -12,28 +12,23 @@ DWH_SNOWFLAKE = SonderSnowflake(database='dwh',
                                 user=os.getenv('SNOWFLAKE_USER'),
                                 password=os.getenv("SNOWFLAKE_PASSWORD"))
 DD_HOOK = DatadogHook()
-METRIC_NAME = 'revenue.ben.ns.diff'
-MAX_DIFF = 5.0
+BEN_NS_DIFF_METRIC_NAME = 'revenue.ben.ns.diff'
+NS_TOTAL_MERIC_NAME = 'revenue.ns.total'
+BEN_TOTAL_METRIC_NAME = 'revenue.ben.total'
 
 
 def sql_query_reader(file):
     query = open(file, 'r')
     query = query.read()
     sql_file = DWH_SNOWFLAKE.execute(query)
-
     return sql_file
-
-
-def is_there_discrepancy_between_revenue(diff):
-    if diff < float(MAX_DIFF) and diff > float(-MAX_DIFF):
-        return False
-    else:
-        return True
 
 
 def main():
     data_pull = pd.DataFrame(sql_query_reader(SQL_QUERY))
 
+    ns_total_sum = 0
+    ns_ben_sum = 0
     for index, row in data_pull.iterrows():
         booked_date = row[0]
         city = row[1]
@@ -42,18 +37,17 @@ def main():
         channel = row[4]
         item_type = row[5]
         diff = row[6]
+        ns_total_sum += ns_total
+        ns_ben_sum += ben_total
 
-        if is_there_discrepancy_between_revenue(diff):
-            tags = {
-                'channel': channel,
-                'line_item_type': item_type,
-                'city': city
-            }
-            #DD_HOOK.send_metric(METRIC_NAME, abs(diff), tags=tags)
-            LOG.info(
-                "Descrepancy between revenue found. Sent metric to datadog. booked_date: {} city: {} ben_total: {} ns_total: {} item_type: {} diff: {}"
-                .format(booked_date, city, ben_total, ns_total, item_type,
-                        diff))
+        LOG.info(city, channel, ben_total, ns_total)
+        tags = {'channel': channel, 'line_item_type': item_type, 'city': city}
+        DD_HOOK.send_metric(BEN_NS_DIFF_METRIC_NAME, abs(diff), tags=tags)
+
+    DD_HOOK.send_metric(BEN_TOTAL_METRIC_NAME, ben_total_sum)
+    LOG.info(city, channel, ben_total, ben_total_sum)
+    DD_HOOK.send_metric(NS_TOTAL_MERIC_NAME, ns_total_sum)
+    LOG.info(city, channel, ben_total, ns_total_sum)
 
 
 if __name__ == "__main__":
