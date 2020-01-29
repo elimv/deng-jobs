@@ -213,10 +213,7 @@ def main():
                                    'bookingcom_data.csv',
                                    aws_key_id=aws_creds[0],
                                    aws_secret_key=aws_creds[1],
-                                   aws_session_token=aws_creds[2],
-                                   date_format='AUTO',
-                                   time_format='AUTO',
-                                   compression='NONE')
+                                   aws_session_token=aws_creds[2])
 
 
 if __name__ == "__main__":
