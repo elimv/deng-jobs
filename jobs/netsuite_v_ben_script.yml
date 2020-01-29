@@ -7,8 +7,8 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 0
-    email:
-      - slack-money-eng-alerts
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: netsuite_ben_script
       command: '/bin/bash -c "cd python/datadog && python netsuite_v_ben_script.py"'
