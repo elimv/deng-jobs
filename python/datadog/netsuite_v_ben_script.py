@@ -28,7 +28,7 @@ def main():
     data_pull = pd.DataFrame(sql_query_reader(SQL_QUERY))
 
     ns_total_sum = 0
-    ns_ben_sum = 0
+    ben_total_sum = 0
     for index, row in data_pull.iterrows():
         booked_date = row[0]
         city = row[1]
@@ -38,16 +38,20 @@ def main():
         item_type = row[5]
         diff = row[6]
         ns_total_sum += ns_total
-        ns_ben_sum += ben_total
+        ben_total_sum += ben_total
 
-        LOG.info(city, channel, ben_total, ns_total)
+        LOG.info("city: {} channel: {} ben_total: {} ns_total: {}".format(
+            city, channel, str(ben_total), str(ns_total)))
+
         tags = {'channel': channel, 'line_item_type': item_type, 'city': city}
-        DD_HOOK.send_metric(BEN_NS_DIFF_METRIC_NAME, abs(diff), tags=tags)
+        ADD_HOOK.send_metric(BEN_NS_DIFF_METRIC_NAME, abs(diff), tags=tags)
 
     DD_HOOK.send_metric(BEN_TOTAL_METRIC_NAME, ben_total_sum)
-    LOG.info(city, channel, ben_total, ben_total_sum)
+    LOG.info("city: {} channel:{} ben_total_sum:{}".format(
+        city, channel, str(ben_total_sum)))
     DD_HOOK.send_metric(NS_TOTAL_MERIC_NAME, ns_total_sum)
-    LOG.info(city, channel, ben_total, ns_total_sum)
+    LOG.info("city: {} channel:{} ns_total_sum:{}".format(
+        city, channel, str(ns_total_sum)))
 
 
 if __name__ == "__main__":
