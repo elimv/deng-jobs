@@ -1,0 +1,50 @@
+select
+	subscriber_prop_id,
+	comp_set_id,
+	currency_code,
+	as_of_date,
+	stay_date,
+	source_detail_code,
+	market_segment_detail_code,
+	hotel_arrivals,
+	hotel_nights_arriving,
+	hotel_room_nights,
+	hotel_revenue,
+	market_arrivals,
+	market_nights_arriving,
+	market_room_nights,
+	market_revenue,
+	hotel_lead_time_same_day,
+	hotel_lead_time_1_3_days,
+	hotel_lead_time_4_7_days,
+	hotel_lead_time_8_14_days,
+	hotel_lead_time_15_30_days,
+	hotel_lead_time_31_days,
+	market_lead_time_same_day,
+	market_lead_time_1_3_days,
+	market_lead_time_4_7_days,
+	market_lead_time_8_14_days,
+	market_lead_time_15_30_days,
+	market_lead_time_31_days,
+	file_ref_datetime_str,
+	dw_load_date
+from dwh.demand360.standard_h
+where 1=1
+--and file_ref_datetime_str in ('20200128_170016','20200124_170000','20200121_170012','20200117_170000','20200114_170011')
+--and file_ref_datetime_str in ('20200110_170000','20200107_170023','20200103_170000','20191231_170016','20191227_170000')
+--and file_ref_datetime_str in ('20191224_170015','20191220_170001','20191217_170014','20191213_170000','20191210_170016')
+--and file_ref_datetime_str in ('20191206_170001','20191203_170009','20191129_170000','20191126_170017','20191122_170000')
+--and file_ref_datetime_str in ('20191119_170028','20191115_170000','20191112_170033','20191108_170000','20191105_170015')
+--and file_ref_datetime_str in ('20191101_170000','20191029_170003','20191025_170000','20191024_000000','20191022_170003')
+--and file_ref_datetime_str in ('20191017_000000','20191010_000000','20191003_000000','20190926_000000','20190919_000000')
+--and file_ref_datetime_str in ('20190912_000000','20190905_000000','20190829_000000','20190822_000000','20190815_000000')
+--and file_ref_datetime_str in ('20190808_000000','20190801_000000','20190725_000000','20190718_000000','20190711_000000')
+--and file_ref_datetime_str in ('20190704_000000','20190627_000000','20190620_000000','20190613_000000','20190606_000000')
+--and file_ref_datetime_str in ('20190530_000000','20190523_000000','20190516_000000','20190509_000000','20190502_000000')
+--and file_ref_datetime_str in ('20190425_000000','20190418_000000','20190411_000000','20190404_000000','20190328_000000')
+--and file_ref_datetime_str in ('20190321_000000','20190314_000000','20190307_000000','20190228_000000','20190221_000000')
+--and file_ref_datetime_str in ('20190214_000000','20190207_000000','20190131_000000','20190124_000000','20190117_000000')
+--and file_ref_datetime_str in ('20190110_000000','20190103_000000','20181227_000000','20181220_000000','20181213_000000')
+--and file_ref_datetime_str in ('20181206_000000','20181129_000000','20181122_000000','20181115_000000','20181108_000000')
+--and file_ref_datetime_str in ('20181101_000000')
+and dw_load_date = (select max(dw_load_date) from dwh.demand360.standard_h)
