@@ -98,9 +98,12 @@ class AirdnaDispatcher():
                 source_key)
 
             if destination_bucket_keys is not None:
-                self._move_object_to_destinations(source_key,
-                                                  destination_bucket_keys,
-                                                  self.source_bucket_name)
+                try:
+                    self._move_object_to_destinations(source_key,
+                                                      destination_bucket_keys,
+                                                      self.source_bucket_name)
+                except Exception as e:
+                    print(e)
             else:
                 files_with_unexpected_names = True
         if files_with_unexpected_names is True:
