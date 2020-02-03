@@ -35,17 +35,14 @@ class AirdnaDispatcher():
             print("Working on source: {}/{} and destination_key: {}/{}".format(
                 source_bucket_name, source_bucket_key, destination_bucket_name,
                 destination_bucket_key))
-            response = self.s3_hook.copy_object(source_bucket_key,
-                                                destination_bucket_key,
-                                                source_bucket_name,
-                                                destination_bucket_name)
+            response = self.s3_hook.copy(source_bucket_key,
+                                         destination_bucket_key,
+                                         source_bucket_name,
+                                         destination_bucket_name)
 
-            if response['ResponseMetadata']['HTTPStatusCode'] != 200:
-                raise e
-            else:
-                print("Copied {}/{} to {}".format(source_bucket_name,
-                                                  source_bucket_key,
-                                                  destination_bucket_key))
+            print("Copied {}/{} to {}".format(source_bucket_name,
+                                              source_bucket_key,
+                                              destination_bucket_key))
 
         response = self.s3_hook.delete_objects(source_bucket_name,
                                                source_bucket_key)
@@ -103,7 +100,7 @@ class AirdnaDispatcher():
                                                       destination_bucket_keys,
                                                       self.source_bucket_name)
                 except Exception as e:
-                    print(e)
+                    raise e
             else:
                 files_with_unexpected_names = True
         if files_with_unexpected_names is True:
