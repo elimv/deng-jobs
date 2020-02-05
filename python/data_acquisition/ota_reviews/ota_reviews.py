@@ -109,6 +109,10 @@ def main():
     bookingcom_data['accuracy_score'] = None
     bookingcom_data['checkin_score'] = None
     bookingcom_data['communication_score'] = None
+    bookingcom_data['reviewer_name'] = bookingcom_data['reviewer/name']
+    bookingcom_data['reply_last_change_timestamp'] = bookingcom_data[
+        'reply/last_change_timestamp']
+    bookingcom_data['reply_text'] = bookingcom_data['reply/text']
 
     del bookingcom_data['last_change_timestamp']
     del bookingcom_data['scoring/clean']
@@ -126,7 +130,6 @@ def main():
     del bookingcom_data['reviewer/is_genius']
     del bookingcom_data['reviewer']
     del bookingcom_data['reviewer/name']
-    del bookingcom_data['reply']
     del bookingcom_data['reservation_id']
     del bookingcom_data['url']
     del bookingcom_data['content']
@@ -174,6 +177,7 @@ def main():
         'cleanliness_score', 'comfort_score', 'facilities_score',
         'location_score', 'staff_score', 'value_score', 'accuracy_score',
         'checkin_score', 'communication_score', 'overall_review_score',
+        'reviewer_name', 'reply', 'reply_last_change_timestamp', 'reply_text',
         'upload_date'
     ]]
 
@@ -190,7 +194,8 @@ def main():
             'cleanliness_score', 'comfort_score', 'facilities_score',
             'location_score', 'staff_score', 'value_score', 'accuracy_score',
             'checkin_score', 'communication_score', 'overall_review_score',
-            'upload_date'
+            'reviewer_name', 'reply', 'reply_last_change_timestamp',
+            'reply_text', 'upload_date'
         ])
 
     dedupe_columns = ['external_booking_id']
@@ -207,15 +212,12 @@ def main():
               'bookingcom_data.csv').put(Body=csv_buffer.getvalue())
 
     # Using aws_hook just to export aws creds as env variables.
-
     dwh_snowflake.load_csv_from_s3(json_schema,
                                    'ota-reviews-data',
                                    'bookingcom_data.csv',
                                    aws_key_id=aws_creds[0],
                                    aws_secret_key=aws_creds[1],
                                    aws_session_token=aws_creds[2],
-                                   date_format='AUTO',
-                                   time_format='AUTO',
                                    compression='NONE')
 
 

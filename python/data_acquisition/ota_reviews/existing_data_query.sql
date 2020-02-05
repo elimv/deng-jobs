@@ -25,7 +25,10 @@ accuracy_score,
 checkin_score,
 communication_score,
 overall_review_score,
+reviewer_name,
+reply,
+reply_last_change_timestamp,
+reply_text,
 upload_date
-
 FROM 
 prod_repl.dashboards.ota_reviews

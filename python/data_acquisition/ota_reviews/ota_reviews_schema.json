@@ -1,5 +1,5 @@
 {
-  "database": "prod_repl", 
+  "database": "prod_repl",
   "schema": "DASHBOARDS",
   "tablename": "OTA_REVIEWS",
   "columns": [
@@ -29,6 +29,10 @@
     ["checkin_score", "number(10, 2)"],
     ["communication_score", "number(10, 2)"],
     ["overall_review_score", "number(10, 2)"],
+    ["reviewer_name", "text"],
+    ["reply", "text"],
+    ["reply_last_change_timestamp", "timestamp without time zone"],
+    ["reply_text", "text"],
     ["upload_date", "date"]
 
   ],
