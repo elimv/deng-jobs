@@ -63,6 +63,14 @@ def load_sonder_mue_data():
         df['approx_dead_date'], format='%Y-%m-%d', errors='coerce'
     )
 
+    """Note: approx_dead_date is pulled from a truncate and load table
+    that does not maintain a history of unit level changes. As of Feb 2020,
+    there are a total of 103 units that apppear to have shifted from a "dead"
+    status back to some form of live status for all time. Thus, there is a potential 
+    for "dead" units to disappear entirely from this analysis depending on when the 
+    script is run, or for a unit to have an approx_dead_date, change to live, 
+    and then receive a new approx_dead_date later on."""
+
     # setting NaT to 2099-12-31 to facilitate equality comparisons
     df.loc[df['approx_dead_date'].isnull(), 'approx_dead_date'] = datetime.date(2099, 12, 31)
 
