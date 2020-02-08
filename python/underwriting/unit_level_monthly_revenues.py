@@ -65,11 +65,7 @@ def load_sonder_mue_data():
 
     """Note: approx_dead_date is pulled from a truncate and load table
     that does not maintain a history of unit level changes. As of Feb 2020,
-<<<<<<< HEAD
     there are a total of 92 units that apppear to have shifted from a "dead"
-=======
-    there are a total of 103 units that apppear to have shifted from a "dead"
->>>>>>> adding comment
     status back to some form of live status for all time. Thus, there is a potential 
     for "dead" units to disappear entirely from this analysis depending on when the 
     script is run, or for a unit to have an approx_dead_date, change to live, 
