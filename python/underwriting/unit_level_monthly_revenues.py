@@ -452,7 +452,6 @@ def main():
 	raw_df12 = tabulate_unit_monthly_revpars(raw_df11)
 	final_df = remove_dead_units(raw_df12)	
 
-
 	#fill NaN values with 0
 	values = {'official_str_revenue_usd': 0, 'official_str_revenue_native': 0, 'official_bookable_days':0, 'occupancy_rate': 0, 'unadjusted_revpar_usd': 0, 'unadjusted_revpar_native': 0, 
 				'deseasonalized_revpar_native':0, 'deseasonalized_revpar_usd': 0, 'deramped_revpar_native': 0, 'deramped_revpar_usd': 0, 'fully_adjusted_revpar_usd': 0, 'fully_adjusted_revpar_native': 0,
