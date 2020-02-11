@@ -8,7 +8,7 @@
 WITH FINANCIALS AS (
 
       SELECT DISTINCT--LET
-      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(let_entries.unit_id, 0), coalesce(inquiry_id, flex_lease_id, 0), coalesce(category, 'null'), coalesce(subcategory, 'null'), coalesce(title, 'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
+      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(inquiry_id, flex_lease_id, let_entries.unit_id,0), coalesce(category, 'null'), coalesce(subcategory, 'null'), coalesce(title, 'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
       , date
       , tx_type
       , let_entries.unit_id
@@ -37,7 +37,7 @@ WITH FINANCIALS AS (
   UNION ALL
 
       SELECT --LET
-      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(let_entries.unit_id,0), coalesce(inquiry_id,0), coalesce(category,'null'), coalesce(subcategory,'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
+      concat(coalesce(date, 'null'), coalesce(tx_type, 'null'), coalesce(inquiry_id,let_entries.unit_id,0), coalesce(category,'null'), coalesce(subcategory,'null'), coalesce(lac, false), coalesce(amount_type, 'null'), coalesce(asset_type,'null')) as primary_key
       , date
       , tx_type
       , let_entries.unit_id
@@ -69,7 +69,7 @@ WITH FINANCIALS AS (
     UNION ALL
 
       SELECT --CANCELLATION REVENUE
-      concat(COALESCE(fr.authorized_at::date,cancellation_date.max_date), 'Revenue', coalesce(unit_id,0), coalesce(fc.inquiry_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
+      concat(COALESCE(fr.authorized_at::date,cancellation_date.max_date), 'Revenue', coalesce(fc.inquiry_id,unit_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
       , COALESCE(fr.authorized_at::date,cancellation_date.max_date) AS cancellation_date
       , 'Revenue'
       , unit_id
@@ -109,7 +109,7 @@ WITH FINANCIALS AS (
     UNION ALL
 
         SELECT
-        concat(coalesce(dbr.booking_revenue_date,'null'), 'Revenue', coalesce(dbr.unit_id,0), coalesce(dbr.booking_id,0), 'cleaning revenue', 'cleaning revenue', 'cleaning revenue', 'Actual', FALSE) as primary_key
+        concat(coalesce(dbr.booking_revenue_date,'null'), 'Revenue', coalesce(dbr.booking_id,dbr.unit_id,0), 'cleaning revenue', 'cleaning revenue', 'cleaning revenue', 'Actual', FALSE) as primary_key
         , dbr.booking_revenue_date
         , 'Revenue'::text
         , dbr.unit_id

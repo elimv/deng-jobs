@@ -24,7 +24,7 @@ union all
   , round(ue_trx.amount_native*COALESCE(fx.us_exchange_rate,1),4)::real as amount_usd
   FROM {{ ref('unit_economic_transactions_stage') }} ue_trx
   LEFT JOIN dwh.core_data_models.dim_currency fx on
-    fx.currency_code = ue_trx.currency and current_date = fx.date
+    fx.currency_code = ue_trx.currency and dateadd('day',-1,current_date) = fx.date
      where ue_trx.date > current_date
 
      {% if is_incremental() %}
