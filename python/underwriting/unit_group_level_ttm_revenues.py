@@ -120,6 +120,8 @@ def main():
 	del df['occupancy_rate']
 	del df['is_live']
 	del df['month']
+	del df['ramp_month']
+	del df['ramp_index']
 	del df['availability_start_date']
 	del df['seasonality_index']
 	del df['official_bookable_days']
