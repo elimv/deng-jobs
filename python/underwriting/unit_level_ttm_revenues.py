@@ -203,12 +203,12 @@ def main():
 	csv_buffer = StringIO()
 	final_data_to_load.to_csv(csv_buffer, sep=',', index=False)
 	S3.Object('underwriting-data',
-			  'unit-revenues/unit_level_ttm_revenues.csv').put(Body=csv_buffer.getvalue())
+			  'investment_analyst_database/unit-revenues/unit_level_ttm_revenues.csv').put(Body=csv_buffer.getvalue())
 
 	# Using aws_hook just to export aws creds as env variables.
 	dwh_snowflake.load_csv_from_s3(json_schema,
 								   'underwriting-data',
-								   'unit-revenues/unit_level_ttm_revenues.csv',
+								   'investment_analyst_database/unit-revenues/unit_level_ttm_revenues.csv',
 								   #aws_key_id=AWS_CREDS[0],
 								   #aws_secret_key=AWS_CREDS[1],
 								   #aws_session_token=AWS_CREDS[2],
