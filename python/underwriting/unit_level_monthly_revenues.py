@@ -29,7 +29,7 @@ S3_KEY = 'investment_analyst_database/unit-revenues/unit_level_monthly_revenues.
 def sql_query_reader(file):
     query = open(file, 'r')
     query = query.read()
-    sql_file = dwh_snowflake.execute(query)
+    sql_file = pd.DataFrame(dwh_snowflake.execute(query))
 
     return sql_file
 
@@ -48,7 +48,7 @@ def load_sonder_mue_data():
     Returns:
         pandas.DataFrame: monthly unit economics data
     """
-    df = pd.DataFrame(sql_query_reader(MUE_DATA),
+    df = (sql_query_reader(MUE_DATA),
                                    columns=[
                                        'unit_id','month_date', 'building_bed_sleep_id', 'city',
                                        'br_count', 'sleeps', 'availability_start_date',

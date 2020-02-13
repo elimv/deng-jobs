@@ -29,7 +29,7 @@ S3_KEY = 'investment_analyst_database/unit-revenues/unit_level_ttm_revenues.csv'
 def sql_query_reader(file):
 	query = open(file, 'r')
 	query = query.read()
-	sql_file = dwh_snowflake.execute(query)
+	sql_file = pd.DataFrame(dwh_snowflake.execute(query))
 
 	return sql_file
 
@@ -114,7 +114,7 @@ def main():
 
 	pd.set_option('display.max_columns', 50)
 
-	base_dataframe = pd.DataFrame(sql_query_reader(BASE_DATA),
+	base_dataframe = (sql_query_reader(BASE_DATA),
 		columns=[
 			'unit_id', 'month_date','building_bed_sleep_id','city', 'br_count','sleeps','availability_start_date',
 			'approx_dead_date','currency','booked_days','bookable_days','occupancy_rate','is_live','ramp_month','ramp_index',
