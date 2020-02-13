@@ -1,0 +1,1 @@
+TRUNCATE TABLE staging.availability_history_aggregation

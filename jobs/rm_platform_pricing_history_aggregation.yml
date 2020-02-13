@@ -1,0 +1,28 @@
+dag:
+  dag_args:
+    dag_name: rm_platform_pricing_history_aggregation
+    scheduler_interval: '0 0 * * *'
+    description: "Pricing History Aggregation"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - binay.jena@sonder.com
+      - dhruv.tyagi@sonder.com
+      - robbie.schneidman@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: pricing_history_aggregation_staging
+      command: '/bin/bash -c "cd python/rm_platform && python rm_platform_pricing_history_aggregation.py"'
+  execution_order:
+    - rm_platform_pricing_history_aggregation
+  env:
+    - FLATBOOK_DB_USER
+    - FLATBOOK_DB_PASSWORD
+    - PRICING_DB_USER
+    - PRICING_DB_PASSWORD
+    - CONFIG_ENV: prod

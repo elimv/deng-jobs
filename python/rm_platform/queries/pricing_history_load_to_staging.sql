@@ -4,7 +4,7 @@ COPY (
     from
         date_pricing_changes
     where
-        created_at < current_date and price_date >= current_date
+        created_at <= '{{snapshot_date}}'::timestamp and price_date >= '{{snapshot_date}}'::timestamp
     ORDER BY
         unit_id, date_pricing_changes.price_date, created_at DESC
 ) to stdout with csv header

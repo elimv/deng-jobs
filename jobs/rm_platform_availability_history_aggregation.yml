@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: pricing_history_aggregation_staging
+    dag_name: rm_platform_availability_history_aggregation
     scheduler_interval: '0 0 * * *'
-    description: "Pricing History Aggregation Staging"
+    description: "Availability History Aggregation"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
@@ -17,12 +17,12 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: pricing_history_aggregation_staging
-      command: '/bin/bash -c "cd python/rm_platform && python pricing_history_aggregation_staging.py"'
+      command: '/bin/bash -c "cd python/rm_platform && python rm_platform_availability_history_aggregation.py"'
   execution_order:
-    - pricing_history_aggregation_staging
+    - rm_platform_availability_history_aggregation
   env:
     - FLATBOOK_DB_USER
     - FLATBOOK_DB_PASSWORD
     - PRICING_DB_USER
     - PRICING_DB_PASSWORD
-    - CONFIG_ENV: dev
+    - CONFIG_ENV: prod
