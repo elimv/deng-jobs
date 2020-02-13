@@ -21,7 +21,7 @@ S3 = boto3.resource('s3')
 BASE_DATA = os.path.join(os.path.dirname(__file__), 'unit_level_ttm_revenues_base_query.sql')
 SEASONALITY_INDEXES_DATA = os.path.join(os.path.dirname(__file__), 'seasonality_indexes.sql')
 EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_unit_group_revenue_data.sql')
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__),'unit_group_level_monthly_revenues.json')  #table schema
+SCHEMA_PATH = os.path.join(os.path.dirname(__file__),'unit_group_level_ttm_revenues.json')  #table schema
 AWS_CREDS = AwsHook().get_credentials(region_name='us-east-1')
 
 
