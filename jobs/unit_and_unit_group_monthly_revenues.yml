@@ -15,11 +15,11 @@ dag:
       command: '/bin/bash -c "cd python/underwriting && python unit_level_ttm_revenues.py"'
     - task_name: unit_level_ttm_revenues
       command: '/bin/bash -c "cd python/underwriting && python unit_level_monthly_ttm_revenues.py"'
-    - task_name: unit_group_level_monthly_revenues
-      command: '/bin/bash -c "cd python/underwriting && python unit_group_level_monthly_revenues.py"'
+    - task_name: unit_group_level_ttm_revenues
+      command: '/bin/bash -c "cd python/underwriting && python unit_group_level_ttm_revenues.py"'
 
   execution_order:
-    - unit_level_monthly_revenues >> unit_level_ttm_revenues >> unit_group_level_monthly_revenues
+    - unit_level_monthly_revenues >> unit_level_ttm_revenues >> unit_group_level_ttm_revenues
   execution_order:
     - netsuite_ben_script
   env:
