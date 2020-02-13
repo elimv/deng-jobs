@@ -12,7 +12,7 @@ COPY (
         SELECT distinct on (unit_dates.dt, unit_dates.unit_id) unit_dates.dt, unit_dates.unit_id, inquiries.id as inquiry_id, inquiries.type as inquiry_type
         FROM unit_dates
         JOIN inquiries
-            ON (inquiries.check_in_dt <= unit_dates.dt AND inquiries.check_out_dt > unit_dates.dt AND inquiries.status = 'booked' AND inquiries.unit_id = unit_dates.unit_id)
+            ON (inquiries.check_in_dt <= unit_dates.dt AND inquiries.check_out_dt > unit_dates.dt AND inquiries.state = 'booked' AND inquiries.unit_id = unit_dates.unit_id)
         WHERE inquiries.created_at <= '{{snapshot_date}}'
         ORDER BY unit_dates.dt, unit_dates.unit_id, inquiries.updated_at DESC
     ),
