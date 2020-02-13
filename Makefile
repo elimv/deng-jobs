@@ -3,7 +3,7 @@
 all: build start
 
 docker-hub-login:
-	$$(aws-vault exec sonder_common -- aws ecr get-login --no-include-email --region us-east-1)
+	$$(aws-vault exec sonder_prod -- aws ecr get-login --no-include-email --region us-east-1)
 
 build: docker-hub-login
 	docker build -t deng-jobs:local .
