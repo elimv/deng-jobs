@@ -16,8 +16,8 @@ dag:
       - robbie.schneidman@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: pricing_history_aggregation_staging
-      command: '/bin/bash -c "cd python/rm_platform && python rm_platform_availability_history_aggregation.py"'
+    - task_name: rm_platform_availability_history_aggregation
+      command: '/bin/bash -c "python/rm_platform/rm_platform_availability_history_aggregation.py"'
   execution_order:
     - rm_platform_availability_history_aggregation
   env:
