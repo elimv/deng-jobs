@@ -29,7 +29,7 @@ BUCKET_NAME = 'underwriting-data'
 def sql_query_reader(file):
     query = open(file, 'r')
     query = query.read()
-    sql_file = pd.DataFrame(dwh_snowflake.execute(query))
+    sql_file = dwh_snowflake.execute(query)
 
     return sql_file
 
@@ -101,7 +101,7 @@ def main():
 
 	pd.set_option('display.max_columns', 50)
 
-	base_dataframe = (sql_query_reader(BASE_DATA),
+	base_dataframe = pd.DataFrame(sql_query_reader(BASE_DATA),
 		columns=[
 			'unit_id', 'month_date','building_bed_sleep_id','city', 'br_count','sleeps','availability_start_date',
 			'approx_dead_date','currency','booked_days','bookable_days','occupancy_rate','is_live','ramp_month','ramp_index',
@@ -167,6 +167,12 @@ def main():
 		])
 
 	dedupe_columns = ['building_bed_sleep_id','month_date']
+
+	df['month_date'] = pd.to_datetime(
+		df['month_date'], format='%Y-%m-%d', errors='coerce')
+	
+	existing_data['month_date'] = pd.to_datetime(
+		existing_data['month_date'], format='%Y-%m-%d', errors='coerce')
 
 	final_data_to_load = pd.concat([existing_data, df
 									]).drop_duplicates(subset=dedupe_columns,
