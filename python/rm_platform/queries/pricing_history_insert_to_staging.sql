@@ -3,6 +3,7 @@ COPY staging.pricing_history_aggregation(
     unit_id,
     price_date,
     price,
-    resolution
+    resolution,
+    updated_at
 )
 from stdin DELIMITER ',' CSV HEADER;
