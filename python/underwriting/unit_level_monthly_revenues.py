@@ -231,7 +231,7 @@ def assemble_seasonality_indexes(df):
         properly assigned
     """
 
-    df_seasonality_indexes = pd.DataFrame(sql_query_reader(SEASONALITY_INDEXES_DATA),
+    df_seasonality_indexes = (sql_query_reader(SEASONALITY_INDEXES_DATA),
                                    columns=[
                                        'city','br_count', 'month', 'seasonality_index'
                                    ])
