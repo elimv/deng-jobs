@@ -438,19 +438,19 @@ def main():
 	dedupe_columns = ['unit_id', 'approx_dead_date'] #remove ttm
 
 	raw_df = load_sonder_mue_data()
-	raw_df2 = fill_month_dates(raw_df)
-	raw_df3 = remove_pre_bookable_data(raw_df2)
-	raw_df4 = clean_sonder_data(raw_df3)
-	raw_df5 = assemble_ramp_indexes(raw_df4)
-	raw_df6 = assemble_seasonality_indexes(raw_df5)
-	raw_df7 = compute_monthly_revenues(raw_df6)
-	raw_df8 = tabulate_unit_ttm_bookable_days(raw_df7)
-	raw_df9 = tabulate_official_str(raw_df8, currency = 'usd')
-	raw_df9 = tabulate_official_str(raw_df8, currency = 'native')
-	raw_df10 = tabulate_official_bookable_days(raw_df9)
-	raw_df11 = compute_revpars(raw_df10)
-	raw_df12 = tabulate_unit_monthly_revpars(raw_df11)
-	final_df = remove_dead_units(raw_df12)	
+	raw_df = fill_month_dates(raw_df)
+	raw_df = remove_pre_bookable_data(raw_df)
+	raw_df = clean_sonder_data(raw_df)
+	raw_df = assemble_ramp_indexes(raw_df)
+	raw_df = assemble_seasonality_indexes(raw_df)
+	raw_df = compute_monthly_revenues(raw_df)
+	raw_df = tabulate_unit_ttm_bookable_days(raw_df)
+	raw_df = tabulate_official_str(raw_df, currency = 'usd')
+	raw_df = tabulate_official_str(raw_df, currency = 'native')
+	raw_df = tabulate_official_bookable_days(raw_df)
+	raw_df = compute_revpars(raw_df)
+	raw_df = tabulate_unit_monthly_revpars(raw_df)
+	final_df = remove_dead_units(raw_df)	
 
 	#fill NaN values with 0
 	values = {'official_str_revenue_usd': 0, 'official_str_revenue_native': 0, 'official_bookable_days':0, 'occupancy_rate': 0, 'unadjusted_revpar_usd': 0, 'unadjusted_revpar_native': 0, 
