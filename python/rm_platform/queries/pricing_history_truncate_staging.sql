@@ -1,0 +1,1 @@
+TRUNCATE TABLE staging.pricing_history_aggregation
