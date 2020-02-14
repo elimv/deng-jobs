@@ -10,8 +10,6 @@
 	["sleeps","number"],
 	["approx_dead_date","date"],
 	["currency","varchar(10)"],
-	["ramp_month","number"],
-	["ramp_index","number(10,3)"],
 	["bookable_days_ttm","number(10,2)"],
 	["unadjusted_str_revenue_usd_ttm","number(38,6)"],
 	["unadjusted_str_revenue_native_ttm","number(38,6)"],
