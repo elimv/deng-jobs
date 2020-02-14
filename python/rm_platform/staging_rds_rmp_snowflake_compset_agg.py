@@ -21,8 +21,9 @@ S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
-VACUUM_SQL = "vacuum full {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
+DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
+DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -57,6 +58,35 @@ def _decompress_gz_file(path_to_file):
             shutil.copyfileobj(file_in, file_out)
     LOG.info("Extracted " + decompressed_file + " from " + path_to_file)
 
+def move_file_to_archive_s3(source_bucket_key,
+                            destination_bucket_keys,
+                            source_bucket_name=None,
+                            destination_bucket_name=None,
+                            source_version_id=None):
+    if not isinstance(destination_bucket_keys, list):
+        destination_bucket_keys = [destination_bucket_keys]
+    for destination_bucket_key in destination_bucket_keys:
+        LOG.info("Working on source_key: s3://{}/{} and destination_key: s3://{}/{}".format(
+            source_bucket_name, source_bucket_key, destination_bucket_name,
+            destination_bucket_key))
+        response = s3_hook.copy_object(source_bucket_key,
+                                       destination_bucket_key,
+                                       source_bucket_name,
+                                       destination_bucket_name)
+
+        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+            LOG.info("Error in s3 copy... fix/debug... ")
+        else:
+            LOG.info("Copied s3://{}/{} to s3://{}/{}".format(source_bucket_name,
+                                                              source_bucket_key,
+                                                              destination_bucket_name,
+                                                              destination_bucket_key))
+
+    response = s3_hook.delete_objects(source_bucket_name,
+                                      source_bucket_key)
+    LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
+    return response
+
 def _unload_query_to_s3(query,
                         s3_key,
                         aws_key_id=aws_creds[0],
@@ -83,51 +113,65 @@ def _unload_query_to_s3(query,
     LOG.info(unload_query)
     DWH.execute(unload_query)
     LOG.info("Unload to S3 complete: s3://" + s3_key)
-    
 
 def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     s3_bucket = s3_detail.split("/")[0]
     s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + s3_detail.split("/")[3]
+    archived_s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + 'archived' + '/' + s3_detail.split("/")[3]
     temp_staging_table = staging_table.split(".")[0] + "." + "stg_" + staging_table.split(".")[1]
+    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    RMP_RDS.execute("commit;")
+    RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated staging tables: " + staging_table + " and " + temp_staging_table)
     for file_key in s3_hook.list_keys(s3_bucket,
         prefix=s3_folder):
         file_name = file_key.split("/")[-1]
         unzipped_file_name = file_name.split(".")[0] + "." + file_name.split(".")[1]
         file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
         unzipped_file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + unzipped_file_name
-        LOG.info("Downloading " + file_name + " from S3 location s3://" + s3_detail)
-        s3_hook.download_file(bucket_name=s3_bucket,
-                              key=s3_folder + '/' + file_name,
-                              download_file=file_name)
-        LOG.info("Completed download as: " + file_path)
-        _decompress_gz_file(path_to_file=file_path)
-        _delete_local_file(path_to_file=file_path)
+        try:
+            LOG.info("Downloading " + file_name + " from S3 location s3://" + s3_bucket + '/' + s3_folder)
+            s3_hook.download_file(bucket_name=s3_bucket,
+                                  key=s3_folder + '/' + file_name,
+                                  download_file=file_name)
+            LOG.info("Completed download as: " + file_path)
+            move_file_to_archive_s3(source_bucket_key=s3_folder + '/' + file_name,
+                                    destination_bucket_keys=archived_s3_folder + '/' + file_name,
+                                    source_bucket_name=S3_BUCKET,
+                                    destination_bucket_name=S3_BUCKET)
+            LOG.info("Archived processed S3 file s3://" + s3_folder + '/' + file_name + " to archive-S3 location as s3://" + archived_s3_folder + '/' + file_name)
+            _decompress_gz_file(path_to_file=file_path)
+            _delete_local_file(path_to_file=file_path)
 
-        #RDS Postgres operations
-        RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
-        RMP_RDS.execute("commit;")
-        LOG.info("Truncated RDS staging table: " + staging_table)
-        RMP_RDS.copy_expert(sql=COPY_FROM_SQL.format(staging_table), filename=unzipped_file_path)
-        LOG.info("Completed copy of " + unzipped_file_path + " to RDS staging table: " + staging_table)
-        RMP_RDS.execute("commit;")
-        RMP_RDS.execute(INSERT_SQL.format(temp_staging_table, staging_table))
-        RMP_RDS.execute("commit;")
-        LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS temp target table: " + temp_staging_table)
-        RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
-        RMP_RDS.execute("commit;")
-        LOG.info("Truncated RDS staging table: " + staging_table)
-        _delete_local_file(path_to_file=unzipped_file_path)
+            #RDS Postgres operations
+            RMP_RDS.copy_expert(sql=COPY_FROM_SQL.format(staging_table), filename=unzipped_file_path)
+            LOG.info("Completed copy of " + unzipped_file_path + " to RDS staging table: " + staging_table)
+            RMP_RDS.execute("commit;")
+            RMP_RDS.execute(INSERT_SQL.format(temp_staging_table, staging_table))
+            RMP_RDS.execute("commit;")
+            LOG.info("Inserted records from RDS staging table: " + staging_table + " to temp-staging table: " + temp_staging_table)
+            RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+            RMP_RDS.execute("commit;")
+            LOG.info("Truncated RDS staging table: " + staging_table)
+            _delete_local_file(path_to_file=unzipped_file_path)
+            LOG.info("Loop for next file to process... ")
+        except Exception as e:
+            LOG.info("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
+            raise e
+    RMP_RDS.execute(DELETE_CURR_DATE_SQL.format(target_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Deleted last synced records (CURRENT_DATE) from target table: " + target_table)
     RMP_RDS.execute(INSERT_SQL.format(target_table, temp_staging_table))
     RMP_RDS.execute("commit;")
-    LOG.info("Inserted records from temp target table: " + temp_staging_table + " to RDS target table: " + target_table)
+    LOG.info("Inserted records from temp-staging table: " + temp_staging_table + " to RDS target table: " + target_table)
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
-    LOG.info("Truncated temp target table: " + temp_staging_table)
-    LOG.info("Executing vacuum operations on RDS staging table: " + staging_table)
-    RMP_RDS.execute(VACUUM_SQL.format(staging_table))
-    LOG.info("Completed vacuum operations for " + staging_table)
-    LOG.info("Executing vacuum operations on RDS temp target table: " + temp_staging_table)
-    RMP_RDS.execute(VACUUM_SQL.format(temp_staging_table))
-    LOG.info("Completed vacuum operations for " + temp_staging_table)
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated temp-staging table: " + staging_table)
+    RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
+    LOG.info("Completed updates with " + target_table)
 
 
 #row count check for table availability
@@ -141,11 +185,12 @@ count_flatbook_derived_units = DWH.execute('''select count(*) as count from prod
 flatbook_derived_units_count = count_flatbook_derived_units.fetchone()
 record_count_check = airdna_properties_count[0] * flatbook_units_count[0] * flatbook_derived_units_count[0] * airdna_calendars_count[0]
 
+
 sql_extract = [
     {
-        'ref_folder': 'rm_platform_competitive_calendars',
-        'extract_sql': 'snowflake_sql/rm_platform_competitive_calendars.sql',
-        'rds_target': 'rm_platform.competitive_calendars'
+        'ref_folder': 'rm_platform_compset_unit_agg',
+        'extract_sql': 'snowflake_sql/rm_platform_compset_unit_agg.sql',
+        'rds_target': 'rm_platform.compset_unit_agg'
     }
 ]
 

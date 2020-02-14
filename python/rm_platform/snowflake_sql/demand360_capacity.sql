@@ -2,7 +2,7 @@ select
 	property_id,
 	start_date,
 	end_date,
-	capacity,
+	nvl(capacity,0) as capacity,
 	file_ref_datetime_str,
 	dw_load_date
 from dwh.demand360.capacity

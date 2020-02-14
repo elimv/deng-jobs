@@ -16,11 +16,12 @@ RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
 RMP_RDS_DB_STAGING = "sonder_pricing_staging"
 RMP_STAGING_SCHEMA = "staging"
 S3_BUCKET = "sonder-datalake-dev"
-S3_FOLDER = "rm_platform_rds_transforms"
+S3_FOLDER = "rm_platform_rds_sql_transform"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
-INSERT_SQL = "insert into {} select * from {}"
+INSERT_TABLE_SQL = "insert into {} select * from {}"
+INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -55,6 +56,22 @@ def _load_file_to_s3(dir,s3_loc):
     else:
         LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
 
+def _rds_sql_transform(query, staging_table, target_table):
+    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info(INSERT_QUERY_SQL.format(staging_table, query))
+    RMP_RDS.execute(INSERT_QUERY_SQL.format(staging_table, query))
+    RMP_RDS.execute("commit;")
+    RMP_RDS.execute(TRUNCATE_SQL.format(target_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated RDS target table: " + target_table)
+    RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    LOG.info("Truncated RDS staging table: " + staging_table)
+
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
     file_name = s3_location.split("/")[-1]
@@ -68,32 +85,6 @@ def _query_rds_write_to_s3(query, s3_location):
     _delete_local_file(path_to_file=file_path)
 
 
-def _load_s3_to_rds_postgres(s3_detail,staging_table,target_table):
-    file_name = s3_detail.split("/")[-1]
-    file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
-    LOG.info("Downloading from S3 location s3://" + s3_detail)
-    s3_hook.download_file(bucket_name=s3_detail.split("/")[0],
-                          key=s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + s3_detail.split("/")[3] + '/' + file_name,
-                          download_file=file_name)
-    LOG.info("Completed download as: " + file_path)
-    #RDS Postgres operations
-    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Truncated RDS staging table: " + staging_table)
-    RMP_RDS.copy_expert(sql=COPY_FROM_SQL.format(staging_table), filename=file_path)
-    LOG.info("Completed copy of " + file_path + " to RDS staging table: " + staging_table)
-    #RMP_RDS.execute(TRUNCATE_SQL.format(target_table))
-    RMP_RDS.execute("commit;")
-    #LOG.info("Truncated RDS target table: " + target_table)
-    RMP_RDS.execute(INSERT_SQL.format(target_table, staging_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Truncated RDS staging table: " + staging_table)
-
-    _delete_local_file(path_to_file=file_path)
-
 RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
                        password=RMP_RDS_PASSWORD_STAGING,
                        host=RMP_RDS_HOST_STAGING,
@@ -102,9 +93,29 @@ RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
 
 sql_extract = [
     {
+        'ref_folder': 'rm_platform_active_units',
+        'extract_sql': 'rds_sql/rmp_active_units.sql',
+        'rds_target': 'rm_platform.active_units'
+    },
+    {
+        'ref_folder': 'rm_platform_airdna_cities',
+        'extract_sql': 'rds_sql/rmp_airdna_cities.sql',
+        'rds_target': 'rm_platform.airdna_cities'
+    },
+    {
         'ref_folder': 'rm_platform_booking_curve_inquiries',
         'extract_sql': 'rds_sql/rmp_booking_curve_inquiries.sql',
         'rds_target': 'rm_platform.booking_curve_inquiries'
+    },
+    {
+        'ref_folder': 'rm_platform_booking_curve_per_unit',
+        'extract_sql': 'rds_sql/rmp_booking_curve_per_unit.sql',
+        'rds_target': 'rm_platform.booking_curve_per_unit'
+    },
+    {
+        'ref_folder': 'rm_platform_aggregated_booking_curve',
+        'extract_sql': 'rds_sql/rmp_aggregated_booking_curve.sql',
+        'rds_target': 'rm_platform.aggregated_booking_curve'
     }
 ]
 
@@ -121,9 +132,10 @@ for entry in sql_extract:
     s3_file_key = s3_path + '/' + file_name
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']
+
+    _rds_sql_transform(query=query_extract,
+                       staging_table=staging_tablespace,
+                       target_table=target_tablespace)
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
-    _load_s3_to_rds_postgres(s3_detail=s3_file_key,
-                             staging_table=staging_tablespace,
-                             target_table=target_tablespace)
 LOG.info("All Done")

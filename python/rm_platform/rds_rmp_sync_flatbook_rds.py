@@ -8,6 +8,7 @@ import fnmatch
 
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
+execution_date = datetime.now().strftime("%Y-%m-%d")
 FLATBOOK_RDS_HOST_PROD = "flatbook-production-0-replica.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 FLATBOOK_RDS_PORT = "5432"
 FLATBOOK_RDS_USER_PROD = "u3t22lq1n63h1n"
@@ -25,6 +26,8 @@ COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
+DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
+DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 
 RMP = PostgresHook(login=RMP_RDS_USER_STAGING,
                    password=RMP_RDS_PASSWORD_STAGING,
@@ -56,10 +59,10 @@ def _load_file_to_s3(dir,s3_loc):
         unique_files = list(set(files))
         for file_ in unique_files:
             if fnmatch.fnmatch(file_, "*.csv"):
-                LOG.info("Loading " + file_ + " to S3 location s3://" + s3_loc)
                 dir_file = dir + "/" + file_
                 LOG.info("Working on generated file: " + dir_file)
                 LOG.info("Working on S3 location s3://" + s3_loc + "/")
+                LOG.info("Loading " + file_ + " to S3 location s3://" + s3_loc)
                 s3_hook.load_file(dir_file,
                                   s3_loc.split("/")[1] + '/' + s3_loc.split("/")[2] + '/' + s3_loc.split("/")[3] + '/' + file_,
                                   bucket_name=s3_loc.split("/")[0],
@@ -70,42 +73,96 @@ def _load_file_to_s3(dir,s3_loc):
     else:
         LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
 
+def move_file_to_archive_s3(source_bucket_key,
+                            destination_bucket_keys,
+                            source_bucket_name=None,
+                            destination_bucket_name=None,
+                            source_version_id=None):
+    if not isinstance(destination_bucket_keys, list):
+        destination_bucket_keys = [destination_bucket_keys]
+    for destination_bucket_key in destination_bucket_keys:
+        LOG.info("Working on source_key: s3://{}/{} and destination_key: s3://{}/{}".format(
+            source_bucket_name, source_bucket_key, destination_bucket_name,
+            destination_bucket_key))
+        response = s3_hook.copy_object(source_bucket_key,
+                                       destination_bucket_key,
+                                       source_bucket_name,
+                                       destination_bucket_name)
+
+        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+            LOG.info("Error in s3 copy... fix/debug... ")
+        else:
+            LOG.info("Copied s3://{}/{} to s3://{}/{}".format(source_bucket_name,
+                                                              source_bucket_key,
+                                                              destination_bucket_name,
+                                                              destination_bucket_key))
+
+    response = s3_hook.delete_objects(source_bucket_name,
+                                      source_bucket_key)
+    LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
+    return response
+
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
     file_name = s3_location.split("/")[-1]
     file_path = dir_path + '/' + file_name
     s3_path = s3_location.split("/")[0] + '/' + s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
     LOG.info("Executing query...")
-    print(query)
+    LOG.info(query)
     FLTBK.copy_expert(sql=COPY_TO_SQL.format(query), filename=file_path)
     LOG.info("CSV output generated as: " + file_path)
     _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
     _delete_local_file(path_to_file=file_path)
 
-def _load_s3_to_rds_postgres(s3_detail,staging_table,target_table):
-    file_name = s3_detail.split("/")[-1]
-    file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
-    LOG.info("Downloading from S3 location s3://" + s3_detail)
-    s3_hook.download_file(bucket_name=s3_detail.split("/")[0],
-                          key=s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + s3_detail.split("/")[3] + '/' + file_name,
-                          download_file=file_name)
-    LOG.info("Completed download as: " + file_path)
-    #RDS Postgres operations
+def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
+    s3_bucket = s3_detail.split("/")[0]
+    s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + s3_detail.split("/")[3]
+    archived_s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + 'archived' + '/' + s3_detail.split("/")[3]
+    archived_file_key = s3_hook.list_keys(s3_bucket,
+                                          prefix=archived_s3_folder)
+    extract_key = [s.replace('archived/', '') for s in archived_file_key]
+
     RMP.execute(TRUNCATE_SQL.format(staging_table))
     RMP.execute("commit;")
-    LOG.info("Truncated RDS staging table: " + staging_table)
-    RMP.copy_expert(sql=COPY_FROM_SQL.format(staging_table), filename=file_path)
-    LOG.info("Completed copy of " + file_path + " to RDS staging table: " + staging_table)
-    #RMP.execute(TRUNCATE_SQL.format(target_table))
+    LOG.info("Truncated staging tables: " + staging_table)
+    for file_key in s3_hook.list_keys(s3_bucket,
+        prefix=s3_folder):
+        file_name = file_key.split("/")[-1]
+        file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
+        try:
+            LOG.info("Downloading " + file_name + " from S3 location s3://" + s3_bucket + '/' + s3_folder)
+            s3_hook.download_file(bucket_name=s3_bucket,
+                                  key=s3_folder + '/' + file_name,
+                                  download_file=file_name)
+            LOG.info("Completed download as: " + file_path)
+            move_file_to_archive_s3(source_bucket_key=s3_folder + '/' + file_name,
+                                    destination_bucket_keys=archived_s3_folder + '/' + file_name,
+                                    source_bucket_name=S3_BUCKET,
+                                    destination_bucket_name=S3_BUCKET)
+            LOG.info("Archived processed S3 file s3://" + s3_folder + '/' + file_name + " to archive-S3 location as s3://" + archived_s3_folder + '/' + file_name)
+
+            #RDS Postgres operations
+            RMP.copy_expert(sql=COPY_FROM_SQL.format(staging_table), filename=file_path)
+            RMP.execute("commit;")
+            LOG.info("Completed copy of " + file_path + " to RDS staging table: " + staging_table)
+            RMP.execute(DELETE_CURR_DATE_SQL.format(target_table))
+            RMP.execute("commit;")
+            LOG.info("Deleted last synced records (CURRENT_DATE) from target table: " + target_table)
+            RMP.execute(INSERT_SQL.format(target_table, staging_table))
+            RMP.execute("commit;")
+            LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+            RMP.execute(TRUNCATE_SQL.format(staging_table))
+            RMP.execute("commit;")
+            LOG.info("Truncated RDS staging table: " + staging_table)
+            _delete_local_file(path_to_file=file_path)
+            LOG.info("Loop for next file to process... ")
+        except Exception as e:
+            LOG.info("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
+            raise e
+    RMP.execute(DELETE_RETENTION_SQL.format(target_table))
     RMP.execute("commit;")
-    #LOG.info("Truncated RDS target table: " + target_table)
-    RMP.execute(INSERT_SQL.format(target_table, staging_table))
-    RMP.execute("commit;")
-    LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-    RMP.execute(TRUNCATE_SQL.format(staging_table))
-    RMP.execute("commit;")
-    LOG.info("Truncated RDS staging table: " + staging_table)
-    _delete_local_file(path_to_file=file_path)
+    LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
+    LOG.info("Completed updates with " + target_table)
 
 rds_table_sync = [
     {
@@ -121,18 +178,6 @@ rds_table_sync = [
         'rds_rmp': 'flatbook.cities'
     },
     {
-        'rds_flatbook': 'public.currency_exchange_rates',
-        'ref_folder': 'flatbook_currency_exchange_rates',
-        'extract_sql': 'flatbook_rds_sql/flatbook_currency_exchange_rates.sql',
-        'rds_rmp': 'flatbook.currency_exchange_rates'
-    },
-    {
-        'rds_flatbook': 'public.inquiries',
-        'ref_folder': 'flatbook_inquiries',
-        'extract_sql': 'flatbook_rds_sql/flatbook_inquiries.sql',
-        'rds_rmp': 'flatbook.inquiries'
-    },
-    {
         'rds_flatbook': 'public.buildings',
         'ref_folder': 'flatbook_buildings',
         'extract_sql': 'flatbook_rds_sql/flatbook_buildings.sql',
@@ -145,22 +190,29 @@ rds_table_sync = [
         'rds_rmp': 'flatbook.date_pricings'
     },
     {
+        'rds_flatbook': 'public.internal_holds',
+        'ref_folder': 'flatbook_internal_holds',
+        'extract_sql': 'flatbook_rds_sql/flatbook_internal_holds.sql',
+        'rds_rmp': 'flatbook.internal_holds'
+    },
+    {
         'rds_flatbook': 'public.lease_inquiries',
         'ref_folder': 'flatbook_lease_inquiries',
         'extract_sql': 'flatbook_rds_sql/flatbook_lease_inquiries.sql',
         'rds_rmp': 'flatbook.lease_inquiries'
     },
     {
-        'rds_flatbook': 'public.internal_holds',
-        'ref_folder': 'flatbook_internal_holds',
-        'extract_sql': 'flatbook_rds_sql/flatbook_internal_holds.sql',
-        'rds_rmp': 'flatbook.internal_holds'
+        'rds_flatbook': 'public.inquiries',
+        'ref_folder': 'flatbook_inquiries',
+        'extract_sql': 'flatbook_rds_sql/flatbook_inquiries.sql',
+        'rds_rmp': 'flatbook.inquiries'
     }
 ]
 
-execution_date = datetime.now().strftime("%Y-%m-%d")
-LOG.info("Starting sync of RDS Flatbook tables to RDS RM-Platform, Date: " + execution_date)
+
+
 for entry in rds_table_sync:
+    LOG.info("Starting sync of RDS Flatbook table " + entry['rds_flatbook'] + " to RDS RM-Platform, Date: " + execution_date)
     s3_folder_ref = execution_date + '/' + entry['ref_folder']
     s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
     namespace, table = entry['rds_flatbook'].split('.')
@@ -170,11 +222,9 @@ for entry in rds_table_sync:
     file_name = 'flatbook' + '_' + table + '_' + execution_date + '.csv'
     file_path = dir_path + '/' + file_name
     s3_file_key = s3_path + '/' + file_name
-    staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_rmp']
-
-    LOG.info("Working on Flatbook table: " + table)
-    LOG.info("RDS Flatbook schema-table: " + entry['rds_flatbook'])
+    staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
+    LOG.info("Working on RDS Flatbook schema-table: " + entry['rds_flatbook'])
     _query_rds_write_to_s3(query=query_extract, s3_location=s3_file_key)
     _load_s3_to_rds_postgres(s3_detail=s3_file_key,
                              staging_table=staging_tablespace,

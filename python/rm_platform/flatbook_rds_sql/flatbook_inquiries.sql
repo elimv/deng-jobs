@@ -103,6 +103,7 @@ select
 	netsuite_unit_id_status,
 	experiments,
 	netsuite_finalized_shufflings_synced_at,
-	pre_shuffle_unit_id,
-	listing_id
+	original_unit_id,
+	listing_id,
+	recent_shuffle_unit_id
 from public.inquiries
