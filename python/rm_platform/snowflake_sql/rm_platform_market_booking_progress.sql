@@ -6,5 +6,5 @@ select
     booking_pct,
     property_size
 from rm_platform.rm_platform.market_booking_progress
-where snapshot_date between to_date('2018-01-01') and to_date('2018-12-31')
+where snapshot_date between to_date('2018-01-01') and to_date('2020-12-31')
 

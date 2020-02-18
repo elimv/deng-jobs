@@ -11,9 +11,8 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
     email_on_failure: True
     email:
-      - binay.jena@sonder.com
+      - david.kang@sonder.com
       - dhruv.tyagi@sonder.com
-      - robbie.schneidman@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: rm_platform_availability_history_aggregation
