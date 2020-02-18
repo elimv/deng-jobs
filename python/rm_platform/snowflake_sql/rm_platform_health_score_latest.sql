@@ -1,0 +1,13 @@
+select
+    snapshot_date,
+    city,
+    city_id,
+    property_size,
+    num_units,
+    score,
+    timestamp,
+    bp_version,
+    to_version,
+    hs_version
+from rm_platform.rm_platform.health_score_latest
+
