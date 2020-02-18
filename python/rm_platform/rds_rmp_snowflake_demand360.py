@@ -10,13 +10,13 @@ import shutil
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
-RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
-RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
-RMP_RDS_DB_STAGING = "sonder_pricing_staging"
+RMP_RDS_USER = os.environ['PRICING_DB_USER']
+RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
+RMP_RDS_DB_PROD = "sonder_pricing_production"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-dev"
+S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
@@ -31,11 +31,11 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='dwh',
                       schema='demand360')
 
-RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
-                       password=RMP_RDS_PASSWORD_STAGING,
-                       host=RMP_RDS_HOST_STAGING,
+RMP_RDS = PostgresHook(login=RMP_RDS_USER,
+                       password=RMP_RDS_PASSWORD,
+                       host=RMP_RDS_HOST_PROD,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_STAGING)
+                       schema=RMP_RDS_DB_PROD)
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:

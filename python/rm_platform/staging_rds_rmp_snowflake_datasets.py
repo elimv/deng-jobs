@@ -168,18 +168,6 @@ table_to_sync = [
         'rds_target': 'rategain.active_units_neighborhood'
     },
     {
-        'dwh_table': 'utils.dates',
-        'ref_folder': 'dwh_utils_dates',
-        'extract_sql': 'snowflake_sql/dwh_utils_dates.sql',
-        'rds_target': 'utils.dates'
-    },
-    {
-        'dwh_table': 'utils.dba_serie_180',
-        'ref_folder': 'dwh_utils_dba_serie_180',
-        'extract_sql': 'snowflake_sql/dwh_utils_dba_serie_180.sql',
-        'rds_target': 'utils.dba_serie_180'
-    },
-    {
         'dwh_table': 'demand360.sources',
         'ref_folder': 'demand360_sources',
         'extract_sql': 'snowflake_sql/demand360_sources.sql',

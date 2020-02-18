@@ -23,6 +23,7 @@ TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 DELETE_SQL = "delete from {} where {} = current_date::date ;"
+DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -1 "
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -74,6 +75,10 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
+    RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table, load_field))
+    RMP_RDS.execute("commit;")
+    LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
+    LOG.info("Completed updates with " + target_table)
 
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -106,6 +111,12 @@ sql_extract = [
         'extract_sql': 'rds_sql/rmp_unit_occupancy_calendar.sql',
         'rds_target': 'rm_platform.unit_occupancy_calendar',
         'load_column': 'data_freshness'
+    },
+    {
+        'ref_folder': 'rm_platform_d360_occupancy',
+        'extract_sql': 'rds_sql/rmp_d360_occupancy.sql',
+        'rds_target': 'demand360.d360_occupancy',
+        'load_column': 'load_date'
     }
 ]
 

@@ -21,3 +21,5 @@ select
 	dw_load_date
 from dwh.demand360.compset
 where dw_load_date = (select max(dw_load_date) from dwh.demand360.compset)
+
+

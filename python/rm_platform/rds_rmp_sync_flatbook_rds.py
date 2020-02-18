@@ -11,16 +11,16 @@ LOG = Util.get_logger(__name__)
 execution_date = datetime.now().strftime("%Y-%m-%d")
 FLATBOOK_RDS_HOST_PROD = "flatbook-production-0-replica.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 FLATBOOK_RDS_PORT = "5432"
-FLATBOOK_RDS_USER_PROD = "u3t22lq1n63h1n"
-FLATBOOK_RDS_PASSWORD_PROD = "p72270fbeacc19cf2565a6e94ff6c503d697f132b5d0fc0f4cf9b6675c6bf159a"
+FLATBOOK_RDS_USER_PROD = os.environ['FLATBOOK_DB_USER']
+FLATBOOK_RDS_PASSWORD_PROD = os.environ['FLATBOOK_DB_PASSWORD']
 FLATBOOK_RDS_DB_PROD = "***REMOVED***"
-RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
-RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
-RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
-RMP_RDS_DB_STAGING = "sonder_pricing_staging"
+RMP_RDS_USER = os.environ['PRICING_DB_USER']
+RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
+RMP_RDS_DB_PROD = "sonder_pricing_production"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-dev"
+S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_sync_rds_flatbook"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
@@ -29,11 +29,11 @@ INSERT_SQL = "insert into {} select * from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 
-RMP = PostgresHook(login=RMP_RDS_USER_STAGING,
-                   password=RMP_RDS_PASSWORD_STAGING,
-                   host=RMP_RDS_HOST_STAGING,
+RMP = PostgresHook(login=RMP_RDS_USER,
+                   password=RMP_RDS_PASSWORD,
+                   host=RMP_RDS_HOST_PROD,
                    port=RMP_RDS_PORT,
-                   schema=RMP_RDS_DB_STAGING)
+                   schema=RMP_RDS_DB_PROD)
 
 FLTBK = PostgresHook(login=FLATBOOK_RDS_USER_PROD,
                      password=FLATBOOK_RDS_PASSWORD_PROD,

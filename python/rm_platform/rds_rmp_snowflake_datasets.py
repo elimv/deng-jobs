@@ -11,13 +11,13 @@ aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
-RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
-RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
-RMP_RDS_DB_STAGING = "sonder_pricing_staging"
+RMP_RDS_USER = os.environ['PRICING_DB_USER']
+RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
+RMP_RDS_DB_PROD = "sonder_pricing_production"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-dev"
+S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
@@ -32,11 +32,11 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='dwh',
                       schema='rategain')
 
-RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
-                       password=RMP_RDS_PASSWORD_STAGING,
-                       host=RMP_RDS_HOST_STAGING,
+RMP_RDS = PostgresHook(login=RMP_RDS_USER,
+                       password=RMP_RDS_PASSWORD,
+                       host=RMP_RDS_HOST_PROD,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_STAGING)
+                       schema=RMP_RDS_DB_PROD)
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -168,30 +168,6 @@ table_to_sync = [
         'rds_target': 'rategain.active_units_neighborhood'
     },
     {
-        'dwh_table': 'utils.dates',
-        'ref_folder': 'dwh_utils_dates',
-        'extract_sql': 'snowflake_sql/dwh_utils_dates.sql',
-        'rds_target': 'utils.dates'
-    },
-    {
-        'dwh_table': 'utils.dba_serie_180',
-        'ref_folder': 'dwh_utils_dba_serie_180',
-        'extract_sql': 'snowflake_sql/dwh_utils_dba_serie_180.sql',
-        'rds_target': 'utils.dba_serie_180'
-    },
-    {
-        'dwh_table': 'demand360.sources',
-        'ref_folder': 'demand360_sources',
-        'extract_sql': 'snowflake_sql/demand360_sources.sql',
-        'rds_target': 'demand360.sources'
-    },
-    {
-        'dwh_table': 'demand360.market_segment',
-        'ref_folder': 'demand360_market_segment',
-        'extract_sql': 'snowflake_sql/demand360_market_segment.sql',
-        'rds_target': 'demand360.market_segment'
-    },
-    {
         'dwh_table': 'dashboards.units_derived',
         'ref_folder': 'prod_repl_dashboards_units_derived',
         'extract_sql': 'snowflake_sql/prod_repl_dashboards_units_derived.sql',
@@ -208,6 +184,18 @@ table_to_sync = [
         'ref_folder': 'rm_platform_target_occ_rate',
         'extract_sql': 'snowflake_sql/rm_platform_target_occ_rate.sql',
         'rds_target': 'rm_platform.target_occ_rate'
+    },
+    {
+        'dwh_table': 'demand360.sources',
+        'ref_folder': 'demand360_sources',
+        'extract_sql': 'snowflake_sql/demand360_sources.sql',
+        'rds_target': 'demand360.sources'
+    },
+    {
+        'dwh_table': 'demand360.market_segment',
+        'ref_folder': 'demand360_market_segment',
+        'extract_sql': 'snowflake_sql/demand360_market_segment.sql',
+        'rds_target': 'demand360.market_segment'
     }
 ]
 

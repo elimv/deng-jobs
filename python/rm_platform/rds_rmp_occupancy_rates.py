@@ -9,20 +9,21 @@ from datetime import datetime
 
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
-RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
-RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
-RMP_RDS_DB_STAGING = "sonder_pricing_staging"
+RMP_RDS_USER = os.environ['PRICING_DB_USER']
+RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
+RMP_RDS_DB_PROD = "sonder_pricing_production"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-dev"
+S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_rds_sql_transform"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
-TRUNCATE_SQL = "truncate table only {} cascade"
+TRUNCATE_SQL = "TRUNCATE TABLE ONLY {} CASCADE"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
-DELETE_SQL = "delete from {} where {} = current_date::date ;"
+DELETE_SQL = "DELETE FROM {} WHERE {} = CURRENT_DATE::DATE "
+DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -1 "
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -74,6 +75,10 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
+    RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table, load_field))
+    RMP_RDS.execute("commit;")
+    LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
+    LOG.info("Completed updates with " + target_table)
 
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -88,11 +93,11 @@ def _query_rds_write_to_s3(query, s3_location):
     _delete_local_file(path_to_file=file_path)
 
 
-RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
-                       password=RMP_RDS_PASSWORD_STAGING,
-                       host=RMP_RDS_HOST_STAGING,
+RMP_RDS = PostgresHook(login=RMP_RDS_USER,
+                       password=RMP_RDS_PASSWORD,
+                       host=RMP_RDS_HOST_PROD,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_STAGING)
+                       schema=RMP_RDS_DB_PROD)
 
 sql_extract = [
     {
@@ -106,6 +111,12 @@ sql_extract = [
         'extract_sql': 'rds_sql/rmp_unit_occupancy_calendar.sql',
         'rds_target': 'rm_platform.unit_occupancy_calendar',
         'load_column': 'data_freshness'
+    },
+    {
+        'ref_folder': 'rm_platform_d360_occupancy',
+        'extract_sql': 'rds_sql/rmp_d360_occupancy.sql',
+        'rds_target': 'demand360.d360_occupancy',
+        'load_column': 'load_date'
     }
 ]
 
