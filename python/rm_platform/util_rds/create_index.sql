@@ -9,6 +9,8 @@ create index idx_hs_snapshot_city_prop on rm_platform.health_score_latest (snaps
 create index idx_tor_snapshot_city_prop on rm_platform.target_occ_rate (target_date desc, city_id, property_size)
 create index idx_rmp_airdna_cities on rm_platform.airdna_cities (sonder_city_id)
 create index idx_yaoc_target_date on rm_platform.yoy_airdna_occupancy_change (target_date desc)
+create index idx_os_target_dt_unit_id on rm_platform.occupancy_snapshots (target_date, unit_id)
+create index idx_au_unit_id on rm_platform.active_units(unit_id)
 
 --schema: flatbook
 create index idx_date_pricings_unit_price_dt on flatbook.date_pricings (unit_id, price_dt)
@@ -29,3 +31,6 @@ create index idx_compset_provider_compid on demand360.compset (provider_prop_id,
 create index idx_standard_date on demand360.standard (stay_date,as_of_date)
 create index idx_standard_comp_code on demand360.standard (comp_set_id,source_detail_code,market_segment_detail_code)
 create index idx_d360_occ_date_id on demand360.d360_occupancy (target_date,city_id)
+
+--schema: utils
+create index idx_util_dates on utils.dates(dt)

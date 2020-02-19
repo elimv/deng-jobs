@@ -53,14 +53,18 @@ from   (select dt
         from  utils.dates
         where dt >= current_date and dt < cast(current_date + interval '380 day' as date)) as dates
 cross join (select unit_id, neighborhood, neighborhood_id, building_id, city, city_id, br_count, internal_ref from rm_platform.active_units) as units
-left join (select distinct name as city, timezone from flatbook.cities) as timezones using (city)
-left join (select availability_start_dt, id as unit_id from flatbook.units) as units_start_date using (unit_id)
-left join flatbook.lease_inquiries on lease_inquiries.unit_id = units.unit_id and start_dt <= dates.dt and end_dt > dates.dt and lease_inquiries.state in ('completed', 'rented') and lease_inquiries.created_at::timestamp::date <= current_date
+left join (select distinct name as city, timezone from flatbook.cities where load_date = (select max(load_date) from flatbook.cities) ) as timezones using (city)
+left join (select availability_start_dt, id as unit_id from flatbook.units where load_date = (select max(load_date) from flatbook.units) ) as units_start_date using (unit_id)
+left join flatbook.lease_inquiries on lease_inquiries.unit_id = units.unit_id and start_dt <= dates.dt and end_dt > dates.dt
+	  and lease_inquiries.state in ('completed', 'rented')
+	  and lease_inquiries.created_at::timestamp::date <= current_date
+	  and lease_inquiries.load_date = (select max(load_date) from flatbook.lease_inquiries)
 left join flatbook.internal_holds on internal_holds.unit_id = units.unit_id and internal_holds.created_at::timestamp::date <= current_date
        and start_at::date <= dates.dt
        and (end_at::date > dates.dt or (end_at::date = dates.dt and DATE_PART('hour', end_at) >= DATE_PART('hour', dates.dt::timestamp  AT TIME ZONE 'UTC' )))
        and internal_holds.state='live'
-left join (select id as inquiries_id, unit_id, check_in_dt, check_out_dt, type from flatbook.inquiries where check_out_dt > current_date and state='booked' and inquiries.created_at::timestamp::date <= current_date) as inquiries
+       and internal_holds.load_date = (select max(load_date) from flatbook.internal_holds)
+left join (select id as inquiries_id, unit_id, check_in_dt, check_out_dt, type from flatbook.inquiries where load_date = (select max(load_date) from flatbook.inquiries) and check_out_dt > current_date and state='booked' and inquiries.created_at::timestamp::date <= current_date) as inquiries
        on inquiries.check_in_dt<=dates.dt and inquiries.check_out_dt>dates.dt and inquiries.unit_id = units.unit_id
 ) x
 ) y
