@@ -136,6 +136,6 @@ for entry in sql_extract:
     _rds_sql_transform(query=query_extract,
                        staging_table=staging_tablespace,
                        target_table=target_tablespace)
-    _query_rds_write_to_s3(query=query_extract,
-                           s3_location=s3_file_key)
+    #_query_rds_write_to_s3(query=query_extract,
+    #                       s3_location=s3_file_key)
 LOG.info("All Done")
