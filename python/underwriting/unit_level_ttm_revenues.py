@@ -61,57 +61,60 @@ def tabulate_unit_ttm_values(df):
 			'unadjusted_str_revenue_usd': 'sum',
 			'unadjusted_str_revenue_native': 'sum',
 			'booked_days': 'sum',
+			'bookable_days': 'sum',
+			'official_bookable_days': 'sum',
+			'unadjusted_str_revenue_usd': 'sum',
+			'unadjusted_str_revenue_native': 'sum',
 			'deseasonalized_str_revenue_usd': 'sum',
 			'deseasonalized_str_revenue_native': 'sum',
 			'deramped_str_revenue_usd': 'sum',
 			'deramped_str_revenue_native': 'sum',
-			'deramped_revpar_usd': 'sum',
-			'deramped_revpar_native': 'sum',
 			'official_str_revenue_usd': 'sum',
 			'official_str_revenue_native': 'sum',
-			'official_revpar_usd': 'sum',
-			'official_revpar_native': 'sum',
 			'fully_adjusted_str_revenue_usd': 'sum',
-			'fully_adjusted_str_revenue_native': 'sum',
-			'fully_adjusted_revpar_usd': 'sum',
-			'fully_adjusted_revpar_native': 'sum',
-			'unadjusted_revpar_usd': 'sum',
-			'unadjusted_revpar_native': 'sum',
-			'deseasonalized_revpar_usd': 'sum',
-			'deseasonalized_revpar_native': 'sum',
-			'official_bookable_days': 'sum',
-			'official_revpar_usd': 'mean',  # average monthly revpar. to be used if bookable_days_ttm < 300
-			'official_revpar_native': 'mean',
-			'occupancy_rate': 'mean'
+			'fully_adjusted_str_revenue_native': 'sum'
 			}).reset_index().drop('level_1', axis=1)
 	)
 	
-	# rename to avoid conflict with the non-rolling value
-	df_units_mo_rolling = df_units_mo_rolling.rename({'official_revpar_usd': 'average_monthly_revpar_usd_ttm'}, axis=1)
-	df_units_mo_rolling = df_units_mo_rolling.rename({'official_revpar_native': 'average_monthly_revpar_native_ttm'}, axis=1)
 	
 	df = df.join(df_units_mo_rolling, rsuffix='_ttm').drop('unit_id_ttm', axis=1)
 
 	return df
-	#df = _compute_revpars(df, suffix='_ttm')
 
-	# Note: what follows is complicated because of how we define TTM revPAR:
-	# if bookable_days_ttm >= 300: sum(unadjusted_revenue) / sum(bookable_days)
-	#   Note: even if a month has < 7 bookable_days, these days are counted
-	# elif bookable_days_ttm < 300: take the average revPAR for months with >= 7 bookable_days
-	# From this, you see that the bookable_days accounting is different (in addition to revpar)
-	# Perhaps this logic can be simplified.
+
+def calculate_ttm_revpars(df):
+
+	df['unadjusted_revpar_usd_ttm'] = df['unadjusted_str_revenue_usd_ttm'] / df['bookable_days_ttm']
+	df['unadjusted_revpar_native_ttm'] = df['unadjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']	
+
+	df['deseasonalized_revpar_usd_ttm'] = df['deseasonalized_str_revenue_usd_ttm'] / df['bookable_days_ttm']
+	df['deseasonalized_revpar_native_ttm'] = df['deseasonalized_str_revenue_native_ttm'] / df['bookable_days_ttm']	
+
+	df['deramped_revpar_usd_ttm'] = df['deramped_str_revenue_usd_ttm'] / df['bookable_days_ttm']
+	df['deramped_revpar_native_ttm'] = df['deramped_str_revenue_native_ttm'] / df['bookable_days_ttm']	
+
+	df['fully_adjusted_revpar_usd_ttm'] = df['fully_adjusted_str_revenue_usd_ttm'] / df['bookable_days_ttm']
+	df['fully_adjusted_revpar_native_ttm'] = df['fully_adjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']	
+
+	df['average_monthly_revpar_usd_ttm'] = df['official_str_revenue_usd_ttm'] / df['official_bookable_days_ttm']
+	df['average_monthly_revpar_native_ttm'] = df['official_str_revenue_native_ttm'] / df['official_bookable_days_ttm']
+
+
+	return df
+
 
 def calc_ttm_occupancy_rate(df):
 
 	df['occupancy_rate_ttm'] = df['booked_days_ttm'] / df['bookable_days_ttm']
+
 
 	return df
 
 
 def main():
 
-	pd.set_option('display.max_columns', 50)
+	pd.set_option('use_inf_as_na', True)
+	pd.set_option('display.max_columns', 60)
 
 	base_dataframe = pd.DataFrame(sql_query_reader(BASE_DATA),
 		columns=[
@@ -124,73 +127,78 @@ def main():
 			'deramped_revpar_native','fully_adjusted_revpar_usd','fully_adjusted_revpar_native','official_revpar_usd','official_revpar_native'
 		])
 
-	df1 = tabulate_unit_ttm_values(base_dataframe)
+	del base_dataframe['bookable_days_ttm']
+
+	df = tabulate_unit_ttm_values(base_dataframe)
+	df = calculate_ttm_revpars(df)
+	df = calc_ttm_occupancy_rate(df)	
+
+
+	del df['ramp_month']
+	del df['ramp_index']
+	del df['is_live']
+	del df['month']
+	del df['seasonality_index']
+	del df['booked_days']
+	del df['bookable_days']
+	del df['unadjusted_str_revenue_usd']
+	del df['unadjusted_str_revenue_native']
+	del df['deseasonalized_str_revenue_usd']
+	del df['deseasonalized_str_revenue_native']
+	del df['deramped_str_revenue_usd']
+	del df['deramped_str_revenue_native']
+	del df['fully_adjusted_str_revenue_usd']
+	del df['fully_adjusted_str_revenue_native']
+	del df['official_bookable_days']
+	del df['official_str_revenue_usd']
+	del df['official_str_revenue_native']
+	del df['unadjusted_revpar_usd']
+	del df['unadjusted_revpar_native']
+	del df['deseasonalized_revpar_usd']
+	del df['deseasonalized_revpar_native']
+	del df['deramped_revpar_usd']
+	del df['deramped_revpar_native']
+	del df['fully_adjusted_revpar_usd']
+	del df['fully_adjusted_revpar_native']
+	del df['official_revpar_usd']
+	del df['official_revpar_native']
+	del df['occupancy_rate']
+
+
 
 	values = {'occupancy_rate_ttm': 0, 'bookable_days_ttm': 0, 'unadjusted_str_revenue_usd_ttm':0, 'unadjusted_str_revenue_native_ttm': 0, 'booked_days_ttm': 0, 
 			'deseasonalized_str_revenue_usd_ttm': 0, 'deseasonalized_str_revenue_native_ttm':0, 'deramped_str_revenue_usd_ttm':0,'deramped_str_revenue_native_ttm':0, 
 			'deramped_revpar_usd_ttm':0, 'deramped_revpar_native_ttm':0, 'official_str_revenue_usd_ttm':0, 'official_str_revenue_native_ttm':0, 
 			'average_monthly_revpar_usd_ttm':0, 'average_monthly_revpar_native_ttm':0,'fully_adjusted_str_revenue_usd_ttm':0, 'fully_adjusted_str_revenue_native_ttm':0,
 			'fully_adjusted_revpar_usd_ttm':0, 'fully_adjusted_revpar_native_ttm':0,'unadjusted_revpar_usd_ttm':0, 'unadjusted_revpar_native_ttm':0, 
-			'deseasonalized_revpar_usd_ttm':0, 'deseasonalized_revpar_native_ttm':0, 'official_bookable_days_ttm':0, 'occupancy_rate_ttm':0}
+			'deseasonalized_revpar_usd_ttm':0, 'deseasonalized_revpar_native_ttm':0, 'official_bookable_days_ttm':0}
 
 
-	final_df = df1.fillna(value=values)
+	final_df = df.fillna(value=values)
 
-
-	del final_df['ramp_month']
-	del final_df['ramp_index']
-	del final_df['is_live']
-	del final_df['month']
-	del final_df['seasonality_index']
-	del final_df['booked_days']
-	del final_df['bookable_days']
-	del final_df['unadjusted_str_revenue_usd']
-	del final_df['unadjusted_str_revenue_native']
-	del final_df['deseasonalized_str_revenue_usd']
-	del final_df['deseasonalized_str_revenue_native']
-	del final_df['deramped_str_revenue_usd']
-	del final_df['deramped_str_revenue_native']
-	del final_df['fully_adjusted_str_revenue_usd']
-	del final_df['fully_adjusted_str_revenue_native']
-	del final_df['official_bookable_days']
-	del final_df['official_str_revenue_usd']
-	del final_df['official_str_revenue_native']
-	del final_df['unadjusted_revpar_usd']
-	del final_df['unadjusted_revpar_native']
-	del final_df['deseasonalized_revpar_usd']
-	del final_df['deseasonalized_revpar_native']
-	del final_df['deramped_revpar_usd']
-	del final_df['deramped_revpar_native']
-	del final_df['fully_adjusted_revpar_usd']
-	del final_df['fully_adjusted_revpar_native']
-	del final_df['official_revpar_usd']
-	del final_df['official_revpar_native']
-	del final_df['occupancy_rate']
 
 	final_df = final_df[[
-			'unit_id','month_date','building_bed_sleep_id','city','br_count','sleeps','availability_start_date','approx_dead_date','currency',
-			'bookable_days_ttm','unadjusted_str_revenue_usd_ttm','unadjusted_str_revenue_native_ttm','booked_days_ttm','deseasonalized_str_revenue_usd_ttm',
-			'deseasonalized_str_revenue_native_ttm','deramped_str_revenue_usd_ttm','deramped_str_revenue_native_ttm','deramped_revpar_usd_ttm','deramped_revpar_native_ttm',
-			'official_str_revenue_usd_ttm','official_str_revenue_native_ttm','average_monthly_revpar_usd_ttm','average_monthly_revpar_native_ttm',
-			'fully_adjusted_str_revenue_usd_ttm','fully_adjusted_str_revenue_native_ttm','fully_adjusted_revpar_usd_ttm','fully_adjusted_revpar_native_ttm',
-			'unadjusted_revpar_usd_ttm','unadjusted_revpar_native_ttm','deseasonalized_revpar_usd_ttm','deseasonalized_revpar_native_ttm','official_bookable_days_ttm',
-			'occupancy_rate_ttm'
+			'unit_id', 'month_date', 'building_bed_sleep_id', 'city', 'br_count','sleeps', 'availability_start_date', 'approx_dead_date',
+			'currency','booked_days_ttm', 'bookable_days_ttm', 'official_bookable_days_ttm','occupancy_rate_ttm','unadjusted_str_revenue_usd_ttm',
+			'unadjusted_str_revenue_native_ttm','deseasonalized_str_revenue_usd_ttm','deseasonalized_str_revenue_native_ttm','deramped_str_revenue_usd_ttm',
+			'deramped_str_revenue_native_ttm', 'deramped_revpar_usd_ttm', 'deramped_revpar_native_ttm', 'official_str_revenue_usd_ttm', 'official_str_revenue_native_ttm',
+			'average_monthly_revpar_usd_ttm', 'average_monthly_revpar_native_ttm','fully_adjusted_str_revenue_usd_ttm','fully_adjusted_str_revenue_native_ttm','fully_adjusted_revpar_usd_ttm',
+			'fully_adjusted_revpar_native_ttm','unadjusted_revpar_usd_ttm','unadjusted_revpar_native_ttm','deseasonalized_revpar_usd_ttm','deseasonalized_revpar_native_ttm'
 	]]
 
-
+	
 	json_schema = json.loads(read_file(SCHEMA_PATH))  #converts to a dict
 	dwh_snowflake.create_table(json_schema, env="") #creates table in Snowflake
 
 
 	existing_data = pd.DataFrame(sql_query_reader(EXISTING_DATA_QUERY),
 		columns=[
-		'unit_id','month_date','building_bed_sleep_id','city','br_count','sleeps','availability_start_date','approx_dead_date','currency',
-		'bookable_days_ttm','unadjusted_str_revenue_usd_ttm','unadjusted_str_revenue_native_ttm','booked_days_ttm','deseasonalized_str_revenue_usd_ttm',
-		'deseasonalized_str_revenue_native_ttm','deramped_str_revenue_usd_ttm','deramped_str_revenue_native_ttm','deramped_revpar_usd_ttm','deramped_revpar_native_ttm',
-		'official_str_revenue_usd_ttm','official_str_revenue_native_ttm','average_monthly_revpar_usd_ttm','average_monthly_revpar_native_ttm',
-		'fully_adjusted_str_revenue_usd_ttm','fully_adjusted_str_revenue_native_ttm','fully_adjusted_revpar_usd_ttm','fully_adjusted_revpar_native_ttm',
-		'unadjusted_revpar_usd_ttm','unadjusted_revpar_native_ttm','deseasonalized_revpar_usd_ttm','deseasonalized_revpar_native_ttm','official_bookable_days_ttm',
-		'occupancy_rate_ttm'
+			'unit_id', 'month_date', 'building_bed_sleep_id', 'city', 'br_count','sleeps', 'availability_start_date', 'approx_dead_date',
+			'currency','booked_days_ttm', 'bookable_days_ttm', 'official_bookable_days_ttm','occupancy_rate_ttm','unadjusted_str_revenue_usd_ttm',
+			'unadjusted_str_revenue_native_ttm','deseasonalized_str_revenue_usd_ttm','deseasonalized_str_revenue_native_ttm','deramped_str_revenue_usd_ttm',
+			'deramped_str_revenue_native_ttm', 'deramped_revpar_usd_ttm', 'deramped_revpar_native_ttm', 'official_str_revenue_usd_ttm', 'official_str_revenue_native_ttm',
+			'average_monthly_revpar_usd_ttm', 'average_monthly_revpar_native_ttm','fully_adjusted_str_revenue_usd_ttm','fully_adjusted_str_revenue_native_ttm','fully_adjusted_revpar_usd_ttm',
+			'fully_adjusted_revpar_native_ttm','unadjusted_revpar_usd_ttm','unadjusted_revpar_native_ttm','deseasonalized_revpar_usd_ttm','deseasonalized_revpar_native_ttm'
 		])
 
 	dedupe_columns = ['unit_id','month_date']
@@ -210,6 +218,7 @@ def main():
 
 	csv_buffer = StringIO()
 	final_data_to_load.to_csv(csv_buffer, sep=',', index=False)
+
 	S3.Object(BUCKET_NAME,
 			  S3_KEY).put(Body=csv_buffer.getvalue())
 

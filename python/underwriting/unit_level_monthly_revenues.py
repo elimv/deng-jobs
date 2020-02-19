@@ -375,10 +375,6 @@ def compute_revpars(df, suffix=''):
 		revPAR computed in different manners
 	"""
 
-	"""df[f'unadjusted_revpar{suffix}'] = df[f'unadjusted_str{suffix}'] / df[f'bookable_days{suffix}']
-	df[f'deseasonalized_revpar{suffix}'] = df[f'deseasonalized_str{suffix}'] / df[f'bookable_days{suffix}']
-	df[f'deramped_revpar{suffix}'] = df[f'deramped_str{suffix}'] / df[f'bookable_days{suffix}']
-	df[f'fully_adjusted_revpar{suffix}'] = df[f'fully_adjusted_str{suffix}'] / df[f'bookable_days{suffix}']"""
 	df[f'unadjusted_revpar_usd'] = df[f'unadjusted_str_revenue_usd'] / df[f'bookable_days']
 	df[f'unadjusted_revpar_native'] = df[f'unadjusted_str_revenue_native'] / df[f'bookable_days']
 
@@ -419,7 +415,7 @@ def remove_dead_units(df): #remove dead units, but forget about TTM
 def main():
 
 	pd.set_option('use_inf_as_na', True)
-	pd.set_option('display.max_columns', 50)
+	pd.set_option('display.max_columns', 60)
 
 
 	raw_df = load_sonder_mue_data()
@@ -437,6 +433,7 @@ def main():
 	final_df = remove_dead_units(raw_df)	
 
 	#fill NaN values with 0
+
 	values = {'official_str_revenue_usd': 0, 'official_str_revenue_native': 0, 'official_bookable_days':0, 'occupancy_rate': 0, 'unadjusted_revpar_usd': 0, 'unadjusted_revpar_native': 0, 
 				'deseasonalized_revpar_native':0, 'deseasonalized_revpar_usd': 0, 'deramped_revpar_native': 0, 'deramped_revpar_usd': 0, 'fully_adjusted_revpar_usd': 0, 'fully_adjusted_revpar_native': 0,
 				'official_revpar_native': 0, 'official_revpar_usd': 0}
@@ -470,6 +467,7 @@ def main():
 			'deramped_revpar_native','fully_adjusted_revpar_usd','fully_adjusted_revpar_native','official_revpar_usd','official_revpar_native'
 		])
 
+
 	dedupe_columns = ['unit_id','month_date']
 
 	final_df['month_date'] = pd.to_datetime(
@@ -483,7 +481,6 @@ def main():
 									]).drop_duplicates(subset=dedupe_columns,
 													   keep='last')
 
-	print(final_data_to_load.sort_values(['unit_id','month_date']))
 
 	dwh_snowflake.truncate_table(json_schema)
 
