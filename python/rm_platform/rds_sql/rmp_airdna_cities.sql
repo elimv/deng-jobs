@@ -29,3 +29,4 @@ select
      slack_channel_name
 from flatbook.cities
 where load_date = (select max(load_date) from flatbook.cities)
+
