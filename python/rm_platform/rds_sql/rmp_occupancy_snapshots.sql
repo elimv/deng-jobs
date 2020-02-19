@@ -13,8 +13,25 @@ select
     lease_inquiries_id,
     internal_inquiry,
     day_available,
-    case when inquiries_id is not null and day_available <> 0 then 1 else 0 end as day_booked,
-    snapshot_date
+    case when inquiries_id is not null and day_available = 1 then 1 else 0 end as day_booked,
+    current_date::date as snapshot_date
+from
+(
+select
+    target_date,
+    unit_id,
+    building_id,
+    neighborhood,
+    neighborhood_id,
+    city,
+    city_id,
+    br_count,
+    internal_ref,
+    inquiries_id,
+    internal_holds_id,
+    lease_inquiries_id,
+    internal_inquiry,
+    case when internal_holds_id is null and lease_inquiries_id is null and target_date >= availability_start_dt and internal_inquiry=0 then 1 else 0 end as day_available
 from
 (
 select
@@ -26,14 +43,12 @@ select
     units.city,
     units.city_id,
     units.br_count,
-    internal_ref,
+    units.internal_ref,
+    units_start_date.availability_start_dt,
     inquiries_id,
     internal_holds.id as internal_holds_id,
     lease_inquiries.id as lease_inquiries_id,
-    case when inquiries.type in ('EmployeeInquiry', 'CorporateInquiry', 'PartnerInquiry') then 1 else 0 end as internal_inquiry,
-    case when internal_holds.id is null and lease_inquiries.id is null and
-              dt >= availability_start_dt and inquiries.type not in ('EmployeeInquiry', 'CorporateInquiry', 'PartnerInquiry') then 1 else 0 end as day_available,
-    current_date::date as snapshot_date
+    case when inquiries.type in ('EmployeeInquiry', 'CorporateInquiry', 'PartnerInquiry') then 1 else 0 end as internal_inquiry
 from   (select dt
         from  utils.dates
         where dt >= current_date and dt < cast(current_date + interval '380 day' as date)) as dates
@@ -48,3 +63,5 @@ left join flatbook.internal_holds on internal_holds.unit_id = units.unit_id and 
 left join (select id as inquiries_id, unit_id, check_in_dt, check_out_dt, type from flatbook.inquiries where check_out_dt > current_date and state='booked' and inquiries.created_at::timestamp::date <= current_date) as inquiries
        on inquiries.check_in_dt<=dates.dt and inquiries.check_out_dt>dates.dt and inquiries.unit_id = units.unit_id
 ) x
+) y
+
