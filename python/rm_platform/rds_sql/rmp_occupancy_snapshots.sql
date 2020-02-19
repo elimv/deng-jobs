@@ -69,3 +69,4 @@ left join (select id as inquiries_id, unit_id, check_in_dt, check_out_dt, type f
 ) x
 ) y
 
+

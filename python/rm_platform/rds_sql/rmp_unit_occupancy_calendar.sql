@@ -49,3 +49,4 @@ GROUP BY
     unit_id,
     target_date) occupancies ON date_list.unit_id = occupancies.unit_id AND date_list.target_date = occupancies.target_date
 JOIN rm_platform.active_units ON date_list.unit_id = active_units.unit_id
+
