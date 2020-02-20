@@ -14,7 +14,7 @@ dag:
     - task_name: unit_level_monthly_revenues
       command: '/bin/bash -c "cd python/underwriting && python unit_level_ttm_revenues.py"'
     - task_name: unit_level_ttm_revenues
-      command: '/bin/bash -c "cd python/underwriting && python unit_level_monthly_ttm_revenues.py"'
+      command: '/bin/bash -c "cd python/underwriting && python unit_level_ttm_revenues.py"'
     - task_name: unit_group_level_ttm_revenues
       command: '/bin/bash -c "cd python/underwriting && python unit_group_level_ttm_revenues.py"'
 
