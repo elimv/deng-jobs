@@ -393,23 +393,23 @@ def compute_revpars(df, suffix=''):
 	return df
 
 
-def remove_dead_units(df): #remove dead units, but forget about TTM
-	"""
+"""def remove_dead_units(df): #remove dead units, but forget about TTM
+	
 	Tech debt: should be combined with above function.
 	For all units, we remove entries where month_date is greater
 	than approx_dead_date for publishing unit-level TTMs. The inclusion
 	of month_dates greater than approx_dead_date was done so that
 	unit group-level TTMs can still use the units revenue numbers. Since
-	our published unit-level TTMs don't have this requirement, we delete
+	our published unit-level TTMs dont have this requirement, we delete
 	the extraneous rows here.
 	Args:
 		df (pd.DataFrame): Sonder units TTM data
 	Returns:
 		pd.DataFrame: Sonder units TTM data with month_dates after approx_dead_date removed
-	"""
+	
 	df = df.loc[df['month_date'] <= df['approx_dead_date']]
 
-	return df
+	return df"""
 
 
 def main():
@@ -429,8 +429,7 @@ def main():
 	raw_df = tabulate_official_str(raw_df, currency = 'usd')
 	raw_df = tabulate_official_str(raw_df, currency = 'native')
 	raw_df = tabulate_official_bookable_days(raw_df)
-	raw_df = compute_revpars(raw_df)
-	final_df = remove_dead_units(raw_df)	
+	final_df = compute_revpars(raw_df)	
 
 	#fill NaN values with 0
 
