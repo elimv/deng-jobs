@@ -1,0 +1,43 @@
+{
+	"database": "dwh",
+	"schema": "IA_FORECASTING",
+	"tablename": "UNIT_GROUP_LEVEL_TTM_REVENUES",
+	"columns": [
+	["building_bed_sleep_id","varchar(100)"],
+	["month_date","date"],
+	["city","varchar(255)"],
+	["br_count","number"],
+	["sleeps","number"],
+	["currency","varchar(10)"],
+	["booked_days_ttm","number(10,2)"],
+	["bookable_days_ttm","number(10,2)"],
+	["official_bookable_days_ttm","number(10,2)"],
+	["occupancy_rate_ttm","number(38,6)"],
+	["unadjusted_str_revenue_usd_ttm","number(38,6)"],
+	["unadjusted_str_revenue_native_ttm","number(38,6)"],
+	["unadjusted_revpar_usd_ttm","number(38,6)"],
+	["unadjusted_revpar_native_ttm","number(38,6)"],
+	["deseasonalized_str_revenue_usd_ttm","number(38,6)"],
+	["deseasonalized_str_revenue_native_ttm","number(38,6)"],
+	["deseasonalized_revpar_usd_ttm","number(38,6)"],
+	["deseasonalized_revpar_native_ttm","number(38,6)"],
+	["deramped_str_revenue_usd_ttm","number(38,6)"],
+	["deramped_str_revenue_native_ttm","number(38,6)"],
+	["deramped_revpar_usd_ttm","number(38,6)"],
+	["deramped_revpar_native_ttm","number(38,6)"],
+	["official_str_revenue_usd_ttm","number(38,6)"],
+	["official_str_revenue_native_ttm","number(38,6)"],
+	["average_monthly_revpar_usd_ttm","number(38,6)"],
+	["average_monthly_revpar_native_ttm","number(38,6)"],
+	["fully_adjusted_str_revenue_usd_ttm","number(38,6)"],
+	["fully_adjusted_str_revenue_native_ttm","number(38,6)"],
+	["fully_adjusted_revpar_usd_ttm","number(38,6)"],
+	["fully_adjusted_revpar_native_ttm","number(38,6)"]
+
+],
+  "metadata": {
+    "distkey": "building_bed_sleep_id"
+  }
+}
+
+
