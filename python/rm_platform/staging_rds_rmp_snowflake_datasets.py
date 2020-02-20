@@ -196,6 +196,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_target_occ_rate',
         'extract_sql': 'snowflake_sql/rm_platform_target_occ_rate.sql',
         'rds_target': 'rm_platform.target_occ_rate'
+    },
+    {
+        'dwh_table': 'rm_platform.airdna_neighborhood',
+        'ref_folder': 'rm_platform_airdna_neighborhood',
+        'extract_sql': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
+        'rds_target': 'rm_platform.airdna_neighborhood'
     }
 ]
 

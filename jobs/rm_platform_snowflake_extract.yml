@@ -17,17 +17,20 @@ dag:
   tasks:
     - task_name: daily_updated_and_near_static_datasets
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_datasets.py"'
-    - task_name: snowflake_rategain_hotel_rates
+    - task_name: rategain_hotel_rates
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_rategain_hotel_rates.py"'
-    - task_name: snowflake_airdna_compset_aggregated_metrics
+    - task_name: airdna_compset_aggregated_metrics
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_agg.py"'
-    - task_name: snowflake_airdna_yoy_occupancy_change
+    - task_name: airdna_yoy_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_yoy_airdna_occupancy_change.py"'
+    - task_name: airdna_compset_hist_bookings
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
   execution_order:
     - daily_updated_and_near_static_datasets
-    - snowflake_rategain_hotel_rates
-    - snowflake_airdna_compset_aggregated_metrics
-    - snowflake_airdna_yoy_occupancy_change
+    - rategain_hotel_rates
+    - airdna_compset_aggregated_metrics
+    - airdna_yoy_occupancy_change
+    - airdna_compset_hist_bookings
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

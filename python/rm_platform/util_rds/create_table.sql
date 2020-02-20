@@ -890,3 +890,45 @@ create table utils.dates (
 create table utils.dba_serie_180 (
 	dba numeric(38)
 );
+
+create table rm_platform.radii
+(
+distance_miles numeric(38,2)
+);
+
+create table rm_platform.booking_prob
+(
+    snapshot_date	date,
+    target_date	date,
+    property_id	text,
+    unit_id	numeric(38,0),
+    num_bedrooms	numeric,
+    current_price	numeric,
+    advertised_price_usd	numeric,
+    price_multiplier	numeric,
+    booking_probability	numeric,
+    fitted_booking_prob	numeric,
+    dc_slope	numeric,
+    dc_intercept	numeric,
+    dc_rvalue	numeric,
+    status	numeric(38,0)
+);
+
+create table rm_platform.compset_historic
+(
+    target_date date,
+    id numeric(38,0),
+    neighborhood text,
+    bedrooms numeric(38,0),
+    max_guests numeric(38,0),
+    adr numeric,
+    booked numeric(38,0),
+    bookable numeric(38,0)
+);
+alter table rm_platform.compset_historic add column load_date date default current_date;
+
+create table rm_platform.airdna_neighborhood
+(
+    neighborhood text,
+    city text
+);

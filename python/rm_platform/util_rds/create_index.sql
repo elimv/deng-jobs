@@ -11,6 +11,10 @@ create index idx_rmp_airdna_cities on rm_platform.airdna_cities (sonder_city_id)
 create index idx_yaoc_target_date on rm_platform.yoy_airdna_occupancy_change (target_date desc)
 create index idx_os_target_dt_unit_id on rm_platform.occupancy_snapshots (target_date, unit_id)
 create index idx_au_unit_id on rm_platform.active_units(unit_id)
+create index idx_ch_target_date_city_neighborhood on rm_platform.compset_historic (target_date desc, city_id, neighborhood)
+create index idx_ch_target_date_bedroom_guest on rm_platform.compset_historic (target_date desc, bedrooms, max_guests)
+create index idx_an_city on rm_platform.airdna_neighborhood (city)
+create index idx_bp_target_date_unit on rm_platform.booking_prob (target_date desc, unit_id)
 
 --schema: flatbook
 create index idx_date_pricings_unit_price_dt on flatbook.date_pricings (unit_id, price_dt)
