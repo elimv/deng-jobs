@@ -227,9 +227,9 @@ def main():
 	dwh_snowflake.load_csv_from_s3(json_schema,
 								   BUCKET_NAME,
 								   S3_KEY,
-								   #aws_key_id=AWS_CREDS[0],
-								   #aws_secret_key=AWS_CREDS[1],
-								   #aws_session_token=AWS_CREDS[2],
+								   aws_key_id=AWS_CREDS[0],
+								   aws_secret_key=AWS_CREDS[1],
+								   aws_session_token=AWS_CREDS[2],
 								   compression='NONE')
 
 if __name__ == "__main__":
