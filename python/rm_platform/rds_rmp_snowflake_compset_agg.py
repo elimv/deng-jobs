@@ -167,7 +167,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     LOG.info("Inserted records from temp-staging table: " + temp_staging_table + " to RDS target table: " + target_table)
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
     RMP_RDS.execute("commit;")
-    LOG.info("Truncated temp-staging table: " + staging_table)
+    LOG.info("Truncated temp-staging table: " + temp_staging_table)
     RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table))
     RMP_RDS.execute("commit;")
     LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)

@@ -196,6 +196,12 @@ table_to_sync = [
         'ref_folder': 'demand360_market_segment',
         'extract_sql': 'snowflake_sql/demand360_market_segment.sql',
         'rds_target': 'demand360.market_segment'
+    },
+    {
+        'dwh_table': 'rm_platform.airdna_neighborhood',
+        'ref_folder': 'rm_platform_airdna_neighborhood',
+        'extract_sql': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
+        'rds_target': 'rm_platform.airdna_neighborhood'
     }
 ]
 
