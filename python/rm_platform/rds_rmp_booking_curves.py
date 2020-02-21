@@ -22,6 +22,7 @@ COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_TABLE_SQL = "insert into {} select * from {}"
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -71,6 +72,9 @@ def _rds_sql_transform(query, staging_table, target_table):
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
 
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -138,4 +142,10 @@ for entry in sql_extract:
                        target_table=target_tablespace)
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'rds_sql/rebuild_active_units_airdna_cities_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")

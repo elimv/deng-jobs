@@ -22,6 +22,7 @@ S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
@@ -158,6 +159,9 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
 table_to_sync = [
@@ -229,5 +233,10 @@ for entry in table_to_sync:
     _load_s3_to_rds_postgres(s3_detail=s3_file_key,
                              staging_table=staging_tablespace,
                              target_table=target_tablespace)
-
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'snowflake_sql/rebuild_tables_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")

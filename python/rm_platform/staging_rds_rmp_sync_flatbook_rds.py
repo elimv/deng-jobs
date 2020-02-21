@@ -28,6 +28,7 @@ TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 
 RMP = PostgresHook(login=RMP_RDS_USER_STAGING,
                    password=RMP_RDS_PASSWORD_STAGING,
@@ -162,6 +163,9 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP.execute(DELETE_RETENTION_SQL.format(target_table))
     RMP.execute("commit;")
     LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
 rds_table_sync = [
@@ -230,4 +234,10 @@ for entry in rds_table_sync:
                              staging_table=staging_tablespace,
                              target_table=target_tablespace)
 
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'flatbook_rds_sql/rebuild_flatbook_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")

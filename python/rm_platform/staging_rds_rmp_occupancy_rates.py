@@ -25,6 +25,7 @@ INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 DELETE_SQL = "delete from {} where {} = current_date::date ;"
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -14 "
 execution_date = datetime.now().strftime("%Y-%m-%d")
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 
 
 def _read_file(dir_path, file_name):
@@ -78,6 +79,9 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table, load_field))
     RMP_RDS.execute("commit;")
     LOG.info("Deleted old records (more than 2 weeks) from target table: " + target_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
 def _query_rds_write_to_s3(query, s3_location):
@@ -140,4 +144,10 @@ for entry in sql_extract:
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
 
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'rds_sql/rebuild_occupancy_rates_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")
