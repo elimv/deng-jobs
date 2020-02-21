@@ -63,8 +63,6 @@ WHERE
 to_date(i.updated_timestamp) >= '2019-11-01' --filters for revenue as of November 1, 2019 when new RevCore rules were rolled out
 AND
 i.inquiry_status IN ('completed','booked')
-AND
-fb.invoice_state <> 'cancelled'
 
 
 GROUP BY 1,2,3,4,5,6,8,9

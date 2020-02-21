@@ -15,7 +15,8 @@
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
-    ,li.total_amount as gross_total_local
+    ,CASE WHEN rri.state = 'cancelled' THEN 0
+          ELSE li.total_amount END as gross_total_local
     ,'STR' as revenue_type
     ,rri.state as invoice_state
     ,li.created_at::timestamp_ntz as created_timestamp
@@ -44,7 +45,8 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
-    ,(li.total_amount * -1.0) as gross_total_local
+    ,CASE WHEN rri.state = 'cancelled' THEN 0
+          ELSE(li.total_amount * -1.0) END as gross_total_local
     ,'STR' as revenue_type
     ,rri.state as invoice_state
     ,li.created_at::timestamp_ntz as created_timestamp
