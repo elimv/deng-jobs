@@ -12,7 +12,7 @@
 		sum(unit_price*unit_availability) as adr_num,
 		sum(unit_price*unit_availability*(1-unit_occupancy)) as as_adr_num,
 		sum(unit_availability*(1-unit_occupancy)) as as_adr_den,
-		listagg(distinct currency) as currency,
+		substr(listagg(distinct currency),1,30) as currency,
 		neighborhood,
 		neighborhood_id,
 		city,
