@@ -27,6 +27,7 @@ VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -168,6 +169,10 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(INSERT_SQL.format(target_table, temp_staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from temp-staging table: " + temp_staging_table + " to RDS target table: " + target_table)
+    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, temp_staging_table))
+    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, temp_staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Table load stats captured...")
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated temp-staging table: " + staging_table)
@@ -183,7 +188,8 @@ table_to_sync = [
     {
         'ref_folder': 'rategain_hotel_rates',
         'extract_sql': 'snowflake_sql/rategain_hotel_rates.sql',
-        'rds_target': 'rategain.hotel_rates'
+        'rds_target': 'rategain.hotel_rates',
+        'source_dataset': 'rategain - response, schedule, neighborhood mappings; flatbook - currency exchange rates, cities'
     }
 ]
 

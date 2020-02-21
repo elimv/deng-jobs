@@ -29,6 +29,7 @@ INSERT_SQL = "insert into {} select * from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 
 RMP = PostgresHook(login=RMP_RDS_USER_STAGING,
                    password=RMP_RDS_PASSWORD_STAGING,
@@ -152,6 +153,10 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             RMP.execute(INSERT_SQL.format(target_table, staging_table))
             RMP.execute("commit;")
             LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+            LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['rds_flatbook'], target_table, staging_table))
+            RMP.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['rds_flatbook'], target_table, staging_table))
+            RMP.execute("commit;")
+            LOG.info("Table load stats captured...")
             RMP.execute(TRUNCATE_SQL.format(staging_table))
             RMP.execute("commit;")
             LOG.info("Truncated RDS staging table: " + staging_table)

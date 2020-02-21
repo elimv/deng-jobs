@@ -23,6 +23,7 @@ TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_TABLE_SQL = "insert into {} select * from {}"
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -70,7 +71,12 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, staging_table))
+    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Table load stats captured...")
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
     LOG.info("Vacuuming table... " + target_table)
     RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
@@ -99,12 +105,14 @@ sql_extract = [
     {
         'ref_folder': 'rm_platform_active_units',
         'extract_sql': 'rds_sql/rmp_active_units.sql',
-        'rds_target': 'rm_platform.active_units'
+        'rds_target': 'rm_platform.active_units',
+        'source_dataset': 'flatbook - units; DWH prod_repl dashboards units_derived'
     },
     {
         'ref_folder': 'rm_platform_airdna_cities',
         'extract_sql': 'rds_sql/rmp_airdna_cities.sql',
-        'rds_target': 'rm_platform.airdna_cities'
+        'rds_target': 'rm_platform.airdna_cities',
+        'source_dataset': 'flatbook - cities'
     }
 ]
 

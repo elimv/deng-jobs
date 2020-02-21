@@ -932,3 +932,12 @@ create table rm_platform.airdna_neighborhood
     neighborhood text,
     city text
 );
+
+create table rm_platform.table_load_stat
+(
+    source_dataset text default null,
+    target_table text,
+    count_records numeric,
+    load_date date default current_date,
+    loaded_at timestamp default current_timestamp
+);
