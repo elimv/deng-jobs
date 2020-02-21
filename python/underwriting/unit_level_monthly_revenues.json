@@ -1,7 +1,7 @@
 {
 	"database": "dwh",
 	"schema": "IA_FORECASTING",
-	"tablename": "UNIT_LEVEL_MONTHLY_REVENUES_test",
+	"tablename": "UNIT_LEVEL_MONTHLY_REVENUES",
 	"columns": [
       ["unit_id", "number"],
       ["month_date","date"],
