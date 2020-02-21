@@ -105,21 +105,6 @@ sql_extract = [
         'ref_folder': 'rm_platform_airdna_cities',
         'extract_sql': 'rds_sql/rmp_airdna_cities.sql',
         'rds_target': 'rm_platform.airdna_cities'
-    },
-    {
-        'ref_folder': 'rm_platform_booking_curve_inquiries',
-        'extract_sql': 'rds_sql/rmp_booking_curve_inquiries.sql',
-        'rds_target': 'rm_platform.booking_curve_inquiries'
-    },
-    {
-        'ref_folder': 'rm_platform_booking_curve_per_unit',
-        'extract_sql': 'rds_sql/rmp_booking_curve_per_unit.sql',
-        'rds_target': 'rm_platform.booking_curve_per_unit'
-    },
-    {
-        'ref_folder': 'rm_platform_aggregated_booking_curve',
-        'extract_sql': 'rds_sql/rmp_aggregated_booking_curve.sql',
-        'rds_target': 'rm_platform.aggregated_booking_curve'
     }
 ]
 
