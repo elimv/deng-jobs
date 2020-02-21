@@ -9,8 +9,8 @@ LOG = Util.get_logger(__name__)
 
 def run_job(job_id):
     dbh = DatabricksHook()
-    job_dict = {'job_id': job_id}
-    json_blob = json.dumps(job_dict)
+    job_str = '{ "job_id": %s }' % str(job_id)
+    json_blob = json.loads(job_str)
     run_id = dbh.run_now(json_blob)
 
 
