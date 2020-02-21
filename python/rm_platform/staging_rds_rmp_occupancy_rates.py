@@ -134,11 +134,11 @@ for entry in sql_extract:
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']
     load_field = entry['load_column']
-    #_rds_sql_transform(query=query_extract,
-    #                   staging_table=staging_tablespace,
-    #                   target_table=target_tablespace)
-    #_query_rds_write_to_s3(query=query_extract,
-    #                       s3_location=s3_file_key)
+    _rds_sql_transform(query=query_extract,
+                       staging_table=staging_tablespace,
+                       target_table=target_tablespace)
+    _query_rds_write_to_s3(query=query_extract,
+                           s3_location=s3_file_key)
 
 dir_path = os.path.dirname(os.path.realpath(__file__))
 index_query_path = 'rds_sql/rebuild_occupancy_rates_index.sql'

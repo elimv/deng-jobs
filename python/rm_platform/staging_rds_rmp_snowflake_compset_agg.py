@@ -211,11 +211,11 @@ else:
         target_tablespace = entry['rds_target']
         file_path = dir_path + '/' + file_name
         s3_file_key = s3_path + '/' + file_name
-        #_unload_query_to_s3(query=query_extract,
-        #                    s3_key=s3_file_key)
-        #_load_s3_to_rds_postgres(s3_detail=s3_file_key,
-        #                         staging_table=staging_tablespace,
-        #                         target_table=target_tablespace)
+        _unload_query_to_s3(query=query_extract,
+                            s3_key=s3_file_key)
+        _load_s3_to_rds_postgres(s3_detail=s3_file_key,
+                                 staging_table=staging_tablespace,
+                                 target_table=target_tablespace)
     dir_path = os.path.dirname(os.path.realpath(__file__))
     index_query_path = 'snowflake_sql/rebuild_compset_agg_index.sql'
     index_query = _read_file(dir_path, index_query_path)
