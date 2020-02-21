@@ -10,10 +10,13 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
   tasks:
-    - task_name: ingestion
-      command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py"'
+    - task_name: run_airdna_daily_properties_job
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 2888"'
+    - task_name: run_airdna_daily_calendars_job
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3143"'
   execution_order:
-    - ingestion
+    - run_airdna_daily_properties_job
+    - run_airdna_daily_calendars_job
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
