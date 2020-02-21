@@ -138,4 +138,10 @@ for entry in sql_extract:
                        target_table=target_tablespace)
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'rds_sql/rebuild_active_units_airdna_cities_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")

@@ -12,7 +12,7 @@ create index idx_yaoc_target_date on rm_platform.yoy_airdna_occupancy_change (ta
 create index idx_os_target_dt_unit_id on rm_platform.occupancy_snapshots (target_date, unit_id)
 create index idx_au_unit_id on rm_platform.active_units(unit_id)
 create index idx_ch_target_date_city_neighborhood on rm_platform.compset_historic (target_date desc, id, neighborhood)
-create index idx_ch_target_date_bedroom_guest on rm_platform.compset_historic (target_date desc, max_guests, bedrooms)
+create index idx_ch_target_date_bedroom_guest on rm_platform.compset_historic (max_guests, bedrooms)
 create index idx_an_city on rm_platform.airdna_neighborhood (city)
 create index idx_bp_target_date_unit on rm_platform.booking_prob (target_date desc, unit_id)
 

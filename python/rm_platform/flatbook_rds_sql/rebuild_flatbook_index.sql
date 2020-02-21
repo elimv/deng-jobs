@@ -1,0 +1,11 @@
+drop index flatbook.idx_date_pricings_unit_price_dt;
+drop index flatbook.idx_units_city_neighborhood_br;
+drop index flatbook.idx_units_id_intref_build;
+drop index flatbook.idx_buildings_id_city;
+drop index flatbook.idx_cities;
+create index idx_date_pricings_unit_price_dt on flatbook.date_pricings (unit_id, price_dt);
+create index idx_units_city_neighborhood_br on flatbook.units(city_id,neighborhood_id,br_count);
+create index idx_units_id_intref_build on flatbook.units(id,internal_ref,building_id);
+create index idx_buildings_id_city on flatbook.buildings (id, city_id);
+create index idx_cities on flatbook.cities (id);
+commit;

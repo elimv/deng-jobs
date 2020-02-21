@@ -1,0 +1,5 @@
+drop index rm_platform.idx_au_unit_id;
+drop index rm_platform.idx_rmp_airdna_cities;
+create index idx_au_unit_id on rm_platform.active_units(unit_id);
+create index idx_rmp_airdna_cities on rm_platform.airdna_cities (sonder_city_id);
+commit;

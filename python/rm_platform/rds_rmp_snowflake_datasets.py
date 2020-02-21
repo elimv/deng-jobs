@@ -229,5 +229,10 @@ for entry in table_to_sync:
     _load_s3_to_rds_postgres(s3_detail=s3_file_key,
                              staging_table=staging_tablespace,
                              target_table=target_tablespace)
-
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'snowflake_sql/rebuild_tables_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
 LOG.info("All Done")
