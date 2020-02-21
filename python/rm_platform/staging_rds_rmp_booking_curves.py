@@ -22,6 +22,7 @@ COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_TABLE_SQL = "insert into {} select * from {}"
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 

@@ -28,6 +28,7 @@ TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 
 RMP = PostgresHook(login=RMP_RDS_USER,
                    password=RMP_RDS_PASSWORD,

@@ -23,6 +23,7 @@ S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "

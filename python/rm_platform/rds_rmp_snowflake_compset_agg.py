@@ -24,6 +24,7 @@ INSERT_SQL = "insert into {} select * from {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],

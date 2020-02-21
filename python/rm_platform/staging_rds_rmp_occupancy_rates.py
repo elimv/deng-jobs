@@ -25,6 +25,7 @@ INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 DELETE_SQL = "delete from {} where {} = current_date::date ;"
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -14 "
 execution_date = datetime.now().strftime("%Y-%m-%d")
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 
 
 def _read_file(dir_path, file_name):
