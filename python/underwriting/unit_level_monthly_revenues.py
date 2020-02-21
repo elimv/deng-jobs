@@ -24,7 +24,7 @@ EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_data.sql'
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__),'unit_level_monthly_revenues.json')  #table schema
 AWS_CREDS = AwsHook().get_credentials(region_name='us-east-1')
 BUCKET_NAME = 'underwriting-data'
-S3_KEY = 'investment_analyst_database/unit-revenues/unit_level_monthly_revenues.csv'
+S3_KEY = 'investment_analyst_database/unit-revenues/unit_level_monthly_revenues_test.csv'
 
 def sql_query_reader(file):
 	query = open(file, 'r')
@@ -492,9 +492,9 @@ def main():
 	dwh_snowflake.load_csv_from_s3(json_schema,
 								   BUCKET_NAME,
 								   S3_KEY,
-								   aws_key_id=AWS_CREDS[0],
-								   aws_secret_key=AWS_CREDS[1],
-								   aws_session_token=AWS_CREDS[2],
+								   #aws_key_id=AWS_CREDS[0],
+								   #aws_secret_key=AWS_CREDS[1],
+								   #aws_session_token=AWS_CREDS[2],
 								   compression='NONE')
 
 
