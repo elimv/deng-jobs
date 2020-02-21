@@ -55,7 +55,7 @@
 		                and pl.rating_overall > 60
 		                and least(coalesce(u.br_count, 0), 4) = least(coalesce(pl.bedrooms, 0), 4)
 		                and abs(u.lat - pl.latitude) + abs(u.long - pl.longitude) < 1
-		                and datediff(day, pl.report_date, current_date ) < 30 -- We skip dead comparables
+		                and datediff(day, pl.last_scraped_date, current_date ) < 30 -- We skip dead comparables
 		                and pl.amenities is not null --We skip properties without amenities informations
 		                and pl.property_id like 'ab-%'
 		            left join rm_platform_staging.prod_sync.units is_sonder
