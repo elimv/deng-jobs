@@ -164,6 +164,9 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
         except Exception as e:
             LOG.info("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
 table_to_sync = [

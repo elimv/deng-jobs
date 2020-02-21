@@ -72,6 +72,9 @@ def _rds_sql_transform(query, staging_table, target_table):
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
 
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
