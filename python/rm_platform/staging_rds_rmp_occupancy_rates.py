@@ -26,6 +26,7 @@ DELETE_SQL = "delete from {} where {} = current_date::date ;"
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -14 "
 execution_date = datetime.now().strftime("%Y-%m-%d")
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 
 
 def _read_file(dir_path, file_name):
@@ -73,6 +74,10 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(source, target_table, staging_table))
+    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(source, target_table, staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Table load stats captured...")
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
@@ -108,19 +113,22 @@ sql_extract = [
         'ref_folder': 'rm_platform_occupancy_snapshots',
         'extract_sql': 'rds_sql/rmp_occupancy_snapshots.sql',
         'rds_target': 'rm_platform.occupancy_snapshots',
-        'load_column': 'snapshot_date'
+        'load_column': 'snapshot_date',
+        'source_dataset': 'RMP-RDS flatbook - units, cities, inquiries, lease inquiries, internal holds, derived rmp active_units'
     },
     {
         'ref_folder': 'rm_platform_unit_occupancy_calendar',
         'extract_sql': 'rds_sql/rmp_unit_occupancy_calendar.sql',
         'rds_target': 'rm_platform.unit_occupancy_calendar',
-        'load_column': 'data_freshness'
+        'load_column': 'data_freshness',
+        'source_dataset': 'RMP-RDS rm_platform.occupancy_snapshots'
     },
     {
         'ref_folder': 'rm_platform_d360_occupancy',
         'extract_sql': 'rds_sql/rmp_d360_occupancy.sql',
         'rds_target': 'demand360.d360_occupancy',
-        'load_column': 'load_date'
+        'load_column': 'load_date',
+        'source_dataset': 'D360 - compset, standard; flatbook - cities, buildings '
     }
 ]
 
@@ -138,6 +146,7 @@ for entry in sql_extract:
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']
     load_field = entry['load_column']
+    source = entry['source_dataset']
     _rds_sql_transform(query=query_extract,
                        staging_table=staging_tablespace,
                        target_table=target_tablespace)

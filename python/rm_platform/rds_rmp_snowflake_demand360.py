@@ -22,6 +22,7 @@ COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
@@ -156,6 +157,10 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             RMP_RDS.execute(INSERT_SQL.format(target_table, staging_table))
             RMP_RDS.execute("commit;")
             LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+            LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['dwh_table'], target_table, staging_table))
+            RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['dwh_table'], target_table, staging_table))
+            RMP_RDS.execute("commit;")
+            LOG.info("Table load stats captured...")
             RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
             RMP_RDS.execute("commit;")
             LOG.info("Truncated RDS staging table: " + staging_table)
