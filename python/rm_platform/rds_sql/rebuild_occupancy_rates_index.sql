@@ -2,6 +2,8 @@ drop index rm_platform.idx_uoc_unit_date_city;
 drop index rm_platform.idx_uoc_date_city;
 drop index rm_platform.idx_uoc_unit_building_neighborhood;
 drop index rm_platform.idx_uoc_snapshot_bedroom;
+drop index rm_platform.idx_uoc_target_dt_unit;
+create index idx_uoc_target_dt_unit on rm_platform.unit_occupancy_calendar (target_date, unit_id);
 create index idx_uoc_unit_date_city on rm_platform.unit_occupancy_calendar(unit_id, target_date, city_id);
 create index idx_uoc_date_city on rm_platform.unit_occupancy_calendar(target_date, city_id );
 create index idx_uoc_unit_building_neighborhood on rm_platform.unit_occupancy_calendar(unit_id, building_id, neighborhood_id);
