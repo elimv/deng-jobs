@@ -9,6 +9,7 @@ dag:
     page_on_failure: False
     pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
+    email_on_failure: True
     email:
       - data-eng-alerts-all@sonder.com
       - santosh.nagaral@sonder.com
