@@ -5,7 +5,7 @@ tasks:
 jobs:
   - job_name: move_to_arcihive_and_working
     env:
-      - CONFIG_ENV:prod
+      - CONFIG_ENV: prod
     execution_order:
       - move_from_landing_to_staging_and_archive
     scheduler_args:

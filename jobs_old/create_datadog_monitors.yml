@@ -10,7 +10,7 @@ jobs:
       - AIRFLOW_SNOWFLAKE_ACCTADMIN_PW
       - DATA_ENG_DATADOG_API_KEY
       - DATA_ENG_DATADOG_APP_KEY
-      - CONFIG_ENV:prod
+      - CONFIG_ENV: prod
     execution_order:
       - create_monitors
     scheduler_args:

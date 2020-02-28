@@ -13,7 +13,7 @@ jobs:
       - D360_SFTP_PASSWORD
       - SNOWFLAKE_USER
       - SNOWFLAKE_PASSWORD
-      - CONFIG_ENV:prod
+      - CONFIG_ENV: prod
     execution_order:
       - demand360_ingestion_sftp_to_s3 >> demand360_ingestion_s3_to_snowflake >> demand360_update_snowflake_capacity_format_date
     scheduler_args:

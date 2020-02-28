@@ -1,0 +1,23 @@
+select
+	id,
+	created_at,
+	updated_at,
+	name,
+	city_id,
+	street_number,
+	street,
+	state,
+	country,
+	postal_code,
+	state_code,
+	country_code,
+	longitude,
+	latitude,
+	town,
+	address,
+	street_address,
+	timezone,
+	internal_ref,
+	display_name,
+	closed_loop
+from public.buildings
