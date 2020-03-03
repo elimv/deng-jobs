@@ -13,7 +13,7 @@ bp.price_dt
         else  price/sum(bp.price) OVER (PARTITION BY bp.inquiry_id) 
        end AS price_weight
 ,sum(bp.price) OVER (PARTITION BY bp.inquiry_id) as total       
-,bp.inquiry_id
+,i.id as inquiry_id
 ,count(bp.price_dt) over (partition by bp.inquiry_id) as staynights_pricing
 ,datediff('day',i.check_in_dt,i.check_out_dt) as staynights
 ,i.check_in_dt
@@ -21,8 +21,21 @@ bp.price_dt
 ,i.state
 ,case when count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt) then 0 else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
-join {{source('flatbook','inquiries')}} i on bp.inquiry_id = i.id)
+right join (select distinct 
+             i.id
+             ,i.check_in_dt
+             ,i.check_out_dt
+             ,coalesce(sc.event_type,i.state) as state
+	from {{source('flatbook','inquiries')}} i 
+    left join (select
+    	       inquiry_id
+    	       ,event_type
+    	       ,row_number() over (partition by inquiry_id order by event_timestamp desc) as latest
+    	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id where coalesce(latest,1) = 1)
+     i on i.id=bp.inquiry_id)
 
+
+/*need to calculate price differently if there are missing dates or prices in booking_pricings for an inquiry*/
 select 
 concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
 ,fb.line_item_id
@@ -47,12 +60,30 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,pw.state
 ,d.date as price_dt
 ,fb.updated_timestamp
-,fb.gross_total_local/ datediff('day',check_in_dt, check_out_dt) as daily_gross
+,fb.gross_total_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
 join {{ref('fact_inquiry_bill')}} fb on fb.inquiry_id = pw.inquiry_id
 where (pw.staynight_match=0
 or abs(pw.total)<0.05)
+
+UNION
+
+select distinct
+concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
+,fb.line_item_id
+,fb.item_type
+,fb.inquiry_id
+,pw.state
+,d.date as price_dt
+,fb.updated_timestamp
+,fb.gross_total_local as daily_gross
+from {{ref('dim_date')}} d
+join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
+join {{ref('fact_inquiry_bill')}} fb on fb.inquiry_id = pw.inquiry_id
+where (pw.staynight_match=0
+and pw.staynights = 0)
+or (pw.staynights = 0 and pw.staynights_pricing=0)
 
 {% if is_incremental() %}
 WHERE
