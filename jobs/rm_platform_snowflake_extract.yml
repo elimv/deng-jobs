@@ -29,7 +29,7 @@ dag:
     - airdna_compset_aggregated_metrics >> airdna_compset_hist_bookings
     - rategain_hotel_rates
     - airdna_yoy_occupancy_change
-    - daily_updated_and_near_static_datasets
+    - daily_near_static_datasets_airdna_rategain_d360_etc
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
