@@ -126,8 +126,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated staging tables: " + staging_table + " and " + temp_staging_table)
-    for file_key in s3_hook.list_keys(s3_bucket,
-        prefix=s3_folder):
+    for file_key in s3_hook.list_keys(s3_bucket, prefix=s3_folder):
         file_name = file_key.split("/")[-1]
         unzipped_file_name = file_name.split(".")[0] + "." + file_name.split(".")[1]
         file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
