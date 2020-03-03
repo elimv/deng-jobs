@@ -10,13 +10,13 @@ import shutil
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
-RMP_RDS_USER = os.environ['PRICING_DB_USER']
-RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = "sonder_pricing_production"
+RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
+RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
+RMP_RDS_DB_STAGING = "sonder_pricing_staging"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-prod"
+S3_BUCKET = "sonder-datalake-dev"
 S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
@@ -35,11 +35,11 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='prod_repl',
                       schema='flatbook_public')
 
-RMP_RDS = PostgresHook(login=RMP_RDS_USER,
-                       password=RMP_RDS_PASSWORD,
-                       host=RMP_RDS_HOST_PROD,
+RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
+                       password=RMP_RDS_PASSWORD_STAGING,
+                       host=RMP_RDS_HOST_STAGING,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_PROD)
+                       schema=RMP_RDS_DB_STAGING)
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -126,8 +126,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated staging tables: " + staging_table + " and " + temp_staging_table)
-    for file_key in s3_hook.list_keys(s3_bucket,
-        prefix=s3_folder):
+    for file_key in s3_hook.list_keys(s3_bucket, prefix=s3_folder):
         file_name = file_key.split("/")[-1]
         unzipped_file_name = file_name.split(".")[0] + "." + file_name.split(".")[1]
         file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
@@ -197,10 +196,16 @@ record_count_check = airdna_properties_count[0] * flatbook_units_count[0] * flat
 
 sql_extract = [
     {
-        'ref_folder': 'rm_platform_compset_unit_agg',
-        'extract_sql': 'snowflake_sql/rm_platform_compset_unit_agg.sql',
-        'rds_target': 'rm_platform.compset_unit_agg',
-        'source_dataset': 'airdna - daily calendars, properties, historic bookings; flatbook - units, cities; prod_repl dashboards - units_derived'
+        'ref_folder': 'rm_platform_competitive_set',
+        'extract_sql': 'snowflake_sql/rm_platform_competitive_set.sql',
+        'rds_target': 'rm_platform.competitive_set',
+        'source_dataset': 'airdna - daily properties; flatbook - units; prod_repl dashboards - units_derived'
+    },
+    {
+        'ref_folder': 'rm_platform_competitive_calendars',
+        'extract_sql': 'snowflake_sql/rm_platform_competitive_calendars.sql',
+        'rds_target': 'rm_platform.competitive_calendars',
+        'source_dataset': 'airdna - daily calendars, properties; flatbook - units; prod_repl dashboards - units_derived'
     }
 ]
 
@@ -227,7 +232,7 @@ else:
                                  staging_table=staging_tablespace,
                                  target_table=target_tablespace)
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    index_query_path = 'snowflake_sql/rebuild_compset_agg_index.sql'
+    index_query_path = 'snowflake_sql/rebuild_comps_index.sql'
     index_query = _read_file(dir_path, index_query_path)
     LOG.info("Starting indexing of tables...")
     RMP_RDS.execute(index_query)

@@ -82,77 +82,13 @@ from (
           ) raw_distances
       ) ranked_distances
 where distance_rank <= 100
-),
+)
 
---old competitive_set table
-competitive_set as
-(
 select
     unit_id,
     1 as comp_weight,
     concat('AIR_', comp_airdna_id) as sonder_ucid,
-    distance_meters,
+    (distance_meters * 0.00062137) as distance_miles,
     distance_rank
 from comp_candidates
 join active_units using (location_id)
-),
-
---old ucid_translation table
-ucid_translation as
-(
-select distinct
-    sonder_ucid,
-    concat('ab-',substring(sonder_ucid, 5)) as airdna_id
-from competitive_set
-where sonder_ucid LIKE 'AIR_%'
-),
-
---old competitive_calendars table
-competitive_calendars as
-(
-select
-    unit_id,
-    comp_weight,
-    sonder_ucid,
-    target_date,
-    cl.report_date AS snapshot_date,
-    case when status='R' then 1 else 0 end as is_occupied,
-    case when status in ('R','A') then 1 else 0 end as is_available,
-    price_native as price,
-    coalesce(cl.currency_native, 'USD') as currency,
-    'AIRBNB_AIRDNA' as comp_type,
-    bedrooms as br_count,
-    max_guests as sleep_count,
-    status
-from competitive_set cs join ucid_translation using (sonder_ucid)
-join dwh.airdna.daily_calendars_new_latest cl on airdna_id is not null and airdna_id = cl.property_id
-    and target_date >= current_date and datediff(day, current_date, target_date) < 366
-join dwh.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_id
-),
-
---market insights sql transform CTE
-comp_set as
-(
-select
-  unit_id,
-  comp_weight,
-  sonder_ucid,
-  (distance_meters * 0.00062137) as distance_miles,
-  distance_rank,
-  row_number() over (partition by sonder_ucid order by sonder_ucid) as rcnt
-from competitive_set
-)
-
-select
-    cs.unit_id,
-    cc.target_date,
-    cs.distance_miles,
-    nvl(sum(case when ((cc.is_occupied = 1) and (cc.is_available = 1)) then cc.price else 0 end),0) as sum_booked_price,
-    nvl(sum(case when ((cc.is_occupied = 1) and (cc.is_available = 1)) then 1 else 0 end),0) as count_booked_units,
-    nvl(sum(case when ((cc.is_occupied = 0) and (cc.is_available = 1)) then price else 0 end),0) as sum_unbooked_price,
-    nvl(sum(case when ((cc.is_occupied = 0) and (cc.is_available = 1)) then 1 else 0 end),0) as count_unbooked_units,
-    nvl(sum(cc.is_available),0) as sum_is_available
-from competitive_calendars cc
-join comp_set cs on cs.unit_id = cc.unit_id and cs.sonder_ucid = cc.sonder_ucid
-where rcnt = 1 and status != 'B'
-  group by 1, 2, 3
