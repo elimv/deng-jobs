@@ -168,31 +168,30 @@ def get_property_list():
 
 # extract header data and save individual json files
 def fetch_data(property):
-    logger.debug("Processing property {}".format(property))
+    logger.info("Processing property {}".format(property))
     global global_headers
-
+​
     if args.score:
-        next_page = "https://supply-xml.booking.com/review-api/properties/{0}/score".format(
-            property.property_id)
+        next_page = "https://supply-xml.booking.com/review-api/properties/{0}/score".format(property.property_id)
     else:
-        next_page = "https://supply-xml.booking.com/review-api/properties/{0}/reviews?from_date={1}".format(
-            property.property_id, from_date.strftime("%Y-%m-%d"))
+        next_page = "https://supply-xml.booking.com/review-api/properties/{0}/reviews?from_date={1}".format(property.property_id, from_date.strftime("%Y-%m-%d"))
     fp = open(pickle_file_name, 'ab+')
-    while (next_page):
-        authorization = requests.auth.HTTPBasicAuth(BOOKINGCOM_AUTH_USER_NAME,
-                                                    BOOKINGCOM_AUTH_PASSWORD)
+    while(next_page):
+        authorization = requests.auth.HTTPBasicAuth(BOOKINGCOM_AUTH_USER_NAME, BOOKINGCOM_AUTH_PASSWORD)
         logger.debug("Calling {}".format(next_page))
         try:
-            response = requests.get(next_page,
-                                    auth=authorization,
-                                    proxies=PROXY)
+            response = requests.get(next_page, auth=authorization, proxies=PROXY)
             response_data = response.json()
         except:
-            logger.error(
-                "Error connecting to Booking.com. Property {} data not retrieved."
-                .format(property.property_id))
+            logger.error("Error connecting to Booking.com. Property {} data not retrieved.".format(property.property_id))
+            property_queue.put(property)
             break
-
+        
+        if(len(response_data['errors']) > 0):
+            for error in response_data['errors']:
+                logger.error("Error on Listing {1}: {0}".format(error['message'], property.property_id))
+            break
+​
         logger.debug(response_data)
         try:
             next_page = response_data['meta']['next_page']
@@ -200,7 +199,7 @@ def fetch_data(property):
             next_page = False  # There is no next page
             #break
         logger.debug("Reponse data: {}".format(response_data))
-
+​
         if not args.score:
             response_data = response_data['data']['reviews']
             for entry in response_data:
@@ -208,15 +207,15 @@ def fetch_data(property):
                 global_headers = list(set(global_headers) | set(data.keys()))
                 data['property_id'] = property.property_id
                 data['property_name'] = property.name
-                pickle.dump(data, fp)
+                pickle.dump(data,fp)
         else:
             response_data = response_data['data']['scores']
             data = flatten_dictionary(response_data)
             global_headers = list(set(global_headers) | set(data.keys()))
             data['property_id'] = property.property_id
             data['property_name'] = property.name
-            pickle.dump(data, fp)
-
+            pickle.dump(data,fp)
+​
     fp.close()
 
 
