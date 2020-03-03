@@ -8,7 +8,7 @@ dag:
     owner : Data Engineering
     page_on_failure: False
     pager_address: pagerduty-DataEngineering-Datadog
-    retries: 0
+    retries: 1
     email_on_failure: True
     email:
       - santosh.nagaral@sonder.com
