@@ -16,10 +16,12 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_status_change --target dwh --profiles-dir .dbt"'
     - task_name: fact_inquiry_bill
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_bill --target dwh  --profiles-dir .dbt"'
+    - task_name: fact_line_item_daily
+      command:  '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_line_item_daily --target dwh  --profiles-dir .dbt"'
     - task_name: fact_inquiry_revenue
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_inquiry_revenue --target dwh  --profiles-dir .dbt"'
   execution_order:
-    - fact_inquiry_reservations >> fact_inquiry_status_change >> fact_inquiry_bill >> fact_inquiry_revenue
+    - fact_inquiry_reservations >> fact_inquiry_status_change >> fact_inquiry_bill >> fact_line_item_daily >> fact_inquiry_revenue
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
