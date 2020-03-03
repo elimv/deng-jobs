@@ -170,7 +170,6 @@ def get_property_list():
 def fetch_data(property):
     logger.info("Processing property {}".format(property))
     global global_headers
-​
     if args.score:
         next_page = "https://supply-xml.booking.com/review-api/properties/{0}/score".format(property.property_id)
     else:
@@ -191,7 +190,6 @@ def fetch_data(property):
             for error in response_data['errors']:
                 logger.error("Error on Listing {1}: {0}".format(error['message'], property.property_id))
             break
-​
         logger.debug(response_data)
         try:
             next_page = response_data['meta']['next_page']
@@ -199,7 +197,6 @@ def fetch_data(property):
             next_page = False  # There is no next page
             #break
         logger.debug("Reponse data: {}".format(response_data))
-​
         if not args.score:
             response_data = response_data['data']['reviews']
             for entry in response_data:
@@ -215,7 +212,6 @@ def fetch_data(property):
             data['property_id'] = property.property_id
             data['property_name'] = property.name
             pickle.dump(data,fp)
-​
     fp.close()
 
 
