@@ -88,7 +88,7 @@ select
     unit_id,
     1 as comp_weight,
     concat('AIR_', comp_airdna_id) as sonder_ucid,
-    distance_meters,
+    (distance_meters * 0.00062137) as distance_miles,
     distance_rank
 from comp_candidates
 join active_units using (location_id)
