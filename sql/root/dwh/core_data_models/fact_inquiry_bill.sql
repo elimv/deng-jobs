@@ -57,7 +57,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     JOIN {{source('flatbook_public', 'revenue_credit_invoices')}} rci ON rci.invoice_id = rri.id and invoice_type = 'Revenue::ReceivableInvoice'
     JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
-    JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
+    LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
@@ -65,7 +65,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
-    and br.state ilike '%closed%'
+    and (br.state ilike '%closed%' or br.state is null)
 
 
 
