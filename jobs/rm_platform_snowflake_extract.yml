@@ -1,0 +1,38 @@
+dag:
+  dag_args:
+    dag_name: rm_platform_snowflake_sync_rategain_airdna
+    scheduler_interval: '35 */11 * * *'
+    description: "RMP RDS Snowflake DW extracts - Rategain AirDNA: Every 11 hours"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - david.kang@sonder.com
+      - dhruv.tyagi@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: daily_updated_and_near_static_datasets
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_datasets.py"'
+    - task_name: rategain_hotel_rates
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_rategain_hotel_rates.py"'
+    - task_name: airdna_compset_aggregated_metrics
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_agg.py"'
+    - task_name: airdna_yoy_occupancy_change
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_yoy_airdna_occupancy_change.py"'
+    - task_name: airdna_compset_hist_bookings
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
+  execution_order:
+    - airdna_compset_aggregated_metrics >> airdna_compset_hist_bookings
+    - rategain_hotel_rates
+    - airdna_yoy_occupancy_change
+    - daily_updated_and_near_static_datasets
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - PRICING_DB_USER
+    - PRICING_DB_PASSWORD
+    - CONFIG_ENV: prod

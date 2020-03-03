@@ -1,0 +1,144 @@
+import os
+from util import Util
+from s3_hook import S3Hook
+import fnmatch
+from os import listdir
+from os.path import isfile, join, exists
+from postgres_hook import PostgresHook
+from datetime import datetime
+
+s3_hook = S3Hook()
+LOG = Util.get_logger(__name__)
+RMP_RDS_HOST_STAGING = "sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com"
+RMP_RDS_PORT = "5432"
+RMP_RDS_USER_STAGING = "sonder_pricing_data_job"
+RMP_RDS_PASSWORD_STAGING = "s3curit4zMyth"
+RMP_RDS_DB_STAGING = "sonder_pricing_staging"
+RMP_STAGING_SCHEMA = "staging"
+S3_BUCKET = "sonder-datalake-dev"
+S3_FOLDER = "rm_platform_rds_sql_transform"
+COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
+COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
+TRUNCATE_SQL = "truncate table only {} cascade"
+INSERT_TABLE_SQL = "insert into {} select * from {}"
+INSERT_QUERY_SQL = "INSERT INTO {} ({})"
+VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+execution_date = datetime.now().strftime("%Y-%m-%d")
+
+
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    return output
+
+def _delete_local_file(path_to_file):
+    if os.path.exists(path_to_file):
+        os.remove(path_to_file)
+    else:
+        LOG.info("The file " + path_to_file + " doesn't exist...")
+    LOG.info("Deleted " + path_to_file + " from local...")
+
+def _load_file_to_s3(dir,s3_loc):
+    if os.path.exists(dir) == True:
+        files = [f for f in listdir(dir) if isfile(join(dir, f))]
+        unique_files = list(set(files))
+        for file_ in unique_files:
+            if fnmatch.fnmatch(file_, "*.csv"):
+                dir_file = dir + "/" + file_
+                LOG.info("Working on generated file: " + dir_file)
+                LOG.info("Working on S3 location s3://" + s3_loc + "/")
+                s3_hook.load_file(dir_file,
+                                  s3_loc.split("/")[1] + '/' + s3_loc.split("/")[2] + '/' + s3_loc.split("/")[3] + '/' + file_,
+                                  bucket_name=s3_loc.split("/")[0],
+                                  replace=True)
+                LOG.info("Output file generated : " + dir_file + " loaded to S3 location s3://" + s3_loc + "/" + file_)
+            else:
+                continue
+    else:
+        LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
+
+def _rds_sql_transform(query, staging_table, target_table):
+    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info(INSERT_QUERY_SQL.format(staging_table, query))
+    RMP_RDS.execute(INSERT_QUERY_SQL.format(staging_table, query))
+    RMP_RDS.execute("commit;")
+    RMP_RDS.execute(TRUNCATE_SQL.format(target_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated RDS target table: " + target_table)
+    RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
+    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, staging_table))
+    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Table load stats captured...")
+    RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
+    RMP_RDS.execute("commit;")
+    LOG.info("Truncated RDS staging table: " + staging_table)
+    LOG.info("Vacuuming table... " + target_table)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
+    LOG.info("Completed vacuum operations for... " + target_table)
+
+def _query_rds_write_to_s3(query, s3_location):
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    file_name = s3_location.split("/")[-1]
+    file_path = dir_path + '/' + file_name
+    s3_path = s3_location.split("/")[0] + '/' + s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
+    LOG.info("Executing query...")
+    print(query)
+    RMP_RDS.copy_expert(sql=COPY_TO_SQL.format(query), filename=file_path)
+    LOG.info("CSV output generated as: " + file_path)
+    _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
+    _delete_local_file(path_to_file=file_path)
+
+
+RMP_RDS = PostgresHook(login=RMP_RDS_USER_STAGING,
+                       password=RMP_RDS_PASSWORD_STAGING,
+                       host=RMP_RDS_HOST_STAGING,
+                       port=RMP_RDS_PORT,
+                       schema=RMP_RDS_DB_STAGING)
+
+sql_extract = [
+    {
+        'ref_folder': 'rm_platform_active_units',
+        'extract_sql': 'rds_sql/rmp_active_units.sql',
+        'rds_target': 'rm_platform.active_units',
+        'source_dataset': 'flatbook - units; DWH prod_repl dashboards units_derived'
+    },
+    {
+        'ref_folder': 'rm_platform_airdna_cities',
+        'extract_sql': 'rds_sql/rmp_airdna_cities.sql',
+        'rds_target': 'rm_platform.airdna_cities',
+        'source_dataset': 'flatbook - cities'
+    }
+]
+
+for entry in sql_extract:
+    LOG.info("Starting " + entry['rds_target'] + " to RDS RM-Platform, Date: " + execution_date)
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    query_path = entry['extract_sql']
+    query_extract = _read_file(dir_path, query_path)
+    namespace, table = entry['rds_target'].split('.')
+    file_name = namespace + '_' + table + '_' + execution_date + '.csv'
+    file_path = dir_path + '/' + file_name
+    s3_folder_ref = execution_date + '/' + entry['ref_folder']
+    s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
+    s3_file_key = s3_path + '/' + file_name
+    staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
+    target_tablespace = entry['rds_target']
+
+    _rds_sql_transform(query=query_extract,
+                       staging_table=staging_tablespace,
+                       target_table=target_tablespace)
+    _query_rds_write_to_s3(query=query_extract,
+                           s3_location=s3_file_key)
+dir_path = os.path.dirname(os.path.realpath(__file__))
+index_query_path = 'rds_sql/rebuild_active_units_airdna_cities_index.sql'
+index_query = _read_file(dir_path, index_query_path)
+LOG.info("Starting indexing of tables...")
+RMP_RDS.execute(index_query)
+LOG.info("Completed table indexing...")
+LOG.info("All Done")

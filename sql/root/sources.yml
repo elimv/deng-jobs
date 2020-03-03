@@ -82,6 +82,7 @@ sources:
               - not_null
       - name: booking_modifications
       - name: booking_pricings
+      - name: booking_refunds
 
   - name: flatbook_public
     database: prod_repl
