@@ -140,7 +140,7 @@ WITH FINANCIALS AS (
     , f.subcategory
     , f.title
     , sum(f.amount) as amount_native
-    , COALESCE(f.currency,u.currency) as currency
+    , COALESCE(f.currency,i.final_currency) as currency
     , COALESCE(f.amount_type,'n/a') as amount_type
     , COALESCE(f.inquiry_id,f.flex_lease_id) as inquiry_id
     , CASE
@@ -151,7 +151,7 @@ WITH FINANCIALS AS (
     , f.asset_type
     , max(f.updated_at) as updated_at
   FROM financials f
-    LEFT JOIN  {{ source('flatbook', 'units') }} u on u.id = f.unit_id
+    JOIN  {{ source('flatbook', 'inquiries') }} i on f.inquiry_id = i.id and f.unit_id = i.unit_id
         GROUP BY 1,2,3,4,5,6,7,9,10,11,12,13,14) a
 
 {% if is_incremental() %}
