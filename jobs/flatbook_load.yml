@@ -11,7 +11,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: load_flatbook
-      command: '/bin/bash -c "cd python/flatbook && python snowflake_etl.py"'
+      command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py"'
   execution_order:
     - load_flatbook
   env:
