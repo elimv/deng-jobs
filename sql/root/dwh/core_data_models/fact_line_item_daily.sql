@@ -31,7 +31,7 @@ right join (select distinct
     	       inquiry_id
     	       ,event_type
     	       ,row_number() over (partition by inquiry_id order by event_timestamp desc) as latest
-    	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id where coalesce(latest,1) = 1)
+    	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id WHERE coalesce(latest,1) = 1)
      i on i.id=bp.inquiry_id)
 
 
@@ -81,11 +81,11 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
 join {{ref('fact_inquiry_bill')}} fb on fb.inquiry_id = pw.inquiry_id
-where (pw.staynight_match=0
+where ((pw.staynight_match=0
 and pw.staynights = 0)
-or (pw.staynights = 0 and pw.staynights_pricing=0)
+or (pw.staynights = 0 and pw.staynights_pricing=0))
 
 {% if is_incremental() %}
-WHERE
+AND
 fb.updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }}) 
 {% endif %}
