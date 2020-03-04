@@ -12,9 +12,9 @@ from sonder_snowflake import SonderSnowflake
 LOG = Util.get_logger(__name__)
 
 AWS_CREDS = AwsHook().get_credentials(region_name='us-east-1')
-'''AWS_KEY_ID=aws_creds[0] #leaving here during testing in case env vars fail in airflow
-AWS_SECRET_KEY=aws_creds[1]
-AWS_SESSION_TOKEN=aws_creds[2]'''
+AWS_KEY_ID=AWS_CREDS[0] 
+AWS_SECRET_KEY=AWS_CREDS[1]
+AWS_SESSION_TOKEN=AWS_CREDS[2]
 BUCKET_NAME = 'flatbookstaging-test'
 FILE_KEY = "staging_data"
 SELECT_ROLES=['bi_team', 'metabase_readonly', 'prod_readonly']
@@ -133,7 +133,10 @@ def copy_data_from_s3_to_flatbook():
                          compression='GZIP',
                          file_format=FILE_FORMAT,
                          addl_file_format="""SKIP_HEADER=1
-                                            TRIM_SPACE=TRUE""")
+                                            TRIM_SPACE=TRUE""",
+                         aws_key_id=AWS_KEY_ID,
+                         aws_secret_key=AWS_SECRET_KEY,
+                         aws_session_token=AWS_SESSION_TOKEN)                   
 
 #grant permissions on tables after updates are complete
 def grant_permissions():
