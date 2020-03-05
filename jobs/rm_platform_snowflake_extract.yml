@@ -1,8 +1,8 @@
 dag:
   dag_args:
     dag_name: rm_platform_snowflake_sync_rategain_airdna
-    scheduler_interval: '35 */11 * * *'
-    description: "RMP RDS Snowflake DW extracts - Rategain AirDNA: Every 11 hours"
+    scheduler_interval: '35 11 * * *'
+    description: "RMP RDS Snowflake DW extracts - Rategain AirDNA: daily dataset"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
@@ -19,14 +19,16 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_datasets.py"'
     - task_name: rategain_hotel_rates
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_rategain_hotel_rates.py"'
-    - task_name: airdna_compset_datasets
-      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comps.py"'
+    - task_name: airdna_comp_set_dataset
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_set.py"'
+    - task_name: airdna_comp_cal_dataset
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_cal.py"'
     - task_name: airdna_yoy_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_yoy_airdna_occupancy_change.py"'
     - task_name: airdna_compset_hist_bookings
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
   execution_order:
-    - airdna_compset_datasets >> airdna_compset_hist_bookings
+    - airdna_compset_hist_bookings >> airdna_comp_set_dataset >>  airdna_comp_cal_dataset
     - rategain_hotel_rates
     - airdna_yoy_occupancy_change
     - daily_near_static_datasets_airdna_rategain_d360_etc
