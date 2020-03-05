@@ -26,8 +26,8 @@ DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
-RDS_COPY_TO = "COPY {} TO STDOUT DELIMITER ',' ;"
-RDS_COPY_FROM = "COPY {} FROM STDIN DELIMITER ',' ;"
+RDS_COPY_TO = "COPY {} TO STDOUT DELIMITER '|' CSV HEADER "
+RDS_COPY_FROM = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER "
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -166,10 +166,9 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute("commit;")
     LOG.info("Deleted last synced records (CURRENT_DATE) from target table: " + target_table)
     LOG.info("Executing... " + RDS_COPY_TO.format(temp_staging_table))
-    RMP_RDS.execute(RDS_COPY_TO.format(temp_staging_table))
+    RMP_RDS.copy_expert(RDS_COPY_TO.format(temp_staging_table), 'comp_cal.csv')
     LOG.info("Executing... " + RDS_COPY_FROM.format(target_table))
-    RMP_RDS.execute(RDS_COPY_FROM.format(target_table))
-    #RMP_RDS.execute(INSERT_SQL.format(target_table, temp_staging_table))
+    RMP_RDS.copy_expert(RDS_COPY_FROM.format(target_table), 'comp_cal.csv')
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from temp-staging table: " + temp_staging_table + " to RDS target table: " + target_table)
     LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, temp_staging_table))
