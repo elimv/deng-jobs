@@ -5,9 +5,9 @@ from collections import OrderedDict
 
 from sonder_snowflake import SonderSnowflake
 snow_control = SonderSnowflake(database='prod_repl',
-                                schema='flatbook',
-                                user=os.getenv('SNOWFLAKE_USER'),
-                                password=os.getenv("SNOWFLAKE_PASSWORD"))
+  schema='flatbook',
+  user=os.getenv('SNOWFLAKE_USER'),
+  password=os.getenv("SNOWFLAKE_PASSWORD"))
 
 todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
 todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
@@ -19,44 +19,44 @@ todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
 
 def create_table():
   create_table = "CREATE TABLE IF NOT EXISTS
- "DWH"."DASHBOARDS"."BC_PACING_BY_DBA" 
- ("CITY" VARCHAR (128), 
-  "CITY_ID" NUMBER (32,0)
-  "BUILDING" VARCHAR (128),
-  "BUILDING_ID" NUMBER (32,0),
-  "BR_COUNT" NUMBER (32,0),
-  "NEIGHBORHOOD" VARCHAR (128),
-  "DBA" NUMBER (32,0),
-  "TARGET_DATE" TIMESTAMP_NTZ (9),
-  "EXPECTED_PICKUP" FLOAT,
-  "ACTUAL_PICKUP" FLOAT,
-  "T0_OCCUPANCY" FLOAT,
-  "T7_OCCUPANCY" FLOAT,
-  "UNIT_COUNT" NUMBER (32,0),
-  "ROOMNIGHT_DEVIATION" FLOAT,
-  "WEIGHT" FLOAT,
-  "SCORE" FLOAT,
-  );"
+  "DWH"."DASHBOARDS"."BC_PACING_BY_DBA" 
+  ("CITY" VARCHAR (128), 
+    "CITY_ID" NUMBER (32,0)
+    "BUILDING" VARCHAR (128),
+    "BUILDING_ID" NUMBER (32,0),
+    "BR_COUNT" NUMBER (32,0),
+    "NEIGHBORHOOD" VARCHAR (128),
+    "DBA" NUMBER (32,0),
+    "TARGET_DATE" TIMESTAMP_NTZ (9),
+    "EXPECTED_PICKUP" FLOAT,
+    "ACTUAL_PICKUP" FLOAT,
+    "T0_OCCUPANCY" FLOAT,
+    "T7_OCCUPANCY" FLOAT,
+    "UNIT_COUNT" NUMBER (32,0),
+    "ROOMNIGHT_DEVIATION" FLOAT,
+    "WEIGHT" FLOAT,
+    "SCORE" FLOAT,
+    );"
   snow_control.execute(create_table)
   LOG.info('creating table'.format(table))
 
 
-def pacing_analyze(snow_eng):
+  def pacing_analyze(snow_eng):
 
 
-  with open('./Pacing_HS_by_DBA.sql') as f:
-    query = f.read()
-  df = pd.read_sql(query, snow_eng)
-  df['target_date'] = pd.to_datetime(df.target_date)
-  df['building_id'] = df.loc[:, 'building_id'].astype(int)
+    with open('./Pacing_HS_by_DBA.sql') as f:
+      query = f.read()
+      df = pd.read_sql(query, snow_eng)
+      df['target_date'] = pd.to_datetime(df.target_date)
+      df['building_id'] = df.loc[:, 'building_id'].astype(int)
 
-  if (len(df) < 1): 
-    print('query is empty')
-    return None
+      if (len(df) < 1): 
+        print('query is empty')
+        return None
 
   #print('The output looks like\n', df.head(3))
 
- 
+  
   if ( len(df) > 0 ):
     pass
     #print('Alerting on', len(df), 'size\n', df)
@@ -65,11 +65,11 @@ def pacing_analyze(snow_eng):
     #print(df.head(10) )
     return None
 
-  return df
+    return df
 
 
 
-def pacing_clean(df, eng):
+    def pacing_clean(df, eng):
   #print('Cleaning')
   df = df.copy()
   df.rename(columns={
@@ -83,7 +83,7 @@ def pacing_clean(df, eng):
 
 
 # def check_duplicates(df, eng):
- 
+
 #   print('Proposing %i new alerts'%len(df))
 #   history_query = '''
 # select * 
@@ -111,12 +111,12 @@ def pacing_clean(df, eng):
 #     print(len(df), 'New values\n', df.sort_values('target_date').head())
 #   else:
 #     print('No new rows')
-  
+
 #   return df
 
 
 def write(df, eng):
-        
+  
   df.to_csv( './output.csv') 
   return
 
@@ -124,11 +124,11 @@ def write(df, eng):
     con=eng, index=False, if_exists='append', index_label=None)
 
 
-def package(snow_eng):
+  def package(snow_eng):
 
-  new_rows = pacing_analyze(snow_eng)
-  if new_rows is None: return None
-  clean_rows = pacing_clean(new_rows, snow_eng)
+    new_rows = pacing_analyze(snow_eng)
+    if new_rows is None: return None
+    clean_rows = pacing_clean(new_rows, snow_eng)
 #   fresh_rows = check_duplicates(clean_alerts, snow_eng)
 #   if fresh_rows is None: return None
-  write(clean_rows, snow_eng)
+write(clean_rows, snow_eng)
