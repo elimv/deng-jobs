@@ -7,7 +7,11 @@ import traceback
 import sonder_etl as setl
 
 
-import bchs_pacing
+from sonder_snowflake import SonderSnowflake
+snow_control = SonderSnowflake(database='prod_repl',
+                                schema='flatbook',
+                                user=os.getenv('SNOWFLAKE_USER'),
+                                password=os.getenv("SNOWFLAKE_PASSWORD"))
 
 
 #print('Initiating')
