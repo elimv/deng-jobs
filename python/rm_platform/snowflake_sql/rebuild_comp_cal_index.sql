@@ -1,7 +1,14 @@
+drop table rm_platform.competitive_calendars_bak;
+alter table rm_platform.competitive_calendars rename to competitive_calendars_bak;
+commit;
+alter table staging.stg_competitive_calendars set schema rm_platform;
+commit;
+alter table rm_platform.stg_competitive_calendars rename to competitive_calendars;
+commit;
 drop index rm_platform.idx_cc_ucid_unit ;
 drop index rm_platform.idx_cc_target ;
-drop index rm_platform.idx_cc_load ;
 create index idx_cc_ucid_unit on rm_platform.competitive_calendars (sonder_ucid, unit_id) ;
 create index idx_cc_target on rm_platform.competitive_calendars (target_date) ;
-create index idx_cc_load on rm_platform.competitive_calendars (load_date desc) ;
+commit;
+create table staging.stg_competitive_calendars as (select * from staging.competitive_calendars where 1=0) ;
 commit;
