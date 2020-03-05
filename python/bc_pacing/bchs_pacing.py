@@ -3,7 +3,11 @@ import numpy as np
 import datetime as dt
 from collections import OrderedDict
 
-import sonder_etl as setl
+from sonder_snowflake import SonderSnowflake
+snow_control = SonderSnowflake(database='prod_repl',
+                                schema='flatbook',
+                                user=os.getenv('SNOWFLAKE_USER'),
+                                password=os.getenv("SNOWFLAKE_PASSWORD"))
 
 todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
 todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
@@ -112,9 +116,6 @@ def pacing_clean(df, eng):
 
 
 def write(df, eng):
-
-#   :param df: 'cleaned' pd.DataFrame
-#   :param eng: Snowflake_controller.engine attribute
         
   df.to_csv( './output.csv') 
   return
@@ -124,11 +125,7 @@ def write(df, eng):
 
 
 def package(snow_eng):
-#   ''' Wraps the relevant alert functions together 
 
-#   :param city_obj: the city_obj data
-#   :param eng: Snowflake_controller.engine attribute
-#   '''
   new_rows = pacing_analyze(snow_eng)
   if new_rows is None: return None
   clean_rows = pacing_clean(new_rows, snow_eng)
