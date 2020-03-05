@@ -28,10 +28,10 @@ dag:
     - task_name: airdna_compset_hist_bookings
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
   execution_order:
-    - airdna_compset_hist_bookings >> airdna_comp_set_dataset >>  airdna_comp_cal_dataset
-    - rategain_hotel_rates
+    - airdna_compset_hist_bookings
+    - rategain_hotel_rates >>  airdna_comp_cal_dataset
     - airdna_yoy_occupancy_change
-    - daily_near_static_datasets_airdna_rategain_d360_etc
+    - daily_near_static_datasets_airdna_rategain_d360_etc >> airdna_comp_set_dataset
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
