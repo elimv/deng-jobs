@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: bc_pacing
+    scheduler_interval: '0 13 * * *'
+    description: "BC Pacing"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: bchs_pacing
+      command: '/bin/bash -c "cd python/bc_pacing/ && python bchs_pacing.py bchs_pacing"'
+    - task_name: pricing_corr_adr
+      command: '/bin/bash -c "cd python/bc_pacing/ && python run_table.py run_table"'
+  execution_order:
+    - bchs_pacing >> run_table
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
