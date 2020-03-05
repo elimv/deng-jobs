@@ -200,12 +200,6 @@ sql_extract = [
         'extract_sql': 'snowflake_sql/rm_platform_competitive_set.sql',
         'rds_target': 'rm_platform.competitive_set',
         'source_dataset': 'airdna - daily properties; flatbook - units; prod_repl dashboards - units_derived'
-    },
-    {
-        'ref_folder': 'rm_platform_competitive_calendars',
-        'extract_sql': 'snowflake_sql/rm_platform_competitive_calendars.sql',
-        'rds_target': 'rm_platform.competitive_calendars',
-        'source_dataset': 'airdna - daily calendars, properties; flatbook - units; prod_repl dashboards - units_derived'
     }
 ]
 
@@ -232,7 +226,7 @@ else:
                                  staging_table=staging_tablespace,
                                  target_table=target_tablespace)
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    index_query_path = 'snowflake_sql/rebuild_comps_index.sql'
+    index_query_path = 'snowflake_sql/rebuild_comp_set_index.sql'
     index_query = _read_file(dir_path, index_query_path)
     LOG.info("Starting indexing of tables...")
     RMP_RDS.execute(index_query)
