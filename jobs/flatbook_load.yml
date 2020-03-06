@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: flatbook_load
-    scheduler_interval: '* */4 * * *' 
+    scheduler_interval: '0 */4 * * *' 
     description: "Load Flatbook with most recent flatbook_public data and downstream data for exec dashboard"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
