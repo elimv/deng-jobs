@@ -10,12 +10,10 @@ dag:
     page_on_failure: True
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
-    - task_name: bchs_pacing
-      command: '/bin/bash -c "cd python/bc_pacing/ && python bchs_pacing.py bchs_pacing"'
-    - task_name: pricing_corr_adr
-      command: '/bin/bash -c "cd python/bc_pacing/ && python run_table.py run_table"'
+    - task_name: run_table
+      command: '/bin/bash -c "cd python/bc_pacing/ && python run_table.py"'
   execution_order:
-    - bchs_pacing >> run_table
+    - run_table
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
