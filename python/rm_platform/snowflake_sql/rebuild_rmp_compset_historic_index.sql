@@ -1,7 +1,14 @@
+drop table rm_platform.compset_historic_bak ;
+alter table rm_platform.compset_historic rename to compset_historic_bak;
+commit;
+alter table staging.stg_compset_historic set schema rm_platform;
+commit;
+alter table rm_platform.stg_compset_historic rename to compset_historic;
+commit;
 drop index rm_platform.idx_ch_target_date_city_neighborhood;
 drop index rm_platform.idx_ch_bedroom_guest;
-drop index rm_platform.idx_ch_load;
-create index idx_ch_load on rm_platform.compset_historic(load_date desc);
 create index idx_ch_target_date_city_neighborhood on rm_platform.compset_historic (id, target_date desc, neighborhood);
 create index idx_ch_bedroom_guest on rm_platform.compset_historic (max_guests, bedrooms);
+commit;
+create table staging.stg_compset_historic as (select * from staging.compset_historic where 1=0) ;
 commit;

@@ -23,8 +23,6 @@ TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
 execution_date = datetime.now().strftime("%Y-%m-%d")
-DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
-DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
@@ -126,8 +124,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated staging tables: " + staging_table + " and " + temp_staging_table)
-    for file_key in s3_hook.list_keys(s3_bucket,
-        prefix=s3_folder):
+    for file_key in s3_hook.list_keys(s3_bucket, prefix=s3_folder):
         file_name = file_key.split("/")[-1]
         unzipped_file_name = file_name.split(".")[0] + "." + file_name.split(".")[1]
         file_path = os.path.dirname(os.path.realpath(file_name)) + '/' + file_name
@@ -161,26 +158,20 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
         except Exception as e:
             LOG.info("Something bad/unexpected happened... DEBUG, FIX ASAP !!")
             raise e
-    RMP_RDS.execute(DELETE_CURR_DATE_SQL.format(target_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Deleted last synced records (CURRENT_DATE) from target table: " + target_table)
-    RMP_RDS.execute(INSERT_SQL.format(target_table, temp_staging_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Inserted records from temp-staging table: " + temp_staging_table + " to RDS target table: " + target_table)
-    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, temp_staging_table))
-    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, temp_staging_table))
+    LOG.info("Starting table renaming and reindexing operation... ")
+    comp_cal_dml_query_path = 'snowflake_sql/rebuild_rmp_compset_historic_index.sql'
+    comp_cal_dml_query = _read_file(dir_path, comp_cal_dml_query_path)
+    LOG.info("Executing... ")
+    LOG.info(comp_cal_dml_query)
+    RMP_RDS.execute(comp_cal_dml_query)
+    LOG.info("Completed updates and reindexing for " + target_table)
+    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, target_table))
+    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['source_dataset'], target_table, target_table))
     RMP_RDS.execute("commit;")
     LOG.info("Table load stats captured...")
-    RMP_RDS.execute(TRUNCATE_SQL.format(temp_staging_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Truncated temp-staging table: " + temp_staging_table)
-    RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table))
-    RMP_RDS.execute("commit;")
-    LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
     LOG.info("Vacuuming table... " + target_table)
     RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
     LOG.info("Completed vacuum operations for... " + target_table)
-    LOG.info("Completed updates with " + target_table)
 
 
 #row count check for table availability
@@ -224,10 +215,4 @@ else:
         _load_s3_to_rds_postgres(s3_detail=s3_file_key,
                                  staging_table=staging_tablespace,
                                  target_table=target_tablespace)
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    index_query_path = 'snowflake_sql/rebuild_rmp_compset_historic_index.sql'
-    index_query = _read_file(dir_path, index_query_path)
-    LOG.info("Starting indexing of tables...")
-    RMP_RDS.execute(index_query)
-    LOG.info("Completed table indexing...")
     LOG.info("All Done")
