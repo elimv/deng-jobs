@@ -10,6 +10,9 @@ snow_control = SonderSnowflake(database='prod_repl',
   user=os.getenv('SNOWFLAKE_USER'),
   password=os.getenv("SNOWFLAKE_PASSWORD"))
 
+from util import Util
+LOG = Util.get_logger(__name__)
+
 package_funcs = {
 'BC_pacing' : bchs_pacing.package,
 }
@@ -24,20 +27,14 @@ if __name__ == '__main__':
             )
 
         except (KeyboardInterrupt):
-          print('!!!!  Exiting', ' (keyboard interrupt)  !!!')
-          break
+            print('!!!!  Exiting', ' (keyboard interrupt)  !!!')
+            break
         except (AssertionError):
-          print('!!!!  Exiting',' due to function exception  !!!')
-          continue
-        #break
-      except (SystemExit):
-        break
-      except:
-        print('Exception triggered')
-        traceback.print_exc()
-        #break
-        continue
-
-        print('Closing Snowflake connection')
-        snow_control.connection.close()
-        snow_control.engine.dispose()
+            print('!!!!  Exiting',' due to function exception  !!!')
+            continue
+        except (SystemExit):
+            break
+        except:
+            print('Exception triggered')
+            traceback.print_exc()
+            continue
