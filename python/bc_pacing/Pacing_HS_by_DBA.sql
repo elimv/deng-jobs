@@ -10,8 +10,8 @@ with pre_pickup as(
   UD.neighborhood,
   SUM(occupancy_t_0) AS total_occupancy_t_0,
   SUM(availability_t_0) AS total_availability_t_0,
-  SUM(occupancy_t_3) AS total_occupancy_t_7,
-  SUM(availability_t_3) AS total_availability_t_7,
+  SUM(occupancy_t_7) AS total_occupancy_t_7,
+  SUM(availability_t_7) AS total_availability_t_7,
   COUNT(unit_id) as unit_count
   FROM rm_platform.rm_platform.unit_occupancy_calendar oc
   join prod_repl.dashboards.units_derived UD on UD.ID = unit_id
