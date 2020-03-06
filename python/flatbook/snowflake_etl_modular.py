@@ -20,11 +20,16 @@ FILE_KEY = "staging_data"
 SELECT_ROLES=['bi_team', 'metabase_readonly', 'prod_readonly']
 All_PERM_ROLES=['prod_writeread','dwh_writeread','sysadmin']
 FILE_FORMAT = """TYPE = CSV
-            FIELD_DELIMITER =","
-            TIMESTAMP_FORMAT='YYYY-MM-DD HH24:MI:SS.FF3'
-            BINARY_FORMAT='UTF-8'
-            FIELD_OPTIONALLY_ENCLOSED_BY = '0x27'
-            NULL_IF = ('\\N', 'NULL', 'NUL', '', '\116')"""
+                 FIELD_DELIMITER ="\x01'"
+                 DATE_FORMAT=AUTO
+                 TIME_FORMAT=AUTO
+                 TIMESTAMP_FORMAT='YYYY-MM-DD HH24:MI:SS'
+                 BINARY_FORMAT=UTF8
+                 FIELD_OPTIONALLY_ENCLOSED_BY = '\042'
+                 NULL_IF = ('\\N', 'NULL', 'NUL', '', '\116')
+                 ESCAPE_UNENCLOSED_FIELD=NONE"""
+
+
 
 S3_CONNECTION = S3()
 DWH = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
@@ -71,8 +76,8 @@ def update_schema():
 
     if len(source_column_set) != len(target_column_set):
       LOG.info('recreating table {0}'.format(table))
-      "drop table prod_repl.flatbook_test.{table}".format(table=table)
-      "create table prod_repl.flatbook_test.{table} like flatbook_public.{table}".format(table=table)
+      DWH.execute("drop table prod_repl.flatbook_test.{table}".format(table=table))
+      DWH.execute("create table prod_repl.flatbook_test.{table} like flatbook_public.{table}".format(table=table))
 
 #Loop through table names and delete data that has been removed from source since last job
 def delete_old_records():
@@ -123,7 +128,7 @@ def copy_data_from_snowflake_to_s3():
 #copy data from s3 into flatbook
 def copy_data_from_s3_to_flatbook():
   for table in TABLE_LIST:
-    S3_KEY = 's3://{BUCKET_NAME}/{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+table+'.csv.gz'
+    S3_KEY = '{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+table+'.csv.gz'
     table_schema = {'database':'prod_repl', 'schema':'flatbook_test', 'tablename':table}
     #LOG.info(table_schema)
     LOG.info('adding s3 to flatbook {0}'.format(table))
@@ -132,11 +137,10 @@ def copy_data_from_s3_to_flatbook():
                          s3_key=S3_KEY,
                          compression='GZIP',
                          file_format=FILE_FORMAT,
-                         addl_file_format="""SKIP_HEADER=1
-                                            TRIM_SPACE=TRUE""",
+                         addl_file_format='',
                          aws_key_id=AWS_KEY_ID,
                          aws_secret_key=AWS_SECRET_KEY,
-                         aws_session_token=AWS_SESSION_TOKEN)                   
+                         aws_session_token=AWS_SESSION_TOKEN)
 
 #grant permissions on tables after updates are complete
 def grant_permissions():
@@ -150,8 +154,8 @@ def grant_permissions():
 def main():
   create_flatbook_tables()
   update_schema()
-  copy_data_from_snowflake_to_s3()
   delete_old_records()
+  copy_data_from_snowflake_to_s3()
   copy_data_from_s3_to_flatbook()
   grant_permissions()
 

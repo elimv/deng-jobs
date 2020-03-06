@@ -1,21 +1,25 @@
 dag:
   dag_args:
     dag_name: flatbook_load
-    scheduler_interval: '* */3 * * *' 
-    description: "Load Flatbook with most recent flatbook_public data"
+    scheduler_interval: '* */4 * * *' 
+    description: "Load Flatbook with most recent flatbook_public data and downstream data for exec dashboard"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
     email:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: load_flatbook
       command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py"'
+  tasks:
+    - task_name: dashboards
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod  --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - load_flatbook
+    - load_flatbook >> dashboards
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: prod
-
