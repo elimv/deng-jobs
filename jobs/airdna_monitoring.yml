@@ -1,8 +1,8 @@
-dag: 	
+dag: 
   dag_args:
     dag_name: airdna_monitoring
     scheduler_interval: '0 13 * * *'
-    description: "Old Airdna monitoring job" 	
+    description: "Old Airdna monitoring job" 
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
