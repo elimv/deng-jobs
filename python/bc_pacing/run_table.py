@@ -23,7 +23,7 @@ if __name__ == '__main__':
         try:
           print('Executing function package', row)
           package_funcs[row](
-            snow_control.engine
+            snow_control
             )
 
         except (KeyboardInterrupt):
