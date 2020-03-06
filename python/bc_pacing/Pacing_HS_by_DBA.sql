@@ -66,7 +66,7 @@ with pre_pickup as(
   (order by mp.city_id, mp.property_size, mp.target_date, mp.snapshot_date) as t_7_target
   from rm_platform.rm_platform.market_booking_progress mp
   where mp.property_size in ('1','2','3')
-  and datediff('day',current_date,mp.target_date)<120
+  and datediff('day',current_date,mp.target_date)<180
   and datediff('day',current_date,mp.target_date)>0
   and datediff('day', mp.snapshot_date, current_date)<15
   order by 1,2,3,4,5
