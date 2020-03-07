@@ -17,15 +17,7 @@ jobs:
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
-            sh validate_yml.sh
-      # - run:
-      #     name: Run dbt test # This should ideally be just nosetests
-      #     command: |
-      #       cd sql && dbt run --profiles-dir .dbt --target circleci && dbt test --profiles-dir .dbt --target circleci
-      #- run:
-          #name: Run dbt compile # This should ideally be just nosetests
-          #command: |
-            #cd sql && dbt compile --profiles-dir .dbt --target circleci
+            python validate_yml.py
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
@@ -36,11 +28,6 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
-      # - run:                                                            
-      #     name: Copy deng-jobs.yml to s3                                
-      #     command: |                                                    
-      #       aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/jobs/deng-base/ --delete
-
       - run:                                                            
           name: Copy deng-jobs.yml to s3 -- Ally v2                                
           command: |                                                    
