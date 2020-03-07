@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='primary_key'
+        materialized='table'
     )
 }}  
 
@@ -13,10 +12,6 @@
     fx.currency_code = ue_trx.currency and to_date(ue_trx.date) = to_date(fx.date)
     where ue_trx.date <= current_date
 
-     {% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
-
 union all
 
   SELECT DISTINCT
@@ -26,7 +21,3 @@ union all
   LEFT JOIN dwh.core_data_models.dim_currency fx on
     fx.currency_code = ue_trx.currency and fx.date = (select max(date) from dwh.core_data_models.dim_currency)
      where ue_trx.date > current_date
-
-     {% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-{% endif %}
