@@ -1,10 +1,3 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='primary_key'
-    )
-}}
-
 WITH FINANCIALS AS (
 
       SELECT DISTINCT--LET
@@ -154,9 +147,6 @@ WITH FINANCIALS AS (
     JOIN  {{ source('flatbook', 'inquiries') }} i on f.inquiry_id = i.id and f.unit_id = i.unit_id
         GROUP BY 1,2,3,4,5,6,7,9,10,11,12,13,14) a
 
-{% if is_incremental() %}
-  WHERE a.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
-{% endif %}
 
 
 

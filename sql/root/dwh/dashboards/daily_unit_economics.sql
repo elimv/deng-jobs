@@ -1,9 +1,4 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='primary_key'
-    )
-}}
+
 
 WITH ue_financials AS (
 		SELECT DISTINCT
@@ -71,10 +66,5 @@ WITH ue_financials AS (
         LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 	WHERE ((contribution is not null) OR (date_status is not null))
-	
-
-	{% if is_incremental() %}
-  AND updated_at_not_null::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
-{% endif %}
 
 GROUP BY 1,2,3,4,5,6,7, updated_at_not_null, f.updated_at
