@@ -38,7 +38,7 @@ DWH = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
                       account='yq44389.us-east-1',
                       role='PROD_WRITEREAD',
                       database='prod_repl',
-                      schema='flatbook_test'
+                      schema='flatbook'
                       )
 
 def _read_file(dir_path, file_name):
@@ -53,7 +53,7 @@ TABLE_LIST.remove('FIVETRAN_AUDIT') #There are always formatting issues with thi
 #run create table statements    
 def create_flatbook_tables():
   for table in TABLE_LIST:  
-    create_sql="create table if not exists prod_repl.flatbook_test.{table} like flatbook_public.{table}".format(table=table)
+    create_sql="create table if not exists prod_repl.flatbook.{table} like flatbook_public.{table}".format(table=table)
     DWH.execute(create_sql)
     LOG.info('creating table {0}'.format(table))
 
@@ -67,7 +67,7 @@ def update_schema():
     source_columns = DWH.query_to_df(source_column_sql)
     source_column_set = [row['name'] for index, row in source_columns.iterrows()]
 
-    target_table_sql="desc table prod_repl.flatbook_test.{0}".format(table)
+    target_table_sql="desc table prod_repl.flatbook.{0}".format(table)
     DWH.execute(target_table_sql)
     target_column_sql="""select "name" from table(result_scan(last_query_id()))"""
     target_columns = DWH.query_to_df(target_column_sql)
@@ -76,8 +76,8 @@ def update_schema():
 
     if len(source_column_set) != len(target_column_set):
       LOG.info('recreating table {0}'.format(table))
-      DWH.execute("drop table prod_repl.flatbook_test.{table}".format(table=table))
-      DWH.execute("create table prod_repl.flatbook_test.{table} like flatbook_public.{table}".format(table=table))
+      DWH.execute("drop table prod_repl.flatbook.{table}".format(table=table))
+      DWH.execute("create table prod_repl.flatbook.{table} like flatbook_public.{table}".format(table=table))
 
 #Loop through table names and delete data that has been removed from source since last job
 def delete_old_records():
@@ -86,7 +86,7 @@ def delete_old_records():
     DWH.execute(table_sql)
     column_sql="""select "name" from table(result_scan(last_query_id()))"""
     COLUMN_DF = DWH.query_to_df(column_sql)
-    delete_query = "delete from prod_repl.flatbook_test.{table} where {ID} in (select {ID} from flatbook_public.{table} where _fivetran_deleted = TRUE)".format(ID=COLUMN_DF['name'][0], table = table)
+    delete_query = "delete from prod_repl.flatbook.{table} where {ID} in (select {ID} from flatbook_public.{table} where _fivetran_deleted = TRUE)".format(ID=COLUMN_DF['name'][0], table = table)
     LOG.info('removing deleted rows {0}'.format(table))
     DWH.execute(delete_query)   
 
@@ -102,7 +102,7 @@ def copy_data_from_snowflake_to_s3():
                     where _fivetran_deleted = FALSE 
                     and {ID} in 
                     (select A.{ID} from flatbook_public.{table} A 
-                    left join flatbook_test.{table} B on A.{ID} = B.{ID} 
+                    left join flatbook.{table} B on A.{ID} = B.{ID} 
                     where B.{ID} is null)""".format(ID=COLUMN_DF['name'][0], table = table)
     LOG.info('adding file to S3 {0}'.format(table))
     
@@ -129,7 +129,7 @@ def copy_data_from_snowflake_to_s3():
 def copy_data_from_s3_to_flatbook():
   for table in TABLE_LIST:
     S3_KEY = '{FILE_KEY}/'.format(BUCKET_NAME=BUCKET_NAME, FILE_KEY=FILE_KEY)+table+'.csv.gz'
-    table_schema = {'database':'prod_repl', 'schema':'flatbook_test', 'tablename':table}
+    table_schema = {'database':'prod_repl', 'schema':'flatbook', 'tablename':table}
     #LOG.info(table_schema)
     LOG.info('adding s3 to flatbook {0}'.format(table))
     DWH.load_csv_from_s3(table_schema=table_schema,
