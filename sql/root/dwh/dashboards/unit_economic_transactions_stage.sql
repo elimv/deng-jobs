@@ -17,7 +17,7 @@ WITH FINANCIALS AS (
       , flex_lease_id
       , max(let_entries.updated_at) as updated_at
       FROM {{ source('flatbook', 'let_entries') }} 
-        LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
+        LEFT JOIN (SELECT id, type, state FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
         LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
           cr.booking_id = let_entries.inquiry_id
           AND cr.booking_revenue_date = let_entries.date
@@ -25,6 +25,7 @@ WITH FINANCIALS AS (
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory not in ('rent')
+        AND coalesce(i.state,'') <> 'dead'        
         GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 
 
@@ -53,10 +54,11 @@ WITH FINANCIALS AS (
       , flex_lease_id
       ,max(let_entries.updated_at) as updated_at
       FROM {{ source('flatbook', 'let_entries') }}
-        LEFT JOIN (SELECT id, type FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
+        LEFT JOIN (SELECT id, type, state FROM {{ source('flatbook', 'inquiries' ) }}) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
+        AND coalesce(i.state,'') <> 'dead'        
         GROUP BY 1,2,3,4,5,6,7,8,10,11,12,13,14
 
     UNION ALL
@@ -119,6 +121,7 @@ WITH FINANCIALS AS (
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
+        AND coalesce(i.state,'') <> 'dead'        
         GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 
   )
