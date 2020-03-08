@@ -15,7 +15,7 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      , let_entries.updated_at
+      , max(let_entries.updated_at) as updated_at
       FROM {{ source('flatbook', 'let_entries') }} 
         LEFT JOIN (SELECT id, type FROM  {{ source('flatbook', 'inquiries') }})  i on i.id = inquiry_id
         LEFT JOIN {{ source('flatbook', 'daily_booking_revenues') }} cr on
@@ -25,6 +25,7 @@ WITH FINANCIALS AS (
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory not in ('rent')
+        GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 
 
   UNION ALL
@@ -56,8 +57,7 @@ WITH FINANCIALS AS (
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
-
-       GROUP BY 1,2,3,4,5,6,7,8,10,11,12,13,14
+        GROUP BY 1,2,3,4,5,6,7,8,10,11,12,13,14
 
     UNION ALL
 
@@ -96,8 +96,7 @@ WITH FINANCIALS AS (
         WHERE (i.state = 'dead')
           AND fc.paid = TRUE
           AND fc.name not in ('Tax Fee')
-
-        GROUP BY 1,2,4,5,12
+          GROUP BY 1,2,4,5,12
 
     UNION ALL
 
@@ -124,7 +123,6 @@ WITH FINANCIALS AS (
 
   )
 
- SELECT * FROM(
   SELECT DISTINCT
       f.primary_key
     , f.date
@@ -145,7 +143,8 @@ WITH FINANCIALS AS (
     JOIN  prod_repl.flatbook.inquiries i on f.inquiry_id = i.id and f.unit_id = i.unit_id
     WHERE f.inquiry_id is not null    
 
-  UNION
+  UNION ALL
+
      SELECT DISTINCT
       f.primary_key
     , f.date
@@ -163,9 +162,5 @@ WITH FINANCIALS AS (
     , f.asset_type
     , f.updated_at
   FROM financials f
-     left join prod_repl.flatbook.units u on u.id = f.unit_id
-    WHERE f.inquiry_id is null ) a
-
-
-
-
+    LEFT JOIN prod_repl.flatbook.units u on u.id = f.unit_id
+    WHERE f.inquiry_id is null
