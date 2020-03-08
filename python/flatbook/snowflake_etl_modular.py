@@ -148,7 +148,7 @@ def grant_permissions():
   [DWH.execute("grant select on all tables in schema prod_repl.flatbook to role {0};".format(role)) for role in SELECT_ROLES]
   [DWH.execute("grant all on all tables in schema prod_repl.flatbook to role {0};".format(role)) for role in All_PERM_ROLES]
   [DWH.execute("grant usage on schema prod_repl.flatbook to role {0};".format(role)) for role in SELECT_ROLES]
-  [DWH.execute("grant all pirvileges on schema prod_repl.flatbook to role {0};".format(role)) for role in All_PERM_ROLES]
+  [DWH.execute("grant all privileges on schema prod_repl.flatbook to role {0};".format(role)) for role in All_PERM_ROLES]
 
 #run main function
 def main():
