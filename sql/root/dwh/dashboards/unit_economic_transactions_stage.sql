@@ -116,14 +116,15 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
-        , dbr.updated_at
+        , max(dbr.updated_at)
       FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
+        GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 
   )
 
-  SELECT * FROM(
+ SELECT * FROM(
   SELECT DISTINCT
       f.primary_key
     , f.date
@@ -132,20 +133,38 @@ WITH FINANCIALS AS (
     , f.category
     , f.subcategory
     , f.title
-    , sum(f.amount) as amount_native
+    , f.amount as amount_native
     , COALESCE(f.currency,i.final_currency) as currency
     , COALESCE(f.amount_type,'n/a') as amount_type
-    , COALESCE(f.inquiry_id,f.flex_lease_id) as inquiry_id
-    , CASE
-      WHEN f.inquiry_id IS NOT NULL THEN 'booking'
-      WHEN f.flex_lease_id IS NOT NULL THEN 'guest lease'
-      ELSE 'n/a' END as inquiry_type
+    , f.inquiry_id as inquiry_id
+    , 'booking' as inquiry_type
     , COALESCE(f.lac,FALSE) as is_lac
     , f.asset_type
-    , max(f.updated_at) as updated_at
+    , f.updated_at
   FROM financials f
-    JOIN  {{ source('flatbook', 'inquiries') }} i on f.inquiry_id = i.id and f.unit_id = i.unit_id
-        GROUP BY 1,2,3,4,5,6,7,9,10,11,12,13,14) a
+    JOIN  prod_repl.flatbook.inquiries i on f.inquiry_id = i.id and f.unit_id = i.unit_id
+    WHERE f.inquiry_id is not null    
+
+  UNION
+     SELECT DISTINCT
+      f.primary_key
+    , f.date
+    , f.unit_id
+    , f.tx_type
+    , f.category
+    , f.subcategory
+    , f.title
+    , f.amount as amount_native
+    , COALESCE(f.currency,u.currency) as currency
+    , COALESCE(f.amount_type,'n/a') as amount_type
+    , f.flex_lease_id as inquiry_id
+    , 'guest lease'as inquiry_type
+    , COALESCE(f.lac,FALSE) as is_lac
+    , f.asset_type
+    , f.updated_at
+  FROM financials f
+     left join prod_repl.flatbook.units u on u.id = f.unit_id
+    WHERE f.inquiry_id is null ) a
 
 
 
