@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: run_table
-      command: '/bin/bash -c "cd python/bc_pacing/ && python run_table.py"'
+      command: '/bin/bash -c "cd python/bc_pacing/ && python5 run_table.py"'
   execution_order:
     - run_table
   env:
