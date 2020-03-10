@@ -9,7 +9,7 @@ import fnmatch
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
 execution_date = datetime.now().strftime("%Y-%m-%d")
-FLATBOOK_RDS_HOST_PROD = "flatbook-production-0-replica.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+FLATBOOK_RDS_HOST_PROD = "flatbook-master.db.eng.sonder.com"
 FLATBOOK_RDS_PORT = "5432"
 FLATBOOK_RDS_USER_PROD = os.environ['FLATBOOK_DB_USER']
 FLATBOOK_RDS_PASSWORD_PROD = os.environ['FLATBOOK_DB_PASSWORD']
