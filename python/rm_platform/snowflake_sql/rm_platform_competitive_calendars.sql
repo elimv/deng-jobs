@@ -131,7 +131,8 @@ join dwh.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_i
 )
 
 select
-    unit_id,
+    cc.unit_id,
+    u.city_id,
     comp_weight,
     sonder_ucid,
     target_date,
@@ -140,4 +141,5 @@ select
     is_available,
     nvl(price,0) as price
 from competitive_calendars cc
+join prod_repl.flatbook.units u on u.id = cc.unit_id
 where status != 'B'
