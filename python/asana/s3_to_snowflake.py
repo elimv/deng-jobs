@@ -1,9 +1,10 @@
-import os, argparse, time, datetime, hashlib
 from base import Base
+import json
 from util import Util
 from glue import Glue
 from s3 import S3
 from asana_api import Asana
+import os, argparse, time, datetime, hashlib
 from sonder_snowflake import SonderSnowflake
 
 
@@ -39,9 +40,6 @@ class S3ToSnowflake:
         self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
         self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
         self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
-        print(self.aws_access_key_id)
-        print(self.aws_secret_access_key)
-        print(self.aws_default_region)
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
@@ -207,13 +205,12 @@ class S3ToSnowflake:
         def crawl_main(self, one_time_load):
             """ main entry point for glue crawl operations """
             # get crawler info if it already exists
-            # crawler = self.glue.get_crawler(self.crawler_name)
-            # print(crawler)
-            # if not crawler:
-            #     # crawler does not exist
+            crawler = self.glue.get_crawler(self.crawler_name)
+            if not crawler:
+                print("crawler does not exist. Creating a new one")
+                # create glue crawler
+                self.create_glue_crawler()
 
-            # create glue crawler
-            self.create_glue_crawler()
             # start glue crawler
             self.glue_crawl(self.crawler_name)
 
@@ -379,9 +376,7 @@ class S3ToSnowflake:
                   % (last_load_time, self.schema.upper(), self.table.upper())
             # print(sql)
             rows = self.db.ret_query(sql)
-            # print(rows)
             for row in rows:
-                # print(row)
                 result = result + '\n' + str(row)
             return result
 
@@ -506,11 +501,13 @@ class S3ToSnowflake:
                                                        table, s3_location,
                                                        file_format)
             result = sf_ops.load_into_snowflake(cols_meta)
-            print(result)
-
-            # add comment in asana task with result if result is not empty, i.e. nothing loaded
             if result:
-                asana.asana.add_comment(task['gid'], str(result))
+                print(asana.asana.add_comment(task['gid'], json.dumps(result)))
+            # else:
+            #     print(
+            #         asana.asana.add_comment(
+            #             task['gid'],
+            #             "Job finished running.Nothing new to add."))
 
             # mark task resolved if one time load
             if one_time_load:
