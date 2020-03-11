@@ -13,12 +13,15 @@ class S3ToSnowflake:
     CRAWLER_WAIT_SECS = 10
     CRAWLER_TIMEOUT = 600
     ASANA_PROJ_GID = '1137732538091041'
-    ASANA_TASKS_EXCLUDE = ['1137732538091045', '1137732538091043', '1137732538091048']
+    ASANA_TASKS_EXCLUDE = [
+        '1137732538091045', '1137732538091043', '1137732538091048'
+    ]
 
     def __init__(self, config_file=None, config_section=None):
         """ constructor class"""
         self.util = Util()
-        self.base = Base(config_section=config_section, config_file=config_file)
+        self.base = Base(config_section=config_section,
+                         config_file=config_file)
         self.gv = self.base.config
 
         #
@@ -42,7 +45,6 @@ class S3ToSnowflake:
     ####################################################################################
     class AsanaOperations:
         """Pull Asana data to process"""
-
         def __init__(self, parent):
             """constructor"""
             self.parent = parent
@@ -61,7 +63,8 @@ class S3ToSnowflake:
         def get_tasks(self):
             """return tasks to process"""
             curr_datetime = datetime.datetime.utcnow()
-            tasks = self.asana.tasks_search('completed=false&projects.all=%s' % S3ToSnowflake.ASANA_PROJ_GID)
+            tasks = self.asana.tasks_search('completed=false&projects.all=%s' %
+                                            S3ToSnowflake.ASANA_PROJ_GID)
             actionable_tasks = []
             for task in tasks['data']:
                 if task['gid'] in S3ToSnowflake.ASANA_TASKS_EXCLUDE:
@@ -74,8 +77,10 @@ class S3ToSnowflake:
                 print(fields)
                 cron_schedule = fields['cron_schedule__optional_']
                 if cron_schedule:
-                    if not self.parent.util.chk_execute_now(cron_schedule, curr_datetime):
-                        print(cron_schedule + "\tschedule is not yet executable.")
+                    if not self.parent.util.chk_execute_now(
+                            cron_schedule, curr_datetime):
+                        print(cron_schedule +
+                              "\tschedule is not yet executable.")
                         continue
 
                 ### check 1: approved by a blessed approver
@@ -91,21 +96,22 @@ class S3ToSnowflake:
     ####################################################################################
     class GlueCrawlOperations:
         """Inner class that contains Glue crawling operations """
-
         def __init__(self, parent, database, schema, table, s3_location):
             self.parent = parent
             # self.athena = Athena(aws_access_key_id=self.parent.aws_access_key_id,
             #                      aws_secret_access_key=self.parent.aws_secret_access_key,
             #                      aws_default_region=self.parent.aws_default_region)
-            self.glue = Glue(aws_access_key_id=self.parent.aws_access_key_id,
-                             aws_secret_access_key=parent.aws_secret_access_key,
-                             aws_default_region=parent.aws_default_region)
+            self.glue = Glue(
+                aws_access_key_id=self.parent.aws_access_key_id,
+                aws_secret_access_key=parent.aws_secret_access_key,
+                aws_default_region=parent.aws_default_region)
             self.crawler_name = database + '_' + table
             self.database = database
             self.schema = schema
             self.table = table
             self.s3_location = s3_location
-            (self.s3_bucket, self.s3_folder, self.s3_tail) = self.parent.s3.ret_s3_bucket_and_folder(s3_location)
+            (self.s3_bucket, self.s3_folder, self.s3_tail
+             ) = self.parent.s3.ret_s3_bucket_and_folder(s3_location)
             self.s3_tail = self.parent.util.ret_cleansed_name(self.s3_tail)
 
         def create_glue_crawler(self):
@@ -135,13 +141,17 @@ class S3ToSnowflake:
         def wait_for_crawler_ready_state(self, crawler_name, timeout):
             total_secs_elapsed = 0
             # current_state = self.glue.get_crawler_state(crawler_name)
-            while self.glue.get_crawler_state(crawler_name).upper() != 'READY' and total_secs_elapsed < timeout:
+            while self.glue.get_crawler_state(crawler_name).upper(
+            ) != 'READY' and total_secs_elapsed < timeout:
                 time.sleep(S3ToSnowflake.CRAWLER_WAIT_SECS)
                 total_secs_elapsed = total_secs_elapsed + S3ToSnowflake.CRAWLER_WAIT_SECS
             if self.glue.get_crawler_state(crawler_name).upper() == 'READY':
                 return True
             if total_secs_elapsed >= timeout:
-                self.parent.base.log(__file__, "Glue crawler %s not in READY state after %s seconds have elapsed." % (crawler_name, str(timeout)))
+                self.parent.base.log(
+                    __file__,
+                    "Glue crawler %s not in READY state after %s seconds have elapsed."
+                    % (crawler_name, str(timeout)))
                 return False
 
         # def load_table_partitions(self):
@@ -152,19 +162,24 @@ class S3ToSnowflake:
 
         def update_table_details(self):
             """update serde and other parameters if file type is csv as lazyserde default is inadequate"""
-            table_details = self.glue.get_table_details(self.database, self.s3_tail)
+            table_details = self.glue.get_table_details(
+                self.database, self.s3_tail)
             # print(table_details)
-            if table_details['StorageDescriptor']['Parameters']['classification'] == 'csv':
-                res = self.glue.update_table_details_csv(table_details, self.database, self.table)
+            if table_details['StorageDescriptor']['Parameters'][
+                    'classification'] == 'csv':
+                res = self.glue.update_table_details_csv(
+                    table_details, self.database, self.table)
                 self.parent.base.log(__file__, str(res))
 
         def glue_crawl(self, crawler_name):
             """ glue crawl s3 """
             # create glue crawler
-            if self.wait_for_crawler_ready_state(crawler_name, S3ToSnowflake.CRAWLER_TIMEOUT):
+            if self.wait_for_crawler_ready_state(
+                    crawler_name, S3ToSnowflake.CRAWLER_TIMEOUT):
                 # start glue crawler
                 self.glue.start_crawler(crawler_name)
-            if self.wait_for_crawler_ready_state(crawler_name, S3ToSnowflake.CRAWLER_TIMEOUT):
+            if self.wait_for_crawler_ready_state(
+                    crawler_name, S3ToSnowflake.CRAWLER_TIMEOUT):
                 # below is only for athena if we wanted to query the files in athena for validation
                 # self.update_table_details()
                 # self.load_table_partitions()
@@ -175,12 +190,14 @@ class S3ToSnowflake:
             # below are 2 patterns we've observed Glue uses as table names after crawling
             try:
                 print('Drop glue table %s' % self.crawler_name)
-                self.glue.client.delete_table(DatabaseName=self.database, Name=self.crawler_name)
+                self.glue.client.delete_table(DatabaseName=self.database,
+                                              Name=self.crawler_name)
             except:
                 pass
             try:
                 print('Drop glue table %s' % self.table)
-                self.glue.client.delete_table(DatabaseName=self.database, Name=self.table)
+                self.glue.client.delete_table(DatabaseName=self.database,
+                                              Name=self.table)
             except:
                 pass
 
@@ -207,22 +224,30 @@ class S3ToSnowflake:
     ####################################################################################
     class SnowflakeOperations:
         """Inner class that takes care of Snowflake stage and table operations for csv files"""
-
-        def __init__(self, parent, database, schema, table, s3_location, file_format):
+        def __init__(self, parent, database, schema, table, s3_location,
+                     file_format):
             """constructor"""
             self.parent = parent
             self.database = database
             self.schema = schema
             self.table = table
             self.file_format = file_format
-            self.db = SonderSnowflake(database=self.database, schema=self.schema)
+            self.db = SonderSnowflake(
+                user=os.environ['SNOWFLAKE_USER'],
+                password=os.environ['SNOWFLAKE_PASSWORD'],
+                database=self.database,
+                schema=self.schema)
             self.s3_location = s3_location
-            (self.s3_bucket, self.s3_folder, self.s3_tail) = self.parent.s3.ret_s3_bucket_and_folder(s3_location)
+            (self.s3_bucket, self.s3_folder, self.s3_tail
+             ) = self.parent.s3.ret_s3_bucket_and_folder(s3_location)
             self.s3_tail = self.parent.util.ret_cleansed_name(self.s3_tail)
 
             self.sf_csv_load_format_name = 'asana_csv'
-            sf_stage_load_unique_name = hashlib.md5(self.s3_location.encode('utf-8')).hexdigest()
-            self.sf_load_stage_name = self.parent.gv['sf_load_stage_name'].format(unique_name=sf_stage_load_unique_name)
+            sf_stage_load_unique_name = hashlib.md5(
+                self.s3_location.encode('utf-8')).hexdigest()
+            self.sf_load_stage_name = self.parent.gv[
+                'sf_load_stage_name'].format(
+                    unique_name=sf_stage_load_unique_name)
 
             self.sf_json_load_format_name = 'asana_json'
             self.json_table = 'tmp_' + self.table
@@ -276,7 +301,7 @@ class S3ToSnowflake:
                 cs.close()
                 return None
 
-        ####### SnowflakeOperations: JSON specific #########
+        ####### SnowflakeOperations: N specific #########
 
         def gen_sf_create_json_file_format(self):
             """create snowflake file format to use for stage load"""
@@ -336,7 +361,8 @@ class S3ToSnowflake:
         def ret_sf_max_last_load_time(self):
             """return max last_load_time"""
             sql = """select max(to_varchar(last_load_time)) as maxts from information_schema.load_history
-                    where schema_name = '%s' and table_name = '%s'""" % (self.schema.upper(), self.table.upper())
+                    where schema_name = '%s' and table_name = '%s'""" % (
+                self.schema.upper(), self.table.upper())
             # print(sql)
             rows = self.db.ret_query(sql)
             # print(rows)
@@ -379,7 +405,8 @@ class S3ToSnowflake:
             cs = self.db.ctx.cursor()
             try:
                 # check if table already exists in snowflake
-                sf_table_meta = self.db.ret_table_metadata(self.database, self.schema, self.table)
+                sf_table_meta = self.db.ret_table_metadata(
+                    self.database, self.schema, self.table)
                 print(sf_table_meta)
                 if len(sf_table_meta) > 0:
                     # table already exists in snowflake
@@ -425,6 +452,7 @@ class S3ToSnowflake:
                 cs.close()
                 return result
 
+
 ########################## M A I N #######################
 
     def main(self):
@@ -439,7 +467,8 @@ class S3ToSnowflake:
             schema = self.util.ret_cleansed_name(task['schema'])
             table = self.util.ret_cleansed_name(task['table'])
             s3_location = task['s3_location']
-            (s3_bucket, s3_folder, s3_tail) = self.s3.ret_s3_bucket_and_folder(s3_location)
+            (s3_bucket, s3_folder,
+             s3_tail) = self.s3.ret_s3_bucket_and_folder(s3_location)
             s3_tail = self.util.ret_cleansed_name(s3_tail)
 
             if not task['cron_schedule__optional_']:
@@ -449,7 +478,8 @@ class S3ToSnowflake:
                 one_time_load = False
 
             # crawl s3 location to derive schema
-            glue_ops = S3ToSnowflake.GlueCrawlOperations(self, database, schema, table, s3_location)
+            glue_ops = S3ToSnowflake.GlueCrawlOperations(
+                self, database, schema, table, s3_location)
             glue_ops.crawl_main(one_time_load)
 
             # grab metadata about table from glue catalog; schema needed for creating table in snowflake
@@ -459,15 +489,19 @@ class S3ToSnowflake:
             # identify file format of files to load
             if 'json' in table_details['Parameters']['classification'].lower():
                 file_format = 'json'
-            elif 'csv' in table_details['Parameters']['classification'].lower():
+            elif 'csv' in table_details['Parameters']['classification'].lower(
+            ):
                 file_format = 'csv'
             else:
-                print('File format not supported: %s' % table_details['Parameters']['classification'])
+                print('File format not supported: %s' %
+                      table_details['Parameters']['classification'])
                 return
             print('File format is %s' % file_format)
 
             # begin snowflake operations to load files
-            sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema, table, s3_location, file_format)
+            sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema,
+                                                       table, s3_location,
+                                                       file_format)
             result = sf_ops.load_into_snowflake(cols_meta)
             print(result)
 
@@ -483,11 +517,16 @@ class S3ToSnowflake:
 
 class Launcher:
     """ Launch the ETL job """
-
     def __init__(self):
         parser = argparse.ArgumentParser(description='S3 to Snowflake')
-        parser.add_argument("--config_file", help="Configuration filename where configuration section can be found", type=str)
-        parser.add_argument("--config_section", help="Configuration section to execute", type=str)
+        parser.add_argument(
+            "--config_file",
+            help=
+            "Configuration filename where configuration section can be found",
+            type=str)
+        parser.add_argument("--config_section",
+                            help="Configuration section to execute",
+                            type=str)
         self.args = parser.parse_args()
 
     def launch(self):
