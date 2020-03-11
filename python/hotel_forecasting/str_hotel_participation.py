@@ -36,11 +36,10 @@ def read_file(file_name):
 	return file
 
 def get_files():
-	keys = []
 	needed_keys = S3.list_objects_v2(Bucket=BUCKET,
 									Prefix = S3_KEY)
-	for i in needed_keys['Contents']:
-		keys.append(i)
+
+	keys = [k for k in needed_keys['Contents']]
 
 	return keys
 
@@ -82,22 +81,16 @@ def main():
 
 	raw_df = parse_files()
 
-	raw_df['compset_id'] = raw_df['Group Name']
-	raw_df['city'] = raw_df['PropCity']
-	raw_df['hotel_name'] = raw_df['PropName']
-	raw_df['state'] = raw_df['PropState']
-	raw_df['hotel_id'] = raw_df['CensusID']
+	rename_dict = {'Group Name': 'compset_id', 'PropCity': 'city','PropName':'hotel_name', 'PropState':'state','CensusID': 'hotel_id'}
+	raw_df = raw_df.rename(columns=rename_dict)
 
-	del raw_df['CensusID']
-	del raw_df['Group Name']
-	del raw_df['PropCity']
+
 	del raw_df['PropZip']
-	del raw_df['PropName']
 	del raw_df['PropAffDate']
 	del raw_df['PropOpenDate']
 	del raw_df['PropClass']
 	del raw_df['PropRooms']
-	del raw_df['PropState']
+
 
 	markets_dataframe = pd.DataFrame(sql_query_reader(MARKETS_DATA),
 		columns=['city','market','state','city_state','country','currency','used_by_ym','used_by_ia'])
@@ -124,6 +117,7 @@ def main():
 
 	dedupe_columns = ['hotel_id','hotel_name','response_month']
 
+	#prevents duplicate rows from being ingested each quarter since new .xlsx files can repeat data
 	final_data_to_load = pd.concat([existing_data, merged_df
 									]).drop_duplicates(subset=dedupe_columns,
 													   keep='first')
@@ -139,9 +133,9 @@ def main():
 	dwh_snowflake.load_csv_from_s3(json_schema,
 								   BUCKET,
 								   S3_KEY2,
-								   #aws_key_id=AWS_CREDS[0],
-								   #aws_secret_key=AWS_CREDS[1],
-								   #aws_session_token=AWS_CREDS[2],
+								   aws_key_id=AWS_CREDS[0],
+								   aws_secret_key=AWS_CREDS[1],
+								   aws_session_token=AWS_CREDS[2],
 								   compression='NONE')
 
 
