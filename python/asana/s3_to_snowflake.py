@@ -39,6 +39,9 @@ class S3ToSnowflake:
         self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
         self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
         self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
+        print(self.aws_access_key_id)
+        print(self.aws_secret_access_key)
+        print(self.aws_default_region)
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
