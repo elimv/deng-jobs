@@ -1,7 +1,7 @@
 {
-	"database": "dwh",
-	"schema": "IA_FORECASTING",
-	"tablename": "STR_HOTEL_PARTICIPATION",
+	"database": "thirdparty",
+	"schema": "STR",
+	"tablename": "HOTEL_PARTICIPATION",
 	"columns": [
       ["hotel_id", "number"],
       ["compset_id", "varchar(50)"],

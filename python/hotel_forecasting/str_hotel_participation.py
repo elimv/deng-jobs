@@ -110,16 +110,10 @@ def main():
 	del merged_df['currency']
 
 
-	merged_df = merged_df[['hotel_id', 'compset_id','hotel_name','city','state','market','country',
-				'201710','201711','201712','201801','201802','201803','201804','201805',
-				'201806','201807','201808','201809','201810','201811','201812',
-				'201901','201902','201903','201904','201905','201906','201907',
-				'201908','201909']]
-
-
 	#pivot columns into rows
 	merged_df = pd.melt(merged_df, id_vars=['hotel_id','compset_id','hotel_name','city','state','market','country'], var_name='response_month')
 	del merged_df['value']
+
 
 	#create table in Snowflake
 	json_schema = json.loads(read_file(SCHEMA_PATH))  #converts to a dict
@@ -145,9 +139,9 @@ def main():
 	dwh_snowflake.load_csv_from_s3(json_schema,
 								   BUCKET,
 								   S3_KEY2,
-								   aws_key_id=AWS_CREDS[0],
-								   aws_secret_key=AWS_CREDS[1],
-								   aws_session_token=AWS_CREDS[2],
+								   #aws_key_id=AWS_CREDS[0],
+								   #aws_secret_key=AWS_CREDS[1],
+								   #aws_session_token=AWS_CREDS[2],
 								   compression='NONE')
 
 

@@ -2,4 +2,4 @@ SELECT
 *
 
 FROM
-dwh.ia_forecasting.str_hotel_participation
+thirdparty.str.hotel_participation
