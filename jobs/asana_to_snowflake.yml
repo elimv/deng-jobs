@@ -1,0 +1,23 @@
+dag:
+  dag_args:
+    dag_name: asana_to_snowflake
+    scheduler_interval: '0 * * * *'
+    description: "Asana to Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: False
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - santosh.nagaral@sonder.come
+  tasks:
+    - task_name: run_job
+      command: '/bin/bash -c "cd python/asana/ && python s3_to_snowflake.py --config_section s3_to_snowflake.py --config_file s3_to_snowflake.cnf"'
+  execution_order:
+    - run_job
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
