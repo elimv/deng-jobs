@@ -6,6 +6,7 @@ from s3 import S3
 from asana_api import Asana
 import os, argparse, time, datetime, hashlib
 from sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
 
 
 class S3ToSnowflake:
@@ -32,14 +33,11 @@ class S3ToSnowflake:
 
         # calling S3 class init will call Aws class init which will retrieve temporary aws credentials and set env vars
         self.s3 = S3()
-        # aws env vars are set by above s3 class instantiation
-        # self.aws_access_key_id = self.s3.aws_access_key_id
-        # self.aws_secret_access_key = self.s3.aws_secret_access_key
-        # self.aws_default_region = self.s3.aws_default_region
 
-        self.aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
-        self.aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
-        self.aws_default_region = os.environ["AWS_DEFAULT_REGION"]
+        aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+        self.aws_access_key_id = aws_creds[0]
+        self.aws_secret_access_key = aws_creds[1]
+        self.aws_default_region = 'us-east-1'
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 
