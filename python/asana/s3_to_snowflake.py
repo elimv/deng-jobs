@@ -28,6 +28,7 @@ class S3ToSnowflake:
         self.s3 = S3()
 
         aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+        print(aws_creds)
         self.aws_access_key_id = aws_creds[0]
         self.aws_secret_access_key = aws_creds[1]
         self.aws_default_region = 'us-east-1'
