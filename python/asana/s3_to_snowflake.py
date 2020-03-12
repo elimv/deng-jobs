@@ -40,7 +40,7 @@ class S3ToSnowflake:
         def __init__(self, parent):
             """constructor"""
             self.parent = parent
-            self.asana = Asana(asana_token=os.environ['ASANA_PAT_1'])
+            self.asana = Asana(access_token=os.environ['ASANA_PAT_1'])
             self.approved_comment = '#approved'
 
         def is_approved(self, task_gid):
