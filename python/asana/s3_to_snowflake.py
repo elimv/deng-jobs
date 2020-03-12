@@ -25,13 +25,6 @@ class S3ToSnowflake:
         self.base = Base(config_section=config_section,
                          config_file=config_file)
         self.gv = self.base.config
-
-        #
-        # self.s3 = S3(aws_access_key_id=self.aws_access_key_id,
-        #              aws_secret_access_key=self.aws_secret_access_key,
-        #              aws_default_region=self.aws_default_region)
-
-        # calling S3 class init will call Aws class init which will retrieve temporary aws credentials and set env vars
         self.s3 = S3()
 
         aws_creds = AwsHook().get_credentials(region_name='us-east-1')
@@ -47,7 +40,7 @@ class S3ToSnowflake:
         def __init__(self, parent):
             """constructor"""
             self.parent = parent
-            self.asana = Asana()
+            self.asana = Asana(asana_token=os.environ['ASANA_PAT_1'])
             self.approved_comment = '#approved'
 
         def is_approved(self, task_gid):

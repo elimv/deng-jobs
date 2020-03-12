@@ -20,4 +20,5 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - ASANA_PAT_1
     - CONFIG_ENV: prod
