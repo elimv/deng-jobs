@@ -1,7 +1,7 @@
 # Deng-jobs
 
 ## Overview
-This repo has all the python and sql jobs owned by the Data Engineering team.
+This repo has all the python and sql jobs owned by the Data Engineering team..
 
 You'll need to have your AWS key env variables set up for the server to connect to redshift. 
 
