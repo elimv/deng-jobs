@@ -7,17 +7,18 @@
 WITH recent as (
 	SELECT
 	inquiry_id,
-	CASE WHEN LAG(inquiry_status,1) OVER (PARTITION BY inquiry_id ORDER BY updated_timestamp ASC) = 'booked' AND inquiry_status = 'dead' THEN updated_timestamp END AS event_timestamp
+	CASE WHEN LAG(inquiry_status,1) OVER (PARTITION BY inquiry_id ORDER BY updated_timestamp ASC) in ('booked', 'on_hold','inquiry') AND inquiry_status = 'dead' THEN updated_timestamp END AS event_timestamp
 	
 	FROM
-	{{ref('fact_inquiry_reservations')}}),
+	{{ref('fact_inquiry_reservations')}}
+    WHERE booked_at is not null),
 
 historical as (
 	SELECT auditable_id as inquiry_id, 
 	max(audits.created_at) as event_timestamp
     
     FROM {{ source('flatbook', 'audits') }}
-    LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = audits.auditable_id
+     JOIN  (SELECT * from {{source('flatbook', 'inquiries')}} WHERE booked_at is not null) i on i.id = audits.auditable_id
     
     WHERE auditable_type = 'Inquiry'
         AND i.state = 'dead'
