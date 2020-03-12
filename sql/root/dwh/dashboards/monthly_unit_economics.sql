@@ -20,6 +20,8 @@ sum(case when date_status_adj = 'st_booked' or date_status_adj = 'lt_booked'  or
 sum(case when date_status_adj = 'st_booked' or date_status_adj = 'lt_booked' then 1.0 else 0 end)/1.0::float as total_booked_days,
 sum(case when date_status is null then 0 else 1 end) / (1.0 * extract( day from last_day(date_trunc('month', date)))) as implied_units,
 sum(case when date_status in ('Employee','Partner') then 1.0 else 0 end)/1.0::float as blocked_days,
+u.source,
 max(du.updated_at) as updated_at
 from {{ ref('daily_unit_economics') }} du
-group by 1,2,3
+left join {{ ref('units_derived') }} u on u.id = du.unit_id
+group by 1,2,3, u.source
