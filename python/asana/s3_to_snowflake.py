@@ -377,8 +377,10 @@ class S3ToSnowflake:
             """generate copy command"""
             sql = 'copy into ' + self.schema + '.' + table_name + ' from '
             sql = sql + ' @' + self.sf_load_stage_name + ' on_error = \'skip_file\''
-            sql = sql + " CREDENTIALS=(AWS_ROLE='{aws_role}')".format(
-                aws_role=self.parent.aws_role)
+            #sql = sql + " CREDENTIALS=(AWS_ROLE='{aws_role}')".format(
+            #aws_role=
+            #'arn:aws:iam::382627676829:role/ds-jenkins-master-access-role'
+            #)  #self.parent.aws_role)
             print(sql)
             return sql
 
