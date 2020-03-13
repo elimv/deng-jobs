@@ -381,6 +381,7 @@ class S3ToSnowflake:
             #aws_role=
             #'arn:aws:iam::382627676829:role/ds-jenkins-master-access-role'
             #)  #self.parent.aws_role)
+            return sql
 
         def load_into_snowflake(self, cols_meta):
             """execute Snowflake commands"""
@@ -497,7 +498,6 @@ class S3ToSnowflake:
 
             # begin snowflake operations to load files
             sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema,
-
                                                        table, s3_location,
                                                        file_format)
             result = sf_ops.load_into_snowflake(cols_meta)
