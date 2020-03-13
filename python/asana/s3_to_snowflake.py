@@ -416,10 +416,13 @@ class S3ToSnowflake:
 
                 # save max last_load_time from snowflake information_schema.load_history before executing copy
                 last_load_time = self.ret_sf_max_last_load_time()
-                # print(last_load_time)
+                print(last_load_time)
 
+                print("HERE")
+                print(self.file_format)
                 if self.file_format == 'csv':
                     # execute copy command in snowflake to load data from staging area
+                    print("EXECUTING CSV")
                     sql = self.gen_sf_copy_load(self.table)
                     print(sql)
                     cs.execute(sql)
@@ -434,6 +437,7 @@ class S3ToSnowflake:
                 # return copy output
                 result = self.ret_sf_load_result(last_load_time)
                 print(result)
+                print("RESULT")
 
             except Exception as e:
                 # default error message
@@ -493,6 +497,7 @@ class S3ToSnowflake:
 
             # begin snowflake operations to load files
             sf_ops = S3ToSnowflake.SnowflakeOperations(self, database, schema,
+
                                                        table, s3_location,
                                                        file_format)
             result = sf_ops.load_into_snowflake(cols_meta)
