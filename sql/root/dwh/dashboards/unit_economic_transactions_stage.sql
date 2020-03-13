@@ -64,41 +64,55 @@ WITH FINANCIALS AS (
     UNION ALL
 
       SELECT --CANCELLATION REVENUE
-      concat(COALESCE(fr.authorized_at::date,cancellation_date.max_date), 'Revenue', coalesce(fc.inquiry_id,unit_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
-      , COALESCE(fr.authorized_at::date,cancellation_date.max_date) AS cancellation_date
-      , 'Revenue'
+      concat(sc.event_timestamp::date, 'Revenue', coalesce(fc.inquiry_id,unit_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
+      , sc.event_timestamp::date AS cancellation_date
+     , 'Revenue'
       , unit_id
       , fc.inquiry_id
       , 'short term'
-      , 'cancellation revenue'
-      , 'cancellation revenue'
-      , COALESCE(SUM(fc.amount),0) - COALESCE(SUM(fr.amount),0) as cancellation_revenue
+      , coalesce(sc.event_type,'refunded')
+    , coalesce(sc.event_type,'refunded')
+      , COALESCE(SUM(fc.amount),0) - COALESCE(SUM(br.amount),0) as cancellation_revenue
       , 'Actual'
       , FALSE
       , i.quote_currency
       , null
-      , null
+     , null
       , max(fc.updated_at) as updated_at
-      FROM {{ source('flatbook', 'flatbook_charges') }} fc
-        LEFT JOIN {{ source('flatbook', 'flatbook_refunds') }} fr on fr.flatbook_charge_id = fc.id
+      FROM (select 
+            fc.inquiry_id,
+            max(fc.updated_at) as updated_at, 
+            COALESCE(SUM(fc.amount),0)-COALESCE(SUM(fr.amount),0) as amount 
+            from {{source('flatbook','flatbook_charges')}} fc
+            LEFT JOIN {{source('flatbook','flatbook_refunds')}} fr on fr.flatbook_charge_id = fc.id AND fr.refunded=TRUE
+            WHERE paid = TRUE
+          AND name not in ('Tax Fee') group by 1 ) fc
+        
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
-        LEFT JOIN {{ source('flatbook', 'units') }} u on u.id = i.unit_id
-        LEFT JOIN {{ source('flatbook', 'sources') }} on sources.id = u.source_id
-        LEFT JOIN {{ source('flatbook', 'cities') }} on cities.id = u.city_id
-        LEFT JOIN {{ source('flatbook', 'rental_sites') }} rs on rs.id = i.rental_site_id
-        LEFT JOIN (
-          SELECT
-          auditable_id as inquiry_id
-          , max(audits.created_at)::date as max_date
-          FROM {{ source('flatbook', 'audits') }}
-          LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = audits.auditable_id
-          WHERE auditable_type = 'Inquiry'
-          AND i.state = 'dead'
-          GROUP BY 1) cancellation_date on cancellation_date.inquiry_id = fc.inquiry_id
-        WHERE (i.state = 'dead')
-          AND fc.paid = TRUE
-          AND fc.name not in ('Tax Fee')
-          GROUP BY 1,2,4,5,12
+        JOIN (SELECT inquiry_id,
+                     event_timestamp,
+                   event_type,
+                   row_number() over (partition by inquiry_id order by event_timestamp desc) as row_num 
+                   from dwh.core_data_models.fact_inquiry_status_change sc
+                   join {{ source('flatbook', 'inquiries') }} i on sc.inquiry_id = i.id
+                   where event_type = 'cancellation' and i.state = 'dead') sc on sc.inquiry_id = fc.inquiry_id and row_num = 1
+        LEFT JOIN (SELECT 
+                   br.inquiry_id
+                   ,br.amount
+                   ,coalesce(tax.total_amount,0)
+                   FROM {{ source('flatbook', 'booking_refunds') }} br
+                   LEFT JOIN (select 
+                              rci.subject_id
+                              ,sum(li.total_amount) as total_amount
+                              FROM {{source('flatbook_public', 'revenue_credit_invoices')}} rci 
+                              LEFT JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
+                              LEFT JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
+                              where (lit.KEY ilike '%combined%' or lit.KEY ilike '%tax%')
+                              and rci._fivetran_deleted = FALSE
+                              and li._fivetran_deleted = FALSE
+                              and lit._fivetran_deleted = FALSE group by 1) tax on br.id = tax.subject_id
+                   where br.state not ilike 'approved') br on fc.inquiry_id = br.inquiry_id
+          GROUP BY 1,2,4,5,7,8,12
 
     UNION ALL
 
