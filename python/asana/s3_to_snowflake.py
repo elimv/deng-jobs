@@ -377,7 +377,9 @@ class S3ToSnowflake:
             """generate copy command"""
             sql = 'copy into ' + self.schema + '.' + table_name + ' from '
             sql = sql + ' @' + self.sf_load_stage_name + ' on_error = \'skip_file\''
-            # print(sql)
+            sql = sql + " CREDENTIALS=(AWS_ROLE='{aws_role}')".format(
+                aws_role=self.parent.aws_role)
+            print(sql)
             return sql
 
         def load_into_snowflake(self, cols_meta):
