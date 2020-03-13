@@ -258,7 +258,7 @@ class S3ToSnowflake:
             sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " \
                 "file_format={file_format} credentials = (aws_role='{aws_role}')"\
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
-                        file_format=self.sf_csv_load_format_name, aws_role='arn:aws:iam::382627676829:role/ds-jenkins-master-access-role')#self.parent.aws_role['Arn'])
+                        file_format=self.sf_csv_load_format_name, aws_role='arn:aws:iam::382627676829:role/snowflake_s3_access_role')#self.parent.aws_role['Arn'])
             print(sql)
             return sql
 
@@ -381,8 +381,6 @@ class S3ToSnowflake:
             #aws_role=
             #'arn:aws:iam::382627676829:role/ds-jenkins-master-access-role'
             #)  #self.parent.aws_role)
-            print(sql)
-            return sql
 
         def load_into_snowflake(self, cols_meta):
             """execute Snowflake commands"""
