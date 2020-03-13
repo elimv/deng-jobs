@@ -28,7 +28,7 @@ class S3ToSnowflake:
         self.s3 = S3()
 
         aws_creds = AwsHook().get_credentials(region_name='us-east-1')
-        print(aws_creds)
+        self.aws_role = AwsHook().get_caller_identity()
         self.aws_access_key_id = aws_creds[0]
         self.aws_secret_access_key = aws_creds[1]
         self.aws_default_region = 'us-east-1'
@@ -256,9 +256,10 @@ class S3ToSnowflake:
         def gen_sf_create_csv_stage(self):
             """create snowflake stage to use for loading data"""
             sql = "create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' " \
-                "file_format={file_format} credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')"\
+                "file_format={file_format} credentials = (aws_role='{aws_role}')"\
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
-                        file_format=self.sf_csv_load_format_name, aws_key_id=self.parent.aws_access_key_id, aws_secret_key=self.parent.aws_secret_access_key)
+                        file_format=self.sf_csv_load_format_name, aws_role=self.parent.aws_role['Arn'])
+            print(sql)
             return sql
 
         def gen_sf_create_csv_table(self, cols_meta):
