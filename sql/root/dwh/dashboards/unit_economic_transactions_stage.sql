@@ -66,18 +66,18 @@ WITH FINANCIALS AS (
       SELECT --CANCELLATION REVENUE
       concat(sc.event_timestamp::date, 'Revenue', coalesce(fc.inquiry_id,unit_id,0), 'short term', 'cancellation revenue', 'cancellation revenue', 'Actual', FALSE) as primary_key
       , sc.event_timestamp::date AS cancellation_date
-     , 'Revenue'
+      , 'Revenue'
       , unit_id
       , fc.inquiry_id
       , 'short term'
       , coalesce(sc.event_type,'refunded')
-    , coalesce(sc.event_type,'refunded')
+      , coalesce(sc.event_type,'refunded')
       , COALESCE(SUM(fc.amount),0) - COALESCE(SUM(br.amount),0) as cancellation_revenue
       , 'Actual'
       , FALSE
       , i.quote_currency
       , null
-     , null
+      , null
       , max(fc.updated_at) as updated_at
       FROM (select 
             fc.inquiry_id,
@@ -87,10 +87,9 @@ WITH FINANCIALS AS (
             LEFT JOIN {{source('flatbook','flatbook_refunds')}} fr on fr.flatbook_charge_id = fc.id AND fr.refunded=TRUE
             WHERE paid = TRUE
           AND name not in ('Tax Fee') group by 1 ) fc
-        
         LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = fc.inquiry_id
         JOIN (SELECT inquiry_id,
-                     event_timestamp,
+                   event_timestamp,
                    event_type,
                    row_number() over (partition by inquiry_id order by event_timestamp desc) as row_num 
                    from dwh.core_data_models.fact_inquiry_status_change sc
@@ -98,9 +97,8 @@ WITH FINANCIALS AS (
                    where event_type = 'cancellation' and i.state = 'dead') sc on sc.inquiry_id = fc.inquiry_id and row_num = 1
         LEFT JOIN (SELECT 
                    br.inquiry_id
-                   ,br.amount
-                   ,coalesce(tax.total_amount,0)
-                   FROM {{ source('flatbook', 'booking_refunds') }} br
+                   ,sum(br.amount) - sum(coalesce(tax.total_amount,0)) as amount
+                   FROM (select * from {{ source('flatbook', 'booking_refunds') }} where state in ('closed','approved')) br
                    LEFT JOIN (select 
                               rci.subject_id
                               ,sum(li.total_amount) as total_amount
@@ -111,7 +109,9 @@ WITH FINANCIALS AS (
                               and rci._fivetran_deleted = FALSE
                               and li._fivetran_deleted = FALSE
                               and lit._fivetran_deleted = FALSE group by 1) tax on br.id = tax.subject_id
-                   where br.state not ilike 'approved') br on fc.inquiry_id = br.inquiry_id
+                   where br.state not ilike 'approved'
+                   GROUP BY 1
+                   ) br on fc.inquiry_id = br.inquiry_id
           GROUP BY 1,2,4,5,7,8,12
 
     UNION ALL
