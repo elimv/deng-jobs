@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='primary_key'
+        materialized='table'
     )
 }}
 
@@ -41,10 +40,12 @@ concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
 ,fb.line_item_id
 ,fb.item_type
 ,fb.inquiry_id
+,fb.invoice_type 
 ,pw.state
 ,pw.price_dt
 ,fb.updated_timestamp
-,fb.gross_total_local * pw.price_weight as daily_gross
+,fb.gross_total_local * pw.price_weight as daily_gross_local
+,fb.gross_total_usd * pw.price_weight as daily_gross_usd
 from {{ref('fact_inquiry_bill')}} fb 
 join price_weight pw on fb.inquiry_id = pw.inquiry_id
 where pw.staynight_match=1
@@ -57,10 +58,12 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.line_item_id
 ,fb.item_type
 ,fb.inquiry_id
+,fb.invoice_type 
 ,pw.state
 ,d.date as price_dt
 ,fb.updated_timestamp
-,fb.gross_total_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross
+,fb.gross_total_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross_local
+,fb.gross_total_usd/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross_usd
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
 join {{ref('fact_inquiry_bill')}} fb on fb.inquiry_id = pw.inquiry_id
@@ -74,10 +77,12 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.line_item_id
 ,fb.item_type
 ,fb.inquiry_id
+,fb.invoice_type 
 ,pw.state
 ,d.date as price_dt
 ,fb.updated_timestamp
-,fb.gross_total_local as daily_gross
+,fb.gross_total_local as daily_gross_local
+,fb.gross_total_usd as daily_gross_usd
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
 join {{ref('fact_inquiry_bill')}} fb on fb.inquiry_id = pw.inquiry_id
