@@ -54,7 +54,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
           ELSE(li.total_amount * -1.0 *COALESCE(fx.us_exchange_rate,1)) END as gross_total_usd
     ,'STR' as revenue_type
     ,rri.state as invoice_state
-    ,'receivable' as invoice_type 
+    ,'credit' as invoice_type 
     ,li.created_at::timestamp_ntz as created_timestamp
     ,li.updated_at::timestamp_ntz as updated_timestamp
     
