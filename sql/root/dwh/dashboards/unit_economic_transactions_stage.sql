@@ -64,7 +64,7 @@ WITH FINANCIALS AS (
 
       SELECT --CANCELLATION REVENUE (INQUIRIES BEFORE NOVEMBER 2019)
       concat(dd.dead_date::date, 'Revenue', coalesce(fc.inquiry_id,i.unit_id,0), 'short term.cancellation revenue.cancellation revenue.Actual', FALSE) as primary_key
-      , dd.dead_date AS cancellation_date
+      , dd.dead_date::date AS cancellation_date
       , 'Revenue'
       , i.unit_id
       , fc.inquiry_id
@@ -119,7 +119,7 @@ WITH FINANCIALS AS (
 
       SELECT --CANCELLATION REVENUE (INQUIRIES DURING OR AFTER NOVEMBER 2019)
       concat(dd.dead_date::date, 'Revenue', coalesce(fb.inquiry_id,i.unit_id,0), 'short term.cancellation revenue.cancellation revenue.Actual', FALSE) as primary_key
-      , dd.dead_date AS cancellation_date
+      , dd.dead_date::date AS cancellation_date
       , 'Revenue'
       , i.unit_id
       , fb.inquiry_id
