@@ -49,9 +49,9 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as gross_total_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1) 
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1)*-1 
           ELSE 0 END as gross_total_usd
     ,'STR' as revenue_type
     ,rri.state as invoice_state
