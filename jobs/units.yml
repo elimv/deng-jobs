@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: units
-    scheduler_interval: '55 */12 * * *' 
+    scheduler_interval: '0 2/6 * * *' 
     description: "Units"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
