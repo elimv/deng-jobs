@@ -69,8 +69,8 @@ WITH FINANCIALS AS (
       , i.unit_id
       , fc.inquiry_id
       , 'short term'
-      , 'cancellation'
-      , 'cancellation'
+      , 'cancellation revenue'
+      , 'cancellation revenue'
       , COALESCE(SUM(fc.amount),0) - COALESCE(SUM(br.amount),0) as cancellation_revenue
       , 'Actual'
       , FALSE
@@ -124,8 +124,8 @@ WITH FINANCIALS AS (
       , i.unit_id
       , fb.inquiry_id
       , 'short term'
-      , 'cancellation'
-      , 'cancellation'
+      , 'cancellation revenue'
+      , 'cancellation revenue'
       , sum(fb.amount) as cancellation_revenue
       , 'Actual'
       , FALSE
