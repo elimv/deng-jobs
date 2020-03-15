@@ -73,7 +73,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
-    and (br.state ilike '%closed%' or br.state is null)
+    and (br.state in ('closed', 'approved') or br.state is null)
 
 
 
