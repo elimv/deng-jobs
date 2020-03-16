@@ -13,8 +13,8 @@ from aws_hook import AwsHook
 from sonder_snowflake import SonderSnowflake
 
 
-dwh_snowflake = SonderSnowflake(database='dwh',
-								schema='ia_forecasting',
+dwh_snowflake = SonderSnowflake(database='thirdpary',
+								schema='str',
 								user=os.getenv('SNOWFLAKE_USER'),
 								password=os.getenv("SNOWFLAKE_PASSWORD"))
 
@@ -93,12 +93,11 @@ def main():
 
 
 	markets_dataframe = pd.DataFrame(sql_query_reader(MARKETS_DATA),
-		columns=['city','market','state','city_state','country','currency','used_by_ym','used_by_ia'])
+		columns=['city','market','state','city_state','country','currency'])
 
 	merged_df  = pd.merge(left=raw_df, right=markets_dataframe, on=['city','state'], how='left')
 
-	del merged_df['used_by_ia']
-	del merged_df['used_by_ym']
+
 	del merged_df['city_state']
 	del merged_df['currency']
 
