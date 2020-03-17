@@ -13,9 +13,12 @@ dag:
   tasks:
     - task_name: str_hotel_participation
       command: '/bin/bash -c "cd python/hotel_forecasting && python str_hotel_participation.py"'
+    - task_name: kalibri_hotel_participation
+      command: '/bin/bash -c "cd python/hotel_forecasting && python kalibri_hotel_participation.py"'
 
   execution_order:
     - str_hotel_participation
+    - kalibri_hotel_participation
 
   env:
     - SNOWFLAKE_USER

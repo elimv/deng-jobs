@@ -79,8 +79,9 @@ def main():
 	#clean data
 	pd.set_option('display.max_columns', 30)
 
+	print(get_files())
 
-	raw_df = parse_files()
+	"""raw_df = parse_files()
 
 	rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
 	raw_df = raw_df.rename(columns=rename_dict)
@@ -143,7 +144,7 @@ def main():
 								   aws_key_id=AWS_CREDS[0],
 								   aws_secret_key=AWS_CREDS[1],
 								   aws_session_token=AWS_CREDS[2],
-								   compression='NONE')
+								   compression='NONE')"""
 
 
 
