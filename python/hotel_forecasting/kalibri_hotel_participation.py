@@ -85,7 +85,6 @@ def main():
 	raw_df = raw_df.rename(columns=rename_dict)
 	
 
-	"""
 	del raw_df['Brand']
 	del raw_df['Parent Company']
 	del raw_df['Rooms']
@@ -142,7 +141,7 @@ def main():
 								   aws_key_id=AWS_CREDS[0],
 								   aws_secret_key=AWS_CREDS[1],
 								   aws_session_token=AWS_CREDS[2],
-								   compression='NONE')"""
+								   compression='NONE')
 
 
 
