@@ -48,7 +48,7 @@ def parse_files():
 	s3_keys = []
 
 	for i in collect_files:
-		if i.endswith('.xlsx')==True:
+		if i.endswith('.xlsx'):
 				s3_key = i
 
 				s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
@@ -100,7 +100,7 @@ def main():
 	dwh_snowflake.create_table(json_schema, env="")
 
 	existing_data = pd.DataFrame(sql_query_reader(EXISTING_DATA_QUERY),
-		columns=['hotel_id','compset_id','hotel_name','city','state','market','country','response_month'])
+		columns = FINAL_COLUMNS)
 
 
 
@@ -110,6 +110,7 @@ def main():
 	final_data_to_load = pd.concat([existing_data, merged_df
 									]).drop_duplicates(subset=dedupe_columns,
 													   keep='first')
+
 
 	dwh_snowflake.truncate_table(json_schema)
 
