@@ -27,11 +27,13 @@ MARKETS_DATA = os.path.join(os.path.dirname(__file__),'markets_data.sql')
 EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_data.sql') 
 AWS_CREDS = AwsHook().get_credentials(region_name='us-east-1')
 S3_KEY = 'investment_analyst_database/hotel_forecasting/new_data'
-S3_KEY2= 'investment_analyst_database/hotel_forecasting/new_data/str_hotel_participation.csv'
+S3_KEY2= '{}/str_hotel_participation.csv'.format(S3_KEY)
 BUCKET = 'underwriting-data'
+FINAL_COLUMNS = ['hotel_id','compset_id','hotel_name','city','state','market','country','response_month']
+
 
 collect_files = S3Hook().list_keys(bucket_name=BUCKET,
-								prefix='investment_analyst_database/hotel_forecasting/new_data',
+								prefix=S3_KEY,
 								delimiter='',
 								page_size=None,
 								max_items=None)
@@ -49,10 +51,10 @@ def parse_files():
 		if i.endswith('.xlsx')==True:
 				s3_key = i
 
-	s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
+				s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
 
-	df = pd.read_excel(io.BytesIO(s3_object['Body'].read()))
-	s3_keys.append(df)
+				df = pd.read_excel(io.BytesIO(s3_object['Body'].read()))
+				s3_keys.append(df)
 
 	new_df = pd.concat(s3_keys)
 	new_df = pd.DataFrame(new_df)
@@ -90,7 +92,7 @@ def main():
 	merged_df = pd.melt(merged_df, id_vars=['compset_id','hotel_id','hotel_name','city','state',
 											'PropZip','PropClass','PropAffDate','PropOpenDate',
 											'PropRooms','market','country'], var_name='response_month')
-	merged_df = merged_df[['hotel_id','compset_id','hotel_name','city','state','market','country','response_month']]
+	merged_df = merged_df[FINAL_COLUMNS]
 
 
 	#create table in Snowflake
@@ -108,7 +110,6 @@ def main():
 	final_data_to_load = pd.concat([existing_data, merged_df
 									]).drop_duplicates(subset=dedupe_columns,
 													   keep='first')
-
 
 	dwh_snowflake.truncate_table(json_schema)
 
