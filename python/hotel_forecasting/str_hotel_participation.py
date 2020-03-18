@@ -80,27 +80,17 @@ def main():
 	rename_dict = {'Group Name': 'compset_id', 'PropCity': 'city','PropName':'hotel_name', 'PropState':'state','CensusID': 'hotel_id'}
 	raw_df = raw_df.rename(columns=rename_dict)
 
-
-	del raw_df['PropZip']
-	del raw_df['PropAffDate']
-	del raw_df['PropOpenDate']
-	del raw_df['PropClass']
-	del raw_df['PropRooms']
-
-
 	markets_dataframe = pd.DataFrame(sql_query_reader(MARKETS_DATA),
-		columns=['city','market','state','city_state','country','currency'])
+		columns=['city','market','state','country'])
 
 	merged_df  = pd.merge(left=raw_df, right=markets_dataframe, on=['city','state'], how='left')
 
 
-	del merged_df['city_state']
-	del merged_df['currency']
-
-
 	#pivot columns into rows
-	merged_df = pd.melt(merged_df, id_vars=['hotel_id','compset_id','hotel_name','city','state','market','country'], var_name='response_month')
-	del merged_df['value']
+	merged_df = pd.melt(merged_df, id_vars=['compset_id','hotel_id','hotel_name','city','state',
+											'PropZip','PropClass','PropAffDate','PropOpenDate',
+											'PropRooms','market','country'], var_name='response_month')
+	merged_df = merged_df[['hotel_id','compset_id','hotel_name','city','state','market','country','response_month']]
 
 
 	#create table in Snowflake
@@ -110,12 +100,15 @@ def main():
 	existing_data = pd.DataFrame(sql_query_reader(EXISTING_DATA_QUERY),
 		columns=['hotel_id','compset_id','hotel_name','city','state','market','country','response_month'])
 
+
+
 	dedupe_columns = ['hotel_id','hotel_name','response_month']
 
 	#prevents duplicate rows from being ingested each quarter since new .xlsx files can repeat data
 	final_data_to_load = pd.concat([existing_data, merged_df
 									]).drop_duplicates(subset=dedupe_columns,
 													   keep='first')
+
 
 	dwh_snowflake.truncate_table(json_schema)
 

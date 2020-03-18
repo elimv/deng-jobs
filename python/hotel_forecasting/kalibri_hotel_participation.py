@@ -79,38 +79,27 @@ def main():
 	pd.set_option('display.max_columns', 30)
 
 	raw_df = parse_files()
-	print(raw_df)
 
-	"""rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
+
+	rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
 	raw_df = raw_df.rename(columns=rename_dict)
-	
 
-	del raw_df['Brand']
-	del raw_df['Parent Company']
-	del raw_df['Rooms']
-	del raw_df['Data From']
-	del raw_df['Data To']
-	del raw_df['Chain Scale']
-	del raw_df['Market Name']
-	del raw_df['Address']
-	del raw_df['Zip Code']
-	del raw_df['Latitude']
-	del raw_df['Longitude']
-
-	
 
 	markets_dataframe = pd.DataFrame(sql_query_reader(MARKETS_DATA),
-		columns=['city','market','state','city_state','country','currency'])
+		columns=['city','market','state','country'])
 
 	merged_df  = pd.merge(left=raw_df, right=markets_dataframe, on=['city'], how='left')
 
-	del merged_df['city_state']
-	del merged_df['currency']
-
 
 	#pivot columns into rows
-	merged_df = pd.melt(merged_df, id_vars=['hotel_id','compset_id','hotel_name','city','state','market','country'], var_name='response_month')
-	del merged_df['value']
+	merged_df = pd.melt(merged_df, id_vars=['compset_id','hotel_id','hotel_name','Brand','Parent Company','Rooms',
+									'Data From','Data To','Chain Scale','Market Name','Address','Zip Code','city',
+									'Latitude','Longitude','market','state','country'], var_name='response_month')
+
+	merged_df = merged_df[['hotel_id','compset_id','hotel_name','city','state','market','country','response_month']]
+
+	merged_df['response_month'] = pd.to_datetime(
+		merged_df['response_month'], format='%Y-%m-%d', errors='coerce')
 
 
 	#create table in Snowflake
@@ -119,6 +108,9 @@ def main():
 
 	existing_data = pd.DataFrame(sql_query_reader(EXISTING_DATA_QUERY),
 		columns=['hotel_id','compset_id','hotel_name','city','state','market','country','response_month'])
+
+	existing_data['response_month'] = pd.to_datetime(
+		existing_data['response_month'], format='%Y-%m-%d', errors='coerce')
 
 	dedupe_columns = ['hotel_id','hotel_name','response_month']
 
@@ -141,7 +133,7 @@ def main():
 								   aws_key_id=AWS_CREDS[0],
 								   aws_secret_key=AWS_CREDS[1],
 								   aws_session_token=AWS_CREDS[2],
-								   compression='NONE')"""
+								   compression='NONE')
 
 
 
