@@ -48,12 +48,12 @@ def parse_files():
 	s3_keys = []
 
 	for i in get_files():
-		i = str(i)
-		if i[87:91] == 'xlsx':
-			s3_key = i[9:91]
+		for k,v in i.items():
+			if str(v).endswith('.xlsx')==True:
+				s3_key = v
 
-	s3_object = S3.get_object(Bucket=BUCKET,
-                                         Key='%s' % (s3_key))
+
+	s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
 
 	df = pd.read_excel(io.BytesIO(s3_object['Body'].read()))
 	s3_keys.append(df)
@@ -79,15 +79,13 @@ def main():
 	#clean data
 	pd.set_option('display.max_columns', 30)
 
-	print(get_files())
-
-	"""raw_df = parse_files()
+	raw_df = parse_files()
 
 	rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
 	raw_df = raw_df.rename(columns=rename_dict)
 	
 
-
+	"""
 	del raw_df['Brand']
 	del raw_df['Parent Company']
 	del raw_df['Rooms']

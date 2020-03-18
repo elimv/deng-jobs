@@ -48,12 +48,12 @@ def parse_files():
 	s3_keys = []
 
 	for i in get_files():
-		i = str(i)
-		if i[83:87] == 'xlsx':
-			s3_key = i[9:87]
+		for k,v in i.items():
+			if str(v).endswith('.xlsx')==True:
+				s3_key = v
 
-	s3_object = S3.get_object(Bucket=BUCKET,
-                                         Key='%s' % (s3_key))
+
+	s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
 
 	df = pd.read_excel(io.BytesIO(s3_object['Body'].read()))
 	s3_keys.append(df)
