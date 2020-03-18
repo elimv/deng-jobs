@@ -107,7 +107,6 @@ WITH FINANCIALS AS (
                             and rci._fivetran_deleted = FALSE
                             and li._fivetran_deleted = FALSE
                             and lit._fivetran_deleted = FALSE group by 1) tax on br.id = tax.subject_id
-                 where br.state not ilike 'approved'
                  GROUP BY 1
                  ) br on fc.inquiry_id = br.inquiry_id
       WHERE i.created_at < '2019-11-01'
