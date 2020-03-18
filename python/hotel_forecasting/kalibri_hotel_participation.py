@@ -10,6 +10,7 @@ import dateutil.relativedelta as relativedelta
 
 from io import StringIO
 from aws_hook import AwsHook
+from s3_hook import S3Hook
 from sonder_snowflake import SonderSnowflake
 
 
@@ -17,6 +18,8 @@ dwh_snowflake = SonderSnowflake(database='thirdparty',
 								schema='kalibri',
 								user=os.getenv('SNOWFLAKE_USER'),
 								password=os.getenv("SNOWFLAKE_PASSWORD"))
+
+
 
 
 S3 = boto3.client('s3')
@@ -29,29 +32,25 @@ S3_KEY = 'investment_analyst_database/hotel_forecasting/kalibri'
 S3_KEY2= 'investment_analyst_database/hotel_forecasting/kalibri/kalibri_hotel_participation.csv'
 BUCKET = 'underwriting-data'
 
+collect_files = S3Hook().list_keys(bucket_name=BUCKET,
+								prefix='investment_analyst_database/hotel_forecasting/kalibri',
+								delimiter='',
+								page_size=None,
+								max_items=None)
+
 def read_file(file_name):
 	file = open(file_name, 'r')
 	file = file.read()
 
 	return file
 
-def get_files():
-	needed_keys = S3.list_objects_v2(Bucket=BUCKET,
-									Prefix = S3_KEY)
-
-	keys = [k for k in needed_keys['Contents']]
-
-	return keys
-
 
 def parse_files():
 	s3_keys = []
 
-	for i in get_files():
-		for k,v in i.items():
-			if str(v).endswith('.xlsx')==True:
-				s3_key = v
-
+	for i in collect_files:
+		if i.endswith('.xlsx')==True:
+				s3_key = i
 
 	s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
 
@@ -66,11 +65,11 @@ def parse_files():
 
 
 def sql_query_reader(file):
-    query = open(file, 'r')
-    query = query.read()
-    sql_file = dwh_snowflake.execute(query)
+	query = open(file, 'r')
+	query = query.read()
+	sql_file = dwh_snowflake.execute(query)
 
-    return sql_file
+	return sql_file
 
 
 
@@ -80,8 +79,9 @@ def main():
 	pd.set_option('display.max_columns', 30)
 
 	raw_df = parse_files()
+	print(raw_df)
 
-	rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
+	"""rename_dict = {'Comp Set': 'compset_id', 'City': 'city','Property Name':'hotel_name', 'Property ID':'hotel_id'}
 	raw_df = raw_df.rename(columns=rename_dict)
 	
 
@@ -141,7 +141,7 @@ def main():
 								   aws_key_id=AWS_CREDS[0],
 								   aws_secret_key=AWS_CREDS[1],
 								   aws_session_token=AWS_CREDS[2],
-								   compression='NONE')
+								   compression='NONE')"""
 
 
 

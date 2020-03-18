@@ -10,6 +10,7 @@ import dateutil.relativedelta as relativedelta
 
 from io import StringIO
 from aws_hook import AwsHook
+from s3_hook import S3Hook
 from sonder_snowflake import SonderSnowflake
 
 
@@ -29,29 +30,24 @@ S3_KEY = 'investment_analyst_database/hotel_forecasting/new_data'
 S3_KEY2= 'investment_analyst_database/hotel_forecasting/new_data/str_hotel_participation.csv'
 BUCKET = 'underwriting-data'
 
+collect_files = S3Hook().list_keys(bucket_name=BUCKET,
+								prefix='investment_analyst_database/hotel_forecasting/new_data',
+								delimiter='',
+								page_size=None,
+								max_items=None)
+
 def read_file(file_name):
 	file = open(file_name, 'r')
 	file = file.read()
 
 	return file
 
-def get_files():
-	needed_keys = S3.list_objects_v2(Bucket=BUCKET,
-									Prefix = S3_KEY)
-
-	keys = [k for k in needed_keys['Contents']]
-
-	return keys
-
-
 def parse_files():
 	s3_keys = []
 
-	for i in get_files():
-		for k,v in i.items():
-			if str(v).endswith('.xlsx')==True:
-				s3_key = v
-
+	for i in collect_files:
+		if i.endswith('.xlsx')==True:
+				s3_key = i
 
 	s3_object = S3.get_object(Bucket = BUCKET, Key = s3_key)
 
