@@ -1,0 +1,20 @@
+{
+	"database": "thirdparty",
+	"schema": "KALIBRI",
+	"tablename": "HOTEL_PARTICIPATION",
+	"columns": [
+      ["hotel_id", "varchar(50)"],
+      ["compset_id", "varchar(50)"],
+      ["hotel_name","varchar(200)"],
+      ["city","varchar(50)"],
+      ["state","varchar(10)"],
+      ["market","varchar(100)"],
+      ["country","varchar(50)"],
+      ["response_month","varchar(10)"]
+
+],
+  "metadata": {
+    "distkey": "hotel_id",
+     "sortkey": "response_month"
+  }
+}
