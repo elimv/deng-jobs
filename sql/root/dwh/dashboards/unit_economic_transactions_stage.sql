@@ -175,8 +175,10 @@ WITH FINANCIALS AS (
       , max(dbr.updated_at)
     FROM {{ source('flatbook', 'daily_booking_revenues') }} dbr
       LEFT JOIN {{ source('flatbook', 'inquiries') }} i on i.id = dbr.booking_id
+      LEFT JOIN (select i.id from flatbook.let_entries l join flatbook.inquiries i on l.inquiry_id = i.referring_inquiry_id) ri on ri.id = dbr.booking_id
       WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
-      AND coalesce(i.state,'') <> 'dead'        
+      AND coalesce(i.state,'') <> 'dead'   
+      AND ri.id is null      
       GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 
   )
