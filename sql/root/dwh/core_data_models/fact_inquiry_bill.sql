@@ -1,85 +1,129 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='line_item_id'
+        materialized='table'
     )
 }}
 
-    SELECT DISTINCT
-    li.id as line_item_id
-    ,lit.item_type
-    ,i.account_id as guest_account_id
-    ,i.unit_id
-    ,i.booked_at
-    ,coalesce(li.currency, c.currency) as currency_code
-    ,i.uniq_key as booking_id
-    ,i.id as inquiry_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
-          ELSE 0 END as gross_total_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1) 
-          ELSE 0 END as gross_total_usd
-    ,'STR' as revenue_type
-    ,rri.state as invoice_state
-    ,'no refund' as refund_state
-    ,'receivable' as invoice_type 
-    ,li.created_at::timestamp_ntz as created_timestamp
-    ,li.updated_at::timestamp_ntz as updated_timestamp
-    
-    FROM {{source('flatbook', 'inquiries')}} i
-    JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
-    JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
-    LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
-    LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN {{ref('dim_currency')}} fx on
-    fx.currency_code = coalesce(li.currency, c.currency) and to_date(i.booked_at) = to_date(fx.date)
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
-    and rri._fivetran_deleted = FALSE
-    and li._fivetran_deleted = FALSE
-    and lit._fivetran_deleted = FALSE
-
-UNION -- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
-
-    SELECT DISTINCT
-    li.id as line_item_id
-    ,lit.item_type
-    ,i.account_id as guest_account_id
-    ,i.unit_id
-    ,i.booked_at
-    ,coalesce(li.currency, c.currency) as currency_code
-    ,i.uniq_key as booking_id
-    ,i.id as inquiry_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
-          ELSE 0 END as gross_total_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1)*-1 
-          ELSE 0 END as gross_total_usd
-    ,'STR' as revenue_type
-    ,rri.state as invoice_state
-    ,br.state as refund_state
-    ,'credit' as invoice_type 
-    ,li.created_at::timestamp_ntz as created_timestamp
-    ,li.updated_at::timestamp_ntz as updated_timestamp
-    
-    FROM {{source('flatbook', 'inquiries')}} i
-    JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
-    JOIN {{source('flatbook_public', 'revenue_credit_invoices')}} rci ON rci.invoice_id = rri.id and invoice_type = 'Revenue::ReceivableInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
-    LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
-    LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
-    LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN {{ref('dim_currency')}} fx on
-    fx.currency_code = coalesce(li.currency, c.currency) and to_date(i.booked_at) = to_date(fx.date)
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
-    and rri._fivetran_deleted = FALSE
-    and rci._fivetran_deleted = FALSE
-    and li._fivetran_deleted = FALSE
-    and lit._fivetran_deleted = FALSE
-    and (br.state in ('closed', 'approved') or br.state is null)
+with price_weight as (select 
+bp.price_dt
+,bp.price
+,case sum(bp.price) OVER (PARTITION BY bp.inquiry_id)
+        when 0 then 0
+        else  price/sum(bp.price) OVER (PARTITION BY bp.inquiry_id) 
+       end AS price_weight
+,sum(bp.price) OVER (PARTITION BY bp.inquiry_id) as total       
+,i.id as inquiry_id
+,count(bp.price_dt) over (partition by bp.inquiry_id) as staynights_pricing
+,datediff('day',i.check_in_dt,i.check_out_dt) as staynights
+,i.check_in_dt
+,i.check_out_dt
+,i.state
+,case when count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt) then 0 else 1 end as staynight_match
+from {{source('flatbook','booking_pricings')}} bp
+right join (select distinct 
+             i.id
+             ,i.check_in_dt
+             ,i.check_out_dt
+             ,coalesce(sc.event_type,i.state) as state
+	from {{source('flatbook','inquiries')}} i 
+    left join (select
+    	       inquiry_id
+    	       ,event_type
+    	       ,row_number() over (partition by inquiry_id order by event_timestamp desc) as latest
+    	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id WHERE coalesce(latest,1) = 1)
+     i on i.id=bp.inquiry_id)
 
 
+/*need to calculate price differently if there are missing dates or prices in booking_pricings for an inquiry*/
+select 
+concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
+,fb.line_item_id
+,fb.item_type
+,fb.guest_account_id
+,fb.unit_id
+,fb.booked_at
+,fb.modified_at
+,fb.modification 
+,fb.currency_code
+,fb.booking_id
+,fb.inquiry_id
+,fb.referring_inquiry_id
+,fb.invoice_type
+,fb.revenue_type
+,fb.refund_state 
+,pw.state
+,fb.gross_total_local * pw.price_weight as daily_gross_local
+,fb.gross_total_usd * pw.price_weight as daily_gross_usd
+,pw.price_dt
+,fb.created_at
+,fb.updated_at
+from {{ref('fact_invoice')}} fb 
+join price_weight pw on fb.inquiry_id = pw.inquiry_id
+where pw.staynight_match=1
+and abs(pw.total)>0.05
 
+UNION
+
+select distinct
+concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
+,fb.line_item_id
+,fb.item_type
+,fb.guest_account_id
+,fb.unit_id
+,fb.booked_at
+,fb.modified_at
+,fb.modification 
+,fb.currency_code
+,fb.booking_id
+,fb.inquiry_id
+,fb.referring_inquiry_id
+,fb.invoice_type
+,fb.revenue_type
+,fb.refund_state 
+,pw.state
+,fb.gross_total_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross_local
+,fb.gross_total_usd/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_gross_usd
+,d.date as price_dt
+,fb.created_at
+,fb.updated_at
+from {{ref('dim_date')}} d
+join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
+join {{ref('fact_invoice')}} fb on fb.inquiry_id = pw.inquiry_id
+where (pw.staynight_match=0
+or abs(pw.total)<0.05)
+
+UNION
+
+select distinct
+concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
+,fb.line_item_id
+,fb.item_type
+,fb.guest_account_id
+,fb.unit_id
+,fb.booked_at
+,fb.modified_at
+,fb.modification 
+,fb.currency_code
+,fb.booking_id
+,fb.inquiry_id
+,fb.referring_inquiry_id
+,fb.invoice_type
+,fb.revenue_type
+,fb.refund_state 
+,pw.state
+,fb.gross_total_local
+,fb.gross_total_usd
+,d.date as price_dt
+,fb.created_at
+,fb.updated_at
+from {{ref('dim_date')}} d
+join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
+join {{ref('fact_invoice')}} fb on fb.inquiry_id = pw.inquiry_id
+where ((pw.staynight_match=0
+and pw.staynights = 0)
+or (pw.staynights = 0 and pw.staynights_pricing=0))
 
 {% if is_incremental() %}
-  AND updated_timestamp::timestamp_ntz > (select max(updated_timestamp::timestamp_ntz) from {{ this }} ) 
+AND
+fb.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}

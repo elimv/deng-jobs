@@ -7,7 +7,7 @@
 WITH recent as (
 	SELECT
 	inquiry_id,
-	CASE WHEN LAG(inquiry_status,1) OVER (PARTITION BY inquiry_id ORDER BY updated_timestamp ASC) in ('booked', 'on_hold','inquiry') AND inquiry_status = 'dead' THEN updated_timestamp END AS event_timestamp
+	CASE WHEN LAG(inquiry_status,1) OVER (PARTITION BY inquiry_id ORDER BY updated_at ASC) in ('booked', 'on_hold','inquiry') AND inquiry_status = 'dead' THEN updated_at END AS event_timestamp
 	
 	FROM
 	{{ref('fact_inquiry_reservations')}}
