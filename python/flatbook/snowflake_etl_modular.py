@@ -352,6 +352,7 @@ def main(dry_run):
         LOG.info("log sql: {}".format(insert_sql))
         SNOWFLAKE.execute(insert_sql)
 
+        raise
 
 if __name__ == '__main__':
     main()
