@@ -62,12 +62,6 @@ for t in tasks:
                 custom_fields)
             #TODO:Make sure custom_field_to_value has all fields and values populated otherwise we could insert nulls
             logger.info(f'Custom field to value: {custom_field_to_value}')
-            """Add DEng team members as followers"""
-            logger.info(
-                f"Adding following Data Engineering members as task followers! {DATA_ENG_USERS}"
-            )
-            asana_obj.client.tasks.add_followers(
-                t['gid'], params={'followers': DATA_ENG_USERS})
         except Exception as e:
             logger.error(f'Error parsing custom fields! Skipping this task')
             logger.error(e)
@@ -83,7 +77,7 @@ for t in tasks:
             if story["resource_subtype"] == 'comment_added' and story[
                     'type'] == 'comment':
                 if story['created_by']['name'].lower(
-                ) in DATA_ENG_USER_FULLNAMES and story['text'].lower(
+                ) in DATA_ENG_USER_FULLNAMES and story['text'].lower().strip(
                 ) == 'approved':  #FIXME: This could be exploited as users can change their name to whatever they want and comment Approved
                     print_(json.dumps(story, indent=4))
                     logger.info(
