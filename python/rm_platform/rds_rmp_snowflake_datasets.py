@@ -211,6 +211,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_airdna_neighborhood',
         'extract_sql': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
         'rds_target': 'rm_platform.airdna_neighborhood'
+    },
+    {
+        'dwh_table': 'rm_platform.comp_price_ratio_automation',
+        'ref_folder': 'rm_platform_comp_price_ratio_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
+        'rds_target': 'rm_platform.comp_price_ratio_automation'
     }
 ]
 
