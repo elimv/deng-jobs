@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: rm_platform_snowflake_sync_rategain_airdna
-    scheduler_interval: '35 11 * * *'
-    description: "RMP RDS Snowflake DW extracts - Rategain AirDNA: daily dataset"
+    dag_name: rm_platform_rds_snowflake_sync_and_reverse_sync
+    scheduler_interval: '50 11 * * *'
+    description: "Daily sync: Snowflake datasets Rategain AirDNA to RMP RDS and RDS table snapshots to Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner : Data Engineering
@@ -15,21 +15,25 @@ dag:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: daily_near_static_datasets_airdna_rategain_d360_etc
+    - task_name: snowflake_static_datasets_airdna_rategain_d360_etc
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_datasets.py"'
-    - task_name: rategain_hotel_rates
+    - task_name: snowflake_rategain_hotel_rates
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_rategain_hotel_rates.py"'
-    - task_name: airdna_comp_set_dataset
+    - task_name: snowflake_airdna_comp_set_dataset
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_set.py"'
-    - task_name: airdna_comp_cal_dataset
+    - task_name: snowflake_airdna_comp_cal_dataset
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_cal.py"'
-    - task_name: airdna_yoy_occupancy_change
+    - task_name: snowflake_airdna_yoy_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_yoy_airdna_occupancy_change.py"'
-    - task_name: airdna_compset_hist_bookings
+    - task_name: snowflake_airdna_compset_hist_bookings
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
+    - task_name: rds_transforms_sync_to_snowflake
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_snowflake.py"'
+    - task_name: snowflake_archive_extracts_in_rds_sync_schema
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_archive_snowflake_extracts.py"'
   execution_order:
     - airdna_compset_hist_bookings
-    - rategain_hotel_rates >>  airdna_comp_cal_dataset
+    - rategain_hotel_rates >> airdna_comp_cal_dataset >> snowflake_archive_extracts_in_rds_sync_schema >> rds_transforms_sync_to_snowflake
     - airdna_yoy_occupancy_change
     - daily_near_static_datasets_airdna_rategain_d360_etc >> airdna_comp_set_dataset
   env:
