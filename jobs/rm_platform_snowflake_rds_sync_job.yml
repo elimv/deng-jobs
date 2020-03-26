@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: rm_platform_rds_snowflake_sync_and_reverse_sync
+    dag_name: rm_platform_rds_snowflake_sync
     scheduler_interval: '50 11 * * *'
     description: "Daily sync: Snowflake datasets Rategain AirDNA to RMP RDS and RDS table snapshots to Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
@@ -15,13 +15,13 @@ dag:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: snowflake_static_datasets_airdna_rategain_d360_etc
+    - task_name: snowflake_near_static_datasets_airdna_rategain_d360_etc
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_datasets.py"'
     - task_name: snowflake_rategain_hotel_rates
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_rategain_hotel_rates.py"'
-    - task_name: snowflake_airdna_comp_set_dataset
+    - task_name: snowflake_airdna_comp_set
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_set.py"'
-    - task_name: snowflake_airdna_comp_cal_dataset
+    - task_name: snowflake_airdna_comp_calendar
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_comp_cal.py"'
     - task_name: snowflake_airdna_yoy_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_yoy_airdna_occupancy_change.py"'
@@ -29,13 +29,13 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_compset_history.py"'
     - task_name: rds_transforms_sync_to_snowflake
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_snowflake.py"'
-    - task_name: snowflake_archive_extracts_in_rds_sync_schema
+    - task_name: snowflake_archive_extracts_to_rds_sync_schema
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_archive_snowflake_extracts.py"'
   execution_order:
-    - airdna_compset_hist_bookings
-    - rategain_hotel_rates >> airdna_comp_cal_dataset >> snowflake_archive_extracts_in_rds_sync_schema >> rds_transforms_sync_to_snowflake
-    - airdna_yoy_occupancy_change
-    - daily_near_static_datasets_airdna_rategain_d360_etc >> airdna_comp_set_dataset
+    - snowflake_airdna_compset_hist_bookings
+    - snowflake_rategain_hotel_rates >> snowflake_airdna_comp_calendar >> snowflake_archive_extracts_to_rds_sync_schema >> rds_transforms_sync_to_snowflake
+    - snowflake_airdna_yoy_occupancy_change
+    - snowflake_near_static_datasets_airdna_rategain_d360_etc >> snowflake_airdna_comp_set
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
