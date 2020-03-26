@@ -1,0 +1,26 @@
+select
+	target_date,
+	dba,
+	unit_id,
+	building_id,
+	neighborhood,
+	neighborhood_id,
+	city,
+	city_id,
+	br_count,
+	internal_ref,
+	occupancy_t_0,
+	availability_t_0,
+	occupancy_t_1,
+	availability_t_1,
+	occupancy_t_2,
+	availability_t_2,
+	occupancy_t_3,
+	availability_t_3,
+	occupancy_t_7,
+	availability_t_7,
+	occupancy_t_14,
+	availability_t_14,
+	data_freshness
+from rm_platform.unit_occupancy_calendar
+where data_freshness = (select max(data_freshness) from rm_platform.unit_occupancy_calendar)

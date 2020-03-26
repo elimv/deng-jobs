@@ -1,0 +1,23 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "occupancy_snapshots",
+  "columns": [
+    ["target_date", "date"],
+    ["unit_id", "number"],
+    ["building_id", "number"],
+    ["neighborhood", "number"],
+    ["neighborhood_id", "number"],
+    ["city", "varchar"],
+    ["city_id", "number"],
+    ["br_count", "number"],
+    ["internal_ref", "varchar"],
+    ["inquiries_id", "number"],
+    ["internal_holds_id", "number"],
+    ["lease_inquiries_id", "number"],
+    ["internal_inquiry", "number"],
+    ["day_available", "number"],
+    ["day_booked", "number"],
+    ["snapshot_date", "date"]
+  ]
+}
