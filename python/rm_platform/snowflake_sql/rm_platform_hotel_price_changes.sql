@@ -13,7 +13,6 @@ with unit_ids as (
         and u.bookable_at is not null
         and u.corporate_sales_booking = false
 ),
-
 latest_exchange as (
     select
        ci.id as city_id,
@@ -28,7 +27,6 @@ latest_exchange as (
         group by 1,2) b on c.base = b.base and c.target = b.target and c.date = b.latest
     join prod_repl.flatbook_public.cities ci on c.base = ci.currency
     where c.target = 'USD'),
-
 rategain_hotel_rates as (
   select
       r.hotelid as hotel_id,
@@ -58,7 +56,6 @@ rategain_hotel_rates as (
   and r.isactive = true
   and r.checkindate <= '2020-07-01'
 ),
-
 min_rates as (
   select
       rg.mega_neighborhood,
@@ -72,7 +69,6 @@ min_rates as (
       and rg.checkin_date <= '2020-07-01'
   group by 1,2,3
 ),
-
 hotel_rates as (
   select
     mega_neighborhood,
@@ -80,8 +76,7 @@ hotel_rates as (
     round(median(min_rate),2) as rate
 from min_rates
 group by 1,2
-order by 1),
-
+),
 comp_set as (
   select
     u.internal_ref, u.br_count,u.mega_neighborhood, cs.*,
@@ -89,7 +84,6 @@ comp_set as (
     from rm_platform.rm_platform.competitive_set cs
         join unit_ids u on cs.unit_id = u.id
    where distance_meters * 0.00062137 <= 2),
-
 comp_set_agg as (
   select
     target_date,
@@ -108,7 +102,6 @@ comp_set_agg as (
     and target_date >= current_date
     and target_date <= '2020-07-01'
   group by 1,2,3,4),
-
 comp_metrics as (
   select
     target_date,
@@ -119,7 +112,6 @@ comp_metrics as (
     zeroifnull(count_booked_units) AS comp_booked_units_count,
     zeroifnull(count_unbooked_units) AS comp_unbooked_units_count
   from comp_set_agg),
-
 sonder_agg as (
   select
     target_date,
@@ -139,7 +131,6 @@ sonder_agg as (
   and target_date >= current_date
   and target_date <= '2020-07-01'
   group by 1,2,3,4),
-
 sonder_metrics as (
   select
     target_date,
@@ -151,7 +142,6 @@ sonder_metrics as (
     total_availability_t_0-total_occupancy_t_0 AS sonder_unbooked_units_count
   from sonder_agg
   having units >=10),
-
 comp_ratio_overview as (
   select
   sm.target_date,
@@ -170,16 +160,15 @@ from sonder_metrics sm
     join comp_metrics cm on sm.target_date = cm.target_date and sm.br_count = cm.br_count and sm.internal_ref = cm.internal_ref
     join hotel_rates h on sm.target_date = h.check_in_date and sm.mega_neighborhood = h.mega_neighborhood
 ),
-
 available_units as (
   select
       c.name as city,
       u.city_id,
+      u.building_id,
       aun.mega_neighborhood,
       b.internal_ref,
       u.br_count,
       p.unit_id,
-      u.building_id,
       p.target_date
   from prod_repl.dashboards.price_histories_new p
      join prod_repl.flatbook_public.units u on p.unit_id = u.id
@@ -189,7 +178,6 @@ available_units as (
   where p.snapshot_date >= dateadd('day',-1,current_date)
       and p.status = 'available_days'
       and p.target_date <= '2020-07-01'),
-
 price_overview as (
   select
     a.br_count as beds,
@@ -202,15 +190,16 @@ price_overview as (
     cr.hotel_unbooked_adr,
     cr.comp_unbooked_adr,
     cr.sonder_unbooked_adr,
-    cr.sonder_unbooked_adr/cr.hotel_unbooked_adr as hotel_ratio,
-    cr.sonder_unbooked_adr/cr.comp_unbooked_adr as airbnb_ratio,
+    (case when cr.hotel_unbooked_adr > 0 then cr.sonder_unbooked_adr/cr.hotel_unbooked_adr else 0 end) as hotel_ratio,
+    (case when cr.comp_unbooked_adr > 0 then cr.sonder_unbooked_adr/cr.comp_unbooked_adr else 0 end) as airbnb_ratio,
+    b.blackout_date,
     ra.*
   from available_units a
       join comp_ratio_overview cr on a.internal_ref = cr.internal_ref and a.br_count = cr.br_count and a.mega_neighborhood = cr.mega_neighborhood and a.target_date = cr.target_date
       join "RM_PLATFORM"."RM_PLATFORM"."COMP_PRICE_RATIO_AUTOMATION" ra on a.internal_ref = ra.building_internal_ref
         and a.br_count = ra.br_count and cr.dba >= ra.dba_lower_bound and cr.dba < ra.dba_upper_bound
+      left join "RM_PLATFORM"."RM_PLATFORM"."AUTOMATION_BLACKOUT_DATES" b on a.target_date = b.blackout_date and a.br_count = b.br_count and a.internal_ref = b.building_internal_ref
 )
-
 select
     p.unit_id,
     p.target_date,
@@ -226,5 +215,7 @@ select
     p.building_id,
     p.beds
 from price_overview p
-GROUP BY 1,2,3,4,5,6
+where p.hotel_ratio !=0 and p.airbnb_ratio !=0
+    and p.blackout_date is null
+group by 1,2,3,4,5,6
 having price is not null
