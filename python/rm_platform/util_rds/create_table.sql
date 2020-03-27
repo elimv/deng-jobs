@@ -956,3 +956,11 @@ create table rm_platform.comp_price_ratio_automation
     comp_key	text,
     price_min	numeric(38,0)
 );
+
+create table rm_platform.automation_blackout_dates
+(
+    city	text,
+    building_internal_ref	text,
+    br_count	numeric(38,0),
+    blackout_date date
+);

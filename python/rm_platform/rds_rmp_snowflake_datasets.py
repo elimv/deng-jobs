@@ -217,6 +217,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_comp_price_ratio_automation',
         'extract_sql': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
         'rds_target': 'rm_platform.comp_price_ratio_automation'
+    },
+    {
+        'dwh_table': 'rm_platform.automation_blackout_dates',
+        'ref_folder': 'rm_platform_automation_blackout_dates',
+        'extract_sql': 'snowflake_sql/rm_platform_automation_blackout_dates.sql',
+        'rds_target': 'rm_platform.automation_blackout_dates'
     }
 ]
 

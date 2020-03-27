@@ -30,6 +30,7 @@ select
     max(to_number(substring(file_ref_datetime_str from 1 for 8),'99999999')) as last_file_date
 from demand360.standard s
 group by 1,2
+having max(as_of_date) > cast(current_date - interval '7 day' as date)
   ),
 
 
@@ -51,7 +52,6 @@ from demand360.standard s
   join demand360.sources so on s.source_detail_code = so.source_code
   join demand360.market_segment ms on s.market_segment_detail_code = ms.segment_code
 where s.stay_date >= current_date
-    and s.stay_date <= cast(current_date + interval '90 day' as date)
 group by 1,2,3,4
 )
 
