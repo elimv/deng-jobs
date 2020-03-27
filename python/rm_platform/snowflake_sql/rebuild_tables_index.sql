@@ -7,3 +7,6 @@ commit;
 drop index rm_platform.idx_tor_snapshot_city_prop;
 create index idx_tor_snapshot_city_prop on rm_platform.target_occ_rate (target_date desc, city_id, property_size);
 commit;
+drop index rm_platform.idx_hpc_city_building_bed;
+create index idx_hpc_city_building_bed on rm_platform.hotel_price_changes (city_id, building_id, beds);
+commit;
