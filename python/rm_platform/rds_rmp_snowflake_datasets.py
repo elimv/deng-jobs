@@ -223,6 +223,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_automation_blackout_dates',
         'extract_sql': 'snowflake_sql/rm_platform_automation_blackout_dates.sql',
         'rds_target': 'rm_platform.automation_blackout_dates'
+    },
+    {
+        'dwh_table': 'rm_platform.hotel_price_changes',
+        'ref_folder': 'rm_platform_hotel_price_changes',
+        'extract_sql': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
+        'rds_target': 'rm_platform.hotel_price_changes'
     }
 ]
 

@@ -21,7 +21,6 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
 STAGING_DB = "rm_platform_dev"
 TARGET_DB = "rm_platform"
 DB_SCHEMA = "rds_sync"
-CREATE_TABLE_SQL = "CREATE OR REPLACE TABLE {} LIKE {} "
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE AS LOAD_DATE FROM {} "
@@ -68,6 +67,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_yoy_airdna_occupancy_change.sql',
         'table': 'yoy_airdna_occupancy_change'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
+        'table': 'hotel_price_changes'
     }
 ]
 
