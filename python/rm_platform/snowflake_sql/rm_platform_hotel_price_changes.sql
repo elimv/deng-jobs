@@ -13,6 +13,7 @@ with unit_ids as (
         and u.bookable_at is not null
         and u.corporate_sales_booking = false
 ),
+
 latest_exchange as (
     select
        ci.id as city_id,
@@ -27,6 +28,7 @@ latest_exchange as (
         group by 1,2) b on c.base = b.base and c.target = b.target and c.date = b.latest
     join prod_repl.flatbook_public.cities ci on c.base = ci.currency
     where c.target = 'USD'),
+
 rategain_hotel_rates as (
   select
       r.hotelid as hotel_id,
@@ -54,6 +56,7 @@ rategain_hotel_rates as (
   and r.checkindate = r_max.checkindate
   and r.requestid = rmp.requestid
   and r.isactive = true
+  and r.checkindate <= '2020-07-01'
 ),
 
 min_rates as (
@@ -66,7 +69,7 @@ min_rates as (
   where rg.exclusive_rate > 0
       and rg.availability = 'AV'
       and rg.checkin_date >= current_date
-      and rg.checkout_date <= dateadd('day',90,current_date)
+      and rg.checkin_date <= '2020-07-01'
   group by 1,2,3
 ),
 
@@ -77,15 +80,15 @@ hotel_rates as (
     round(median(min_rate),2) as rate
 from min_rates
 group by 1,2
-),
+order by 1),
 
 comp_set as (
   select
-  	u.internal_ref, u.br_count,u.mega_neighborhood, cs.*,
-  	row_number() over (partition by cs.sonder_ucid order by cs.sonder_ucid) as rcnt
-  	from rm_platform.rm_platform.competitive_set cs
+    u.internal_ref, u.br_count,u.mega_neighborhood, cs.*,
+    row_number() over (partition by cs.sonder_ucid order by cs.sonder_ucid) as rcnt
+    from rm_platform.rm_platform.competitive_set cs
         join unit_ids u on cs.unit_id = u.id
-   where distance_meters * 0.00062137 <= 1),
+   where distance_meters * 0.00062137 <= 2),
 
 comp_set_agg as (
   select
@@ -103,7 +106,7 @@ comp_set_agg as (
   where rcnt = 1
     and status != 'B'
     and target_date >= current_date
-    and target_date <= dateadd('day',90,current_date)
+    and target_date <= '2020-07-01'
   group by 1,2,3,4),
 
 comp_metrics as (
@@ -126,14 +129,15 @@ sonder_agg as (
     sum(case when ui.bookable_at <= target_date then availability_t_0*occupancy_t_0*price end) as sum_price_occupied,
     sum(case when ui.bookable_at <= target_date then availability_t_0*(1-occupancy_t_0)*price end) as sum_price_available,
     sum(case when ui.bookable_at <= target_date then occupancy_t_0 end) as total_occupancy_t_0,
-    sum(case when ui.bookable_at <= target_date then availability_t_0 end) as total_availability_t_0
+    sum(case when ui.bookable_at <= target_date then availability_t_0 end) as total_availability_t_0,
+    count(distinct uoc.unit_id) as units
   from rm_platform.rm_platform.unit_occupancy_calendar uoc
     join prod_repl.flatbook_public.date_pricings dp on uoc.unit_id = dp.unit_id and uoc.target_date = dp.price_dt
     join unit_ids ui on uoc.unit_id = ui.id
   where uoc.unit_id in (select id from unit_ids)
   and uoc.data_freshness = (select max(data_freshness) as data_freshness from rm_platform.rm_platform.unit_occupancy_calendar)
   and target_date >= current_date
-  and target_date <= dateadd('day',90,current_date)
+  and target_date <= '2020-07-01'
   group by 1,2,3,4),
 
 sonder_metrics as (
@@ -146,9 +150,10 @@ sonder_metrics as (
     total_occupancy_t_0 AS sonder_booked_units_count,
     total_availability_t_0-total_occupancy_t_0 AS sonder_unbooked_units_count
   from sonder_agg
-  having (sonder_unbooked_units_count + sonder_booked_units_count) >=10),
+  having units >=10),
 
-comp_ratio_overview as (select
+comp_ratio_overview as (
+  select
   sm.target_date,
   datediff('day',current_date, sm.target_date) as dba,
   sm.internal_ref,
@@ -174,6 +179,7 @@ available_units as (
       b.internal_ref,
       u.br_count,
       p.unit_id,
+      u.building_id,
       p.target_date
   from prod_repl.dashboards.price_histories_new p
      join prod_repl.flatbook_public.units u on p.unit_id = u.id
@@ -182,11 +188,15 @@ available_units as (
      left join dwh.rategain.active_units_neighborhood aun on u.id = aun.unit_id
   where p.snapshot_date >= dateadd('day',-1,current_date)
       and p.status = 'available_days'
-      and p.target_date <= dateadd('day',90,current_date)),
+      and p.target_date <= '2020-07-01'),
+
 price_overview as (
   select
+    a.br_count as beds,
+    a.internal_ref,
     a.unit_id,
     a.city_id,
+    a.building_id,
     a.target_date,
     datediff('day',current_date,a.target_date) as dba,
     cr.hotel_unbooked_adr,
@@ -200,17 +210,21 @@ price_overview as (
       join "RM_PLATFORM"."RM_PLATFORM"."COMP_PRICE_RATIO_AUTOMATION" ra on a.internal_ref = ra.building_internal_ref
         and a.br_count = ra.br_count and cr.dba >= ra.dba_lower_bound and cr.dba < ra.dba_upper_bound
 )
+
 select
     p.unit_id,
-    p.city_id,
     p.target_date,
-    round((case when p.comp_key = 'Hotel' and p.hotel_ratio > p.hotel_max_ratio and (p.hotel_unbooked_adr * (0.9*p.hotel_max_ratio)) > p.price_min then (p.hotel_unbooked_adr * (0.9*p.hotel_max_ratio))
-          when p.comp_key = 'Hotel' and p.hotel_ratio > p.hotel_max_ratio and (p.hotel_unbooked_adr * (0.9*p.hotel_max_ratio)) < p.price_min then p.price_min
-          when p.comp_key = 'Hotel' and p.hotel_ratio < p.hotel_min_ratio and (p.hotel_unbooked_adr * (1.1*p.hotel_min_ratio)) > p.price_min then (p.hotel_unbooked_adr * (1.1*p.hotel_min_ratio))
-          when p.comp_key = 'Hotel' and p.hotel_ratio < p.hotel_min_ratio and (p.hotel_unbooked_adr * (1.1*p.hotel_min_ratio)) < p.price_min then p.price_min
-          when p.comp_key = 'Airbnb' and p.airbnb_ratio > p.airbnb_max_ratio and (p.comp_unbooked_adr * (0.9*p.airbnb_max_ratio)) > p.price_min then (p.comp_unbooked_adr * (0.9*p.airbnb_max_ratio))
-          when p.comp_key = 'Airbnb' and p.airbnb_ratio > p.airbnb_max_ratio and (p.comp_unbooked_adr * (0.9*p.airbnb_max_ratio)) < p.price_min then p.price_min
-          when p.comp_key = 'Airbnb' and p.airbnb_ratio < p.airbnb_min_ratio and (p.comp_unbooked_adr * (1.1*p.airbnb_min_ratio)) > p.price_min then (p.comp_unbooked_adr * (1.1*p.airbnb_min_ratio))
-          when p.comp_key = 'Airbnb' and p.airbnb_ratio < p.airbnb_min_ratio and (p.comp_unbooked_adr * (1.1*p.airbnb_min_ratio)) < p.price_min then p.price_min end),0) as price
+    round((case when p.comp_key = 'Hotel' and p.hotel_ratio > p.hotel_max_ratio and (p.hotel_unbooked_adr * (p.hotel_max_ratio - 0.1*(p.hotel_max_ratio - p.hotel_min_ratio))) > p.price_min then (p.hotel_unbooked_adr * (p.hotel_max_ratio - 0.1*(p.hotel_max_ratio - p.hotel_min_ratio)))
+          when p.comp_key = 'Hotel' and p.hotel_ratio > p.hotel_max_ratio and (p.hotel_unbooked_adr * (p.hotel_max_ratio - 0.1*(p.hotel_max_ratio - p.hotel_min_ratio))) < p.price_min then p.price_min
+          when p.comp_key = 'Hotel' and p.hotel_ratio < p.hotel_min_ratio and (p.hotel_unbooked_adr * (p.hotel_min_ratio + 0.1*(p.hotel_max_ratio - p.hotel_min_ratio))) > p.price_min then (p.hotel_unbooked_adr * (p.hotel_min_ratio + 0.1*(p.hotel_max_ratio - p.hotel_min_ratio)))
+          when p.comp_key = 'Hotel' and p.hotel_ratio < p.hotel_min_ratio and (p.hotel_unbooked_adr * (p.hotel_min_ratio + 0.1*(p.hotel_max_ratio - p.hotel_min_ratio))) < p.price_min then p.price_min
+          when p.comp_key = 'Airbnb' and p.airbnb_ratio > p.airbnb_max_ratio and (p.comp_unbooked_adr * (p.airbnb_max_ratio - 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio))) > p.price_min then (p.comp_unbooked_adr * (p.airbnb_max_ratio - 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio)))
+          when p.comp_key = 'Airbnb' and p.airbnb_ratio > p.airbnb_max_ratio and (p.comp_unbooked_adr * (p.airbnb_max_ratio - 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio))) < p.price_min then p.price_min
+          when p.comp_key = 'Airbnb' and p.airbnb_ratio < p.airbnb_min_ratio and (p.comp_unbooked_adr * (p.airbnb_min_ratio + 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio))) > p.price_min then (p.comp_unbooked_adr * (p.airbnb_min_ratio + 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio)))
+          when p.comp_key = 'Airbnb' and p.airbnb_ratio < p.airbnb_min_ratio and (p.comp_unbooked_adr * (p.airbnb_min_ratio + 0.1*(p.airbnb_max_ratio - p.airbnb_min_ratio))) < p.price_min then p.price_min end),0) as price,
+    p.city_id,
+    p.building_id,
+    p.beds
 from price_overview p
+GROUP BY 1,2,3,4,5,6
 having price is not null

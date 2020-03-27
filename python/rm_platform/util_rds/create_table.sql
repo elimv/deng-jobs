@@ -968,7 +968,9 @@ create table rm_platform.automation_blackout_dates
 create table rm_platform.hotel_price_changes
 (
     unit_id	numeric(38,0),
-    city_id numeric(38,0),
     target_date date,
-    price numeric(38,0)
+    price numeric(38,0),
+    city_id numeric(38,0),
+    building_id numeric(38,0),
+    beds numeric(38,0)
 );
