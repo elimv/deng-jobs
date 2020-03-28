@@ -20,7 +20,7 @@ SELECT DISTINCT
 
 {% if is_incremental() %}
 WHERE
-updated_at > (select max(t.updated_at) from {{ this }} t) 
+ps.updated_at > (select max(t.updated_at) from {{ this }} t) 
 {% endif %}
 
   group by 1,2,3,4,5
