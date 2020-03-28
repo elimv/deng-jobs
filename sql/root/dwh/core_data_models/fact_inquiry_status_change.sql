@@ -4,16 +4,8 @@
     )
 }}
 
-WITH recent as (
-	SELECT
-	inquiry_id,
-	CASE WHEN LAG(inquiry_status,1) OVER (PARTITION BY inquiry_id ORDER BY updated_at ASC) in ('booked', 'on_hold','inquiry') AND inquiry_status = 'dead' THEN updated_at END AS event_timestamp
-	
-	FROM
-	{{ref('fact_inquiry_reservations')}}
-    WHERE booked_at is not null),
 
-historical as (
+with dead_inquiry as (
 	SELECT auditable_id as inquiry_id, 
 	max(audits.created_at) as event_timestamp
     
@@ -28,34 +20,18 @@ historical as (
 )
 
 SELECT 
-a.inquiry_id,
-b.new_inquiry_id,
-COALESCE(b.created_at,a.event_timestamp) AS event_timestamp,
-CASE WHEN b.type ilike '%cancellation%' THEN 'cancellation' 
-     WHEN b.type IS NULL then 'cancellation'
-     WHEN b.type ilike '%relocation%' THEN 'relocation'
-     END AS event_type
+COALESCE(r.referring_inquiry_id,d.inquiry_id) as inquiry_id,
+COALESCE(r.id,d.inquiry_id) as new_inquiry_id,
+COALESCE(r.created_at,d.event_timestamp) AS event_timestamp,
+CASE WHEN d.inquiry_id is not null and r.id is null THEN 'cancellation'
+     WHEN r.id is not null THEN 'relocation' END AS event_type
 
-FROM (
-SELECT * FROM recent 
-	WHERE event_timestamp IS NOT NULL
-	AND event_timestamp >= '2019-11-01'
+FROM {{source('flatbook', 'inquiries')}} i
+LEFT JOIN dead_inquiry d on i.id = d.inquiry_id
+LEFT JOIN (select id, referring_inquiry_id, created_at from {{source('flatbook','inquiries')}} where state = 'booked') r on i.id = r.referring_inquiry_id
+WHERE d.inquiry_id is not null 
+OR r.id is not null
 
-	UNION
-
-SELECT * FROM historical) a
-
-LEFT JOIN 
-{{source('flatbook', 'booking_modifications')}} b 
-ON
-a.inquiry_id = b.source_inquiry_id
-
-WHERE
-(b.type ilike '%relocation%'
-OR
-b.type ilike '%cancellation%'
-OR
-b.type IS NULL)
 
 {% if is_incremental() %}
 AND

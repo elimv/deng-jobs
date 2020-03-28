@@ -30,5 +30,5 @@ WITH
 
 {% if is_incremental() %}
 WHERE
-updated_at::timestamp_ntz > (select max(t.updated_at::timestamp_ntz) from {{ this }} t) 
+r.updated_at::timestamp_ntz > (select max(t.updated_at::timestamp_ntz) from {{ this }} t) 
 {% endif %}

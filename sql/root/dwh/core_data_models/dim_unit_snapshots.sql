@@ -47,6 +47,9 @@ SELECT
        co.contract_id,
        co.contract_start_date,
        co.contract_end_date,
+       GREATEST(datediff('day',availability_start_dt,bookable_at),0) AS burn_days,
+       CASE WHEN bookable_at IS NULL AND life_status <> 'dead' THEN 1
+            ELSE 0 END as onboarding_unit,
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_at,
        u.updated_at::timestamp_ntz as updated_at
@@ -61,6 +64,8 @@ LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
 {% if is_incremental() %}
   WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
   {% endif %}
+
+
 
 
 

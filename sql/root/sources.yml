@@ -149,6 +149,16 @@ sources:
             tests:
               - unique
               - not_null
+      - name: revenue_scheduled_payments
+        identifier: revenue_scheduled_payments
+      - name: revenue_payment_invoices
+        identifier: revenue_payment_invoices
+      - name: revenue_payments
+        identifier: revenue_payments
+      - name: revenue_payment_types
+        identifier: revenue_payment_types
+      - name: cancellation_vouchers
+        identifier: cancellation_vouchers
 
 
   - name: netsuite

@@ -188,21 +188,21 @@ select
   ir.inquiry_id,
   min(ir.created_at::timestamp_ntz) as create_timestamp,
   ir.unit_id,
-  ir.checkin_date::timestamp_ntz as checkin_date,
-  ir.checkout_date::timestamp_ntz as checkout_date,
+  ir.check_in_dt::timestamp_ntz as checkin_date,
+  ir.check_out_dt::timestamp_ntz as checkout_date,
   ir.inquiry_status,
   ir.inquiry_type,
   uc.bookable_date,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date,
-  max(case when ir.inquiry_status in ('completed','booked') then ir.booked_at::timestamp_ntz else ir.updated_timestamp::timestamp_ntz end) as updated_timestamp
+  max(case when ir.inquiry_status in ('completed','booked') then ir.booked_at::timestamp_ntz else ir.updated_at::timestamp_ntz end) as updated_timestamp
 from {{ref('fact_inquiry_reservations')}} ir
 join {{ref('dim_unit')}} uc on ir.unit_id = uc.id
 left join dead_units du on du.unit_id = ir.unit_id
 group by
   ir.inquiry_id,
   ir.unit_id,
-  ir.checkin_date,
-  ir.checkout_date,
+  ir.check_in_dt,
+  ir.check_out_dt,
   ir.inquiry_status,
   ir.inquiry_type,
   uc.bookable_date,

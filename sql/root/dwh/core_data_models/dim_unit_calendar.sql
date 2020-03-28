@@ -46,29 +46,29 @@ internal_holds as (
   )
 
 SELECT DISTINCT
-    concat(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) THEN r.inquiry_id END, ih.id,0)) as primary_key
+    concat(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END, ih.id,0)) as primary_key
   , d.date
   , u.id as unit_id
   , u.rental_type
   , COALESCE (r.table_source,ih.status,'Not Applicable') as status_source
   , COALESCE (
         CASE
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'STR' THEN 'booked' 
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'LTR' THEN 'booked' 
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'partner_inquiry' THEN 'partner_booked'
-      WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) and r.inquiry_type = 'employee_inquiry' THEN 'employee_booked' END
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'partner_inquiry' THEN 'partner_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'employee_inquiry' THEN 'employee_booked' END
       , ih.status
       , 'available'
     ) as status
   , COALESCE (
-      CASE WHEN ((d.date >= r.checkin_date) AND (d.date < r.checkout_date)) THEN r.inquiry_id END
+      CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END
     , ih.id
     ,0) status_id
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
   LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between coalesce(u.bookable_date,u.availability_start_date) and coalesce(u.dead_date, u.availability_end_date, dateadd('year',2,current_date()))
-  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.checkin_date) AND (d.date < r.checkout_date) and r.row_num = 1 and r.inquiry_status in ('completed', 'booked', 'rented')
+  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.inquiry_status in ('completed', 'booked', 'rented')
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
 
 {% if is_incremental() %}
