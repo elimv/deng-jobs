@@ -35,7 +35,7 @@ OR r.id is not null
 
 {% if is_incremental() %}
 AND
-a.event_timestamp::timestamp_ntz > (select max(event_timestamp::timestamp_ntz) from {{ this }}) 
+event_timestamp::timestamp_ntz > (select max(event_timestamp::timestamp_ntz) from {{ this }}) 
 {% endif %}
 
 

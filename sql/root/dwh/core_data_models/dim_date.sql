@@ -1,6 +1,6 @@
 {{
     config(
-        materialized='table',
+        materialized='incremental',
         unique_key='date' 
     )
 }}
@@ -52,3 +52,7 @@ case
 				else
 				'Not-Holiday' end as us_holiday_ind
 FROM {{source('flatbook', 'dates')}} 
+
+{% if is_incremental() %}
+  WHERE date > (select max(date) from {{ this }} ) 
+{% endif %}

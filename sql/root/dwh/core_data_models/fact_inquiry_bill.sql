@@ -32,9 +32,19 @@ right join (select distinct
     	       ,event_type
     	       ,row_number() over (partition by inquiry_id order by event_timestamp desc) as latest
     	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id WHERE coalesce(latest,1) = 1)
-     i on i.id=bp.inquiry_id)
+     i on i.id=bp.inquiry_id),
 
+currency as (
+select * from {{ref('dim_currency')}}
 
+UNION
+
+select dcp.* from {{ref('dim_currency_planning')}} dcp
+left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
+where dc.date is null 
+),
+
+financials as(
 /*need to calculate price differently if there are missing dates or prices in booking_pricings for an inquiry*/
 select 
 concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
@@ -55,10 +65,8 @@ concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local * pw.price_weight as daily_charge_local
-,fb.charge_usd * pw.price_weight as daily_charge_usd
 ,fb.payment_local * pw.price_weight as daily_payment_local
-,fb.payment_usd * pw.price_weight as daily_payment_usd
-,pw.price_dt
+,pw.price_dt as date
 ,fb.created_at
 ,fb.updated_at
 from {{ref('fact_invoice')}} fb 
@@ -87,10 +95,8 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
-,fb.charge_usd/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_usd
 ,fb.payment_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_payment_local
-,fb.payment_usd/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_payment_usd
-,d.date as price_dt
+,d.date
 ,fb.created_at
 ,fb.updated_at
 from {{ref('dim_date')}} d
@@ -120,10 +126,8 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local
-,fb.charge_usd
 ,fb.payment_local
-,fb.payment_usd
-,d.date as price_dt
+,d.date
 ,fb.created_at
 ,fb.updated_at
 from {{ref('dim_date')}} d
@@ -131,9 +135,16 @@ join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
 join {{ref('fact_invoice')}} fb on fb.inquiry_id = pw.inquiry_id
 where ((pw.staynight_match=0
 and pw.staynights = 0)
-or (pw.staynights = 0 and pw.staynights_pricing=0))
+or (pw.staynights = 0 and pw.staynights_pricing=0)))
+
+select
+financials.*
+,daily_payment_local * coalesce(fx.us_exchange_rate,1) as daily_payment_usd
+,daily_charge_local * coalesce(fx.us_exchange_rate,1) as daily_charge_usd
+from financials
+left join currency fx on financials.date = fx.date and financials.currency_code = fx.currency_code
 
 {% if is_incremental() %}
 AND
-fb.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
+updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}

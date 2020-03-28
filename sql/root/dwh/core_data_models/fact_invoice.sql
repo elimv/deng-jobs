@@ -9,8 +9,9 @@ with modifications as (
 SELECT 
 inquiry_id
 ,event_type
-,min(event_timestamp) as event_timestamp
-FROM {{ref('fact_inquiry_status_change')}} group by 1,2),
+,event_timestamp
+,row_number() over (partition by inquiry_id order by event_timestamp asc) as row_num
+FROM {{ref('fact_inquiry_status_change')}}),
 
 payments as (
 SELECT
@@ -51,12 +52,8 @@ where dc.date is null
     ,rri.id as invoice_id
     ,CASE WHEN rri.state = 'paid' THEN li.total_amount
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1) 
-          ELSE 0 END as charge_usd
     ,CASE WHEN rri.state = 'paid' AND coalesce(sp.state,'null') not in ('scheduled', 'failed') THEN li.total_amount
           ELSE 0 END as payment_local
-    ,CASE WHEN rri.state = 'paid' AND coalesce(sp.state,'null') not in ('scheduled', 'failed') THEN li.total_amount * COALESCE(fx.us_exchange_rate,1) 
-          ELSE 0 END as payment_usd
     ,'STR' as revenue_type
     ,rri.state as invoice_state
     ,'none' as refund_state
@@ -70,12 +67,10 @@ where dc.date is null
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN currency fx on
-    fx.currency_code = coalesce(li.currency, c.currency) and to_date(i.booked_at) = to_date(fx.date)
-    LEFT JOIN modifications m on i.id = m.inquiry_id
+    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -97,12 +92,8 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     ,rri.id as invoice_id
     ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1)*-1 
-          ELSE 0 END as charge_usd
     ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as payment_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount * COALESCE(fx.us_exchange_rate,1)*-1 
-          ELSE 0 END as payment_usd
     ,'STR' as revenue_type
     ,rri.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
@@ -118,11 +109,9 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN {{ref('dim_currency')}} fx on
-    fx.currency_code = coalesce(li.currency, c.currency) and to_date(i.booked_at) = to_date(fx.date)
-    LEFT JOIN modifications m on i.id = m.inquiry_id
+    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -145,9 +134,7 @@ UNION -- cancellation vouchers are currently issued through a seperate system an
     ,i.id as inquiry_id
     ,cv.id as invoice_id
     ,cv.amount*-1 as charge_local
-    ,cv.amount * COALESCE(fx.us_exchange_rate,1)*-1 as charge_usd
     ,0 as payment_local
-    ,0 as payment_usd
     ,'STR' as revenue_type
     ,'complete' as invoice_state
     ,'complete' as refund_state
@@ -157,8 +144,96 @@ UNION -- cancellation vouchers are currently issued through a seperate system an
     
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'cancellation_vouchers')}} cv on cv.inquiry_id=i.id
-    LEFT JOIN {{ref('dim_currency')}} fx on
-    fx.currency_code = cv.currency and to_date(cv.cancellation_date) = to_date(fx.date)
+
+UNION ALL --Need to use payable invoices to get channel commission for booking and homeaway
+
+    SELECT DISTINCT --payable line items (values need to be negative)
+    li.id as line_item_id
+    ,lit.item_type
+    ,i.account_id as guest_account_id
+    ,i.unit_id
+    ,i.booked_at
+    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,coalesce(m.event_type,'none') as booking_modification 
+    ,coalesce(li.currency, c.currency) as currency_code
+    ,i.uniq_key as booking_id
+    ,i.id as inquiry_id
+    ,rpi.id as invoice_id
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+          ELSE 0 END as charge_local
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+          ELSE 0 END as payment_local
+    ,'STR' as revenue_type
+    ,rri.state as invoice_state
+    ,'none' as refund_state
+    ,'payable' as invoice_type 
+    ,li.created_at::timestamp_ntz as created_at
+    ,li.updated_at::timestamp_ntz as updated_at
+    
+    FROM {{source('flatbook', 'inquiries')}} i
+    JOIN {{source('flatbook_public', 'revenue_payable_invoices')}} rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
+    --Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
+    JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice'
+    JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rpi.id = li.invoice_id AND li.invoice_type = 'Revenue::PayableInvoice'
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
+    LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
+    LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
+    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
+    LEFT JOIN payments p on rri.id = p.invoice_id
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    and rri._fivetran_deleted = FALSE
+    and li._fivetran_deleted = FALSE
+    and lit._fivetran_deleted = FALSE
+    and invoice_state <> 'pending'
+    and i.booked_at IS NOT NULL
+    AND lit.id = 21
+
+UNION 
+
+    SELECT DISTINCT -- payable credits
+    li.id as line_item_id
+    ,lit.item_type
+    ,i.account_id as guest_account_id
+    ,i.unit_id
+    ,i.booked_at
+    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,coalesce(m.event_type,'none') as booking_modification
+    ,coalesce(li.currency, c.currency) as currency_code
+    ,i.uniq_key as booking_id
+    ,i.id as inquiry_id
+    ,rri.id as invoice_id
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+          ELSE 0 END as charge_local
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+          ELSE 0 END as payment_local
+    ,'STR' as revenue_type
+    ,rri.state as invoice_state
+    ,coalesce(br.state,'none') as refund_state
+    ,'credit' as invoice_type 
+    ,li.created_at::timestamp_ntz as created_at
+    ,li.updated_at::timestamp_ntz as updated_at
+    
+    FROM {{source('flatbook', 'inquiries')}} i
+    JOIN {{source('flatbook_public', 'revenue_payable_invoices')}} rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
+    --Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
+    JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice'
+    JOIN {{source('flatbook_public', 'revenue_credit_invoices')}} rci ON rci.invoice_id = rpi.id AND invoice_type = 'Revenue::PayableInvoice'
+    JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
+    LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
+    LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
+    LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
+    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
+    LEFT JOIN payments p on rri.id = p.invoice_id
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    and rri._fivetran_deleted = FALSE
+    and rci._fivetran_deleted = FALSE
+    and li._fivetran_deleted = FALSE
+    and lit._fivetran_deleted = FALSE
+    and (br.state in ('closed', 'approved') or br.state is null)
+    and invoice_state <> 'pending'
+    and i.booked_at IS NOT NULL
+    AND lit.id = 21
 
 
 {% if is_incremental() %}
