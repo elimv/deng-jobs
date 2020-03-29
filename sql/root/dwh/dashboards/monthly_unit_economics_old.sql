@@ -21,7 +21,7 @@ sum(case when date_status = 'st_booked' or date_status = 'lt_booked' then 1.0 el
 sum(case when date_status is null then 0 else 1 end) / (1.0 * extract( day from last_day(date_trunc('month', date)))) as implied_units,
 sum(case when date_status in ('Employee','Partner') then 1.0 else 0 end)/1.0::float as blocked_days,
 s.name as source
-from daily_unit_economics_old du
-left join flatbook.units u on u.id = du.unit_id
-left join flatbook.sources s on u.source_id = s.id
+from {{ ref('daily_unit_economics_old') }} du
+left join {{ source('flatbook', 'units') }} u on u.id = du.unit_id
+left join {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 group by 1,2,3, s.name
