@@ -23,7 +23,9 @@ LEFT JOIN backbone_public.locations origin_locations on origin_locations.id = or
 LEFT JOIN backbone_public.users on users.id = orders.user_id
     AND orders.state = 'shipped'
     AND origin_locations.type = 'Locations::DistributionCenter'
+
 UNION ALL
+
 --RETAIL
 SELECT 
 t.tranid::text as id
@@ -63,8 +65,10 @@ AND coalesce(psg.list_item_name,pst.list_item_name) = 'Purchased'
 AND tl.item_credit <> 'T'
 AND t.class_for_import_id = '7'
 AND l.full_name not in ('Canada : Montreal : Warehouse - MTL - DC(Backbone)','USA : Los Angeles : Warehouse - ONT - DC')
-AND t.trandate between ('01/01/2019') AND ('01/01/2020')
+AND t.trandate >= ('01/01/2019')
+
 UNION ALL
+
 --VMI
 select vmi.id
 , city as internal_ref
@@ -83,7 +87,9 @@ from dashboards.raw_lac_vmi vmi
 left join flatbook.cities c on c.name = vmi.city
 LEFT JOIN dashboards.currency_exchange_monthly fx ON fx.dt = date_trunc('month',vmi.order_date)
     AND fx.base = c.currency and fx.target = 'USD'
+
 UNION ALL
+
 --SALTO
 select project as id
 , project as internal_ref
