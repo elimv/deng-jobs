@@ -70,7 +70,7 @@ where dc.date is null
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -111,7 +111,7 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -159,9 +159,9 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as payment_local
     ,'STR' as revenue_type
     ,rri.state as invoice_state
@@ -180,7 +180,7 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -202,14 +202,14 @@ UNION
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rri.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
           ELSE 0 END as payment_local
     ,'STR' as revenue_type
     ,rri.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
-    ,'credit' as invoice_type 
+    ,'payable_credit' as invoice_type 
     ,li.created_at::timestamp_ntz as created_at
     ,li.updated_at::timestamp_ntz as updated_at
     
@@ -225,7 +225,7 @@ UNION
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -237,5 +237,5 @@ UNION
 
 
 {% if is_incremental() %}
-  AND li.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+  AND li.updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
