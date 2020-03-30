@@ -133,11 +133,11 @@ WITH FINANCIALS AS (
       , null
       , max(fb.updated_at) as updated_at
       FROM (SELECT inquiry_id
-            , sum(case when invoice_type = 'receivable' then gross_total_local else 0 end) as booked_amount
-            , sum(case when invoice_type = 'credit' then gross_total_local else 0 end) as refunded_amount
+            , sum(case when invoice_type = 'receivable' then daily_charge_local else 0 end) as booked_amount
+            , sum(case when invoice_type = 'credit' then daily_charge_local else 0 end) as refunded_amount
             , coalesce(booked_amount,0) + coalesce(refunded_amount,0) as amount
-            , max(updated_timestamp) as updated_at
-            FROM dwh.core_data_models.fact_inquiry_bill group by 1) fb
+            , max(updated_at) as updated_at
+            FROM {{ref('fact_inquiry_bill')}} group by 1) fb
       LEFT JOIN {{ source('flatbook', 'inquiries') }}  i on i.id = fb.inquiry_id
       LEFT JOIN (SELECT auditable_id, max(audits.created_at) as dead_date
                   FROM {{ source('flatbook', 'audits') }}
