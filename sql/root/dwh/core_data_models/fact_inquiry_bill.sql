@@ -146,5 +146,5 @@ left join currency fx on financials.date = fx.date and financials.currency_code 
 
 {% if is_incremental() %}
 AND
-updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
+updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }}) 
 {% endif %}

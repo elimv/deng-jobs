@@ -29,5 +29,5 @@ where bs._fivetran_deleted = FALSE
 and bs.transaction_line_id <>0
 
 {% if is_incremental() %}
-  and ml.last_modified_date::timestamp_ntz > (select max(ml.last_modified_date::timestamp_ntz) from {{ this }} ) 
+  and ml.last_modified_date::timestamp_ntz > (select dateadd('day',-1,max(ml.last_modified_date::timestamp_ntz)) from {{ this }} ) 
 {% endif %}

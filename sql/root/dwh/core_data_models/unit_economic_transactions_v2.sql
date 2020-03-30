@@ -36,5 +36,5 @@
   -- LTR data from NetSuite UNION ALL 
 
 {% if is_incremental() %}
-  WHERE f.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
+  WHERE f.updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
