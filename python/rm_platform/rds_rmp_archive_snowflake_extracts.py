@@ -1,0 +1,95 @@
+import os
+from sonder_snowflake import SonderSnowflake
+from util import Util
+from datetime import datetime
+
+LOG = Util.get_logger(__name__)
+
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    return output
+
+DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
+                      password=os.environ['SNOWFLAKE_PASSWORD'],
+                      warehouse='data_etl',
+                      account='yq44389.us-east-1',
+                      role='DWH_WRITEREAD',
+                      database='rm_platform',
+                      schema='rds_sync')
+
+STAGING_DB = "rm_platform_dev"
+TARGET_DB = "rm_platform"
+DB_SCHEMA = "rds_sync"
+TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
+INSERT_QUERY_SQL = "INSERT INTO {} ({})"
+INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE AS LOAD_DATE FROM {} "
+execution_date = datetime.now().strftime("%Y-%m-%d")
+
+
+table = [
+    {
+        'sql_query': 'snowflake_sql/active_units_neighborhood.sql',
+        'table': 'active_units_neighborhood'
+    },
+    {
+        'sql_query': 'snowflake_sql/prod_repl_dashboards_units_derived.sql',
+        'table': 'units_derived'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
+        'table': 'airdna_neighborhood'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
+        'table': 'comp_price_ratio_automation'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_automation_blackout_dates.sql',
+        'table': 'automation_blackout_dates'
+    },
+    {
+        'sql_query': 'snowflake_sql/rategain_hotel_rates.sql',
+        'table': 'hotel_rates'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_competitive_set.sql',
+        'table': 'competitive_set'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_compset_historic.sql',
+        'table': 'compset_historic'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_competitive_calendars.sql',
+        'table': 'competitive_calendars'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_yoy_airdna_occupancy_change.sql',
+        'table': 'yoy_airdna_occupancy_change'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
+        'table': 'hotel_price_changes'
+    }
+]
+
+for entry in table:
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    query_path = entry['sql_query']
+    table_name = entry['table']
+    staging_table = STAGING_DB + "." + DB_SCHEMA + "." + table_name
+    target_table = TARGET_DB + "." + DB_SCHEMA + "." + table_name
+    sql_query = _read_file(dir_path, query_path)
+    LOG.info("Executing... " + TRUNCATE_TABLE_SQL.format(staging_table))
+    DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
+    LOG.info("Truncated staging table... " + staging_table)
+    LOG.info("Insert to staging table... " + INSERT_QUERY_SQL.format(staging_table, sql_query))
+    DWH.execute(INSERT_QUERY_SQL.format(staging_table, sql_query))
+    LOG.info("Insert records from staging to target... " + INSERT_TABLE_SQL.format(target_table, staging_table))
+    DWH.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
+    LOG.info("Captured snapshot for " + table_name + " for Date: " + execution_date + " in " + target_table)
+    LOG.info("Truncate staging table... " + TRUNCATE_TABLE_SQL.format(staging_table))
+    DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
+    LOG.info("Proceed to next dataset...")
+LOG.info("All Done")

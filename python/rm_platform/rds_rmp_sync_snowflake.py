@@ -1,0 +1,201 @@
+import os
+from util import Util
+from s3_hook import S3Hook
+import fnmatch
+import json
+from os import listdir
+from os.path import isfile, join, exists
+from postgres_hook import PostgresHook
+from datetime import datetime
+from sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
+
+s3_hook = S3Hook()
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+LOG = Util.get_logger(__name__)
+RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_PORT = "5432"
+RMP_RDS_USER = os.environ['PRICING_DB_USER']
+RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
+RMP_RDS_DB_PROD = "sonder_pricing_production"
+SF_SYNC_SCHEMA = "rds_sync"
+SF_STAGING_DB = "rm_platform_dev"
+SF_TARGET_DB = "rm_platform"
+S3_BUCKET = "sonder-datalake-prod"
+S3_FOLDER = "rm_platform_rds_to_snowflake"
+COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER ',' CSV HEADER"
+TRUNCATE_SQL = "TRUNCATE TABLE {}"
+INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
+execution_date = datetime.now().strftime("%Y-%m-%d")
+
+RMP_RDS = PostgresHook(login=RMP_RDS_USER,
+                       password=RMP_RDS_PASSWORD,
+                       host=RMP_RDS_HOST_PROD,
+                       port=RMP_RDS_PORT,
+                       schema=RMP_RDS_DB_PROD)
+
+DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
+                      password=os.environ['SNOWFLAKE_PASSWORD'],
+                      warehouse='data_etl',
+                      account='yq44389.us-east-1',
+                      role='DWH_WRITEREAD',
+                      database='rm_platform',
+                      schema='rds_sync')
+
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    return output
+
+def _delete_local_file(path_to_file):
+    if os.path.exists(path_to_file):
+        os.remove(path_to_file)
+    else:
+        LOG.info("The file " + path_to_file + " doesn't exist...")
+    LOG.info("Deleted " + path_to_file + " from local...")
+
+def _load_file_to_s3(dir,s3_loc):
+    if os.path.exists(dir) == True:
+        files = [f for f in listdir(dir) if isfile(join(dir, f))]
+        unique_files = list(set(files))
+        for file_ in unique_files:
+            if fnmatch.fnmatch(file_, "*.csv"):
+                dir_file = dir + "/" + file_
+                LOG.info("Working on generated file: " + dir_file)
+                LOG.info("Working on S3 location s3://" + s3_loc + "/")
+                s3_hook.load_file(dir_file,
+                                  s3_loc.split("/")[1] + '/' + s3_loc.split("/")[2] + '/' + s3_loc.split("/")[3] + '/' + file_,
+                                  bucket_name=s3_loc.split("/")[0],
+                                  replace=True)
+                LOG.info("Output file generated : " + dir_file + " loaded to S3 location s3://" + s3_loc + "/" + file_)
+            else:
+                continue
+    else:
+        LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
+
+def _move_file_to_archive_s3(source_bucket_key,
+                             destination_bucket_keys,
+                             source_bucket_name=None,
+                             destination_bucket_name=None,
+                             source_version_id=None):
+    if not isinstance(destination_bucket_keys, list):
+        destination_bucket_keys = [destination_bucket_keys]
+    for destination_bucket_key in destination_bucket_keys:
+        LOG.info("Working on source_key: s3://{}/{} and destination_key: s3://{}/{}".format(
+            source_bucket_name, source_bucket_key, destination_bucket_name,
+            destination_bucket_key))
+        response = s3_hook.copy_object(source_bucket_key,
+                                       destination_bucket_key,
+                                       source_bucket_name,
+                                       destination_bucket_name)
+
+        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+            LOG.info("Error in s3 copy... fix/debug... ")
+        else:
+            LOG.info("Copied s3://{}/{} to s3://{}/{}".format(source_bucket_name,
+                                                              source_bucket_key,
+                                                              destination_bucket_name,
+                                                              destination_bucket_key))
+
+    response = s3_hook.delete_objects(source_bucket_name,
+                                      source_bucket_key)
+    LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
+    return response
+
+def _query_rds_write_to_s3(query, s3_location):
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    file_name = s3_location.split("/")[-1]
+    file_path = dir_path + '/' + file_name
+    s3_path = s3_location.split("/")[0] + '/' + s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
+    LOG.info("Executing query...")
+    LOG.info(query)
+    RMP_RDS.copy_expert(sql=COPY_TO_SQL.format(query), filename=file_path)
+    LOG.info("CSV output generated as: " + file_path)
+    _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
+    _delete_local_file(path_to_file=file_path)
+
+def _s3_to_snowflake(db_env, s3_location):
+    s3_bucket = s3_location.split("/")[0]
+    s3_folder = s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
+    file_name = s3_location.split("/")[-1]
+    archived_s3_folder = s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + 'archived' + '/' + s3_location.split("/")[3]
+    staging_table = SF_STAGING_DB + '.' + target_tablespace
+    target_table = SF_TARGET_DB + '.' + target_tablespace
+    LOG.info("Executing... " + TRUNCATE_SQL.format(staging_table))
+    DWH.execute(TRUNCATE_SQL.format(staging_table))
+    LOG.info("Truncated staging table: " + staging_table)
+    DWH.load_csv_from_s3(table_schema=db_env,
+                         s3_bucket=s3_bucket,
+                         s3_key=s3_folder + '/' + file_name,
+                         aws_key_id=aws_creds[0],
+                         aws_secret_key=aws_creds[1],
+                         aws_session_token=aws_creds[2],
+                         compression='NONE')
+    LOG.info("Staging table loaded...")
+    LOG.info("Executing... " + INSERT_TABLE_SQL.format(target_table, staging_table))
+    DWH.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
+    LOG.info("Target table " + target_table + " loaded...")
+    LOG.info("Archiving processed s3 file... " + s3_bucket + '/' + s3_folder + '/' + file_name)
+    _move_file_to_archive_s3(source_bucket_key=s3_folder + '/' + file_name,
+                             destination_bucket_keys=archived_s3_folder + '/' + file_name,
+                             source_bucket_name=s3_bucket,
+                             destination_bucket_name=s3_bucket)
+    LOG.info("Archived file in S3 as s3://" + s3_bucket + '/' + archived_s3_folder + '/' + file_name)
+    DWH.execute(TRUNCATE_SQL.format(staging_table))
+    LOG.info("Truncated staging table: " + staging_table)
+
+
+
+sql_extract = [
+    {
+        'ref_folder': 'rds_snowflake_sync_active_units',
+        'extract_sql': 'rds_sql/rds_snowflake_active_units.sql',
+        'schema': 'rds_sql/schemas/active_units.json',
+        'rds_source': 'rm_platform.active_units'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_airdna_cities',
+        'extract_sql': 'rds_sql/rds_snowflake_airdna_cities.sql',
+        'schema': 'rds_sql/schemas/airdna_cities.json',
+        'rds_source': 'rm_platform.airdna_cities'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_d360_occupancy',
+        'extract_sql': 'rds_sql/rds_snowflake_d360_occupancy.sql',
+        'schema': 'rds_sql/schemas/d360_occupancy.json',
+        'rds_source': 'demand360.d360_occupancy'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_occupancy_snapshots',
+        'extract_sql': 'rds_sql/rds_snowflake_occupancy_snapshots.sql',
+        'schema': 'rds_sql/schemas/occupancy_snapshots.json',
+        'rds_source': 'rm_platform.occupancy_snapshots'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_unit_occupancy_calendar',
+        'extract_sql': 'rds_sql/rds_snowflake_unit_occupancy_calendar.sql',
+        'schema': 'rds_sql/schemas/unit_occupancy_calendar.json',
+        'rds_source': 'rm_platform.unit_occupancy_calendar'
+    }
+    ]
+
+for entry in sql_extract:
+    LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake RM-Platform")
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    query_path = entry['extract_sql']
+    query_extract = _read_file(dir_path, query_path)
+    schema_path = entry['schema']
+    schema = json.loads(_read_file(dir_path, schema_path)) #dict datatype
+    namespace, table = entry['rds_source'].split('.')
+    target_tablespace = SF_SYNC_SCHEMA + '.' + table
+    file_name = namespace + '_' + table + '_' + execution_date + '.csv'
+    file_path = dir_path + '/' + file_name
+    s3_folder_ref = execution_date + '/' + entry['ref_folder']
+    s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
+    s3_file_key = s3_path + '/' + file_name
+    _query_rds_write_to_s3(query=query_extract,
+                           s3_location=s3_file_key)
+    _s3_to_snowflake(db_env=schema,
+                     s3_location=s3_file_key)
+
+LOG.info("All Done")

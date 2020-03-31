@@ -41,7 +41,7 @@ class S3ToSnowflake:
         def __init__(self, parent):
             """constructor"""
             self.parent = parent
-            self.asana = Asana(access_token=os.environ['ASANA_PAT_1'])
+            self.asana = Asana(access_token=os.environ['ASANA_PAT'])
             self.approved_comment = '#approved'
 
         def is_approved(self, task_gid):
@@ -197,11 +197,11 @@ class S3ToSnowflake:
         def crawl_main(self, one_time_load):
             """ main entry point for glue crawl operations """
             # get crawler info if it already exists
-            crawler = self.glue.get_crawler(self.crawler_name)
-            if not crawler:
-                print("crawler does not exist. Creating a new one")
-                # create glue crawler
-                self.create_glue_crawler()
+            # crawler = self.glue.get_crawler(self.crawler_name)
+            # if not crawler:
+            #     print("crawler does not exist. Creating a new one")
+            #     # create glue crawler
+            self.create_glue_crawler()
 
             # start glue crawler
             self.glue_crawl(self.crawler_name)
@@ -283,7 +283,7 @@ class S3ToSnowflake:
                 print(sql)
                 cs.execute(sql)
                 sql = self.gen_sf_create_csv_stage()
-                print(sql[:30])
+                print(sql)
                 cs.execute(sql)
             except Exception as e:
                 # default error message
@@ -377,10 +377,6 @@ class S3ToSnowflake:
             """generate copy command"""
             sql = 'copy into ' + self.schema + '.' + table_name + ' from '
             sql = sql + ' @' + self.sf_load_stage_name + ' on_error = \'skip_file\''
-            #sql = sql + " CREDENTIALS=(AWS_ROLE='{aws_role}')".format(
-            #aws_role=
-            #'arn:aws:iam::382627676829:role/ds-jenkins-master-access-role'
-            #)  #self.parent.aws_role)
             return sql
 
         def load_into_snowflake(self, cols_meta):
@@ -419,14 +415,12 @@ class S3ToSnowflake:
                 last_load_time = self.ret_sf_max_last_load_time()
                 print(last_load_time)
 
-                print("HERE")
-                print(self.file_format)
                 if self.file_format == 'csv':
                     # execute copy command in snowflake to load data from staging area
-                    print("EXECUTING CSV")
                     sql = self.gen_sf_copy_load(self.table)
                     print(sql)
-                    cs.execute(sql)
+                    print("self.db.execute(sql)")
+                    self.db.execute(sql)
                 elif self.file_format == 'json':
                     sql = self.gen_sf_copy_load(self.json_table)
                     print(sql)

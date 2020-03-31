@@ -29,25 +29,6 @@ SELECT
     , final_net_price
     , cleaning_fee
     , final_currency
-    , total_rev_usd
-    , str_net_usd
-    , str_cleaning_usd
-    , str_cancelled_usd
-    , channel_commission_usd
-    , cc_fees_usd
 FROM {{ source('flatbook', 'inquiries') }} i
     LEFT JOIN dead_dates dd on dd.auditable_id = i.id
     LEFT JOIN {{ source('flatbook', 'rental_sites') }} rs on rs.id = i.rental_site_id
-    LEFT JOIN (
-        SELECT
-            date_status_id
-            , SUM(total_rev) total_rev_usd
-            , SUM(str_net) str_net_usd
-            , SUM(str_cleaning) str_cleaning_usd
-            , SUM(str_cancelled) str_cancelled_usd
-            , SUM(channel_commission) channel_commission_usd
-            , SUM(cc_fees) cc_fees_usd
-            FROM {{ ref('daily_unit_economics') }}
-            WHERE date_status in ('st_booked','Partner','Employee')
-            GROUP BY 1
-        ) daily_ue on daily_ue.date_status_id = i.id

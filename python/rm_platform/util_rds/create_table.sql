@@ -941,3 +941,36 @@ create table rm_platform.table_load_stat
     load_date date default current_date,
     loaded_at timestamp default current_timestamp
 );
+
+create table rm_platform.comp_price_ratio_automation
+(
+    city	text,
+    building_internal_ref	text,
+    br_count	numeric(38,0),
+    dba_lower_bound	numeric(38,0),
+    dba_upper_bound	numeric(38,0),
+    airbnb_min_ratio	numeric(38,2),
+    airbnb_max_ratio	numeric(38,2),
+    hotel_min_ratio	numeric(38,2),
+    hotel_max_ratio	numeric(38,2),
+    comp_key	text,
+    price_min	numeric(38,0)
+);
+
+create table rm_platform.automation_blackout_dates
+(
+    city	text,
+    building_internal_ref	text,
+    br_count	numeric(38,0),
+    blackout_date date
+);
+
+create table rm_platform.hotel_price_changes
+(
+    unit_id	numeric(38,0),
+    target_date date,
+    price numeric(38,0),
+    city_id numeric(38,0),
+    building_id numeric(38,0),
+    beds numeric(38,0)
+);
