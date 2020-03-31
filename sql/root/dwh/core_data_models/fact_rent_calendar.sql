@@ -16,11 +16,11 @@ SELECT DISTINCT
     , max(ps.updated_at) as updated_at
     FROM {{ref('dim_date')}} d
     JOIN {{source('flatbook','payment_structures')}} ps ON d.date BETWEEN ps.start_date AND ps.end_date
-    JOIN {{ref('dim_unit_current')}} u on u.contract_id = ps.contract_id
+    JOIN {{ref('dim_unit')}} u on u.contract_id = ps.contract_id
 
 {% if is_incremental() %}
 WHERE
 ps.updated_at > (select max(t.updated_at) from {{ this }} t) 
 {% endif %}
 
-  group by 1,2,3,4,5
+group by 1,2,3,4,5

@@ -1,0 +1,29 @@
+dag:
+  dag_args:
+    dag_name: core_data_models
+    scheduler_interval: '0 2/6 * * *' # run every 5 hours
+    description: "Job running after postgres to snowflake sync"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner: Data Engineering
+    page_on_failure: False
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: True
+    email:
+      - data-eng-alerts-all@sonder.com
+      - santosh.nagaral@sonder.com
+      - erica.washington@sonder.com
+      - kristin.sapelak@sonder.com
+      - binay.jena@sonder.com
+      - prabal.tiwaree@sonder.com
+      - joe.zhou@sonder.com
+  tasks:
+    - task_name: run_dbt
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target prod  --profiles-dir .dbt --exclude tag:exclude"'
+  execution_order:
+    - run_dbt
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod

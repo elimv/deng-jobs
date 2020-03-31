@@ -26,9 +26,9 @@ WITH
        WHEN r.payment_structure_order <> 1 AND r.monthly_amount = 0 THEN TRUE
        ELSE FALSE END AS is_abatement
   FROM rents r
-  JOIN {{ref('dim_unit_current')}} u on r.contract_id = u.contract_id
+  JOIN {{ref('dim_unit')}} u on r.contract_id = u.contract_id
 
 {% if is_incremental() %}
 WHERE
-updated_at::timestamp_ntz > (select max(t.updated_at::timestamp_ntz) from {{ this }} t) 
+r.updated_at::timestamp_ntz > (select max(t.updated_at::timestamp_ntz) from {{ this }} t) 
 {% endif %}
