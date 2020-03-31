@@ -168,4 +168,4 @@ JOIN prod_repl.flatbook_public.rental_sites rs on i.rental_site_id = rs.id
 LEFT JOIN prod_repl.flatbook_public.booking_modifications bm on bm.source_inquiry_id = i.id
 LEFT JOIN prod_repl.flatbook_public.booking_refunds br on br.inquiry_id = i.id
 LEFT JOIN ADDITIONAL_CHARGES add_ch on i.id = add_ch.id
-WHERE i.created_at >= '2019-11-01';
+WHERE i.created_at >= '2019-11-01'
