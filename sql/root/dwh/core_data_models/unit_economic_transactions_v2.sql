@@ -9,7 +9,7 @@
   ueh.* 
 
   FROM dwh.core_data_models.unit_economic_transactions_history_snapshot ueh
-  LEFT JOIN dashboards_staging.fact_inquiry_bill fb on ueh.inquiry_id = fb.inquiry_id
+  LEFT JOIN {{ref('fact_inquiry_bill')}} fb on ueh.inquiry_id = fb.inquiry_id
   WHERE fb.inquiry_id is null
   AND category <> 'guest lease' and subcategory <> 'corporate'
 
@@ -34,7 +34,7 @@
     , 'NA' as asset_type
     , f.updated_at::timestamp_ntz
     , f.daily_charge_usd as amount_usd
-  FROM dashboards_staging.fact_inquiry_bill f  
+  FROM {{ref('fact_inquiry_bill')}} f  
 
   -- LTR data from NetSuite 
   UNION ALL 
@@ -56,7 +56,7 @@
     , 'NA' as asset_type
     , l.last_modified_date::timestamp_ntz as updated_at
     , bill_amount_usd as amount_usd
-  FROM dashboards_staging.fact_lease_inquiry l 
+  FROM {{ref('fact_lease_inquiry')}} l 
 
 {% if is_incremental() %}
   WHERE updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
