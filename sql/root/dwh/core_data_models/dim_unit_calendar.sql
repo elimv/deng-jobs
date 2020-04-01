@@ -47,7 +47,7 @@ internal_holds as (
 
 base_calendar as (
 SELECT DISTINCT
-    CONCAT(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END, ih.id,0)) as primary_key
+    CONCAT(u.id,d.date) as primary_key
   , d.date
   , u.id as unit_id
   , COALESCE (
@@ -76,7 +76,8 @@ SELECT DISTINCT
     ,0) status_id
   , COALESCE(r.inquiry_type, 'Not Applicable') as inquiry_type
   , COALESCE(
-    CASE WHEN r.length_of_stay < 14 then 'less than 14 days' 
+    CASE WHEN r.length_of_stay < 7 then 'less than 7 days'
+         WHEN r.length_of_stay >= 7 and r.length_of_stay < 14 then '7 or more and less than 14 days' 
          WHEN r.length_of_stay >= 14 and r.length_of_stay < 30 then '14 or more and less than 30'
          WHEN r.length_of_stay >= 30 then '30 or more' END
     ,'no stay') as length_of_stay
