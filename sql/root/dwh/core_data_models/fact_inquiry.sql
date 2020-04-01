@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        unique_key='inquiry_id'
     )
 }}
 
@@ -20,6 +21,7 @@ COALESCE(c.timezone,b.timezone) AS timezone,
 COALESCE(str.quote_currency,c.currency) AS currency_code,
 str.check_in_dt,
 str.check_out_dt,
+datediff('day',str.check_in_dt,str.check_out_dt) as length_of_stay,
 str.uniq_key AS booking_id,
 str.booked_at AS booked_at,
 str.updated_at AS updated_at,
@@ -84,6 +86,7 @@ COALESCE(c.timezone,b.timezone) AS timezone,
 COALESCE(ltr.currency,c.currency) AS currency_code,
 to_date(ltr.start_dt) AS check_in_dt,
 to_date(ltr.end_dt) AS check_out_dt,
+datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
 ltr.uniq_key AS booking_id,
 ltr.created_at AS booked_at,
 ltr.updated_at AS updated_at,

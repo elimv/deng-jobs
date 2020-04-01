@@ -36,15 +36,72 @@ UNION
 select dcp.* from {{ref('dim_currency_planning')}} dcp
 left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
 where dc.date is null 
-)
+),
+
+billing_schedule as (
+select distinct
+  transaction_id
+  ,sum(bill_net_amount_foreign) as bill_net_amount_foreign
+  ,bill_date
+  ,row_number() over (partition by transaction_id order by bill_date asc) as schedule_order
+  ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
+  ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
+    ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
+  from "PROD_REPL"."NETSUITE_PUBLIC"."BILLING_SCHEDULE"
+  where _fivetran_deleted = FALSE
+and transaction_line_id <>0
+    group by 1,3
+),
+
+lease_inquiries as (
+select distinct
+concat(ml.master_lease_id,'-',bs.bill_date) as primary_key
+,ml.master_lease_id
+,case when len(master_lease_name)>4 and len(regexp_substr(master_lease_name,'/.*$'))=6 then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
+      when len(master_lease_name)=4 then master_lease_name 
+      else null end::number as lease_id 
+,ml.master_lease_name
+,ml.lease_signing_date
+,ml.lease_start_date
+,ml.lease_end_date
+,e.sonder_unit_id::number as unit_id
+,sum(bs.bill_net_amount_foreign) as bill_net_amount_foreign
+,c.symbol as currency
+,bs.schedule_order
+,coalesce(bs.last_bill_date, ml.lease_start_date) as last_bill_date
+,bs.bill_date
+,coalesce(bs.next_bill_date, ml.lease_end_date) as next_bill_date
+,case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml.lease_start_date,ml.lease_end_date)
+      when schedule_order = 1 and ml.lease_start_date<>bs.bill_date then datediff('day',ml.lease_start_date,bs.bill_date)
+      when schedule_order = 1 and ml.lease_start_date=bs.bill_date then datediff('day',bs.bill_date,bs.next_bill_date)
+      when reverse_schedule_order=1 and bs.bill_date=ml.lease_end_date then 1
+      when reverse_schedule_order=1 and bs.bill_date<>ml.lease_end_date then datediff('day',bs.bill_date, ml.lease_end_date) 
+      else datediff('day',bs.bill_date, bs.next_bill_date) end as days
+/*,bs.bill_net_amount_foreign/
+case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml.lease_start_date,ml.lease_end_date)
+      when schedule_order = 1 and ml.lease_start_date<>bs.bill_date then datediff('day',ml.lease_start_date,bs.bill_date)
+      when schedule_order = 1 and ml.lease_start_date=bs.bill_date then datediff('day',bs.bill_date,bs.next_bill_date)
+      when reverse_schedule_order=1 and bs.bill_date=ml.lease_end_date then 1
+      when reverse_schedule_order=1 and bs.bill_date<>ml.lease_end_date then datediff('day',bs.bill_date, ml.lease_end_date) 
+      else datediff('day',bs.bill_date, bs.next_bill_date) end as daily_rate*/
+ ,ml.last_modified_date     
+from "PROD_REPL"."NETSUITE_PUBLIC"."MASTER_LEASE" ml
+join "PROD_REPL"."NETSUITE_PUBLIC"."ENTITY" e on ml.unit_id = e.entity_id
+join (select distinct master_lease_id, transaction_id, currency_id from "PROD_REPL"."NETSUITE_PUBLIC"."TRANSACTIONS" where transaction_type = 'Sales Order') t on ml.master_lease_id = t.master_lease_id
+join billing_schedule bs on t.transaction_id = bs.transaction_id
+join "PROD_REPL"."NETSUITE_PUBLIC"."TRANSACTION_LINES" tl on t.transaction_id = tl.transaction_id
+left join "PROD_REPL"."NETSUITE_PUBLIC"."CURRENCIES" c on t.currency_id = c.currency_id 
+where ml.master_lease_id = 3369
+group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
 
     SELECT DISTINCT
-    li.id as line_item_id
+    li.id::varchar as line_item_id
     ,lit.item_type
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
-    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,rri.created_at::timestamp_ntz as bill_date
+    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
     ,coalesce(m.event_type,'none') as booking_modification 
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
@@ -76,15 +133,16 @@ where dc.date is null
     and lit._fivetran_deleted = FALSE
     and invoice_state <> 'pending'
 
-UNION -- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
+UNION ALL-- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
 
     SELECT DISTINCT
-    li.id as line_item_id
+    li.id::varchar as line_item_id
     ,lit.item_type
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
-    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,rci.created_at::timestamp_ntz as bill_date
+    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
     ,coalesce(m.event_type,'none') as booking_modification
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
@@ -119,15 +177,16 @@ UNION -- First Result set is receivable invoices, and all amounts are positive v
     and (br.state in ('closed', 'approved') or br.state is null)
     and invoice_state <> 'pending'
 
-UNION -- cancellation vouchers are currently issued through a seperate system and manually redeemed.  They're also at a higher grain, therefore need to be handled through their own CTE.
+UNION ALL-- cancellation vouchers are currently issued through a seperate system and manually redeemed.  They're also at a higher grain, therefore need to be handled through their own CTE.
 
     SELECT DISTINCT
-    cv.id as line_item_id
+    cv.id::varchar as line_item_id
     ,'cancellation_voucher' as item_type
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
-    ,cv.cancellation_date as booking_modified_at
+    ,cv.cancellation_date::timestamp_ntz as bill_date
+    ,cv.cancellation_date::timestamp_ntz as booking_modified_at
     ,cv.reason as booking_modification
     ,cv.currency as currency_code
     ,i.uniq_key as booking_id
@@ -148,12 +207,13 @@ UNION -- cancellation vouchers are currently issued through a seperate system an
 UNION ALL --Need to use payable invoices to get channel commission for booking and homeaway
 
     SELECT DISTINCT --payable line items (values need to be negative)
-    li.id as line_item_id
+    li.id::varchar as line_item_id
     ,lit.item_type
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
-    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,rpi.created_at::timestamp_ntz as bill_date
+    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
     ,coalesce(m.event_type,'none') as booking_modification 
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
@@ -188,15 +248,16 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     and i.booked_at IS NOT NULL
     AND lit.id = 21
 
-UNION 
+UNION ALL
 
     SELECT DISTINCT -- payable credits
-    li.id as line_item_id
+    li.id::varchar as line_item_id
     ,lit.item_type
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
-    ,coalesce(m.event_timestamp,i.booked_at) as booking_modified_at
+    ,rpi.created_at::timestamp_ntz as bill_date
+    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
     ,coalesce(m.event_type,'none') as booking_modification
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
@@ -235,7 +296,35 @@ UNION
     and i.booked_at IS NOT NULL
     AND lit.id = 21
 
+    UNION ALL
+
+    SELECT DISTINCT -- lease_inquiries
+    lei.primary_key as line_item_id
+    ,'lease payment' as item_type
+    ,i.guest_account_id
+    ,lei.unit_id
+    ,i.booked_at
+    ,lei.bill_date::timestamp_ntz
+    ,lei.last_modified_date::timestamp_ntz as booking_modified_at
+    ,'none' as booking_modification
+    ,lei.currency as currency_code
+    ,i.booking_id
+    ,lei.lease_id as inquiry_id
+    ,lei.master_lease_id as invoice_id
+    ,bill_net_amount_foreign as charge_local
+    ,bill_net_amount_foreign as payment_local
+    ,'LTR' as revenue_type
+    ,case when lei.bill_date < current_date() then 'paid'
+          else 'scheduled' end as invoice_state
+    ,'none' as refund_state
+    ,'lease sales order' as invoice_type 
+    ,LEAST(lei.lease_start_date::timestamp_ntz,lei.last_modified_date::timestamp_ntz) as created_at
+    ,lei.last_modified_date::timestamp_ntz as updated_at
+    from lease_inquiries lei
+    left join {{ref('fact_inquiry')}} i on lei.lease_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+
+
 
 {% if is_incremental() %}
-  AND li.updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
+  WHERE updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
 {% endif %}

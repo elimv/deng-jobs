@@ -195,7 +195,7 @@ select
   uc.bookable_date,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date,
   max(case when ir.inquiry_status in ('completed','booked') then ir.booked_at::timestamp_ntz else ir.updated_at::timestamp_ntz end) as updated_timestamp
-from {{ref('fact_inquiry_reservations')}} ir
+from {{ref('fact_inquiry')}} ir
 join {{ref('dim_unit')}} uc on ir.unit_id = uc.id
 left join dead_units du on du.unit_id = ir.unit_id
 group by
