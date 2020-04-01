@@ -25,9 +25,9 @@ reservations as (
     , inquiry_status
     , check_in_dt
     , check_out_dt
+    , length_of_stay
     , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
-    FROM {{ref('fact_inquiry_reservations')}}
-    WHERE inquiry_id <>677272), -- This is a duplicate inquiry from an issue with Homeaway.  Best way to maintain unique contraint of primary key is to remove it. 
+    FROM {{ref('fact_inquiry')}}), -- This is a duplicate inquiry from an issue with Homeaway.  Best way to maintain unique contraint of primary key is to remove it. 
 
 internal_holds as (
     SELECT
@@ -43,27 +43,45 @@ internal_holds as (
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit')}} u on u.id = ih.unit_id
    
-  )
+  ),
 
+base_calendar as (
 SELECT DISTINCT
-    concat(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END, ih.id,0)) as primary_key
+    CONCAT(d.date, u.id,COALESCE (CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END, ih.id,0)) as primary_key
   , d.date
   , u.id as unit_id
-  , u.rental_type
-  , COALESCE (r.table_source,ih.status,'Not Applicable') as status_source
   , COALESCE (
         CASE
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'booked' 
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'partner_inquiry' THEN 'partner_booked'
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'employee_inquiry' THEN 'employee_booked' END
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'PartnerInquiry' THEN 'partner_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'EmployeeInquiry' THEN 'employee_booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'CorporateInquiry' THEN 'booked' END
       , ih.status
       , 'available'
     ) as status
+    , COALESCE (
+        CASE
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'st_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'lt_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'CorporateInquiry' THEN 'lt_booked' END
+      , ih.status
+      , 'available_days'
+    ) as date_status
   , COALESCE (
       CASE WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) THEN r.inquiry_id END
     , ih.id
     ,0) status_id
+  , COALESCE(r.inquiry_type, 'Not Applicable') as inquiry_type
+  , COALESCE(
+    CASE WHEN r.length_of_stay < 14 then 'less than 14 days' 
+         WHEN r.length_of_stay >= 14 and r.length_of_stay < 30 then '14 or more and less than 30'
+         WHEN r.length_of_stay >= 30 then '30 or more' END
+    ,'no stay') as length_of_stay
+  , COALESCE (r.table_source,ih.status,'Not Applicable') as status_source
+  , u.rental_type
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
@@ -71,6 +89,15 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (par
   LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.inquiry_status in ('completed', 'booked', 'rented')
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
 
-{% if is_incremental() %}
+  {% if is_incremental() %}
   WHERE u.row_num = 1 and r.row_num = 1 and ih.row_num = 1
-{% endif %}
+{% endif %})
+
+SELECT
+*
+,CASE WHEN rental_type = 'STR' and inquiry_type <> 'LTR' and status= 'booked' then 'st_booked'
+      WHEN rental_type = 'LTR' and status= 'booked' then 'lt_booked'
+      ELSE status END as date_status_old
+FROM base_calendar
+
+

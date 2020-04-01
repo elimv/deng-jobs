@@ -69,7 +69,7 @@ concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
 ,pw.price_dt as date
 ,fb.created_at
 ,fb.updated_at
-from {{ref('fact_invoice')}} fb 
+from {{ref('fact_bill')}} fb 
 join price_weight pw on fb.inquiry_id = pw.inquiry_id
 where pw.staynight_match=1
 and abs(pw.total)>0.05
@@ -101,7 +101,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
-join {{ref('fact_invoice')}} fb on fb.inquiry_id = pw.inquiry_id
+join {{ref('fact_bill')}} fb on fb.inquiry_id = pw.inquiry_id
 where (pw.staynight_match=0
 or abs(pw.total)<0.05)
 
@@ -132,7 +132,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
-join {{ref('fact_invoice')}} fb on fb.inquiry_id = pw.inquiry_id
+join {{ref('fact_bill')}} fb on fb.inquiry_id = pw.inquiry_id
 where ((pw.staynight_match=0
 and pw.staynights = 0)
 or (pw.staynights = 0 and pw.staynights_pricing=0)))
