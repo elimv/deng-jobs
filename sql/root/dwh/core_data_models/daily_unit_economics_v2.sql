@@ -10,12 +10,16 @@ WITH ue_financials AS (
 			 unit_id
 			, date
 			, SUM(CASE WHEN tx_type = 'Revenue' THEN amount_usd END) as total_rev
-				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'short term' AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_net
+				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory in ('short term','Base Fee', 'Length of Stay Discount','Member Discount', 
+                                'Hospitality Discount','Relocation','Other Fee','Promotional Discount',
+                                'Damage','ECI/LCO Fee','Price Match','Voucher','Channel Commission','Other','Food And Beverage') AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_net
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cleaning revenue' AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_cleaning
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cancellation revenue' AND u.corporate_sales_booking = FALSE THEN amount_usd END) as str_cancelled
 				, COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND category = 'guest lease' THEN amount_usd END),0) +
 				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'corporate' THEN amount_usd END),0) +
-				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'short term' AND u.corporate_sales_booking = TRUE THEN amount_usd END),0) +
+				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory in ('short term','Base Fee', 'Length of Stay Discount','Member Discount', 
+                                'Hospitality Discount','Relocation','Other Fee','Promotional Discount',
+                                'Damage','ECI/LCO Fee','Price Match','Voucher','Channel Commission','Other','Food And Beverage') AND u.corporate_sales_booking = TRUE THEN amount_usd END),0) +
 				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cleaning revenue' AND u.corporate_sales_booking = TRUE THEN amount_usd END),0) +
 				  COALESCE(SUM(CASE WHEN tx_type = 'Revenue' AND subcategory = 'cancellation revenue' AND u.corporate_sales_booking = TRUE THEN amount_usd END),0) ltr
 			, SUM(CASE WHEN tx_type in ('Expense','COGS') and category in ('cost of sales') THEN amount_usd END) as rent
@@ -37,13 +41,13 @@ WITH ue_financials AS (
 	concat(uc.unit_id, uc.date) as primary_key
 	,uc.unit_id
 	,uc.date
-	,uc.date_status
+	,uc.status
 	,uc.date_status_old
 	,uc.days_on_str
-    , case when u.corporate_sales_booking = FALSE and uc.date_status = 'available_days' then 'st_available'
-        when u.corporate_sales_booking = TRUE and uc.date_status = 'available_days' then 'lt_available'
-        else uc.date_status end as date_status_adj 
-    ,max(uc.date_status_id) as date_status_id
+    , case when u.corporate_sales_booking = FALSE and uc.status = 'available_days' then 'st_available'
+        when u.corporate_sales_booking = TRUE and uc.status = 'available_days' then 'lt_available'
+        else uc.date_status_old end as date_status_adj 
+    ,max(uc.status_id) as date_status_id
         ,sum( total_rev) as 
         total_rev , sum( str_net) as 
         str_net , sum( str_cleaning) as 
@@ -70,10 +74,9 @@ WITH ue_financials AS (
 	FROM {{ ref('dim_unit_calendar') }} uc
         LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
-	WHERE ((contribution is not null) OR (date_status is not null))
 
 	{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
+  WHERE updated_at_not_null::timestamp_ntz > (select dateadd('day',-1,max(updated_at_not_null::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
 
 GROUP BY 1,2,3,4,5,6,7, updated_at_not_null, f.updated_at

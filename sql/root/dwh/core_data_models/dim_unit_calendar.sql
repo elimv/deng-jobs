@@ -54,11 +54,11 @@ SELECT DISTINCT
         CASE
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'booked' 
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'PartnerInquiry' THEN 'partner_booked'
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'EmployeeInquiry' THEN 'employee_booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'PartnerInquiry' THEN 'Partner'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'EmployeeInquiry' THEN 'Employee' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'CorporateInquiry' THEN 'booked' END
       , ih.status
-      , 'available'
+      , 'available_days'
     ) as status
     , COALESCE (
         CASE
@@ -98,6 +98,7 @@ SELECT
 ,CASE WHEN rental_type = 'STR' and inquiry_type <> 'LTR' and status= 'booked' then 'st_booked'
       WHEN rental_type = 'LTR' and status= 'booked' then 'lt_booked'
       ELSE status END as date_status_old
+,count(CASE WHEN (status <> 'internal_hold') AND (rental_type = 'STR') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
 
 
