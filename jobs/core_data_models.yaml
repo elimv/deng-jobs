@@ -11,7 +11,7 @@ dag:
     retries: 1
     email_on_failure: True
     email:
-      - 
+      - cedric.guillemette@sonder.com
   tasks:
     - task_name: run_dbt
       command: '/bin/bash -c "cd sql && dbt run -m dwh_dev.revenue --target revenue  --profiles-dir .dbt --exclude tag:exclude"'
