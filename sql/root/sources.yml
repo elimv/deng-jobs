@@ -179,6 +179,7 @@ sources:
       - name: master_lease
       - name: items 
       - name: currencies
+      - name: entity
 
   - name: demand360
     database: dwh

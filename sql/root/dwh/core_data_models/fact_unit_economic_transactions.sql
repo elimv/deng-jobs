@@ -19,7 +19,7 @@ where dc.date is null
   ueh.* 
 
   FROM dwh.core_data_models.unit_economic_transactions_history_snapshot ueh
-  LEFT JOIN {{ref('fact_bill_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
+  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
   WHERE fb.inquiry_id is null
   AND category <> 'guest lease' and subcategory <> 'corporate'
 
@@ -46,7 +46,7 @@ where dc.date is null
     , 'NA' as asset_type
     , f.updated_at::timestamp_ntz
     , f.daily_charge_usd as amount_usd
-  FROM {{ref('fact_bill_daily')}} f  
+  FROM {{ref('fact_revenue_daily')}} f  
 
   -- LTR data from NetSuite 
   UNION ALL 
@@ -68,7 +68,7 @@ where dc.date is null
     , 'NA' as asset_type
     , l.updated_at
     , l.charge_local * us_exchange_rate as amount_usd
-  FROM {{ref('fact_bill')}} l 
+  FROM {{ref('fact_revenue')}} l 
   LEFT JOIN currency fx on to_date(l.bill_date) = fx.date and l.currency_code=fx.currency_code
   WHERE revenue_type = 'LTR'
 

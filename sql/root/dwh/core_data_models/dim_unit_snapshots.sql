@@ -36,9 +36,9 @@ SELECT
        u.br_count as bedroom_count,
        u.sleeps,
        u.life_status,
-       CASE
-         WHEN u.corporate_sales_booking = 'TRUE' THEN 'LTR'
-         ELSE 'STR' END AS rental_type,
+       u.corporate_sales_booking,
+       u.is_residence,
+       u.is_hotel,
        TO_DATE(u.availability_start_dt::timestamp_ntz) as availability_start_date, 
        TO_DATE(u.availability_end_dt::timestamp_ntz) as availability_end_date,
        TO_DATE(u.bookable_at::timestamp_ntz )as bookable_date,

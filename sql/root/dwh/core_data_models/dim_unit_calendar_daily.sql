@@ -52,8 +52,8 @@ SELECT DISTINCT
   , u.id as unit_id
   , COALESCE (
         CASE
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'booked' 
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'guest' THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type in ('corporate','student','residence') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'EmployeeInquiry' THEN 'Employee' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'CorporateInquiry' THEN 'booked' END
@@ -62,11 +62,10 @@ SELECT DISTINCT
     ) as status
     , COALESCE (
         CASE
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'STR' THEN 'st_booked'
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'LTR' THEN 'lt_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type = 'guest' THEN 'st_booked'
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and r.inquiry_type in ('CorporateInquiry','corporate','student','residence') THEN 'lt_booked'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee'
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'CorporateInquiry' THEN 'lt_booked' END
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' END
       , ih.status
       , 'available_days'
     ) as date_status
@@ -81,8 +80,8 @@ SELECT DISTINCT
          WHEN r.length_of_stay >= 14 and r.length_of_stay < 30 then '14 or more and less than 30'
          WHEN r.length_of_stay >= 30 then '30 or more' END
     ,'no stay') as length_of_stay
-  , COALESCE (r.table_source,ih.status,'Not Applicable') as status_source
-  , u.rental_type
+  , COALESCE (r.table_source,ih.status,'Not Applicable') as table_source
+  , u.corporate_sales_booking
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
@@ -96,10 +95,10 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (par
 
 SELECT
 *
-,CASE WHEN rental_type = 'STR' and inquiry_type <> 'LTR' and status= 'booked' then 'st_booked'
-      WHEN rental_type = 'LTR' and status= 'booked' then 'lt_booked'
+,CASE WHEN corporate_sales_booking = FALSE and inquiry_type not in ('corporate','student','residence') and status= 'booked' then 'st_booked'
+      WHEN corporate_sales_booking = TRUE and status= 'booked' then 'lt_booked'
       ELSE status END as date_status_old
-,count(CASE WHEN (status <> 'internal_hold') AND (rental_type = 'STR') THEN date END) over (partition by unit_id order by date) as days_on_str
+,count(CASE WHEN (status <> 'internal_hold') AND (corporate_sales_booking = FALSE) THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
 
 

@@ -47,7 +47,7 @@ select distinct
   ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
   ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
     ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
-  from "PROD_REPL"."NETSUITE_PUBLIC"."BILLING_SCHEDULE"
+  from {{source('netsuite','billing_schedule')}}
   where _fivetran_deleted = FALSE
 and transaction_line_id <>0
     group by 1,3
