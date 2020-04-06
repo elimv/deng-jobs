@@ -32,7 +32,7 @@ WITH ue_financials AS (
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory in ('electricity', 'gas', 'water', 'internet') THEN amount_usd END) as utilities
 			, SUM(CASE WHEN is_lac = false THEN amount_usd END) as contribution
 			, max(ue_trx.updated_at) as updated_at
-		FROM {{ ref('unit_economic_transactions_v2') }} ue_trx
+		FROM {{ ref('fact_unit_economic_transactions') }} ue_trx
 		LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
 		GROUP BY 1,2
 	)
@@ -41,13 +41,11 @@ WITH ue_financials AS (
 	concat(uc.unit_id, uc.date) as primary_key
 	,uc.unit_id
 	,uc.date
-	,uc.status
-	,uc.date_status_old
 	,uc.days_on_str
     , case when u.corporate_sales_booking = FALSE and uc.status = 'available_days' then 'st_available'
         when u.corporate_sales_booking = TRUE and uc.status = 'available_days' then 'lt_available'
-        else uc.date_status_old end as date_status_adj 
-    ,max(uc.status_id) as date_status_id
+        else uc.date_status_old end as status
+    ,max(uc.status_id) as status_id
         ,sum( total_rev) as 
         total_rev , sum( str_net) as 
         str_net , sum( str_cleaning) as 
@@ -71,7 +69,7 @@ WITH ue_financials AS (
 	, sum(contribution) as contribution
 	, coalesce(f.updated_at, u.updated_at, uc.date) as updated_at_not_null
 	, f.updated_at
-	FROM {{ ref('dim_unit_calendar') }} uc
+	FROM {{ ref('dim_unit_calendar_daily') }} uc
         LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 
@@ -79,4 +77,4 @@ WITH ue_financials AS (
   WHERE updated_at_not_null::timestamp_ntz > (select dateadd('day',-1,max(updated_at_not_null::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
 
-GROUP BY 1,2,3,4,5,6,7, updated_at_not_null, f.updated_at
+GROUP BY 1,2,3,4,5, updated_at_not_null, f.updated_at

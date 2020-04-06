@@ -162,6 +162,7 @@ sources:
         identifier: cancellation_vouchers
       - name: revenue_payable_invoices
         identifier: revenue_payable_invoices
+      - name: units
 
 
   - name: netsuite
@@ -179,6 +180,7 @@ sources:
       - name: master_lease
       - name: items 
       - name: currencies
+      - name: entity
 
   - name: demand360
     database: dwh

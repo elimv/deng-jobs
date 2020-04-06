@@ -40,8 +40,8 @@ sonder-snowflake-db:
     dwh_dev:
       type: snowflake
       account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
+      authenticator: externalbrowser
       role: sysadmin
       database: dwh_dev
       warehouse: data

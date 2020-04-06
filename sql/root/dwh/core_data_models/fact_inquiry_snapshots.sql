@@ -32,7 +32,7 @@ r.name AS rental_site_name,
 CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'corporateinquiry'
 	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partnerinquiry'
 	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employeeinquiry'	
-     ELSE 'STR' 	
+     ELSE 'guest' 	
      END AS inquiry_type,
 'inquiries' AS table_source,
 to_date(str.created_at) AS created_date
@@ -92,7 +92,7 @@ ltr.updated_at AS updated_at,
 ltr.state AS inquiry_status,
 ltr.rental_site_id,
 r.name AS rental_site_name,
-'LTR' AS inquiry_type,
+ltr.category AS inquiry_type,
 'lease_inquiries' AS table_source,
 to_date(ltr.created_at) AS created_date
 
