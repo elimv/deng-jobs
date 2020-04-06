@@ -69,7 +69,7 @@ WITH ue_financials AS (
 	, sum(contribution) as contribution
 	, coalesce(f.updated_at, u.updated_at, uc.date) as updated_at_not_null
 	, f.updated_at
-	FROM {{ ref('dim_unit_calendar') }} uc
+	FROM {{ ref('dim_unit_calendar_daily') }} uc
         LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 
@@ -77,4 +77,4 @@ WITH ue_financials AS (
   WHERE updated_at_not_null::timestamp_ntz > (select dateadd('day',-1,max(updated_at_not_null::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
 
-GROUP BY 1,2,3,4,5,6,7, updated_at_not_null, f.updated_at
+GROUP BY 1,2,3,4,5, updated_at_not_null, f.updated_at

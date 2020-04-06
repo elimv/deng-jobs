@@ -37,8 +37,8 @@ SELECT
        u.sleeps,
        u.life_status,
        u.corporate_sales_booking,
-       u.is_residence,
-       u.is_hotel,
+       u.residence_product,
+       u.hotel_product,
        TO_DATE(u.availability_start_dt::timestamp_ntz) as availability_start_date, 
        TO_DATE(u.availability_end_dt::timestamp_ntz) as availability_end_date,
        TO_DATE(u.bookable_at::timestamp_ntz )as bookable_date,
@@ -54,7 +54,7 @@ SELECT
        u.created_at::timestamp_ntz as created_at,
        u.updated_at::timestamp_ntz as updated_at
        
-FROM {{source('flatbook', 'units')}} u
+FROM {{source('flatbook_public', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id

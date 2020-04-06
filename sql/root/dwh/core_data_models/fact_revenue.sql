@@ -85,12 +85,12 @@ case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml
       when reverse_schedule_order=1 and bs.bill_date<>ml.lease_end_date then datediff('day',bs.bill_date, ml.lease_end_date) 
       else datediff('day',bs.bill_date, bs.next_bill_date) end as daily_rate*/
  ,ml.last_modified_date     
-from "PROD_REPL"."NETSUITE_PUBLIC"."MASTER_LEASE" ml
-join "PROD_REPL"."NETSUITE_PUBLIC"."ENTITY" e on ml.unit_id = e.entity_id
-join (select distinct master_lease_id, transaction_id, currency_id from "PROD_REPL"."NETSUITE_PUBLIC"."TRANSACTIONS" where transaction_type = 'Sales Order') t on ml.master_lease_id = t.master_lease_id
+from {{source('netsuite','master_lease')}} ml
+join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
+join (select distinct master_lease_id, transaction_id, currency_id from {{source('netsuite','transactions')}} where transaction_type = 'Sales Order') t on ml.master_lease_id = t.master_lease_id
 join billing_schedule bs on t.transaction_id = bs.transaction_id
-join "PROD_REPL"."NETSUITE_PUBLIC"."TRANSACTION_LINES" tl on t.transaction_id = tl.transaction_id
-left join "PROD_REPL"."NETSUITE_PUBLIC"."CURRENCIES" c on t.currency_id = c.currency_id 
+join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
+left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id 
 where ml.master_lease_id = 3369
 group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
 
