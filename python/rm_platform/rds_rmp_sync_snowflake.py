@@ -176,6 +176,24 @@ sql_extract = [
         'extract_sql': 'rds_sql/rds_snowflake_unit_occupancy_calendar.sql',
         'schema': 'rds_sql/schemas/unit_occupancy_calendar.json',
         'rds_source': 'rm_platform.unit_occupancy_calendar'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_rates',
+        'extract_sql': 'rds_sql/rds_public_rates.sql',
+        'schema': 'rds_sql/schemas/rates.json',
+        'rds_source': 'public.rates'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_rate_capabilities',
+        'extract_sql': 'rds_sql/rds_public_rate_capabilities.sql',
+        'schema': 'rds_sql/schemas/rate_capabilities.json',
+        'rds_source': 'public.rate_capabilities'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_collection_channel_rates',
+        'extract_sql': 'rds_sql/rds_public_collection_channel_rates.sql',
+        'schema': 'rds_sql/schemas/collection_channel_rates.json',
+        'rds_source': 'public.collection_channel_rates'
     }
     ]
 

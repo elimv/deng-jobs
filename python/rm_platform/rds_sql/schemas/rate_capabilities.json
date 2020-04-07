@@ -1,0 +1,13 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "rate_capabilities",
+  "columns": [
+    ["id", "number"],
+    ["rate_id", "number"],
+    ["capability_type", "varchar"],
+    ["capability_metadata", "variant"],
+    ["price_formula", "variant"],
+    ["load_date", "date"]
+  ]
+}
