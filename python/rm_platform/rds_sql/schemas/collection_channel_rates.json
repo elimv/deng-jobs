@@ -1,0 +1,13 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "collection_channel_rates",
+  "columns": [
+    ["id", "number"],
+    ["collection_id", "number"],
+    ["channel", "varchar"],
+    ["rate_id", "number"],
+    ["is_active", "boolean"],
+    ["load_date", "date"]
+  ]
+}
