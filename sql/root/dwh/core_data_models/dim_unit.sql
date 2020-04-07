@@ -39,6 +39,7 @@ SELECT
        contract_id,
        contract_start_date,
        contract_end_date,
+       approx_dead_date,
        burn_days,
        onboarding_unit,
        last_updated_at,

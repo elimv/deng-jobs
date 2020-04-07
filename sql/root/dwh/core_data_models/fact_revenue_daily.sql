@@ -47,7 +47,7 @@ where dc.date is null
 financials as(
 /*need to calculate price differently if there are missing dates or prices in booking_pricings for an inquiry*/
 select 
-concat(fb.line_item_id, fb.inquiry_id, pw.price_dt) as primary_key
+concat(fb.line_item_id, fb.inquiry_id, to_date(pw.price_dt)) as primary_key
 ,fb.line_item_id
 ,fb.item_type
 ,fb.guest_account_id

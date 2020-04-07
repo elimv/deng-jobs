@@ -12,7 +12,16 @@ WITH  contract as -- This block of code finds only the most recent rent contract
    operations_start_date as contract_start_date,
    end_date as contract_end_date,
    row_number() over (partition by unit_id order by updated_at desc) as update_order
-   FROM {{source('flatbook', 'contracts')}})
+   FROM {{source('flatbook', 'contracts')}}),
+
+  dead as 
+  (select 
+    auditable_id, 
+    max(created_at::date) as max_created_at 
+    from {{ source('flatbook', 'audits') }} 
+    where auditable_type = 'Unit' 
+    and audited_changes like '%%dead%%' 
+    group by 1) 
 
 SELECT 
        u.id,
@@ -47,6 +56,7 @@ SELECT
        co.contract_id,
        co.contract_start_date,
        co.contract_end_date,
+       CASE WHEN life_status = 'dead' THEN d.max_created_at ELSE '3000-01-01' END as approx_dead_date,
        GREATEST(datediff('day',availability_start_dt,bookable_at),0) AS burn_days,
        CASE WHEN bookable_at IS NULL AND life_status <> 'dead' THEN 1
             ELSE 0 END as onboarding_unit,
@@ -60,6 +70,7 @@ LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
+LEFT JOIN dead d on d.auditable_id = u.id
 
 {% if is_incremental() %}
   WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
