@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: core_data_models_dev
+    scheduler_interval: '0 1/2 * * *' 
+    description: "Test new flatbook sync"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: core_data_models_dev
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target dwh_dev --vars ''db_name: prod_repl_dev'' --profiles-dir .dbt --exclude tag:exclude"'
+  execution_order:
+    - core_data_models_dev
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: prod
