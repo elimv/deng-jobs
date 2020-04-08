@@ -109,7 +109,7 @@ def sync_table(sync, table):
 @click.option('--worker_threads', '-W', help='The number of sync worker threads running concurrently ')
 @click.option('--tables', '-T', help='A list of tables for which to create the views')
 @click.command(help='Launch a new jupyter notebook container')
-def main(tables = None, worker_threads=5):
+def main(tables = None, worker_threads='5'):
 
     try:
 
