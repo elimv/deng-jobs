@@ -17,7 +17,7 @@ dag:
     - task_name: dashboards
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod_repl_dev --vars ''db_name: prod_repl_dev'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - load_flatbook >> dashboards
+    - load_flatbook
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
@@ -25,4 +25,5 @@ dag:
     - SOURCE_SCHEMA: FLATBOOK_PUBLIC
     - TARGET_DATABASE: PROD_REPL_DEV
     - TARGET_SCHEMA: FLATBOOK
+    - DWH: DWH_DEV
     - CONFIG_ENV: prod
