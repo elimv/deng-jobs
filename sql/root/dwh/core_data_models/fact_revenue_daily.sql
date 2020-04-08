@@ -61,7 +61,7 @@ concat(fb.line_item_id, fb.inquiry_id, to_date(pw.price_dt)) as primary_key
 ,fb.invoice_id
 ,fb.invoice_state
 ,fb.invoice_type
-,fb.revenue_type
+,fb.table_source
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local * pw.price_weight as daily_charge_local
@@ -70,7 +70,7 @@ concat(fb.line_item_id, fb.inquiry_id, to_date(pw.price_dt)) as primary_key
 ,fb.created_at
 ,fb.updated_at
 from {{ref('fact_revenue')}} fb 
-join price_weight pw on fb.inquiry_id = pw.inquiry_id and fb.revenue_type <> 'LTR'
+join price_weight pw on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
 where pw.staynight_match=1
 and abs(pw.total)>0.05
 
@@ -92,7 +92,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.invoice_id
 ,fb.invoice_state
 ,fb.invoice_type
-,fb.revenue_type
+,fb.table_source
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
@@ -102,7 +102,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
-join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.revenue_type <> 'LTR'
+join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
 where (pw.staynight_match=0
 or abs(pw.total)<0.05)
 
@@ -124,7 +124,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.invoice_id
 ,fb.invoice_state
 ,fb.invoice_type
-,fb.revenue_type
+,fb.table_source
 ,fb.refund_state 
 ,pw.state
 ,fb.charge_local
@@ -134,7 +134,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
-join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.revenue_type <> 'LTR'
+join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
 where ((pw.staynight_match=0
 and pw.staynights = 0)
 or (pw.staynights = 0 and pw.staynights_pricing=0)))

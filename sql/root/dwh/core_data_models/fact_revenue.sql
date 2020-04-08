@@ -94,9 +94,12 @@ left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
 where ml.master_lease_id = 3369
 group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
 
-    SELECT DISTINCT
+     SELECT DISTINCT
     li.id::varchar as line_item_id
+    ,lit.item_category
     ,lit.item_type
+    ,lit.item_sub_type
+    ,lit.key as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
@@ -111,7 +114,7 @@ group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
           ELSE 0 END as charge_local
     ,CASE WHEN rri.state = 'paid' AND coalesce(sp.state,'null') not in ('scheduled', 'failed') THEN li.total_amount
           ELSE 0 END as payment_local
-    ,'STR' as revenue_type
+    ,'inquiries' as table_source
     ,rri.state as invoice_state
     ,'none' as refund_state
     ,'receivable' as invoice_type 
@@ -127,7 +130,7 @@ group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -137,7 +140,10 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
 
     SELECT DISTINCT
     li.id::varchar as line_item_id
+    ,lit.item_category
     ,lit.item_type
+    ,lit.item_sub_type
+    ,lit.key as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
@@ -147,13 +153,13 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
-    ,rri.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,rci.id as invoice_id
+    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as payment_local
-    ,'STR' as revenue_type
-    ,rri.state as invoice_state
+    ,'inquiries' as table_source
+    ,rci.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
     ,'credit' as invoice_type 
     ,li.created_at::timestamp_ntz as created_at
@@ -169,19 +175,22 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
     and (br.state in ('closed', 'approved') or br.state is null)
-    and invoice_state <> 'pending'
+    and rri.state <> 'pending' and rci.state <> 'pending'
 
 UNION ALL-- cancellation vouchers are currently issued through a seperate system and manually redeemed.  They're also at a higher grain, therefore need to be handled through their own CTE.
 
     SELECT DISTINCT
     cv.id::varchar as line_item_id
+    ,'cancellation_voucher' as item_category
     ,'cancellation_voucher' as item_type
+    ,'cancellation_voucher' as item_sub_type
+    ,'cancellation_voucher' as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
@@ -194,7 +203,7 @@ UNION ALL-- cancellation vouchers are currently issued through a seperate system
     ,cv.id as invoice_id
     ,cv.amount*-1 as charge_local
     ,0 as payment_local
-    ,'STR' as revenue_type
+    ,'inquiries' as table_source
     ,'complete' as invoice_state
     ,'complete' as refund_state
     ,'credit_voucher' as invoice_type 
@@ -208,7 +217,10 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
 
     SELECT DISTINCT --payable line items (values need to be negative)
     li.id::varchar as line_item_id
+    ,lit.item_category
     ,lit.item_type
+    ,lit.item_sub_type
+    ,lit.key as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
@@ -219,12 +231,12 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,CASE WHEN rri.state = 'paid' and rpi.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount*-1
+    ,CASE WHEN rri.state = 'paid' and rpi.state = 'paid' THEN li.total_amount*-1
           ELSE 0 END as payment_local
-    ,'STR' as revenue_type
-    ,rri.state as invoice_state
+    ,'inquiries' as table_source
+    ,rpi.state as invoice_state
     ,'none' as refund_state
     ,'payable' as invoice_type 
     ,li.created_at::timestamp_ntz as created_at
@@ -240,11 +252,11 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
-    and invoice_state <> 'pending'
+    and rri.state <> 'pending' and rpi.state <> 'pending'
     and i.booked_at IS NOT NULL
     AND lit.id = 21
 
@@ -252,7 +264,10 @@ UNION ALL
 
     SELECT DISTINCT -- payable credits
     li.id::varchar as line_item_id
+    ,lit.item_category
     ,lit.item_type
+    ,lit.item_sub_type
+    ,lit.key as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
@@ -262,13 +277,13 @@ UNION ALL
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
-    ,rri.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+    ,rpi.id as invoice_id
+    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' THEN li.total_amount
           ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
+    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' THEN li.total_amount
           ELSE 0 END as payment_local
-    ,'STR' as revenue_type
-    ,rri.state as invoice_state
+    ,'inquiries' as table_source
+    ,rpi.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
     ,'payable_credit' as invoice_type 
     ,li.created_at::timestamp_ntz as created_at
@@ -286,13 +301,13 @@ UNION ALL
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(li.created_at::timestamp_ntz) >= '2019-11-01'
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
     and (br.state in ('closed', 'approved') or br.state is null)
-    and invoice_state <> 'pending'
+    and rri.state <> 'pending' and rpi.state <> 'pending' and rci.state <> 'pending'
     and i.booked_at IS NOT NULL
     AND lit.id = 21
 
@@ -300,7 +315,10 @@ UNION ALL
 
     SELECT DISTINCT -- lease_inquiries
     lei.primary_key as line_item_id
+    ,'lease payment' as item_category
     ,'lease payment' as item_type
+    ,'lease payment' as item_sub_type
+    ,'lease payment' as item_key
     ,i.guest_account_id
     ,lei.unit_id
     ,i.booked_at
@@ -313,7 +331,7 @@ UNION ALL
     ,lei.master_lease_id as invoice_id
     ,bill_net_amount_foreign as charge_local
     ,bill_net_amount_foreign as payment_local
-    ,'LTR' as revenue_type
+    ,'lease_inquiries' as table_source
     ,case when lei.bill_date < current_date() then 'paid'
           else 'scheduled' end as invoice_state
     ,'none' as refund_state
