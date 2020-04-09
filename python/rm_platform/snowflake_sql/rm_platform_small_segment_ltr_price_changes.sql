@@ -7,7 +7,7 @@ with unit_ids as (
     date_trunc('day',u.bookable_at)::date as bookable_at
   from prod_repl.flatbook_public.units u
     join prod_repl.flatbook_public.buildings b on u.building_id = b.id
-  join prod_repl.flatbook_public.cities c on u.city_id = c.id
+    join prod_repl.flatbook_public.cities c on u.city_id = c.id
   where u.life_status in ('complete','on_boarding')
         and u.bookable_at is not null
         and u.corporate_sales_booking = false
@@ -58,18 +58,17 @@ str_post_min as (
     round((case when (s.sonder_prices/s.avg_month_rate)*ltr_nightly < s.price_min then s.price_min else (s.sonder_prices/s.avg_month_rate)*ltr_nightly end),0) as str_post_min, -- column L
     sum(str_post_min) over (partition by s.internal_ref,s.br_count,dba_bucket) as str_post_min_sum
   from sonder_metrics s
-),
+  where s.avg_month_rate > 0),
 str_final_prices as (
   select
     s.*,
     case when str_post_min_sum>=ltr_upper_bound then 1 when str_post_min_sum<=ltr_lower_bound then -1 else 0 end as breach,
     sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket) as non_min_day_sum,
-    case when breach =1 then round((str_post_min_sum - ltr_upper_bound)/non_min_day_sum,2)
-    when breach = -1 then round((ltr_lower_bound - str_post_min_sum)/non_min_day_sum,2) else 0 end as percent_change,
+    case when breach =1 then round((case when non_min_day_sum > 0 then (str_post_min_sum - ltr_upper_bound)/non_min_day_sum end),2)
+    when breach = -1 then round((case when non_min_day_sum > 0 then (ltr_lower_bound - str_post_min_sum)/non_min_day_sum end),2) else 0 end as percent_change,
     round((case when breach =1 and str_post_min = price_min then price_min when price_min >= (1-percent_change)*str_post_min
            then price_min else str_post_min*(1-percent_change) end),0) as admissable_price
-from str_post_min s),
-
+  from str_post_min s),
 price_overview as (
   select *,
     sum(admissable_price) over (partition by s.internal_ref, s.br_count,dba_bucket) as reconciled_sum,
@@ -79,7 +78,6 @@ price_overview as (
 from str_final_prices s
 where s.target_date <= current_date + 90
 ),
-
 available_units as (
   select
       c.name as city,
