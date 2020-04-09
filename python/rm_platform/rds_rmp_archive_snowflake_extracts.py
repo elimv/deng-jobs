@@ -69,8 +69,12 @@ table = [
         'table': 'yoy_airdna_occupancy_change'
     },
     {
-        'sql_query': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
-        'table': 'hotel_price_changes'
+        'sql_query': 'snowflake_sql/rm_platform_ltr_price_changes.sql',
+        'table': 'ltr_price_changes'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_small_segment_ltr_price_changes.sql',
+        'table': 'small_segment_ltr_price_changes'
     }
 ]
 
