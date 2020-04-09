@@ -965,7 +965,7 @@ create table rm_platform.automation_blackout_dates
     blackout_date date
 );
 
-create table rm_platform.hotel_price_changes
+create table rm_platform.ltr_price_changes
 (
     unit_id	numeric(38,0),
     target_date date,
@@ -973,4 +973,14 @@ create table rm_platform.hotel_price_changes
     city_id numeric(38,0),
     building_id numeric(38,0),
     beds numeric(38,0)
+);
+
+create table rm_platform.small_segment_ltr_price_changes
+(
+    unit_id	numeric(38,0),
+    target_date date,
+    price numeric(38,0),
+    city_id numeric(38,0),
+    building_id numeric(38,0),
+    br_count numeric(38,0)
 );

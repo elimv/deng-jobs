@@ -225,10 +225,16 @@ table_to_sync = [
         'rds_target': 'rm_platform.automation_blackout_dates'
     },
     {
-        'dwh_table': 'rm_platform.hotel_price_changes',
-        'ref_folder': 'rm_platform_hotel_price_changes',
-        'extract_sql': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
-        'rds_target': 'rm_platform.hotel_price_changes'
+        'dwh_table': 'rm_platform.ltr_price_changes',
+        'ref_folder': 'rm_platform_ltr_price_changes',
+        'extract_sql': 'snowflake_sql/rm_platform_ltr_price_changes.sql',
+        'rds_target': 'rm_platform.ltr_price_changes'
+    },
+    {
+        'dwh_table': 'rm_platform.small_segment_ltr_price_changes',
+        'ref_folder': 'rm_platform_small_segment_ltr_price_changes',
+        'extract_sql': 'snowflake_sql/rm_platform_small_segment_ltr_price_changes.sql',
+        'rds_target': 'rm_platform.small_segment_ltr_price_changes'
     }
 ]
 
