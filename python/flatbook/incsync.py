@@ -174,6 +174,37 @@ class IncrementalSync :
 
     def _create_view(self, table):
 
+
+        source_col_query = 'select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, ' \
+                           'NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX FROM {SOURCE_DATABASE}.information_schema.columns ' \
+                       'where table_schema=\'{SOURCE_SCHEMA}\' AND table_name = \'{TABLE}\' order by ORDINAL_POSITION'.format(
+            SOURCE_DATABASE = self.source_database.upper(),
+            SOURCE_SCHEMA = self.source_schema.upper(),
+            TABLE = table.upper())
+
+        source_schema = self.snowflake.query_to_df(source_col_query)
+
+        target_col_query = 'select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, ' \
+                           'NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX FROM {TARGET_DATABASE}.information_schema.columns ' \
+                       'where table_schema=\'{TARGET_SCHEMA}\' AND table_name = \'{TABLE}\' order by ORDINAL_POSITION'.format(
+            TARGET_DATABASE = self.target_database.upper(),
+            TARGET_SCHEMA = self.target_schema.upper(),
+            TABLE = table.upper())
+
+        target_schema = self.snowflake.query_to_df(target_col_query)
+
+        # drop view if it already exists and schema is stale:
+        if target_schema.shape[0] != 0 and not source_schema.equals(target_schema):
+
+            drop_view_sql = 'drop view {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}'.format(
+                TARGET_DATABASE=self.target_database.upper(),
+                TARGET_SCHEMA=self.target_schema.upper(),
+                TABLE=table.upper()
+            )
+
+            self.snowflake.execute(drop_view_sql)
+
+
         column_query = 'select column_name from {SOURCE_DATABASE}.information_schema.columns ' \
                        'where table_schema=\'{SOURCE_SCHEMA}\' AND table_name = \'{TABLE}\' and ' \
                        'column_name = \'_FIVETRAN_DELETED\' '.format(SOURCE_DATABASE=self.source_database,
