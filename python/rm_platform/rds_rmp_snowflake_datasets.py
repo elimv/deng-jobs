@@ -229,6 +229,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_hotel_price_changes',
         'extract_sql': 'snowflake_sql/rm_platform_hotel_price_changes.sql',
         'rds_target': 'rm_platform.hotel_price_changes'
+    },
+    {
+        'dwh_table': 'rm_platform.small_segment_hotel_price_changes',
+        'ref_folder': 'rm_platform_small_segment_hotel_price_changes',
+        'extract_sql': 'snowflake_sql/rm_platform_small_segment_hotel_price_changes.sql',
+        'rds_target': 'rm_platform.small_segment_hotel_price_changes'
     }
 ]
 

@@ -10,3 +10,6 @@ commit;
 drop index rm_platform.idx_hpc_city_building_bed;
 create index idx_hpc_city_building_bed on rm_platform.hotel_price_changes (city_id, building_id, beds);
 commit;
+drop index rm_platform.idx_sshpc_city_building_bed;
+create index idx_sshpc_city_building_bed on rm_platform.small_segment_hotel_price_changes (city_id, building_id, br_count);
+commit;
