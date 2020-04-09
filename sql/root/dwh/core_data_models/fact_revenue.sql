@@ -91,7 +91,6 @@ join (select distinct master_lease_id, transaction_id, currency_id from {{source
 join billing_schedule bs on t.transaction_id = bs.transaction_id
 join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
 left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id 
-where ml.master_lease_id = 3369
 group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
 
      SELECT DISTINCT

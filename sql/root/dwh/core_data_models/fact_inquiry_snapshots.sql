@@ -29,13 +29,10 @@ CASE WHEN str.state = 'booked' AND str.check_out_time <= CURRENT_TIMESTAMP() THE
     END AS inquiry_status,
 str.rental_site_id,
 r.name AS rental_site_name,
-CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'corporateinquiry'
-	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partnerinquiry'
-	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employeeinquiry'	
-     ELSE 'guest' 	
-     END AS inquiry_type,
+COALESCE(str.type, 'guest') AS inquiry_type,
 'inquiries' AS table_source,
-to_date(str.created_at) AS created_date
+to_date(str.created_at) AS created_date,
+row_number() over (partition by unit_id,concat(check_in_dt, check_out_dt), str.state order by str.updated_at desc) as row_num
 
 FROM
 {{source('flatbook','inquiries')}} str
@@ -60,11 +57,8 @@ LEFT JOIN
 ON
 str.rental_site_id = r.id
 
-WHERE
-to_date(str.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
-
 {% if is_incremental() %}
-AND
+WHERE
 str.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
 ) 
@@ -119,19 +113,37 @@ LEFT JOIN
 ON
 ltr.rental_site_id = r.id
 
-WHERE
-to_date(ltr.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
-
 {% if is_incremental() %}
-AND
+WHERE
 ltr.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
 )
 
 SELECT
-str.*
+str.inquiry_id,
+str.created_at,
+str.guest_account_id,
+str.unit_id,
+str.city_id,
+str.city,
+str.country,
+str.timezone,
+str.currency_code,
+str.check_in_dt,
+str.check_out_dt,
+str.length_of_stay,
+str.booking_id,
+str.booked_at,
+str.updated_at,
+str.inquiry_status,
+str.rental_site_id,
+str.rental_site_name,
+str.inquiry_type,
+str.table_source,
+str.created_date
 FROM
 str_inquiries str
+where str.row_num=1
 
 
 UNION
