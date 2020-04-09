@@ -9,6 +9,7 @@ WITH ue_financials AS (
 		SELECT DISTINCT
 			 unit_id
 			, date
+			,table_source
 			, SUM(CASE WHEN tx_type = 'Revenue' THEN amount_usd END) as total_rev
 				, SUM(CASE WHEN tx_type = 'Revenue' AND subcategory in ('short term','Base Fee', 'Length of Stay Discount','Member Discount', 
                                 'Hospitality Discount','Relocation','Other Fee','Promotional Discount',
@@ -48,7 +49,7 @@ WITH ue_financials AS (
 	, f.updated_at
 	FROM {{ ref('dim_unit_calendar_daily') }} uc
         LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u on u.id = uc.unit_id
-		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and to_date(f.date) = to_date(uc.date)
+		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and to_date(f.date) = to_date(uc.date) and uc.table_source=f.table_source
 
 	{% if is_incremental() %}
   WHERE updated_at_not_null::timestamp_ntz > (select dateadd('day',-1,max(updated_at_not_null::timestamp_ntz)) from {{ this }} ) 
