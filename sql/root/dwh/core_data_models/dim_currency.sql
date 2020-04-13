@@ -8,6 +8,7 @@ SELECT
 dt as date
 ,target as currency_code
 ,rate as us_exchange_rate
+,AVG(rate) OVER (partition by target ORDER BY dt ASC ROWS 29 PRECEDING) as rolling_average_rate
 FROM {{source('utils', 'currency_exchange')}}
 WHERE base = 'USD'
 
@@ -21,6 +22,7 @@ SELECT
 dt as date
 ,'USD' as currency_code
 ,1 as us_exchange_rate
+,1 as rolling_average_rate
 FROM {{source('utils', 'currency_exchange')}}
 WHERE base = 'USD'
 

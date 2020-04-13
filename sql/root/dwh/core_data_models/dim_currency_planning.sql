@@ -1,24 +1,33 @@
 {{
     config(
         materialized='incremental',
+        unique_key='primary_key'
     )
 }}
 
-with base as (select
-avg(us_exchange_rate) as us_exchange_rate
-,currency_code
-,year(date)+1 as year
-from "DWH"."CORE_DATA_MODELS"."DIM_CURRENCY"
-where year(date) <= year(current_date)-1
-group by 2,3)
-
+WITH max_date as (
 select 
+max(date) as date
+,currency_code
+from {{ref('dim_currency')}}
+group by 2),
+
+base as (
+select 
+c.date
+,c.currency_code
+,c.rolling_average_rate
+from {{ref('dim_currency')}} c
+join max_date md on c.date=md.date
+)
+
+select distinct
 d.date
 ,b.currency_code
-,b.us_exchange_rate
-from dwh.core_data_models.dim_date d
-join base b on year(d.date)=b.year
+,b.rolling_average_rate
+from base b
+join {{ref('dim_date')}} d on d.date between b.date and dateadd('year',2,current_date())
 
 {% if is_incremental() %}
-  and date > (select max(date) from {{ this }}) 
+  and d.date > (select dateadd('year',-2,max(date)) from {{ this }}) 
 {% endif %}

@@ -4,12 +4,26 @@
     )
 }}
 
+with dead_inquiry as (
+	SELECT auditable_id as inquiry_id, 
+	max(audits.created_at) as dead_date
+    
+    FROM {{ source('flatbook', 'audits') }}
+     JOIN  (SELECT * from {{source('flatbook', 'inquiries')}} WHERE booked_at is not null) i on i.id = audits.auditable_id
+    
+    WHERE auditable_type = 'Inquiry'
+        AND i.state = 'dead'
+        AND audits.audited_changes LIKE '%%state%%'
+        AND audits.audited_changes LIKE '%%dead%%'
+    GROUP BY 1
+),
 
-WITH str_inquiries AS 
+str_inquiries AS 
 
 (
 SELECT
 str.id AS inquiry_id,
+str.inquiry_dt,
 str.created_at,
 str.account_id AS guest_account_id,
 COALESCE(str.unit_id,u.id) AS unit_id,
@@ -24,18 +38,15 @@ datediff('day',str.check_in_dt,str.check_out_dt) as length_of_stay,
 str.uniq_key AS booking_id,
 str.booked_at AS booked_at,
 str.updated_at AS updated_at,
-CASE WHEN str.state = 'booked' AND str.check_out_time <= CURRENT_TIMESTAMP() THEN 'completed'
-    ELSE str.state
-    END AS inquiry_status,
+di.dead_date as cancelled_date,
+str.state,
+str.state as state_derived,
 str.rental_site_id,
 r.name AS rental_site_name,
-CASE WHEN lower(str.type) = 'corporateinquiry' THEN 'corporateinquiry'
-	 WHEN lower(str.type) = 'partnerinquiry' THEN 'partnerinquiry'
-	 WHEN lower(str.type) = 'employeeinquiry' THEN 'employeeinquiry'	
-     ELSE 'guest' 	
-     END AS inquiry_type,
+str.source as booking_mode,
+COALESCE(str.type, 'GuestInquiry') AS inquiry_type,
 'inquiries' AS table_source,
-to_date(str.created_at) AS created_date
+row_number() over (partition by unit_id,concat(check_in_dt, check_out_dt), str.state order by str.updated_at desc) as row_num
 
 FROM
 {{source('flatbook','inquiries')}} str
@@ -60,11 +71,12 @@ LEFT JOIN
 ON
 str.rental_site_id = r.id
 
-WHERE
-to_date(str.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
+LEFT JOIN dead_inquiry di 
+ON
+di.inquiry_id=str.id
 
 {% if is_incremental() %}
-AND
+WHERE
 str.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
 ) 
@@ -75,6 +87,7 @@ ltr_inquiries AS
 (
 SELECT
 ltr.id AS inquiry_id,
+ltr.signed_dt as inquiry_dt,
 ltr.created_at,
 ltr.account_id AS guest_account_id,
 COALESCE(ltr.unit_id,u.id) AS unit_id,
@@ -83,18 +96,22 @@ COALESCE(c.name,ltr.city) AS city,
 COALESCE(c.country,b.country) AS country,
 COALESCE(c.timezone,b.timezone) AS timezone,
 COALESCE(ltr.currency,c.currency) AS currency_code,
-to_date(ltr.start_dt) AS check_in_dt,
-to_date(ltr.end_dt) AS check_out_dt,
+ltr.start_dt AS check_in_dt,
+ltr.end_dt AS check_out_dt,
 datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
 ltr.uniq_key AS booking_id,
 ltr.created_at AS booked_at,
+null as cancelled_date,
 ltr.updated_at AS updated_at,
-ltr.state AS inquiry_status,
+ltr.state,
+CASE WHEN ltr.state in ('rented', 'completed') then 'booked'
+     WHEN ltr.state in ('pending') then 'on_hold'
+     ELSE ltr.state end as state_derived,
 ltr.rental_site_id,
 r.name AS rental_site_name,
+ltr.booking_mode,
 ltr.category AS inquiry_type,
-'lease_inquiries' AS table_source,
-to_date(ltr.created_at) AS created_date
+'lease_inquiries' AS table_source
 
 FROM
 {{source('flatbook','lease_inquiries')}} ltr
@@ -119,19 +136,48 @@ LEFT JOIN
 ON
 ltr.rental_site_id = r.id
 
-WHERE
-to_date(ltr.created_at::timestamp_ntz) >= '2017-01-01'  --hard coding date to exclude historical data with sparse completeness
+LEFT JOIN 
+{{source('netsuite','master_lease')}} ml 
+ON
+ltr.id = case when len(ml.master_lease_name)>4 and len(regexp_substr(ml.master_lease_name,'/.*$'))=6 then substr(regexp_substr(ml.master_lease_name,'/.*$'),3,4)
+      when len(ml.master_lease_name)=4 then ml.master_lease_name 
+      else null end::number
 
 {% if is_incremental() %}
-AND
+WHERE
 ltr.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
 )
 
 SELECT
-str.*
+str.inquiry_id,
+str.inquiry_dt,
+str.created_at,
+str.guest_account_id,
+str.unit_id,
+str.city_id,
+str.city,
+str.country,
+str.timezone,
+str.currency_code,
+str.check_in_dt,
+str.check_out_dt,
+str.length_of_stay,
+str.booking_id,
+str.booked_at,
+str.updated_at,
+str.cancelled_date,
+str.state,
+str.state_derived,
+str.rental_site_id,
+str.rental_site_name,
+str.booking_mode,
+str.inquiry_type,
+str.table_source
 FROM
 str_inquiries str
+where (str.row_num=1 and str.state = 'booked')
+  OR str.state <> 'booked'
 
 
 UNION

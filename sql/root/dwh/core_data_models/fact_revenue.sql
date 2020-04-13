@@ -29,11 +29,19 @@ WHERE RI._fivetran_deleted = FALSE
 ),
 
 currency as (
-select * from {{ref('dim_currency')}}
+select  
+date
+,currency_code
+,us_exchange_rate
+from {{ref('dim_currency')}}
 
 UNION
 
-select dcp.* from {{ref('dim_currency_planning')}} dcp
+select
+dcp.date
+,dcp.currency_code
+,dcp.rolling_average_rate as us_exchange_rate
+from {{ref('dim_currency_planning')}} dcp
 left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
 where dc.date is null 
 ),
@@ -91,7 +99,6 @@ join (select distinct master_lease_id, transaction_id, currency_id from {{source
 join billing_schedule bs on t.transaction_id = bs.transaction_id
 join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
 left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id 
-where ml.master_lease_id = 3369
 group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
 
      SELECT DISTINCT
@@ -104,8 +111,6 @@ group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
     ,i.unit_id
     ,i.booked_at
     ,rri.created_at::timestamp_ntz as bill_date
-    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
-    ,coalesce(m.event_type,'none') as booking_modification 
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
@@ -148,8 +153,6 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     ,i.unit_id
     ,i.booked_at
     ,rci.created_at::timestamp_ntz as bill_date
-    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
-    ,coalesce(m.event_type,'none') as booking_modification
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
@@ -187,16 +190,14 @@ UNION ALL-- cancellation vouchers are currently issued through a seperate system
 
     SELECT DISTINCT
     cv.id::varchar as line_item_id
-    ,'cancellation_voucher' as item_category
-    ,'cancellation_voucher' as item_type
-    ,'cancellation_voucher' as item_sub_type
-    ,'cancellation_voucher' as item_key
+    ,'cancellation voucher' as item_category
+    ,'cancellation voucher' as item_type
+    ,'cancellation voucher' as item_sub_type
+    ,'cancellation voucher' as item_key
     ,i.account_id as guest_account_id
     ,i.unit_id
     ,i.booked_at
     ,cv.cancellation_date::timestamp_ntz as bill_date
-    ,cv.cancellation_date::timestamp_ntz as booking_modified_at
-    ,cv.reason as booking_modification
     ,cv.currency as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
@@ -225,8 +226,6 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,i.unit_id
     ,i.booked_at
     ,rpi.created_at::timestamp_ntz as bill_date
-    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
-    ,coalesce(m.event_type,'none') as booking_modification 
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
@@ -272,8 +271,6 @@ UNION ALL
     ,i.unit_id
     ,i.booked_at
     ,rpi.created_at::timestamp_ntz as bill_date
-    ,coalesce(m.event_timestamp::timestamp_ntz,i.booked_at::timestamp_ntz) as booking_modified_at
-    ,coalesce(m.event_type,'none') as booking_modification
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
@@ -323,8 +320,6 @@ UNION ALL
     ,lei.unit_id
     ,i.booked_at
     ,lei.bill_date::timestamp_ntz
-    ,lei.last_modified_date::timestamp_ntz as booking_modified_at
-    ,'none' as booking_modification
     ,lei.currency as currency_code
     ,i.booking_id
     ,lei.lease_id as inquiry_id
