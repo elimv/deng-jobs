@@ -22,7 +22,7 @@ reservations as (
     , unit_id
     , inquiry_type
     , table_source
-    , inquiry_status
+    , state_derived
     , check_in_dt
     , check_out_dt
     , length_of_stay
@@ -52,12 +52,12 @@ SELECT DISTINCT
   , u.id as unit_id
   , COALESCE (
         CASE
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('guest','') THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('GuestInquiry','') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('corporate','student','residence') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'CorporateInquiry' THEN 'booked' 
-      WHEN d.date < coalesce(u.bookable_date,u.availability_start_date) and ih.status is null and ((d.date < r.check_in_dt) AND (d.date > r.check_out_dt)) then 'not available' END
+      WHEN d.date < least(u.bookable_date,u.availability_start_date, r.check_in_dt) and ih.status is null then 'not available' END
       , ih.status
       , 'available'
     ) as date_status
@@ -77,8 +77,8 @@ SELECT DISTINCT
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
-  LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between coalesce(u.sign_date,'2013-01-01') and coalesce(dateadd('year',2,u.dead_date), dateadd('year',2,current_date()))
-  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.inquiry_status in ('completed', 'booked', 'rented')
+  LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date), dateadd('year',2,current_date()))
+  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.state_derived = 'booked'
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
 
   {% if is_incremental() %}
@@ -87,14 +87,14 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (par
 
 SELECT
 *
-,CASE WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence') and date_status= 'booked' then 'st_booked'
+,CASE WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'st_booked'
       WHEN corporate_sales_booking = TRUE and date_status= 'booked' then 'lt_booked'
-      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence') and date_status= 'booked' then 'lt_booked'
-      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence') and date_status= 'available' then 'st_available'
+      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'lt_booked'
+      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') and date_status= 'available' then 'st_available'
       WHEN corporate_sales_booking = TRUE and date_status= 'available' then 'lt_available'
-      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence') and date_status= 'available' then 'lt_available'
+      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'available' then 'lt_available'
       ELSE date_status END as date_status_derived
-,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND (corporate_sales_booking = FALSE) THEN date END) over (partition by unit_id order by date) as days_on_str
+,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND (corporate_sales_booking = FALSE) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
 
 
