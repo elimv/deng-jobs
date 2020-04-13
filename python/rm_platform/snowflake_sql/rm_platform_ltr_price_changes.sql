@@ -131,8 +131,8 @@ available_units as (
       and p.target_date < u.availability_end_dt)
 
     select
-        a.target_date,
         a.unit_id,
+        a.target_date,
         p.admissable_price as price,
         a.city_id,
         a.building_id,
