@@ -168,4 +168,15 @@ sonder-snowflake-db:
       schema: CIRCLECI_TEST_SCHEMA
       threads: 4
       client_session_keep_alive: False
+    revenue:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: dwh_dev
+      warehouse: data
+      schema: revenue
+      threads: 4
+      client_session_keep_alive: True
 

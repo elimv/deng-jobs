@@ -211,6 +211,9 @@ def main():
         report_data = report.getvalue().decode('utf-8', 'ignore').split("::")[
             -1]  #splits title of report to get report name
         trustyou_raw_data = pd.read_excel(report_data, header=7, usecols="B:K")
+        if len(trustyou_raw_data) == 0:
+            LOG.error("s3_key: {} is empty".format(s3_key))
+            continue
 
         if not (trustyou_raw_data.columns == EXPECTED_COLUMN_NAMES).all():
             LOG.info("Unexpected Column Names. Format may have changed %s" %

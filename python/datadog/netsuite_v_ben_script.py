@@ -26,7 +26,9 @@ def sql_query_reader(file):
 
 def main():
     data_pull = pd.DataFrame(sql_query_reader(SQL_QUERY))
-
+    if len(data_pull) == 0:
+        LOG.info("Query returned 0 rows. Exiting")
+        return None
     ns_total_sum = 0
     ben_total_sum = 0
     for index, row in data_pull.iterrows():
