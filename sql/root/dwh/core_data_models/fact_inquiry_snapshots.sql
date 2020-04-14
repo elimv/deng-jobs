@@ -143,10 +143,13 @@ ltr.id = case when len(ml.master_lease_name)>4 and len(regexp_substr(ml.master_l
       when len(ml.master_lease_name)=4 then ml.master_lease_name 
       else null end::number
 
+WHERE ltr.id <> 8744 --open asana task to resolve this.  It's an error from a hotel takeover data migration.
+
 {% if is_incremental() %}
-WHERE
+AND
 ltr.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
+
 )
 
 SELECT
