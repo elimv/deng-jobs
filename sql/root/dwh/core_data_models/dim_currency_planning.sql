@@ -22,7 +22,8 @@ join max_date md on c.date=md.date
 )
 
 select distinct
-d.date
+concat(d.date,b.currency_code) as primary_key
+,d.date
 ,b.currency_code
 ,b.rolling_average_rate
 from base b

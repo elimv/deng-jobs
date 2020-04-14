@@ -248,7 +248,7 @@ select
  ih.state,
  ih.created_at::timestamp_ntz as created_at,
  ih.updated_at::timestamp_ntz as updated_at,
- row_number() over (partition by ih.unit_id, ih.created_at order by ih.updated_at::timestamp_ntz desc) as rn
+ row_number() over (partition by ih.unit_id, concat(to_date(ih.start_at), to_date(ih.end_at)),ih.state order by ih.updated_at::timestamp_ntz desc) as rn
 from {{source('flatbook','internal_holds')}} ih
 left join {{source('flatbook','internal_hold_types')}} iht on iht.id = ih.internal_hold_type_id
   )

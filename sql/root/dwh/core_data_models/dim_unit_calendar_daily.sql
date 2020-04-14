@@ -38,7 +38,7 @@ internal_holds as (
     , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
     , iht.name
     ,ih.state
-    , row_number() over (partition by ih.unit_id, ih.created_at order by ih.updated_at::timestamp_ntz desc) as row_num
+    , row_number() over (partition by ih.unit_id, concat(to_date(ih.start_at),to_date(ih.end_at)), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
     FROM {{source('flatbook','internal_holds')}} ih
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit')}} u on u.id = ih.unit_id
@@ -80,13 +80,15 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (par
   LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date), dateadd('year',2,current_date()))
   LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.state_derived = 'booked'
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
-
   {% if is_incremental() %}
   WHERE u.row_num = 1 and r.row_num = 1 and ih.row_num = 1
 {% endif %})
 
 SELECT
-*
+primary_key
+,date
+,unit_id
+,date_status
 ,CASE WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'st_booked'
       WHEN corporate_sales_booking = TRUE and date_status= 'booked' then 'lt_booked'
       WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'lt_booked'
@@ -94,7 +96,13 @@ SELECT
       WHEN corporate_sales_booking = TRUE and date_status= 'available' then 'lt_available'
       WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'available' then 'lt_available'
       ELSE date_status END as date_status_derived
+,max(date_status_id) as date_status_id
+,inquiry_type
+,length_of_stay
+,table_source
+,corporate_sales_booking     
 ,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND (corporate_sales_booking = FALSE) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
+GROUP BY 1,2,3,4,5,7,8,9,10
 
 

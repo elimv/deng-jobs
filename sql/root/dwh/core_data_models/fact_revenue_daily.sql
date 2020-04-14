@@ -102,6 +102,7 @@ left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
 left join {{ref('fact_inquiry')}} i on case when len(master_lease_name)>4 and len(regexp_substr(master_lease_name,'/.*$'))=6 then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
       when len(master_lease_name)=4 then master_lease_name 
       else null end::number = i.inquiry_id and i.table_source = 'lease_inquiries'
+where i.state_derived = 'booked'
 group by 1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28),
 
 currency as (
@@ -145,7 +146,7 @@ concat(fb.line_item_id, fb.inquiry_id, to_date(pw.price_dt)) as primary_key
 ,fb.created_at
 ,fb.updated_at
 from {{ref('fact_revenue')}} fb 
-join price_weight pw on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
+join price_weight pw on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inquiries'
 where pw.staynight_match=1
 and abs(pw.total)>0.05
 
@@ -174,7 +175,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d.date) < to_date(pw.check_out_dt)
-join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
+join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inquiries'
 where (pw.staynight_match=0
 or abs(pw.total)<0.05)
 
@@ -203,7 +204,7 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.updated_at
 from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
-join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source <> 'LTR'
+join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inquiries'
 where ((pw.staynight_match=0
 and pw.staynights = 0)
 or (pw.staynights = 0 and pw.staynights_pricing=0))
@@ -355,6 +356,6 @@ from financials
 left join currency fx on financials.date = fx.date and financials.currency_code = fx.currency_code
 
 {% if is_incremental() %}
-AND
+WHERE
 updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }}) 
 {% endif %}
