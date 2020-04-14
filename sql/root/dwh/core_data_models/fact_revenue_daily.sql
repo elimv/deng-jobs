@@ -51,7 +51,7 @@ and transaction_line_id <>0
 
 lease_inquiries as (
 select distinct
-concat(ml.master_lease_id,'-',bs.bill_date) as line_item_id
+concat(ml.master_lease_id,'-',bs.transaction_id,'-',bs.bill_date) as line_item_id
 ,ml.master_lease_id as invoice_id
 ,case when len(master_lease_name)>4 and len(regexp_substr(master_lease_name,'/.*$'))=6 then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
       when len(master_lease_name)=4 then master_lease_name 
@@ -63,7 +63,7 @@ concat(ml.master_lease_id,'-',bs.bill_date) as line_item_id
 ,e.sonder_unit_id::number as unit_id
 ,sum(bs.bill_net_amount_foreign) as charge_local
 ,sum(bs.bill_net_amount_foreign) as payment_local
-  ,bs.bill_net_amount_foreign/
+  ,sum(bs.bill_net_amount_foreign)/
 case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml.lease_start_date,ml.lease_end_date)
       when schedule_order = 1 and ml.lease_start_date<>bs.bill_date then datediff('day',ml.lease_start_date,bs.bill_date)
       when schedule_order = 1 and ml.lease_start_date=bs.bill_date then datediff('day',bs.bill_date,bs.next_bill_date)
@@ -103,7 +103,7 @@ left join {{ref('fact_inquiry')}} i on case when len(master_lease_name)>4 and le
       when len(master_lease_name)=4 then master_lease_name 
       else null end::number = i.inquiry_id and i.table_source = 'lease_inquiries'
 where i.state_derived = 'booked'
-group by 1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28),
+group by 1,2,3,4,5,6,7,8,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28),
 
 currency as (
 select  
@@ -234,7 +234,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 from lease_inquiries l
 join {{ref('dim_date')}} d on d.date >= l.lease_start_date and d.date < l.bill_date
-  where schedule_order = 1 and l.lease_start_date<>l.bill_date
+  where schedule_order = 1 and reverse_schedule_order <> 1 and l.lease_start_date<>l.bill_date
 
 UNION
 
@@ -261,7 +261,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 FROM lease_inquiries l
 join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
-  where (schedule_order = 1 and l.lease_start_date=l.bill_date)
+  where (schedule_order = 1 and l.lease_start_date=l.bill_date and reverse_schedule_order <> 1)
   or (schedule_order <> 1 and reverse_schedule_order <> 1)
  
 UNION
