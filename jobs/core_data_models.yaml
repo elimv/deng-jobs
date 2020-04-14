@@ -12,17 +12,13 @@ dag:
     email_on_failure: True
     email:
       - data-eng-alerts-all@sonder.com
-      - santosh.nagaral@sonder.com
-      - erica.washington@sonder.com
-      - kristin.sapelak@sonder.com
-      - binay.jena@sonder.com
-      - prabal.tiwaree@sonder.com
-      - joe.zhou@sonder.com
   tasks:
-    - task_name: run_dbt
+    - task_name: run_dwh
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target dwh  --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: run_dbt
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target cdm  --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - run_dbt
+    - run_dwh >> run_dbt
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
