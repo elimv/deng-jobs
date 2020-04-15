@@ -5,9 +5,9 @@ with unit_ids as (
     u.br_count,
     u.city_id,
     date_trunc('day',u.bookable_at)::date as bookable_at
-  from prod_repl.flatbook_public.units u
-    join prod_repl.flatbook_public.buildings b on u.building_id = b.id
-  join prod_repl.flatbook_public.cities c on u.city_id = c.id
+  from prod_repl.flatbook.units u
+    join prod_repl.flatbook.buildings b on u.building_id = b.id
+  join prod_repl.flatbook.cities c on u.city_id = c.id
   where u.life_status in ('complete','on_boarding')
         and u.bookable_at is not null
         and u.corporate_sales_booking = false
@@ -86,12 +86,21 @@ breach as (
   from sonder_metrics s
   where s.avg_month_rate > 0
 ),
+gap as (
+  select *,
+  case when (sum_month_rate-ltr_upper_bound)>.15*sum_month_rate then .15 --upper guardrail on first change is 15%
+  when (sum_month_rate-ltr_lower_bound)<-.15*sum_month_rate then -.15 --lower guardrail on first change is -15%
+  else 0 end as gap
+  from breach
+),
 ltr_nightly as (
   select *,
-  case when breach = 1 then round(ltr_upper_bound/total_available_days,0)
-  when breach = -1 then round(ltr_lower_bound/total_available_days,0)
+  case when breach = 1 and gap =.15 then round(sum_month_rate*(1-.15)/total_available_days,0)
+  when breach = 1 and gap = 0 then round(ltr_upper_bound/total_available_days,0)
+  when breach = -1 and gap = -.15 then round(sum_month_rate*(1+.15)/total_available_days,0)
+  when breach = -1 and gap = 0 then round(ltr_lower_bound/total_available_days,0)
   else 0 end as ltr_nightly
-  from breach
+  from gap
 ),
 str_post_min as (
   select
@@ -100,11 +109,7 @@ str_post_min as (
            when ltr_nightly = 0 then s.sonder_prices
            when (s.sonder_prices/s.avg_month_rate)*ltr_nightly < s.price_min then s.price_min
            else (s.sonder_prices/s.avg_month_rate)*ltr_nightly end),0) as str_post_min, -- column L
-    sum(str_post_min) over (partition by s.internal_ref,s.br_count,dba_bucket) as str_post_min_sum_check,
-    case when (str_post_min_sum_check-s.sum_month_rate)/s.sum_month_rate >.15 then .15 -- guardrail on max % price change
-          when (str_post_min_sum_check-s.sum_month_rate)/s.sum_month_rate <-.15 then -.15 -- guardrail on max % price change
-          else (str_post_min_sum_check-s.sum_month_rate)/s.sum_month_rate end as percent_change_first,
-   round(s.sum_month_rate*(1+percent_change_first),0) as str_post_min_sum
+    sum(str_post_min) over (partition by s.internal_ref,s.br_count,dba_bucket) as str_post_min_sum
   from ltr_nightly s
 ),
 str_final_prices as (
@@ -129,23 +134,26 @@ price_overview as
 from str_final_prices s
 where s.target_date <= current_date + 89
 ),
-available_units as (
+available_units as
+(
   select
       c.name as city,
       b.internal_ref,
+      u.br_count,
       u.city_id,
       u.building_id,
-      u.br_count,
       p.unit_id,
       p.target_date
   from prod_repl.dashboards.price_histories_new p
-     join prod_repl.flatbook_public.units u on p.unit_id = u.id
-     join prod_repl.flatbook_public.buildings b on u.building_id = b.id
-     join prod_repl.flatbook_public.cities c on b.city_id = c.id
+     join prod_repl.flatbook.units u on p.unit_id = u.id
+     join prod_repl.flatbook.buildings b on u.building_id = b.id
+     join prod_repl.flatbook.cities c on b.city_id = c.id
   where p.snapshot_date = (select max(snapshot_date) as snapshot_date from prod_repl.dashboards.price_histories_new)
       and p.status = 'available_days'
       and p.target_date <= '2020-07-01'
-      and p.target_date < u.availability_end_dt)
+      and p.target_date < u.availability_end_dt
+)
+
 select
   a.unit_id,
   a.target_date,
