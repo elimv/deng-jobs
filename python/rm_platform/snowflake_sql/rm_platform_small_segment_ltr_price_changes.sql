@@ -119,7 +119,6 @@ str_final_prices as (
            then price_min else str_post_min*(1+percent_change_second) end),0) as admissable_price
   from str_post_min s
 ),
-
 price_overview as
 (
   select *,
@@ -130,13 +129,12 @@ price_overview as
 from str_final_prices s
 where s.target_date <= current_date + 89
 ),
-available_units as
-(
+available_units as (
   select
       c.name as city,
+      b.internal_ref,
       u.city_id,
       u.building_id,
-      b.internal_ref,
       u.br_count,
       p.unit_id,
       p.target_date
@@ -147,18 +145,16 @@ available_units as
   where p.snapshot_date = (select max(snapshot_date) as snapshot_date from prod_repl.dashboards.price_histories_new)
       and p.status = 'available_days'
       and p.target_date <= '2020-07-01'
-      and p.target_date < u.availability_end_dt
-)
-
+      and p.target_date < u.availability_end_dt)
 select
-    a.unit_id,
-    a.target_date,
-    p.admissable_price as price,
-    a.city_id,
-    a.building_id,
-    a.br_count
+  a.unit_id,
+  a.target_date,
+  p.admissable_price as price,
+  a.city_id,
+  a.building_id,
+  a.br_count
 from available_units a
-    join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
+   join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
 where p.target_date <= '2020-07-01'
-    and abs(p.admissable_price - p.sonder_prices) < (0.15*p.sonder_prices)
+   and abs(p.admissable_price - p.sonder_prices) < (0.15*p.sonder_prices)
 group by 1,2,3,4,5,6
