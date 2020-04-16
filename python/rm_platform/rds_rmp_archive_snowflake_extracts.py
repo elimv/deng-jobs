@@ -49,6 +49,10 @@ table = [
         'table': 'automation_blackout_dates'
     },
     {
+        'sql_query': 'snowflake_sql/rm_platform_ltr_pricing_limits.sql',
+        'table': 'ltr_pricing_limits'
+    },
+    {
         'sql_query': 'snowflake_sql/rategain_hotel_rates.sql',
         'table': 'hotel_rates'
     },
@@ -67,14 +71,6 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_yoy_airdna_occupancy_change.sql',
         'table': 'yoy_airdna_occupancy_change'
-    },
-    {
-        'sql_query': 'snowflake_sql/rm_platform_ltr_price_changes.sql',
-        'table': 'ltr_price_changes'
-    },
-    {
-        'sql_query': 'snowflake_sql/rm_platform_small_segment_ltr_price_changes.sql',
-        'table': 'small_segment_ltr_price_changes'
     }
 ]
 

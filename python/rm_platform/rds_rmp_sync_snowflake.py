@@ -178,6 +178,12 @@ sql_extract = [
         'rds_source': 'rm_platform.unit_occupancy_calendar'
     },
     {
+        'ref_folder': 'rds_snowflake_sync_small_segment_ltr_price_changes',
+        'extract_sql': 'rds_sql/rds_snowflake_small_segment_ltr_price_changes.sql',
+        'schema': 'rds_sql/schemas/small_segment_ltr_price_changes.json',
+        'rds_source': 'rm_platform.small_segment_ltr_price_changes'
+    },
+    {
         'ref_folder': 'rds_snowflake_sync_rates',
         'extract_sql': 'rds_sql/rds_public_rates.sql',
         'schema': 'rds_sql/schemas/rates.json',
