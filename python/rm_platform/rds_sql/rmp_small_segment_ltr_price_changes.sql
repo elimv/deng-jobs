@@ -46,7 +46,7 @@ availability as (select target_date,
   case when (target_date::date - current_date::date)<=29 then 30
        when (target_date::date - current_date::date)<=59 then 60
        when (target_date::date - current_date::date)<=89 then 90 else 0 end as dba_bucket_av,
-  case when total_occupancy_t_0/total_availability_t_0 = 1 then 0 else 1 end as blocked_days --100% Occupancy days
+  case when total_occupancy_t_0/total_availability_t_0 = 1 then 0 else 1 end as blocked_days --100 pct Occupancy days
   from sonder_agg
   where total_availability_t_0 !=0
 ),
@@ -103,8 +103,8 @@ breach as (
 ),
 gap as (
   select *,
-  case when (sum_month_rate-ltr_upper_bound)>.15*sum_month_rate then .15 --upper guardrail on first change is 15%
-  when (sum_month_rate-ltr_lower_bound)<-.15*sum_month_rate then -.15 --lower guardrail on first change is -15%
+  case when (sum_month_rate-ltr_upper_bound)>.15*sum_month_rate then .15 --upper guardrail on first change is 15 pct
+  when (sum_month_rate-ltr_lower_bound)<-.15*sum_month_rate then -.15 --lower guardrail on first change is -15 pct
   else 0 end as gap
   from breach
 ),
