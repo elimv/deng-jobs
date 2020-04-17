@@ -45,6 +45,7 @@ select distinct
 d.date
 ,b.currency_code
 ,b.rolling_average_rate as us_exchange_rate
+,b.rolling_average_rate
 from base b
 join {{ref('dim_date')}} d on d.date < b.date and d.date >= dateadd('month',-19,b.date)
 
@@ -54,9 +55,10 @@ select
 date
 ,currency_code
 ,us_exchange_rate
+,rolling_average_rate
 from raw
 
 
 {% if is_incremental() %}
-  and dt > (select max(date) from {{ this }}) 
+  where date > (select max(date) from {{ this }}) 
 {% endif %}

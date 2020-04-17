@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='primary_key' 
+        materialized='table'
     )
 }}
 
@@ -27,7 +26,7 @@ reservations as (
     , check_out_dt
     , length_of_stay
     , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
-    FROM {{ref('fact_inquiry')}}), -- This is a duplicate inquiry from an issue with Homeaway.  Best way to maintain unique contraint of primary key is to remove it. 
+    FROM {{ref('fact_inquiry')}}), 
 
 internal_holds as (
     SELECT
@@ -57,7 +56,8 @@ SELECT DISTINCT
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'CorporateInquiry' THEN 'booked' 
-      WHEN d.date < least(u.bookable_date,u.availability_start_date, r.check_in_dt) and ih.status is null then 'not available' END
+      WHEN d.date < least(u.bookable_date,u.availability_start_date, r.check_in_dt) and ih.status is null then 'not available' 
+      WHEN d.date > greatest(u.dead_date, r.check_out_dt) and ih.status is null then 'not available' END
       , ih.status
       , 'available'
     ) as date_status

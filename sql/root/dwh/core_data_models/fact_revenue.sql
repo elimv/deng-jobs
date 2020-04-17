@@ -44,66 +44,7 @@ dcp.date
 from {{ref('dim_currency_planning')}} dcp
 left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
 where dc.date is null 
-),
-
-billing_schedule as (
-select distinct
-  transaction_id
-  ,sum(bill_net_amount_foreign) as bill_net_amount_foreign
-  ,bill_date
-  ,row_number() over (partition by transaction_id order by bill_date asc) as schedule_order
-  ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
-  ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
-    ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
-  from {{source('netsuite','billing_schedule')}}
-  where _fivetran_deleted = FALSE
-and transaction_line_id <>0
-    group by 1,3
-),
-
-lease_inquiries as (
-select distinct
-concat(ml.master_lease_id,'-',bs.bill_date) as primary_key
-,ml.master_lease_id
-,case when len(master_lease_name)>4 and len(regexp_substr(master_lease_name,'/.*$'))=6 then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
-      when len(master_lease_name)=4 then master_lease_name 
-      else null end::number as lease_id 
-,ml.master_lease_name
-,ml.lease_signing_date
-,ml.lease_start_date
-,ml.lease_end_date
-,e.sonder_unit_id::number as unit_id
-,sum(bs.bill_net_amount_foreign) as bill_net_amount_foreign
-,c.symbol as currency
-,bs.schedule_order
-,coalesce(bs.last_bill_date, ml.lease_start_date) as last_bill_date
-,bs.bill_date
-,coalesce(bs.next_bill_date, ml.lease_end_date) as next_bill_date
-,case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml.lease_start_date,ml.lease_end_date)
-      when schedule_order = 1 and ml.lease_start_date<>bs.bill_date then datediff('day',ml.lease_start_date,bs.bill_date)
-      when schedule_order = 1 and ml.lease_start_date=bs.bill_date then datediff('day',bs.bill_date,bs.next_bill_date)
-      when reverse_schedule_order=1 and bs.bill_date=ml.lease_end_date then 1
-      when reverse_schedule_order=1 and bs.bill_date<>ml.lease_end_date then datediff('day',bs.bill_date, ml.lease_end_date) 
-      else datediff('day',bs.bill_date, bs.next_bill_date) end as days
-/*,bs.bill_net_amount_foreign/
-case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',ml.lease_start_date,ml.lease_end_date)
-      when schedule_order = 1 and ml.lease_start_date<>bs.bill_date then datediff('day',ml.lease_start_date,bs.bill_date)
-      when schedule_order = 1 and ml.lease_start_date=bs.bill_date then datediff('day',bs.bill_date,bs.next_bill_date)
-      when reverse_schedule_order=1 and bs.bill_date=ml.lease_end_date then 1
-      when reverse_schedule_order=1 and bs.bill_date<>ml.lease_end_date then datediff('day',bs.bill_date, ml.lease_end_date) 
-      else datediff('day',bs.bill_date, bs.next_bill_date) end as daily_rate*/
- ,ml.last_modified_date     
-from {{source('netsuite','master_lease')}} ml
-join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
-join (select distinct master_lease_id, transaction_id, currency_id from {{source('netsuite','transactions')}} where transaction_type = 'Sales Order') t on ml.master_lease_id = t.master_lease_id
-join billing_schedule bs on t.transaction_id = bs.transaction_id
-join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
-left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id 
-left join {{ref('fact_inquiry')}} i on i.inquiry_id = case when len(master_lease_name)>4 and len(regexp_substr(master_lease_name,'/.*$'))=6 then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
-      when len(master_lease_name)=4 then master_lease_name 
-      else null end::number  and i.table_source = 'lease_inquiries'
-where i.state_derived = 'booked'
-group by 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16)
+)
 
      SELECT DISTINCT
     li.id::varchar as line_item_id
@@ -315,30 +256,28 @@ UNION ALL
     UNION ALL
 
     SELECT DISTINCT -- lease_inquiries
-    lei.primary_key as line_item_id
+    lei.line_item_id
     ,'lease payment' as item_category
-    ,'lease payment' as item_type
-    ,'lease payment' as item_sub_type
-    ,'lease payment' as item_key
-    ,i.guest_account_id
+    ,lei.item_type as item_type
+    ,lei.item_type as item_sub_type
+    ,lei.item_type as item_key
+    ,lei.guest_account_id
     ,lei.unit_id
-    ,i.booked_at
+    ,lei.booked_at
     ,lei.bill_date::timestamp_ntz
-    ,lei.currency as currency_code
-    ,i.booking_id
-    ,lei.lease_id as inquiry_id
-    ,lei.master_lease_id as invoice_id
-    ,bill_net_amount_foreign as charge_local
-    ,bill_net_amount_foreign as payment_local
+    ,lei.currency_code
+    ,lei.booking_id
+    ,lei.inquiry_id
+    ,lei.invoice_id
+    ,lei.net_amount_foreign as charge_local
+    ,lei.net_amount_foreign as payment_local
     ,'lease_inquiries' as table_source
-    ,case when lei.bill_date < current_date() then 'paid'
-          else 'scheduled' end as invoice_state
-    ,'none' as refund_state
-    ,'lease sales order' as invoice_type 
-    ,LEAST(lei.lease_start_date::timestamp_ntz,lei.last_modified_date::timestamp_ntz) as created_at
-    ,lei.last_modified_date::timestamp_ntz as updated_at
-    from lease_inquiries lei
-    left join {{ref('fact_inquiry')}} i on lei.lease_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+    ,lei.invoice_state
+    ,lei.refund_state
+    ,lei.invoice_type 
+    ,lei.created_at
+    ,lei.updated_at
+    from prod_repl.netsuite_modeled.fact_lease_inquiries lei
 
 
 
