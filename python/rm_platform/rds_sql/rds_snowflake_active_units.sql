@@ -9,5 +9,5 @@ select
 	internal_ref,
 	address,
 	location_id,
-	current_date as snapshot_date
+	current_date as load_date
 from rm_platform.active_units

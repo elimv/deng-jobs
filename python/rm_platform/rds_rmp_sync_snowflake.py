@@ -26,6 +26,7 @@ S3_FOLDER = "rm_platform_rds_to_snowflake"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER ',' CSV HEADER"
 TRUNCATE_SQL = "TRUNCATE TABLE {}"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
+DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE {} = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 RMP_RDS = PostgresHook(login=RMP_RDS_USER,
@@ -132,6 +133,8 @@ def _s3_to_snowflake(db_env, s3_location):
                          aws_session_token=aws_creds[2],
                          compression='NONE')
     LOG.info("Staging table loaded...")
+    LOG.info("Deleting CURRENT DATE records... " + DELETE_CURR_DATE_SQL.format(target_table, load_field))
+    DWH.execute(DELETE_CURR_DATE_SQL.format(target_table, load_field))
     LOG.info("Executing... " + INSERT_TABLE_SQL.format(target_table, staging_table))
     DWH.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
     LOG.info("Target table " + target_table + " loaded...")
@@ -151,55 +154,64 @@ sql_extract = [
         'ref_folder': 'rds_snowflake_sync_active_units',
         'extract_sql': 'rds_sql/rds_snowflake_active_units.sql',
         'schema': 'rds_sql/schemas/active_units.json',
-        'rds_source': 'rm_platform.active_units'
+        'rds_source': 'rm_platform.active_units',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_airdna_cities',
         'extract_sql': 'rds_sql/rds_snowflake_airdna_cities.sql',
         'schema': 'rds_sql/schemas/airdna_cities.json',
-        'rds_source': 'rm_platform.airdna_cities'
+        'rds_source': 'rm_platform.airdna_cities',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_d360_occupancy',
         'extract_sql': 'rds_sql/rds_snowflake_d360_occupancy.sql',
         'schema': 'rds_sql/schemas/d360_occupancy.json',
-        'rds_source': 'demand360.d360_occupancy'
+        'rds_source': 'demand360.d360_occupancy',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_occupancy_snapshots',
         'extract_sql': 'rds_sql/rds_snowflake_occupancy_snapshots.sql',
         'schema': 'rds_sql/schemas/occupancy_snapshots.json',
-        'rds_source': 'rm_platform.occupancy_snapshots'
+        'rds_source': 'rm_platform.occupancy_snapshots',
+        'load_column': 'snapshot_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_unit_occupancy_calendar',
         'extract_sql': 'rds_sql/rds_snowflake_unit_occupancy_calendar.sql',
         'schema': 'rds_sql/schemas/unit_occupancy_calendar.json',
-        'rds_source': 'rm_platform.unit_occupancy_calendar'
+        'rds_source': 'rm_platform.unit_occupancy_calendar',
+        'load_column': 'data_freshness'
     },
     {
         'ref_folder': 'rds_snowflake_sync_small_segment_ltr_price_changes',
         'extract_sql': 'rds_sql/rds_snowflake_small_segment_ltr_price_changes.sql',
         'schema': 'rds_sql/schemas/small_segment_ltr_price_changes.json',
-        'rds_source': 'rm_platform.small_segment_ltr_price_changes'
+        'rds_source': 'rm_platform.small_segment_ltr_price_changes',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_rates',
         'extract_sql': 'rds_sql/rds_public_rates.sql',
         'schema': 'rds_sql/schemas/rates.json',
-        'rds_source': 'public.rates'
+        'rds_source': 'public.rates',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_rate_capabilities',
         'extract_sql': 'rds_sql/rds_public_rate_capabilities.sql',
         'schema': 'rds_sql/schemas/rate_capabilities.json',
-        'rds_source': 'public.rate_capabilities'
+        'rds_source': 'public.rate_capabilities',
+        'load_column': 'load_date'
     },
     {
         'ref_folder': 'rds_snowflake_sync_collection_channel_rates',
         'extract_sql': 'rds_sql/rds_public_collection_channel_rates.sql',
         'schema': 'rds_sql/schemas/collection_channel_rates.json',
-        'rds_source': 'public.collection_channel_rates'
+        'rds_source': 'public.collection_channel_rates',
+        'load_column': 'load_date'
     }
     ]
 
@@ -212,6 +224,7 @@ for entry in sql_extract:
     schema = json.loads(_read_file(dir_path, schema_path)) #dict datatype
     namespace, table = entry['rds_source'].split('.')
     target_tablespace = SF_SYNC_SCHEMA + '.' + table
+    load_field = entry['load_column']
     file_name = namespace + '_' + table + '_' + execution_date + '.csv'
     file_path = dir_path + '/' + file_name
     s3_folder_ref = execution_date + '/' + entry['ref_folder']

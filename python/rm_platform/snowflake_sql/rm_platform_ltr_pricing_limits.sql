@@ -4,7 +4,7 @@ select
     building_ref,
     br_count,
     nvl(rent,0) as rent,
-    ltr_price,
+    nvl(ltr_price,0) as ltr_price,
     ltr_floor,
     ym_upper_limit,
     ym_lower_limit

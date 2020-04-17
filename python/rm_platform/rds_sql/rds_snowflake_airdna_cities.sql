@@ -25,5 +25,5 @@ select
 	hours_notice_to_book,
 	is_test,
 	slack_channel_name,
-	current_date as snapshot_date
+	current_date as load_date
 from rm_platform.airdna_cities
