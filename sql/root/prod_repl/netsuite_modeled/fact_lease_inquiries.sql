@@ -20,6 +20,9 @@ select distinct
   from {{source('netsuite','master_lease')}} ml
 left join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
   left join {{source('netsuite','tenant_details')}} td on ml.master_lease_id=td.master_lease_id
+  where ml._fivetran_deleted=FALSE
+  and e._fivetran_deleted=FALSE
+  and td._fivetran_deleted=FALSE
 ),
 
 billing_schedule as (
@@ -34,6 +37,7 @@ select distinct
   from {{source('netsuite','billing_schedule')}}
   where _fivetran_deleted = FALSE
 and transaction_line_id <>0
+and _fivetran_deleted=FALSE
     group by 1,3
 ),
 
@@ -44,7 +48,7 @@ sales_order as (
   t.trandate,
   abs(sum(tl.tax)) as tax,
   abs(sum(tl.base_fee)) as base_fee,
-  abs(sum(tl.tax)/sum(tl.base_fee)) as tax_rate,
+  case when sum(tl.base_fee) = 0 then 0 else abs(sum(tl.tax)/sum(tl.base_fee)) end as tax_rate,
   c.symbol as currency_code,
     case when sn.value_new is null then t.status else sn.value_new end as so_status
   from {{source('netsuite','transactions')}} t
@@ -54,7 +58,8 @@ sales_order as (
     case when i.item_id = 262 then tl.net_amount_foreign else 0 end as base_fee,
     tl.transaction_id,
     i.displayname
-   from {{source('netsuite','transaction_lines')}} tl left join {{source('netsuite','items')}} i on tl.item_id = i.item_id) tl
+   from {{source('netsuite','transaction_lines')}} tl left join {{source('netsuite','items')}} i on tl.item_id = i.item_id
+   where  i._fivetran_deleted=FALSE) tl
   on t.transaction_id = tl.transaction_id
 left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   left join (select value_new, transaction_id from {{source('netsuite','system_notes')}} where value_new ilike '%early termination%') sn on t.transaction_id=sn.transaction_id
@@ -62,9 +67,9 @@ left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   where transaction_type = 'Sales Order'
    and t.master_lease_id is not null
 and displayname is not null
-  group by 1,2,3,7,8
-  having sum(tl.base_fee)<0
-order by t.master_lease_id),
+and tax._fivetran_deleted=FALSE
+and t._fivetran_deleted=FALSE
+  group by 1,2,3,7,8),
 
 invoice as (
   select distinct 
@@ -86,19 +91,21 @@ invoice as (
           t.transaction_id,
           t.created_from_id,
           t.trandate,
-          row_number() over (partition by t.master_lease_id order by t.trandate asc) as schedule_order,
-          row_number() over (partition by t.master_lease_id order by t.trandate desc) as reverse_schedule_order,
-          lag(t.trandate,-1) over (partition by t.master_lease_id order by t.trandate desc) as last_bill_date,
-          lag(t.trandate,1) over (partition by t.master_lease_id order by t.trandate desc) as next_bill_date,
+          row_number() over (partition by t.created_from_id order by t.trandate asc) as schedule_order,
+          row_number() over (partition by t.created_from_id order by t.trandate desc) as reverse_schedule_order,
+          lag(t.trandate,-1) over (partition by t.created_from_id order by t.trandate desc) as last_bill_date,
+          lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
           from {{source('netsuite','transactions')}} t
           where transaction_type = 'Invoice'
-          and t.created_from_id is not null) t
+          and t.created_from_id is not null
+          and t._fivetran_deleted=FALSE) t
   join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
   left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
   left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
+  and i._fivetran_deleted = FALSE
 ),
 
 credit_memo as (
@@ -121,19 +128,21 @@ credit_memo as (
           t.transaction_id,
           t.created_from_id,
           t.trandate,
-          row_number() over (partition by t.master_lease_id order by t.trandate asc) as schedule_order,
-          row_number() over (partition by t.master_lease_id order by t.trandate desc) as reverse_schedule_order,
-          lag(t.trandate,-1) over (partition by t.master_lease_id order by t.trandate desc) as last_bill_date,
-          lag(t.trandate,1) over (partition by t.master_lease_id order by t.trandate desc) as next_bill_date,
+          row_number() over (partition by t.created_from_id order by t.trandate asc) as schedule_order,
+          row_number() over (partition by t.created_from_id order by t.trandate desc) as reverse_schedule_order,
+          lag(t.trandate,-1) over (partition by t.created_from_id order by t.trandate desc) as last_bill_date,
+          lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
           from {{source('netsuite','transactions')}} t
           where transaction_type = 'Credit Memo'
-          and t.created_from_id is not null) t
+          and t.created_from_id is not null 
+    and t._fivetran_deleted = FALSE) t
   join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
   left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
   left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
+  and i._fivetran_deleted = FALSE
 ),
  
  financials as (
@@ -219,16 +228,17 @@ join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_dat
 where cm.created_from_id is not null)
 
 select distinct
-/*net_amount_foreign/
-case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
-      when schedule_order = 1 and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
+net_amount_foreign/
+case when master_lease_id = 4772 then 1 --cancellation penalty that wasn't processed accurately
+      when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
+      when (schedule_order = 1 or f.next_bill_date=f.bill_date) and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
       when schedule_order = 1 and f.check_in_dt=f.bill_date then datediff('day',f.bill_date,f.next_bill_date)
       when reverse_schedule_order=1 and f.bill_date=f.check_out_dt then 1
-      when reverse_schedule_order=1 and f.bill_date<>f.check_out_dt then datediff('day',f.bill_date, f.check_out_dt)
-      when datediff('day',f.bill_date, f.next_bill_date) = 0 then 1 
-      else datediff('day',f.bill_date, f.next_bill_date) end as daily_rate,*/
-case when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
-      when schedule_order = 1 and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
+      when reverse_schedule_order=1 and f.bill_date<>f.check_out_dt then datediff('day',f.bill_date, f.check_out_dt) 
+      else datediff('day',f.bill_date, f.next_bill_date) end as daily_rate,
+case  when master_lease_id = 4772 then 1 --cancellation penalty that wasn't processed accurately
+      when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
+      when (schedule_order = 1 or f.next_bill_date=f.bill_date) and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
       when schedule_order = 1 and f.check_in_dt=f.bill_date then datediff('day',f.bill_date,f.next_bill_date)
       when reverse_schedule_order=1 and f.bill_date=f.check_out_dt then 1
       when reverse_schedule_order=1 and f.bill_date<>f.check_out_dt then datediff('day',f.bill_date, f.check_out_dt) 
