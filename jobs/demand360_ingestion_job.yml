@@ -7,9 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: True
+    page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: True
+    email_on_failure: {{ env.email_on_failure }}
     email:
       - david.kang@sonder.com
       - dhruv.tyagi@sonder.com
@@ -32,4 +32,4 @@ dag:
     - SNOWFLAKE_PASSWORD
     - PRICING_DB_USER
     - PRICING_DB_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}

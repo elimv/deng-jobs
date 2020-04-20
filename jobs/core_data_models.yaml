@@ -6,20 +6,20 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner: Data Engineering
-    page_on_failure: False
+    page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
-    email_on_failure: True
+    email_on_failure: {{ env.email_on_failure }}
     email:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_dwh
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target dwh  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.dwh_target }}  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: run_dbt
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target cdm  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.cdm_target }}  --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - run_dwh >> run_dbt
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}

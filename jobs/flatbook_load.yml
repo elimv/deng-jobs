@@ -15,15 +15,15 @@ dag:
     - task_name: load_flatbook
       command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py -W 10"'
     - task_name: dashboards
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod_repl_dev --vars ''db_name: prod_repl_dev'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - load_flatbook
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - SOURCE_DATABASE: PROD_REPL
-    - SOURCE_SCHEMA: FLATBOOK_PUBLIC
-    - TARGET_DATABASE: PROD_REPL_DEV
-    - TARGET_SCHEMA: FLATBOOK
-    - DWH: DWH_DEV
-    - CONFIG_ENV: prod
+    - SOURCE_DATABASE: {{ env.source_database }}
+    - SOURCE_SCHEMA: {{ env.source_schema }}
+    - TARGET_DATABASE: {{ env.target_database }}
+    - TARGET_SCHEMA: {{ env.target_schema }}
+    - DWH: {{ env.dwh }}
+    - CONFIG_ENV: {{ env.config_env}}

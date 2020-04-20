@@ -1,0 +1,18 @@
+---
+staging:
+    source_database: PROD_REPL
+    source_schema: FLATBOOK_PUBLIC
+    target_database: PROD_REPL_DEV
+    target_schema: FLATBOOK
+    dwh: DWH_DEV
+    config_env: dev
+    target: prod_repl_dev
+
+production:
+    source_database: PROD_REPL
+    source_schema: FLATBOOK_PUBLIC
+    target_database: PROD_REPL
+    target_schema: FLATBOOK
+    dwh: DWH
+    config_env: prod
+    target: prod_repl

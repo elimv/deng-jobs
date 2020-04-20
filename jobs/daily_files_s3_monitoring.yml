@@ -7,9 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: True
+    page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: True
+    email_on_failure: {{ env.email_on_failure }}
     email:
       - data-eng-alerts-all@sonder.com
   tasks:
@@ -20,4 +20,4 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}
