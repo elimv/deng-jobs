@@ -225,8 +225,8 @@ from master_lease ml
 join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date <=i.check_out_dt
  join invoice iv on iv.created_from_id = s.transaction_id and iv.trandate=s.trandate
  join credit_memo cm on cm.created_from_id = iv.transaction_id and iv.trandate=cm.trandate
-where cm.created_from_id is not null)
-
+where cm.created_from_id is not null),
+netsuite_data as (
 select distinct
 net_amount_foreign/
 case when master_lease_id = 4772 then 1 --cancellation penalty that wasn't processed accurately
@@ -245,3 +245,49 @@ case  when master_lease_id = 4772 then 1 --cancellation penalty that wasn't proc
       else datediff('day',f.bill_date, f.next_bill_date) end as days
 ,f.*
 from financials f
+),
+lease_inquiry_data as (
+  select
+     case
+        when lease_duration = 0 then rent_paid
+        else rent_paid/lease_duration end 
+      as daily_rate,
+    lease_duration as days,
+    concat(coalesce(l.id,0),'-',coalesce(l.start_dt,'1900-01-01')) as line_item_id,
+    l.rent_paid as total_lease_amount,
+    0 as total_lease_taxes,
+    l.rent_paid as net_amount_foreign,
+    currency as currency_code,
+    l.id as master_lease_id,
+    l.id as inquiry_id,
+    start_dt as  check_in_dt,
+    end_dt as  check_out_dt,
+    l.unit_id,
+    'lease inquiry' as item_type,
+    l.id as item_id,
+    1 as schedule_order,
+    1 as reverse_schedule_order,
+    l.start_dt as last_bill_date,
+    l.start_dt as bill_date,
+    l.end_dt as next_bill_date,
+    'closed' as invoice_state,
+    l.account_id as guest_account_id,
+    l.id::text as booking_id,
+    l.id as invoice_id,
+    l.created_at as booked_at,
+    l.state,
+    'lease_inquiries' as table_source,
+    'none'  as refund_state,
+    'lease inquiry' as invoice_type,
+    l.created_at,
+    l.updated_at
+  from flatbook.lease_inquiries l
+  left join "PROD_REPL"."NETSUITE_MODELED"."FACT_LEASE_INQUIRIES" li on li.inquiry_id = l.id
+  where l.state in ('completed','rented')
+  and li.inquiry_id is null
+  order by l.created_at
+)
+select * from netsuite_data
+union
+select * from lease_inquiry_data
+
