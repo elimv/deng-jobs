@@ -37,7 +37,7 @@
     , f.unit_id
     , 'Revenue' as tx_type
     , 'booking' as category
-    , case when i.cancelled_date is not null then 'cancellation revenue'
+    , case when i.state = 'dead' then 'cancellation revenue'
            when f.item_type = 'Cleaning Fee' then 'cleaning revenue'
            else f.item_type end as subcategory
     , f.item_type as title
