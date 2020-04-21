@@ -248,11 +248,8 @@ from financials f
 ),
 lease_inquiry_data as (
   select
-     case
-        when lease_duration = 0 then rent_paid
-        else rent_paid/lease_duration end 
-      as daily_rate,
-    lease_duration as days,
+    datediff('day',start_dt, end_dt) as daily_rate,
+    datediff('day',start_dt, end_dt)  as days,
     concat(coalesce(l.id,0),'-',coalesce(l.start_dt,'1900-01-01')) as line_item_id,
     l.rent_paid as total_lease_amount,
     0 as total_lease_taxes,
