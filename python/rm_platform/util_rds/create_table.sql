@@ -996,5 +996,7 @@ rent	numeric(38,0),
 ltr_price	numeric(38,0),
 ltr_floor	numeric(38,0),
 ym_upper_limit	numeric(38,2),
-ym_lower_limit	numeric(38,2)
+ym_lower_limit	numeric(38,2),
+dba_lower_limit numeric(38,0),
+dba_upper_limit numeric(38,0)
 );
