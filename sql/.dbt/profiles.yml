@@ -56,7 +56,7 @@ sonder-snowflake-db:
       role: sysadmin
       database: dwh_dev
       warehouse: data
-      schema: core_data_models_dev
+      schema: core_data_models_joe
       threads: 4
       client_session_keep_alive: True
     dwh:

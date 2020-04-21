@@ -26,8 +26,10 @@
         ,'TRUE' as let_data 
 
   FROM dwh.core_data_models.unit_economic_transactions_history_snapshot ueh
+  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id
   LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
-  WHERE fb.inquiry_id is null 
+  WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
+      and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
 
   UNION ALL
@@ -54,7 +56,8 @@
     , 'FALSE' as let_data
   FROM {{ref('fact_revenue_daily')}} f
   LEFT JOIN {{ref('fact_inquiry')}} i on f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
-  where f.table_source = 'inquiries'  
+  where f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%'
+        and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
   -- LTR data from NetSuite 
   UNION ALL 
@@ -77,8 +80,9 @@
     , l.daily_charge_usd as amount_usd
     , l.table_source
     , 'FALSE' as let_data
-  FROM {{ref('fact_revenue_daily')}} l 
-  WHERE l.table_source = 'lease_inquiries'
+  FROM {{ref('fact_revenue_daily')}} l
+  JOIN {{ref('fact_inquiry')}} i on f.inquiry_id = i.inquiry_id
+  WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
 {% if is_incremental() %}
   AND updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
