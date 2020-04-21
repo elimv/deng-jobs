@@ -9,7 +9,7 @@ with dead_inquiry as (
 	max(audits.created_at) as dead_date
     
     FROM {{ source('flatbook', 'audits') }}
-     JOIN  (SELECT * from {{source('flatbook', 'inquiries')}} WHERE booked_at is not null) i on i.id = audits.auditable_id
+     JOIN  {{source('flatbook', 'inquiries')}} i on i.id = audits.auditable_id
     
     WHERE auditable_type = 'Inquiry'
         AND i.state = 'dead'
@@ -44,7 +44,8 @@ str.state as state_derived,
 str.rental_site_id,
 r.name AS rental_site_name,
 str.source as booking_mode,
-COALESCE(str.type, 'GuestInquiry') AS inquiry_type,
+CASE WHEN COALESCE(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
+     ELSE COALESCE(str.type, 'GuestInquiry') END AS inquiry_type,
 'inquiries' AS table_source,
 row_number() over (partition by unit_id,concat(check_in_dt, check_out_dt), str.state order by str.updated_at desc) as row_num
 
