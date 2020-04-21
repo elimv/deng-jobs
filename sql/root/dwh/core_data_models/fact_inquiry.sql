@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='inquiry_id'
+        materialized='table'
     )
 }}
 
