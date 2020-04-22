@@ -9,8 +9,8 @@ models:
         - name: date_status_adj
           description: Status of a unit.  For example, if a unit is booked, available, or on internal hold.  This column also indicates if a unit is long term or short term, using recently adjusted logic.
 
-        - name: 
-          description:
+        - name: test_column_1
+          description: test description
 
-        - name: 
-          description:
+        - name: test_column_2
+          description: test description
