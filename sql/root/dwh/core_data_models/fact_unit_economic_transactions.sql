@@ -64,7 +64,11 @@
     , l.unit_id
     , 'Revenue' as tx_type
     , 'booking' as category
-    , 'corporate' as subcategory
+    , case when i.state = 'dead' then 'cancellation revenue'
+       when l.item_type ilike '%cleaning revenue%' then 'cleaning revenue'
+       when l.item_type ilike '%base fee%' or l.item_type ilike '%base revenue%' then 'base fee'
+       when l.item_type ilike '%tax%' then 'tax'
+       else l.item_type end as subcategory
     , 'corporate' as title
     , l.daily_charge_local as amount_local
     , l.currency_code as currency 
@@ -77,6 +81,7 @@
     , l.table_source
     , 'FALSE' as let_data
   FROM {{ref('fact_revenue_daily')}} l 
+    LEFT JOIN {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
   WHERE l.table_source = 'lease_inquiries'
 
 {% if is_incremental() %}
