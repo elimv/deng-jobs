@@ -2,7 +2,7 @@
     config(
         materialized='table'
 )}}
-  
+
 
 with master_lease as (
 select distinct
@@ -282,6 +282,7 @@ lease_inquiry_data as (
   left join "PROD_REPL"."NETSUITE_MODELED"."FACT_LEASE_INQUIRIES" li on li.inquiry_id = l.id
   where l.state in ('completed','rented')
   and li.inquiry_id is null
+  and l.created_at <= '2019-09-01' -- inquiries greater that this date should come from netsuite
   order by l.created_at
 )
 select * from netsuite_data
