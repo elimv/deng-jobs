@@ -37,7 +37,7 @@ internal_holds as (
     , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
     , iht.name
     ,ih.state
-    , row_number() over (partition by ih.unit_id, concat(to_date(ih.start_at),to_date(ih.end_at)), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
+    , row_number() over (partition by ih.unit_id, concat(to_date(convert_timezone(u.timezone,'UTC',start_at::timestamp_ntz)),to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz))), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
     FROM {{source('flatbook','internal_holds')}} ih
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit')}} u on u.id = ih.unit_id
