@@ -151,8 +151,9 @@ AND
 ltr.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }}) 
 {% endif %}
 
-)
+),
 
+base as (
 SELECT
 str.inquiry_id,
 str.inquiry_dt,
@@ -190,4 +191,23 @@ SELECT
 ltr.*
 
 FROM
-ltr_inquiries ltr
+ltr_inquiries ltr),
+
+revenue as (
+SELECT
+inquiry_id
+,table_source
+,sum(daily_charge_local) as total_local
+,sum(daily_charge_usd) as total_usd
+FROM {{ref('fact_revenue_daily')}}
+GROUP BY 1,2
+)
+
+SELECT
+base.*
+,revenue.total_local
+,revenue.total_usd
+FROM base
+LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
+
+

@@ -18,7 +18,8 @@ bp.price_dt
 ,i.check_in_dt
 ,i.check_out_dt
 ,i.state
-,case when count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt) then 0 else 1 end as staynight_match
+,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt)) or
+       (bp.price_dt not between i.check_in_dt and i.check_out_dt) then 0 else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
 right join (select distinct 
              i.id
