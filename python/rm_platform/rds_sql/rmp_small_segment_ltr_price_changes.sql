@@ -94,6 +94,8 @@ sonder_metrics as (
   where av.total_available_days != 0
   --and sonder_prices !=0 (snowflake query part- column names carry over as-is)
   and case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end !=0
+  and s.target_date - current_date >= l.dba_lower_limit
+  and s.target_date - current_date <= l.dba_upper_limit
 ),
 breach as (
   select s.*,
