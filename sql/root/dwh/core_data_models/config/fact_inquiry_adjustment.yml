@@ -1,0 +1,46 @@
+version: 2
+
+models:
+
+  - name: fact_inquiry_adjustment
+    description: This table contains information related to an inquiry's change in status resulting in a cancellation or relocation.
+    
+    columns:
+        - name: parent_inquiry_id
+          description: inquiry identifier
+        - name: parent_inquiry_booked_at
+          description: description text detail
+        - name: parent_inquiry_checkin
+          description: description text detail
+        - name: parent_inquiry_checkout
+          description: description text detail
+        - name: inquiry_id
+          description: description text detail
+        - name: booked_at
+          description: description text detail
+        - name: checkin
+          description: description text detail
+        - name: checkout
+          description: description text detail
+        - name: final_checkin
+          description: description text detail
+        - name: final_checkout
+          description: description text detail
+        - name: final_booked_at
+          description: description text detail
+        - name: inquiry_level
+          description: description text detail
+        - name: charge_local
+          description: description text detail
+        - name: charge_usd
+          description: description text detail
+        - name: charge_local_adj
+          description: description text detail
+        - name: charge_usd_adj
+          description: description text detail
+        - name: state
+          description: description text detail
+        - name: event_detail
+          description: description text detail
+        - name: event_timestamp
+          description: description text detail

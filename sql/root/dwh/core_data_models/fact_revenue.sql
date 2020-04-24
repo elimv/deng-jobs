@@ -10,7 +10,7 @@ inquiry_id
 ,event_type
 ,event_timestamp
 ,row_number() over (partition by inquiry_id order by event_timestamp asc) as row_num
-FROM {{ref('fact_inquiry_status_change')}}),
+FROM prod_repl.core_data_model.fact_inquiry_status_change),
 
 payments as (
 SELECT

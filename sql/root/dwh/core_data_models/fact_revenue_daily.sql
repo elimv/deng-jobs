@@ -30,7 +30,7 @@ right join (select distinct
     	       inquiry_id
     	       ,event_type
     	       ,row_number() over (partition by inquiry_id order by event_timestamp desc) as latest
-    	       from {{ref('fact_inquiry_status_change')}}) sc on sc.inquiry_id = i.id WHERE coalesce(latest,1) = 1)
+    	       from prod_repl.core_data_model.fact_inquiry_status_change) sc on sc.inquiry_id = i.id WHERE coalesce(latest,1) = 1)
      i on i.id=bp.inquiry_id),
 
 currency as (
