@@ -386,8 +386,8 @@ SELECT
  i.inquiry_level,
  fi.total_local as charge_local,
  fi.total_usd as charge_usd,
- case when i.state = 'booked' and inquiry_level = max(inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_local) over (partition by i.parent_inquiry_id) else 0 end as charge_local_adj,
- case when i.state = 'booked' and inquiry_level = max(inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_usd) over (partition by i.parent_inquiry_id) else 0 end as charge_usd_adj,
+ case when i.state = 'booked' and i.inquiry_level = max(i.inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_local) over (partition by i.parent_inquiry_id) else 0 end as charge_local_adj,
+ case when i.state = 'booked' and i.inquiry_level = max(i.inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_usd) over (partition by i.parent_inquiry_id) else 0 end as charge_usd_adj,
  i.state,
  i.event_detail,
  i.event_timestamp
