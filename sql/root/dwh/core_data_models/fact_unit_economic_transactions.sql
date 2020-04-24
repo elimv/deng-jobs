@@ -24,9 +24,11 @@
         WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
         ,'TRUE' as let_data 
 
-  FROM dwh.core_data_models.unit_economic_transactions_history_snapshot ueh
+  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
+  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id
   LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
-  WHERE fb.inquiry_id is null 
+  WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
+      and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
 
   UNION ALL
@@ -53,7 +55,8 @@
     , 'FALSE' as let_data
   FROM {{ref('fact_revenue_daily')}} f
   LEFT JOIN {{ref('fact_inquiry')}} i on f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
-  where f.table_source = 'inquiries'  
+  where f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%'
+        and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
   -- LTR data from NetSuite 
   UNION ALL 
@@ -67,7 +70,7 @@
     , case when i.state = 'dead' then 'cancellation revenue'
        when l.item_type ilike '%cleaning revenue%' then 'cleaning revenue'
        when l.item_type ilike '%base fee%' or l.item_type ilike '%base revenue%' then 'base fee'
-       when l.item_type ilike '%tax%' then 'tax'
+      -- when l.item_type ilike '%tax%' then 'tax'
        else l.item_type end as subcategory
     , 'corporate' as title
     , l.daily_charge_local as amount_local
@@ -81,8 +84,10 @@
     , l.table_source
     , 'FALSE' as let_data
   FROM {{ref('fact_revenue_daily')}} l 
-    LEFT JOIN {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
-  WHERE l.table_source = 'lease_inquiries'
+  LEFT JOIN {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+  WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
+         and l.item_type != 'Combined' and l.item_type not ilike '%tax%'
+
 
 {% if is_incremental() %}
   AND updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 

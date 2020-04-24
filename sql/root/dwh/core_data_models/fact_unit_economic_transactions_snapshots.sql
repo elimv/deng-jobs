@@ -24,7 +24,7 @@
         WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
         ,'TRUE' as let_data 
 
-  FROM dwh.core_data_models.unit_economic_transactions_history_snapshot ueh
+  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
   LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
   WHERE fb.inquiry_id is null 
   and ueh.tx_type = 'Revenue'
