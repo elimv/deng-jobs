@@ -11,186 +11,186 @@ with inquiry_nest as
 (
 SELECT
   coalesce(c35.referring_inquiry_id, p35.referring_inquiry_id, p35.id) as parent_inquiry_id,
-  p35.id as inquiry_id,  
-  p35.created_at 
-FROM  
+  p35.id as inquiry_id,
+  p35.created_at
+FROM
 (
   SELECT
     coalesce(c34.referring_inquiry_id, p34.referring_inquiry_id, p34.id) as referring_inquiry_id,
-    p34.id,  p34.created_at 
-  FROM  
+    p34.id,  p34.created_at
+  FROM
   (
     SELECT
       coalesce(c33.referring_inquiry_id, p33.referring_inquiry_id, p33.id) as referring_inquiry_id,
-      p33.id,  p33.created_at 
-    FROM  
+      p33.id,  p33.created_at
+    FROM
     (
       SELECT
         coalesce(c32.referring_inquiry_id, p32.referring_inquiry_id, p32.id) as referring_inquiry_id,
-        p32.id,  p32.created_at 
-      FROM  
+        p32.id,  p32.created_at
+      FROM
       (
         SELECT
           coalesce(c31.referring_inquiry_id, p31.referring_inquiry_id, p31.id) as referring_inquiry_id,
-          p31.id,  p31.created_at 
-        FROM  
+          p31.id,  p31.created_at
+        FROM
         (
           SELECT
             coalesce(c30.referring_inquiry_id, p30.referring_inquiry_id, p30.id) as referring_inquiry_id,
-            p30.id,  p30.created_at 
-          FROM  
+            p30.id,  p30.created_at
+          FROM
           (
             SELECT
               coalesce(c29.referring_inquiry_id, p29.referring_inquiry_id, p29.id) as referring_inquiry_id,
-              p29.id,  p29.created_at 
-            FROM  
+              p29.id,  p29.created_at
+            FROM
             (
               SELECT
                 coalesce(c28.referring_inquiry_id, p28.referring_inquiry_id, p28.id) as referring_inquiry_id,
-                p28.id,  p28.created_at 
-              FROM  
+                p28.id,  p28.created_at
+              FROM
               (
                 SELECT
                   coalesce(c27.referring_inquiry_id, p27.referring_inquiry_id, p27.id) as referring_inquiry_id,
-                  p27.id,  p27.created_at 
-                FROM  
-                (  
+                  p27.id,  p27.created_at
+                FROM
+                (
                   SELECT
                     coalesce(c26.referring_inquiry_id, p26.referring_inquiry_id, p26.id) as referring_inquiry_id,
-                    p26.id,  p26.created_at 
-                  FROM  
+                    p26.id,  p26.created_at
+                  FROM
                   (
                     SELECT
                       coalesce(c25.referring_inquiry_id, p25.referring_inquiry_id, p25.id) as referring_inquiry_id,
-                      p25.id,  p25.created_at 
-                    FROM  
+                      p25.id,  p25.created_at
+                    FROM
                     (
                       SELECT
                         coalesce(c24.referring_inquiry_id, p24.referring_inquiry_id, p24.id) as referring_inquiry_id,
-                        p24.id,  p24.created_at 
-                      FROM  
+                        p24.id,  p24.created_at
+                      FROM
                       (
                         SELECT
                           coalesce(c23.referring_inquiry_id, p23.referring_inquiry_id, p23.id) as referring_inquiry_id,
-                          p23.id,  p23.created_at 
-                        FROM  
+                          p23.id,  p23.created_at
+                        FROM
                         (
                           SELECT
                             coalesce(c22.referring_inquiry_id, p22.referring_inquiry_id, p22.id) as referring_inquiry_id,
-                            p22.id,  p22.created_at 
-                          FROM  
-                          (  
+                            p22.id,  p22.created_at
+                          FROM
+                          (
                             SELECT
                               coalesce(c21.referring_inquiry_id, p21.referring_inquiry_id, p21.id) as referring_inquiry_id,
-                              p21.id,  p21.created_at 
-                            FROM  
+                              p21.id,  p21.created_at
+                            FROM
                             (
                               SELECT
                                 coalesce(c20.referring_inquiry_id, p20.referring_inquiry_id, p20.id) as referring_inquiry_id,
-                                p20.id,  p20.created_at 
-                              FROM  
+                                p20.id,  p20.created_at
+                              FROM
                               (
                                 SELECT
                                   coalesce(c19.referring_inquiry_id, p19.referring_inquiry_id, p19.id) as referring_inquiry_id,
-                                  p19.id,  p19.created_at 
-                                FROM  
+                                  p19.id,  p19.created_at
+                                FROM
                                 (
                                   SELECT
                                     coalesce(c18.referring_inquiry_id, p18.referring_inquiry_id, p18.id) as referring_inquiry_id,
-                                    p18.id,  p18.created_at 
-                                  FROM  
+                                    p18.id,  p18.created_at
+                                  FROM
                                   (
                                     SELECT
                                       coalesce(c17.referring_inquiry_id, p17.referring_inquiry_id, p17.id) as referring_inquiry_id,
-                                      p17.id,  p17.created_at 
-                                    FROM  
+                                      p17.id,  p17.created_at
+                                    FROM
                                     (
                                       SELECT
                                         coalesce(c16.referring_inquiry_id, p16.referring_inquiry_id, p16.id) as referring_inquiry_id,
-                                        p16.id,  p16.created_at 
-                                      FROM  
+                                        p16.id,  p16.created_at
+                                      FROM
                                       (
                                         SELECT
                                           coalesce(c15.referring_inquiry_id, p15.referring_inquiry_id, p15.id) as referring_inquiry_id,
-                                          p15.id,  p15.created_at 
-                                        FROM  
+                                          p15.id,  p15.created_at
+                                        FROM
                                         (
                                           SELECT
                                             coalesce(c14.referring_inquiry_id, p14.referring_inquiry_id, p14.id) as referring_inquiry_id,
-                                            p14.id,  p14.created_at 
-                                          FROM  
+                                            p14.id,  p14.created_at
+                                          FROM
                                           (
                                             SELECT
                                               coalesce(c13.referring_inquiry_id, p13.referring_inquiry_id, p13.id) as referring_inquiry_id,
-                                              p13.id,  p13.created_at 
-                                            FROM  
+                                              p13.id,  p13.created_at
+                                            FROM
                                             (
                                               SELECT
                                                 coalesce(c12.referring_inquiry_id, p12.referring_inquiry_id, p12.id) as referring_inquiry_id,
-                                                p12.id,  p12.created_at 
-                                              FROM  
+                                                p12.id,  p12.created_at
+                                              FROM
                                               (
                                                 SELECT
                                                   coalesce(c11.referring_inquiry_id, p11.referring_inquiry_id, p11.id) as referring_inquiry_id,
-                                                  p11.id,  p11.created_at 
-                                                FROM  
+                                                  p11.id,  p11.created_at
+                                                FROM
                                                 (
                                                   SELECT
                                                     coalesce(c10.referring_inquiry_id, p10.referring_inquiry_id, p10.id) as referring_inquiry_id,
-                                                    p10.id,  p10.created_at 
-                                                  FROM  
+                                                    p10.id,  p10.created_at
+                                                  FROM
                                                   (
                                                     SELECT
                                                       coalesce(c9.referring_inquiry_id, p9.referring_inquiry_id, p9.id) as referring_inquiry_id,
-                                                      p9.id,  p9.created_at 
-                                                    FROM  
+                                                      p9.id,  p9.created_at
+                                                    FROM
                                                     (
                                                       SELECT
                                                         coalesce(c8.referring_inquiry_id, p8.referring_inquiry_id, p8.id) as referring_inquiry_id,
-                                                        p8.id,  p8.created_at 
-                                                      FROM  
+                                                        p8.id,  p8.created_at
+                                                      FROM
                                                       (
                                                         SELECT
                                                           coalesce(c7.referring_inquiry_id, p7.referring_inquiry_id, p7.id) as referring_inquiry_id,
-                                                          p7.id,  p7.created_at 
-                                                        FROM  
+                                                          p7.id,  p7.created_at
+                                                        FROM
                                                         (
                                                           SELECT
                                                             coalesce(c6.referring_inquiry_id, p6.referring_inquiry_id, p6.id) as referring_inquiry_id,
-                                                            p6.id,  p6.created_at 
-                                                          FROM  
+                                                            p6.id,  p6.created_at
+                                                          FROM
                                                           (
                                                             SELECT
                                                               coalesce(c5.referring_inquiry_id, p5.referring_inquiry_id, p5.id) as referring_inquiry_id,
-                                                              p5.id,  p5.created_at 
-                                                            FROM  
+                                                              p5.id,  p5.created_at
+                                                            FROM
                                                             (
                                                               SELECT
                                                                 coalesce(c4.referring_inquiry_id, p4.referring_inquiry_id, p4.id) as referring_inquiry_id,
-                                                                p4.id,  p4.created_at 
-                                                              FROM  
+                                                                p4.id,  p4.created_at
+                                                              FROM
                                                               (
                                                                 SELECT
                                                                   coalesce(c3.referring_inquiry_id, p3.referring_inquiry_id, p3.id) as referring_inquiry_id,
-                                                                  p3.id,  p3.created_at 
-                                                                FROM  
+                                                                  p3.id,  p3.created_at
+                                                                FROM
                                                                 (
                                                                   SELECT
                                                                     coalesce(c2.referring_inquiry_id, p2.referring_inquiry_id, p2.id) as referring_inquiry_id,
-                                                                    p2.id,  p2.created_at 
-                                                                  FROM  
+                                                                    p2.id,  p2.created_at
+                                                                  FROM
                                                                   (
                                                                     SELECT
                                                                       coalesce(c1.referring_inquiry_id, p1.referring_inquiry_id, p1.id) as referring_inquiry_id,
-                                                                      p1.id,  p1.created_at 
-                                                                    FROM  
+                                                                      p1.id,  p1.created_at
+                                                                    FROM
                                                                     (
-                                                                      SELECT 
+                                                                      SELECT
                                                                         coalesce(c.referring_inquiry_id, p.referring_inquiry_id, p.id) as referring_inquiry_id,
-                                                                        --p.referring_inquiry_id   
+                                                                        --p.referring_inquiry_id
                                                                         --,c.id, c.created_at
-                                                                        p.id,  p.created_at 
-                                                                      FROM prod_repl.flatbook.inquiries p  
+                                                                        p.id,  p.created_at
+                                                                      FROM prod_repl.flatbook.inquiries p
                                                                       LEFT JOIN prod_repl.flatbook.inquiries c on c.id = p.referring_inquiry_id
                                                                       --WHERE p.id in (933167, 933945, 933948, 933951, 932446)
                                                                     ) p1
@@ -199,7 +199,7 @@ FROM
                                                                   LEFT JOIN prod_repl.flatbook.inquiries c2 on c2.id = p2.referring_inquiry_id
                                                                 ) p3
                                                                 LEFT JOIN prod_repl.flatbook.inquiries c3 on c3.id = p3.referring_inquiry_id
-                                                              ) p4  
+                                                              ) p4
                                                               LEFT JOIN prod_repl.flatbook.inquiries c4 on c4.id = p4.referring_inquiry_id
                                                             ) p5
                                                             LEFT JOIN prod_repl.flatbook.inquiries c5 on c5.id = p5.referring_inquiry_id
@@ -218,57 +218,57 @@ FROM
                                               ) p12
                                               LEFT JOIN prod_repl.flatbook.inquiries c12 on c12.id = p12.referring_inquiry_id
                                             ) p13
-                                            LEFT JOIN prod_repl.flatbook.inquiries c13 on c13.id = p13.referring_inquiry_id  
+                                            LEFT JOIN prod_repl.flatbook.inquiries c13 on c13.id = p13.referring_inquiry_id
                                           ) p14
-                                          LEFT JOIN prod_repl.flatbook.inquiries c14 on c14.id = p14.referring_inquiry_id  
+                                          LEFT JOIN prod_repl.flatbook.inquiries c14 on c14.id = p14.referring_inquiry_id
                                         ) p15
-                                        LEFT JOIN prod_repl.flatbook.inquiries c15 on c15.id = p15.referring_inquiry_id  
+                                        LEFT JOIN prod_repl.flatbook.inquiries c15 on c15.id = p15.referring_inquiry_id
                                       ) p16
-                                      LEFT JOIN prod_repl.flatbook.inquiries c16 on c16.id = p16.referring_inquiry_id    
+                                      LEFT JOIN prod_repl.flatbook.inquiries c16 on c16.id = p16.referring_inquiry_id
                                     ) p17
-                                    LEFT JOIN prod_repl.flatbook.inquiries c17 on c17.id = p17.referring_inquiry_id    
+                                    LEFT JOIN prod_repl.flatbook.inquiries c17 on c17.id = p17.referring_inquiry_id
                                   ) p18
-                                  LEFT JOIN prod_repl.flatbook.inquiries c18 on c18.id = p18.referring_inquiry_id  
+                                  LEFT JOIN prod_repl.flatbook.inquiries c18 on c18.id = p18.referring_inquiry_id
                                 ) p19
-                                LEFT JOIN prod_repl.flatbook.inquiries c19 on c19.id = p19.referring_inquiry_id      
+                                LEFT JOIN prod_repl.flatbook.inquiries c19 on c19.id = p19.referring_inquiry_id
                               ) p20
-                              LEFT JOIN prod_repl.flatbook.inquiries c20 on c20.id = p20.referring_inquiry_id      
+                              LEFT JOIN prod_repl.flatbook.inquiries c20 on c20.id = p20.referring_inquiry_id
                             ) p21
-                            LEFT JOIN prod_repl.flatbook.inquiries c21 on c21.id = p21.referring_inquiry_id      
+                            LEFT JOIN prod_repl.flatbook.inquiries c21 on c21.id = p21.referring_inquiry_id
                           ) p22
-                          LEFT JOIN prod_repl.flatbook.inquiries c22 on c22.id = p22.referring_inquiry_id      
+                          LEFT JOIN prod_repl.flatbook.inquiries c22 on c22.id = p22.referring_inquiry_id
                         ) p23
-                        LEFT JOIN prod_repl.flatbook.inquiries c23 on c23.id = p23.referring_inquiry_id      
+                        LEFT JOIN prod_repl.flatbook.inquiries c23 on c23.id = p23.referring_inquiry_id
                       ) p24
-                      LEFT JOIN prod_repl.flatbook.inquiries c24 on c24.id = p24.referring_inquiry_id      
+                      LEFT JOIN prod_repl.flatbook.inquiries c24 on c24.id = p24.referring_inquiry_id
                     ) p25
-                    LEFT JOIN prod_repl.flatbook.inquiries c25 on c25.id = p25.referring_inquiry_id      
+                    LEFT JOIN prod_repl.flatbook.inquiries c25 on c25.id = p25.referring_inquiry_id
                   ) p26
-                  LEFT JOIN prod_repl.flatbook.inquiries c26 on c26.id = p26.referring_inquiry_id      
+                  LEFT JOIN prod_repl.flatbook.inquiries c26 on c26.id = p26.referring_inquiry_id
                 ) p27
-                LEFT JOIN prod_repl.flatbook.inquiries c27 on c27.id = p27.referring_inquiry_id      
+                LEFT JOIN prod_repl.flatbook.inquiries c27 on c27.id = p27.referring_inquiry_id
               ) p28
-              LEFT JOIN prod_repl.flatbook.inquiries c28 on c28.id = p28.referring_inquiry_id      
+              LEFT JOIN prod_repl.flatbook.inquiries c28 on c28.id = p28.referring_inquiry_id
             ) p29
-            LEFT JOIN prod_repl.flatbook.inquiries c29 on c29.id = p29.referring_inquiry_id      
+            LEFT JOIN prod_repl.flatbook.inquiries c29 on c29.id = p29.referring_inquiry_id
           ) p30
-          LEFT JOIN prod_repl.flatbook.inquiries c30 on c30.id = p30.referring_inquiry_id      
+          LEFT JOIN prod_repl.flatbook.inquiries c30 on c30.id = p30.referring_inquiry_id
         ) p31
-        LEFT JOIN prod_repl.flatbook.inquiries c31 on c31.id = p31.referring_inquiry_id      
+        LEFT JOIN prod_repl.flatbook.inquiries c31 on c31.id = p31.referring_inquiry_id
       ) p32
-      LEFT JOIN prod_repl.flatbook.inquiries c32 on c32.id = p32.referring_inquiry_id      
+      LEFT JOIN prod_repl.flatbook.inquiries c32 on c32.id = p32.referring_inquiry_id
     ) p33
-    LEFT JOIN prod_repl.flatbook.inquiries c33 on c33.id = p33.referring_inquiry_id      
+    LEFT JOIN prod_repl.flatbook.inquiries c33 on c33.id = p33.referring_inquiry_id
   ) p34
-  LEFT JOIN prod_repl.flatbook.inquiries c34 on c34.id = p34.referring_inquiry_id      
+  LEFT JOIN prod_repl.flatbook.inquiries c34 on c34.id = p34.referring_inquiry_id
 ) p35
-LEFT JOIN prod_repl.flatbook.inquiries c35 on c35.id = p35.referring_inquiry_id   
+LEFT JOIN prod_repl.flatbook.inquiries c35 on c35.id = p35.referring_inquiry_id
 ),
 
 --ALL inquiries
 str_inquiries as
 (
-SELECT 
+SELECT
   id as inquiry_id,
   status,
   unit_id,
@@ -282,7 +282,7 @@ FROM prod_repl.flatbook.inquiries
 WHERE 1=1
 -- and referring_inquiry_id in (17921, 13095)
 --and  id in (932446, 933167, 933945, 933948, 933951)
-GROUP BY 1,2,3,4,5,6,7  
+GROUP BY 1,2,3,4,5,6,7
 ),
 
 --attributes of parent_inquiry_id as captured in inquiries table
@@ -311,14 +311,14 @@ SELECT
   s.state,
   s.status,
   s.unit_id
-FROM  
-( SELECT 
+FROM
+( SELECT
     parent_inquiry_id,
     max(inquiry_id) as inquiry_id
   FROM inquiry_nest
  --parent_inquiry_id = 17921, 13095 inquiry_id = 17981, 13097
   GROUP BY 1 ) c
-LEFT JOIN str_inquiries s on c.inquiry_id = s.inquiry_id  
+LEFT JOIN str_inquiries s on c.inquiry_id = s.inquiry_id
 ),
 
 --collate parent_inquiry original attributes and derived attributes
@@ -357,7 +357,7 @@ SELECT
  i.checkout,
  least(p.checkin, min(i.checkin) over (partition by p.parent_inquiry_id order by i.created_at asc)) as final_checkin,
  p.checkout as final_checkout,
- p.booked_at as final_booked_at, 
+ p.booked_at as final_booked_at,
  row_number() over (partition by p.parent_inquiry_id order by i.created_at asc) as inquiry_level,
  i.state,
  case when i.checkin::date = i.checkout::date then 'dead' --'dead' state, guest didn't stay, mark as dead inquiry; upstream to fix
@@ -399,14 +399,14 @@ SELECT
  i.inquiry_level,
  fi.total_local as charge_local,
  fi.total_usd as charge_usd,
- i.state, 
+ i.state,
  i.event_detail,
  i.event_timestamp,
  i.state_derived,
- case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y' 
+ case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y'
       when i.state_derived = 'active' and i.booked_at::date <> i.final_booked_at::date then 'N' else 'N' end as booked_decode, -- if booked_val matches final
  case when i.state_derived = 'active' and i.checkin::date = i.final_checkin::date then 'Y'
-      when i.state_derived = 'active' and i.checkin::date <> i.final_checkin::date then 'N' else 'N' end as checkin_match, -- if inquiry checkin matches final 
+      when i.state_derived = 'active' and i.checkin::date <> i.final_checkin::date then 'N' else 'N' end as checkin_match, -- if inquiry checkin matches final
  case when i.state_derived = 'active' and i.checkout::date = i.final_checkout::date then 'Y'
       when i.state_derived = 'active' and i.checkout::date <> i.final_checkout::date then 'N' else 'N' end as checkout_match, -- if inquiry checkout matches final
  case when i.state_derived = 'dead' or i.state = 'dead' then 'IGNORE'
@@ -415,7 +415,7 @@ SELECT
  checkin_match||'-'||checkout_match as stay_concat,
  case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
-      when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode 
+      when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode
 FROM inquiry_consol i
 LEFT JOIN prod_repl.core_data_models.fact_inquiry fi on i.inquiry_id = fi.inquiry_id and fi.table_source = 'inquiries'
 ),
@@ -439,7 +439,7 @@ SELECT
  s.charge_local,
  s.charge_usd,
  s.state,
- s.event_detail,
+ s.event_detail||' | stay_decode: '||s.stay_decode as event_detail,
  s.event_timestamp,
  s.state_derived,
  s.booked_decode,
@@ -485,7 +485,7 @@ SELECT
  s.stay_val_decode,
  case when s.decode = 'IGNORE' then 'IGNORE'
         when s.decode = 'AS_IS_VAL' and s.stay_priority_decode < s.stay_val_decode then 'IGNORE'
-        else s.decode end as decode 
+        else s.decode end as decode -- there will be 3 types of aggregations on charges AS_IS_VAL, SUM_OVER and IGNORE
 FROM decode_extract s
 )
 
@@ -513,7 +513,7 @@ select
  state,
  ' | booked_at_match: '||booked_decode||
  ' | charge_include: '||charge_decode||
- ' |decode_val_ref: stay_priority, stay_val, aggregation_decode : '||stay_priority_decode||'-'||stay_val_decode||'-'||decode
- ||event_detail as event_detail,
+ event_detail ||
+  ' |decode_val_ref: charge_aggr - stay_priority - stay_val  : '||decode||' - '||stay_priority_decode||' - '||stay_val_decode as event_detail,
  event_timestamp
 from final f
