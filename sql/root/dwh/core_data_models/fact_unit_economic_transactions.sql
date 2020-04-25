@@ -4,7 +4,8 @@
     )
 }}
 
-  SELECT -- Historical Data from LET
+  SELECT UEH.* FROM
+  (SELECT -- Historical Data from LET
      ueh.primary_key
     , ueh.date::timestamp_ntz as date
     , ueh.unit_id
@@ -24,9 +25,9 @@
         WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
         ,'TRUE' as let_data 
 
-  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
-  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id
-  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id
+  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
+  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
+  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
       and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
