@@ -77,13 +77,13 @@ sonder_metrics as (
     round(avg(sonder_prices) over (partition by s.internal_ref,s.br_count,dba_bucket),0) as avg_month_rate,
     round(sum(sonder_prices) over (partition by s.internal_ref,s.br_count,dba_bucket),0) as sum_month_rate,*/
     --snowflake query part- column names carry over as-is replaced w postgres syntax
-    cast(ceiling(l.ltr_price/(1-.353)/30*av.total_available_days) as int) as ltr_total,
-    cast(ceiling(l.ltr_floor/(1-.353)/30*av.total_available_days) as int) as ltr_floor_adj,
-    cast(ceiling(case when (l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_lower_limit) > l.ltr_floor/(1-.353)/30*av.total_available_days then (l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_lower_limit) else l.ltr_floor/(1-.353)/30*av.total_available_days end) as int) as ltr_lower_bound,
-    cast(ceiling((l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_upper_limit)) as int) as ltr_upper_bound,
-    cast(ceiling(case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end) as int) as sonder_prices,
-    cast(ceiling(avg(case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end) over (partition by s.internal_ref,s.br_count,dba_bucket)) as int) as avg_month_rate,
-    cast(ceiling(sum(case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end) over (partition by s.internal_ref,s.br_count,dba_bucket)) as int) as sum_month_rate,
+    round((l.ltr_price/(1-.353)/30*av.total_available_days)::numeric,0) as ltr_total,
+    round((l.ltr_floor/(1-.353)/30*av.total_available_days)::numeric,0) as ltr_floor_adj,
+    round((case when (l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_lower_limit) > l.ltr_floor/(1-.353)/30*av.total_available_days then (l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_lower_limit) else l.ltr_floor/(1-.353)/30*av.total_available_days end)::numeric,0) as ltr_lower_bound,
+    round(((l.ltr_price/(1-.353)/30*av.total_available_days)*(1+l.ym_upper_limit))::numeric,0) as ltr_upper_bound,
+    round((case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end)::numeric,0) as sonder_prices,
+    round((avg(case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end) over (partition by s.internal_ref,s.br_count,dba_bucket))::numeric,0) as avg_month_rate,
+    round((sum(case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end) over (partition by s.internal_ref,s.br_count,dba_bucket))::numeric,0) as sum_month_rate,
     units,
     ra.price_min
   from sonder_agg s
@@ -112,25 +112,25 @@ gap as (
 ),
 ltr_nightly as (
   select *,
-  case when breach = 1 and gap =.15 then round(sum_month_rate*(1-.15)/total_available_days,0)
-  when breach = 1 and gap = 0 then round(ltr_upper_bound/total_available_days,0)
-  when breach = -1 and gap = -.15 then round(sum_month_rate*(1+.15)/total_available_days,0)
-  when breach = -1 and gap = 0 then round(ltr_lower_bound/total_available_days,0)
+  case when breach = 1 and gap =.15 then round((sum_month_rate*(1-.15)/total_available_days),0)
+  when breach = 1 and gap = 0 then round((ltr_upper_bound/total_available_days),0)
+  when breach = -1 and gap = -.15 then round((sum_month_rate*(1+.15)/total_available_days),0)
+  when breach = -1 and gap = 0 then round((ltr_lower_bound/total_available_days),0)
   else 0 end as ltr_nightly
   from gap
 ),
 str_post_min as (
   select
     ln.*,
-    ceiling(case when ln.sonder_prices = 0 then 0
+    round((case when ln.sonder_prices = 0 then 0
            when ltr_nightly = 0 then ln.sonder_prices
            when (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly < ln.price_min then ln.price_min
-           else (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly end) as str_post_min, -- column L
+           else (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly end)::numeric,0) as str_post_min, -- column L
     --sum(str_post_min) over (partition by s.internal_ref,s.br_count,dba_bucket) as str_post_min_sum
-    sum(ceiling(case when ln.sonder_prices = 0 then 0
+    sum(round((case when ln.sonder_prices = 0 then 0
            when ltr_nightly = 0 then ln.sonder_prices
            when (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly < ln.price_min then ln.price_min
-           else (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly end)) over (partition by ln.internal_ref,ln.br_count,dba_bucket) as str_post_min_sum
+           else (ln.sonder_prices/ln.avg_month_rate)*ltr_nightly end)::numeric,0)) over (partition by ln.internal_ref,ln.br_count,dba_bucket) as str_post_min_sum
   from ltr_nightly ln
 ),
 str_final_prices as (
@@ -157,7 +157,7 @@ str_final_prices as (
          else 0 end) end as percent_change_second,
     /*ceiling((case when breach =1 and str_post_min = price_min then price_min when price_min >= (1+percent_change_second)*str_post_min
            then price_min else str_post_min*(1+percent_change_second) end)) as admissable_price*/
-    ceiling((case when breach =1 and str_post_min = price_min then price_min when price_min >= (1+(case when (case when breach = 1 then (case when (sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) > 0 then (ltr_upper_bound - str_post_min_sum)/(sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) end)
+    round(((case when breach =1 and str_post_min = price_min then price_min when price_min >= (1+(case when (case when breach = 1 then (case when (sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) > 0 then (ltr_upper_bound - str_post_min_sum)/(sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) end)
          when breach =-1 then ((ltr_lower_bound - str_post_min_sum)/str_post_min_sum)
          else 0 end) >.05 then .05
          when (case when breach = 1 then (case when (sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) > 0 then (ltr_upper_bound - str_post_min_sum)/(sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) end)
@@ -174,7 +174,7 @@ str_final_prices as (
          else 0 end) <-.05 then -.05
          else (case when breach = 1 then (case when (sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) > 0 then (ltr_upper_bound - str_post_min_sum)/(sum(case when str_post_min > price_min then str_post_min end) over (partition by s.internal_ref, s.br_count,dba_bucket)) end)
          when breach =-1 then ((ltr_lower_bound - str_post_min_sum)/str_post_min_sum)
-         else 0 end) end)) end)) as admissable_price
+         else 0 end) end)) end))::numeric,0) as admissable_price
   from str_post_min s
 ),
 price_overview as (
@@ -219,7 +219,8 @@ available_units as (
       and p.target_date < u.availability_end_dt
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
-      and u.corporate_sales_booking = false)
+      and u.corporate_sales_booking = false
+)
 select
   a.unit_id,
   a.target_date,
