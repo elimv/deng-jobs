@@ -5,7 +5,8 @@
 }}
 
 --TO-DO: cte inquiry_nest has 35 nesting levels as workaround for Snowflake recursive iteration feature
---inquiries have max 3 levels of nesting as of 2020-04-23
+--inquiries have max 3 levels of nesting as of 2020-04-23 (inquiry nesting - child can be parent of another inquiry)
+--CTE Requirement: parent_inquiry_id and ALL its resulting child inquiries
 with inquiry_nest as
 (
 SELECT
@@ -264,7 +265,7 @@ FROM
 LEFT JOIN prod_repl.flatbook.inquiries c35 on c35.id = p35.referring_inquiry_id   
 ),
 
-
+--ALL inquiries
 str_inquiries as
 (
 SELECT 
@@ -284,6 +285,7 @@ WHERE 1=1
 GROUP BY 1,2,3,4,5,6,7  
 ),
 
+--attributes of parent_inquiry_id as captured in inquiries table
 parent_inquiry_attr as
 (
 SELECT distinct
@@ -295,6 +297,7 @@ FROM inquiry_nest p
 JOIN str_inquiries i on p.parent_inquiry_id = i.inquiry_id
 ),
 
+--derived attributes of parent_inquiry_id based on last child inquiry
 relo_inquiry_attr as
 (
 SELECT
@@ -318,6 +321,7 @@ FROM
 LEFT JOIN str_inquiries s on c.inquiry_id = s.inquiry_id  
 ),
 
+--collate parent_inquiry original attributes and derived attributes
 parent_inquiry as
 (
 SELECT
@@ -339,6 +343,7 @@ LEFT JOIN parent_inquiry_attr p on i.parent_inquiry_id = p.parent_inquiry_id
 LEFT JOIN relo_inquiry_attr r on i.parent_inquiry_id = r.parent_inquiry_id
 ),
 
+--consolidate all inquiry details
 inquiry_consol as
 (
 SELECT
@@ -350,18 +355,23 @@ SELECT
  coalesce(i.booked_at, i.created_at) as booked_at,
  i.checkin,
  i.checkout,
- p.checkin as final_checkin,
+ least(p.checkin, min(i.checkin) over (partition by p.parent_inquiry_id order by i.created_at asc)) as final_checkin,
  p.checkout as final_checkout,
- p.booked_at as final_booked_at,
+ p.booked_at as final_booked_at, 
  row_number() over (partition by p.parent_inquiry_id order by i.created_at asc) as inquiry_level,
  i.state,
- ' | event_type: '||
+ case when i.checkin::date = i.checkout::date then 'dead' --'dead' state, guest didn't stay, mark as dead inquiry; upstream to fix
+      when i.checkin::date <> i.checkout::date then 'active' end as state_derived,
+ ' | inquiry_state_derived: '||
+ case when i.checkin::date = i.checkout::date then 'dead'
+      when i.checkin::date <> i.checkout::date then 'active' end ||
+ ' | event_type_derived: '||
  case when p.parent_inquiry_id = i.inquiry_id then 'initial_inquiry'
       when i.unit_id <> lead(i.unit_id) over (partition by p.parent_inquiry_id order by i.created_at asc) then 'relocation' --initial unit <> next unit
       when (i.unit_id <> lead(i.unit_id) over (partition by p.parent_inquiry_id order by i.created_at asc)) and (abs(datediff(day,i.checkin::date,p.parent_inquiry_checkin)) >=1 or abs(datediff(day,i.checkout::date,p.parent_inquiry_checkout)) >= 1) then 'extension_and_relocation'
       when abs(datediff(day,i.checkin::date,p.parent_inquiry_checkin)) >=1 or abs(datediff(day,i.checkout::date,p.parent_inquiry_checkout)) >= 1 then 'extension'
       else 'inquiry_modification' end ||
-  ' | stay_status: '||
+  ' | stay_event_derived: '||
    case when i.created_at::date < p.checkin::date then 'pre-stay'
         when i.created_at::date >= p.checkin::date and i.created_at::date <= p.checkout::date then 'inter-stay'
         when i.created_at::date > p.checkout::date then 'post-stay' end ||
@@ -369,8 +379,11 @@ SELECT
  i.created_at as event_timestamp
 FROM str_inquiries i
 JOIN parent_inquiry p on i.inquiry_id = p.inquiry_id
-)
+),
 
+--add charges from fact_inquiry
+sub_final_cte as
+(
 SELECT
  i.parent_inquiry_id,
  i.parent_inquiry_booked_at,
@@ -386,10 +399,121 @@ SELECT
  i.inquiry_level,
  fi.total_local as charge_local,
  fi.total_usd as charge_usd,
- case when i.state = 'booked' and i.inquiry_level = max(i.inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_local) over (partition by i.parent_inquiry_id) else 0 end as charge_local_adj,
- case when i.state = 'booked' and i.inquiry_level = max(i.inquiry_level) over (partition by i.parent_inquiry_id) then sum(fi.total_usd) over (partition by i.parent_inquiry_id) else 0 end as charge_usd_adj,
- i.state,
+ i.state, 
  i.event_detail,
- i.event_timestamp
+ i.event_timestamp,
+ i.state_derived,
+ case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y' 
+      when i.state_derived = 'active' and i.booked_at::date <> i.final_booked_at::date then 'N' else 'N' end as booked_decode, -- if booked_val matches final
+ case when i.state_derived = 'active' and i.checkin::date = i.final_checkin::date then 'Y'
+      when i.state_derived = 'active' and i.checkin::date <> i.final_checkin::date then 'N' else 'N' end as checkin_match, -- if inquiry checkin matches final 
+ case when i.state_derived = 'active' and i.checkout::date = i.final_checkout::date then 'Y'
+      when i.state_derived = 'active' and i.checkout::date <> i.final_checkout::date then 'N' else 'N' end as checkout_match, -- if inquiry checkout matches final
+ case when i.state_derived = 'dead' or i.state = 'dead' then 'IGNORE'
+      when i.state = 'inquiry' then 'IGNORE'
+      when nvl(fi.total_local,0) = 0 or nvl(fi.total_usd,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
+ checkin_match||'-'||checkout_match as stay_concat,
+ case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
+      when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
+      when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode 
 FROM inquiry_consol i
 LEFT JOIN prod_repl.core_data_models.fact_inquiry fi on i.inquiry_id = fi.inquiry_id and fi.table_source = 'inquiries'
+),
+
+
+decode_extract as
+(
+SELECT
+ s.parent_inquiry_id,
+ s.parent_inquiry_booked_at,
+ s.parent_inquiry_checkin,
+ s.parent_inquiry_checkout,
+ s.inquiry_id,
+ s.booked_at,
+ s.checkin,
+ s.checkout,
+ s.final_checkin,
+ s.final_checkout,
+ s.final_booked_at,
+ s.inquiry_level,
+ s.charge_local,
+ s.charge_usd,
+ s.state,
+ s.event_detail,
+ s.event_timestamp,
+ s.state_derived,
+ s.booked_decode,
+ s.charge_decode,
+ case when s.stay_decode = 'full-stay' then 100
+      when s.stay_decode = 'inter-stay' then 10
+      when s.stay_decode = 'invalid-stay' then 1 else 0 end as stay_priority_decode, --assigning numeric values for prioritizing and comparison later
+ s.charge_decode||'-'||stay_priority_decode||'-'||s.booked_decode as val_decode,
+ case when s.charge_decode = 'VALID' then max(stay_priority_decode) over (partition by s.parent_inquiry_id, charge_decode)
+      when s.charge_decode = 'IGNORE' then 0 else 0 end as stay_val_decode,
+ case when val_decode = 'VALID-100-Y' then 'SUM_OVER'
+      when val_decode = 'VALID-10-Y' then 'AS_IS_VAL'
+      when val_decode = 'VALID-10-N' then 'AS_IS_VAL' else 'IGNORE' end as decode
+FROM sub_final_cte s
+),
+
+--decode the type of aggregation to apply to each row in parent_inquiry_id block
+final as
+(
+SELECT
+ s.parent_inquiry_id,
+ s.parent_inquiry_booked_at,
+ s.parent_inquiry_checkin,
+ s.parent_inquiry_checkout,
+ s.inquiry_id,
+ s.booked_at,
+ s.checkin,
+ s.checkout,
+ s.final_checkin,
+ s.final_checkout,
+ s.final_booked_at,
+ s.inquiry_level,
+ s.charge_local,
+ s.charge_usd,
+ s.state,
+ s.event_detail,
+ s.event_timestamp,
+ s.state_derived,
+ s.booked_decode,
+ s.charge_decode,
+ s.stay_priority_decode,
+ s.val_decode,
+ s.stay_val_decode,
+ case when s.decode = 'IGNORE' then 'IGNORE'
+        when s.decode = 'AS_IS_VAL' and s.stay_priority_decode < s.stay_val_decode then 'IGNORE'
+        else s.decode end as decode 
+FROM decode_extract s
+)
+
+select
+ parent_inquiry_id,
+ parent_inquiry_booked_at,
+ parent_inquiry_checkin,
+ parent_inquiry_checkout,
+ inquiry_id,
+ booked_at,
+ checkin,
+ checkout,
+ final_checkin,
+ final_checkout,
+ final_booked_at,
+ inquiry_level,
+ charge_local,
+ charge_usd,
+ case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then charge_local
+      when decode = 'SUM_OVER' then sum(charge_local) over (partition by parent_inquiry_id) end as charge_local_adj,
+  case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then charge_usd
+      when decode = 'SUM_OVER' then sum(charge_usd) over (partition by parent_inquiry_id) end as charge_usd_adj,
+ state,
+ ' | booked_at_match: '||booked_decode||
+ ' | charge_include: '||charge_decode||
+ ' |decode_val_ref: stay_priority, stay_val, aggregation_decode : '||stay_priority_decode||'-'||stay_val_decode||'-'||decode
+ ||event_detail as event_detail,
+ event_timestamp
+from final f
