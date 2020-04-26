@@ -90,6 +90,3 @@
          and l.item_type != 'Combined' and l.item_type not ilike '%tax%'
 
 
-{% if is_incremental() %}
-  AND updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
-{% endif %}

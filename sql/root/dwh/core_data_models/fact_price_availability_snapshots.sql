@@ -100,7 +100,7 @@ group by 1
 units as
 (
 select distinct uc.id as unit_id,
-  uc.bookable_date,
+  uc.bookable_at,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date
 from {{ref('dim_unit')}} uc
 left join dead_units du on uc.id = du.unit_id
@@ -113,7 +113,7 @@ select
  snapshot_date,
  target_date,
  unit_id,
- bookable_date,
+ bookable_at,
  dead_date
 from units, target_date
 ),
@@ -128,7 +128,7 @@ select
  mc.new_checkout as checkout_date,
  mc.state,
  mc.inquiry_type,
- uc.bookable_date,
+ uc.bookable_at,
  nvl(du.dead_date,to_date('9999-12-31')) as dead_date,
  mc.updated_at as updated_timestamp
 from
@@ -192,7 +192,7 @@ select
   ir.check_out_dt::timestamp_ntz as checkout_date,
   ir.state,
   ir.inquiry_type,
-  uc.bookable_date,
+  uc.bookable_at,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date,
   max(case when ir.state in ('completed','booked') then ir.booked_at::timestamp_ntz else ir.updated_at::timestamp_ntz end) as updated_timestamp
 from {{ref('fact_inquiry')}} ir
@@ -205,7 +205,7 @@ group by
   ir.check_out_dt,
   ir.state,
   ir.inquiry_type,
-  uc.bookable_date,
+  uc.bookable_at,
   du.dead_date
 ),
 
@@ -219,7 +219,7 @@ select
  checkout_date,
  state,
  inquiry_type,
- bookable_date,
+ bookable_at,
  dead_date,
  updated_timestamp
 from
@@ -267,14 +267,14 @@ select
  i.checkout_date,
  i.state,
  i.inquiry_type,
- i.bookable_date,
+ i.bookable_at,
  i.dead_date,
  i.updated_timestamp,
- case when target_date < bookable_date or target_date > dead_date then 'U' --unit is unavailable/not ready yet for booking
-      when target_date > bookable_date and target_date < dead_date and state in ('booked','completed','rented','modify') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'R' --unit reserved
-      when target_date > bookable_date and target_date < dead_date and state in ('on_hold','pending','inquiry') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'B' --unit blocked
-      when target_date > bookable_date and target_date < dead_date and state in ('dead') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'A' --unit available
-      when target_date > bookable_date and target_date < dead_date and state in ('cancel') and to_timestamp_ntz(t.snapshot_date) > create_timestamp then 'A'
+ case when target_date < bookable_at or target_date > dead_date then 'U' --unit is unavailable/not ready yet for booking
+      when target_date > bookable_at and target_date < dead_date and state in ('booked','completed','rented','modify') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'R' --unit reserved
+      when target_date > bookable_at and target_date < dead_date and state in ('on_hold','pending','inquiry') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'B' --unit blocked
+      when target_date > bookable_at and target_date < dead_date and state in ('dead') and to_timestamp_ntz(t.snapshot_date) > create_timestamp and target_date >= to_date(checkin_date) and target_date < to_date(checkout_date) then 'A' --unit available
+      when target_date > bookable_at and target_date < dead_date and state in ('cancel') and to_timestamp_ntz(t.snapshot_date) > create_timestamp then 'A'
       end avail_status,
   row_number() over (partition by snapshot_date, target_date, unit_id order by inquiry_id desc, create_timestamp desc , updated_timestamp asc) as rn
 from target_date t, consolidate_inquiries i
@@ -289,7 +289,7 @@ select
  snapshot_date,
  target_date,
  unit_id,
- bookable_date,
+ bookable_at,
  dead_date,
  inquiry_type,
  avail_status
@@ -304,7 +304,7 @@ select
  t.target_date,
  t.unit_id,
  coalesce(ih.av_status,b.inquiry_type) as inquiry_type,
- case when t.target_date < t.bookable_date or t.target_date > t.dead_date then 'U' else coalesce(decode(ih.av_status,'internal_hold','B'),b.avail_status,'A') end as avail_status
+ case when t.target_date < t.bookable_at or t.target_date > t.dead_date then 'U' else coalesce(decode(ih.av_status,'internal_hold','B'),b.avail_status,'A') end as avail_status
 from unit_target_dates t
 left join availabilities b on t.snapshot_date = b.snapshot_date and t.target_date = b.target_date and t.unit_id = b.unit_id
 left join internal_holds ih on t.snapshot_date >= ih.created_at and t.target_date >= ih.start_at and t.target_date <= ih.end_at-1 and t.unit_id = ih.unit_id
