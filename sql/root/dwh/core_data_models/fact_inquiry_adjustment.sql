@@ -191,78 +191,78 @@ FROM
                                                                         --,c.id, c.created_at
                                                                         p.id,  p.created_at
                                                                       FROM {{source('flatbook', 'inquiries')}} p
-                                                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c on c.id = p.referring_inquiry_id
+                                                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c ON c.id = p.referring_inquiry_id
                                                                       --WHERE p.id in (933167, 933945, 933948, 933951, 932446)
                                                                     ) p1
-                                                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c1 on c1.id = p1.referring_inquiry_id
+                                                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c1 ON c1.id = p1.referring_inquiry_id
                                                                   ) p2
-                                                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c2 on c2.id = p2.referring_inquiry_id
+                                                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c2 ON c2.id = p2.referring_inquiry_id
                                                                 ) p3
-                                                                LEFT JOIN {{source('flatbook', 'inquiries')}} c3 on c3.id = p3.referring_inquiry_id
+                                                                LEFT JOIN {{source('flatbook', 'inquiries')}} c3 ON c3.id = p3.referring_inquiry_id
                                                               ) p4
-                                                              LEFT JOIN {{source('flatbook', 'inquiries')}} c4 on c4.id = p4.referring_inquiry_id
+                                                              LEFT JOIN {{source('flatbook', 'inquiries')}} c4 ON c4.id = p4.referring_inquiry_id
                                                             ) p5
-                                                            LEFT JOIN {{source('flatbook', 'inquiries')}} c5 on c5.id = p5.referring_inquiry_id
+                                                            LEFT JOIN {{source('flatbook', 'inquiries')}} c5 ON c5.id = p5.referring_inquiry_id
                                                           ) p6
-                                                          LEFT JOIN {{source('flatbook', 'inquiries')}} c6 on c6.id = p6.referring_inquiry_id
+                                                          LEFT JOIN {{source('flatbook', 'inquiries')}} c6 ON c6.id = p6.referring_inquiry_id
                                                         ) p7
-                                                        LEFT JOIN {{source('flatbook', 'inquiries')}} c7 on c7.id = p7.referring_inquiry_id
+                                                        LEFT JOIN {{source('flatbook', 'inquiries')}} c7 ON c7.id = p7.referring_inquiry_id
                                                       ) p8
-                                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c8 on c8.id = p8.referring_inquiry_id
+                                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c8 ON c8.id = p8.referring_inquiry_id
                                                     ) p9
-                                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c9 on c9.id = p9.referring_inquiry_id
+                                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c9 ON c9.id = p9.referring_inquiry_id
                                                   ) p10
-                                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c10 on c10.id = p10.referring_inquiry_id
+                                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c10 ON c10.id = p10.referring_inquiry_id
                                                 ) p11
-                                                LEFT JOIN {{source('flatbook', 'inquiries')}} c11 on c11.id = p11.referring_inquiry_id
+                                                LEFT JOIN {{source('flatbook', 'inquiries')}} c11 ON c11.id = p11.referring_inquiry_id
                                               ) p12
-                                              LEFT JOIN {{source('flatbook', 'inquiries')}} c12 on c12.id = p12.referring_inquiry_id
+                                              LEFT JOIN {{source('flatbook', 'inquiries')}} c12 ON c12.id = p12.referring_inquiry_id
                                             ) p13
-                                            LEFT JOIN {{source('flatbook', 'inquiries')}} c13 on c13.id = p13.referring_inquiry_id
+                                            LEFT JOIN {{source('flatbook', 'inquiries')}} c13 ON c13.id = p13.referring_inquiry_id
                                           ) p14
-                                          LEFT JOIN {{source('flatbook', 'inquiries')}} c14 on c14.id = p14.referring_inquiry_id
+                                          LEFT JOIN {{source('flatbook', 'inquiries')}} c14 ON c14.id = p14.referring_inquiry_id
                                         ) p15
-                                        LEFT JOIN {{source('flatbook', 'inquiries')}} c15 on c15.id = p15.referring_inquiry_id
+                                        LEFT JOIN {{source('flatbook', 'inquiries')}} c15 ON c15.id = p15.referring_inquiry_id
                                       ) p16
-                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c16 on c16.id = p16.referring_inquiry_id
+                                      LEFT JOIN {{source('flatbook', 'inquiries')}} c16 ON c16.id = p16.referring_inquiry_id
                                     ) p17
-                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c17 on c17.id = p17.referring_inquiry_id
+                                    LEFT JOIN {{source('flatbook', 'inquiries')}} c17 ON c17.id = p17.referring_inquiry_id
                                   ) p18
-                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c18 on c18.id = p18.referring_inquiry_id
+                                  LEFT JOIN {{source('flatbook', 'inquiries')}} c18 ON c18.id = p18.referring_inquiry_id
                                 ) p19
-                                LEFT JOIN {{source('flatbook', 'inquiries')}} c19 on c19.id = p19.referring_inquiry_id
+                                LEFT JOIN {{source('flatbook', 'inquiries')}} c19 ON c19.id = p19.referring_inquiry_id
                               ) p20
-                              LEFT JOIN {{source('flatbook', 'inquiries')}} c20 on c20.id = p20.referring_inquiry_id
+                              LEFT JOIN {{source('flatbook', 'inquiries')}} c20 ON c20.id = p20.referring_inquiry_id
                             ) p21
-                            LEFT JOIN {{source('flatbook', 'inquiries')}} c21 on c21.id = p21.referring_inquiry_id
+                            LEFT JOIN {{source('flatbook', 'inquiries')}} c21 ON c21.id = p21.referring_inquiry_id
                           ) p22
-                          LEFT JOIN {{source('flatbook', 'inquiries')}} c22 on c22.id = p22.referring_inquiry_id
+                          LEFT JOIN {{source('flatbook', 'inquiries')}} c22 ON c22.id = p22.referring_inquiry_id
                         ) p23
-                        LEFT JOIN {{source('flatbook', 'inquiries')}} c23 on c23.id = p23.referring_inquiry_id
+                        LEFT JOIN {{source('flatbook', 'inquiries')}} c23 ON c23.id = p23.referring_inquiry_id
                       ) p24
-                      LEFT JOIN {{source('flatbook', 'inquiries')}} c24 on c24.id = p24.referring_inquiry_id
+                      LEFT JOIN {{source('flatbook', 'inquiries')}} c24 ON c24.id = p24.referring_inquiry_id
                     ) p25
-                    LEFT JOIN {{source('flatbook', 'inquiries')}} c25 on c25.id = p25.referring_inquiry_id
+                    LEFT JOIN {{source('flatbook', 'inquiries')}} c25 ON c25.id = p25.referring_inquiry_id
                   ) p26
-                  LEFT JOIN {{source('flatbook', 'inquiries')}} c26 on c26.id = p26.referring_inquiry_id
+                  LEFT JOIN {{source('flatbook', 'inquiries')}} c26 ON c26.id = p26.referring_inquiry_id
                 ) p27
-                LEFT JOIN {{source('flatbook', 'inquiries')}} c27 on c27.id = p27.referring_inquiry_id
+                LEFT JOIN {{source('flatbook', 'inquiries')}} c27 ON c27.id = p27.referring_inquiry_id
               ) p28
-              LEFT JOIN {{source('flatbook', 'inquiries')}} c28 on c28.id = p28.referring_inquiry_id
+              LEFT JOIN {{source('flatbook', 'inquiries')}} c28 ON c28.id = p28.referring_inquiry_id
             ) p29
-            LEFT JOIN {{source('flatbook', 'inquiries')}} c29 on c29.id = p29.referring_inquiry_id
+            LEFT JOIN {{source('flatbook', 'inquiries')}} c29 ON c29.id = p29.referring_inquiry_id
           ) p30
-          LEFT JOIN {{source('flatbook', 'inquiries')}} c30 on c30.id = p30.referring_inquiry_id
+          LEFT JOIN {{source('flatbook', 'inquiries')}} c30 ON c30.id = p30.referring_inquiry_id
         ) p31
-        LEFT JOIN {{source('flatbook', 'inquiries')}} c31 on c31.id = p31.referring_inquiry_id
+        LEFT JOIN {{source('flatbook', 'inquiries')}} c31 ON c31.id = p31.referring_inquiry_id
       ) p32
-      LEFT JOIN {{source('flatbook', 'inquiries')}} c32 on c32.id = p32.referring_inquiry_id
+      LEFT JOIN {{source('flatbook', 'inquiries')}} c32 ON c32.id = p32.referring_inquiry_id
     ) p33
-    LEFT JOIN {{source('flatbook', 'inquiries')}} c33 on c33.id = p33.referring_inquiry_id
+    LEFT JOIN {{source('flatbook', 'inquiries')}} c33 ON c33.id = p33.referring_inquiry_id
   ) p34
-  LEFT JOIN {{source('flatbook', 'inquiries')}} c34 on c34.id = p34.referring_inquiry_id
+  LEFT JOIN {{source('flatbook', 'inquiries')}} c34 ON c34.id = p34.referring_inquiry_id
 ) p35
-LEFT JOIN {{source('flatbook', 'inquiries')}} c35 on c35.id = p35.referring_inquiry_id
+LEFT JOIN {{source('flatbook', 'inquiries')}} c35 ON c35.id = p35.referring_inquiry_id
 ),
 
 --ALL inquiries
@@ -294,7 +294,7 @@ SELECT distinct
  i.checkin as parent_inquiry_checkin,
  i.checkout as parent_inquiry_checkout
 FROM inquiry_nest p
-JOIN str_inquiries i on p.parent_inquiry_id = i.inquiry_id
+JOIN str_inquiries i ON p.parent_inquiry_id = i.inquiry_id
 ),
 
 --derived attributes of parent_inquiry_id based on last child inquiry
@@ -318,7 +318,7 @@ FROM
   FROM inquiry_nest
  --parent_inquiry_id = 17921, 13095 inquiry_id = 17981, 13097
   GROUP BY 1 ) c
-LEFT JOIN str_inquiries s on c.inquiry_id = s.inquiry_id
+LEFT JOIN str_inquiries s ON c.inquiry_id = s.inquiry_id
 ),
 
 --collate parent_inquiry original attributes and derived attributes
@@ -339,8 +339,8 @@ SELECT
  r.status,
  r.unit_id
 FROM inquiry_nest i
-LEFT JOIN parent_inquiry_attr p on i.parent_inquiry_id = p.parent_inquiry_id
-LEFT JOIN relo_inquiry_attr r on i.parent_inquiry_id = r.parent_inquiry_id
+LEFT JOIN parent_inquiry_attr p ON i.parent_inquiry_id = p.parent_inquiry_id
+LEFT JOIN relo_inquiry_attr r ON i.parent_inquiry_id = r.parent_inquiry_id
 ),
 
 --consolidate all inquiry details
@@ -372,13 +372,13 @@ SELECT
       when abs(datediff(day,i.checkin::date,p.parent_inquiry_checkin)) >=1 or abs(datediff(day,i.checkout::date,p.parent_inquiry_checkout)) >= 1 then 'extension'
       else 'inquiry_modification' end ||
   ' | stay_event_derived: '||
-   case when i.created_at::date < p.checkin::date then 'pre-stay'
-        when i.created_at::date >= p.checkin::date and i.created_at::date <= p.checkout::date then 'inter-stay'
-        when i.created_at::date > p.checkout::date then 'post-stay' end ||
+   case when i.created_at::date < p.checkin::date then 'pre_stay'
+        when i.created_at::date >= p.checkin::date and i.created_at::date <= p.checkout::date then 'inter_stay'
+        when i.created_at::date > p.checkout::date then 'post_stay' end ||
   ' | source_state: '||i.state||' | source_status: '||i.status as event_detail,
  i.created_at as event_timestamp
 FROM str_inquiries i
-JOIN parent_inquiry p on i.inquiry_id = p.inquiry_id
+JOIN parent_inquiry p ON i.inquiry_id = p.inquiry_id
 ),
 
 --add charges from fact_inquiry
@@ -417,7 +417,7 @@ SELECT
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
       when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode
 FROM inquiry_consol i
-LEFT JOIN prod_repl.core_data_models.fact_inquiry fi on i.inquiry_id = fi.inquiry_id and fi.table_source = 'inquiries'
+LEFT JOIN prod_repl.core_data_models.fact_inquiry fi ON i.inquiry_id = fi.inquiry_id and fi.table_source = 'inquiries'
 ),
 
 
