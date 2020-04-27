@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: rm_platform_rds_snowflake_sync
-    scheduler_interval: '20 19 * * *'
+    scheduler_interval: '50 */11 * * *'
     description: "Daily sync: Snowflake datasets Rategain AirDNA to RMP RDS and RDS table snapshots to Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:

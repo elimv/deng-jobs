@@ -30,5 +30,5 @@ from base b
 join {{ref('dim_date')}} d on d.date between b.date and dateadd('year',2,current_date())
 
 {% if is_incremental() %}
-  and d.date > (select dateadd('year',-2,max(date)) from {{ this }}) 
+  where d.date > (select dateadd('year',-2,max(date)) from {{ this }}) 
 {% endif %}

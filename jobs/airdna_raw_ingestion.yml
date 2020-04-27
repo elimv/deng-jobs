@@ -13,13 +13,21 @@ dag:
     email:
       - santosh.nagaral@sonder.com
   tasks:
+    - task_name: move_from_landing_to_staging_and_archive
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python move_to_archive_and_working.py"'
     - task_name: run_airdna_daily_properties_job
       command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 2888"'
     - task_name: run_airdna_daily_calendars_job
       command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3143"'
+    - task_name: run_airdna_extended_properties
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3171"'
+    - task_name: run_airdna_monthly_performance
+      command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3172"'
   execution_order:
-    - run_airdna_daily_properties_job
-    - run_airdna_daily_calendars_job
+    - move_from_landing_to_staging_and_archive >> run_airdna_daily_properties_job
+    - move_from_landing_to_staging_and_archive >> run_airdna_daily_calendars_job
+    - move_from_landing_to_staging_and_archive >> run_airdna_extended_properties
+    - move_from_landing_to_staging_and_archive >> run_airdna_monthly_performance
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

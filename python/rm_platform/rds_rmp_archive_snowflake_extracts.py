@@ -24,6 +24,7 @@ DB_SCHEMA = "rds_sync"
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE AS LOAD_DATE FROM {} "
+DELETE_CURR_DATE_RECORDS_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -49,6 +50,10 @@ table = [
         'table': 'automation_blackout_dates'
     },
     {
+        'sql_query': 'snowflake_sql/rm_platform_ltr_pricing_limits.sql',
+        'table': 'ltr_pricing_limits'
+    },
+    {
         'sql_query': 'snowflake_sql/rategain_hotel_rates.sql',
         'table': 'hotel_rates'
     },
@@ -67,14 +72,6 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_yoy_airdna_occupancy_change.sql',
         'table': 'yoy_airdna_occupancy_change'
-    },
-    {
-        'sql_query': 'snowflake_sql/rm_platform_ltr_price_changes.sql',
-        'table': 'ltr_price_changes'
-    },
-    {
-        'sql_query': 'snowflake_sql/rm_platform_small_segment_ltr_price_changes.sql',
-        'table': 'small_segment_ltr_price_changes'
     }
 ]
 
@@ -90,6 +87,8 @@ for entry in table:
     LOG.info("Truncated staging table... " + staging_table)
     LOG.info("Insert to staging table... " + INSERT_QUERY_SQL.format(staging_table, sql_query))
     DWH.execute(INSERT_QUERY_SQL.format(staging_table, sql_query))
+    LOG.info("Delete CURRENT_DATE records in target table... " + DELETE_CURR_DATE_RECORDS_SQL.format(target_table))
+    DWH.execute(DELETE_CURR_DATE_RECORDS_SQL.format(target_table))
     LOG.info("Insert records from staging to target... " + INSERT_TABLE_SQL.format(target_table, staging_table))
     DWH.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
     LOG.info("Captured snapshot for " + table_name + " for Date: " + execution_date + " in " + target_table)

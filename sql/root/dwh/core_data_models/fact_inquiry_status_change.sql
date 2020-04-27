@@ -10,7 +10,7 @@ with dead_inquiry as (
 	max(audits.created_at) as event_timestamp
     
     FROM {{ source('flatbook', 'audits') }}
-     JOIN  (SELECT * from {{source('flatbook', 'inquiries')}} WHERE booked_at is not null) i on i.id = audits.auditable_id
+     JOIN {{source('flatbook', 'inquiries')}} i on i.id = audits.auditable_id
     
     WHERE auditable_type = 'Inquiry'
         AND i.state = 'dead'

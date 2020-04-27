@@ -982,5 +982,21 @@ create table rm_platform.small_segment_ltr_price_changes
     price numeric(38,0),
     city_id numeric(38,0),
     building_id numeric(38,0),
-    br_count numeric(38,0)
+    br_count numeric(38,0),
+    load_date date
+);
+
+create table rm_platform.ltr_pricing_limits
+(
+city	text,
+building_id	numeric(38,0),
+building_ref	text,
+br_count	numeric(38,0),
+rent	numeric(38,0),
+ltr_price	numeric(38,0),
+ltr_floor	numeric(38,0),
+ym_upper_limit	numeric(38,2),
+ym_lower_limit	numeric(38,2),
+dba_lower_limit numeric(38,0),
+dba_upper_limit numeric(38,0)
 );
