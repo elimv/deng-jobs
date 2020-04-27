@@ -15,6 +15,16 @@ dead_units as (
       and u.life_status = 'dead'
     group by 1),
 
+
+reservation_dates as (
+    SELECT
+      unit_id
+    , min(check_in_dt) as min_checkin
+    , max(check_out_dt) as max_checkout 
+    FROM {{ref('fact_inquiry')}}
+    WHERE state_derived='booked'
+    GROUP BY 1),
+   
 reservations as (
     SELECT
       inquiry_id
@@ -26,18 +36,18 @@ reservations as (
     , check_out_dt
     , length_of_stay
     , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
-    FROM {{ref('fact_inquiry')}}), 
+    FROM {{ref('fact_inquiry')}}),
 
 internal_holds as (
     SELECT
      ih.id
     ,'internal_hold'::varchar as status
     , ih.unit_id
-    , to_date(convert_timezone(u.timezone,'UTC',start_at::timestamp_ntz)) as start_date
-    , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
+    , to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)) as start_date
+    , to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz)) as end_date
     , iht.name
     ,ih.state
-    , row_number() over (partition by ih.unit_id, concat(to_date(ih.start_at),to_date(ih.end_at)), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
+    , row_number() over (partition by ih.unit_id, concat(to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)),to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz))), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
     FROM {{source('flatbook','internal_holds')}} ih
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit')}} u on u.id = ih.unit_id
@@ -52,12 +62,13 @@ SELECT DISTINCT
   , COALESCE (
         CASE
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('GuestInquiry','') THEN 'booked' 
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('corporate','student','residence') THEN 'booked' 
+      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
-      WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'CorporateInquiry' THEN 'booked' 
-      WHEN d.date < least(u.bookable_date,u.availability_start_date, r.check_in_dt) and ih.status is null then 'not available' 
-      WHEN d.date > greatest(u.dead_date, r.check_out_dt) and ih.status is null then 'not available' END
+      WHEN u.bookable_at is null and u.min_checkin is null and ih.status is null then 'not available'
+      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.availability_start_date, u.final_guest_ready_date, u.sign_date) and ih.status is null then 'not available' 
+      WHEN d.date > least(coalesce(u.availability_end_date,u.dead_date),
+                             coalesce(u.dead_date,u.availability_end_date)) and ih.status is null then 'not available' END
       , ih.status
       , 'available'
     ) as date_status
@@ -76,12 +87,13 @@ SELECT DISTINCT
   , u.corporate_sales_booking
 
 FROM {{ref('dim_date')}} d
-JOIN (select distinct u.*, du.auditable_id, du.dead_date, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
-  LEFT JOIN dead_units du on du.auditable_id = u.id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date), dateadd('year',2,current_date()))
-  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.row_num = 1 and r.state_derived = 'booked'
+JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_checkout, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
+  LEFT JOIN dead_units du on du.auditable_id = u.id
+  LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date),dateadd('year',2,current_date()))
+  LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.state_derived = 'booked' and r.row_num=1
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
   {% if is_incremental() %}
-  WHERE u.row_num = 1 and r.row_num = 1 and ih.row_num = 1
+  WHERE u.row_num = 1 and ih.row_num = 1 and r.row_num=1
 {% endif %})
 
 SELECT
@@ -101,7 +113,7 @@ primary_key
 ,length_of_stay
 ,table_source
 ,corporate_sales_booking     
-,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND (corporate_sales_booking = FALSE) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
+,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
 GROUP BY 1,2,3,4,5,7,8,9,10
 

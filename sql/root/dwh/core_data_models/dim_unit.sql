@@ -33,7 +33,7 @@ SELECT
        hotel_product,
        availability_start_date, 
        availability_end_date,
-       bookable_date,
+       bookable_at,
        final_guest_ready_date,
        sign_date,
        contract_id,

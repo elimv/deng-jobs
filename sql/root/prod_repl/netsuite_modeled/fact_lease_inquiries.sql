@@ -7,7 +7,7 @@
 with master_lease as (
 select distinct
   ml.master_lease_id
-  ,case when len(master_lease_name)>4 and try_to_number(substr(regexp_substr(master_lease_name,'/.*$'),3,4)) is not null then substr(regexp_substr(master_lease_name,'/.*$'),3,4)
+  ,case when len(master_lease_name)>4 and try_to_number(substr(regexp_substr(master_lease_name,'/.*$'),3,4)) is not null then ltrim(rtrim(substr(regexp_substr(master_lease_name,'/.*$'),2,6)))
       when len(master_lease_name)=4 then master_lease_name 
       else null end::number as inquiry_id 
 ,ml.master_lease_name

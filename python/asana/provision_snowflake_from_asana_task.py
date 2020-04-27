@@ -18,7 +18,7 @@ CUSTOM_FIELD_NAME_TO_ID = {
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou'
+    'prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou', 'kristin sapelak', 'binay jena'
 ]
 
 # - Initialize asana and snowflake objects
