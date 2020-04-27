@@ -43,11 +43,11 @@ internal_holds as (
      ih.id
     ,'internal_hold'::varchar as status
     , ih.unit_id
-    , to_date(convert_timezone(u.timezone,'UTC',start_at::timestamp_ntz)) as start_date
-    , to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz)) as end_date
+    , to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)) as start_date
+    , to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz)) as end_date
     , iht.name
     ,ih.state
-    , row_number() over (partition by ih.unit_id, concat(to_date(convert_timezone(u.timezone,'UTC',start_at::timestamp_ntz)),to_date(convert_timezone(u.timezone,'UTC',end_at::timestamp_ntz))), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
+    , row_number() over (partition by ih.unit_id, concat(to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)),to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz))), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
     FROM {{source('flatbook','internal_holds')}} ih
       LEFT JOIN {{source('flatbook','internal_hold_types')}}  iht on iht.id = ih.internal_hold_type_id
       LEFT JOIN {{ref('dim_unit')}} u on u.id = ih.unit_id
@@ -66,7 +66,7 @@ SELECT DISTINCT
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
       WHEN u.bookable_at is null and u.min_checkin is null and ih.status is null then 'not available'
-      WHEN d.date < coalesce(convert_timezone(timezone, 'UTC',bookable_at::timestamp_ntz)::date, u.availability_start_date, u.final_guest_ready_date, u.sign_date) and ih.status is null then 'not available' 
+      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.availability_start_date, u.final_guest_ready_date, u.sign_date) and ih.status is null then 'not available' 
       WHEN d.date > least(coalesce(u.availability_end_date,u.dead_date),
                              coalesce(u.dead_date,u.availability_end_date)) and ih.status is null then 'not available' END
       , ih.status
