@@ -72,7 +72,6 @@ join price_weight pw on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inq
 where pw.staynight_match=1
 and abs(pw.total)>0.05
 
-
 UNION
 
 select distinct

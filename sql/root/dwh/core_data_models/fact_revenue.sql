@@ -4,15 +4,7 @@
     )
 }}
 
-with modifications as (
-SELECT 
-inquiry_id
-,event_type
-,event_timestamp
-,row_number() over (partition by inquiry_id order by event_timestamp asc) as row_num
-FROM prod_repl.core_data_model.fact_inquiry_status_change),
-
-payments as (
+with payments as (
 SELECT
 RI.ID as invoice_id
 ,PT.payment_type
@@ -76,10 +68,9 @@ where dc.date is null
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -120,9 +111,8 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -193,9 +183,8 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -240,9 +229,8 @@ UNION ALL
     LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN modifications m on i.id = m.inquiry_id and m.row_num=1
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(m.event_timestamp::timestamp_ntz) >= '2019-11-01')
+    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
