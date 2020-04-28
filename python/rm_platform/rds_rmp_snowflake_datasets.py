@@ -229,6 +229,18 @@ table_to_sync = [
         'ref_folder': 'rm_platform_ltr_pricing_limits',
         'extract_sql': 'snowflake_sql/rm_platform_ltr_pricing_limits.sql',
         'rds_target': 'rm_platform.ltr_pricing_limits'
+    },
+    {
+        'dwh_table': 'rm_platform.price_velocity_automation',
+        'ref_folder': 'rm_platform_price_velocity_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_price_velocity_automation.sql',
+        'rds_target': 'rm_platform.price_velocity_automation'
+    },
+    {
+        'dwh_table': 'rm_platform.occupancy_multiplier',
+        'ref_folder': 'rm_platform_occupancy_multiplier',
+        'extract_sql': 'snowflake_sql/rm_platform_occupancy_multiplier.sql',
+        'rds_target': 'rm_platform.occupancy_multiplier'
     }
 ]
 
