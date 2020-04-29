@@ -33,3 +33,5 @@ left join {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 {% if is_incremental() %}
   WHERE du.updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
 {% endif %}
+
+group by 1,2,3,4,19,20

@@ -14,12 +14,12 @@ bp.price_dt
 ,sum(bp.price) OVER (PARTITION BY bp.inquiry_id) as total       
 ,i.id as inquiry_id
 ,count(bp.price_dt) over (partition by bp.inquiry_id) as staynights_pricing
-,datediff('day',i.check_in_dt,i.check_out_dt) as staynights
+,datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt)) as staynights
 ,i.check_in_dt
 ,i.check_out_dt
 ,i.state
-,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt)) or
-       (bp.price_dt not between i.check_in_dt and i.check_out_dt) then 0 else 1 end as staynight_match
+,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt))) or
+       (bp.price_dt not between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) then 0 else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
 right join (select distinct 
               id
@@ -77,7 +77,7 @@ UNION
 
 select distinct
 concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
-,fb.line_item_id
+,fb.line_item_id::varchar as line_item_id
 ,fb.item_type
 ,fb.guest_account_id
 ,fb.unit_id
@@ -90,8 +90,8 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
-,fb.payment_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_payment_local
+,fb.charge_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_charge_local
+,fb.payment_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_payment_local
 ,d.date
 ,fb.created_at
 ,fb.updated_at
@@ -100,12 +100,13 @@ join price_weight pw on to_date(d.date) >= to_date(pw.check_in_dt) and to_date(d
 join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inquiries'
 where (pw.staynight_match=0
 or abs(pw.total)<0.05)
+and pw.staynights > 0
 
 UNION
 
 select distinct
 concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
-,fb.line_item_id
+,fb.line_item_id::varchar as line_item_id
 ,fb.item_type
 ,fb.guest_account_id
 ,fb.unit_id
@@ -134,7 +135,7 @@ UNION -- leases are treated differently
 
 SELECT
 concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
-,l.line_item_id
+,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
 ,l.unit_id
@@ -154,14 +155,14 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date >= l.check_in_dt and d.date < l.bill_date
-  where schedule_order = 1 and reverse_schedule_order <> 1 and l.check_in_dt<>l.bill_date
+join {{ref('dim_date')}} d on d.date = l.bill_date
+  where last_bill_date=bill_date and bill_date=next_bill_date
 
 UNION
 
 SELECT
 concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
-,l.line_item_id
+,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
 ,l.unit_id
@@ -181,15 +182,16 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
-  where (schedule_order = 1 and l.check_in_dt=l.bill_date and reverse_schedule_order <> 1)
-  or (schedule_order <> 1 and reverse_schedule_order <> 1)
+join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date < l.bill_date
+  where (last_bill_date=bill_date and bill_date=next_bill_date) 
+  or datediff('day',bill_date, dateadd('day',-1,next_bill_date))=0 
+  or datediff('day',last_bill_date, dateadd('day',-1,bill_date))=0
  
 UNION
 
 SELECT
 concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
-,l.line_item_id
+,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
 ,l.unit_id
@@ -209,68 +211,15 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date > l.bill_date and d.date <= l.check_out_dt
-  where reverse_schedule_order=1 and schedule_order <> 1 and l.bill_date<>l.check_out_dt
+join {{ref('dim_date')}} d on d.date >= l.bill_date and l.bill_date < l.next_bill_date
+  where bill_date<>next_bill_date
   
-UNION
-
-SELECT
-concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
-,l.line_item_id
-,l.item_type
-,l.guest_account_id
-,l.unit_id
-,l.booked_at
-,l.currency_code
-,l.inquiry_id
-,l.invoice_id
-,l.invoice_state
-,l.invoice_type
-,l.table_source
-,l.refund_state 
-,l.state as inquiry_state
-,l.daily_rate as charge_local
-,case when d.date > current_date then 0
-      else l.daily_rate end as payment_local
-,d.date 
-,l.created_at
-,l.updated_at
-FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date between l.check_in_dt and l.check_out_dt
-  where reverse_schedule_order=1 and schedule_order = 1 
-  
-UNION
-
-SELECT
-concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
-,l.line_item_id
-,l.item_type
-,l.guest_account_id
-,l.unit_id
-,l.booked_at
-,l.currency_code
-,l.inquiry_id
-,l.invoice_id
-,l.invoice_state
-,l.invoice_type
-,l.table_source
-,l.refund_state 
-,l.state as inquiry_state
-,l.daily_rate as charge_local
-,case when d.date > current_date then 0
-      else l.daily_rate end as payment_local
-,d.date 
-,l.created_at
-,l.updated_at
-FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date=l.check_out_dt
-where reverse_schedule_order=1 and schedule_order <> 1 and l.bill_date=l.check_out_dt
 
 UNION --STR inquiry adjustment
 
 SELECT
    concat(-999, i.inquiry_id, d.date) as primary_key
-  ,-999 as line_item_id
+  ,'-999'::varchar as line_item_id
   ,'Adjustment' as item_type
   ,i.account_id as guest_account_id
   ,i.unit_id
@@ -284,8 +233,8 @@ SELECT
   ,'none' as refund_state
   ,substr(i.event_detail, (regexp_instr(i.event_detail,'event_type_derived:')+20), ((regexp_instr(i.event_detail,'stay_event_derived:')-2) - (regexp_instr(i.event_detail,'event_type_derived:')+20)))||': '||
    substr(i.event_detail, (regexp_instr(i.event_detail,'stay_event_derived:')+20), ((regexp_instr(i.event_detail,'source_state:')-2) - (regexp_instr(i.event_detail,'stay_event_derived:')+20))) as inquiry_type
-  ,(i.charge_local_adj - i.charge_local) as daily_charge_local
-  ,(i.charge_local_adj - i.charge_local) as daily_payment_local
+  ,(i.total_local_adj - i.total_local) as daily_charge_local
+  ,(i.total_local_adj - i.total_local) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -297,7 +246,7 @@ JOIN (SELECT
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
-     ON to_date(d.date::date) >= i.checkin::date and to_date(d.date::date) < i.checkout::date
+     ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
 
 )
 
