@@ -43,7 +43,6 @@ sources:
       - name: payment_structures
       - name: audits
       - name: units
-      - name: sources
       - name: cities
       - name: dates
       - name: rental_sites
@@ -52,11 +51,9 @@ sources:
       - name: contracts
       - name: neighborhoods
       - name: random_table
-      - name: dates
       - name: lease_inquiries
       - name: internal_holds
       - name: internal_hold_types
-      - name: let_entries
       - name: sources
         description: let_entries table description
         columns:

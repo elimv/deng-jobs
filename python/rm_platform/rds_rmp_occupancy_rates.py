@@ -136,6 +136,13 @@ sql_extract = [
         'rds_target': 'rm_platform.small_segment_ltr_price_changes',
         'load_column': 'load_date',
         'source_dataset': 'RMP LTR Pricing Limits, Comp Price Ratio Automation, Occupancy Calendars, flatbook-date pricing,unit, cities, buildings '
+    },
+    {
+        'ref_folder': 'rm_platform_price_reduction',
+        'extract_sql': 'rds_sql/rmp_price_reduction.sql',
+        'rds_target': 'rm_platform.price_reduction',
+        'load_column': 'load_date',
+        'source_dataset': 'Price Velocity Automation, Occupancy Multiplier, Occupancy Calendars, flatbook-date pricing,unit, cities, buildings '
     }
 ]
 

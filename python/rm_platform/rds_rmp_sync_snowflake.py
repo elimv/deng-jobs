@@ -193,6 +193,13 @@ sql_extract = [
         'load_column': 'load_date'
     },
     {
+        'ref_folder': 'rds_snowflake_sync_price_reduction',
+        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
+        'schema': 'rds_sql/schemas/price_reduction.json',
+        'rds_source': 'rm_platform.price_reduction',
+        'load_column': 'load_date'
+    },
+    {
         'ref_folder': 'rds_snowflake_sync_rates',
         'extract_sql': 'rds_sql/rds_public_rates.sql',
         'schema': 'rds_sql/schemas/rates.json',

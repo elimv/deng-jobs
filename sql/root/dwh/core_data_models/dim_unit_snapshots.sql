@@ -50,7 +50,7 @@ SELECT
        u.hotel_product,
        TO_DATE(u.availability_start_dt::timestamp_ntz) as availability_start_date, 
        TO_DATE(u.availability_end_dt::timestamp_ntz) as availability_end_date,
-       TO_DATE(u.bookable_at::timestamp_ntz )as bookable_date,
+       u.bookable_at::timestamp_ntz as bookable_at,
        TO_DATE(u.final_guest_ready_dt::timestamp_ntz) as final_guest_ready_date,
        co.sign_date,
        co.contract_id,
