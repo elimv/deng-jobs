@@ -96,6 +96,7 @@ sonder_metrics as (
   and case when (total_availability_t_0-total_occupancy_t_0) > 0 then sum_price_available/(total_availability_t_0-total_occupancy_t_0) else 0 end !=0
   and s.target_date - current_date >= l.dba_lower_limit
   and s.target_date - current_date <= l.dba_upper_limit
+  and l.ltr_price > 0
 ),
 breach as (
   select s.*,
@@ -232,4 +233,3 @@ select
 from available_units a
    join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
 where p.target_date <= '2020-07-01'
-   and abs(p.admissable_price - p.sonder_prices) < (0.15*p.sonder_prices)
