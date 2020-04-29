@@ -18,7 +18,7 @@ bp.price_dt
 ,i.check_in_dt
 ,i.check_out_dt
 ,i.state
-,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt))) or
+,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt)) or
        (bp.price_dt not between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) then 0 else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
 right join (select distinct 
@@ -26,7 +26,7 @@ right join (select distinct
              ,check_in_dt
              ,check_out_dt
              ,state
-	from {{source('flatbook','inquiries')}}) i on i.id=bp.inquiry_id),
+  from {{source('flatbook','inquiries')}}) i on i.id=bp.inquiry_id),
 
 currency as (
 select  
@@ -90,8 +90,8 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.charge_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_charge_local
-,fb.payment_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_payment_local
+,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
+,fb.payment_local/ datediff('day',pw.check_in_dt,pw.check_out_dt) as daily_payment_local
 ,d.date
 ,fb.created_at
 ,fb.updated_at
