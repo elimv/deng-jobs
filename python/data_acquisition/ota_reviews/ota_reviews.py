@@ -48,8 +48,7 @@ def load_booking_dfs():
         key = S3_HOOK.read_key(s3key, bucket_name='bookingcom-data')
 
         #s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',Key='%s' % (s3key))
-        #df = pd.read_csv(io.BytesIO(s3_object['Body'].read()))
-        df = pd.read_csv(key)
+        df = pd.read_csv(io.StringIO(key))
         empty_list.append(df)
 
         new_df = pd.concat(empty_list)
