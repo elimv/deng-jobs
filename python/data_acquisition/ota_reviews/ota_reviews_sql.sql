@@ -13,7 +13,7 @@ CASE WHEN lower(r.name) = 'booking' THEN 'booking.com' ELSE r.name END AS ota_ch
 FROM
 prod_repl.flatbook.inquiries i
 LEFT JOIN
-dwh.core_data_models.dim_unit u
+prod_repl.core_data_models.dim_unit u
 ON
 i.unit_id = u.id
 LEFT JOIN
