@@ -1,0 +1,5 @@
+drop index rm_platform.idx_pr_city_building_bed;
+drop index rm_platform.idx_pr_load;
+create index idx_pr_city_building_bed on rm_platform.price_reduction (city_id, building_id, br_count);
+create index idx_pr_load on rm_platform.price_reduction (load_date desc);
+commit;
