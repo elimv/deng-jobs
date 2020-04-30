@@ -18,7 +18,7 @@ bp.price_dt
 ,i.check_in_dt
 ,i.check_out_dt
 ,i.state
-,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt))) or
+,case when (count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt)) or
        (bp.price_dt not between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) then 0 else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
 right join (select distinct 
@@ -26,7 +26,7 @@ right join (select distinct
              ,check_in_dt
              ,check_out_dt
              ,state
-	from {{source('flatbook','inquiries')}}) i on i.id=bp.inquiry_id),
+  from {{source('flatbook','inquiries')}}) i on i.id=bp.inquiry_id),
 
 currency as (
 select  
@@ -90,8 +90,8 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.charge_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_charge_local
-,fb.payment_local/ datediff('day',pw.check_in_dt, dateadd('day',-1,pw.check_out_dt)) as daily_payment_local
+,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
+,fb.payment_local/ datediff('day',pw.check_in_dt,pw.check_out_dt) as daily_payment_local
 ,d.date
 ,fb.created_at
 ,fb.updated_at
@@ -211,7 +211,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date >= l.bill_date and l.bill_date < l.next_bill_date
+join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
   where bill_date<>next_bill_date
   
 
@@ -231,10 +231,9 @@ SELECT
   ,'adjustment' as invoice_type
   ,'inquiry_adjustment' as table_source
   ,'none' as refund_state
-  ,substr(i.event_detail, (regexp_instr(i.event_detail,'event_type_derived:')+20), ((regexp_instr(i.event_detail,'stay_event_derived:')-2) - (regexp_instr(i.event_detail,'event_type_derived:')+20)))||': '||
-   substr(i.event_detail, (regexp_instr(i.event_detail,'stay_event_derived:')+20), ((regexp_instr(i.event_detail,'source_state:')-2) - (regexp_instr(i.event_detail,'stay_event_derived:')+20))) as inquiry_type
-  ,(i.total_local_adj - i.total_local) as daily_charge_local
-  ,(i.total_local_adj - i.total_local) as daily_payment_local
+  ,i.state
+  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -247,6 +246,7 @@ JOIN (SELECT
       FROM {{ref('fact_inquiry_adjustment')}} ia
       LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     WHERE (i.total_local_adj - coalesce(i.total_local,0)) <> 0
 
 )
 

@@ -403,13 +403,13 @@ SELECT
  i.event_detail,
  i.event_timestamp,
  i.state_derived,
- case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y'
-      when i.state_derived = 'active' and i.booked_at::date <> i.final_booked_at::date then 'N' else 'N' end as booked_decode, -- if booked_val matches final
+ --case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y'
+ --     when i.state_derived = 'active' and i.booked_at::date <> i.final_booked_at::date then 'N' else 'N' end as booked_decode, -- if booked_val matches final
  case when i.state_derived = 'active' and i.check_in_dt::date = i.final_check_in_dt::date then 'Y'
       when i.state_derived = 'active' and i.check_in_dt::date <> i.final_check_in_dt::date then 'N' else 'N' end as check_in_dt_match, -- if inquiry check_in_dt matches final
  case when i.state_derived = 'active' and i.check_out_dt::date = i.final_check_out_dt::date then 'Y'
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match, -- if inquiry check_out_dt matches final
- case when i.state_derived = 'dead' or i.state = 'dead' then 'IGNORE'
+ case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
       when i.state = 'inquiry' then 'IGNORE'
       when nvl(fi.total_local,0) = 0 or nvl(fi.total_usd,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
  check_in_dt_match||'-'||check_out_dt_match as stay_concat,
@@ -442,17 +442,17 @@ SELECT
  s.event_detail||' | stay_decode: '||s.stay_decode as event_detail,
  s.event_timestamp,
  s.state_derived,
- s.booked_decode,
+ --s.booked_decode,
  s.charge_decode,
  case when s.stay_decode = 'full-stay' then 100
-      when s.stay_decode = 'inter-stay' then 10
+      when s.stay_decode = 'inter-stay' then 100
       when s.stay_decode = 'invalid-stay' then 1 else 0 end as stay_priority_decode, --assigning numeric values for prioritizing and comparison later
- s.charge_decode||'-'||stay_priority_decode||'-'||s.booked_decode as val_decode,
- case when s.charge_decode = 'VALID' then max(stay_priority_decode) over (partition by s.parent_inquiry_id, charge_decode)
-      when s.charge_decode = 'IGNORE' then 0 else 0 end as stay_val_decode,
- case when val_decode = 'VALID-100-Y' then 'SUM_OVER'
-      when val_decode = 'VALID-10-Y' then 'AS_IS_VAL'
-      when val_decode = 'VALID-10-N' then 'AS_IS_VAL' else 'IGNORE' end as decode
+ s.charge_decode||'-'||stay_priority_decode--||'-'||s.booked_decode 
+ as val_decode,
+ --case when s.charge_decode = 'VALID' then max(stay_priority_decode) over (partition by s.parent_inquiry_id, charge_decode)
+ --     when s.charge_decode = 'IGNORE' then 0 else 0 end as stay_val_decode,
+ case when val_decode = 'VALID-100' then 'SUM_OVER'
+      when val_decode = 'VALID-10' then 'AS_IS_VAL' else 'IGNORE' end as decode
 FROM sub_final_cte s
 ),
 
@@ -478,17 +478,18 @@ SELECT
  s.event_detail,
  s.event_timestamp,
  s.state_derived,
- s.booked_decode,
+ --s.booked_decode,
  s.charge_decode,
  s.stay_priority_decode,
  s.val_decode,
- s.stay_val_decode,
+ --s.stay_val_decode,
  case when s.decode = 'IGNORE' then 'IGNORE'
-        when s.decode = 'AS_IS_VAL' and s.stay_priority_decode < s.stay_val_decode then 'IGNORE'
+--        when s.decode = 'AS_IS_VAL' and s.stay_priority_decode < s.stay_val_decode then 'IGNORE'
         else s.decode end as decode -- there will be 3 types of aggregations on charges AS_IS_VAL, SUM_OVER and IGNORE
 FROM decode_extract s
-)
+),
 
+negative as(
 select
  parent_inquiry_id,
  parent_inquiry_booked_at,
@@ -506,14 +507,47 @@ select
  total_usd,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then total_local
-      when decode = 'SUM_OVER' then sum(total_local) over (partition by parent_inquiry_id) end as total_local_adj,
+      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
+                                     /case when sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as total_local_adj,
   case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then total_usd
-      when decode = 'SUM_OVER' then sum(total_usd) over (partition by parent_inquiry_id) end as total_usd_adj,
+      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
+                                     /case when sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as total_usd_adj,
  state,
- ' | booked_at_match: '||booked_decode||
+ ' | booked_at_match: '||--booked_decode||
  ' | charge_include: '||charge_decode||
  event_detail ||
-  ' |decode_val_ref: charge_aggr - stay_priority - stay_val  : '||decode||' - '||stay_priority_decode||' - '||stay_val_decode as event_detail,
+  ' |decode_val_ref: charge_aggr - stay_priority - stay_val  : '||decode||' - '||stay_priority_decode--||' - '||stay_val_decode 
+  as event_detail,
  event_timestamp
-from final f
+from final f)
+
+select 
+ parent_inquiry_id,
+ parent_inquiry_booked_at,
+ parent_inquiry_check_in_dt,
+ parent_inquiry_check_out_dt,
+ inquiry_id,
+ booked_at,
+ check_in_dt,
+ check_out_dt,
+ final_check_in_dt,
+ final_check_out_dt,
+ final_booked_at,
+ inquiry_level,
+ total_local,
+ total_usd,
+ case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
+  case when total_usd_adj < 0 then 0 else total_usd_adj end as total_usd_adj,
+ state,
+ event_detail,
+ event_timestamp
+ from negative
