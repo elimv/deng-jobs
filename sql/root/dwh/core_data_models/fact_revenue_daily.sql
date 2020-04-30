@@ -231,8 +231,7 @@ SELECT
   ,'adjustment' as invoice_type
   ,'inquiry_adjustment' as table_source
   ,'none' as refund_state
-  ,substr(i.event_detail, (regexp_instr(i.event_detail,'event_type_derived:')+20), ((regexp_instr(i.event_detail,'stay_event_derived:')-2) - (regexp_instr(i.event_detail,'event_type_derived:')+20)))||': '||
-   substr(i.event_detail, (regexp_instr(i.event_detail,'stay_event_derived:')+20), ((regexp_instr(i.event_detail,'source_state:')-2) - (regexp_instr(i.event_detail,'stay_event_derived:')+20))) as inquiry_type
+  ,i.state
   ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -247,6 +246,7 @@ JOIN (SELECT
       FROM {{ref('fact_inquiry_adjustment')}} ia
       LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     WHERE (i.total_local_adj - coalesce(i.total_local,0)) <> 0
 
 )
 
