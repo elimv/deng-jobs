@@ -211,7 +211,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date >= l.bill_date and l.bill_date < l.next_bill_date
+join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
   where bill_date<>next_bill_date
   
 

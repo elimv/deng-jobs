@@ -215,15 +215,15 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,coalesce(iv.item_id,0) as item_id
 ,iv.schedule_order as schedule_order
 ,iv.reverse_schedule_order as reverse_schedule_order 
-,case when iv.trandate < i.check_in_dt then i.check_in_dt
-      when iv.trandate > i.check_out_dt then i.check_out_dt
-      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,case when iv.trandate > i.check_out_dt then i.check_out_dt
+,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
-,case when iv.trandate > i.check_out_dt then i.check_out_dt
-      when iv.trandate < i.check_in_dt then i.check_in_dt
-      else coalesce(iv.next_bill_date,i.check_out_dt, ml.lease_end_date) end as next_bill_date
+,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,iv.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -258,15 +258,15 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,iv.item_id 
 ,iv.schedule_order 
 ,iv.reverse_schedule_order 
-,case when iv.trandate < i.check_in_dt then i.check_in_dt
-      when iv.trandate > i.check_out_dt then i.check_out_dt
-      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,case when iv.trandate > i.check_out_dt then i.check_out_dt
+,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
-,case when iv.trandate > i.check_out_dt then i.check_out_dt
-      when iv.trandate < i.check_in_dt then i.check_in_dt
-      else coalesce(iv.next_bill_date,bs.next_bill_date,i.check_out_dt, ml.lease_end_date) end as next_bill_date
+,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,iv.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -285,7 +285,7 @@ left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry
 join new_invoice iv on iv.created_from_id = s.transaction_id
 left join billing_schedule bs on s.transaction_id = bs.transaction_id and iv.trandate=bs.bill_date
 left join credit_memo cm on cm.created_from_id = iv.transaction_id and iv.trandate=cm.trandate
-where cm.created_from_id is null 
+--where cm.created_from_id is null 
 
 union
    
@@ -307,8 +307,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 ,case when bs.bill_date < i.check_in_dt  then i.check_in_dt
       else coalesce(bs.bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
 ,bs.bill_date
-,case when bs.bill_date = i.check_out_dt then i.check_out_dt
-      else coalesce(bs.next_bill_date,i.check_out_dt, ml.lease_end_date) end as next_bill_date
+,case when coalesce(bs.next_bill_date,bs.bill_date) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      else coalesce(bs.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,'oustanding bill' as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -324,7 +324,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 from master_lease ml
 left join sales_order s on ml.master_lease_id = s.master_lease_id
 left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
-left join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date <= i.check_out_dt
+left join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date < i.check_out_dt
 left join new_invoice iv on iv.created_from_id = s.transaction_id
 left join old_invoice oiv on oiv.master_lease_id = ml.master_lease_id
 left join total_invoice ti on ti.master_lease_id = ml.master_lease_id
@@ -350,9 +350,15 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coal
 ,cm.item_id
 ,iv.schedule_order
 ,iv.reverse_schedule_order  
-,cm.trandate as last_bill_date
-,cm.trandate as bill_date
-,coalesce(i.check_out_dt,ml.lease_end_date) as next_bill_date
+,case when coalesce(cm.last_bill_date,cm.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(cm.last_bill_date,cm.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(cm.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when cm.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when cm.trandate < i.check_in_dt then i.check_in_dt
+      else cm.trandate end as bill_date
+,case when coalesce(cm.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(cm.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(cm.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,cm.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -408,7 +414,7 @@ lease_inquiry_data as (
     1 as reverse_schedule_order,
     l.start_dt as last_bill_date,
     l.start_dt as bill_date,
-    l.end_dt as next_bill_date,
+    dateadd('day',-1,l.end_dt) as next_bill_date,
     'closed' as invoice_state,
     l.account_id as guest_account_id,
     l.id::text as booking_id,
