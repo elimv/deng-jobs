@@ -233,8 +233,8 @@ SELECT
   ,'none' as refund_state
   ,substr(i.event_detail, (regexp_instr(i.event_detail,'event_type_derived:')+20), ((regexp_instr(i.event_detail,'stay_event_derived:')-2) - (regexp_instr(i.event_detail,'event_type_derived:')+20)))||': '||
    substr(i.event_detail, (regexp_instr(i.event_detail,'stay_event_derived:')+20), ((regexp_instr(i.event_detail,'source_state:')-2) - (regexp_instr(i.event_detail,'stay_event_derived:')+20))) as inquiry_type
-  ,(i.total_local_adj - i.total_local) as daily_charge_local
-  ,(i.total_local_adj - i.total_local) as daily_payment_local
+  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
