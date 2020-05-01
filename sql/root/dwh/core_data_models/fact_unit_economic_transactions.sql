@@ -27,7 +27,7 @@
 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
   JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
-  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source
+  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source and line_item_id <> '-999'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
       and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'

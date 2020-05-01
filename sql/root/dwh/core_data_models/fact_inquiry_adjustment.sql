@@ -548,6 +548,6 @@ select
  case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
   case when total_usd_adj < 0 then 0 else total_usd_adj end as total_usd_adj,
  state,
- event_detail,
+ case when total_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
  event_timestamp
  from negative

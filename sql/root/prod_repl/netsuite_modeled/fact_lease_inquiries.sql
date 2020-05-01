@@ -382,14 +382,14 @@ where cm.created_from_id is not null),
 netsuite_data as (
 select distinct
 net_amount_foreign/
-case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
-      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
-      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
-      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as daily_rate,
-case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
-      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
-      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
-      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as days
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, f.next_bill_date)=0 or datediff('day',f.last_bill_date, f.bill_date)=0 then 1
+      when datediff('day',f.last_bill_date,f.bill_date)>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,f.bill_date)
+      when datediff('day',f.bill_date, f.next_bill_date) > 0 then datediff('day',f.bill_date, f.next_bill_date)
+      else datediff('day',f.bill_date, f.next_bill_date) end as daily_rate,
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, f.next_bill_date)=0 or datediff('day',f.last_bill_date, f.bill_date)=0 then 1
+      when datediff('day',f.last_bill_date,f.bill_date)>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,f.bill_date)
+      when datediff('day',f.bill_date, f.next_bill_date) > 0 then datediff('day',f.bill_date, f.next_bill_date)
+      else datediff('day',f.bill_date, f.next_bill_date) end as days
 ,f.*
 from financials f
 ),
