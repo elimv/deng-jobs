@@ -1000,3 +1000,37 @@ ym_lower_limit	numeric(38,2),
 dba_lower_limit numeric(38,0),
 dba_upper_limit numeric(38,0)
 );
+
+create table rm_platform.occupancy_multiplier
+(
+    city_id numeric(38,0),
+    city text,
+    or_lower numeric(38,2),
+    or_upper numeric(38,2),
+    price_factor numeric(38,2)
+);
+
+create table rm_platform.price_velocity_automation
+(
+    city_id numeric(38,0),
+    city text,
+    segment_size_lower numeric(38,0),
+    segment_size_upper numeric(38,0),
+    dba_lower numeric(38,0),
+    dba_upper numeric(38,0),
+    pickup_lower numeric(38,2),
+    pickup_upper numeric(38,2),
+    price_change_lower numeric(38,2),
+    price_change_upper numeric(38,2)
+);
+
+create table rm_platform.price_reduction
+(
+    unit_id	numeric(38,0),
+    target_date date,
+    price numeric(38,0),
+    city_id numeric(38,0),
+    building_id numeric(38,0),
+    br_count numeric(38,0),
+    load_date date
+);

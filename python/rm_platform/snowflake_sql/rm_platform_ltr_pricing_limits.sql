@@ -5,9 +5,9 @@ select
     br_count,
     nvl(rent,0) as rent,
     nvl(ltr_price,0) as ltr_price,
-    ltr_floor,
-    ym_upper_limit,
-    ym_lower_limit,
-    dba_lower_limit,
-    dba_upper_limit
+    nvl(ltr_floor,0) as ltr_floor,
+    nvl(ym_upper_limit,0) as ym_upper_limit,
+    nvl(ym_lower_limit,0) as ym_lower_limit,
+    nvl(dba_lower_limit,0) as dba_lower_limit,
+    nvl(dba_upper_limit,0) as dba_upper_limit
 from rm_platform.rm_platform.ltr_pricing_limits

@@ -12,14 +12,15 @@ select distinct
       else null end::number as inquiry_id 
 ,ml.master_lease_name
   ,td.deposit_amount
+  ,td.tenant_details_id
 ,ml.lease_signing_date
 ,ml.lease_start_date
 ,ml.lease_end_date
 ,ml.last_modified_date
 ,e.sonder_unit_id::number as unit_id
-  from {{source('netsuite','master_lease')}} ml
-left join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
-  left join {{source('netsuite','tenant_details')}} td on ml.master_lease_id=td.master_lease_id
+  from prod_repl.netsuite_public.master_lease ml
+left join prod_repl.netsuite_public.entity e on ml.unit_id = e.entity_id
+  left join prod_repl.netsuite_public.tenant_details td on ml.master_lease_id=td.master_lease_id
   where ml._fivetran_deleted=FALSE
   and e._fivetran_deleted=FALSE
   and td._fivetran_deleted=FALSE
@@ -34,7 +35,7 @@ select distinct
   ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
   ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
     ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
-  from {{source('netsuite','billing_schedule')}}
+  from prod_repl.netsuite_public.billing_schedule
   where _fivetran_deleted = FALSE
 and transaction_line_id <>0
 and _fivetran_deleted=FALSE
@@ -50,28 +51,27 @@ sales_order as (
   abs(sum(tl.base_fee)) as base_fee,
   case when sum(tl.base_fee) = 0 then 0 else abs(sum(tl.tax)/sum(tl.base_fee)) end as tax_rate,
   c.symbol as currency_code,
-    case when sn.value_new is null then t.status else sn.value_new end as so_status
-  from {{source('netsuite','transactions')}} t
+  coalesce(sn.value_new,t.status) as so_status
+  from prod_repl.netsuite_public.transactions t
   join (
     select 
-      case when i.item_id = 10048 then tl.net_amount_foreign else 0 end as tax,
-    case when i.item_id = 262 then tl.net_amount_foreign else 0 end as base_fee,
+      case when i.displayname ilike '%tax%' then tl.net_amount_foreign else 0 end as tax,
+    case when i.displayname ilike '%base fee%' then tl.net_amount_foreign
+         when i.displayname ilike '%base revenue%' then tl.net_amount_foreign else 0 end as base_fee,
     tl.transaction_id,
     i.displayname
-   from {{source('netsuite','transaction_lines')}} tl left join {{source('netsuite','items')}} i on tl.item_id = i.item_id
+   from prod_repl.netsuite_public.transaction_lines tl left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id
    where  i._fivetran_deleted=FALSE) tl
   on t.transaction_id = tl.transaction_id
-left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
-  left join (select value_new, transaction_id from {{source('netsuite','system_notes')}} where value_new ilike '%early termination%') sn on t.transaction_id=sn.transaction_id
-  left join {{source('netsuite','transaction_tax_detail')}} tax on t.transaction_id = tax.transaction_id
+left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
+  left join (select value_new, transaction_id from prod_repl.netsuite_public.system_notes where value_new ilike '%early termination%') sn on t.transaction_id=sn.transaction_id
   where transaction_type = 'Sales Order'
    and t.master_lease_id is not null
 and displayname is not null
-and tax._fivetran_deleted=FALSE
 and t._fivetran_deleted=FALSE
   group by 1,2,3,7,8),
-
-invoice as (
+               
+new_invoice as (
   select distinct 
   t.master_lease_id, 
   t.transaction_id,
@@ -97,15 +97,69 @@ invoice as (
           lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
-          from {{source('netsuite','transactions')}} t
+          from prod_repl.netsuite_public.transactions t
           where transaction_type = 'Invoice'
           and t.created_from_id is not null
-          and t._fivetran_deleted=FALSE) t
-  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
-  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
-  left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
+          and t._fivetran_deleted=FALSE ) t
+  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
+  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
+  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
+  WHERE i.displayname is not null
+  and i._fivetran_deleted = FALSE 
+
+),
+ 
+ old_invoice as (
+  select distinct 
+  t.master_lease_id, 
+  t.transaction_id,
+  t.created_from_id,
+  t.trandate,
+  t.schedule_order,
+  t.reverse_schedule_order,
+  t.last_bill_date,
+  t.next_bill_date,
+  t.status,
+  c.symbol as currency_code,
+  tl.net_amount_foreign,
+   i.displayname,
+   i.item_id
+  from (select
+          t.master_lease_id, 
+          t.transaction_id,
+          t.created_from_id,
+          t.trandate,
+          row_number() over (partition by concat(t.master_lease_id,t.email) order by t.trandate asc) as schedule_order,
+          row_number() over (partition by concat(t.master_lease_id,t.email) order by t.trandate desc) as reverse_schedule_order,
+          lag(t.trandate,-1) over (partition by concat(t.master_lease_id,t.email) order by t.trandate desc) as last_bill_date,
+          lag(t.trandate,1) over (partition by concat(t.master_lease_id,t.email) order by t.trandate desc) as next_bill_date,
+          t.status,
+          t.currency_id
+          from prod_repl.netsuite_public.transactions t
+          where transaction_type = 'Invoice'
+          and t.created_from_id is null
+          and t._fivetran_deleted=FALSE ) t
+  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
+  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
+  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
+),
+                                
+total_invoice as (
+  select distinct 
+  t.master_lease_id, 
+  abs(sum(case when i.displayname ilike '%base fee%' then tl.net_amount_foreign 
+               when i.displayname ilike '%base revenue%' then tl.net_amount_foreign else 0 end)) as base_fee,
+  abs(sum(case when i.displayname ilike '%tax%' then tl.net_amount_foreign else 0 end)) as tax
+  from prod_repl.netsuite_public.transactions t
+  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
+  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
+  WHERE i.displayname is not null
+  and i._fivetran_deleted = FALSE
+  and t.transaction_type = 'Invoice'
+  and t._fivetran_deleted=FALSE
+  group by 1
 ),
 
 credit_memo as (
@@ -134,24 +188,24 @@ credit_memo as (
           lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
-          from {{source('netsuite','transactions')}} t
+          from prod_repl.netsuite_public.transactions t
           where transaction_type = 'Credit Memo'
           and t.created_from_id is not null 
     and t._fivetran_deleted = FALSE) t
-  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
-  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
-  left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
+  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
+  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
+  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
-),
+)
  
- financials as (
-select distinct
-concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,bs.transaction_id,0),'-',coalesce(iv.item_id,0),'-',coalesce(iv.trandate,bs.bill_date,'1900-01-01'), '-',coalesce(iv.status,'')) as line_item_id
-,s.base_fee as total_lease_amount
-,s.tax as total_lease_taxes
-,abs(coalesce(iv.net_amount_foreign , bs.bill_net_amount_foreign)) as net_amount_foreign
-,coalesce(iv.currency_code,s.currency_code) as currency_code
+ ,financials as (
+select distinct -- some older lease were processed without sales orders
+concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coalesce(iv.item_id,0),'-',coalesce(iv.trandate,'1900-01-01'), '-',coalesce(iv.status,'')) as line_item_id
+,ti.base_fee as total_lease_amount
+,ti.tax as total_lease_taxes
+,abs(iv.net_amount_foreign) as net_amount_foreign
+,iv.currency_code as currency_code
 ,ml.master_lease_id
 ,ml.inquiry_id
 ,coalesce(i.check_in_dt,ml.lease_start_date) as check_in_dt
@@ -159,14 +213,18 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,bs.transact
 ,ml.unit_id
 ,coalesce(iv.displayname,'oustanding bill') as item_type
 ,coalesce(iv.item_id,0) as item_id
-,coalesce(iv.schedule_order, bs.schedule_order) as schedule_order
-,coalesce(iv.reverse_schedule_order, bs.reverse_schedule_order) as reverse_schedule_order 
-,case when iv.transaction_id is null then coalesce(bs.last_bill_date,i.check_in_dt, ml.lease_start_date)
-      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,coalesce(iv.trandate,bs.bill_date) as bill_date
-,case when iv.transaction_id is null then coalesce(bs.next_bill_date,i.check_out_dt, ml.lease_end_date)
-      else coalesce(iv.next_bill_date,i.check_out_dt, ml.lease_end_date) end as next_bill_date
-,coalesce(iv.status, 'oustanding bill') as invoice_state
+,iv.schedule_order as schedule_order
+,iv.reverse_schedule_order as reverse_schedule_order 
+,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when iv.trandate < i.check_in_dt then i.check_in_dt
+      else iv.trandate end as bill_date
+,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
+,iv.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
 ,iv.transaction_id as invoice_id
@@ -174,26 +232,114 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,bs.transact
 ,i.state
 ,i.table_source
 ,'none' as refund_state
-,case when iv.created_from_id is not null then 'lease invoice'
-      else 'lease sales order' end as invoice_type 
+,'lease invoice' as invoice_type 
+,LEAST(ml.lease_start_date::timestamp_ntz,ml.last_modified_date::timestamp_ntz) as created_at
+,ml.last_modified_date::timestamp_ntz as updated_at  
+
+from master_lease ml
+left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+join old_invoice iv on iv.master_lease_id = ml.master_lease_id
+join total_invoice ti on ti.master_lease_id = ml.master_lease_id
+
+union
+   
+select distinct -- leases with sales orders
+concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coalesce(iv.item_id,0),'-',coalesce(iv.trandate,'1900-01-01'), '-',coalesce(iv.status,'')) as line_item_id
+,s.base_fee as total_lease_amount
+,s.tax as total_lease_taxes
+,abs(iv.net_amount_foreign) as net_amount_foreign
+,coalesce(iv.currency_code,s.currency_code) as currency_code
+,ml.master_lease_id
+,ml.inquiry_id
+,coalesce(i.check_in_dt,ml.lease_start_date) as check_in_dt
+,coalesce(i.check_out_dt,ml.lease_end_date) as check_out_dt
+,ml.unit_id
+,iv.displayname
+,iv.item_id 
+,iv.schedule_order 
+,iv.reverse_schedule_order 
+,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when iv.trandate < i.check_in_dt then i.check_in_dt
+      else iv.trandate end as bill_date
+,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
+,iv.status as invoice_state
+,i.guest_account_id
+,i.booking_id
+,iv.transaction_id as invoice_id
+,i.booked_at
+,i.state
+,i.table_source
+,'none' as refund_state
+, 'lease invoice' as invoice_type 
+,LEAST(ml.lease_start_date::timestamp_ntz,ml.last_modified_date::timestamp_ntz) as created_at
+,ml.last_modified_date::timestamp_ntz as updated_at  
+
+from master_lease ml
+join sales_order s on ml.master_lease_id = s.master_lease_id
+left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+join new_invoice iv on iv.created_from_id = s.transaction_id
+left join billing_schedule bs on s.transaction_id = bs.transaction_id and iv.trandate=bs.bill_date
+left join credit_memo cm on cm.created_from_id = iv.transaction_id and iv.trandate=cm.trandate
+--where cm.created_from_id is null 
+
+union
+   
+select distinct -- booked revenue not yet earned, derived from billing schedule
+concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,'-',coalesce(bs.bill_date,'1900-01-01'), '-','outstanding_bill') as line_item_id
+,s.base_fee as total_lease_amount
+,s.tax as total_lease_taxes
+,abs(bs.bill_net_amount_foreign) as net_amount_foreign
+,coalesce(iv.currency_code,s.currency_code) as currency_code
+,ml.master_lease_id
+,ml.inquiry_id
+,coalesce(i.check_in_dt,ml.lease_start_date) as check_in_dt
+,coalesce(i.check_out_dt,ml.lease_end_date) as check_out_dt
+,ml.unit_id
+,'oustanding bill' as item_type
+,262 as item_id
+,bs.schedule_order as schedule_order
+,bs.reverse_schedule_order
+,case when bs.bill_date < i.check_in_dt  then i.check_in_dt
+      else coalesce(bs.bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
+,bs.bill_date
+,case when coalesce(bs.next_bill_date,bs.bill_date) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      else coalesce(bs.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
+,'oustanding bill' as invoice_state
+,i.guest_account_id
+,i.booking_id
+,iv.transaction_id as invoice_id
+,i.booked_at
+,i.state
+,i.table_source
+,'none' as refund_state
+,'lease sales order' as invoice_type 
 ,LEAST(ml.lease_start_date::timestamp_ntz,ml.last_modified_date::timestamp_ntz) as created_at
 ,ml.last_modified_date::timestamp_ntz as updated_at  
 
 from master_lease ml
 left join sales_order s on ml.master_lease_id = s.master_lease_id
 left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
-left join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date <=i.check_out_dt
-left join invoice iv on iv.created_from_id = s.transaction_id 
+left join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date < i.check_out_dt
+left join new_invoice iv on iv.created_from_id = s.transaction_id
+left join old_invoice oiv on oiv.master_lease_id = ml.master_lease_id
+left join total_invoice ti on ti.master_lease_id = ml.master_lease_id
 left join credit_memo cm on cm.created_from_id = iv.transaction_id and iv.trandate=cm.trandate
-where cm.created_from_id is null
-
+where cm.created_from_id is null 
+and (bs.bill_date > iv.trandate or bs.bill_date > oiv.trandate)
+and bs.bill_date >=current_date()
+   
 union
 
-select distinct
-concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,bs.transaction_id,0),'-',coalesce(cm.item_id,0),'-',coalesce(cm.trandate,bs.bill_date,'1900-01-01'), '-',coalesce(cm.status,'')) as line_item_id
+select distinct -- credit memos for when a lease is terminated early and we refund a portion of the last months rent
+concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coalesce(cm.item_id,0),'-',coalesce(cm.trandate,'1900-01-01'), '-',coalesce(cm.status,'')) as line_item_id
 ,s.base_fee as total_lease_amount
 ,s.tax as total_lease_taxes
-,abs(cm.net_amount_foreign) as net_amount_foreign
+,abs(cm.net_amount_foreign)*-1 as net_amount_foreign
 ,coalesce(cm.currency_code,s.currency_code) as currency_code
 ,ml.master_lease_id
 ,ml.inquiry_id
@@ -204,9 +350,15 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,bs.transact
 ,cm.item_id
 ,iv.schedule_order
 ,iv.reverse_schedule_order  
-,iv.last_bill_date as last_bill_date
-,cm.trandate as bill_date
-,coalesce(i.check_out_dt,ml.lease_end_date) as next_bill_date
+,case when coalesce(cm.last_bill_date,cm.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(cm.last_bill_date,cm.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(cm.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+,case when cm.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when cm.trandate < i.check_in_dt then i.check_in_dt
+      else cm.trandate end as bill_date
+,case when coalesce(cm.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(cm.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(cm.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,cm.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -223,29 +375,25 @@ from master_lease ml
  join sales_order s on ml.master_lease_id = s.master_lease_id
  join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date <=i.check_out_dt
- join invoice iv on iv.created_from_id = s.transaction_id and iv.trandate=s.trandate
+ join new_invoice iv on iv.created_from_id = s.transaction_id and iv.trandate=s.trandate
  join credit_memo cm on cm.created_from_id = iv.transaction_id and iv.trandate=cm.trandate
 where cm.created_from_id is not null),
+
 netsuite_data as (
 select distinct
 net_amount_foreign/
-case when master_lease_id = 4772 then 1 --cancellation penalty that wasn't processed accurately
-      when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
-      when (schedule_order = 1 or f.next_bill_date=f.bill_date) and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
-      when schedule_order = 1 and f.check_in_dt=f.bill_date then datediff('day',f.bill_date,f.next_bill_date)
-      when reverse_schedule_order=1 and f.bill_date=f.check_out_dt then 1
-      when reverse_schedule_order=1 and f.bill_date<>f.check_out_dt then datediff('day',f.bill_date, f.check_out_dt) 
-      else datediff('day',f.bill_date, f.next_bill_date) end as daily_rate,
-case  when master_lease_id = 4772 then 1 --cancellation penalty that wasn't processed accurately
-      when schedule_order = 1 and reverse_schedule_order=1 then datediff('day',check_in_dt,check_out_dt)
-      when (schedule_order = 1 or f.next_bill_date=f.bill_date) and f.check_in_dt<>f.bill_date then datediff('day',f.check_in_dt,f.bill_date)
-      when schedule_order = 1 and f.check_in_dt=f.bill_date then datediff('day',f.bill_date,f.next_bill_date)
-      when reverse_schedule_order=1 and f.bill_date=f.check_out_dt then 1
-      when reverse_schedule_order=1 and f.bill_date<>f.check_out_dt then datediff('day',f.bill_date, f.check_out_dt) 
-      else datediff('day',f.bill_date, f.next_bill_date) end as days
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
+      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
+      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
+      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as daily_rate,
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
+      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
+      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
+      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as days
 ,f.*
 from financials f
 ),
+ 
 lease_inquiry_data as (
   select
     l.rent_paid/datediff('day',start_dt, end_dt) as daily_rate,
@@ -255,7 +403,7 @@ lease_inquiry_data as (
     0 as total_lease_taxes,
     l.rent_paid as net_amount_foreign,
     currency as currency_code,
-    l.id as master_lease_id,
+    null as master_lease_id,
     l.id as inquiry_id,
     start_dt as  check_in_dt,
     end_dt as  check_out_dt,
@@ -266,7 +414,7 @@ lease_inquiry_data as (
     1 as reverse_schedule_order,
     l.start_dt as last_bill_date,
     l.start_dt as bill_date,
-    l.end_dt as next_bill_date,
+    dateadd('day',-1,l.end_dt) as next_bill_date,
     'closed' as invoice_state,
     l.account_id as guest_account_id,
     l.id::text as booking_id,
@@ -279,12 +427,11 @@ lease_inquiry_data as (
     l.created_at,
     l.updated_at
   from flatbook.lease_inquiries l
-  left join "PROD_REPL"."NETSUITE_MODELED"."FACT_LEASE_INQUIRIES" li on li.inquiry_id = l.id
+  left join netsuite_data li on li.inquiry_id = l.id
   where l.state in ('completed','rented')
   and li.inquiry_id is null
-  and l.created_at <= '2019-09-01' -- inquiries greater that this date should come from netsuite
-  order by l.created_at
-)
+  order by l.created_at)
+
 select * from netsuite_data
 union
 select * from lease_inquiry_data

@@ -36,15 +36,15 @@ FROM {{ source('flatbook', 'dates') }} d
 	CROSS JOIN max_date
 	CROSS JOIN (SELECT
 		id
- , convert_timezone(timezone, 'UTC',bookable_at::timestamp_ntz)::date as bookable_at
+ , convert_timezone('UTC', timezone,bookable_at::timestamp_ntz)::date as bookable_at
  , br_count
  , source_id
  , life_status
  , currency
- , convert_timezone(timezone,'UTC', availability_start_dt::timestamp_ntz)::date as availability_start_dt
- , convert_timezone(timezone, 'UTC', availability_end_dt::timestamp_ntz)::date as availability_end_dt
+ , convert_timezone('UTC', timezone, availability_start_dt::timestamp_ntz)::date as availability_start_dt
+ , convert_timezone('UTC', timezone, availability_end_dt::timestamp_ntz)::date as availability_end_dt
  , city_id
- , convert_timezone( timezone, 'UTC', final_guest_ready_dt::timestamp_ntz)::date as final_guest_ready_dt
+ , convert_timezone('UTC', timezone, final_guest_ready_dt::timestamp_ntz)::date as final_guest_ready_dt
 	  FROM {{ source('flatbook', 'units') }}) u
   LEFT JOIN (
     select auditable_id, max(audits.created_at::date) dead_date
@@ -76,8 +76,8 @@ FROM {{ source('flatbook', 'dates') }} d
     'internal_hold'::varchar as status
     , ih.id
     , ih.unit_id
-    , convert_timezone(timezone, 'UTC', start_at::timestamp_ntz)::date as start_at
-    , convert_timezone(timezone, 'UTC', end_at::timestamp_ntz)::date as end_at
+    , convert_timezone('UTC', timezone, start_at::timestamp_ntz)::date as start_at
+    , convert_timezone('UTC', timezone, end_at::timestamp_ntz)::date as end_at
     , ih.state
     , ih.internal_hold_type_id
     , iht.name

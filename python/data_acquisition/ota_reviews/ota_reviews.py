@@ -10,6 +10,7 @@ import logging
 import pandas as pd
 import dateutil.parser
 from io import StringIO
+from s3_hook import S3Hook
 from aws_hook import AwsHook
 from collections import defaultdict
 from botocore.exceptions import ClientError
@@ -19,6 +20,7 @@ SCHEMA_PATH = os.path.join(os.path.dirname(__file__),
                            'ota_reviews_schema.json')  #table schema
 S3 = boto3.resource('s3')
 BOOKINGCOM_BUCKET = S3.Bucket('bookingcom-data')
+S3_HOOK = S3Hook()
 S3_CLIENT = boto3.client('s3')
 SQL_QUERY = os.path.join(os.path.dirname(__file__), 'ota_reviews_sql.sql')
 EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),
@@ -43,10 +45,10 @@ def load_booking_dfs():
     for i in get_bookingcom_files():
         i = str(i)
         s3key = i[53:94]
-        s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',
-                                         Key='%s' % (s3key))
+        key = S3_HOOK.read_key(s3key, bucket_name='bookingcom-data')
 
-        df = pd.read_csv(io.BytesIO(s3_object['Body'].read()))
+        #s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',Key='%s' % (s3key))
+        df = pd.read_csv(io.StringIO(key))
         empty_list.append(df)
 
         new_df = pd.concat(empty_list)

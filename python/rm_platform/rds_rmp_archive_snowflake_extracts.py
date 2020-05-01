@@ -54,6 +54,14 @@ table = [
         'table': 'ltr_pricing_limits'
     },
     {
+        'sql_query': 'snowflake_sql/rm_platform_price_velocity_automation.sql',
+        'table': 'price_velocity_automation'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_occupancy_multiplier.sql',
+        'table': 'occupancy_multiplier'
+    },
+    {
         'sql_query': 'snowflake_sql/rategain_hotel_rates.sql',
         'table': 'hotel_rates'
     },

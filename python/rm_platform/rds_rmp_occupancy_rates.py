@@ -129,13 +129,6 @@ sql_extract = [
         'rds_target': 'demand360.d360_occupancy',
         'load_column': 'load_date',
         'source_dataset': 'D360 - compset, standard; flatbook - cities, buildings '
-    },
-    {
-        'ref_folder': 'rm_platform_small_segment_ltr_price_changes',
-        'extract_sql': 'rds_sql/rmp_small_segment_ltr_price_changes.sql',
-        'rds_target': 'rm_platform.small_segment_ltr_price_changes',
-        'load_column': 'load_date',
-        'source_dataset': 'RMP LTR Pricing Limits, Comp Price Ratio Automation, Occupancy Calendars, flatbook-date pricing,unit, cities, buildings '
     }
 ]
 
