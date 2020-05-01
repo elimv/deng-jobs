@@ -25,4 +25,4 @@ dag:
     - BOOKINGCOM_AUTH_PASSWORD
     - BOOKINGCOM_PROXY_USER
     - BOOKINGCOM_PROXY_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}

@@ -17,4 +17,4 @@ dag:
   env:
     - POSTGRES_USER
     - POSTGRES_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}

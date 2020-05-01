@@ -18,4 +18,4 @@ dag:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - IMPORTIO_API_KEY
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}

@@ -1,0 +1,10 @@
+---
+staging:
+    config_env: dev
+    model_name: dwh_dev.revenue
+
+
+production:
+    config_env: prod
+    model_name: dwh_dev.revenue
+

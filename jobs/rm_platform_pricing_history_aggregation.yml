@@ -24,4 +24,4 @@ dag:
     - FLATBOOK_DB_PASSWORD
     - PRICING_DB_USER
     - PRICING_DB_PASSWORD
-    - CONFIG_ENV: prod
+    - CONFIG_ENV: {{ env.config_env }}
