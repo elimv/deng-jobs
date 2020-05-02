@@ -197,16 +197,14 @@ revenue as (
 SELECT
 inquiry_id
 ,table_source
-,sum(daily_charge_local) as total_local
-,sum(daily_charge_usd) as total_usd
-FROM {{ref('fact_revenue_daily')}}
+,sum(charge_local) as total_local
+FROM {{ref('fact_revenue')}}
 GROUP BY 1,2
 )
 
 SELECT
 base.*
 ,revenue.total_local
-,revenue.total_usd
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
 
