@@ -269,20 +269,23 @@ LEFT JOIN {{source('flatbook', 'inquiries')}} c35 ON c35.id = p35.referring_inqu
 str_inquiries as
 (
 SELECT
-  id as inquiry_id,
-  status,
-  unit_id,
-  check_in_dt,
-  check_out_dt,
-  state,
-  booked_at,
-  min(created_at) as created_at,
-  max(updated_at) as updated_at
-FROM {{source('flatbook', 'inquiries')}}
+  i.id as inquiry_id,
+  i.status,
+  i.unit_id,
+  i.check_in_dt,
+  i.check_out_dt,
+  i.state,
+  i.booked_at,
+  COALESCE(i.quote_currency,c.currency) as currency_code,
+  min(i.created_at) as created_at,
+  max(i.updated_at) as updated_at
+FROM {{source('flatbook', 'inquiries')}} i
+LEFT JOIN {{source('flatbook','units')}} u ON i.unit_id = u.id 
+LEFT JOIN {{source('flatbook','cities')}} c ON u.city_id = c.id
 WHERE 1=1
 -- and referring_inquiry_id in (17921, 13095)
 --and  id in (932446, 933167, 933945, 933948, 933951)
-GROUP BY 1,2,3,4,5,6,7
+GROUP BY 1,2,3,4,5,6,7,8
 ),
 
 --attributes of parent_inquiry_id as captured in inquiries table
@@ -310,7 +313,8 @@ SELECT
   s.updated_at,
   s.state,
   s.status,
-  s.unit_id
+  s.unit_id,
+  s.currency_code
 FROM
 ( SELECT
     parent_inquiry_id,
@@ -337,7 +341,8 @@ SELECT
  r.updated_at,
  r.state,
  r.status,
- r.unit_id
+ r.unit_id,
+ r.currency_code
 FROM inquiry_nest i
 LEFT JOIN parent_inquiry_attr p ON i.parent_inquiry_id = p.parent_inquiry_id
 LEFT JOIN relo_inquiry_attr r ON i.parent_inquiry_id = r.parent_inquiry_id
@@ -352,6 +357,7 @@ SELECT
  p.parent_inquiry_check_in_dt,
  p.parent_inquiry_check_out_dt,
  i.inquiry_id,
+ i.currency_code,
  coalesce(i.booked_at, i.created_at) as booked_at,
  i.check_in_dt,
  i.check_out_dt,
@@ -390,6 +396,7 @@ SELECT
  i.parent_inquiry_check_in_dt,
  i.parent_inquiry_check_out_dt,
  i.inquiry_id,
+ i.currency_code,
  i.booked_at,
  i.check_in_dt,
  i.check_out_dt,
@@ -428,6 +435,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.currency_code,
  s.booked_at,
  s.check_in_dt,
  s.check_out_dt,
@@ -463,6 +471,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.currency_code,
  s.booked_at,
  s.check_in_dt,
  s.check_out_dt,
@@ -493,6 +502,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ currency_code,
  booked_at,
  check_in_dt,
  check_out_dt,
@@ -524,6 +534,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ currency_code,
  booked_at,
  check_in_dt,
  check_out_dt,

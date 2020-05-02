@@ -251,7 +251,7 @@ SELECT
   ,i.account_id as guest_account_id
   ,i.unit_id
   ,i.booked_at
-  ,'USD' as currency_code
+  ,i.currency_code
   ,i.inquiry_id
   ,-999 as invoice_id
   ,'paid' as invoice_state
