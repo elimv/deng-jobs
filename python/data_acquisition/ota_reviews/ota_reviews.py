@@ -45,6 +45,7 @@ def load_booking_dfs():
     for i in get_bookingcom_files():
         i = str(i)
         s3key = i[53:94]
+        print(s3key)
         key = S3_HOOK.read_key(s3key, bucket_name='bookingcom-data')
 
         #s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',Key='%s' % (s3key))
