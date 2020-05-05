@@ -1,0 +1,29 @@
+dag:
+  dag_args:
+    dag_name: rm_platform_flatbook_date_pricings_sync
+    scheduler_interval: '45 */2 * * *'
+    description: "RM Platform Flatbook RDS date_pricings sync: Run every 2 hours"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - david.kang@sonder.com
+      - dhruv.tyagi@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: rmp_flatbook_rds_date_pricings
+      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_flatbook_rds_date_pricing.py"'
+  execution_order:
+    - rmp_flatbook_rds_date_pricings
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - PRICING_DB_USER
+    - PRICING_DB_PASSWORD
+    - FLATBOOK_DB_USER
+    - FLATBOOK_DB_PASSWORD
+    - CONFIG_ENV: prod

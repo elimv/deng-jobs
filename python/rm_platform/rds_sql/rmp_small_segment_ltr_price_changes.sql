@@ -4,7 +4,8 @@ with unit_ids as (
     b.internal_ref as internal_ref,
     u.br_count,
     u.city_id,
-    date_trunc('day',u.bookable_at)::date as bookable_at
+    date_trunc('day',u.bookable_at)::date as bookable_at,
+    date_trunc('day',u.availability_end_dt)::date as availability_end_dt
   from flatbook.units u
     join flatbook.buildings b on u.building_id = b.id
   join flatbook.cities c on u.city_id = c.id
@@ -23,8 +24,8 @@ sonder_agg as (
     ui.internal_ref,
     ui.br_count,
     case when (uoc.target_date::date - current_date::date) <=29 then 30
-    	 when (uoc.target_date::date - current_date::date) <=59 then 60
-    	 when (uoc.target_date::date - current_date::date) <=89 then 90 else 0 end as dba_bucket,
+         when (uoc.target_date::date - current_date::date) <=59 then 60
+         when (uoc.target_date::date - current_date::date) <=89 then 90 else 0 end as dba_bucket,
     sum(case when ui.bookable_at <= uoc.target_date then uoc.availability_t_0*uoc.occupancy_t_0*dp.price end) as sum_price_occupied,
     sum(case when ui.bookable_at <= uoc.target_date then uoc.availability_t_0*(1-uoc.occupancy_t_0)*dp.price end) as sum_price_available,
     sum(case when ui.bookable_at <= uoc.target_date then uoc.occupancy_t_0 end) as total_occupancy_t_0,
@@ -38,6 +39,7 @@ sonder_agg as (
     and uoc.data_freshness = (select max(data_freshness) as data_freshness from rm_platform.unit_occupancy_calendar)
     and uoc.target_date >= current_date
     and uoc.target_date <= current_date + 89
+    and uoc.target_date < ui.availability_end_dt
   group by 1,2,3,4
 ),
 availability as (select target_date,
