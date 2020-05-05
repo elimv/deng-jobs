@@ -269,20 +269,23 @@ LEFT JOIN {{source('flatbook', 'inquiries')}} c35 ON c35.id = p35.referring_inqu
 str_inquiries as
 (
 SELECT
-  id as inquiry_id,
-  status,
-  unit_id,
-  check_in_dt,
-  check_out_dt,
-  state,
-  booked_at,
-  min(created_at) as created_at,
-  max(updated_at) as updated_at
-FROM {{source('flatbook', 'inquiries')}}
+  i.id as inquiry_id,
+  i.status,
+  i.unit_id,
+  i.check_in_dt,
+  i.check_out_dt,
+  i.state,
+  i.booked_at,
+  COALESCE(i.quote_currency,c.currency) as currency_code,
+  min(i.created_at) as created_at,
+  max(i.updated_at) as updated_at
+FROM {{source('flatbook', 'inquiries')}} i
+LEFT JOIN {{source('flatbook','units')}} u ON i.unit_id = u.id 
+LEFT JOIN {{source('flatbook','cities')}} c ON u.city_id = c.id
 WHERE 1=1
 -- and referring_inquiry_id in (17921, 13095)
 --and  id in (932446, 933167, 933945, 933948, 933951)
-GROUP BY 1,2,3,4,5,6,7
+GROUP BY 1,2,3,4,5,6,7,8
 ),
 
 --attributes of parent_inquiry_id as captured in inquiries table
@@ -310,7 +313,8 @@ SELECT
   s.updated_at,
   s.state,
   s.status,
-  s.unit_id
+  s.unit_id,
+  s.currency_code
 FROM
 ( SELECT
     parent_inquiry_id,
@@ -337,7 +341,8 @@ SELECT
  r.updated_at,
  r.state,
  r.status,
- r.unit_id
+ r.unit_id,
+ r.currency_code
 FROM inquiry_nest i
 LEFT JOIN parent_inquiry_attr p ON i.parent_inquiry_id = p.parent_inquiry_id
 LEFT JOIN relo_inquiry_attr r ON i.parent_inquiry_id = r.parent_inquiry_id
@@ -352,6 +357,7 @@ SELECT
  p.parent_inquiry_check_in_dt,
  p.parent_inquiry_check_out_dt,
  i.inquiry_id,
+ i.currency_code,
  coalesce(i.booked_at, i.created_at) as booked_at,
  i.check_in_dt,
  i.check_out_dt,
@@ -390,6 +396,7 @@ SELECT
  i.parent_inquiry_check_in_dt,
  i.parent_inquiry_check_out_dt,
  i.inquiry_id,
+ i.currency_code,
  i.booked_at,
  i.check_in_dt,
  i.check_out_dt,
@@ -398,7 +405,6 @@ SELECT
  i.final_booked_at,
  i.inquiry_level,
  fi.total_local,
- fi.total_usd,
  i.state,
  i.event_detail,
  i.event_timestamp,
@@ -411,7 +417,7 @@ SELECT
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match, -- if inquiry check_out_dt matches final
  case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
       when i.state = 'inquiry' then 'IGNORE'
-      when nvl(fi.total_local,0) = 0 or nvl(fi.total_usd,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
+      when nvl(fi.total_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
  check_in_dt_match||'-'||check_out_dt_match as stay_concat,
  case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
@@ -429,6 +435,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.currency_code,
  s.booked_at,
  s.check_in_dt,
  s.check_out_dt,
@@ -437,7 +444,6 @@ SELECT
  s.final_booked_at,
  s.inquiry_level,
  s.total_local,
- s.total_usd,
  s.state,
  s.event_detail||' | stay_decode: '||s.stay_decode as event_detail,
  s.event_timestamp,
@@ -465,6 +471,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.currency_code,
  s.booked_at,
  s.check_in_dt,
  s.check_out_dt,
@@ -473,7 +480,6 @@ SELECT
  s.final_booked_at,
  s.inquiry_level,
  s.total_local,
- s.total_usd,
  s.state,
  s.event_detail,
  s.event_timestamp,
@@ -496,6 +502,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ currency_code,
  booked_at,
  check_in_dt,
  check_out_dt,
@@ -504,7 +511,6 @@ select
  final_booked_at,
  inquiry_level,
  total_local,
- total_usd,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then total_local
       when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
@@ -513,14 +519,6 @@ select
                                            else sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
                                                     over (partition by parent_inquiry_id) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as total_local_adj,
-  case when decode = 'IGNORE' then 0
-      when decode = 'AS_IS_VAL' then total_usd
-      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) end)
-                                     *datediff('day',check_in_dt,check_out_dt) end as total_usd_adj,
  state,
  ' | booked_at_match: '||--booked_decode||
  ' | charge_include: '||charge_decode||
@@ -536,6 +534,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ currency_code,
  booked_at,
  check_in_dt,
  check_out_dt,
@@ -544,10 +543,8 @@ select
  final_booked_at,
  inquiry_level,
  total_local,
- total_usd,
  case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
-  case when total_usd_adj < 0 then 0 else total_usd_adj end as total_usd_adj,
  state,
- event_detail,
+ case when total_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
  event_timestamp
  from negative

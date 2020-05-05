@@ -65,8 +65,8 @@ SELECT DISTINCT
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
-      WHEN u.bookable_at is null and u.min_checkin is null and ih.status is null then 'not available'
-      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.availability_start_date, u.final_guest_ready_date, u.sign_date) and ih.status is null then 'not available' 
+      WHEN u.bookable_at is null and u.final_guest_ready_date is null and ih.status is null then 'not available'
+      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.final_guest_ready_date) and ih.status is null then 'not available' 
       WHEN d.date > least(coalesce(u.availability_end_date,u.dead_date),
                              coalesce(u.dead_date,u.availability_end_date)) and ih.status is null then 'not available' END
       , ih.status
@@ -94,8 +94,9 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_che
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
   {% if is_incremental() %}
   WHERE u.row_num = 1 and ih.row_num = 1 and r.row_num=1
-{% endif %})
+{% endif %}),
 
+status_derived as (
 SELECT
 primary_key
 ,date
@@ -113,8 +114,12 @@ primary_key
 ,length_of_stay
 ,table_source
 ,corporate_sales_booking     
-,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
-GROUP BY 1,2,3,4,5,7,8,9,10
+GROUP BY 1,2,3,4,5,7,8,9,10)
+
+select
+sd.*
+,count(CASE WHEN date_status_derived in ('st_booked','st_available') THEN date END) over (partition by unit_id order by date) as days_on_str
+from status_derived sd
 
 

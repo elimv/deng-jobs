@@ -29,6 +29,7 @@ left join prod_repl.netsuite_public.entity e on ml.unit_id = e.entity_id
 billing_schedule as (
 select distinct
   transaction_id
+  ,master_lease_id
   ,sum(bill_net_amount_foreign) as bill_net_amount_foreign
   ,bill_date
   ,row_number() over (partition by transaction_id order by bill_date asc) as schedule_order
@@ -39,7 +40,7 @@ select distinct
   where _fivetran_deleted = FALSE
 and transaction_line_id <>0
 and _fivetran_deleted=FALSE
-    group by 1,3
+    group by 1,2,4
 ),
 
 sales_order as (
@@ -50,8 +51,8 @@ sales_order as (
   abs(sum(tl.tax)) as tax,
   abs(sum(tl.base_fee)) as base_fee,
   case when sum(tl.base_fee) = 0 then 0 else abs(sum(tl.tax)/sum(tl.base_fee)) end as tax_rate,
-  c.symbol as currency_code,
-  coalesce(sn.value_new,t.status) as so_status
+  c.symbol as currency_code
+ -- ,coalesce(sn.value_new,t.status) as so_status
   from prod_repl.netsuite_public.transactions t
   join (
     select 
@@ -69,7 +70,7 @@ left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_i
    and t.master_lease_id is not null
 and displayname is not null
 and t._fivetran_deleted=FALSE
-  group by 1,2,3,7,8),
+  group by 1,2,3,7),
                
 new_invoice as (
   select distinct 
@@ -217,13 +218,13 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,iv.reverse_schedule_order as reverse_schedule_order 
 ,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
-      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
 ,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
-,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
-      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
-      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
+,case when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,bs.next_bill_date,dateadd('day',-1,i.check_out_dt)) end as next_bill_date
 ,iv.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -240,6 +241,7 @@ from master_lease ml
 left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join old_invoice iv on iv.master_lease_id = ml.master_lease_id
 join total_invoice ti on ti.master_lease_id = ml.master_lease_id
+left join billing_schedule bs on ml.master_lease_id = bs.master_lease_id and bs.bill_date = iv.trandate
 
 union
    
@@ -260,13 +262,13 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,iv.reverse_schedule_order 
 ,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
-      else coalesce(iv.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
+      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
 ,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
-,case when coalesce(iv.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
-      when coalesce(iv.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
-      else coalesce(iv.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
+,case when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+      when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      else coalesce(iv.next_bill_date,bs.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,iv.status as invoice_state
 ,i.guest_account_id
 ,i.booking_id
@@ -382,14 +384,14 @@ where cm.created_from_id is not null),
 netsuite_data as (
 select distinct
 net_amount_foreign/
-case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
-      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
-      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
-      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as daily_rate,
-case when (last_bill_date=bill_date and bill_date=next_bill_date) or datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))=0 or datediff('day',f.last_bill_date, dateadd('day',-1,f.bill_date))=0 then 1
-      when datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',-1,f.bill_date))
-      when datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) > 0 then datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date))
-      else datediff('day',f.bill_date, dateadd('day',-1,f.next_bill_date)) end as days
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or check_in_dt=check_out_dt then 1
+      when datediff('day',f.last_bill_date,f.bill_date)>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',1,f.bill_date))
+      when datediff('day',f.bill_date, f.next_bill_date) > 0  and next_bill_date = dateadd('day',-1,check_out_dt) and bill_date<>next_bill_date and reverse_schedule_order=1 then datediff('day',f.bill_date, dateadd('day',1,f.next_bill_date))
+      else datediff('day',f.bill_date, f.next_bill_date) end as daily_rate,
+case when (last_bill_date=bill_date and bill_date=next_bill_date) or check_in_dt=check_out_dt then 1
+      when datediff('day',f.last_bill_date,f.bill_date)>0 and bill_date=next_bill_date then datediff('day',f.last_bill_date,dateadd('day',1,f.bill_date))
+      when datediff('day',f.bill_date, f.next_bill_date) > 0  and next_bill_date = dateadd('day',-1,check_out_dt) and bill_date<>next_bill_date and reverse_schedule_order=1 then datediff('day',f.bill_date, dateadd('day',1,f.next_bill_date))
+      else datediff('day',f.bill_date, f.next_bill_date) end as days
 ,f.*
 from financials f
 ),
@@ -429,6 +431,7 @@ lease_inquiry_data as (
   from flatbook.lease_inquiries l
   left join netsuite_data li on li.inquiry_id = l.id
   where l.state in ('completed','rented')
+  and l.link_to_documents is null
   and li.inquiry_id is null
   order by l.created_at)
 

@@ -156,7 +156,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date = l.bill_date
-  where last_bill_date=bill_date and bill_date=next_bill_date
+  where (last_bill_date=bill_date and bill_date=next_bill_date)
 
 UNION
 
@@ -182,10 +182,9 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date < l.bill_date
-  where (last_bill_date=bill_date and bill_date=next_bill_date) 
-  or datediff('day',bill_date, dateadd('day',-1,next_bill_date))=0 
-  or datediff('day',last_bill_date, dateadd('day',-1,bill_date))=0
+join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date <= l.bill_date
+  where (l.last_bill_date<>l.bill_date and l.bill_date=l.next_bill_date) 
+  or datediff('day',l.last_bill_date,l.bill_date)>0 and l.bill_date=l.next_bill_date
  
 UNION
 
@@ -213,23 +212,52 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
   where bill_date<>next_bill_date
-  
+
+UNION
+
+SELECT
+concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
+,l.line_item_id::varchar as line_item_id
+,l.item_type
+,l.guest_account_id
+,l.unit_id
+,l.booked_at
+,l.currency_code
+,l.inquiry_id
+,l.invoice_id
+,l.invoice_state
+,l.invoice_type
+,l.table_source
+,l.refund_state 
+,l.state as inquiry_state
+,l.daily_rate as charge_local
+,case when d.date > current_date then 0
+      else l.daily_rate end as payment_local
+,d.date 
+,l.created_at
+,l.updated_at
+FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
+join {{ref('dim_date')}} d on d.date = l.next_bill_date
+  where next_bill_date = dateadd('day',-1,check_out_dt)
+  and bill_date<>next_bill_date
+  and reverse_schedule_order=1
 
 UNION --STR inquiry adjustment
 
 SELECT
    concat(-999, i.inquiry_id, d.date) as primary_key
   ,'-999'::varchar as line_item_id
-  ,'Adjustment' as item_type
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
   ,i.account_id as guest_account_id
   ,i.unit_id
   ,i.booked_at
-  ,'USD' as currency_code
+  ,i.currency_code
   ,i.inquiry_id
   ,-999 as invoice_id
   ,'paid' as invoice_state
   ,'adjustment' as invoice_type
-  ,'inquiry_adjustment' as table_source
+  ,'inquiries' as table_source
   ,'none' as refund_state
   ,i.state
   ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
@@ -246,7 +274,7 @@ JOIN (SELECT
       FROM {{ref('fact_inquiry_adjustment')}} ia
       LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
-     WHERE (i.total_local_adj - coalesce(i.total_local,0)) <> 0
+     --WHERE (i.total_local_adj - coalesce(i.total_local,0)) <> 0
 
 )
 

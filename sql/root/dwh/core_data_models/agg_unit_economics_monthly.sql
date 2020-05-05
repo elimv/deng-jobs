@@ -3,7 +3,7 @@
         materialized='table'
     )
 }}
-
+ 
 select 
 concat(du.unit_id, date_trunc('month', date)) as primary_key, 
 du.unit_id, 

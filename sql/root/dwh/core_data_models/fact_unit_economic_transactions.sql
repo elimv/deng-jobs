@@ -27,10 +27,12 @@
 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
   JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
-  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source
+  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source and line_item_id <> '-999'
+  LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.table_source = 'lease_inquiries'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
       and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
+  and coalesce(li.link_to_documents,'') = ''
 
   UNION ALL
 
@@ -41,7 +43,7 @@
     , 'Revenue' as tx_type
     , 'booking' as category
     , case when i.state = 'dead' then 'cancellation revenue'
-           when f.item_type = 'Cleaning Fee' then 'cleaning revenue'
+           when i.state <> 'dead' and f.item_type = 'Cleaning Fee' then 'cleaning revenue'
            else f.item_type end as subcategory
     , f.item_type as title
     , f.daily_charge_local as amount_local

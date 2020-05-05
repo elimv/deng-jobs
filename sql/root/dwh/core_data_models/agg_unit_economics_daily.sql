@@ -2,7 +2,7 @@
     config(
         materialized='table'
     )
-}}
+}} 
 
 WITH ue_financials AS (
 		SELECT DISTINCT
