@@ -204,7 +204,7 @@ for entry in rds_table_sync:
                              target_table=target_tablespace)
 
 dir_path = os.path.dirname(os.path.realpath(__file__))
-index_query_path = 'flatbook_rds_sql/rebuild_flatbook_index.sql'
+index_query_path = 'flatbook_rds_sql/rebuild_flatbook_date_pricings_index.sql'
 index_query = _read_file(dir_path, index_query_path)
 LOG.info("Starting indexing of tables...")
 RMP.execute(index_query)
