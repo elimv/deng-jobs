@@ -51,8 +51,8 @@ sales_order as (
   abs(sum(tl.tax)) as tax,
   abs(sum(tl.base_fee)) as base_fee,
   case when sum(tl.base_fee) = 0 then 0 else abs(sum(tl.tax)/sum(tl.base_fee)) end as tax_rate,
-  c.symbol as currency_code,
-  coalesce(sn.value_new,t.status) as so_status
+  c.symbol as currency_code
+ -- ,coalesce(sn.value_new,t.status) as so_status
   from prod_repl.netsuite_public.transactions t
   join (
     select 
@@ -70,7 +70,7 @@ left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_i
    and t.master_lease_id is not null
 and displayname is not null
 and t._fivetran_deleted=FALSE
-  group by 1,2,3,7,8),
+  group by 1,2,3,7),
                
 new_invoice as (
   select distinct 
@@ -431,6 +431,7 @@ lease_inquiry_data as (
   from flatbook.lease_inquiries l
   left join netsuite_data li on li.inquiry_id = l.id
   where l.state in ('completed','rented')
+  and l.link_to_documents is null
   and li.inquiry_id is null
   order by l.created_at)
 

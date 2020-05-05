@@ -247,7 +247,8 @@ UNION --STR inquiry adjustment
 SELECT
    concat(-999, i.inquiry_id, d.date) as primary_key
   ,'-999'::varchar as line_item_id
-  ,i.event_detail as item_type
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
   ,i.account_id as guest_account_id
   ,i.unit_id
   ,i.booked_at

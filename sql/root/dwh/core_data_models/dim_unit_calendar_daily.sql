@@ -94,8 +94,9 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_che
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
   {% if is_incremental() %}
   WHERE u.row_num = 1 and ih.row_num = 1 and r.row_num=1
-{% endif %})
+{% endif %}),
 
+status_derived as (
 SELECT
 primary_key
 ,date
@@ -113,8 +114,12 @@ primary_key
 ,length_of_stay
 ,table_source
 ,corporate_sales_booking     
-,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
-GROUP BY 1,2,3,4,5,7,8,9,10
+GROUP BY 1,2,3,4,5,7,8,9,10)
+
+select
+sd.*
+,count(CASE WHEN date_status_derived in ('st_booked','st_available') THEN date END) over (partition by unit_id order by date) as days_on_str
+from status_derived sd
 
 
