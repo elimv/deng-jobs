@@ -17,7 +17,14 @@ jobs:
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
-            python validate_yml.py
+            if [ "{CIRCLE_BRANCH}" == "staging" ]
+            then
+               python python/utils/envpack.py -P jobs --build_env staging
+            elif [ "{CIRCLE_BRAMCH}" == "master" ]
+            then
+               python python/utils/envpack.py -P jobs --build_env production
+            fi
+
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
@@ -30,8 +37,14 @@ jobs:
             sudo pip install awscli
       - run:                                                            
           name: Copy deng-jobs.yml to s3 -- Ally v2                                
-          command: |                                                    
-            aws s3 sync jobs s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
+          command: |
+            if [ "{CIRCLE_BRANCH}" == "staging" ]
+            then
+                echo "In staging"
+            elif [ "{CIRCLE_BRANCH}" == "master" ]
+            then
+                echo "In production"
+            fi
 
   deploy_dbt_docs_to_s3:                                                         
     docker:                                                             
@@ -77,6 +90,13 @@ workflows:
           filters:              
             branches:           
               only: master
+      - deploy_to_s3_staging:
+          name: "Deploy to S3"
+            requires:
+              - build_and_test
+            filters:
+              branches:
+                only: staging
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile

@@ -15,7 +15,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: fact_price_availability_snapshots
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_price_availability_snapshots --target cdm  --profiles-dir .dbt"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models.fact_price_availability_snapshots --target {{ env.target }}  --profiles-dir .dbt"'
   execution_order:
     - fact_price_availability_snapshots
   env:

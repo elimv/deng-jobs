@@ -30,3 +30,4 @@ sql/logs/*
 # others #
 *.csv
 *.img
+jobs_rendered

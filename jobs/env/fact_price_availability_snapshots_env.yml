@@ -1,0 +1,6 @@
+---
+staging:
+    target: cdm_dev
+
+production:
+    target: cdm

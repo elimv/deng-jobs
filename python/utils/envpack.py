@@ -7,7 +7,7 @@ from pathlib import Path
 
 @click.option('--path', '-P', help='The directory of the yaml files to change')
 @click.option('--build_env', type=click.Choice(['staging', 'production'], case_sensitive=False),  help='Which environment this is using. Should be either "staging" or "production"')
-@click.command(help='Launch a new jupyter notebook container')
+@click.command(help='Use jinja template to replace the variables')
 def expand(path, build_env):
 
     # make path absolute:
