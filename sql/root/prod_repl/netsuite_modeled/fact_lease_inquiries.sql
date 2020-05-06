@@ -314,7 +314,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 ,'oustanding bill' as invoice_state
 ,i.guest_account_id
 ,i.booking_id
-,iv.transaction_id as invoice_id
+,bs.transaction_id as invoice_id
 ,i.booked_at
 ,i.state
 ,i.table_source
