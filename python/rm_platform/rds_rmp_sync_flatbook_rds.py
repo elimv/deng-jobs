@@ -193,12 +193,6 @@ rds_table_sync = [
         'rds_rmp': 'flatbook.buildings'
     },
     {
-        'rds_flatbook': 'public.date_pricings',
-        'ref_folder': 'flatbook_date_pricings',
-        'extract_sql': 'flatbook_rds_sql/flatbook_date_pricings.sql',
-        'rds_rmp': 'flatbook.date_pricings'
-    },
-    {
         'rds_flatbook': 'public.internal_holds',
         'ref_folder': 'flatbook_internal_holds',
         'extract_sql': 'flatbook_rds_sql/flatbook_internal_holds.sql',
