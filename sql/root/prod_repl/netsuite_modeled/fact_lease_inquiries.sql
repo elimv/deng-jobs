@@ -84,7 +84,7 @@ new_invoice as (
   t.next_bill_date,
   t.status,
   c.symbol as currency_code,
-  tl.net_amount_foreign,
+  sum(tl.net_amount_foreign) as net_amount_foreign,
    i.displayname,
    i.item_id
   from (select
@@ -107,6 +107,7 @@ new_invoice as (
   left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE 
+  group by 1,2,3,4,5,6,7,8,9,10,12,13
 
 ),
  
@@ -122,7 +123,7 @@ new_invoice as (
   t.next_bill_date,
   t.status,
   c.symbol as currency_code,
-  tl.net_amount_foreign,
+  sum(tl.net_amount_foreign) as net_amount_foreign,
    i.displayname,
    i.item_id
   from (select
@@ -145,6 +146,7 @@ new_invoice as (
   left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
+   group by 1,2,3,4,5,6,7,8,9,10,12,13
 ),
                                 
 total_invoice as (
@@ -175,7 +177,7 @@ credit_memo as (
   t.next_bill_date,
   t.status,
   c.symbol as currency_code,
-  tl.net_amount_foreign,
+  sum(tl.net_amount_foreign) as net_amount_foreign,
    i.displayname,
    i.item_id
   from (select
@@ -198,6 +200,7 @@ credit_memo as (
   left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
+   group by 1,2,3,4,5,6,7,8,9,10,12,13
 )
  
  ,financials as (
@@ -393,7 +396,7 @@ case when (last_bill_date=bill_date and bill_date=next_bill_date) or check_in_dt
       when datediff('day',f.bill_date, f.next_bill_date) > 0  and next_bill_date = dateadd('day',-1,check_out_dt) and bill_date<>next_bill_date and reverse_schedule_order=1 then datediff('day',f.bill_date, dateadd('day',1,f.next_bill_date))
       else datediff('day',f.bill_date, f.next_bill_date) end as days
 ,f.*
-from financials f
+from financials f where inquiry_id is not null
 ),
  
 lease_inquiry_data as (
@@ -435,7 +438,7 @@ lease_inquiry_data as (
   and li.inquiry_id is null
   order by l.created_at)
 
-select * from netsuite_data
+select * from netsuite_data 
 union
 select * from lease_inquiry_data
 

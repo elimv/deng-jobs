@@ -27,11 +27,14 @@
 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
   JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
-  LEFT JOIN {{ref('fact_revenue_daily')}} fb on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source and line_item_id <> '-999'
+  LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where item_type <> 'adjustment') fb 
+  on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source 
   LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.table_source = 'lease_inquiries'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
       and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
+  and COALESCE(amount_type,'') <> 'forecast'
+  and subcategory not in ('rent')
   and coalesce(li.link_to_documents,'') = ''
 
   UNION ALL
@@ -65,7 +68,7 @@
   UNION ALL 
 
   SELECT DISTINCT 
-      l.line_item_id as primary_key
+      l.primary_key
     , l.date::timestamp_ntz as date
     , l.unit_id
     , 'Revenue' as tx_type

@@ -264,8 +264,8 @@ SELECT
   ,'inquiries' as table_source
   ,'none' as refund_state
   ,i.state
-  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
-  ,(i.total_local_adj - i.total_local)/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -278,7 +278,40 @@ JOIN (SELECT
       FROM {{ref('fact_inquiry_adjustment')}} ia
       LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
-     --WHERE (i.total_local_adj - coalesce(i.total_local,0)) <> 0
+
+UNION --STR inquiry adjustment
+
+SELECT
+   concat(-999, i.inquiry_id, d.date, '-taxes') as primary_key
+  ,'-991'::varchar as line_item_id
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
+  ,i.account_id as guest_account_id
+  ,i.unit_id
+  ,i.booked_at
+  ,i.currency_code
+  ,i.inquiry_id
+  ,-991 as invoice_id
+  ,'paid' as invoice_state
+  ,'tax_adjustment' as invoice_type
+  ,'inquiries' as table_source
+  ,'none' as refund_state
+  ,i.state
+  ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,d.date
+  ,i.event_timestamp as created_at
+  ,i.updated_at
+FROM {{ref('dim_date')}} d
+JOIN (SELECT
+       i.account_id,
+       i.unit_id,
+       i.updated_at,
+       ia.*
+      FROM {{ref('fact_inquiry_adjustment')}} ia
+      LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
+     ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     
 
 )
 
