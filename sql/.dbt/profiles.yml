@@ -201,4 +201,15 @@ sonder-snowflake-db:
       schema: revenue
       threads: 4
       client_session_keep_alive: True
+    revcore_staging:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: sysadmin
+      database: prod_repl
+      warehouse: data
+      schema: revcore_staging_public
+      threads: 4
+      client_session_keep_alive: True
 
