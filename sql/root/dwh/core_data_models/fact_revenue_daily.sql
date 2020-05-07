@@ -276,7 +276,7 @@ JOIN (SELECT
        i.updated_at,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
+      JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
 
 UNION --STR inquiry adjustment
@@ -309,7 +309,7 @@ JOIN (SELECT
        i.updated_at,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      LEFT JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
+      JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      
 

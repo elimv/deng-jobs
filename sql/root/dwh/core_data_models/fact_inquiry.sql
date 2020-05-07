@@ -198,7 +198,7 @@ SELECT
 inquiry_id
 ,table_source
 ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' then charge_local else 0 end) as total_local
-,sum(case when item_type = 'Combined' and item_type ilike '%tax%' then charge_local else 0 end) as taxes_local
+,sum(case when item_type = 'Combined' or item_type ilike '%tax%' then charge_local else 0 end) as taxes_local
 FROM {{ref('fact_revenue')}}
 GROUP BY 1,2
 )

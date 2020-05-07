@@ -418,7 +418,7 @@ SELECT
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match, -- if inquiry check_out_dt matches final
  case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
       when i.state = 'inquiry' then 'IGNORE'
-      when nvl(fi.total_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
+      when nvl(fi.total_local+fi.taxes_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
  check_in_dt_match||'-'||check_out_dt_match as stay_concat,
  case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
