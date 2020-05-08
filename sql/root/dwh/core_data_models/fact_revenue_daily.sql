@@ -160,7 +160,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date = l.bill_date
-  where (last_bill_date=bill_date and bill_date=next_bill_date)
+  where (last_bill_date>=bill_date and bill_date=next_bill_date)
 
 UNION
 
