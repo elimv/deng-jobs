@@ -27,7 +27,7 @@
 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
   JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
-  LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}}) fb
+  LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where (item_type <> 'adjustment' and booked_at < '2019-11-01') or booked_at >= '2019-11-01' ) fb
   on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source 
   LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.table_source = 'lease_inquiries'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
