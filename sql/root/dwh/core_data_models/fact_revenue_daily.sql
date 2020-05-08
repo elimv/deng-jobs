@@ -132,8 +132,8 @@ from {{ref('dim_date')}} d
 join price_weight pw on to_date(d.date) = to_date(pw.check_in_dt)
 join {{ref('fact_revenue')}} fb on fb.inquiry_id = pw.inquiry_id and fb.table_source = 'inquiries'
 where ((pw.staynight_match=0
-and pw.staynights = 0)
-or (pw.staynights = 0 and pw.staynights_pricing=0))
+and pw.staynights <= 0)
+or (pw.staynights <= 0 and pw.staynights_pricing<=0))
 
 UNION -- leases are treated differently
 
@@ -253,9 +253,9 @@ SELECT
   ,'-999'::varchar as line_item_id
   ,case when i.event_detail <> 'negative revenue' then 'adjustment'
         else i.event_detail end as item_type
-  ,i.account_id as guest_account_id
+  ,i.guest_account_id
   ,i.unit_id
-  ,i.booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-999 as invoice_id
@@ -271,13 +271,15 @@ SELECT
   ,i.updated_at
 FROM {{ref('dim_date')}} d
 JOIN (SELECT
-       i.account_id,
+       i.guest_account_id,
        i.unit_id,
        i.updated_at,
+       i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     where i.check_in_dt::date<>i.check_out_dt::date
 
 UNION --STR inquiry adjustment
 
@@ -286,9 +288,9 @@ SELECT
   ,'-991'::varchar as line_item_id
   ,case when i.event_detail <> 'negative revenue' then 'adjustment'
         else i.event_detail end as item_type
-  ,i.account_id as guest_account_id
+  ,i.guest_account_id
   ,i.unit_id
-  ,i.booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-991 as invoice_id
@@ -304,13 +306,83 @@ SELECT
   ,i.updated_at
 FROM {{ref('dim_date')}} d
 JOIN (SELECT
-       i.account_id,
+       i.guest_account_id,
        i.unit_id,
        i.updated_at,
+       i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{source('flatbook','inquiries')}} i ON ia.inquiry_id = i.id) i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     where i.check_in_dt::date<>i.check_out_dt::date
+
+UNION --STR inquiry adjustment
+
+SELECT
+   concat(-999, i.inquiry_id, d.date) as primary_key
+  ,'-999'::varchar as line_item_id
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
+  ,i.guest_account_id
+  ,i.unit_id
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,i.currency_code
+  ,i.inquiry_id
+  ,-999 as invoice_id
+  ,'paid' as invoice_state
+  ,'adjustment' as invoice_type
+  ,'inquiries' as table_source
+  ,'none' as refund_state
+  ,i.state
+  ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0)) as daily_charge_local
+  ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0)) as daily_payment_local
+  ,d.date
+  ,i.event_timestamp as created_at
+  ,i.updated_at
+FROM prod_repl.core_data_models.dim_date d
+JOIN (SELECT
+       i.guest_account_id,
+       i.unit_id,
+       i.updated_at,
+       i.cancelled_date,
+       ia.*
+      FROM {{ref('fact_inquiry_adjustment')}} ia
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+     ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
+
+UNION --STR inquiry adjustment
+
+SELECT
+   concat(-999, i.inquiry_id, d.date, '-taxes') as primary_key
+  ,'-991'::varchar as line_item_id
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
+  ,i.guest_account_id
+  ,i.unit_id
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,i.currency_code
+  ,i.inquiry_id
+  ,-991 as invoice_id
+  ,'paid' as invoice_state
+  ,'tax_adjustment' as invoice_type
+  ,'inquiries' as table_source
+  ,'none' as refund_state
+  ,i.state
+  ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0)) as daily_charge_local
+  ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0)) as daily_payment_local
+  ,d.date
+  ,i.event_timestamp as created_at
+  ,i.updated_at
+FROM prod_repl.core_data_models.dim_date d
+JOIN (SELECT
+       i.guest_account_id,
+       i.unit_id,
+       i.updated_at,
+       i.cancelled_date,
+       ia.*
+      FROM {{ref('fact_inquiry_adjustment')}} ia
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
      
 
 )

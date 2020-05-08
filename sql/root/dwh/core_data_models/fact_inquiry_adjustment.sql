@@ -293,7 +293,7 @@ parent_inquiry_attr as
 (
 SELECT distinct
  p.parent_inquiry_id,
- coalesce(i.booked_at, i.created_at) as parent_inquiry_booked_at,
+ i.booked_at as parent_inquiry_booked_at,
  i.check_in_dt as parent_inquiry_check_in_dt,
  i.check_out_dt as parent_inquiry_check_out_dt
 FROM inquiry_nest p
@@ -330,13 +330,13 @@ parent_inquiry as
 (
 SELECT
  i.parent_inquiry_id,
- coalesce(p.parent_inquiry_booked_at, i.created_at) as parent_inquiry_booked_at,
+ p.parent_inquiry_booked_at,
  coalesce(p.parent_inquiry_check_in_dt, r.check_in_dt) as parent_inquiry_check_in_dt,
  coalesce(p.parent_inquiry_check_out_dt, r.check_out_dt) as parent_inquiry_check_out_dt,
  i.inquiry_id,
  r.check_in_dt,
  r.check_out_dt,
- coalesce(r.booked_at, r.created_at) as booked_at,
+ r.booked_at,
  r.created_at,
  r.updated_at,
  r.state,
@@ -358,7 +358,7 @@ SELECT
  p.parent_inquiry_check_out_dt,
  i.inquiry_id,
  i.currency_code,
- coalesce(i.booked_at, i.created_at) as booked_at,
+ i.booked_at,
  i.check_in_dt,
  i.check_out_dt,
  least(p.check_in_dt, min(i.check_in_dt) over (partition by p.parent_inquiry_id order by i.created_at asc)) as final_check_in_dt,
