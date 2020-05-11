@@ -141,8 +141,10 @@ available_units as (
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
       and u.corporate_sales_booking = false
-)
+),
 
+prices as
+(
 select
   a.unit_id,
   a.target_date::date as target_date,
@@ -150,9 +152,20 @@ select
   a.city_id,
   a.building_id,
   a.br_count,
-  current_date as load_date
+  a.internal_ref
 from available_units a
    join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
 where p.target_date <= '2020-07-01'
   and a.price > 0
-
+ )
+ 
+select
+  p.unit_id,
+  p.target_date,
+  (case when c.price_min is not null and p.price < c.price_min then c.price_min when c.price_min is not null and p.price >= c.price_min then p.price when c.price_min is null then p.price end) as price,
+  p.city_id,
+  p.building_id,
+  p.br_count,
+  current_date as load_date
+from prices p
+left join rm_platform.comp_price_ratio_automation c on p.internal_ref = c.building_internal_ref and p.br_count = c.br_count
