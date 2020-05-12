@@ -1,31 +1,45 @@
 {{config(materialized='table')}}
 
-WITH ue_financials AS (
-		SELECT DISTINCT
-			 ue_trx.unit_id
-			, ue_trx.date
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' then ue_trx.amount_usd end) as total_rev
+WITH fact_uet_buckets as
+(
+SELECT
+  unit_id,
+  date,
+  tx_type,
+  table_source,
+  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','negative revenue','short term','length of stay discount','relocation','adjustment','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate') then 'net_rev'
+       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cleaning revenue') then 'cleaning_rev'
+       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cancellation revenue') then 'cancel_rev'
+       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)') then 'commission_rev'
+       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping') then 'incidental_rev'
+       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%corporate%') or trim(lower(subcategory)) like ('%leasing%') or trim(lower(subcategory)) like ('%lease%')) then 'net_rev'
+       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%additional charge%')) then 'incidental_rev' end uet_bucket,
+  amount_usd
+FROM {{ ref('fact_unit_economic_transactions') }}
+),
 
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and trim(lower(ue_trx.subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','negative revenue','short term','length of stay discount','relocation','adjustment')  then ue_trx.amount_usd end) as str_net
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and trim(lower(ue_trx.subcategory)) = 'cleaning revenue' then ue_trx.amount_usd end) as str_cleaning
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and trim(lower(ue_trx.subcategory)) = 'cancellation revenue' then ue_trx.amount_usd end) as str_cancelled
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and trim(lower(ue_trx.subcategory)) = 'channel commission' then ue_trx.amount_usd end) as str_channel_commission
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and trim(lower(ue_trx.subcategory)) in ('other fee','eci/lco fee','food and beverage','other','damage') then ue_trx.amount_usd end) as str_incidentals
+ue_financials as
+(
+SELECT DISTINCT
+      ue_trx.unit_id
+    , ue_trx.date
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' then ue_trx.amount_usd end) as total_rev
 
-			, sum(case when (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) in ('lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental'))
-			             or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) in ('corporate'))
-			             or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and (trim(lower(ue_trx.subcategory)) like ('%corporate%') or trim(lower(ue_trx.subcategory)) like ('%leasing%') or trim(lower(ue_trx.subcategory)) like ('%lease%'))) then ue_trx.amount_usd end) as ltr_net
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) = 'cleaning revenue' then ue_trx.amount_usd end) as ltr_cleaning
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) = 'cancellation revenue' then ue_trx.amount_usd end) as ltr_cancelled
-			, sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) = 'channel transaction fee (long term)' then ue_trx.amount_usd end) as ltr_channel_commission
-			, sum(case when (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) in ('additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping'))
-			             or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and trim(lower(ue_trx.subcategory)) like ('%additional charge%')) then ue_trx.amount_usd end) as ltr_incidentals
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'net_rev' then ue_trx.amount_usd end) as str_net
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cleaning_rev' then ue_trx.amount_usd end) as str_cleaning
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancel_rev' then ue_trx.amount_usd end) as str_cancelled
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'commission_rev' then ue_trx.amount_usd end) as str_channel_commission
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'incidental_rev'  then ue_trx.amount_usd end) as str_incidentals
 
-			, max(ue_trx.updated_at) as updated_at
-		FROM {{ ref('fact_unit_economic_transactions') }} ue_trx
-		LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
-		GROUP BY 1,2
-	)
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'net_rev' then ue_trx.amount_usd end) as ltr_net
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cleaning_rev' then ue_trx.amount_usd end) as ltr_cleaning
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancel_rev' then ue_trx.amount_usd end) as ltr_cancelled
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'commission_rev' then ue_trx.amount_usd end) as ltr_channel_commission
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'incidental_rev' then ue_trx.amount_usd end) as ltr_incidentals
+FROM fact_uet_buckets ue_trx
+LEFT JOIN (select id, corporate_sales_booking from {{ source('flatbook', 'units') }}) u on u.id = ue_trx.unit_id
+GROUP BY 1,2
+)
 
 SELECT DISTINCT
 	concat(uc.unit_id, uc.date) as primary_key
