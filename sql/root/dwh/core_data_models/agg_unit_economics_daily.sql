@@ -7,7 +7,7 @@ SELECT
   date,
   tx_type,
   table_source,
-  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','negative revenue','short term','length of stay discount','relocation','adjustment','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate') then 'net_rev'
+  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','negative revenue','short term','length of stay discount','relocation','adjustment','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate','cancellation voucher','voucher') then 'net_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cleaning revenue','cleaning_adjustment') then 'cleaning_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cancellation revenue') then 'cancel_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)') then 'commission_rev'
