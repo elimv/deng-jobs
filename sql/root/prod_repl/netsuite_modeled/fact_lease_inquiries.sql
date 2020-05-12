@@ -401,12 +401,14 @@ from financials f where inquiry_id is not null
  
 lease_inquiry_data as (
   select
-    l.rent_paid/datediff('day',start_dt, end_dt) as daily_rate,
+    case when l.state not in ('completed','rented') then 0
+    else l.rent_paid/datediff('day',start_dt, end_dt) end as daily_rate,
     datediff('day',start_dt, end_dt)  as days,
     concat(coalesce(l.id,0),'-',coalesce(l.start_dt,'1900-01-01')) as line_item_id,
     l.rent_paid as total_lease_amount,
     0 as total_lease_taxes,
-    l.rent_paid as net_amount_foreign,
+    case when l.state in ('completed','rented') then l.rent_paid 
+    else 0 end as net_amount_foreign,
     currency as currency_code,
     null as master_lease_id,
     l.id as inquiry_id,
@@ -433,8 +435,7 @@ lease_inquiry_data as (
     l.updated_at
   from flatbook.lease_inquiries l
   left join netsuite_data li on li.inquiry_id = l.id
-  where l.state in ('completed','rented')
-  and l.link_to_documents is null
+  where coalesce(l.link_to_documents,'')=''
   and li.inquiry_id is null
   order by l.created_at)
 

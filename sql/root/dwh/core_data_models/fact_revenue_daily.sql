@@ -255,7 +255,7 @@ SELECT
         else i.event_detail end as item_type
   ,i.guest_account_id
   ,i.unit_id
-  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-999 as invoice_id
@@ -284,13 +284,13 @@ JOIN (SELECT
 UNION --STR inquiry adjustment
 
 SELECT
-   concat(-999, i.inquiry_id, d.date, '-taxes') as primary_key
+   concat(-991, i.inquiry_id, d.date, '-taxes') as primary_key
   ,'-991'::varchar as line_item_id
   ,case when i.event_detail <> 'negative revenue' then 'adjustment'
         else i.event_detail end as item_type
   ,i.guest_account_id
   ,i.unit_id
-  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-991 as invoice_id
@@ -319,13 +319,48 @@ JOIN (SELECT
 UNION --STR inquiry adjustment
 
 SELECT
+   concat(-992, i.inquiry_id, d.date, '-cleaning') as primary_key
+  ,'-992'::varchar as line_item_id
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
+  ,i.guest_account_id
+  ,i.unit_id
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
+  ,i.currency_code
+  ,i.inquiry_id
+  ,-992 as invoice_id
+  ,'paid' as invoice_state
+  ,'cleaning_adjustment' as invoice_type
+  ,'inquiries' as table_source
+  ,'none' as refund_state
+  ,i.state
+  ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,d.date
+  ,i.event_timestamp as created_at
+  ,i.updated_at
+FROM {{ref('dim_date')}} d
+JOIN (SELECT
+       i.guest_account_id,
+       i.unit_id,
+       i.updated_at,
+       i.cancelled_date,
+       ia.*
+      FROM {{ref('fact_inquiry_adjustment')}} ia
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+     ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
+     where i.check_in_dt::date<>i.check_out_dt::date
+
+UNION --STR inquiry adjustment
+
+SELECT
    concat(-999, i.inquiry_id, d.date) as primary_key
   ,'-999'::varchar as line_item_id
   ,case when i.event_detail <> 'negative revenue' then 'adjustment'
         else i.event_detail end as item_type
   ,i.guest_account_id
   ,i.unit_id
-  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-999 as invoice_id
@@ -353,13 +388,13 @@ JOIN (SELECT
 UNION --STR inquiry adjustment
 
 SELECT
-   concat(-999, i.inquiry_id, d.date, '-taxes') as primary_key
+   concat(-991, i.inquiry_id, d.date, '-taxes') as primary_key
   ,'-991'::varchar as line_item_id
   ,case when i.event_detail <> 'negative revenue' then 'adjustment'
         else i.event_detail end as item_type
   ,i.guest_account_id
   ,i.unit_id
-  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at) as booked_at
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
   ,i.currency_code
   ,i.inquiry_id
   ,-991 as invoice_id
@@ -374,6 +409,40 @@ SELECT
   ,i.event_timestamp as created_at
   ,i.updated_at
 FROM prod_repl.core_data_models.dim_date d
+JOIN (SELECT
+       i.guest_account_id,
+       i.unit_id,
+       i.updated_at,
+       i.cancelled_date,
+       ia.*
+      FROM {{ref('fact_inquiry_adjustment')}} ia
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
+
+UNION --STR inquiry adjustment
+
+SELECT
+   concat(-992, i.inquiry_id, d.date, '-cleaning') as primary_key
+  ,'-992'::varchar as line_item_id
+  ,case when i.event_detail <> 'negative revenue' then 'adjustment'
+        else i.event_detail end as item_type
+  ,i.guest_account_id
+  ,i.unit_id
+  ,coalesce(i.cancelled_date,i.parent_inquiry_booked_at, i.booked_at) as booked_at
+  ,i.currency_code
+  ,i.inquiry_id
+  ,-992 as invoice_id
+  ,'paid' as invoice_state
+  ,'cleaning_adjustment' as invoice_type
+  ,'inquiries' as table_source
+  ,'none' as refund_state
+  ,i.state
+  ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0)) as daily_charge_local
+  ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0)) as daily_payment_local
+  ,d.date
+  ,i.event_timestamp as created_at
+  ,i.updated_at
+FROM {{ref('dim_date')}} d
 JOIN (SELECT
        i.guest_account_id,
        i.unit_id,

@@ -197,8 +197,24 @@ revenue as (
 SELECT
 inquiry_id
 ,table_source
-,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' then charge_local else 0 end) as total_local
-,sum(case when item_type = 'Combined' or item_type ilike '%tax%' then charge_local else 0 end) as taxes_local
+,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and item_type not in ('VAT'
+,'GST'
+,'City'
+,'Exempt'
+,'County'
+,'State'
+,'HST'
+,'PST'
+,'cleaning revenue') then charge_local else 0 end) as total_local
+,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or item_type in ('VAT'
+,'GST'
+,'City'
+,'Exempt'
+,'County'
+,'State'
+,'HST'
+,'PST') then charge_local else 0 end) as taxes_local
+,sum(case when item_type = 'cleaning revenue' then charge_local else 0 end) as cleaning_local
 FROM {{ref('fact_revenue')}}
 GROUP BY 1,2
 )
@@ -207,6 +223,7 @@ SELECT
 base.*
 ,revenue.total_local
 ,revenue.taxes_local
+,revenue.cleaning_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
 
