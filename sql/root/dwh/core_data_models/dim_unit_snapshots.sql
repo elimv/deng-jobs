@@ -62,7 +62,8 @@ SELECT
             ELSE 0 END as onboarding_unit,
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_at,
-       u.updated_at::timestamp_ntz as updated_at
+       u.updated_at::timestamp_ntz as updated_at,
+       to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
        
 FROM {{source('flatbook_public', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
@@ -71,10 +72,6 @@ LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_i
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
 LEFT JOIN dead d on d.auditable_id = u.id
-
-{% if is_incremental() %}
-  WHERE u.updated_at::timestamp_ntz > (select max(updated_at::timestamp_ntz) from {{ this }} ) 
-  {% endif %}
 
 
 

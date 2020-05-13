@@ -102,8 +102,8 @@ ltr.end_dt AS check_out_dt,
 datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
 ltr.uniq_key AS booking_id,
 ltr.created_at AS booked_at,
-null as cancelled_date,
 ltr.updated_at AS updated_at,
+null as cancelled_date,
 ltr.state,
 CASE WHEN ltr.state in ('rented', 'completed') then 'booked'
      WHEN ltr.state in ('pending') then 'on_hold'
@@ -205,7 +205,7 @@ inquiry_id
 ,'State'
 ,'HST'
 ,'PST'
-,'cleaning revenue') then charge_local else 0 end) as total_local
+,'cleaning revenue') and item_type not ilike '%cleaning%' then charge_local else 0 end) as total_local
 ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or item_type in ('VAT'
 ,'GST'
 ,'City'
@@ -214,7 +214,7 @@ inquiry_id
 ,'State'
 ,'HST'
 ,'PST') then charge_local else 0 end) as taxes_local
-,sum(case when item_type = 'cleaning revenue' then charge_local else 0 end) as cleaning_local
+,sum(case when item_type ilike '%cleaning%' then charge_local else 0 end) as cleaning_local
 FROM {{ref('fact_revenue')}}
 GROUP BY 1,2
 )

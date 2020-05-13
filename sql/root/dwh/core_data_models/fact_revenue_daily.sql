@@ -160,7 +160,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date = l.bill_date
-  where (last_bill_date>=bill_date and bill_date=next_bill_date)
+  where (last_bill_date>=bill_date and bill_date>=next_bill_date)
 
 UNION
 
@@ -187,8 +187,8 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date <= l.bill_date
-  where (l.last_bill_date<>l.bill_date and l.bill_date=l.next_bill_date) 
-  or datediff('day',l.last_bill_date,l.bill_date)>0 and l.bill_date=l.next_bill_date
+  where (l.last_bill_date<l.bill_date and l.bill_date>=l.next_bill_date) 
+  or datediff('day',l.last_bill_date,l.bill_date)>0 and l.bill_date>=l.next_bill_date
  
 UNION
 
@@ -215,7 +215,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
 join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
-  where bill_date<>next_bill_date
+  where bill_date<next_bill_date
 
 UNION
 
@@ -261,7 +261,7 @@ SELECT
   ,-999 as invoice_id
   ,'paid' as invoice_state
   ,'adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
@@ -277,7 +277,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
 
@@ -296,7 +296,7 @@ SELECT
   ,-991 as invoice_id
   ,'paid' as invoice_state
   ,'tax_adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
@@ -312,7 +312,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
 
@@ -331,7 +331,7 @@ SELECT
   ,-992 as invoice_id
   ,'paid' as invoice_state
   ,'cleaning_adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
@@ -347,7 +347,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
 
@@ -366,7 +366,7 @@ SELECT
   ,-999 as invoice_id
   ,'paid' as invoice_state
   ,'adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.total_local_adj,0) - coalesce(i.total_local,0)) as daily_charge_local
@@ -382,7 +382,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
 
 UNION --STR inquiry adjustment
@@ -400,7 +400,7 @@ SELECT
   ,-991 as invoice_id
   ,'paid' as invoice_state
   ,'tax_adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0)) as daily_charge_local
@@ -416,7 +416,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
 
 UNION --STR inquiry adjustment
@@ -434,7 +434,7 @@ SELECT
   ,-992 as invoice_id
   ,'paid' as invoice_state
   ,'cleaning_adjustment' as invoice_type
-  ,'inquiries' as table_source
+  ,i.table_source
   ,'none' as refund_state
   ,i.state
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0)) as daily_charge_local
@@ -450,7 +450,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source='inquiries') i
+      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
      
 
