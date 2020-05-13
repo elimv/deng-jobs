@@ -77,6 +77,7 @@ SELECT DISTINCT
     ,sum(f.ltr_channel_commission) as ltr_channel_commission
     ,sum(f.ltr_incidentals) as ltr_incidentals
     ,sum(f.ltr_cancellation_voucher) as ltr_cancellation_voucher    
+
 FROM {{ ref('dim_unit_calendar_daily') }} uc
 LEFT JOIN (select id, corporate_sales_booking, updated_at from {{ source('flatbook', 'units') }}) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date) = to_date(uc.date)
