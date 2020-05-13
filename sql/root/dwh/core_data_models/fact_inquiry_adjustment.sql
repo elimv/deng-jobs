@@ -391,41 +391,43 @@ JOIN parent_inquiry p ON i.inquiry_id = p.inquiry_id
 sub_final_cte as
 (
 SELECT
- i.parent_inquiry_id,
- i.parent_inquiry_booked_at,
- i.parent_inquiry_check_in_dt,
- i.parent_inquiry_check_out_dt,
- i.inquiry_id,
- i.currency_code,
- i.booked_at,
- i.check_in_dt,
- i.check_out_dt,
- i.final_check_in_dt,
- i.final_check_out_dt,
- i.final_booked_at,
- i.inquiry_level,
- fi.total_local,
- fi.taxes_local,
- fi.cleaning_local,
- i.state,
- i.event_detail,
- i.event_timestamp,
- i.state_derived,
+ coalesce(i.parent_inquiry_id,fi.inquiry_id) as parent_inquiry_id
+ ,coalesce(i.parent_inquiry_booked_at,fi.booked_at) as parent_inquiry_booked_at
+ ,coalesce(i.parent_inquiry_check_in_dt,fi.check_in_dt) as parent_inquiry_check_in_dt
+ ,coalesce(i.parent_inquiry_check_out_dt,fi.check_out_dt) as parent_inquiry_check_out_dt
+ ,coalesce(i.inquiry_id,fi.inquiry_id) as inquiry_id
+ ,fi.table_source
+ ,coalesce(i.currency_code,fi.currency_code) as currency_code
+ ,coalesce(i.booked_at,fi.booked_at) as booked_at
+ ,coalesce(i.check_in_dt,fi.check_in_dt) as check_in_dt
+ ,coalesce(i.check_out_dt,fi.check_out_dt) as check_out_dt
+ ,coalesce(i.final_check_in_dt,fi.check_in_dt) as final_check_in_dt
+ ,coalesce(i.final_check_out_dt,fi.check_out_dt) as final_check_out_dt
+ ,coalesce(i.final_booked_at,fi.booked_at) as final_booked_at
+ ,coalesce(i.inquiry_level,1) as inquiry_level
+ ,fi.total_local
+ ,fi.taxes_local
+ ,fi.cleaning_local
+ ,coalesce(i.state,fi.state) as state
+ ,coalesce(i.event_detail,'lease') as event_detail
+ ,coalesce(i.event_timestamp,fi.updated_at) as event_timestamp
+ ,coalesce(i.state_derived,fi.state_derived) as state_derived
  --case when i.state_derived = 'active' and i.booked_at::date = i.final_booked_at::date then 'Y'
  --     when i.state_derived = 'active' and i.booked_at::date <> i.final_booked_at::date then 'N' else 'N' end as booked_decode, -- if booked_val matches final
- case when i.state_derived = 'active' and i.check_in_dt::date = i.final_check_in_dt::date then 'Y'
-      when i.state_derived = 'active' and i.check_in_dt::date <> i.final_check_in_dt::date then 'N' else 'N' end as check_in_dt_match, -- if inquiry check_in_dt matches final
- case when i.state_derived = 'active' and i.check_out_dt::date = i.final_check_out_dt::date then 'Y'
-      when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match, -- if inquiry check_out_dt matches final
- case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
+ ,case when i.state_derived = 'active' and i.check_in_dt::date = i.final_check_in_dt::date then 'Y'
+      when i.state_derived = 'active' and i.check_in_dt::date <> i.final_check_in_dt::date then 'N' else 'N' end as check_in_dt_match -- if inquiry check_in_dt matches final
+ ,case when i.state_derived = 'active' and i.check_out_dt::date = i.final_check_out_dt::date then 'Y'
+      when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match -- if inquiry check_out_dt matches final
+ ,case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
       when i.state = 'inquiry' then 'IGNORE'
-      when nvl(fi.total_local+fi.taxes_local+fi.cleaning_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode, --ignore charges based on state and derived state
- check_in_dt_match||'-'||check_out_dt_match as stay_concat,
- case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
+      when nvl(fi.total_local+fi.taxes_local+fi.cleaning_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode --ignore charges based on state and derived state
+ ,check_in_dt_match||'-'||check_out_dt_match as stay_concat
+ ,case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
       when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode
 FROM inquiry_consol i
-LEFT JOIN {{ref('fact_inquiry')}} fi ON i.inquiry_id = fi.inquiry_id and fi.table_source = 'inquiries'
+RIGHT JOIN {{ref('fact_inquiry')}} fi ON i.inquiry_id = fi.inquiry_id 
+and fi.table_source = case when i.inquiry_id is not null then 'inquiries' else 'lease_inquiries' end
 ),
 
 
@@ -437,6 +439,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.table_source,
  s.currency_code,
  s.booked_at,
  s.check_in_dt,
@@ -462,7 +465,8 @@ SELECT
  --case when s.charge_decode = 'VALID' then max(stay_priority_decode) over (partition by s.parent_inquiry_id, charge_decode)
  --     when s.charge_decode = 'IGNORE' then 0 else 0 end as stay_val_decode,
  case when val_decode = 'VALID-100' then 'SUM_OVER'
-      when val_decode = 'VALID-10' then 'AS_IS_VAL' else 'IGNORE' end as decode
+      when val_decode = 'VALID-10' then 'AS_IS_VAL' 
+      when table_source='lease_inquiries' then 'AS_IS_VAL' else 'IGNORE' end as decode
 FROM sub_final_cte s
 ),
 
@@ -475,6 +479,7 @@ SELECT
  s.parent_inquiry_check_in_dt,
  s.parent_inquiry_check_out_dt,
  s.inquiry_id,
+ s.table_source,
  s.currency_code,
  s.booked_at,
  s.check_in_dt,
@@ -496,6 +501,7 @@ SELECT
  s.val_decode,
  --s.stay_val_decode,
  case when s.decode = 'IGNORE' then 'IGNORE'
+      when s.decode is null then 'AS_IS_VAL'
 --        when s.decode = 'AS_IS_VAL' and s.stay_priority_decode < s.stay_val_decode then 'IGNORE'
         else s.decode end as decode -- there will be 3 types of aggregations on charges AS_IS_VAL, SUM_OVER and IGNORE
 FROM decode_extract s
@@ -508,6 +514,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ table_source,
  currency_code,
  booked_at,
  check_in_dt,
@@ -558,6 +565,7 @@ select
  parent_inquiry_check_in_dt,
  parent_inquiry_check_out_dt,
  inquiry_id,
+ table_source,
  currency_code,
  booked_at,
  check_in_dt,

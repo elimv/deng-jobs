@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='id'
+        materialized='table'
     )
 }}
 
@@ -53,8 +52,6 @@ SELECT
        ,row_number() over (partition by id order by updated_at desc) as row_number
 FROM {{ref('dim_unit_snapshots')}}) 
 
-{% if is_incremental() %}
   WHERE row_number = 1
-{% endif %}
 
 
