@@ -7,7 +7,7 @@ SELECT
   date,
   tx_type,
   table_source,
-  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','negative revenue','short term','length of stay discount','relocation','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate','voucher') then 'net_rev'
+  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','member discount','price match','hospitality discount','short term','length of stay discount','relocation','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate','voucher') then 'net_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) ilike ('%cleaning%') then 'cleaning_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cancellation revenue') then 'cancel_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then 'commission_rev'
@@ -15,7 +15,7 @@ SELECT
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%corporate%') or trim(lower(subcategory)) like ('%leasing%') or trim(lower(subcategory)) like ('%lease%')) and trim(subcategory) not ilike '%cleaning%' then 'net_rev'
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%additional charge%')) then 'incidental_rev'
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) = ('cancellation voucher')) then 'cancellation_voucher'
-       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) = ('adjustment')) then 'adjustment' end uet_bucket,
+       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) in ('adjustment','negative revenue')) then 'adjustment' end uet_bucket,
   amount_usd
 FROM {{ ref('fact_unit_economic_transactions') }}
 ),
@@ -62,7 +62,7 @@ GROUP BY 1,2
 )
 
 SELECT DISTINCT
-	concat(uc.unit_id, uc.date) as primary_key
+	 concat(uc.unit_id, uc.date) as primary_key
 	,uc.unit_id
 	,uc.date
 	,uc.days_on_str
