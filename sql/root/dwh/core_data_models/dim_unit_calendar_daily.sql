@@ -89,7 +89,7 @@ SELECT DISTINCT
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_checkout, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
   LEFT JOIN dead_units du on du.auditable_id = u.id
-  LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date),dateadd('year',2,current_date()))
+  LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('month',30,u.dead_date),dateadd('year',2,current_date()))
   LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.state_derived = 'booked' and r.row_num=1
   LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
   {% if is_incremental() %}

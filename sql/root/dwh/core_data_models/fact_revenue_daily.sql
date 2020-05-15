@@ -142,7 +142,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
-,l.unit_id
+,coalesce(i.unit_id,l.unit_id) as unit_id
 ,l.booked_at
 ,l.currency_code
 ,l.inquiry_id
@@ -159,6 +159,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
+left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date = l.bill_date
   where (last_bill_date>=bill_date and bill_date>=next_bill_date)
 
@@ -169,7 +170,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
-,l.unit_id
+,coalesce(i.unit_id,l.unit_id) as unit_id
 ,l.booked_at
 ,l.currency_code
 ,l.inquiry_id
@@ -186,6 +187,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
+left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date <= l.bill_date
   where (l.last_bill_date<l.bill_date and l.bill_date>=l.next_bill_date) 
   or datediff('day',l.last_bill_date,l.bill_date)>0 and l.bill_date>=l.next_bill_date
@@ -197,7 +199,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
-,l.unit_id
+,coalesce(i.unit_id,l.unit_id) as unit_id
 ,l.booked_at
 ,l.currency_code
 ,l.inquiry_id
@@ -214,6 +216,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
+left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
   where bill_date<next_bill_date
 
@@ -224,7 +227,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.line_item_id::varchar as line_item_id
 ,l.item_type
 ,l.guest_account_id
-,l.unit_id
+,coalesce(i.unit_id,l.unit_id) as unit_id
 ,l.booked_at
 ,l.currency_code
 ,l.inquiry_id
@@ -241,8 +244,9 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
+left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date = l.next_bill_date
-  where next_bill_date = dateadd('day',-1,check_out_dt)
+  where next_bill_date = dateadd('day',-1,l.check_out_dt)
   and bill_date<>next_bill_date
   and reverse_schedule_order=1
 
