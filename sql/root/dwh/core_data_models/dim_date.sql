@@ -9,6 +9,7 @@ SELECT
 to_date(date::timestamp_ntz) as date,
 to_date(date_trunc('week', date::timestamp_ntz)) as week_start_date,
 to_date(date_trunc('month', date::timestamp_ntz)) as month_start_date,
+to_date(last_day(date::timestamp_ntz)) as month_end_date,
 year(date::timestamp_ntz) as year, 
 quarter(date::timestamp_ntz) as quarter_of_year,
 month(date::timestamp_ntz) as month,
@@ -17,6 +18,7 @@ week(date::timestamp_ntz) as week_number,
 dayname(date::timestamp_ntz) as day_name,
 dayofmonth(date::timestamp_ntz) as day_of_month,
 dayofyear(date::timestamp_ntz) as day_of_year,
+day(last_day(date::timestamp_ntz)) as days_in_month,
 case  
 				when dayname(date::timestamp_ntz) in ('Sun', 'Sat') then 
                  'Weekend'

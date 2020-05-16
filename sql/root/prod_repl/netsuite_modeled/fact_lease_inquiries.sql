@@ -18,9 +18,9 @@ select distinct
 ,ml.lease_end_date
 ,ml.last_modified_date
 ,case when ml.master_lease_id = 3485 then 6603 else e.sonder_unit_id::number end as unit_id
-  from prod_repl.netsuite_public.master_lease ml
-left join prod_repl.netsuite_public.entity e on ml.unit_id = e.entity_id
-  left join prod_repl.netsuite_public.tenant_details td on ml.master_lease_id=td.master_lease_id
+  from {{source('netsuite','master_lease')}} ml
+left join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
+  left join {{source('netsuite','tenant_details')}} td on ml.master_lease_id=td.master_lease_id
   where ml._fivetran_deleted=FALSE
   and e._fivetran_deleted=FALSE
   and td._fivetran_deleted=FALSE
@@ -36,7 +36,7 @@ select distinct
   ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
   ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
     ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
-  from prod_repl.netsuite_public.billing_schedule
+  from {{source('netsuite','billing_schedule')}}
   where _fivetran_deleted = FALSE
 and transaction_line_id <>0
 and _fivetran_deleted=FALSE
@@ -53,7 +53,7 @@ sales_order as (
   case when sum(tl.base_fee) = 0 then 0 else abs(sum(tl.tax)/sum(tl.base_fee)) end as tax_rate,
   c.symbol as currency_code
  -- ,coalesce(sn.value_new,t.status) as so_status
-  from prod_repl.netsuite_public.transactions t
+  from {{source('netsuite','transactions')}} t
   join (
     select 
       case when i.displayname ilike '%tax%' then tl.net_amount_foreign else 0 end as tax,
@@ -61,11 +61,11 @@ sales_order as (
          when i.displayname ilike '%base revenue%' then tl.net_amount_foreign else 0 end as base_fee,
     tl.transaction_id,
     i.displayname
-   from prod_repl.netsuite_public.transaction_lines tl left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id
+   from {{source('netsuite','transaction_lines')}} tl left join {{source('netsuite','items')}} i on tl.item_id = i.item_id
    where  i._fivetran_deleted=FALSE) tl
   on t.transaction_id = tl.transaction_id
-left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
-  left join (select value_new, transaction_id from prod_repl.netsuite_public.system_notes where value_new ilike '%early termination%') sn on t.transaction_id=sn.transaction_id
+left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
+  left join (select value_new, transaction_id from {{source('netsuite','system_notes')}} where value_new ilike '%early termination%') sn on t.transaction_id=sn.transaction_id
   where transaction_type = 'Sales Order'
    and t.master_lease_id is not null
 and displayname is not null
@@ -98,13 +98,13 @@ new_invoice as (
           lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
-          from prod_repl.netsuite_public.transactions t
+          from {{source('netsuite','transactions')}} t
           where transaction_type = 'Invoice'
           and t.created_from_id is not null
           and t._fivetran_deleted=FALSE ) t
-  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
-  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
-  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
+  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
+  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
+  left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE 
   group by 1,2,3,4,5,6,7,8,9,10,12,13
@@ -137,13 +137,13 @@ new_invoice as (
           lag(t.trandate,1) over (partition by concat(t.master_lease_id,t.email) order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
-          from prod_repl.netsuite_public.transactions t
+          from {{source('netsuite','transactions')}} t
           where transaction_type = 'Invoice'
           and t.created_from_id is null
           and t._fivetran_deleted=FALSE ) t
-  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
-  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
-  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
+  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
+  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
+  left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
    group by 1,2,3,4,5,6,7,8,9,10,12,13
@@ -155,9 +155,9 @@ total_invoice as (
   abs(sum(case when i.displayname ilike '%base fee%' then tl.net_amount_foreign 
                when i.displayname ilike '%base revenue%' then tl.net_amount_foreign else 0 end)) as base_fee,
   abs(sum(case when i.displayname ilike '%tax%' then tl.net_amount_foreign else 0 end)) as tax
-  from prod_repl.netsuite_public.transactions t
-  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
-  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
+  from {{source('netsuite','transactions')}} t
+  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
+  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
   and t.transaction_type = 'Invoice'
@@ -191,13 +191,13 @@ credit_memo as (
           lag(t.trandate,1) over (partition by t.created_from_id order by t.trandate desc) as next_bill_date,
           t.status,
           t.currency_id
-          from prod_repl.netsuite_public.transactions t
+          from {{source('netsuite','transactions')}} t
           where transaction_type = 'Credit Memo'
           and t.created_from_id is not null 
     and t._fivetran_deleted = FALSE) t
-  join prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
-  left join prod_repl.netsuite_public.items i on tl.item_id = i.item_id 
-  left join prod_repl.netsuite_public.currencies c on t.currency_id = c.currency_id
+  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
+  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id 
+  left join {{source('netsuite','currencies')}} c on t.currency_id = c.currency_id
   WHERE i.displayname is not null
   and i._fivetran_deleted = FALSE
    group by 1,2,3,4,5,6,7,8,9,10,12,13
@@ -241,7 +241,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,ml.last_modified_date::timestamp_ntz as updated_at  
 
 from master_lease ml
-left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join old_invoice iv on iv.master_lease_id = ml.master_lease_id
 join total_invoice ti on ti.master_lease_id = ml.master_lease_id
 left join billing_schedule bs on ml.master_lease_id = bs.master_lease_id and bs.bill_date = iv.trandate
@@ -286,7 +286,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 
 from master_lease ml
 join sales_order s on ml.master_lease_id = s.master_lease_id
-left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join new_invoice iv on iv.created_from_id = s.transaction_id
 left join billing_schedule bs on s.transaction_id = bs.transaction_id and iv.trandate=bs.bill_date
 
@@ -326,7 +326,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 
 from master_lease ml
 left join sales_order s on ml.master_lease_id = s.master_lease_id
-left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 left join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date < i.check_out_dt
 left join new_invoice iv on iv.created_from_id = s.transaction_id
 left join old_invoice oiv on oiv.master_lease_id = ml.master_lease_id
@@ -376,7 +376,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coal
 
 from master_lease ml
  join sales_order s on ml.master_lease_id = s.master_lease_id
- join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+ join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
  join new_invoice iv on iv.created_from_id = s.transaction_id
  join billing_schedule bs on s.transaction_id = bs.transaction_id and bs.bill_date =iv.trandate
  join credit_memo cm on cm.created_from_id = iv.transaction_id
@@ -421,7 +421,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coal
 ,ml.last_modified_date::timestamp_ntz as updated_at  
 
 from master_lease ml
-left join prod_repl.core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
+left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join total_invoice ti on ti.master_lease_id = ml.master_lease_id
 join credit_memo cm on cm.master_lease_id=ml.master_lease_id
 left join billing_schedule bs on ml.master_lease_id = bs.master_lease_id and bs.bill_date = cm.trandate
@@ -445,14 +445,14 @@ from financials f where inquiry_id is not null
  
 lease_inquiry_data as (
   select
-    case when l.state not in ('completed','rented') then 0
-    else l.rent_paid/datediff('day',start_dt, end_dt) end as daily_rate,
+    case when l.state not in ('completed','rented') then 0 
+         else l.rent_paid/datediff('day',start_dt, end_dt) end as daily_rate,
     datediff('day',start_dt, end_dt)  as days,
     concat(coalesce(l.id,0),'-',coalesce(l.start_dt,'1900-01-01')) as line_item_id,
     l.rent_paid as total_lease_amount,
     0 as total_lease_taxes,
-    case when l.state in ('completed','rented') then l.rent_paid 
-    else 0 end as net_amount_foreign,
+    case when l.state not in ('completed','rented') then 0 
+         else l.rent_paid end as net_amount_foreign,
     currency as currency_code,
     null as master_lease_id,
     l.id as inquiry_id,
@@ -479,9 +479,59 @@ lease_inquiry_data as (
     l.updated_at
   from flatbook.lease_inquiries l
   left join netsuite_data li on li.inquiry_id = l.id
-  where coalesce(l.link_to_documents,'')=''
-  and li.inquiry_id is null
-  order by l.created_at)
+  where l.id <> 8744 and 
+  li.inquiry_id is null and
+  (booking_mode = 'instant' or (coalesce(l.link_to_documents,'')<>'' and l.start_dt>'2019-01-01'))
+  
+  union
+
+    SELECT DISTINCT
+    case when l.start_dt = l.end_dt then 0 
+         when l.state not in ('completed','rented') then 0 
+         else l.rent_paid end/
+          d.days_in_month as daily_rate,
+    d.days_in_month as days,
+    concat(coalesce(l.id,0),'-',coalesce(d.month_start_date,l.start_dt,'1900-01-01'))::varchar as line_item_id,
+    l.rent_paid as total_lease_amount,
+    0 as total_lease_taxes,
+    case when l.state not in ('completed','rented') then 0 
+         else (l.rent_paid/d.days_in_month) end
+     *datediff('day',greatest(d.month_start_date,l.start_dt),coalesce(lead(d.month_start_date,1) over (partition by l.id order by d.month_start_date asc),l.end_dt)) 
+        as net_amount_foreign,
+    currency as currency_code,
+    null as master_lease_id,
+    l.id as inquiry_id,
+    start_dt as  check_in_dt,
+    end_dt as  check_out_dt,
+    l.unit_id,
+    'lease inquiry' as item_type,
+    l.id as item_id,
+    row_number() over (partition by l.id order by d.month_start_date asc) as schedule_order,
+    row_number() over (partition by l.id order by d.month_start_date desc) as reverse_schedule_order,
+    case when datediff('day',greatest(d.month_start_date,l.start_dt),coalesce(lead(d.month_start_date,1) over (partition by l.id order by d.month_start_date asc),l.end_dt)) = 1 
+    then greatest(d.month_start_date,l.start_dt)
+    else coalesce(lead(d.month_start_date,1) over (partition by l.id order by d.month_start_date desc),l.start_dt) end as last_bill_date,
+    greatest(d.month_start_date,l.start_dt) as bill_date,
+    coalesce(lead(d.month_start_date,1) over (partition by l.id order by d.month_start_date asc),dateadd('day',-1,l.end_dt)) as next_bill_date,
+    'closed' as invoice_state,
+    l.account_id as guest_account_id,
+    l.id::text as booking_id,
+    l.id as invoice_id,
+    l.created_at as booked_at,
+    l.state,
+    'lease_inquiries' as table_source,
+    'none'  as refund_state,
+    'lease inquiry' as invoice_type,
+    l.created_at,
+    l.updated_at
+  from flatbook.lease_inquiries l
+  left join netsuite_data li on li.inquiry_id = l.id
+  join (select distinct month_start_date, days_in_month from core_data_models.dim_date) d on d.month_start_date between date_trunc('month',l.start_dt) and date_trunc('month',dateadd('day',-1,l.end_dt))
+  where l.id <> 8744 and 
+  (coalesce(l.link_to_documents,'')='' or (coalesce(l.link_to_documents,'')<>'' and l.start_dt<'2019-01-01')) and
+  li.inquiry_id is null and
+  booking_mode = 'manual' 
+  order by inquiry_id,bill_date)
 
 select * from netsuite_data 
 union
