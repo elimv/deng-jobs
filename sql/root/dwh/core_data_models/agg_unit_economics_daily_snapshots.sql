@@ -7,11 +7,11 @@ SELECT
   date,
   tx_type,
   table_source,
-  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','price match','short term','length of stay discount','relocation','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate','voucher') then 'net_rev'
+  case when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('promotional discount','base fee','price match','short term','length of stay discount','relocation','lease inquiry','oustanding bill','corporate lease revenue','student lease revenue','additional charge - other - leasing','base fee','discount','corporate housing - leasing - incidental','refund - offsetting revenue - leasing','student leasing - partnership - incidental revenue','student long term - leasing - incidental','corporate','voucher','rent') then 'net_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) ilike ('%cleaning%') then 'cleaning_rev'
        when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('cancellation revenue') then 'cancel_rev'
        when lower(tx_type) = 'expense' and trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then 'commission_rev'
-       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping') then 'incidental_rev'
+       when lower(tx_type) = 'revenue' and trim(lower(subcategory)) in ('other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities') then 'incidental_rev'
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%corporate%') or trim(lower(subcategory)) like ('%leasing%') or trim(lower(subcategory)) like ('%lease%')) and trim(subcategory) not ilike '%cleaning%' then 'net_rev'
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%additional charge%')) then 'incidental_rev' 
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) = ('cancellation voucher')) then 'cancellation_voucher'
@@ -90,8 +90,8 @@ SELECT DISTINCT
     ,sum(f.ltr_incidentals) as ltr_incidentals
     ,sum(f.ltr_cancellation_voucher) as ltr_cancellation_voucher
     ,sum(f.ltr_discounts) as ltr_discounts
-    ,sum(f.ltr_adjustments) as ltr_adjustments 
-    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date    
+    ,sum(f.ltr_adjustments) as ltr_adjustments
+    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date     
 FROM {{ ref('dim_unit_calendar_daily') }} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM {{ source('flatbook', 'units') }}) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date) = to_date(uc.date)

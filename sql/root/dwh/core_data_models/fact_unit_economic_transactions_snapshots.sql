@@ -22,9 +22,8 @@
     , ueh.amount_usd
   ,CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
         WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
-        ,TRUE as let_data
-        ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date  
-
+        ,TRUE as let_data 
+  ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
   LEFT JOIN {{ref('dim_unit_calendar_daily')}} uc on ueh.inquiry_id=uc.date_status_id and ueh.date=uc.date and uc.date_status<>'internal_hold'
   AND uc.table_source = 'inquiries'
@@ -40,7 +39,7 @@
   and subcategory not in ('rent')
   and coalesce(li.link_to_documents,'') = ''
   and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
-  and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)
+  and ((i.state <> 'dead' and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) or i.state = 'dead')
 
   UNION ALL
 
@@ -78,7 +77,8 @@
 ,'State'
 ,'HST'
 ,'PST'
-,'Security Deposits')
+,'Security Deposits'
+,'security deposit')
   and f.invoice_type not ilike 'tax%'
         and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
@@ -122,7 +122,8 @@
 ,'State'
 ,'HST'
 ,'PST'
-,'Security Deposits')
+,'Security Deposits'
+,'security deposit')
          and l.invoice_type not ilike 'tax%'
          and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
