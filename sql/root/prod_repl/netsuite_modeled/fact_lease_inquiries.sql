@@ -219,9 +219,9 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,coalesce(iv.item_id,0) as item_id
 ,iv.schedule_order as schedule_order
 ,iv.reverse_schedule_order as reverse_schedule_order 
-,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
-      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
-      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
+,case when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,c.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
 ,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
@@ -245,6 +245,10 @@ left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.
 join old_invoice iv on iv.master_lease_id = ml.master_lease_id
 join total_invoice ti on ti.master_lease_id = ml.master_lease_id
 left join billing_schedule bs on ml.master_lease_id = bs.master_lease_id and bs.bill_date = iv.trandate
+left join (select lease_inquiry_id, payment_due_date, 
+                  lead(payment_due_date,1) over (partition by concat(lease_inquiry_id, category, flex_leases_payer_id,description) order by payment_due_date desc) as last_bill_date,
+                  lead(payment_due_date,1) over (partition by concat(lease_inquiry_id, category, flex_leases_payer_id,description) order by payment_due_date asc) as next_bill_date
+  from flatbook.flex_leases_charges) c on ml.inquiry_id=c.lease_inquiry_id and c.payment_due_date=iv.trandate
 
 union
    
@@ -263,9 +267,9 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,iv.item_id 
 ,iv.schedule_order 
 ,iv.reverse_schedule_order 
-,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
-      when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
-      else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
+,case when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
+      when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
+      else coalesce(iv.last_bill_date,c.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
 ,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
@@ -289,6 +293,10 @@ join sales_order s on ml.master_lease_id = s.master_lease_id
 left join core_data_models.fact_inquiry i on ml.inquiry_id = i.inquiry_id and i.table_source = 'lease_inquiries'
 join new_invoice iv on iv.created_from_id = s.transaction_id
 left join billing_schedule bs on s.transaction_id = bs.transaction_id and iv.trandate=bs.bill_date
+left join (select lease_inquiry_id, payment_due_date, 
+                  lead(payment_due_date,1) over (partition by concat(lease_inquiry_id, category, flex_leases_payer_id,description) order by payment_due_date desc) as last_bill_date,
+                  lead(payment_due_date,1) over (partition by concat(lease_inquiry_id, category, flex_leases_payer_id,description) order by payment_due_date asc) as next_bill_date
+  from flatbook.flex_leases_charges) c on ml.inquiry_id=c.lease_inquiry_id and c.payment_due_date=iv.trandate
 
 union
    
@@ -478,10 +486,11 @@ lease_inquiry_data as (
     l.created_at,
     l.updated_at
   from flatbook.lease_inquiries l
-  left join netsuite_data li on li.inquiry_id = l.id
+  left join netsuite_data li on li.inquiry_id = l.id 
   where l.id <> 8744 and 
-  li.inquiry_id is null and
-  (booking_mode = 'instant' or (coalesce(l.link_to_documents,'')<>'' and l.start_dt>'2019-01-01'))
+  (booking_mode = 'instant' or coalesce(l.link_to_documents,'')<>'') and
+  l.start_dt>'2018-12-30' and
+  li.inquiry_id is null
   
   union
 
@@ -528,12 +537,86 @@ lease_inquiry_data as (
   left join netsuite_data li on li.inquiry_id = l.id
   join (select distinct month_start_date, days_in_month from core_data_models.dim_date) d on d.month_start_date between date_trunc('month',l.start_dt) and date_trunc('month',dateadd('day',-1,l.end_dt))
   where l.id <> 8744 and 
-  (coalesce(l.link_to_documents,'')='' or (coalesce(l.link_to_documents,'')<>'' and l.start_dt<'2019-01-01')) and
-  li.inquiry_id is null and
-  booking_mode = 'manual' 
-  order by inquiry_id,bill_date)
+  coalesce(l.link_to_documents,'')='' and
+  l.start_dt>'2018-12-30' and
+  booking_mode = 'manual' and
+  li.inquiry_id is null
+  
+  union
+
+      SELECT
+   case when ml.start_dt = ml.end_dt then 0 
+       when ml.state not in ('completed','rented','dead') then 0
+        when l.lease_inquiry_id is null then 0
+        else coalesce(l.amount,0) end/ case when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
+             else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) end
+          as daily_rate,
+    case when l.lease_inquiry_id is null then 1
+    when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
+             else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) end as days,
+    concat(coalesce(ml.id,0), coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,0), coalesce(l.description,'none'),'-',coalesce(l.payment_due_date,ml.start_dt,'1900-01-01'))::varchar as line_item_id,
+    coalesce(ml.rent_paid,0) as total_lease_amount,
+    sum(coalesce(l.tax,0)) over (partition by ml.id) as total_lease_taxes,
+    case when ml.state not in ('completed','rented','dead') then 0 
+         when l.lease_inquiry_id is null then 0
+         else coalesce(l.amount,0) end as net_amount_foreign,
+    ml.currency as currency_code,
+    null as master_lease_id,
+    ml.id as inquiry_id,
+    ml.start_dt as  check_in_dt,
+    ml.end_dt as  check_out_dt,
+    ml.unit_id,
+    l.category as item_type,
+    concat(ml.id, l.flex_leases_payer_id) as item_id,
+    row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date asc) as schedule_order,
+    row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date desc) as reverse_schedule_order,
+    case when datediff('day',l.payment_due_date, ml.end_dt) <=1 then l.payment_due_date else coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date desc),ml.start_dt) end as last_bill_date,
+    case when l.payment_due_date = ml.end_dt then ml.start_dt else coalesce(l.payment_due_date,ml.start_dt) end as bill_date,
+    coalesce(lead(l.payment_due_date::timestamp_ntz,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date asc),
+      dateadd('day',-1,ml.end_dt::timestamp_ntz)) as next_bill_date,
+    'closed' as invoice_state,
+    ml.account_id as guest_account_id,
+    ml.id::text as booking_id,
+    ml.id as invoice_id,
+    ml.created_at as booked_at,
+    ml.state,
+    'lease_inquiries' as table_source,
+    'none'  as refund_state,
+    'lease inquiry' as invoice_type,
+    ml.created_at,
+    ml.updated_at
+  from (select 
+        sum(amount) as amount
+        ,flex_leases_payer_id
+        ,case when payment_due_date < l.start_dt then l.start_dt 
+              when payment_due_date > l.end_dt then l.end_dt
+              else payment_due_date end as payment_due_date
+        ,c.unit_id
+        ,lease_inquiry_id
+        ,c.category
+        ,c.description
+        ,tax
+   from flatbook.flex_leases_charges c
+   join flatbook.lease_inquiries l on c.lease_inquiry_id = l.id     
+        where ((c.category = 'utilities' and c.payment_due_date >= l.start_dt) or c.category <> 'utilities')
+        group by 2,3,4,5,6,7,8
+        having sum(coalesce(amount,0))<>0
+       ) l
+  right join flatbook.lease_inquiries ml on l.lease_inquiry_id = ml.id
+  
+  where ml.id <> 8744 and 
+  ml.start_dt <= '2018-12-30'
+  
+  ) 
+
 
 select * from netsuite_data 
 union
-select * from lease_inquiry_data
+select l.* from lease_inquiry_data l 
+left join netsuite_data li on li.inquiry_id = l.inquiry_id and date_trunc('month',li.bill_date)=date_trunc('month',l.bill_date)
+where  li.inquiry_id is null
 
