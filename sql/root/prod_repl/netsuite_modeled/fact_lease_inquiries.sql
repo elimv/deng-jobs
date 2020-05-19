@@ -489,7 +489,7 @@ lease_inquiry_data as (
   left join netsuite_data li on li.inquiry_id = l.id 
   where l.id <> 8744 and 
   (booking_mode = 'instant' or coalesce(l.link_to_documents,'')<>'') and
-  l.start_dt>'2018-12-30' and
+  l.start_dt>'2019-01-01' and
   li.inquiry_id is null
   
   union
@@ -538,7 +538,7 @@ lease_inquiry_data as (
   join (select distinct month_start_date, days_in_month from core_data_models.dim_date) d on d.month_start_date between date_trunc('month',l.start_dt) and date_trunc('month',dateadd('day',-1,l.end_dt))
   where l.id <> 8744 and 
   coalesce(l.link_to_documents,'')='' and
-  l.start_dt>'2018-12-30' and
+  l.start_dt>'2019-01-01' and
   booking_mode = 'manual' and
   li.inquiry_id is null
   
@@ -608,8 +608,8 @@ lease_inquiry_data as (
        ) l
   right join flatbook.lease_inquiries ml on l.lease_inquiry_id = ml.id
   
-  where ml.id <> 8744 and 
-  ml.start_dt <= '2018-12-30'
+  where ml.id not in (8744, 3956, 3204) and -- one of these is a data entry error, and the other 2 are missed in the de-duplication filter because the payment due_date is one day off
+  ml.start_dt <= '2019-01-01'
   
   ) 
 
