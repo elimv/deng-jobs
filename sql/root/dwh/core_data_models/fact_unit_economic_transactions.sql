@@ -39,7 +39,7 @@
   and subcategory not in ('rent')
   and coalesce(li.link_to_documents,'') = ''
   and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
-  and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)
+  and ((i.state <> 'dead' and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) or i.state = 'dead')
 
   UNION ALL
 
@@ -76,7 +76,8 @@
 ,'State'
 ,'HST'
 ,'PST'
-,'Security Deposits')
+,'Security Deposits'
+,'security deposit')
   and f.invoice_type not ilike 'tax%'
         and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
@@ -119,7 +120,8 @@
 ,'State'
 ,'HST'
 ,'PST'
-,'Security Deposits')
+,'Security Deposits'
+,'security deposit')
          and l.invoice_type not ilike 'tax%'
          and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 

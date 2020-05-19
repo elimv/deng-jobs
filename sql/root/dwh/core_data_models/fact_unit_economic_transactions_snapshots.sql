@@ -4,11 +4,10 @@
     )
 }}
 
-  SELECT UEH.* FROM
-  (SELECT -- Historical Data from LET
+  SELECT -- Historical Data from LET
      ueh.primary_key
     , ueh.date::timestamp_ntz as date
-    , ueh.unit_id
+    , coalesce(uc.unit_id,ueh.unit_id) as unit_id
     , ueh.tx_type
     , 'booking' as category
     , ueh.subcategory
@@ -23,21 +22,25 @@
     , ueh.amount_usd
   ,CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
         WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
-        ,TRUE as let_data 
-        ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
+        ,TRUE as let_data
+        ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date  
 
-  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh) ueh
-  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and ueh.table_source=i.table_source
+  FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
+  LEFT JOIN {{ref('dim_unit_calendar_daily')}} uc on ueh.inquiry_id=uc.date_status_id and ueh.date=uc.date and uc.date_status<>'internal_hold'
+  AND uc.table_source = 'inquiries'
+  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and i.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
+                                                                                          WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
   LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where (item_type <> 'adjustment' and booked_at < '2019-11-01') or booked_at >= '2019-11-01' ) fb
-  on ueh.inquiry_id = fb.inquiry_id  and ueh.table_source=fb.table_source 
-  LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.table_source = 'lease_inquiries'
+  on ueh.inquiry_id = fb.inquiry_id  and fb.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
+                                                                WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
+  LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.inquiry_type = 'guest lease'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
-      and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ueh.tx_type = 'Revenue'
   and COALESCE(amount_type,'') <> 'forecast'
   and subcategory not in ('rent')
   and coalesce(li.link_to_documents,'') = ''
   and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
+  and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)
 
   UNION ALL
 
@@ -45,7 +48,9 @@
       f.primary_key
     , f.date::timestamp_ntz as date
     , f.unit_id
-    , 'Revenue' as tx_type
+    , case when f.item_type ilike 'channel%' then 'Expense'
+           when f.item_type in ('Hospitality Discount','Member Discount') then 'Expense'
+           else 'Revenue' end as tx_type
     , 'booking' as category
     , case when i.state = 'dead' then 'cancellation revenue'
            when i.state <> 'dead' and f.item_type = 'Cleaning Fee' then 'cleaning revenue'
@@ -61,7 +66,7 @@
     , f.daily_charge_usd as amount_usd
     , f.table_source
     , FALSE as let_data
-    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
+    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date 
   FROM {{ref('fact_revenue_daily')}} f
   LEFT JOIN {{ref('fact_inquiry')}} i on f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
   where f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%' 
@@ -84,7 +89,9 @@
       l.primary_key
     , l.date::timestamp_ntz as date
     , l.unit_id
-    , 'Revenue' as tx_type
+    , case when l.item_type ilike 'channel%' then 'Expense'
+           when l.item_type in ('Hospitality Discount','Member Discount') then 'Expense'
+           else 'Revenue' end as tx_type
     , 'booking' as category
     , case when i.state = 'dead' then 'cancellation revenue'
        when l.item_type ilike '%cleaning revenue%' then 'cleaning revenue'
@@ -102,7 +109,7 @@
     , l.daily_charge_usd as amount_usd
     , l.table_source
     , FALSE as let_data
-    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
+    ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date 
   FROM {{ref('fact_revenue_daily')}} l 
   LEFT JOIN {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
   WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
@@ -118,6 +125,4 @@
 ,'Security Deposits')
          and l.invoice_type not ilike 'tax%'
          and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
-
-
 
