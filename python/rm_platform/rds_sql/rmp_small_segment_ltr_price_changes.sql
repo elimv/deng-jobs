@@ -38,7 +38,7 @@ sonder_agg as (
     and dp.load_date = (select max(load_date) as load_date from flatbook.date_pricings)
     and uoc.data_freshness = (select max(data_freshness) as data_freshness from rm_platform.unit_occupancy_calendar)
     and uoc.target_date >= current_date
-    and uoc.target_date <= current_date + 89
+    and uoc.target_date <= '2020-07-01'
     and uoc.target_date < ui.availability_end_dt
   group by 1,2,3,4
 ),
@@ -197,7 +197,7 @@ price_overview as (
          else 0 end) = -1 then (ltr_lower_bound - (sum(admissable_price) over (partition by s.internal_ref, s.br_count,dba_bucket)))
          else 0 end as final_gap
 from str_final_prices s
-where s.target_date <= current_date + 89
+where s.target_date <= '2020-07-01'
 ),
 available_units as (
   select
