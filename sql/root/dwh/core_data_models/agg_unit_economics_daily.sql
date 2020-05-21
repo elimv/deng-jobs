@@ -16,7 +16,8 @@ SELECT
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) like ('%additional charge%')) then 'incidental_rev' 
        when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) = ('cancellation voucher')) then 'cancellation_voucher'
        when lower(tx_type) = 'expense' and (trim(lower(subcategory)) in ('member discount','hospitality discount')) then 'discounts' 
-       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) in ('adjustment','negative revenue')) then 'adjustments' end uet_bucket,
+       when lower(tx_type) = 'revenue' and (trim(lower(subcategory)) in ('adjustment','negative revenue')) then 'adjustments_rev'
+       when lower(tx_type) = 'expense' and (trim(lower(subcategory)) in ('adjustment','negative revenue')) then 'adjustments_expense' end uet_bucket,
   amount_usd
 FROM {{ ref('fact_unit_economic_transactions') }}
 ),
@@ -35,7 +36,8 @@ SELECT DISTINCT
     , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'incidental_rev'  then ue_trx.amount_usd end) as str_incidentals
     , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancellation_voucher'  then ue_trx.amount_usd end) as str_cancellation_voucher
     , sum(case when lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts'  then ue_trx.amount_usd end) as str_discounts
-    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments'  then ue_trx.amount_usd end) as str_adjustments
+    , sum(case when lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments_rev'  then ue_trx.amount_usd end) as str_adjustments_revenue
+    , sum(case when lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments_expense'  then ue_trx.amount_usd end) as str_adjustments_expense
     , sum(case when ((lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'net_rev')
                   or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'net_rev')
                   or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'net_rev')) then ue_trx.amount_usd end) as ltr_net
@@ -57,9 +59,12 @@ SELECT DISTINCT
     , sum(case when ((lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
                   or (lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
                   or (lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')) then ue_trx.amount_usd end) as ltr_discounts
-    , sum(case when ((lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments')
-                  or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments')
-                  or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments')) then ue_trx.amount_usd end) as ltr_adjustments
+    , sum(case when ((lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments_rev')
+                  or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments_rev')
+                  or (lower(ue_trx.tx_type) = 'revenue' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments_rev')) then ue_trx.amount_usd end) as ltr_adjustments_revenue
+    , sum(case when ((lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments_expense')
+                  or (lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'adjustments_expense')
+                  or (lower(ue_trx.tx_type) = 'expense' and ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'adjustments_expense')) then ue_trx.amount_usd end) as ltr_adjustments_expense
 FROM fact_uet_buckets ue_trx
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ source('flatbook', 'units') }}) u ON u.id = ue_trx.unit_id
 GROUP BY 1,2
@@ -82,7 +87,8 @@ SELECT DISTINCT
     ,sum(f.str_incidentals) as str_incidentals
     ,sum(f.str_cancellation_voucher) as str_cancellation_voucher
     ,sum(f.str_discounts) as str_discounts
-    ,sum(f.str_adjustments) as str_adjustments
+    ,sum(f.str_adjustments_revenue) as str_adjustments_revenue
+    ,sum(f.str_adjustments_expense) as str_adjustments_expense
     ,sum(f.ltr_net) as ltr_net
     ,sum(f.ltr_cleaning) as ltr_cleaning
     ,sum(f.ltr_cancelled) as ltr_cancelled
@@ -90,7 +96,8 @@ SELECT DISTINCT
     ,sum(f.ltr_incidentals) as ltr_incidentals
     ,sum(f.ltr_cancellation_voucher) as ltr_cancellation_voucher
     ,sum(f.ltr_discounts) as ltr_discounts
-    ,sum(f.ltr_adjustments) as ltr_adjustments    
+    ,sum(f.ltr_adjustments_revenue) as ltr_adjustments_revenue
+    ,sum(f.ltr_adjustments_expense) as ltr_adjustments_expense
 FROM {{ ref('dim_unit_calendar_daily') }} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM {{ source('flatbook', 'units') }}) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date) = to_date(uc.date)

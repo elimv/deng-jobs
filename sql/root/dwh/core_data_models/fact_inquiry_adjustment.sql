@@ -408,6 +408,9 @@ SELECT
  ,fi.total_local
  ,fi.taxes_local
  ,fi.cleaning_local
+ ,fi.channel_commission_local
+ ,fi.discounts_local
+ ,fi.incidentals_local
  ,coalesce(i.state,fi.state) as state
  ,coalesce(i.event_detail,'lease') as event_detail
  ,coalesce(i.event_timestamp,fi.updated_at) as event_timestamp
@@ -420,7 +423,7 @@ SELECT
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match -- if inquiry check_out_dt matches final
  ,case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
       when i.state = 'inquiry' then 'IGNORE'
-      when nvl(fi.total_local+fi.taxes_local+fi.cleaning_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode --ignore charges based on state and derived state
+      when nvl(fi.total_local+fi.taxes_local+fi.cleaning_local+fi.channel_commission_local+fi.discounts_local+fi.incidentals_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode --ignore charges based on state and derived state
  ,check_in_dt_match||'-'||check_out_dt_match as stay_concat
  ,case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
@@ -451,6 +454,9 @@ SELECT
  s.total_local,
  s.taxes_local,
  s.cleaning_local,
+ s.channel_commission_local,
+ s.discounts_local,
+ s.incidentals_local,
  s.state,
  s.event_detail||' | stay_decode: '||s.stay_decode as event_detail,
  s.event_timestamp,
@@ -491,6 +497,9 @@ SELECT
  s.total_local,
  s.taxes_local,
  s.cleaning_local,
+ s.channel_commission_local,
+ s.discounts_local,
+ s.incidentals_local,
  s.state,
  s.event_detail,
  s.event_timestamp,
@@ -526,6 +535,9 @@ select
  total_local,
  taxes_local,
  cleaning_local,
+ channel_commission_local,
+ discounts_local,
+ incidentals_local,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then total_local
       when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
@@ -550,6 +562,30 @@ select
                                            else sum(case when state = 'booked' and cleaning_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
                                                     over (partition by parent_inquiry_id) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as cleaning_local_adj,
+ case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then channel_commission_local
+      when decode = 'SUM_OVER' then (sum(channel_commission_local) over (partition by parent_inquiry_id)
+                                     /case when sum(case when state = 'booked' and channel_commission_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and channel_commission_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as channel_commission_local_adj,
+ case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then discounts_local
+      when decode = 'SUM_OVER' then (sum(discounts_local) over (partition by parent_inquiry_id)
+                                     /case when sum(case when state = 'booked' and discounts_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and discounts_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as discounts_local_adj,
+ case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then incidentals_local
+      when decode = 'SUM_OVER' then (sum(incidentals_local) over (partition by parent_inquiry_id)
+                                     /case when sum(case when state = 'booked' and incidentals_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and incidentals_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as incidentals_local_adj,
  state,
  ' | booked_at_match: '||--booked_decode||
  ' | charge_include: '||charge_decode||
@@ -577,10 +613,16 @@ select
  total_local,
  taxes_local,
  cleaning_local,
+ channel_commission_local,
+ discounts_local,
+ incidentals_local,
  case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
  case when taxes_local_adj < 0 then 0 else taxes_local_adj end as taxes_local_adj,
-  case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
+ case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
+ case when channel_commission_local_adj < 0 then 0 else channel_commission_local_adj end as channel_commission_local_adj,
+ case when discounts_local_adj < 0 then 0 else discounts_local_adj end as discounts_local_adj,
+ case when incidentals_local_adj < 0 then 0 else incidentals_local_adj end as incidentals_local_adj,
  state,
- case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj<0 then 'negative revenue' else event_detail end as event_detail,
+ case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 or channel_commission_local_adj < 0 or discounts_local_adj < 0 or incidentals_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
  event_timestamp
  from negative
