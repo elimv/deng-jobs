@@ -623,8 +623,8 @@ SELECT
  case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
  channel_commission_local_adj,
  discounts_local_adj,
- incidentals_local_adj,
+ case when incidentals_local_adj < 0 then 0 else incidentals_local_adj end as incidentals_local_adj,
  state,
- case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
+ case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 or incidentals_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
  event_timestamp
 FROM negative
