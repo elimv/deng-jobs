@@ -17,7 +17,8 @@ sum(str_channel_commission) as str_channel_commission,
 sum(str_incidentals) as str_incidentals,
 sum(str_cancellation_voucher) as str_cancellation_voucher,
 sum(str_discounts) as str_discounts,
-sum(str_adjustments) as str_adjustments,
+sum(str_adjustments_revenue) as str_adjustments_revenue,
+sum(str_adjustments_expense) as str_adjustments_expense,
 sum(ltr_net) as ltr_net,
 sum(ltr_cleaning) as ltr_cleaning,
 sum(ltr_cancelled) as ltr_cancelled,
@@ -25,7 +26,8 @@ sum(ltr_channel_commission) as ltr_channel_commission,
 sum(ltr_incidentals) as ltr_incidentals,
 sum(ltr_cancellation_voucher) as ltr_cancellation_voucher,
 sum(ltr_discounts) as ltr_discounts,
-sum(ltr_adjustments) as ltr_adjustments,
+sum(ltr_adjustments_revenue) as ltr_adjustments_revenue,
+sum(ltr_adjustments_expense) as ltr_adjustments_expense,
 sum(case when date_status_derived = 'st_booked' then 1.0 else 0 end)/1.0::float as st_booked_days,
 sum(case when date_status_derived = 'st_booked' or date_status_derived = 'st_available' then 1.0 else 0 end)/1.0::float as st_available_days,
 sum(case when date_status_derived = 'lt_booked' then 1.0 else 0 end)/1.0::float as lt_booked_days,
@@ -42,4 +44,4 @@ left join {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 
 
 
-group by 1,2,3,4,30
+group by 1,2,3,4,32
