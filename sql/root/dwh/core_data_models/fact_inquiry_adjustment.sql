@@ -516,8 +516,9 @@ SELECT
 FROM decode_extract s
 ),
 
-negative as(
-select
+negative as
+(
+SELECT
  parent_inquiry_id,
  parent_inquiry_booked_at,
  parent_inquiry_check_in_dt,
@@ -593,9 +594,10 @@ select
   ' |decode_val_ref: charge_aggr - stay_priority - stay_val  : '||decode||' - '||stay_priority_decode--||' - '||stay_val_decode 
   as event_detail,
  event_timestamp
-from final f)
+FROM final f
+)
 
-select 
+SELECT
  parent_inquiry_id,
  parent_inquiry_booked_at,
  parent_inquiry_check_in_dt,
@@ -619,10 +621,10 @@ select
  case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
  case when taxes_local_adj < 0 then 0 else taxes_local_adj end as taxes_local_adj,
  case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
- case when channel_commission_local_adj < 0 then 0 else channel_commission_local_adj end as channel_commission_local_adj,
- case when discounts_local_adj < 0 then 0 else discounts_local_adj end as discounts_local_adj,
+ channel_commission_local_adj,
+ discounts_local_adj,
  case when incidentals_local_adj < 0 then 0 else incidentals_local_adj end as incidentals_local_adj,
  state,
- case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 or channel_commission_local_adj < 0 or discounts_local_adj < 0 or incidentals_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
+ case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 or incidentals_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
  event_timestamp
- from negative
+FROM negative
