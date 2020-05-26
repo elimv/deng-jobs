@@ -66,20 +66,11 @@
     , f.table_source
     , FALSE as let_data
   FROM {{ref('fact_revenue_daily')}} f
-  LEFT JOIN {{ref('fact_inquiry')}} i on f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
-  where f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%' 
-  and f.item_type not in ('VAT'
-,'GST'
-,'City'
-,'Exempt'
-,'County'
-,'State'
-,'HST'
-,'PST'
-,'Security Deposits'
-,'security deposit')
-  and f.invoice_type not ilike 'tax%'
-        and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
+  LEFT JOIN {{ref('fact_inquiry')}} i ON f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
+  WHERE f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%'
+    and f.item_type not in ('VAT','GST','City','Exempt','County','State','HST','PST','Security Deposits','security deposit')
+    and f.invoice_type not ilike 'tax%'
+    and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
   -- LTR data from NetSuite 
   UNION ALL 
@@ -109,19 +100,10 @@
     , l.table_source
     , FALSE as let_data
   FROM {{ref('fact_revenue_daily')}} l 
-  LEFT JOIN {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+  LEFT JOIN {{ref('fact_inquiry')}} i ON l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
   WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
-         and l.item_type != 'Combined' and l.item_type not ilike '%tax%' 
-         and l.item_type not in ('VAT'
-,'GST'
-,'City'
-,'Exempt'
-,'County'
-,'State'
-,'HST'
-,'PST'
-,'Security Deposits'
-,'security deposit')
-         and l.invoice_type not ilike 'tax%'
-         and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
+    and l.item_type != 'Combined' and l.item_type not ilike '%tax%'
+    and l.item_type not in ('VAT','GST','City','Exempt','County','State','HST','PST','Security Deposits','security deposit')
+    and l.invoice_type not ilike 'tax%'
+    and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
