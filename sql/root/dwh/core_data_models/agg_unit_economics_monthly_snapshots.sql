@@ -44,4 +44,4 @@ FROM {{ref('dim_unit_calendar_daily')}} uc
 from {{ ref('agg_unit_economics_daily') }} du
 left join {{ source('flatbook', 'units') }} u on u.id = du.unit_id
 left join {{ source('flatbook', 'sources') }} s on u.source_id = s.id
-group by 1,2,3,4,32
+group by 1,2,3,4,source
