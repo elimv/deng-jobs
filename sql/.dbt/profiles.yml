@@ -23,7 +23,7 @@ sonder-snowflake-db:
       role: sysadmin
       database: prod_repl_dev
       warehouse: data
-      schema: dashboards
+      schema: "{{ var('target_schema', 'dashboards') }}"
       threads: 4
       client_session_keep_alive: True
     staging:
