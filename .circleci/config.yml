@@ -38,10 +38,10 @@ jobs:
       - run:                                                            
           name: Copy deng-jobs.yml to s3 -- Ally v2                                
           command: |
-            if [ "{CIRCLE_BRANCH}" == "staging" ]
+            if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
                 echo "In staging"
-            elif [ "{CIRCLE_BRANCH}" == "master" ]
+            elif [ "${CIRCLE_BRANCH}" == "master" ];
             then
                 echo "In production"
             fi
