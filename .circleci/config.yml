@@ -89,14 +89,9 @@ workflows:
             - build_and_test
           filters:              
             branches:           
-              only: master
-      - deploy_to_s3_staging:
-          name: "Deploy to S3"
-            requires:
-              - build_and_test
-            filters:
-              branches:
-                only: staging
+              only:
+                - master
+                - staging
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile
