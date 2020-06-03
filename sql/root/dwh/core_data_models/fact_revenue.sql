@@ -19,6 +19,19 @@ WHERE RI._fivetran_deleted = FALSE
     and PT._fivetran_deleted = FALSE
 ),
 
+dead_inquiry as (
+SELECT 
+    auditable_id as inquiry_id, 
+    max(audits.created_at) as cancelled_date
+FROM {{ source('flatbook', 'audits') }}
+JOIN  {{source('flatbook', 'inquiries')}} i on i.id = audits.auditable_id
+WHERE auditable_type = 'Inquiry'
+    and i.state = 'dead'
+    and audits.audited_changes LIKE '%%state%%'
+    and audits.audited_changes LIKE '%%dead%%'
+GROUP BY 1
+),
+
 currency as (
 select  
 date
@@ -70,7 +83,8 @@ where dc.date is null
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(di.cancelled_date::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -112,7 +126,8 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' 
+    LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(di.cancelled_date::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -184,7 +199,8 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' 
+    LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(di.cancelled_date::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
@@ -230,7 +246,8 @@ UNION ALL
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN payments p on rri.id = p.invoice_id
-    WHERE to_date(i.booked_at::timestamp_ntz) >= '2019-11-01'
+    LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
+    WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(di.cancelled_date::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
     and rci._fivetran_deleted = FALSE
     and li._fivetran_deleted = FALSE
@@ -249,7 +266,7 @@ UNION ALL
     ,lei.item_type as item_sub_type
     ,lei.item_type as item_key
     ,lei.guest_account_id
-    ,lei.unit_id
+    ,coalesce(i.unit_id,lei.unit_id) as unit_id
     ,lei.booked_at
     ,lei.bill_date::timestamp_ntz
     ,lei.currency_code
@@ -265,6 +282,7 @@ UNION ALL
     ,lei.created_at
     ,lei.updated_at
     from prod_repl.netsuite_modeled.fact_lease_inquiries lei
+    left join {{source('flatbook','lease_inquiries')}} i on lei.inquiry_id=i.id
 
 
 

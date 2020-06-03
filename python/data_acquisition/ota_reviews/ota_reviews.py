@@ -45,8 +45,12 @@ def load_booking_dfs():
     for i in get_bookingcom_files():
         i = str(i)
         s3key = i[53:94]
-        key = S3_HOOK.read_key(s3key, bucket_name='bookingcom-data')
-
+        print(s3key)
+        try:
+            key = S3_HOOK.read_key(s3key, bucket_name='bookingcom-data')
+        except Exception as e:
+            print(e)
+            continue
         #s3_object = S3_CLIENT.get_object(Bucket='bookingcom-data',Key='%s' % (s3key))
         df = pd.read_csv(io.StringIO(key))
         empty_list.append(df)

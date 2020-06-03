@@ -13,7 +13,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: core_data_models_dev
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target dwh_dev --vars ''db_name: prod_repl_dev'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target prod_repl_dev --vars ''db_name: prod_repl_dev'' --vars ''target_schema: core_data_models'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - core_data_models_dev
   env:

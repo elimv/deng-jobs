@@ -65,8 +65,8 @@ SELECT DISTINCT
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') THEN 'booked' 
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'PartnerInquiry' THEN 'Partner'
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
-      WHEN u.bookable_at is null and u.min_checkin is null and ih.status is null then 'not available'
-      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.availability_start_date, u.final_guest_ready_date, u.sign_date) and ih.status is null then 'not available' 
+      WHEN u.bookable_at is null and u.final_guest_ready_date is null and ih.status is null then 'not available'
+      WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.final_guest_ready_date) and ih.status is null then 'not available' 
       WHEN d.date > least(coalesce(u.availability_end_date,u.dead_date),
                              coalesce(u.dead_date,u.availability_end_date)) and ih.status is null then 'not available' END
       , ih.status
@@ -89,13 +89,11 @@ SELECT DISTINCT
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_checkout, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit_snapshots')}} u 
   LEFT JOIN dead_units du on du.auditable_id = u.id
-  LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('year',2,u.dead_date),dateadd('year',2,current_date()))
+  LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('month',30,u.dead_date),dateadd('year',2,current_date())) and u.row_num=1
   LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.state_derived = 'booked' and r.row_num=1
-  LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'
-  {% if is_incremental() %}
-  WHERE u.row_num = 1 and ih.row_num = 1 and r.row_num=1
-{% endif %})
+  LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'),
 
+status_derived as (
 SELECT
 primary_key
 ,date
@@ -113,8 +111,14 @@ primary_key
 ,length_of_stay
 ,table_source
 ,corporate_sales_booking     
-,count(CASE WHEN (date_status not in ('internal_hold','not available')) AND coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') THEN date END) over (partition by unit_id order by date) as days_on_str
 FROM base_calendar
-GROUP BY 1,2,3,4,5,7,8,9,10
+GROUP BY 1,2,3,4,5,7,8,9,10)
+
+select
+sd.*
+,count(CASE WHEN (date >= convert_timezone('UTC', timezone, bookable_at::timestamp_ntz)::date)
+            AND (date_status_derived in ('st_booked','st_available')) THEN date END) over (partition by unit_id order by date) as days_on_str
+from status_derived sd
+left join {{ref('dim_unit')}} du on sd.unit_id=du.id
 
 
