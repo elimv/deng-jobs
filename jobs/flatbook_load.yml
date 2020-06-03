@@ -16,8 +16,11 @@ dag:
       command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py -W 10"'
     - task_name: dashboards
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target prod_repl_dev --vars ''db_name: prod_repl_dev'' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: core_data_model
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target prod_repl_dev --vars ''db_name: prod_repl_dev'' --vars ''target_schema: core_data_models'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - load_flatbook
+    - load_flatbook >> dashboards
+    - load_flatbook >> core_data_model
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
