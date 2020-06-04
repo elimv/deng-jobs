@@ -13,7 +13,7 @@ jobs:
           name: Install Dependencies 
           working_directory: /       
           command: |                 
-            sudo pip install pyyaml
+            sudo pip install pyyaml  click
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
