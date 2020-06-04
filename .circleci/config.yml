@@ -17,12 +17,14 @@ jobs:
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
-            if [ "{CIRCLE_BRANCH}" == "staging" ]
+            if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
                python python/utils/envpack.py -P jobs --build_env staging
-            elif [ "{CIRCLE_BRAMCH}" == "master" ]
+               python validate_yml.py
+            elif [ "${CIRCLE_BRAMCH}" == "master" ];
             then
                python python/utils/envpack.py -P jobs --build_env production
+               python validate_yml.py
             fi
 
   deploy_to_s3:                                                         

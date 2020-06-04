@@ -15,5 +15,5 @@ def validate_yaml(file_name):
 
 for file_ in os.listdir("jobs"):
     if file_.endswith(".yml") and '#' not in file_:
-        validate_yaml("jobs/" + file_)
+        validate_yaml("jobs_rendered/" + file_)
         print("Validate file: {}".format(file_))
