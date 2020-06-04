@@ -14,10 +14,11 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_dbt
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.cdm_target }}  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.cdm_target }} --vars ''db_name: {{ env.cdm_target }}''  --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - run_dbt
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - TARGET_SCHEMA: {{ env.target_schema }}
     - CONFIG_ENV: {{ env.config_env }}

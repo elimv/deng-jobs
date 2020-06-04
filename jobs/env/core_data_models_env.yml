@@ -3,10 +3,13 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
+    cdm_target: prod_repl_dev
+    target_schema: core_data_models
 
 production:
     page_on_failure: True
     config_env: prod
     email_on_failure: True
     dwh_target: dwh
-    cdm_target: cdm
+    cdm_target: prod_repl
+    target_schema : core_data_models

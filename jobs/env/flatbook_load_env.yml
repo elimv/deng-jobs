@@ -2,17 +2,19 @@
 staging:
     source_database: PROD_REPL
     source_schema: FLATBOOK_PUBLIC
-    target_database: PROD_REPL_DEV
-    target_schema: FLATBOOK
+    dest_database: PROD_REPL_DEV
+    dest_schema: FLATBOOK
     dwh: DWH_DEV
     config_env: dev
     target: prod_repl_dev
+    dashboard_schema: dashboards
 
 production:
     source_database: PROD_REPL
     source_schema: FLATBOOK_PUBLIC
-    target_database: PROD_REPL
-    target_schema: FLATBOOK
+    dest_database: PROD_REPL
+    dest_schema: FLATBOOK
     dwh: DWH
     config_env: prod
     target: prod_repl
+    dashboard_schema: dashboards

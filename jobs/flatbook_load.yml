@@ -17,7 +17,7 @@ dag:
     - task_name: dashboards
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: core_data_model
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars ''target_schema: core_data_models'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - load_flatbook >> dashboards
     - load_flatbook >> core_data_model
@@ -26,7 +26,9 @@ dag:
     - SNOWFLAKE_PASSWORD
     - SOURCE_DATABASE: {{ env.source_database }}
     - SOURCE_SCHEMA: {{ env.source_schema }}
-    - TARGET_DATABASE: {{ env.target_database }}
-    - TARGET_SCHEMA: {{ env.target_schema }}
+    - DEST_DATABASE: {{ env.dest_database }}
+    - DEST_SCHEMA: {{ env.dest_schema }}
+    - CDM_SCHEMA: {{ env.cdm_schema }}
+    - TARGET_SCHEMA: {{ env.dashboard_schema }}
     - DWH: {{ env.dwh }}
-    - CONFIG_ENV: {{ env.config_env}}
+    - CONFIG_ENV: {{ env.config_env }}
