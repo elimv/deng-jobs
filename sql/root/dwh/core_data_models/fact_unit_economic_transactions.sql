@@ -38,7 +38,7 @@
                                                                 WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
   LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.inquiry_type = 'guest lease'
   WHERE fb.inquiry_id is null and ueh.subcategory != 'Combined' and ueh.subcategory not ilike '%tax%'
-  and ueh.tx_type = 'Revenue'
+  and (ueh.tx_type = 'Revenue' or (ueh.tx_type = 'Expense' and subcategory in ('channel commission', 'credit card fees')))
   and COALESCE(amount_type,'') <> 'forecast'
   and subcategory not in ('rent')
   and coalesce(li.link_to_documents,'') = ''

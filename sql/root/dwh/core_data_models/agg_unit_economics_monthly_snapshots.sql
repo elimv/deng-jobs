@@ -40,7 +40,6 @@ sum(case when coalesce(date_status_derived, 'not available') = 'not available' t
 sum(case when date_status_derived in ('Employee','Partner') then 1.0 else 0 end)/1.0::float as blocked_days,
 s.name as source
 ,to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date 
-FROM {{ref('dim_unit_calendar_daily')}} uc
 from {{ ref('agg_unit_economics_daily') }} du
 left join {{ source('flatbook', 'units') }} u on u.id = du.unit_id
 left join {{ source('flatbook', 'sources') }} s on u.source_id = s.id
