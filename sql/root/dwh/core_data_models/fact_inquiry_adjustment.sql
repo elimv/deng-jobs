@@ -421,13 +421,14 @@ SELECT
       when i.state_derived = 'active' and i.check_in_dt::date <> i.final_check_in_dt::date then 'N' else 'N' end as check_in_dt_match -- if inquiry check_in_dt matches final
  ,case when i.state_derived = 'active' and i.check_out_dt::date = i.final_check_out_dt::date then 'Y'
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match -- if inquiry check_out_dt matches final
- ,case when (i.state_derived = 'dead' or i.state = 'dead') and count(fi.inquiry_id) over (partition by parent_inquiry_id) > 1 then 'IGNORE'
-      when i.state = 'inquiry' then 'IGNORE'
-      when nvl(fi.total_local+fi.taxes_local+fi.cleaning_local+fi.channel_commission_local+fi.discounts_local+fi.incidentals_local,0) = 0 then 'IGNORE' else 'VALID' end as charge_decode --ignore charges based on state and derived state
+ ,case when (i.state_derived = 'dead' or i.state = 'dead') and count(i.inquiry_id) over (partition by i.parent_inquiry_id) > 1 then 'IGNORE'
+      when i.state in ('inquiry', 'on_hold') then 'IGNORE'
+      else 'VALID' end as charge_decode --ignore charges based on state and derived state
  ,check_in_dt_match||'-'||check_out_dt_match as stay_concat
  ,case when stay_concat in ('Y-N','N-Y') then 'inter-stay'  --changes happened within stay
       when stay_concat in ('Y-Y') then 'full-stay'         -- entire duration of stay
-      when stay_concat in ('N-N') then 'invalid-stay' end as stay_decode
+      when stay_concat in ('N-N') and i.check_in_dt<>i.check_out_dt then 'mid-stay' 
+      when stay_concat in ('N-N') and i.check_in_dt=i.check_out_dt then 'invalid-stay' end as stay_decode
 FROM inquiry_consol i
 RIGHT JOIN {{ref('fact_inquiry')}} fi ON i.inquiry_id = fi.inquiry_id 
 and fi.table_source = case when i.inquiry_id is not null then 'inquiries' else 'lease_inquiries' end
@@ -465,6 +466,7 @@ SELECT
  s.charge_decode,
  case when s.stay_decode = 'full-stay' then 100
       when s.stay_decode = 'inter-stay' then 100
+      when s.stay_decode = 'mid-stay' then 100
       when s.stay_decode = 'invalid-stay' then 1 else 0 end as stay_priority_decode, --assigning numeric values for prioritizing and comparison later
  s.charge_decode||'-'||stay_priority_decode--||'-'||s.booked_decode 
  as val_decode,
@@ -541,51 +543,57 @@ SELECT
  incidentals_local,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then total_local
-      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and total_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as total_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then taxes_local
-      when decode = 'SUM_OVER' then (sum(taxes_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and taxes_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and taxes_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(taxes_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as taxes_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then cleaning_local
-      when decode = 'SUM_OVER' then (sum(cleaning_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and cleaning_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and cleaning_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end) 
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(cleaning_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as cleaning_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then channel_commission_local
-      when decode = 'SUM_OVER' then (sum(channel_commission_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and channel_commission_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and channel_commission_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(channel_commission_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as channel_commission_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then discounts_local
-      when decode = 'SUM_OVER' then (sum(discounts_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and discounts_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and discounts_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(discounts_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as discounts_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then incidentals_local
-      when decode = 'SUM_OVER' then (sum(incidentals_local) over (partition by parent_inquiry_id)
-                                     /case when sum(case when state = 'booked' and incidentals_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
-                                           else sum(case when state = 'booked' and incidentals_local is not null then datediff('day',check_in_dt, check_out_dt) else 0 end)
-                                                    over (partition by parent_inquiry_id) end)
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(incidentals_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as incidentals_local_adj,
  state,
  ' | booked_at_match: '||--booked_decode||
