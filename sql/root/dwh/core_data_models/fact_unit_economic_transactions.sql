@@ -33,7 +33,7 @@
   JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and i.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
                                                                                           WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
   LEFT JOIN dim_date d on d.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt) and i.state = 'dead'
-  LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where (item_type <> 'adjustment' and booked_at < '2019-11-01') or booked_at >= '2019-11-01' ) fb
+  LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where ((item_type <> 'adjustment' or (item_type = 'adjustment' and daily_charge_local<>0)) and booked_at < '2019-11-01') or booked_at >= '2019-11-01' ) fb
   on ueh.inquiry_id = fb.inquiry_id  and fb.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
                                                                 WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
   LEFT JOIN {{source('flatbook', 'lease_inquiries')}} li on li.id = ueh.inquiry_id and ueh.inquiry_type = 'guest lease'

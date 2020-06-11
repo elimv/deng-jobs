@@ -421,7 +421,7 @@ SELECT
       when i.state_derived = 'active' and i.check_in_dt::date <> i.final_check_in_dt::date then 'N' else 'N' end as check_in_dt_match -- if inquiry check_in_dt matches final
  ,case when i.state_derived = 'active' and i.check_out_dt::date = i.final_check_out_dt::date then 'Y'
       when i.state_derived = 'active' and i.check_out_dt::date <> i.final_check_out_dt::date then 'N' else 'N' end as check_out_dt_match -- if inquiry check_out_dt matches final
- ,case when (i.state_derived = 'dead' or i.state = 'dead')then 'IGNORE'
+ ,case when (i.state_derived = 'dead' or i.state = 'dead') and count(i.inquiry_id) over (partition by i.parent_inquiry_id) > 1 then 'IGNORE'
       when i.state in ('inquiry', 'on_hold') then 'IGNORE'
       else 'VALID' end as charge_decode --ignore charges based on state and derived state
  ,check_in_dt_match||'-'||check_out_dt_match as stay_concat
