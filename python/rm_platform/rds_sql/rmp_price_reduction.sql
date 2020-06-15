@@ -17,7 +17,7 @@ with aggregation_table as (
   where 1=1
     and b.load_date = (select max(load_date) from flatbook.buildings)
     and u.data_freshness = (select max(data_freshness) as freshness from rm_platform.unit_occupancy_calendar)
-    and u.target_date <= '2020-10-31'
+    and u.target_date <= '2020-12-31'
     and u.br_count in (0,1,2,3,4,5)
     and u.data_freshness >= current_date - 1
   group by 1,2,3,4,5,6,7
@@ -37,7 +37,7 @@ occ_pickup as (
     round((case when total_availability_t_0 > 0 then total_occupancy_t_0::real / total_availability_t_0 else 0 end)::numeric,4)*100 as t_0,
     round((case when total_availability_t_1 > 0 then total_occupancy_t_1::real / total_availability_t_1 else 0 end)::numeric,4)*100 as t_1
 from aggregation_table
-where target_date <= '2020-10-31'
+where target_date <= '2020-12-31'
   and br_count in (0,1,2,3,4,5)
 ),
 
@@ -136,7 +136,7 @@ available_units as (
       and c.load_date = (select max(load_date) from flatbook.cities)
       and o.occupancy_t_0 = 0
       and o.availability_t_0 = 1
-      and o.target_date <= '2020-10-31'
+      and o.target_date <= '2020-12-31'
       and o.target_date < u.availability_end_dt
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
@@ -155,7 +155,7 @@ select
   a.internal_ref
 from available_units a
    join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
-where p.target_date <= '2020-10-31'
+where p.target_date <= '2020-12-31'
   and a.price > 0
  )
  
