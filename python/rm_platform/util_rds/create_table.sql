@@ -1034,3 +1034,13 @@ create table rm_platform.price_reduction
     br_count numeric(38,0),
     load_date date
 );
+
+create table rm_platform.covid_booking_progress
+(
+    city	text,
+    city_id	numeric(38,0),
+    target_date	date,
+    snapshot_date	date,
+    booking_pct	numeric,
+    property_size	text
+);
