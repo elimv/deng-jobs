@@ -96,10 +96,8 @@ LEFT JOIN {{source('flatbook','units')}} u ON u.id = ltr.unit_id
 LEFT JOIN {{source('flatbook','cities')}} c ON ltr.city = c.name
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id AND lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON ltr.rental_site_id = r.id
-LEFT JOIN {{source('netsuite','master_lease')}} ml
-ON ltr.id = case when len(ml.master_lease_name)>4 and len(regexp_substr(ml.master_lease_name,'/.*$'))=6 then substr(regexp_substr(ml.master_lease_name,'/.*$'),3,4)
-      when len(ml.master_lease_name)=4 then ml.master_lease_name 
-      else null end::number
+LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
+ON ltr.id = ml.inquiry_id
 
 WHERE ltr.id <> 8744 --open asana task to resolve this.  It's an error from a hotel takeover data migration.
 

@@ -6,7 +6,7 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
   default_args:
     owner: Data Engineering
-    page_on_failure: False
+    page_on_failure: True
     pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
     email_on_failure: True
