@@ -7,8 +7,9 @@ from pathlib import Path
 
 @click.option('--path', '-P', help='The directory of the yaml files to change')
 @click.option('--build_env', type=click.Choice(['staging', 'production'], case_sensitive=False),  help='Which environment this is using. Should be either "staging" or "production"')
+@click.option('--git_sha', help='SHA1 of the git commit')
 @click.command(help='Use jinja template to replace the variables')
-def expand(path, build_env):
+def expand(path, build_env, git_sha):
 
     # make path absolute:
     abspath = os.path.abspath(path)
@@ -37,7 +38,7 @@ def expand(path, build_env):
             if os.path.exists(env_file):
                 with open(env_file, 'r') as f:
                     values = yaml.safe_load(f)
-                    output = tm.render(env=values[build_env])
+                    output = tm.render(env=values[build_env], prefix=build_env, commit_sha1=git_sha)
 
                 output_file_name = os.path.join(output_dir, filename)
 

@@ -3,7 +3,7 @@ dag:
     dag_name: money_team_testing
     scheduler_interval: '30 8 * * *' # run every 5 hours
     description: "Runs scripts for Money Team to test their work before deployments"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Money Team
     page_on_failure: False

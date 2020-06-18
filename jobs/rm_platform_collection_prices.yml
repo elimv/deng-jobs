@@ -3,7 +3,7 @@ dag:
     dag_name: rm_platform_collection_prices
     scheduler_interval: '35 */6 * * *'
     description: "RM Platform Collection Prices : Run every 6 hours"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     retries: 2

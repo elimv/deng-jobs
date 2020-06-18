@@ -3,7 +3,7 @@ dag:
     dag_name: demand360_ingestion
     scheduler_interval: '0 0 * * 3,6'
     description: "D360 Ingestion Job"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     retries: 2

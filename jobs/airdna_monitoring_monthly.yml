@@ -3,7 +3,7 @@ dag:
     dag_name: airdna_monitoring_monthly
     scheduler_interval: '0 13 * * *'
     description: "Old Airdna monitoring monthly job"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     retries: 1

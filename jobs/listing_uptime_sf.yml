@@ -3,7 +3,7 @@ dag:
     dag_name: listing_uptime_sf
     scheduler_interval: '0 20 * * *'
     description: "Listing Uptime SF"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     retries: 1

@@ -3,7 +3,7 @@ dag:
     dag_name: netsuite_modeled
     scheduler_interval: '5 */2 * * *' # run every 2 hours
     description: "model netsuite data"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
     page_on_failure: False

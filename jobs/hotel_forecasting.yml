@@ -3,7 +3,7 @@ dag:
     dag_name: hotel_forecasting
     scheduler_interval: '0 18 1 * *' # runs on the first day of every month at 18:00 since census data gets updated monthly
     description: "Hotel Forecasting and its underlying scripts"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     retries: 1

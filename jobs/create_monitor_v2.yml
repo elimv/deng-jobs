@@ -3,7 +3,7 @@ dag:
     dag_name: create_monitors_for_ally
     scheduler_interval: '0 */6 * * *'
     description: "Create datadog monitors for Ally V2 jobs"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
     page_on_failure: {{ env.page_on_failure }}
