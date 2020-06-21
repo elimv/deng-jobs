@@ -20,11 +20,11 @@ jobs:
           command: |
             if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
-               python ~/project/deng-jobs/python/utils/envpack.py -P jobs --build_env staging --git_sha ${CIRCLE_SHA1}
+               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
                python validate_yml.py
             elif [ "${CIRCLE_BRAMCH}" == "master" ];
             then
-               python ~/project/deng-jobs/python/utils/envpack.py -P jobs --build_env production --git_sha ${CIRCLE_SHA1}
+               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env production --git_sha ${CIRCLE_SHA1}
                python validate_yml.py
             fi
       - persist_to_workspace:
