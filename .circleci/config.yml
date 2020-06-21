@@ -6,7 +6,8 @@ jobs:
     docker:
       - image: circleci/python:3.7
     steps:
-      - checkout
+      - checkout:
+          path: ~/project/deng-jobs
       - setup_remote_docker:
           docker_layer_caching: true
       - run:                         
