@@ -26,12 +26,17 @@ jobs:
                python python/utils/envpack.py -P jobs --build_env production --git_sha ${CIRCLE_SHA1}
                python validate_yml.py
             fi
+      - persist_to_workspace:
+          root: deng-jobs
+          paths:
+            - jobs_rendered
 
   deploy_to_s3:                                                         
     docker:                                                             
       - image: circleci/python:3.7                                      
     steps:
-      - checkout
+      - attach_workspace:
+          at: ~/workspace
       - run:
           name: Install Dependencies
           working_directory: /
@@ -43,7 +48,7 @@ jobs:
             if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
                 echo "In staging"
-                aws s3 sync jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
+                aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
             elif [ "${CIRCLE_BRANCH}" == "master" ];
             then
                 echo "In production"
