@@ -12,8 +12,11 @@ def validate_yaml(file_name):
         except yaml.YAMLError as exc:
             raise exc
 
+curdir = os.path.abspath(os.curdir)
+jobs_dir = os.path.join(curdir, 'jobs')
+jobs_rendered_dir = os.path.join(curdir, 'jobs_rendered')
 
-for file_ in os.listdir("jobs"):
+for file_ in os.listdir(jobs_dir):
     if file_.endswith(".yml") and '#' not in file_:
-        validate_yaml("jobs_rendered/" + file_)
+        validate_yaml( os.path.join(jobs_rendered_dir, file_))
         print("Validate file: {}".format(file_))
