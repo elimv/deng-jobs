@@ -15,9 +15,9 @@ dag:
     - task_name: load_flatbook
       command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py -W 10"'
     - task_name: dashboards
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars ''schema_name: {{ env.dashboard_schema_name}} ''--profiles-dir .dbt --exclude tag:exclude"'
     - task_name: core_data_model
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - load_flatbook >> dashboards
     - load_flatbook >> core_data_model
@@ -28,7 +28,5 @@ dag:
     - SOURCE_SCHEMA: {{ env.source_schema }}
     - DEST_DATABASE: {{ env.dest_database }}
     - DEST_SCHEMA: {{ env.dest_schema }}
-    - CDM_SCHEMA: {{ env.cdm_schema }}
-    - TARGET_SCHEMA: {{ env.dashboard_schema }}
     - DWH: {{ env.dwh }}
     - CONFIG_ENV: {{ env.config_env }}

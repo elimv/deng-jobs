@@ -10,8 +10,8 @@ class IncrementalSync :
 
         self.source_database = source_database or os.getenv('SOURCE_DATABASE')
         self.source_schema = source_schema or os.getenv('SOURCE_SCHEMA')
-        self.target_database = target_database or os.getenv('TARGET_DATABASE')
-        self.target_schema = target_schema or os.getenv ('TARGET_SCHEMA')
+        self.target_database = target_database or os.getenv('DEST_DATABASE')
+        self.target_schema = target_schema or os.getenv ('DEST_SCHEMA')
 
         self.snowflake = snowflake
 
@@ -304,7 +304,7 @@ class IncrementalSync :
             self.LOG.info('Target table [{table}] query = {query}'.format(table=table, query=target_rc_query))
             self.LOG.info('Source : Target => {source_rc} : {target_rc}'.format(source_rc=source_rc, target_rc=target_rc))
 
-            ans['MAX_SYNC'] = max_sync_time.strftime('%Y-%m-%d %H:%M:%S.%f')
+            ans['MAX_SYNC'] = max_sync_time.strftime('%Y-%m-%d %H:%M:%S.%f') if max_sync_time is not None else 'None'
             ans['SOURCE_COUNT'] = source_rc
             ans['TARGET_COUNT'] = target_rc
 

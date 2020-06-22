@@ -4,19 +4,19 @@ staging:
     source_schema: FLATBOOK_PUBLIC
     dest_database: PROD_REPL_DEV
     dest_schema: FLATBOOK
-    cdm_schema: CORE_DATA_MODELS
+    cdm_schema_name: CORE_DATA_MODELS
     dwh: DWH_DEV
     config_env: dev
     target: prod_repl_dev
-    dashboard_schema: dashboards
+    dashboard_schema_name: dashboards
 
 production:
     source_database: PROD_REPL
     source_schema: FLATBOOK_PUBLIC
     dest_database: PROD_REPL
     dest_schema: FLATBOOK
-    cdm_schema: CORE_DATA_MODELS
+    cdm_schema_name: CORE_DATA_MODELS
     dwh: DWH
     config_env: prod
     target: prod_repl
-    dashboard_schema: dashboards
+    dashboard_schema_name: dashboards
