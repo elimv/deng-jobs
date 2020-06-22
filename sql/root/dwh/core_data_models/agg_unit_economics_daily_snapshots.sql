@@ -84,7 +84,7 @@ SELECT DISTINCT
     ,uc.date_status_derived
     ,uc.table_source
     ,uc.date_status_id
-    ,sum(f.str_base) as str_base
+    ,sum(nvl(f.str_base,0) + nvl(f.str_channel_commission,0)) as str_base
     ,sum(f.str_cleaning) as str_cleaning
     ,sum(f.str_incidentals) as str_incidentals
     ,sum(f.str_channel_commission) as str_channel_commission
@@ -95,7 +95,7 @@ SELECT DISTINCT
     ,sum(c.str_cancellation_voucher) as str_cancellation_voucher
     ,sum(nvl(f.str_base,0) + (-1 * nvl(f.str_channel_commission,0))) as str_net
     ,sum(nvl(f.str_base,0) + (-1 * nvl(f.str_channel_commission,0)) + (-1 * nvl(f.str_discounts,0)) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0)) as str_total
-    ,sum(f.ltr_base) as ltr_base
+    ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0)) as ltr_base
     ,sum(f.ltr_cleaning) as ltr_cleaning
     ,sum(f.ltr_incidentals) as ltr_incidentals
     ,sum(f.ltr_channel_commission) as ltr_channel_commission
