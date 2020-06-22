@@ -96,10 +96,8 @@ LEFT JOIN {{source('flatbook','units')}} u ON u.id = ltr.unit_id
 LEFT JOIN {{source('flatbook','cities')}} c ON ltr.city = c.name
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id AND lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON ltr.rental_site_id = r.id
-LEFT JOIN {{source('netsuite','master_lease')}} ml
-ON ltr.id = case when len(ml.master_lease_name)>4 and len(regexp_substr(ml.master_lease_name,'/.*$'))=6 then substr(regexp_substr(ml.master_lease_name,'/.*$'),3,4)
-      when len(ml.master_lease_name)=4 then ml.master_lease_name 
-      else null end::number
+LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
+ON ltr.id = ml.inquiry_id
 
 WHERE ltr.id <> 8744 --open asana task to resolve this.  It's an error from a hotel takeover data migration.
 
@@ -151,11 +149,11 @@ revenue as (
 SELECT
     inquiry_id
     ,table_source
-    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','cleaning revenue','channel commission','channel transaction fee (long term)', 'channel transaction fee','member discount','hospitality discount','other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities') and item_type not ilike '%cleaning%' then charge_local else 0 end) as total_local
+    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','cleaning revenue','channel commission','channel transaction fee (long term)', 'channel transaction fee','member discount','hospitality discount','other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities','price match') and item_type not ilike '%discount%' and item_type not ilike '%cleaning%' then charge_local else 0 end) as total_local
     ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
     ,sum(case when item_type ilike '%cleaning%' then charge_local else 0 end) as cleaning_local
     ,sum(case when trim(lower(item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then charge_local else 0 end) as channel_commission_local
-    ,sum(case when trim(lower(item_type)) in ('member discount','hospitality discount') then charge_local else 0 end) as discounts_local
+    ,sum(case when trim(lower(item_type)) ilike '%discount%' or lower(item_type) = 'price match' then charge_local else 0 end) as discounts_local
     ,sum(case when (trim(lower(item_type)) in ('other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities')) then charge_local else 0 end) as incidentals_local
 FROM {{ref('fact_revenue')}}
 GROUP BY 1,2

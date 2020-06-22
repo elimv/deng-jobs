@@ -80,6 +80,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_yoy_airdna_occupancy_change.sql',
         'table': 'yoy_airdna_occupancy_change'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
+        'table': 'covid_booking_progress'
     }
 ]
 

@@ -241,6 +241,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_occupancy_multiplier',
         'extract_sql': 'snowflake_sql/rm_platform_occupancy_multiplier.sql',
         'rds_target': 'rm_platform.occupancy_multiplier'
+    },
+    {
+        'dwh_table': 'rm_platform.covid_booking_progress',
+        'ref_folder': 'rm_platform_covid_booking_progress',
+        'extract_sql': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
+        'rds_target': 'rm_platform.covid_booking_progress'
     }
 ]
 
