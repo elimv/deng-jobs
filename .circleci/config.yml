@@ -112,6 +112,8 @@ workflows:
             - build_and_test    
           filters:              
             branches:           
-              only: master
+              only:
+                - master
+                - staging
 
 
