@@ -9,9 +9,9 @@ SELECT
   tx_type,
   table_source,
   case when trim(lower(subcategory)) in ('other fee','other','corporate','student long term - leasing - incidental','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','corporate housing - leasing - incidental','lease inquiry','refund - offsetting revenue - leasing','length of stay discount','others','credit card - chargebacks','negative revenue','adjustment','relocation','eci/lco fee','voucher','short term') then 'base'
-       when trim(lower(subcategory)) in ('cleaning','cleaning_revenue') then 'cleaning'
-       when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking')
-            or trim(lower(subcategory)) ilike ('%additional charge%')) then 'incidentals'
+       when trim(lower(subcategory)) ilike ('%cleaning%') then 'cleaning'
+       when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens')
+            or trim(lower(subcategory)) like ('%additional charge%')) then 'incidentals'
        when trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then 'channel_commission'
        when trim(lower(subcategory)) in ('discount','hospitality discount','member discount','price match','promotional discount','length of stay discount') then 'discounts'
        when trim(lower(subcategory)) in ('cancellation revenue') then 'cancelled'
@@ -85,25 +85,25 @@ SELECT DISTINCT
     ,uc.table_source
     ,uc.date_status_id
     ,sum(nvl(f.str_base,0) + nvl(f.str_channel_commission,0) + nvl(f.str_discounts,0)) as str_base
-    ,sum(f.str_cleaning) as str_cleaning
-    ,sum(f.str_incidentals) as str_incidentals
-    ,-1 * sum(f.str_channel_commission) as str_channel_commission --discounts and channel commission are negative amounts
-    ,-1 * sum(f.str_discounts) as str_discounts
-    ,sum(f.str_cancelled_stay) as str_cancelled_stay
-    ,sum(f.str_cancellation_voucher_stay) as str_cancellation_voucher_stay
-    ,sum(c.str_cancelled) as str_cancelled
-    ,sum(c.str_cancellation_voucher) as str_cancellation_voucher
+    ,sum(nvl(f.str_cleaning,0)) as str_cleaning
+    ,sum(nvl(f.str_incidentals,0)) as str_incidentals
+    ,-1 * sum(nvl(f.str_channel_commission,0)) as str_channel_commission --discounts and channel commission are negative amounts
+    ,-1 * sum(nvl(f.str_discounts,0)) as str_discounts
+    ,sum(nvl(f.str_cancelled_stay,0)) as str_cancelled_stay
+    ,sum(nvl(f.str_cancellation_voucher_stay,0)) as str_cancellation_voucher_stay
+    ,sum(nvl(c.str_cancelled,0)) as str_cancelled
+    ,sum(nvl(c.str_cancellation_voucher,0)) as str_cancellation_voucher
     ,sum(nvl(f.str_base,0) + nvl(f.str_discounts,0)) as str_net
     ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0)) as str_total
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0) + nvl(f.ltr_discounts,0)) as ltr_base
-    ,sum(f.ltr_cleaning) as ltr_cleaning
-    ,sum(f.ltr_incidentals) as ltr_incidentals
-    ,-1 * sum(f.ltr_channel_commission) as ltr_channel_commission
-    ,-1 * sum(f.ltr_discounts) as ltr_discounts
-    ,sum(f.ltr_cancelled_stay) as ltr_cancelled_stay
-    ,sum(f.ltr_cancellation_voucher_stay) as ltr_cancellation_voucher_stay
-    ,sum(c.ltr_cancelled) as ltr_cancelled
-    ,sum(c.ltr_cancellation_voucher) as ltr_cancellation_voucher
+    ,sum(nvl(f.ltr_cleaning,0)) as ltr_cleaning
+    ,sum(nvl(f.ltr_incidentals,0)) as ltr_incidentals
+    ,-1 * sum(nvl(f.ltr_channel_commission,0)) as ltr_channel_commission
+    ,-1 * sum(nvl(f.ltr_discounts,0)) as ltr_discounts
+    ,sum(nvl(f.ltr_cancelled_stay,0)) as ltr_cancelled_stay
+    ,sum(nvl(f.ltr_cancellation_voucher_stay,0)) as ltr_cancellation_voucher_stay
+    ,sum(nvl(c.ltr_cancelled,0)) as ltr_cancelled
+    ,sum(nvl(c.ltr_cancellation_voucher,0)) as ltr_cancellation_voucher
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_discounts,0)) as ltr_net
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as ltr_total
     ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0) + nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as total_rev
