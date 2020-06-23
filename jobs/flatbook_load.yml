@@ -8,7 +8,7 @@ dag:
     owner : Data Engineering
     page_on_failure: True
     pager_address: pagerduty-DataEngineering-Datadog
-    retries: 1
+    retries: 0
     email:
       - data-eng-alerts-all@sonder.com
   tasks:
