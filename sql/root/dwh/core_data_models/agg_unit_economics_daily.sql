@@ -84,18 +84,18 @@ SELECT DISTINCT
     ,uc.date_status_derived
     ,uc.table_source
     ,uc.date_status_id
-    ,sum(nvl(f.str_base,0) + nvl(f.str_channel_commission,0)) as str_base
+    ,sum(nvl(f.str_base,0) + nvl(f.str_channel_commission,0) + nvl(f.str_discounts,0)) as str_base
     ,sum(f.str_cleaning) as str_cleaning
     ,sum(f.str_incidentals) as str_incidentals
-    ,-1 * sum(f.str_channel_commission) as str_channel_commission --discounts and channel commission being -ve, we make it positive
+    ,-1 * sum(f.str_channel_commission) as str_channel_commission --discounts and channel commission are negative amounts
     ,-1 * sum(f.str_discounts) as str_discounts
     ,sum(f.str_cancelled_stay) as str_cancelled_stay
     ,sum(f.str_cancellation_voucher_stay) as str_cancellation_voucher_stay
     ,sum(c.str_cancelled) as str_cancelled
     ,sum(c.str_cancellation_voucher) as str_cancellation_voucher
-    ,sum(nvl(f.str_base,0)) as str_net
-    ,sum(nvl(f.str_base,0) + (-1 * nvl(f.str_discounts,0)) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0)) as str_total
-    ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0)) as ltr_base
+    ,sum(nvl(f.str_base,0) + nvl(f.str_discounts,0)) as str_net
+    ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0)) as str_total
+    ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0) + nvl(f.ltr_discounts,0)) as ltr_base
     ,sum(f.ltr_cleaning) as ltr_cleaning
     ,sum(f.ltr_incidentals) as ltr_incidentals
     ,-1 * sum(f.ltr_channel_commission) as ltr_channel_commission
@@ -104,9 +104,9 @@ SELECT DISTINCT
     ,sum(f.ltr_cancellation_voucher_stay) as ltr_cancellation_voucher_stay
     ,sum(c.ltr_cancelled) as ltr_cancelled
     ,sum(c.ltr_cancellation_voucher) as ltr_cancellation_voucher
-    ,sum(nvl(f.ltr_base,0)) as ltr_net
-    ,sum(nvl(f.ltr_base,0) + (-1 * nvl(f.ltr_discounts,0)) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as ltr_total
-    ,sum(nvl(f.str_base,0) + (-1 * nvl(f.str_discounts,0)) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0) + nvl(f.ltr_base,0) + (-1 * nvl(f.ltr_discounts,0)) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as total_rev
+    ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_discounts,0)) as ltr_net
+    ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as ltr_total
+    ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0) + nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as total_rev
 FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatbook.units) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)
