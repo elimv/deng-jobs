@@ -106,6 +106,8 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
+          extra-build-args:
+            - GIT_SHA_VAL=${CIRCLE_SHA1}
           repo: ${CIRCLE_BRANCH}/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:             

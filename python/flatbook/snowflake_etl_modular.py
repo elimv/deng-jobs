@@ -111,6 +111,10 @@ def sync_table(sync, table):
 @click.command(help='Launch a new jupyter notebook container')
 def main(tables = None, worker_threads='5'):
 
+    LOG.info('==============================================================')
+    LOG.info('Current build: {}'.format(os.getenv('GIT_SHA', "unset")))
+    LOG.info('==============================================================')
+
     try:
 
         table_list = list_tables() if tables is None else tables.split(',')
