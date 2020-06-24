@@ -91,35 +91,58 @@ def _add_cluster_to_table (table, column):
     LOG.info("Done clustering ops..")
 
 table_names = [
-    {'primary_table': 'DIM_CITY',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'DIM_UNIT',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'DIM_UNIT_CALENDAR_DAILY',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'FACT_INQUIRY',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'FACT_INQUIRY_ADJUSTMENT',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'FACT_REVENUE',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'FACT_REVENUE_DAILY',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'FACT_UNIT_ECONOMIC_TRANSACTIONS',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'AGG_UNIT_ECONOMICS_DAILY',
-     'clustering_key': 'SNAPSHOT_DATE'},
-    {'primary_table': 'AGG_UNIT_ECONOMICS_MONTHLY',
-     'clustering_key': 'SNAPSHOT_DATE'}
+    {
+        'primary_table': 'DIM_CITY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'DIM_UNIT',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'DIM_UNIT_CALENDAR_DAILY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_INQUIRY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_INQUIRY_ADJUSTMENT',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_REVENUE',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_REVENUE_DAILY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_UNIT_ECONOMIC_TRANSACTIONS',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'AGG_UNIT_ECONOMICS_DAILY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'AGG_UNIT_ECONOMICS_MONTHLY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    }
 ]
 
-LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + str(execution_timestamp))
-for table in table_names:
-    table_nm = table['primary_table']
-    columns_in_cluster = table['clustering_key']
-    _table_update_operations(table=table_nm)
-    _add_cluster_to_table(table=table_nm,
-                          column=columns_in_cluster)
+def main():
+    LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + str(execution_timestamp))
+    for table in table_names:
+        table_nm = table['primary_table']
+        columns_in_cluster = table['clustering_key']
+        _table_update_operations(table=table_nm)
+        _add_cluster_to_table(table=table_nm,
+                              column=columns_in_cluster)
 
-LOG.info("All Done ;-)")
+    LOG.info("All Done ;-)")
 
+if __name__=='__main__':
+    main()
