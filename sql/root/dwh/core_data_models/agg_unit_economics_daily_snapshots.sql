@@ -9,9 +9,9 @@ SELECT
   tx_type,
   table_source,
   case when trim(lower(subcategory)) in ('other fee','other','corporate','student long term - leasing - incidental','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','corporate housing - leasing - incidental','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','negative revenue','adjustment','relocation','eci/lco fee','voucher','short term') then 'base'
-       when trim(lower(subcategory)) in ('cleaning','cleaning_revenue') then 'cleaning'
-       when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking')
-            or trim(lower(subcategory)) ilike ('%additional charge%')) then 'incidentals'
+       when trim(lower(subcategory)) ilike ('%cleaning%') then 'cleaning'
+       when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue')
+            or trim(lower(subcategory)) like ('%additional charge%')) then 'incidentals'
        when trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then 'channel_commission'
        when trim(lower(subcategory)) in ('discount','hospitality discount','member discount','price match','promotional discount','length of stay discount') then 'discounts'
        when trim(lower(subcategory)) in ('cancellation revenue') then 'cancelled'
