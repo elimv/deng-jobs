@@ -8,7 +8,7 @@ SELECT
   to_date(date_stay) as date_stay,
   tx_type,
   table_source,
-  case when trim(lower(subcategory)) in ('other fee','other','corporate','student long term - leasing - incidental','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','corporate housing - leasing - incidental','lease inquiry','refund - offsetting revenue - leasing','length of stay discount','others','credit card - chargebacks','negative revenue','adjustment','relocation','eci/lco fee','voucher','short term') then 'base'
+  case when trim(lower(subcategory)) in ('other fee','other','corporate','student long term - leasing - incidental','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','corporate housing - leasing - incidental','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','negative revenue','adjustment','relocation','eci/lco fee','voucher','short term') then 'base'
        when trim(lower(subcategory)) in ('cleaning','cleaning_revenue') then 'cleaning'
        when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking')
             or trim(lower(subcategory)) ilike ('%additional charge%')) then 'incidentals'
