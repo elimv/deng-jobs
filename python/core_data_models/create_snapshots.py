@@ -25,12 +25,13 @@ CREATE_TABLE_SQL = "CREATE OR REPLACE TABLE {} AS SELECT *, CURRENT_DATE as SNAP
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} "
-DELETE_RECORDS_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
+DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
 JOB_TRACKING = "INSERT INTO DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
 DROP_TABLE_SQL = "DROP TABLE {}"
+DELETE_RETENTION_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
 
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
@@ -62,8 +63,8 @@ def _table_update_operations (table):
     DWH.execute(INSERT_TABLE_SQL.format(staging_table, primary_table))
     LOG.info("Inserted records... into staging table... " + staging_table + " from " + primary_table)
 
-    LOG.info("Deleting... CURRENT_DATE snapshot from " + final_table + "... " + DELETE_RECORDS_SQL.format(final_table))
-    DWH.execute(DELETE_RECORDS_SQL.format(final_table))
+    LOG.info("Deleting... CURRENT_DATE snapshot from " + final_table + "... " + DELETE_CURRENT_SQL.format(final_table))
+    DWH.execute(DELETE_CURRENT_SQL.format(final_table))
     LOG.info("Deleted CURRENT_DATE snapshot from " + final_table)
 
     LOG.info("Executing... " + INSERT_QUERY_SQL.format(final_table, staging_table))
