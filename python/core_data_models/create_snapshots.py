@@ -1,18 +1,11 @@
 from sonder_snowflake import SonderSnowflake
 from util import Util
 from datetime import datetime
+from aws_hook import AwsHook
 import os
 
 LOG = Util.get_logger(__name__)
-
-#TO-DO 2: Table Retention and Archival
-#TO-DO 3: Identify additional clustering keys for each table
-
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
-        output = f.read()
-    return output
-
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
@@ -33,6 +26,9 @@ ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
 DROP_TABLE_SQL = "DROP TABLE {}"
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
 
+#TO-DO 2: Table Retention and Archival
+#TO-DO 3: Identify additional clustering keys for each table
+
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
 db_name = "DWH"
@@ -42,6 +38,11 @@ staging_db_name = "DWH_DEV"
 S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER_LVL1 = "core_data_models"
 S3_FOLDER_LVL2 = "snapshot_archival"
+
+def _read_file(dir_path, file_name):
+    with open("{}/{}".format(dir_path, file_name)) as f:
+        output = f.read()
+    return output
 
 def _table_update_operations (table):
     primary_table_name = table
@@ -89,6 +90,36 @@ def _add_cluster_to_table (table, column):
     LOG.info("Executing..." + ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
     DWH.execute(ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
     LOG.info("Done clustering ops..")
+
+def _unload_query_to_s3(query,
+                        s3_key,
+                        aws_key_id=aws_creds[0],
+                        aws_secret_key=aws_creds[1],
+                        aws_session_token=aws_creds[2]):
+    unload_query = '''
+    COPY INTO 's3://{s3_key}'
+    FROM ({query})
+    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    FILE_FORMAT = 
+            (TYPE = CSV
+             ESCAPE_UNENCLOSED_FIELD = NONE
+             FIELD_OPTIONALLY_ENCLOSED_BY = '\\042'
+             FIELD_DELIMITER = '|')
+    OVERWRITE = TRUE
+    MAX_FILE_SIZE = 10000000
+    HEADER = TRUE;         
+    '''.format(s3_key=s3_key,
+               query=query,
+               aws_key_id=aws_key_id,
+               aws_secret_key=aws_secret_key,
+               aws_session_token=aws_session_token)
+    LOG.info("Executing Snowflake query unload to s3...")
+    LOG.info(unload_query)
+    DWH.execute(unload_query)
+    LOG.info("Unload to S3 complete: s3://" + s3_key)
+
+def _apply_retention_records (table):
+    pass
 
 table_names = [
     {
