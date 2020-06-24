@@ -24,9 +24,10 @@ COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
 DROP_TABLE_SQL = "DROP TABLE {}"
-DELETE_RETENTION_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
+RETENTION_CHECK_SQL = "SELECT COUNT(*) as RC_COUNT FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
+RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
+RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
 
-#TO-DO 2: Table Retention and Archival
 #TO-DO 3: Identify additional clustering keys for each table
 
 execution_date = datetime.now().strftime("%Y-%m-%d")
@@ -56,29 +57,33 @@ def _table_update_operations (table):
     #DWH.execute(CREATE_TABLE_SQL.format(staging_table, primary_table))
     #DWH.execute(CREATE_TABLE_SQL.format(final_table, primary_table))
 
-    LOG.info("Executing... " + TRUNCATE_TABLE_SQL.format(staging_table))
-    DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
+    truncate_table_sql = TRUNCATE_TABLE_SQL.format(staging_table)
+    LOG.info("Executing... %s", truncate_table_sql )
+    DWH.execute(truncate_table_sql)
     LOG.info("Truncated... staging table")
 
-    LOG.info("Executing... " + INSERT_TABLE_SQL.format(staging_table, primary_table))
-    DWH.execute(INSERT_TABLE_SQL.format(staging_table, primary_table))
+    insert_table_primary_to_staging_sql = INSERT_TABLE_SQL.format(staging_table, primary_table)
+    LOG.info("Executing... %s", insert_table_primary_to_staging_sql)
+    DWH.execute(insert_table_primary_to_staging_sql)
     LOG.info("Inserted records... into staging table... " + staging_table + " from " + primary_table)
 
-    LOG.info("Deleting... CURRENT_DATE snapshot from " + final_table + "... " + DELETE_CURRENT_SQL.format(final_table))
-    DWH.execute(DELETE_CURRENT_SQL.format(final_table))
+    delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table)
+    LOG.info("Deleting... CURRENT_DATE snapshot from " + final_table + "... %s", delete_current_date_sql)
+    DWH.execute(delete_current_date_sql)
     LOG.info("Deleted CURRENT_DATE snapshot from " + final_table)
 
-    LOG.info("Executing... " + INSERT_QUERY_SQL.format(final_table, staging_table))
-    DWH.execute(INSERT_QUERY_SQL.format(final_table, staging_table))
+    insert_table_staging_to_final_sql = INSERT_QUERY_SQL.format(final_table, staging_table)
+    LOG.info("Executing... %s", insert_table_staging_to_final_sql )
+    DWH.execute(insert_table_staging_to_final_sql)
     LOG.info("Final table " + final_table + " updated... " + str(execution_timestamp))
 
     rec_count = DWH.ret_query(COUNT_RECORDS_SQL.format(staging_table))
     activity_type = 'TABLE_INSERT'
     DWH.execute(JOB_TRACKING.format(final_table, rec_count[0]['RC_COUNT'], activity_type))
-    LOG.info("Table update noted...")
+    LOG.info("Table updates noted... DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS")
 
-    LOG.info("Executing... " + TRUNCATE_TABLE_SQL.format(staging_table))
-    DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
+    LOG.info("Executing... %s", truncate_table_sql)
+    DWH.execute(truncate_table_sql)
     LOG.info("Truncated... staging table")
 
 def _add_cluster_to_table (table, column):
@@ -89,7 +94,7 @@ def _add_cluster_to_table (table, column):
     DWH.execute(DROP_CLUSTER_SQL.format(clustered_table))
     LOG.info("Executing..." + ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
     DWH.execute(ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
-    LOG.info("Done clustering ops..")
+    LOG.info("Done... Clustering operations completed for..." + clustered_table)
 
 def _unload_query_to_s3(query,
                         s3_key,
@@ -119,7 +124,30 @@ def _unload_query_to_s3(query,
     LOG.info("Unload to S3 complete: s3://" + s3_key)
 
 def _apply_retention_records (table):
-    pass
+    table_name = db_name + "." + schema_name + "." + table + '_SNAPSHOTS'
+    s3_path = S3_BUCKET + "/" + S3_FOLDER_LVL1 + "/" + S3_FOLDER_LVL2 + "/" + table + '_SNAPSHOTS' + "/" + execution_date
+    file_name = table_name + "_" + str(execution_timestamp) + "_"
+    s3_file_key = s3_path + "/" + file_name
+    retention_check_sql = RETENTION_CHECK_SQL.format(table_name)
+    retention_record_count = DWH.ret_query(retention_check_sql)
+    retention_record_check = retention_record_count[0]['RC_COUNT']
+    LOG.info("Performing check... retention policy... ")
+    if retention_record_check > 0:
+        LOG.info("Archiving records in S3, before removal from table... ")
+        retention_select_query = RETENTION_SELECT_SQL.format(table_name)
+        _unload_query_to_s3(query=retention_select_query,
+                            s3_key=s3_file_key)
+
+        retention_delete_sql = RETENTION_DELETE_SQL.format(table_name)
+        LOG.info("Deleting records... %s", retention_delete_sql)
+        DWH.execute(retention_delete_sql)
+        LOG.info("Done... Retention Policy applied on... " + table_name)
+        activity_type = 'RECORDS_DELETE - RETENTION_POLICY'
+        DWH.execute(JOB_TRACKING.format(table_name, retention_record_check, activity_type))
+        LOG.info("Table updates noted ... DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS")
+    else:
+        LOG.info("No records to archive... ")
+
 
 table_names = [
     {
@@ -172,6 +200,7 @@ def main():
         _table_update_operations(table=table_nm)
         _add_cluster_to_table(table=table_nm,
                               column=columns_in_cluster)
+        _apply_retention_records(table=table_nm)
 
     LOG.info("All Done ;-)")
 
