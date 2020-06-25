@@ -1,8 +1,4 @@
-{{
-    config(
-        materialized='table',
-    )
-}}
+{{config(materialized='table')}}
 
 WITH  contract as -- This block of code finds only the most recent rent contract (lease) information to join to the units table below
   (SELECT 
