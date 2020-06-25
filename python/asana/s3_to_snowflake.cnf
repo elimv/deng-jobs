@@ -9,4 +9,4 @@ glue_crawler                    = {
       "configuration"           : '{"Version": 1.0, "CrawlerOutput": {"Tables": { "AddOrUpdateBehavior": "MergeNewColumns" },"Partitions": { "AddOrUpdateBehavior": "InheritFromTable" }}, "Grouping": {"TableGroupingPolicy": "CombineCompatibleSchemas"}}'
       }
 sf_load_stage_name              = asana_stage_{unique_name}
-approvers                       = ['Christian Tan', 'Prabal Tiwaree', 'Santosh Nagaral', 'Joe Zhou', 'Erica Washington', 'Kristin Sapelak', 'Binay Jena']
+approvers                       = ['Christian Tan', 'Santosh Nagaral', 'Joe Zhou', 'Kristin Sapelak', 'Binay Jena']

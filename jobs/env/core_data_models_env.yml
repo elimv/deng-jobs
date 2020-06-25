@@ -4,7 +4,7 @@ staging:
     config_env: dev
     email_on_failure: False
     cdm_target: prod_repl_dev
-    target_schema: core_data_models
+    cdm_schema_name: core_data_models
 
 production:
     page_on_failure: True
@@ -12,4 +12,4 @@ production:
     email_on_failure: True
     dwh_target: dwh
     cdm_target: prod_repl
-    target_schema : core_data_models
+    cdm_schema_name : core_data_models
