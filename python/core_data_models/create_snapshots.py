@@ -32,9 +32,9 @@ RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CUR
 
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
-db_name = "DWH"
+db_name = "PROD_REPL"
 schema_name = "CORE_DATA_MODELS"
-staging_db_name = "DWH_DEV"
+staging_db_name = "PROD_REPL_DEV"
 
 S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER_LVL1 = "core_data_models"
@@ -152,6 +152,14 @@ def _apply_retention_records (table):
 table_names = [
     {
         'primary_table': 'DIM_CITY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'DIM_CURRENCY',
+        'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'DIM_CURRENCY_PLANNING',
         'clustering_key': 'SNAPSHOT_DATE'
     },
     {
