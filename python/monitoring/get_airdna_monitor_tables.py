@@ -4,12 +4,14 @@ import json
 import table_schema
 from sonder_snowflake import SonderSnowflake
 
+DATABASE = os.getenv('TARGET_DATABASE')
+
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
-                      database='dwh',
+                      database=DATABASE,
                       schema='demand360')
 
 daily_queries = [
