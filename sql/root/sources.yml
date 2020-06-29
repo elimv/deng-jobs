@@ -184,7 +184,7 @@ sources:
 
 
   - name: demand360
-    database: dwh
+    database: "{{ var('dmd360_db_name', 'dwh') }}"
     schema: demand360
     loader: ally-airflow # informational only (free text)
     loaded_at_field: dw_load_date
