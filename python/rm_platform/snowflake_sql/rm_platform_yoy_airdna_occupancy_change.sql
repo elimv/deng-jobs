@@ -75,7 +75,7 @@ from prod_repl.flatbook_public.cities
          city,
          bedrooms
      from dwh.airdna.historic_bookings H
-     join dwh.airdna.daily_properties_new P using (property_id)
+     join dwh.airdna.daily_properties_new_latest P using (property_id)
      where
      P.report_date = dateadd(day, -364, current_date) and
      datediff(day, P.report_date, H.target_date) between 0 and 365 and
