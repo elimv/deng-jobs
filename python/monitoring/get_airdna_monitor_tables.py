@@ -3,6 +3,7 @@ import sys
 import json
 import table_schema
 from sonder_snowflake import SonderSnowflake
+from jinja2 import Template
 
 DATABASE = os.getenv('TARGET_DATABASE')
 
@@ -34,7 +35,10 @@ def read_file(dir_path, file_name):
 def table_prep(query_alias, monthly=False):
     schema_path = 'monitoring_table_schemas/' + query_alias + '.json'
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(read_file(dir_path, schema_path))
+
+    tm = Template(read_file(dir_path, schema_path))
+    rendered_str = tm.render(database=DATABASE)
+    schema_json = json.loads(rendered_str)
 
     schema = table_schema.TableSchema.from_dict(schema_json)
 
@@ -70,4 +74,4 @@ if __name__ == '__main__':
     queries = monthly_queries if monthly else daily_queries
     for query_alias in queries:
         table_prep(query_alias, monthly)
-        query_monitor_data(query_alias)
+        # query_monitor_data(query_alias)

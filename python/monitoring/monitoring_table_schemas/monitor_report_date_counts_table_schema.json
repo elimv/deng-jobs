@@ -1,5 +1,5 @@
 {
-  "database": "dwh",
+  "database": "{{database}}",
   "schema": "airdna_monitoring",
   "tablename": "monitor_report_date_counts",
   "columns": [

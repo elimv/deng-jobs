@@ -18,7 +18,7 @@ dag:
     - task_name: cdm_create_snapshots
       command: '/bin/bash -c "cd python/core_data_models && python create_snapshots.py"'
   execution_order:
-    - run_dbt
+    - run_dbt >> cdm_create_snapshots
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

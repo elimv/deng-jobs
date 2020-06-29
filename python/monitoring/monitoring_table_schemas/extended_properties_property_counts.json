@@ -1,5 +1,5 @@
 {
-  "database": "dwh",
+  "database": "{{database}}",
   "schema": "airdna_monitoring",
   "tablename": "extended_properties_property_counts",
   "columns": [

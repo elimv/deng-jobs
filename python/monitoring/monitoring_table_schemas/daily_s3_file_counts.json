@@ -1,5 +1,5 @@
 {
-  "database": "dwh",
+  "database": "{{database}}",
   "schema": "airdna_monitoring",
   "tablename": "daily_s3_file_counts",
   "columns": [

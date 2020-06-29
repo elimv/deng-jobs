@@ -1,5 +1,5 @@
 {
-  "database": "dwh",
+  "database": "{{database}}",
   "schema": "airdna_monitoring",
   "tablename": "monitor_booked_date_counts_by_city",
   "columns": [

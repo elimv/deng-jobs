@@ -5,8 +5,11 @@ import table_schema
 from datetime import datetime, timedelta
 from botocore.exceptions import ClientError
 from sonder_snowflake import SonderSnowflake
+from jinja2 import Template
 
 s3 = boto3.resource('s3')
+DATABASE = os.getenv('TARGET_DATABASE')
+
 
 check_date = (datetime.now() - timedelta(1)).strftime('%Y-%m-%d')
 raw_bucket = 'airdna-data-feed'
@@ -16,7 +19,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
-                      database='dwh',
+                      database=DATABASE,
                       schema='demand360')
 
 AWS_REGION = 'us-east-1'
@@ -38,10 +41,11 @@ def read_file(dir_path, file_name):
 
 def table_prep():
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(
-        read_file(dir_path,
-                  'monitoring_table_schemas/daily_s3_file_counts.json'))
-    schema = table_schema.TableSchema.from_dict(schema_json)
+
+    tm = Template(read_file(dir_path, 'monitoring_table_schemas/daily_s3_file_counts.json'))
+    rendered_str = tm.render(database=DATABASE)
+    schema_json = json.loads(rendered_str)
+
     DWH.create_table(schema_json, env="", if_not_exists=True)
 
     clean_up_query = """
