@@ -3,6 +3,7 @@ import pandas as pd
 from util import Util
 from datadog_hook import DatadogHook
 from sonder_snowflake import SonderSnowflake
+from jinja2 import Template
 
 LOG = Util.get_logger(__name__)
 SQL_QUERY = os.path.join(os.path.dirname(__file__), 'netsuite_v_ben_alert.sql')
@@ -16,10 +17,13 @@ BEN_NS_DIFF_METRIC_NAME = 'revenue.ben.ns.diff'
 NS_TOTAL_MERIC_NAME = 'revenue.ns.total'
 BEN_TOTAL_METRIC_NAME = 'revenue.ben.total'
 
+DATABASE = os.getenv('DATABASE')
+
 
 def sql_query_reader(file):
     query = open(file, 'r')
     query = query.read()
+    query = Template(query).render(database=DATABASE)
     sql_file = DWH_SNOWFLAKE.execute(query)
     return sql_file
 

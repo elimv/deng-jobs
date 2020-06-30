@@ -19,5 +19,6 @@ dag:
     - SNOWFLAKE_PASSWORD
     - DATA_ENG_DATADOG_API_KEY
     - DATA_ENG_DATADOG_APP_KEY
+    - DATABASE: {{ env.database }}
     - CONFIG_ENV: {{ env.config_env }}
 
