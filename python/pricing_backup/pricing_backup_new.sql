@@ -1,11 +1,11 @@
-insert into prod_repl.dashboards.price_histories_new (
+insert into {{ database }}.dashboards.price_histories_new (
 with most_recent_changes as
 (
     select
         date_pricing_id,
         max(created_at) as created_at
     from
-        prod_repl.flatbook.date_pricing_changes
+        {{ database }}.flatbook.date_pricing_changes
     where
     created_at < '{recorded_at}'
     group by
@@ -22,7 +22,7 @@ price_histories as
         price,
         created_at
     from
-        prod_repl.flatbook.date_pricing_changes
+        {{ database }}.flatbook.date_pricing_changes
             join
         most_recent_changes
             using (date_pricing_id, created_at)
@@ -37,7 +37,7 @@ unit_status as
         unit_id,
         date_status as status
     from
-        prod_repl.dashboards.unit_calendars
+        {{ database }}.dashboards.unit_calendars
 )
 select
     *
