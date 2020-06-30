@@ -32,4 +32,4 @@ dag:
     - DEST_SCHEMA: {{ env.dest_schema }}
     - DWH: {{ env.dwh }}
     - CONFIG_ENV: {{ env.config_env }}
-    - DATABASE: {{ env.cdm_target }}
+    - DATABASE: {{ env.target }}
