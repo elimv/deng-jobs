@@ -1,7 +1,8 @@
 ---
 staging:
     config_env: dev
-
+    database: dwh_dev
 
 production:
     config_env: prod
+    database: dwh

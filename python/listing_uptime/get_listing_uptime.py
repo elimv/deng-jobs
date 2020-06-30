@@ -5,14 +5,16 @@ import json
 import datetime
 from sonder_snowflake import SonderSnowflake
 from s3_hook import S3Hook
+from jinja2 import Template
 
 LOG = logging.getLogger(__name__)
+database = os.getenv('DATABASE')
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
-                      database='dwh',
+                      database=database,
                       schema='demand360')
 
 
@@ -23,7 +25,7 @@ def read_file(dir_path, file_name):
 
 
 dir_path = os.path.dirname(os.path.realpath(__file__))
-TARGET_SCHEMA = json.loads(read_file(dir_path, 'listing_uptime.json'))
+TARGET_SCHEMA = json.loads(Template(read_file(dir_path, 'listing_uptime.json')).render(DATABASE=database))
 s3_hook = S3Hook()
 CHANNELS = ["TripAdvisor", "Expedia", "Homeaway", "Airbnb", "Bookingcom"]
 NEWRELIC_ENDPOINT = "https://insights-api.newrelic.com/v1/accounts/2070358/query"

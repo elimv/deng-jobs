@@ -74,4 +74,4 @@ if __name__ == '__main__':
     queries = monthly_queries if monthly else daily_queries
     for query_alias in queries:
         table_prep(query_alias, monthly)
-        # query_monitor_data(query_alias)
+        query_monitor_data(query_alias)
