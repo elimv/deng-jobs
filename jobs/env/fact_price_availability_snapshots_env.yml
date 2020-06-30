@@ -1,6 +1,8 @@
 ---
 staging:
-    target: cdm_dev
+    cdm_target: prod_repl_dev
+    cdm_schema_name: core_data_models
 
 production:
-    target: cdm
+    cdm_target: prod_repl
+    cdm_schema_name: core_data_models

@@ -12,7 +12,7 @@ sonder-snowflake-db:
       role: sysadmin
       database: prod_repl
       warehouse: data
-      schema: "{{ env_var('TARGET_SCHEMA') }}"
+      schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
     prod_repl_dev:

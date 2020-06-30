@@ -22,4 +22,5 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - DATABASE: {{ env.cdm_target }}
     - CONFIG_ENV: {{ env.config_env }}

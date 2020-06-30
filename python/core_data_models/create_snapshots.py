@@ -32,7 +32,7 @@ RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CUR
 
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
-db_name = "PROD_REPL"
+db_name = os.getenv("DATABASE", "PROD_REPL")
 schema_name = "CORE_DATA_MODELS"
 staging_schema_name = "CORE_DATA_MODELS_STAGING"
 
