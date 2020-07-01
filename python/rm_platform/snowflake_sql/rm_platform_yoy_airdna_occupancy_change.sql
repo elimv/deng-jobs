@@ -1,4 +1,4 @@
- with airdna_cities as
+with airdna_cities as
  (
  select
      id as sonder_city_id,
@@ -31,7 +31,6 @@
      slack_channel_name
 from prod_repl.flatbook_public.cities
  ),
-
  this_year_otb as
  (
      select
@@ -44,7 +43,6 @@ from prod_repl.flatbook_public.cities
      from dwh.airdna.daily_calendars_new_latest C
         join dwh.airdna.daily_properties_new_latest P using (property_id)
      where datediff(day, current_date, target_date) between 0 and 365 and
-     p.city = 'Detroit' and
      -- Property characteristics
      (status != 'R' or booked_date is not null) and
      listing_type = 'Entire home/apt' and
@@ -75,7 +73,6 @@ from prod_repl.flatbook_public.cities
      join dwh.airdna.daily_properties_new_latest P using (property_id)
      where
      P.report_date >= dateadd(day, -364, current_date) and
-     p.city = 'Detroit' and
      -- Property characteristics
      (status != 'R' or booked_date is not null) and
      listing_type = 'Entire home/apt' and
