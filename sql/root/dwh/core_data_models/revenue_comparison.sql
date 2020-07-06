@@ -31,7 +31,7 @@ NS as
         WHEN trim(tl.memo) = 'Percentage Discount' THEN 36
         ELSE 17 
     END as ben_item_id,
-    sum(tl.GROSS_AMOUNT*-1) AS NS_Total
+    sum(tl.AMOUNT_FOREIGN*-1) AS NS_Total
 
   FROM prod_repl.netsuite_public.transactions t
   JOIN prod_repl.netsuite_public.transaction_lines tl on t.transaction_id = tl.transaction_id
