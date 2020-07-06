@@ -14,7 +14,7 @@ SELECT
 	item_type,
 	ROUND(SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END), 2) AS ben_total,
 	ROUND(SUM(rc.ns_total), 2) AS ns_total,
-	((SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total)) AS raw_diff
+	((SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total))) AS raw_diff
 FROM
 	prod_repl.core_data_models.revenue_comparison rc
 JOIN prod_repl.core_data_models.dim_currency dc ON
