@@ -13,8 +13,8 @@ SELECT
 	IQ_ID_CHANNEL_MAP.NAME AS channel,
 	item_type,
 	ROUND(SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END), 2) AS ben_total,
-	ROUND(SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ns_total * dc.us_exchange_rate) ELSE rc.ns_total END), 2) AS ns_total,
-	((SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ns_total * dc.us_exchange_rate) ELSE rc.ns_total END))) AS raw_diff
+	ROUND(SUM(rc.ns_total), 2) AS ns_total,
+	((SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total)) AS raw_diff
 FROM
 	prod_repl.core_data_models.revenue_comparison rc
 JOIN prod_repl.core_data_models.dim_currency dc ON
