@@ -1,19 +1,21 @@
-
 with uoc_freshness as (
   select max(data_freshness) as freshness from rm_platform.unit_occupancy_calendar
 ),
-b_load_date as (
+
+building_load_date as (
   select max(load_date) as freshness from flatbook.buildings
-)
-,
-u as (
-  select uoc.* from rm_platform.unit_occupancy_calendar uoc where
-      uoc.data_freshness = (select freshness from uoc_freshness)
+),
+
+uoc_dataset as (
+  select uoc.*
+  from rm_platform.unit_occupancy_calendar uoc
+  where 1=1
+    and uoc.data_freshness = (select freshness from uoc_freshness)
     and uoc.data_freshness >= current_date - 1
     and uoc.br_count in (0,1,2,3,4,5)
     and uoc.target_date <= '2020-12-31'
-)
-,
+),
+
 aggregation_table as (
   select
     u.data_freshness::date as snapshot_date,
@@ -28,12 +30,13 @@ aggregation_table as (
     sum(u.availability_t_0) as total_availability_t_0,
     sum(u.occupancy_t_1) as total_occupancy_t_1,
     sum(u.availability_t_1) as total_availability_t_1
-  from u
+  from uoc_dataset u
       join flatbook.buildings b on u.building_id = b.id
-    and b.load_date = (select freshness from b_load_date)
+    and b.load_date = (select freshness from building_load_date)
   where 1=1
   group by 6, 2, 3, 5, 4, 7, 1
 ),
+
 occ_pickup as (
   select
     snapshot_date,
@@ -47,10 +50,11 @@ occ_pickup as (
     total_availability_t_0 as t_0_availability,
     round((case when total_availability_t_0 > 0 then total_occupancy_t_0::real / total_availability_t_0 else 0 end)::numeric,4)*100 as t_0,
     round((case when total_availability_t_1 > 0 then total_occupancy_t_1::real / total_availability_t_1 else 0 end)::numeric,4)*100 as t_1
-from aggregation_table
-where target_date <= '2020-12-31'
-  and br_count in (0,1,2,3,4,5)
-) ,
+  from aggregation_table
+  where target_date <= '2020-12-31'
+    and br_count in (0,1,2,3,4,5)
+),
+
 pickup_overview as (
   select
     p.target_date,
@@ -63,9 +67,9 @@ pickup_overview as (
     p.br_count,
     p.t_0 as occ,
     (p.t_0 - p.t_1) as t1_pickup
-from occ_pickup p
-)
-,
+  from occ_pickup p
+),
+
 factorized as (
   select p.target_date,
     p.snapshot_date,
@@ -78,10 +82,10 @@ factorized as (
     p.t1_pickup,
     o.price_factor
   from pickup_overview p
-    join rm_platform.occupancy_multiplier o on p.city_id = o.city_id
+  join rm_platform.occupancy_multiplier o on p.city_id = o.city_id
        and (p.occ >= (o.or_lower*100) and p.occ < (o.or_upper*100))
-)
-,
+),
+
 price_overview as (
   select
     f.target_date,
@@ -99,24 +103,24 @@ price_overview as (
     f.occ,
     round((v.price_change_lower + (v.price_change_upper - v.price_change_lower)/(v.pickup_upper - v.pickup_lower)*(f.t1_pickup-v.pickup_lower))*f.price_factor,4) as price_change
   from factorized f
-    join rm_platform.price_velocity_automation v on f.city = v.city
+  join rm_platform.price_velocity_automation v on f.city = v.city
       and f.unit_count >= v.segment_size_lower
       and f.unit_count <= v.segment_size_upper
       and f.dba >= v.dba_lower
       and f.dba <= v.dba_upper
       and f.t1_pickup>= v.pickup_lower
       and f.t1_pickup <= v.pickup_upper
-)
-,
+),
+
 current_price as (
   select
     dp.unit_id,
     dp.price_dt as target_date,
     dp.price
   from flatbook.date_pricings dp
-   where dp.load_date = (select max(load_date) from flatbook.date_pricings)
-)
-,
+  where dp.load_date = (select max(load_date) from flatbook.date_pricings)
+),
+
 available_units as (
   select
       c.name as city,
@@ -136,7 +140,7 @@ available_units as (
   where
       o.data_freshness = (select freshness from uoc_freshness)
       and u.load_date = (select max(load_date) from flatbook.units)
-      and b.load_date = (select freshness from b_load_date)
+      and b.load_date = (select freshness from building_load_date)
       and c.load_date = (select max(load_date) from flatbook.cities)
       and o.occupancy_t_0 = 0
       and o.availability_t_0 = 1
@@ -145,8 +149,8 @@ available_units as (
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
       and u.corporate_sales_booking = false
-)
-,
+),
+
 prices as (
 select
   a.unit_id,
@@ -158,9 +162,9 @@ select
   a.br_count,
   a.internal_ref
 from available_units a
-   join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
-  and a.price > 0
- )
+join price_overview p on a.target_date = p.target_date and a.internal_ref = p.internal_ref and a.br_count = p.br_count
+where a.price > 0
+)
 
 select
   p.unit_id,
