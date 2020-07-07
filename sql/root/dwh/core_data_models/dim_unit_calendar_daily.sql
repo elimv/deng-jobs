@@ -116,8 +116,8 @@ GROUP BY 1,2,3,4,5,7,8,9,10)
 
 select
 sd.*
-,count(CASE WHEN (date >= convert_timezone('UTC', timezone, bookable_at::timestamp_ntz)::date)
-            AND (date_status_derived in ('st_booked','st_available')) THEN date END) over (partition by unit_id order by date) as days_on_str
+,,sum(CASE WHEN (date >= convert_timezone('UTC', timezone, bookable_at::timestamp_ntz)::date)
+            AND (date_status_derived in ('st_booked','st_available')) THEN 1 else 0 END) over (partition by unit_id order by date) as days_on_str
 from status_derived sd
 left join {{ref('dim_unit')}} du on sd.unit_id=du.id
 
