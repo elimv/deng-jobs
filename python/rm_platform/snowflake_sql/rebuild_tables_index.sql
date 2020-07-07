@@ -7,4 +7,12 @@ commit;
 drop index rm_platform.idx_tor_snapshot_city_prop;
 create index idx_tor_snapshot_city_prop on rm_platform.target_occ_rate (target_date desc, city_id, property_size);
 commit;
-
+drop index rm_platform.idx_cpra_building_bedroom;
+create index idx_cpra_building_bedroom on rm_platform.comp_price_ratio_automation (br_count, building_internal_ref);
+commit;
+drop index rm_platform.idx_pva_city;
+create index idx_pva_city on rm_platform.price_velocity_automation (city, city_id);
+commit;
+drop index rm_platform.idx_om_city;
+create index idx_om_city on rm_platform.occupancy_multiplier (city, city_id);
+commit;
