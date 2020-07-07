@@ -172,7 +172,6 @@ sql_extract = [
         'ref_folder': 'rm_platform_price_reduction_1',
         'extract_sql': 'rds_sql/rmp_price_reduction_1.sql',
         'rds_target': 'rm_platform.price_reduction_1',
-        'load_column': 'load_date',
         'source_dataset': 'Price Velocity Automation, Occupancy Multiplier, Occupancy Calendars, flatbook-date pricing,unit, cities, buildings '
     }
 ]
@@ -190,7 +189,6 @@ for entry in sql_extract:
     s3_file_key = s3_path + '/' + file_name
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']
-    load_field = entry['load_column']
     source = entry['source_dataset']
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
