@@ -21,8 +21,6 @@ COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "TRUNCATE TABLE ONLY {} CASCADE"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
-INSERT_QUERY_SQL = "INSERT INTO {} ({})"
-INSERT_SQL = "insert into {} select * from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -14 "
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
@@ -137,7 +135,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             RMP_RDS.execute(DELETE_CURR_DATE_SQL.format(target_table))
             RMP_RDS.execute("commit;")
             LOG.info("Deleted last synced records (CURRENT_DATE) from target table: " + target_table)
-            RMP_RDS.execute(INSERT_SQL.format(target_table, staging_table))
+            RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
             RMP_RDS.execute("commit;")
             LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
             LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(source, target_table, staging_table))
