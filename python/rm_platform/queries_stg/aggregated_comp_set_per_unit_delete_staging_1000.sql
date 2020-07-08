@@ -1,1 +1,0 @@
-truncate table dwh_dev.staging.aggregated_comp_set_per_unit_1000 ;

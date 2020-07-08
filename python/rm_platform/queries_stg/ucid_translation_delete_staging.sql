@@ -1,1 +1,0 @@
-truncate table dwh_dev.staging.ucid_translation ;

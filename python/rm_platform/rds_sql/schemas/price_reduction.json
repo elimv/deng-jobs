@@ -6,6 +6,7 @@
     ["unit_id", "number"],
     ["target_date", "date"],
     ["price", "number"],
+    ["from_price", "number"],
     ["city_id", "number"],
     ["building_id", "number"],
     ["br_count", "number"],

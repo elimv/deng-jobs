@@ -1,1 +1,0 @@
-create or replace table dwh_dev.staging.unit_occupancy_calendar like rm_platform_staging.rm_platform.unit_occupancy_calendar ;

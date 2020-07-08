@@ -1,1 +1,0 @@
-create or replace table dwh_dev.staging.occupancy_snapshots like rm_platform_staging.rm_platform.occupancy_snapshots ;
