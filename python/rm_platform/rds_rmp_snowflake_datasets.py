@@ -247,6 +247,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_covid_booking_progress',
         'extract_sql': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
         'rds_target': 'rm_platform.covid_booking_progress'
+    },
+    {
+        'dwh_table': 'rm_platform.availability_change_automation',
+        'ref_folder': 'rm_platform_availability_change_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_availability_change_automation.sql',
+        'rds_target': 'rm_platform.availability_change_automation'
     }
 ]
 

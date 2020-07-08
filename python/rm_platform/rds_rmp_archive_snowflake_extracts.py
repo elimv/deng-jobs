@@ -84,6 +84,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
         'table': 'covid_booking_progress'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_availability_change_automation.sql',
+        'table': 'availability_change_automation'
     }
 ]
 

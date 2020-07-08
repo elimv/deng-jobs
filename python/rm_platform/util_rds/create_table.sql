@@ -1045,3 +1045,15 @@ create table rm_platform.covid_booking_progress
     booking_pct	numeric,
     property_size	text
 );
+
+create table rm_platform.availability_change_automation
+(
+    unbooked_room_min numeric(38,0),
+    unbooked_room_max numeric(38,0),
+    dba_lower numeric(38,0),
+    dba_upper numeric(38,0),
+    bookable_delta_lower numeric(38,0),
+    bookable_delta_upper numeric(38,0),
+    price_change_lower numeric(38,2),
+    price_change_upper numeric(38,2)
+);
