@@ -90,9 +90,9 @@ SELECT DISTINCT
     ,-1 * sum(nvl(f.str_channel_commission,0)) as str_channel_commission --discounts and channel commission are negative amounts
     ,-1 * sum(nvl(f.str_discounts,0)) as str_discounts
     ,sum(nvl(f.str_cancelled_stay,0)) as str_cancelled_stay
-    ,sum(nvl(f.str_cancellation_voucher_stay,0)) as str_cancellation_voucher_stay
+    ,-1 * sum(nvl(f.str_cancellation_voucher_stay,0)) as str_cancellation_voucher_stay
     ,sum(nvl(c.str_cancelled,0)) as str_cancelled
-    ,sum(nvl(c.str_cancellation_voucher,0)) as str_cancellation_voucher
+    ,-1 * sum(nvl(c.str_cancellation_voucher,0)) as str_cancellation_voucher
     ,sum(nvl(f.str_base,0) + nvl(f.str_discounts,0)) as str_net
     ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0)) as str_total
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0) + nvl(f.ltr_discounts,0)) as ltr_base
@@ -101,9 +101,9 @@ SELECT DISTINCT
     ,-1 * sum(nvl(f.ltr_channel_commission,0)) as ltr_channel_commission
     ,-1 * sum(nvl(f.ltr_discounts,0)) as ltr_discounts
     ,sum(nvl(f.ltr_cancelled_stay,0)) as ltr_cancelled_stay
-    ,sum(nvl(f.ltr_cancellation_voucher_stay,0)) as ltr_cancellation_voucher_stay
+    ,-1 * sum(nvl(f.ltr_cancellation_voucher_stay,0)) as ltr_cancellation_voucher_stay
     ,sum(nvl(c.ltr_cancelled,0)) as ltr_cancelled
-    ,sum(nvl(c.ltr_cancellation_voucher,0)) as ltr_cancellation_voucher
+    ,-1 * sum(nvl(c.ltr_cancellation_voucher,0)) as ltr_cancellation_voucher
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_discounts,0)) as ltr_net
     ,sum(nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as ltr_total
     ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0) + nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as total_rev
