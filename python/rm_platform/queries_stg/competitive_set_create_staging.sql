@@ -1,1 +1,0 @@
-create or replace table dwh_dev.staging.competitive_set like rm_platform_staging.rm_platform.competitive_set ;
