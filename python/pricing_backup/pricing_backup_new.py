@@ -21,9 +21,7 @@ if __name__ == '__main__':
                           password=os.environ['SNOWFLAKE_PASSWORD'],
                           warehouse='PROD_ETL',
                           account='yq44389.us-east-1',
-                          role='PROD_WRITEREAD',
-                          database='dwh',
-                          schema='dashboards')
+                          role='PROD_WRITEREAD')
 
     today = date.today()
     formatted_today = today.strftime("%Y-%m-%d")

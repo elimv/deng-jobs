@@ -299,7 +299,7 @@ def upload_file(file_name, bucket, object_name=None):
 
 if __name__ == "__main__":
 
-    bucket_name = 'bookingcom-data'
+    bucket_name = os.getenv('REVIEW_BUCKET') # 'bookingcom-data'
 
     args = parser.parse_args()
     if args.start_date:
