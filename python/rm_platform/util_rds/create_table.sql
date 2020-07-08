@@ -1024,11 +1024,12 @@ create table rm_platform.price_velocity_automation
     price_change_upper numeric(38,2)
 );
 
-create table rm_platform.price_reduction
+create table rm_platform.price_reduction_1
 (
     unit_id	numeric(38,0),
     target_date date,
     price numeric(38,0),
+    from_price numeric(38,0),
     city_id numeric(38,0),
     building_id numeric(38,0),
     br_count numeric(38,0),

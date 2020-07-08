@@ -19,6 +19,11 @@ create index idx_ch_target_date_city_neighborhood on rm_platform.compset_histori
 create index idx_ch_bedroom_guest on rm_platform.compset_historic (max_guests, bedrooms);
 create index idx_an_city on rm_platform.airdna_neighborhood (city);
 create index idx_bp_target_date_unit on rm_platform.booking_prob (target_date desc, unit_id);
+create index idx_cpra_building_bedroom on rm_platform.comp_price_ratio_automation (br_count, building_internal_ref);
+create index idx_pva_city on rm_platform.price_velocity_automation (city, city_id);
+create index idx_om_city on rm_platform.occupancy_multiplier (city, city_id);
+create index idx_pr_1_city_building_bed on rm_platform.price_reduction_1 (city_id, building_id, br_count);
+create index idx_pr_1_load on rm_platform.price_reduction_1 (load_date desc);
 
 --schema: flatbook
 create index idx_dp_unit_price_dt on flatbook.date_pricings (unit_id, price_dt);
