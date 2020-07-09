@@ -547,13 +547,13 @@ lease_inquiry_data as (
       SELECT
    case when ml.start_dt = ml.end_dt then 0 
        when ml.state not in ('completed','rented','dead') then 0
-        when l.lease_inquiry_id is null then 0
-        else coalesce(l.amount,0) end/ case when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
+        else coalesce(l.amount,ml.rent_paid, 0) end/ case when l.lease_inquiry_id is null then datediff('day',ml.start_dt, ml.end_dt) 
+             when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1), coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
              else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) end
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1), coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt)) end
           as daily_rate,
-    case when l.lease_inquiry_id is null then 1
+    case when l.lease_inquiry_id is null then datediff('day',ml.start_dt, ml.end_dt)
     when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
              coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
              else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
@@ -562,15 +562,14 @@ lease_inquiry_data as (
     coalesce(ml.rent_paid,0) as total_lease_amount,
     sum(coalesce(l.tax,0)) over (partition by ml.id) as total_lease_taxes,
     case when ml.state not in ('completed','rented','dead') then 0 
-         when l.lease_inquiry_id is null then 0
-         else coalesce(l.amount,0) end as net_amount_foreign,
+         else coalesce(l.amount,ml.rent_paid,0) end as net_amount_foreign,
     ml.currency as currency_code,
     null as master_lease_id,
     ml.id as inquiry_id,
     ml.start_dt as  check_in_dt,
     ml.end_dt as  check_out_dt,
     ml.unit_id,
-    l.category as item_type,
+    coalesce(l.category,'none') as item_type,
     concat(ml.id, l.flex_leases_payer_id) as item_id,
     row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date asc) as schedule_order,
     row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date desc) as reverse_schedule_order,
