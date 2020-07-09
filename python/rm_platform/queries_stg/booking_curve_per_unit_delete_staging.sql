@@ -1,1 +1,0 @@
-truncate table dwh_dev.staging.booking_curve_per_unit ;

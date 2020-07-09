@@ -1,1 +1,0 @@
-create or replace table dwh_dev.staging.yoy_airdna_occupancy_change like rm_platform_staging.rm_platform.yoy_airdna_occupancy_change ;

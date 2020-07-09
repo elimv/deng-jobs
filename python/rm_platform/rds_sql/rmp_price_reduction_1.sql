@@ -108,8 +108,8 @@ price_overview as (
       and f.unit_count <= v.segment_size_upper
       and f.dba >= v.dba_lower
       and f.dba <= v.dba_upper
-      and f.t1_pickup>= v.pickup_lower
-      and f.t1_pickup <= v.pickup_upper
+      and f.t1_pickup >= v.pickup_lower
+      and f.t1_pickup < v.pickup_upper
 ),
 
 current_price as (

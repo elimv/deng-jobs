@@ -42,6 +42,6 @@
         1 as distance_miles
     from sub_totals
     join prod_repl.dashboards.units_derived pub on sub_totals.unit_id = pub.id
-    join rm_platform.prod_sync.date_pricings dp on sub_totals.unit_id = dp.unit_id and  sub_totals.target_date = dp.price_dt
+    join prod_repl.flatbook.date_pricings dp on sub_totals.unit_id = dp.unit_id and  sub_totals.target_date = dp.price_dt
     join rm_platform.rm_platform.unit_occupancy_calendar uoc on uoc.unit_id=sub_totals.unit_id and uoc.target_date=sub_totals.target_date
     )

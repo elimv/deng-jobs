@@ -1,1 +1,0 @@
-truncate table rm_platform_staging.rm_platform.aggregated_comp_set_per_unit ;
