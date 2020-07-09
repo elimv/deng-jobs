@@ -15,7 +15,7 @@
 			sha1(concat(address_adj, concat(units_derived.city, concat(units.br_count, units.sleeps)))) as location_id
 		from rm_platform.rm_platform.active_units
 		join prod_repl.dashboards.units_derived on active_units.unit_id = units_derived.id
-		join rm_platform.prod_sync.units using (id)
+		join prod_repl.flatbook.units using (id)
 		group by
 			units_derived.city,
 			address_adj,
@@ -58,7 +58,7 @@
 		                and datediff(day, pl.last_scraped_date, current_date ) < 30 -- We skip dead comparables
 		                and pl.amenities is not null --We skip properties without amenities informations
 		                and pl.property_id like 'ab-%'
-		            left join rm_platform.prod_sync.units is_sonder
+		            left join prod_repl.flatbook.units is_sonder
 		            	on pl.property_id = concat('ab-',cast(is_sonder.airbnb_id as string))
 		            where is_sonder.id is null
 		          ) raw_distances
