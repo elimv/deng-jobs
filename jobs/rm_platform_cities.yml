@@ -17,7 +17,9 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: rm_platform_airdna_cities
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target rmp_rmp  --profiles-dir .dbt"'
+      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target rmp_rmp \
+      --vars ''rmp_database: {{ env.rmp_db }}'' --vars ''rmp_prod_sync_database: {{ env.rmp_prod_sync_db }}''  \
+      --profiles-dir .dbt"'
   execution_order:
     - rm_platform_airdna_cities
   env:
