@@ -1,0 +1,28 @@
+dag:
+  dag_args:
+    dag_name: booking_curve_health_scores
+    scheduler_interval: '50 */11 * * *'
+    description: "Feeds into YM Dashboards Booking Curves : Run every 12 hours"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+  default_args:
+    owner : Yield Management
+    retries: 2
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: True
+    email:
+      - arpit.vyas@sonder.com
+      - saif.mehyar@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: create_booking_curve_health_scores
+      command: '/bin/bash -c "cd python/ym && python booking_curve_health_scores.py"'
+  execution_order:
+    - create_booking_curve_health_scores
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - RMP_DB: RM_PLATFORM
+    - S3_BUCKET: sonder-datalake-prod
+    - D_ENG_MONITOR: DWH.DATA_JOB_MONITORING.YM_DATASETS
+    - CONFIG_ENV: prod
