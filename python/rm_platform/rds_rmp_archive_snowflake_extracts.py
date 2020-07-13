@@ -18,8 +18,8 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='rm_platform',
                       schema='rds_sync')
 
-STAGING_DB = "rm_platform_dev"
-TARGET_DB = "rm_platform"
+STAGING_DB = os.get('STAGING_DB') #"rm_platform_dev"
+TARGET_DB = os.get('TARGET_DB') #"rm_platform"
 DB_SCHEMA = "rds_sync"
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"

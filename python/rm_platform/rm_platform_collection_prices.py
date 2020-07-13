@@ -4,6 +4,9 @@ from util import Util
 
 LOG = Util.get_logger(__name__)
 
+rmp_database = os.getenv('RMP_DATABASE')
+staging_database = os.getenv('STAGING_DB')
+
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
@@ -14,7 +17,7 @@ RMP = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
-                      database='rm_platform',
+                      database=rmp_database,
                       schema='rm_platform')
 
 CREATE_TABLE_SQL = "CREATE OR REPLACE TABLE {} LIKE {} "
@@ -26,10 +29,10 @@ DELETE_RECORDS_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
 
 table = [
     {
-        'staging_db': 'dwh_dev',
-        'staging_schema': 'staging',
+        'staging_db': staging_database, #'dwh_dev',
+        'staging_schema': 'rmp_staging',
         'sql_query': 'queries/collection_prices.sql',
-        'target_db': 'rm_platform',
+        'target_db': rmp_database,
         'target_schema': 'rm_platform',
         'table': 'collection_prices'
     }

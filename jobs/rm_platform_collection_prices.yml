@@ -22,4 +22,6 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - RMP_DATABASE:
+    - STAGING_DB:
     - CONFIG_ENV: {{ env.config_env }}

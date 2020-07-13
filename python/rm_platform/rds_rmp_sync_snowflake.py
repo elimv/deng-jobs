@@ -13,11 +13,11 @@ from aws_hook import AwsHook
 s3_hook = S3Hook()
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST = os.getenv('RMP_RDS_HOST') # "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = "sonder_pricing_production"
+RMP_RDS_DB = os.getenv('RMP_RDS_DB') #"sonder_pricing_production"
 SF_SYNC_SCHEMA = "rds_sync"
 SF_STAGING_DB = "rm_platform_dev"
 SF_TARGET_DB = "rm_platform"
@@ -31,9 +31,9 @@ execution_date = datetime.now().strftime("%Y-%m-%d")
 
 RMP_RDS = PostgresHook(login=RMP_RDS_USER,
                        password=RMP_RDS_PASSWORD,
-                       host=RMP_RDS_HOST_PROD,
+                       host=RMP_RDS_HOST,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_PROD)
+                       schema=RMP_RDS_DB)
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],

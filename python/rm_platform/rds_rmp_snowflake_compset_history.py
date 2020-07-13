@@ -10,11 +10,11 @@ import shutil
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST = os.getenv('RMP_RDS_HOST') # "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
 RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = "sonder_pricing_production"
+RMP_RDS_DB = os.getenv('RMP_RDS_DB') #"sonder_pricing_production"
 RMP_STAGING_SCHEMA = "staging"
 S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_snowflake_to_rds"
@@ -35,9 +35,9 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
 
 RMP_RDS = PostgresHook(login=RMP_RDS_USER,
                        password=RMP_RDS_PASSWORD,
-                       host=RMP_RDS_HOST_PROD,
+                       host=RMP_RDS_HOST,
                        port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB_PROD)
+                       schema=RMP_RDS_DB)
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:

@@ -34,4 +34,9 @@ dag:
     - PRICING_DB_PASSWORD
     - FLATBOOK_DB_USER
     - FLATBOOK_DB_PASSWORD
+    - FLATBOOK_RDS_HOST: {{ env.flatbook_rds_host }}
+    - FLATBOOK_RDS_DB: {{ env.flatbook_rds_db }}
+    - RMP_RDS_HOST: {{ env.rmp_rds_host}}
+    - RMP_RDS_DB: {{ env.rmp_rds_db }}
+    - S3_BUCKET: {{ env.s3_bucket }}
     - CONFIG_ENV: {{ env.config_env }}

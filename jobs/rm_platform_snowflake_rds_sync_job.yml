@@ -41,4 +41,11 @@ dag:
     - SNOWFLAKE_PASSWORD
     - PRICING_DB_USER
     - PRICING_DB_PASSWORD
+    - FLATBOOK_RDS_HOST: {{ env.flatbook_rds_host }}
+    - FLATBOOK_RDS_DB: {{ env.flatbook_rds_db }}
+    - RMP_RDS_HOST: {{ env.rmp_rds_host}}
+    - RMP_RDS_DB: {{ env.rmp_rds_db }}
+    - S3_BUCKET: {{ env.s3_bucket }}
+    - STAGING_DB: {{ env.staging_db }}
+    - TARGET_DB: {{ env.target_db }}
     - CONFIG_ENV: {{ env.config_env }}
