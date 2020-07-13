@@ -1,0 +1,17 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "hold_adjustment",
+  "columns": [
+    ["unit_id", "number"],
+    ["target_date", "date"],
+    ["bookable_days_t1", "number"],
+    ["price", "number"],
+    ["from_price", "number"],
+    ["city_id", "number"],
+    ["building_id", "number"],
+    ["br_count", "number"],
+    ["internal_ref", "varchar"],
+    ["load_date", "date"]
+  ]
+}

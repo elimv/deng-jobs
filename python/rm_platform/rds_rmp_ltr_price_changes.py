@@ -7,15 +7,17 @@ from os.path import isfile, join, exists
 from postgres_hook import PostgresHook
 from datetime import datetime
 
-s3_hook = S3Hook()
-LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
-RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = "sonder_pricing_production"
+RMP_RDS_HOST_PROD = str(os.getenv('RMP_RDS_DB_HOST'))
+RMP_RDS_DB_PROD = str(os.getenv('RMP_RDS_DB_NAME'))
+S3_BUCKET = str(os.getenv('S3_BUCKET'))
+d_eng_monitor = str(os.getenv('D_ENG_MONITOR'))
+
+s3_hook = S3Hook()
+LOG = Util.get_logger(__name__)
+RMP_RDS_PORT = "5432"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-prod"
 S3_FOLDER = "rm_platform_rds_sql_transform"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
@@ -25,7 +27,7 @@ INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 DELETE_SQL = "DELETE FROM {} WHERE {} = CURRENT_DATE::DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE {} < CURRENT_DATE -14 "
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
-INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -74,10 +76,11 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-    LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(source, target_table, staging_table))
-    RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(source, target_table, staging_table))
+    _insert_table_load_stat_sql = INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, source, target_table, staging_table)
+    LOG.info("Executing...  %s", _insert_table_load_stat_sql)
+    RMP_RDS.execute(_insert_table_load_stat_sql)
     RMP_RDS.execute("commit;")
-    LOG.info("Table load stats captured...")
+    LOG.info("Table load stats captured... " + str(d_eng_monitor))
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Truncated RDS staging table: " + staging_table)
