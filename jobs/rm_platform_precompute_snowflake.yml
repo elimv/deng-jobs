@@ -59,4 +59,7 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - RMP_DATABASE: {{ env.rmp_database }}
+    - DWH_DATABASE: {{ env.dwh_database }}
+    - PROD_REPL_DATABASE: {{ env.prod_repl_database }}
     - CONFIG_ENV: {{ env.config_env }}
