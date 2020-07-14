@@ -9,18 +9,23 @@ import fnmatch
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
 execution_date = datetime.now().strftime("%Y-%m-%d")
-FLATBOOK_RDS_HOST = os.getenv('FLATBOOK_RDS_HOST') #"flatbook-master.db.eng.sonder.com"
-FLATBOOK_RDS_PORT = "5432"
+
 FLATBOOK_RDS_USER_PROD = os.getenv('FLATBOOK_DB_USER')
 FLATBOOK_RDS_PASSWORD_PROD = os.getenv('FLATBOOK_DB_PASSWORD')
-FLATBOOK_RDS_DB = os.getenv('FLATBOOK_RDS_DB') #"***REMOVED***"
-RMP_RDS_HOST = os.getenv('RMP_RDS_HOST') #"sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
-RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.getenv('PRICING_DB_USER')
 RMP_RDS_PASSWORD = os.getenv('PRICING_DB_PASSWORD')
-RMP_RDS_DB = os.getenv('RMP_RDS_DB')  #"sonder_pricing_production"
+
+FLATBOOK_RDS_HOST = str(os.getenv('FLATBOOK_DB_HOST'))
+RMP_RDS_HOST = str(os.getenv('RMP_RDS_DB_HOST'))
+FLATBOOK_RDS_DB = str(os.getenv('FLATBOOK_DB_NAME'))
+RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
+S3_BUCKET = str(os.getenv('S3_BUCKET'))
+d_eng_monitor = str(os.getenv('D_ENG_MONITOR'))
+
+FLATBOOK_RDS_PORT = "5432"
+RMP_RDS_PORT = "5432"
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = os.getenv('S3_BUCKET') #"sonder-datalake-prod"
+
 S3_FOLDER = "rm_platform_sync_rds_flatbook"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 COPY_TO_SQL = "COPY ({}) TO STDOUT DELIMITER '|' CSV HEADER"
@@ -29,7 +34,7 @@ INSERT_SQL = "insert into {} select *, current_date as load_date from {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE "
 DELETE_RETENTION_SQL = "DELETE FROM {} WHERE LOAD_DATE < CURRENT_DATE -1 "
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
-INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 
 RMP = PostgresHook(login=RMP_RDS_USER,
                    password=RMP_RDS_PASSWORD,
@@ -43,10 +48,12 @@ FLTBK = PostgresHook(login=FLATBOOK_RDS_USER_PROD,
                      port=FLATBOOK_RDS_PORT,
                      schema=FLATBOOK_RDS_DB)
 
+
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
 
 def _delete_local_file(path_to_file):
     if os.path.exists(path_to_file):
@@ -54,6 +61,7 @@ def _delete_local_file(path_to_file):
     else:
         LOG.info("The file " + path_to_file + " doesn't exist...")
     LOG.info("Deleted " + path_to_file + " from local...")
+
 
 def _load_file_to_s3(dir,s3_loc):
     if exists(dir) == True:
@@ -74,6 +82,7 @@ def _load_file_to_s3(dir,s3_loc):
                 continue
     else:
         LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
+
 
 def move_file_to_archive_s3(source_bucket_key,
                             destination_bucket_keys,
@@ -104,6 +113,7 @@ def move_file_to_archive_s3(source_bucket_key,
     LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
     return response
 
+
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
     file_name = s3_location.split("/")[-1]
@@ -115,6 +125,7 @@ def _query_rds_write_to_s3(query, s3_location):
     LOG.info("CSV output generated as: " + file_path)
     _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
     _delete_local_file(path_to_file=file_path)
+
 
 def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     s3_bucket = s3_detail.split("/")[0]
@@ -153,10 +164,10 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             RMP.execute(INSERT_SQL.format(target_table, staging_table))
             RMP.execute("commit;")
             LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-            LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['rds_flatbook'], target_table, staging_table))
-            RMP.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['rds_flatbook'], target_table, staging_table))
+            LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, entry['rds_flatbook'], target_table, staging_table))
+            RMP.execute(INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, entry['rds_flatbook'], target_table, staging_table))
             RMP.execute("commit;")
-            LOG.info("Table load stats captured...")
+            LOG.info("Table load stats captured... " + str(d_eng_monitor))
             RMP.execute(TRUNCATE_SQL.format(staging_table))
             RMP.execute("commit;")
             LOG.info("Truncated RDS staging table: " + staging_table)
@@ -173,6 +184,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
+
 rds_table_sync = [
     {
         'rds_flatbook': 'public.date_pricings',
@@ -181,8 +193,6 @@ rds_table_sync = [
         'rds_rmp': 'flatbook.date_pricings'
     }
 ]
-
-
 
 for entry in rds_table_sync:
     LOG.info("Starting sync of RDS Flatbook table " + entry['rds_flatbook'] + " to RDS RM-Platform, Date: " + execution_date)

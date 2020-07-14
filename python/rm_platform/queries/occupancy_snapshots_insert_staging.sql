@@ -14,9 +14,9 @@
         internal_holds.id as internal_holds_id,
         lease_inquiries.id as lease_inquiries_id,
         case when inquiries.type in ('EmployeeInquiry', 'CorporateInquiry', 'PartnerInquiry') then 1 else 0 end as internal_inquiry,
-        case when internal_holds_id is null and lease_inquiries_id is null and
+        case when internal_holds_id is null and
                   dt >= availability_start_dt and internal_inquiry = 0 then 1 else 0 end as day_available,
-        case when inquiries_id is not null and day_available
+        case when (inquiries_id is not null or lease_inquiries_id is not null) and day_available = 1
                 then 1 else 0 end as day_booked,
         current_date::date as snapshot_date
     from   (select dt

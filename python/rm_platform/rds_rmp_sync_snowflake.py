@@ -200,6 +200,13 @@ sql_extract = [
         'load_column': 'load_date'
     },
     {
+        'ref_folder': 'rds_snowflake_sync_hold_adjustment',
+        'extract_sql': 'rds_sql/rds_snowflake_hold_adjustment.sql',
+        'schema': 'rds_sql/schemas/hold_adjustment.json',
+        'rds_source': 'rm_platform.hold_adjustment',
+        'load_column': 'load_date'
+    },
+    {
         'ref_folder': 'rds_snowflake_sync_rates',
         'extract_sql': 'rds_sql/rds_public_rates.sql',
         'schema': 'rds_sql/schemas/rates.json',

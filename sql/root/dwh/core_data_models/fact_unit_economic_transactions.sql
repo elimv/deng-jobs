@@ -49,7 +49,7 @@
 
   SELECT DISTINCT -- STR Data from Revenue Refactor
       f.primary_key
-    , case when i.state = 'dead' then i.cancelled_date::timestamp_ntz
+    , case when i.state = 'dead' then coalesce(i.cancelled_date::timestamp_ntz, f.date::timestamp_ntz)
            else f.date::timestamp_ntz end as date
     , f.date::timestamp_ntz as date_stay
     , f.unit_id
@@ -83,7 +83,7 @@
 
   SELECT DISTINCT 
       l.primary_key
-    , case when i.state = 'dead' then i.cancelled_date::timestamp_ntz
+    , case when i.state = 'dead' then coalesce(i.cancelled_date::timestamp_ntz, l.date::timestamp_ntz)
            else l.date::timestamp_ntz end as date
     , l.date::timestamp_ntz as date_stay
     , l.unit_id

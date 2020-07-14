@@ -3,14 +3,16 @@ staging:
     config_env: dev
     rmp_rds_host: sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_staging
-    flatbook_rds_host: flatbook-master.db.eng.sonder.com
-    flatbook_rds_db: ***REMOVED***
+    flatbook_db_host: flatbook-master.db.eng.sonder.com
+    flatbook_db_name: ***REMOVED***
     s3_bucket: sonder-datalake-dev
+    d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:
     config_env: prod
     rmp_rds_host: sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_production
-    flatbook_rds_host: flatbook-master.db.eng.sonder.com
-    flatbook_rds_db: ***REMOVED***
+    flatbook_db_host: flatbook-master.db.eng.sonder.com
+    flatbook_db_name: ***REMOVED***
     s3_bucket: sonder-datalake-prod
+    d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT

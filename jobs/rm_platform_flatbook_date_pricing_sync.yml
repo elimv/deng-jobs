@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: rm_platform_flatbook_date_pricings_sync
     scheduler_interval: '45 */2 * * *'
-    description: "RM Platform Flatbook RDS date_pricings sync: Run every 2 hours"
+    description: "Sync Flatbook_Source RDS _dataset: date_pricings to RMP-RDS @ 45th-MIN past each 2nd-HR i.e. 12x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -15,10 +15,10 @@ dag:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: rmp_flatbook_rds_date_pricings
+    - task_name: flatbook_rds_date_pricings_to_rmp_rds
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_flatbook_rds_date_pricing.py"'
   execution_order:
-    - rmp_flatbook_rds_date_pricings
+    - flatbook_rds_date_pricings_to_rmp_rds
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
@@ -26,9 +26,11 @@ dag:
     - PRICING_DB_PASSWORD
     - FLATBOOK_DB_USER
     - FLATBOOK_DB_PASSWORD
-    - RMP_RDS_HOST: {{ env.rmp_rds_host}}
-    - RMP_RDS_DB: {{ env.rmp_rds_db }}
+    - FLATBOOK_DB_HOST: {{ env.flatbook_db_host }}
+    - FLATBOOK_DB_NAME: {{ env.flatbook_db_name }}
+    - RMP_RDS_DB_HOST: {{ env.rmp_rds_host}}
+    - RMP_RDS_DB_NAME: {{ env.rmp_rds_db }}
     - S3_BUCKET: {{ env.s3_bucket }}
-    - FLATBOOK_RDS_HOST: {{ env.flatbook_rds_host }}
-    - FLATBOOK_RDS_DB: {{ env.flatbook_rds_db }}
+    - D_ENG_MONITOR : {{ env.d_eng_monitor }}
     - CONFIG_ENV: {{ env.config_env }}
+

@@ -222,7 +222,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,case when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
       else coalesce(iv.last_bill_date,c.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+,case when iv.schedule_order = 1 then i.check_in_dt
+      when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
 ,case when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
@@ -270,7 +271,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(iv.transaction_id,0),'-',coal
 ,case when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(iv.last_bill_date,c.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
       else coalesce(iv.last_bill_date,c.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+,case when iv.schedule_order = 1 then i.check_in_dt
+      when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
 ,case when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
@@ -317,7 +319,7 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 ,bs.reverse_schedule_order
 ,case when bs.bill_date < i.check_in_dt  then i.check_in_dt
       else coalesce(bs.bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,bs.bill_date
+,case when bs.schedule_order = 1 then i.check_in_dt else bs.bill_date end as bill_date
 ,case when coalesce(bs.next_bill_date,bs.bill_date) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       else coalesce(bs.next_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_end_date) end as next_bill_date
 ,'oustanding bill' as invoice_state
@@ -364,7 +366,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coal
 ,case when coalesce(iv.last_bill_date,iv.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(iv.last_bill_date,iv.trandate) >= i.check_out_dt then i.check_in_dt
       else coalesce(iv.last_bill_date,i.check_in_dt, ml.lease_start_date) end as last_bill_date
-,case when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+,case when iv.schedule_order = 1 then i.check_in_dt
+      when iv.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when iv.trandate < i.check_in_dt then i.check_in_dt
       else iv.trandate end as bill_date
 ,case when coalesce(iv.next_bill_date,bs.next_bill_date,iv.trandate) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
@@ -410,7 +413,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(cm.transaction_id,0),'-',coal
 ,case when coalesce(cm.last_bill_date,cm.trandate) < i.check_in_dt then i.check_in_dt
       when coalesce(cm.last_bill_date,cm.trandate) >= i.check_out_dt then i.check_in_dt
       else coalesce(cm.last_bill_date,dateadd('day',-1,i.check_out_dt), ml.lease_start_date) end as last_bill_date
-,case when cm.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
+,case when cm.schedule_order = 1 then i.check_in_dt
+      when cm.trandate >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
       when cm.trandate < i.check_in_dt then i.check_in_dt
       else cm.trandate end as bill_date
 ,case when coalesce(cm.next_bill_date,bs.next_bill_date) >= i.check_out_dt then dateadd('day',-1,i.check_out_dt)
@@ -547,36 +551,37 @@ lease_inquiry_data as (
       SELECT
    case when ml.start_dt = ml.end_dt then 0 
        when ml.state not in ('completed','rented','dead') then 0
-        when l.lease_inquiry_id is null then 0
-        else coalesce(l.amount,0) end/ case when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
+        else coalesce(l.amount,ml.rent_paid, 0) end/ case when l.lease_inquiry_id is null and datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt)) = 0 then 1 
+             when l.lease_inquiry_id is null and datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt)) <> 0 then datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt))
+             when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1), coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt))<= 0 then 1
              else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) end
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1), coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt)) end
           as daily_rate,
-    case when l.lease_inquiry_id is null then 1
-    when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
+    case when l.lease_inquiry_id is null and datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt)) = 0 then 1 
+             when l.lease_inquiry_id is null and datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt)) <> 0 then datediff('day',ml.start_dt, dateadd('day',-1,ml.end_dt))
+             when datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1),coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt)) <= 0 then 1
              else datediff('day',case when l.payment_due_date = ml.end_dt then ml.start_dt else l.payment_due_date end,
-             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id, l.description) order by l.payment_due_date asc),ml.end_dt)) end as days,
+             coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1),coalesce(l.description,'none')) order by l.payment_due_date asc),ml.end_dt)) end as days,
     concat(coalesce(ml.id,0), coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,0), coalesce(l.description,'none'),'-',coalesce(l.payment_due_date,ml.start_dt,'1900-01-01'))::varchar as line_item_id,
     coalesce(ml.rent_paid,0) as total_lease_amount,
     sum(coalesce(l.tax,0)) over (partition by ml.id) as total_lease_taxes,
     case when ml.state not in ('completed','rented','dead') then 0 
-         when l.lease_inquiry_id is null then 0
-         else coalesce(l.amount,0) end as net_amount_foreign,
+         else coalesce(l.amount,ml.rent_paid,0) end as net_amount_foreign,
     ml.currency as currency_code,
     null as master_lease_id,
     ml.id as inquiry_id,
     ml.start_dt as  check_in_dt,
     ml.end_dt as  check_out_dt,
     ml.unit_id,
-    l.category as item_type,
+    coalesce(l.category,'rent') as item_type,
     concat(ml.id, l.flex_leases_payer_id) as item_id,
     row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date asc) as schedule_order,
     row_number() over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date desc) as reverse_schedule_order,
     case when datediff('day',l.payment_due_date, ml.end_dt) <=1 then l.payment_due_date else coalesce(lead(l.payment_due_date,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date desc),ml.start_dt) end as last_bill_date,
     case when l.payment_due_date = ml.end_dt then ml.start_dt else coalesce(l.payment_due_date,ml.start_dt) end as bill_date,
-    coalesce(lead(l.payment_due_date::timestamp_ntz,1) over (partition by concat(ml.id, l.category, l.flex_leases_payer_id,l.description) order by l.payment_due_date asc),
+    coalesce(lead(l.payment_due_date::timestamp_ntz,1) over (partition by concat(ml.id, coalesce(l.category,'none'), coalesce(l.flex_leases_payer_id,1),coalesce(l.description,'none')) order by l.payment_due_date asc),
       dateadd('day',-1,ml.end_dt::timestamp_ntz)) as next_bill_date,
     'closed' as invoice_state,
     ml.account_id as guest_account_id,
