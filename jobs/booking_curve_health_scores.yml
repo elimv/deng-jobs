@@ -22,7 +22,7 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - RMP_DB: RM_PLATFORM
-    - S3_BUCKET: sonder-datalake-prod
-    - D_ENG_MONITOR: DWH.DATA_JOB_MONITORING.YM_DATASETS
+    - RMP_DB: {{ env.rmp_db }}
+    - S3_BUCKET: {{ env.s3_bucket }}
+    - D_ENG_MONITOR: {{ env.d_eng_monitor }}
     - CONFIG_ENV: prod
