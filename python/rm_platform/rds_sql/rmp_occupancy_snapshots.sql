@@ -13,7 +13,7 @@ select
     lease_inquiries_id,
     internal_inquiry,
     day_available,
-    (case when inquiries_id is not null or lease_inquiries_id is not null) and day_available = 1 then 1 else 0 end as day_booked,
+    case when (inquiries_id is not null or lease_inquiries_id is not null) and day_available = 1 then 1 else 0 end as day_booked,
     current_date::date as snapshot_date
 from
 (

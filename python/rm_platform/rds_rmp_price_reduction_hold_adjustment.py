@@ -192,6 +192,12 @@ sql_extract = [
         'extract_sql': 'rds_sql/rmp_price_reduction_1.sql',
         'rds_target': 'rm_platform.price_reduction_1',
         'source_dataset': 'Price Velocity Automation, Occupancy Multiplier, Occupancy Calendars, flatbook-date pricing,unit, cities, buildings '
+    },
+    {
+        'ref_folder': 'rm_platform_hold_adjustment',
+        'extract_sql': 'rds_sql/rmp_hold_adjustment.sql',
+        'rds_target': 'rm_platform.hold_adjustment',
+        'source_dataset': 'Unit Occ Cal-Occ Snapshots, Availability Change Automation, flatbook datasets'
     }
 ]
 
