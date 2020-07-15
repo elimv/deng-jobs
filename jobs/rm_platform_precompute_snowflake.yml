@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: rm_platform_snowflake_precompute
     scheduler_interval: '45 17 * * *'
-    description: "RM_Platform Snowflake ETLs, RMP-AirDNA Cities ( ** Replica ** of *** most *** RMP-RDS Tables for YMs & stakeholders) @ Runs 1x daily"
+    description: "RM_Platform Snowflake ETLs, RMP-AirDNA Cities ( Replica of RMP-RDS Tables for YMs & stakeholders ) @ Runs 1x daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering

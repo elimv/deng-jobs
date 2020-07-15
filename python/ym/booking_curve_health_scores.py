@@ -167,7 +167,7 @@ table_names = [
         'clustering_key': 'updated_at'
     },
     {
-        'primary_table': 'health_scores_by_dba_covid',
+        'primary_table': 'health_scores_covid',
         'clustering_key': 'updated_at'
     }
 ]
