@@ -33,4 +33,4 @@ select
  hours_notice_to_book,
  is_test,
  slack_channel_name
-from {{source('rmp_prod_sync', 'cities')}}
+from {{source('flatbook', 'cities')}}
