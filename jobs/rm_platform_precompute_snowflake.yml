@@ -42,8 +42,8 @@ dag:
     - task_name: rm_platform_airdna_cities
       command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target rmp_rmp --profiles-dir .dbt"'
   execution_order:
-    - rm_platform_airdna_cities >> rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
-    - rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
+    - rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
+    - rm_platform_airdna_cities >> rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
