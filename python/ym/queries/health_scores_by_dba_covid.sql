@@ -22,6 +22,7 @@ JOIN (
                 ,datediff('day', snapshot_date, target_date) as dba
             FROM {{rmp_db}}.rm_platform.covid_booking_progress
       ) USING (city, property_size, snapshot_date, dba)
+WHERE snapshot_date = current_timestamp::date
 GROUP BY
     building_id,
     city,
