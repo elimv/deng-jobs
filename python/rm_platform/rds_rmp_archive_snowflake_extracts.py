@@ -2,6 +2,7 @@ import os
 from sonder_snowflake import SonderSnowflake
 from util import Util
 from datetime import datetime
+import jinja2
 
 LOG = Util.get_logger(__name__)
 
@@ -18,14 +19,17 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='rm_platform',
                       schema='rds_sync')
 
-STAGING_DB = os.get('STAGING_DB') #"rm_platform_dev"
-TARGET_DB = os.get('TARGET_DB') #"rm_platform"
+STAGING_DB = str(os.getenv('RMP_DB')) + '_dev'
+TARGET_DB = str(os.getenv('RMP_DB'))
 DB_SCHEMA = "rds_sync"
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE AS LOAD_DATE FROM {} "
 DELETE_CURR_DATE_RECORDS_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
+dwh_db = str(os.getenv('DWH_DB'))
+rmp_db = str(os.getenv('RMP_DB'))
+prod_repl_db = str(os.getenv('PROD_REPL_DB'))
 
 
 table = [
@@ -97,7 +101,7 @@ for entry in table:
     table_name = entry['table']
     staging_table = STAGING_DB + "." + DB_SCHEMA + "." + table_name
     target_table = TARGET_DB + "." + DB_SCHEMA + "." + table_name
-    sql_query = _read_file(dir_path, query_path)
+    sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
     LOG.info("Executing... " + TRUNCATE_TABLE_SQL.format(staging_table))
     DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
     LOG.info("Truncated staging table... " + staging_table)

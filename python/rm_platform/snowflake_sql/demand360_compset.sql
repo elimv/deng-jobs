@@ -19,7 +19,7 @@ select
 	last_update_date,
 	file_ref_datetime_str,
 	dw_load_date
-from dwh.demand360.compset
-where dw_load_date = (select max(dw_load_date) from dwh.demand360.compset)
+from {{ dwh_db }}.demand360.compset
+where dw_load_date = (select max(dw_load_date) from {{ dwh_db }}.demand360.compset)
 
 

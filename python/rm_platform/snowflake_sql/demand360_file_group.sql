@@ -11,7 +11,7 @@ select
 	market_unsold_block,
 	file_ref_datetime_str,
 	dw_load_date
-from dwh.demand360.file_group
-where dw_load_date = (select max(dw_load_date) from dwh.demand360.file_group)
+from {{ dwh_db }}.demand360.file_group
+where dw_load_date = (select max(dw_load_date) from {{ dwh_db }}.demand360.file_group)
 
 

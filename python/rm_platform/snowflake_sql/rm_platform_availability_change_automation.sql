@@ -7,4 +7,4 @@ select
     nvl(bookable_delta_upper,0) as bookable_delta_upper,
     nvl(price_change_lower,0.00) as price_change_lower,
     nvl(price_change_upper,0.00) as price_change_upper
-from rm_platform.rm_platform.availability_change_automation
+from {{ rmp_db }}.rm_platform.availability_change_automation

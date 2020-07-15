@@ -13,4 +13,4 @@ select
     dc_intercept,
     dc_rvalue,
     status
-from rm_platform.ml.booking_prob
+from {{ rmp_db }}.ml.booking_prob

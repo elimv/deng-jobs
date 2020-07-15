@@ -9,4 +9,4 @@ select
     nvl(pickup_upper,0) as pickup_upper,
     nvl(price_change_lower,0) as price_change_lower,
     nvl(price_change_upper,0) as price_change_upper
-from rm_platform.rm_platform.price_velocity_automation
+from {{ rmp_db }}.rm_platform.price_velocity_automation

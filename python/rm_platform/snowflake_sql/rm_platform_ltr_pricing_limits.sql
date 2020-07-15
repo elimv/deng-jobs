@@ -10,4 +10,4 @@ select
     nvl(ym_lower_limit,0) as ym_lower_limit,
     nvl(dba_lower_limit,0) as dba_lower_limit,
     nvl(dba_upper_limit,0) as dba_upper_limit
-from rm_platform.rm_platform.ltr_pricing_limits
+from {{ rmp_db }}.rm_platform.ltr_pricing_limits

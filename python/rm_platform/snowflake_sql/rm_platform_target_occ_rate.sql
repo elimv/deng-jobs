@@ -4,5 +4,5 @@ select
     property_size,
     target_date,
     occ_rate
-from rm_platform.rm_platform.target_occ_rate
+from {{ rmp_db }}.rm_platform.target_occ_rate
 

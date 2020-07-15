@@ -9,5 +9,5 @@ select
     bp_version,
     to_version,
     hs_version
-from rm_platform.rm_platform.health_score_latest
+from {{ rmp_db }}.rm_platform.health_score_latest
 

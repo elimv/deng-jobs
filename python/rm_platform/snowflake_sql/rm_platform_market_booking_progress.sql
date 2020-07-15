@@ -5,6 +5,6 @@ select
     snapshot_date,
     booking_pct,
     property_size
-from rm_platform.rm_platform.market_booking_progress
+from {{ rmp_db }}.rm_platform.market_booking_progress
 where snapshot_date between to_date('2019-01-01') and to_date('2020-12-31')
 

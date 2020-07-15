@@ -5,6 +5,6 @@ select
     snapshot_date,
     booking_pct,
     property_size
-from rm_platform.rm_platform.covid_booking_progress
+from {{ rmp_db }}.rm_platform.covid_booking_progress
 
 

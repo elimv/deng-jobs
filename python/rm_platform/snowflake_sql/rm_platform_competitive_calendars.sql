@@ -11,7 +11,7 @@ select
     pub.internal_ref,
     pub.address_adj as address,
     sha1(concat(address_adj, concat(pub.city, concat(pub.br_count, pro.sleeps)))) as location_id
-from prod_repl.dashboards.units_derived pub
+from {{ prod_repl_db }}.dashboards.units_derived pub
 inner join prod_repl.flatbook_public.units pro on pub.id = pro.id
 where pub.life_status in ('complete','on_boarding')
     and pro.bookable_at is not null
@@ -32,8 +32,8 @@ select
     max(units_derived.currency) as currency,
     sha1(concat(address_adj, concat(units_derived.city, concat(units.br_count, units.sleeps)))) as location_id
 from active_units
-join prod_repl.dashboards.units_derived on active_units.unit_id = units_derived.id
-join prod_repl.flatbook_public.units using (id)
+join {{ prod_repl_db }}.dashboards.units_derived on active_units.unit_id = units_derived.id
+join {{ prod_repl_db }}.flatbook.units using (id)
 group by
     units_derived.city,
     address_adj,
@@ -65,7 +65,7 @@ from (
                 --, f_great_circle_distance(u.lat, u.long, pl.latitude, pl.longitude) as distance_meters
                 ,(2 * 6373000 * ASIN(SQRT(POWER(SIN(RADIANS((pl.latitude - u.lat) / 2)),2) + COS(RADIANS(u.lat)) * COS(RADIANS(pl.latitude)) * POWER(SIN(RADIANS((pl.longitude - u.long) / 2)),2)))) as distance_meters
             from locations_with_coo u
-            join dwh.airdna.daily_properties_new_latest pl
+            join {{ dwh_db }}.airdna.daily_properties_new_latest pl
                 on pl.listing_type = 'Entire home/apt'
                 and u.currency=pl.currency_native
                 and pl.minimum_stay <= 4
@@ -76,7 +76,7 @@ from (
                 and datediff(day, pl.last_scraped_date, current_date ) < 30 -- We skip dead comparables
                 and pl.amenities is not null --We skip properties without amenities informations
                 and pl.property_id like 'ab-%'
-            left join prod_repl.flatbook_public.units is_sonder
+            left join {{ prod_repl_db }}.flatbook.units is_sonder
                 on pl.property_id = concat('ab-',cast(is_sonder.airbnb_id as string))
             where is_sonder.id is null
           ) raw_distances
@@ -125,9 +125,9 @@ select
     max_guests as sleep_count,
     status
 from competitive_set cs join ucid_translation using (sonder_ucid)
-join dwh.airdna.daily_calendars_new_latest cl on airdna_id is not null and airdna_id = cl.property_id
+join {{ dwh_db }}.airdna.daily_calendars_new_latest cl on airdna_id is not null and airdna_id = cl.property_id
     and target_date >= current_date and datediff(day, current_date, target_date) < 366
-join dwh.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_id
+join {{ dwh_db }}.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_id
 )
 
 select
@@ -141,5 +141,5 @@ select
     is_available,
     nvl(price,0) as price
 from competitive_calendars cc
-join prod_repl.flatbook.units u on u.id = cc.unit_id
+join {{ prod_repl_db }}.flatbook.units u on u.id = cc.unit_id
 where status != 'B'

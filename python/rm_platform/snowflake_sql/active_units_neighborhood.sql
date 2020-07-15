@@ -10,4 +10,4 @@ select
 	internal_ref,
 	address,
 	location_id
-from dwh.rategain.active_units_neighborhood
+from {{ dwh_db }}.rategain.active_units_neighborhood

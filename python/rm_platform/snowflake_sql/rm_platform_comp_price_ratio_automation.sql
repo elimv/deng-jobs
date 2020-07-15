@@ -10,4 +10,4 @@ select
     hotel_max_ratio,
     comp_key,
     price_min
-from rm_platform.rm_platform.comp_price_ratio_automation
+from {{ rmp_db }}.rm_platform.comp_price_ratio_automation

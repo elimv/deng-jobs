@@ -16,4 +16,4 @@ select
 	nvl(bookable_at,to_date('1999-12-31')) as bookable_at,
 	approx_dead_date,
 	building_ref_adj
-from prod_repl.dashboards.units_derived
+from {{ prod_repl_db }}.dashboards.units_derived

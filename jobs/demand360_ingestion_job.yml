@@ -32,4 +32,11 @@ dag:
     - SNOWFLAKE_PASSWORD
     - PRICING_DB_USER
     - PRICING_DB_PASSWORD
+    - RMP_RDS_DB_HOST: sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
+    - RMP_RDS_DB_NAME: sonder_pricing_production
+    - S3_BUCKET: sonder-datalake-prod
+    - DWH_DB: dwh
+    - RMP_DB: rm_platform
+    - PROD_REPL_DB: prod_repl
+    - D_ENG_MONITOR: RM_PLATFORM.TABLE_LOAD_STAT
     - CONFIG_ENV: {{ env.config_env }}

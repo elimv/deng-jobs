@@ -28,8 +28,8 @@ select
 	nvl(market_lead_time_31_days,0) as market_lead_time_31_days,
 	file_ref_datetime_str,
 	dw_load_date
-from dwh.demand360.standard_h
+from {{ dwh_db }}.demand360.standard_h
 where 1=1
-and dw_load_date = (select max(dw_load_date) from dwh.demand360.standard_h)
+and dw_load_date = (select max(dw_load_date) from {{ dwh_db }}.demand360.standard_h)
 
 

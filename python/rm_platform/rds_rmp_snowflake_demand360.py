@@ -6,24 +6,29 @@ from s3_hook import S3Hook
 from aws_hook import AwsHook
 import gzip
 import shutil
+import jinja2
 
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = str(os.getenv('RMP_RDS_DB_HOST'))
 RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = "sonder_pricing_production"
+RMP_RDS_DB_PROD = str(os.getenv('RMP_RDS_DB_NAME'))
 RMP_STAGING_SCHEMA = "staging"
-S3_BUCKET = "sonder-datalake-prod"
+S3_BUCKET = str(os.getenv('S3_BUCKET'))
 S3_FOLDER = "rm_platform_snowflake_to_rds"
 COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
-INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO RM_PLATFORM.TABLE_LOAD_STAT (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
 execution_date = datetime.now().strftime("%Y-%m-%d")
+d_eng_monitor = str(os.getenv('D_ENG_MONITOR'))
+dwh_db = str(os.getenv('DWH_DB'))
+rmp_db = str(os.getenv('RMP_DB'))
+prod_repl_db = str(os.getenv('PROD_REPL_DB'))
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -39,10 +44,12 @@ RMP_RDS = PostgresHook(login=RMP_RDS_USER,
                        port=RMP_RDS_PORT,
                        schema=RMP_RDS_DB_PROD)
 
+
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
 
 def _delete_local_file(path_to_file):
     if os.path.exists(path_to_file):
@@ -51,12 +58,14 @@ def _delete_local_file(path_to_file):
         LOG.info("The file " + path_to_file + " doesn't exist...")
     LOG.info("Deleted " + path_to_file + " from local...")
 
+
 def _decompress_gz_file(path_to_file):
     decompressed_file = path_to_file.split(".")[0] + "." + path_to_file.split(".")[1]
     with gzip.open(path_to_file, 'rb') as file_in:
         with open(decompressed_file, 'wb') as file_out:
             shutil.copyfileobj(file_in, file_out)
     LOG.info("Extracted " + decompressed_file + " from " + path_to_file)
+
 
 def move_file_to_archive_s3(source_bucket_key,
                             destination_bucket_keys,
@@ -87,6 +96,7 @@ def move_file_to_archive_s3(source_bucket_key,
     LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
     return response
 
+
 def _unload_query_to_s3(query,
                         s3_key,
                         aws_key_id=aws_creds[0],
@@ -113,6 +123,7 @@ def _unload_query_to_s3(query,
     LOG.info(unload_query)
     DWH.execute(unload_query)
     LOG.info("Unload to S3 complete: s3://" + s3_key)
+
 
 def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     s3_bucket = s3_detail.split("/")[0]
@@ -157,10 +168,11 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             RMP_RDS.execute(INSERT_SQL.format(target_table, staging_table))
             RMP_RDS.execute("commit;")
             LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-            LOG.info("Executing... " + INSERT_TABLE_LOAD_STAT_SQL.format(entry['dwh_table'], target_table, staging_table))
-            RMP_RDS.execute(INSERT_TABLE_LOAD_STAT_SQL.format(entry['dwh_table'], target_table, staging_table))
+            _insert_table_load_stat_sql_d360_rmp_rds = INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, entry['dwh_table'], target_table, staging_table)
+            LOG.info("Executing... %s", _insert_table_load_stat_sql_d360_rmp_rds)
+            RMP_RDS.execute(_insert_table_load_stat_sql_d360_rmp_rds)
             RMP_RDS.execute("commit;")
-            LOG.info("Table load stats captured...")
+            LOG.info("Table load stats captured... " + str(d_eng_monitor))
             RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
             RMP_RDS.execute("commit;")
             LOG.info("Truncated RDS staging table: " + staging_table)
@@ -173,6 +185,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
     LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
+
 
 table_to_sync = [
     {
@@ -214,7 +227,6 @@ table_to_sync = [
 ]
 
 
-
 for entry in table_to_sync:
     LOG.info("Starting sync of " + entry['rds_target'] + " to RDS RM-Platform, Date: " + execution_date)
     s3_folder_ref = execution_date + '/' + entry['ref_folder']
@@ -222,7 +234,7 @@ for entry in table_to_sync:
     namespace, table = entry['dwh_table'].split('.')
     query_path = entry['extract_sql']
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    query_extract = _read_file(dir_path, query_path)
+    query_extract = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
     file_name = namespace + '_' + table + '_' + execution_date
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']

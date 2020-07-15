@@ -1,3 +1,3 @@
 select
  dba
-from dwh.utils.dba_serie_180
+from {{ dwh_db }}.utils.dba_serie_180
