@@ -1,1 +1,1 @@
-create or replace table dwh.staging.aggregated_booking_curve like rm_platform.rm_platform.aggregated_booking_curve ;
+create or replace table {{ dwh_db  }}.staging.aggregated_booking_curve like {{  rmp_db  }}.rm_platform.aggregated_booking_curve ;

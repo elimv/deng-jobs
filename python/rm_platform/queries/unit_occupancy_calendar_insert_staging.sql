@@ -1,4 +1,4 @@
-    insert into dwh.staging.unit_occupancy_calendar
+    insert into {{ dwh_db  }}.staging.unit_occupancy_calendar
     (
     SELECT
         date_list.target_date,
@@ -26,7 +26,7 @@
         data_freshness
     FROM (
           SELECT dt AS target_date, datediff(day, current_date, target_date) as dba, unit_id
-          FROM dwh.utils.dates CROSS JOIN rm_platform.rm_platform.active_units
+          FROM dwh.utils.dates CROSS JOIN {{  rmp_db  }}.rm_platform.active_units
           WHERE dt  >= current_date AND dt <= dateadd(day, 365+15, current_date)
           ) as date_list
     LEFT JOIN
@@ -46,9 +46,9 @@
         SUM(CASE WHEN datediff(day, snapshot_date, current_date) = 14 THEN day_booked::int ELSE NULL END) AS occupancy_t_14,
         SUM(CASE WHEN datediff(day, snapshot_date, current_date) = 14 THEN day_available::int ELSE NULL END) AS availability_t_14,
         MAX(snapshot_date) as data_freshness
-    FROM rm_platform.rm_platform.occupancy_snapshots
+    FROM {{  rmp_db  }}.rm_platform.occupancy_snapshots
     GROUP BY
         unit_id,
         target_date) AS occupancies ON date_list.unit_id = occupancies.unit_id AND date_list.target_date = occupancies.target_date
-    JOIN rm_platform.rm_platform.active_units ON date_list.unit_id = active_units.unit_id
+    JOIN {{  rmp_db  }}.rm_platform.active_units ON date_list.unit_id = active_units.unit_id
     )

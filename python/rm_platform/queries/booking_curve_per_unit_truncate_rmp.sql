@@ -1,1 +1,1 @@
-truncate table rm_platform.rm_platform.booking_curve_per_unit ;
+truncate table {{  rmp_db  }}.rm_platform.booking_curve_per_unit ;

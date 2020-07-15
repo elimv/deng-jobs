@@ -1,1 +1,1 @@
-truncate table rm_platform.rm_platform.active_units ;
+truncate table {{ rmp_db }}.rm_platform.active_units ;

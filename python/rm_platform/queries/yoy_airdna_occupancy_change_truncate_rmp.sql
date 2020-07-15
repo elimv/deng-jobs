@@ -1,1 +1,1 @@
-truncate table rm_platform.rm_platform.yoy_airdna_occupancy_change ;
+truncate table {{  rmp_db  }}.rm_platform.yoy_airdna_occupancy_change ;

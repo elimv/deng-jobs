@@ -1,1 +1,1 @@
-truncate table dwh.staging.competitive_calendars ;
+truncate table {{ dwh_db  }}.staging.competitive_calendars ;

@@ -1,1 +1,1 @@
-truncate table rm_platform.rm_platform.competitive_set ;
+truncate table {{  rmp_db  }}.rm_platform.competitive_set ;

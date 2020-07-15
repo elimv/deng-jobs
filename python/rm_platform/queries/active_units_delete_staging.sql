@@ -1,1 +1,1 @@
-truncate table dwh.staging.active_units ;
+truncate table {{ dwh_db }}.staging.active_units ;

@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.active_units
+    insert into {{ rmp_db }}.rm_platform.active_units
     (
     select
         unit_id,
@@ -11,5 +11,5 @@
         internal_ref,
         address,
         location_id
-    from dwh.staging.active_units
+    from {{ dwh_db }}.staging.active_units
     );

@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.aggregated_booking_curve
+    insert into {{  rmp_db  }}.rm_platform.aggregated_booking_curve
     (
     select
         neighborhood,
@@ -10,5 +10,5 @@
         booking_count,
         unit_count,
         unit_list
-    from dwh.staging.aggregated_booking_curve
+    from {{ dwh_db  }}.staging.aggregated_booking_curve
     );

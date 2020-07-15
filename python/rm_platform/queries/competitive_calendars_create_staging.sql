@@ -1,1 +1,1 @@
-create or replace table dwh.staging.competitive_calendars like rm_platform.rm_platform.competitive_calendars ;
+create or replace table {{ dwh_db  }}.staging.competitive_calendars like {{  rmp_db  }}.rm_platform.competitive_calendars ;

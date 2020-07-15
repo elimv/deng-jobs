@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.aggregated_comp_set
+    insert into {{  rmp_db  }}.rm_platform.aggregated_comp_set
     (
     select
 		to_date(to_date(target_date)::timestamp_ntz) as target_date,
@@ -16,5 +16,5 @@
 		br_count,
 		unit_count,
 		distance_miles
-    from dwh.staging.aggregated_comp_set
+    from {{ dwh_db  }}.staging.aggregated_comp_set
     );

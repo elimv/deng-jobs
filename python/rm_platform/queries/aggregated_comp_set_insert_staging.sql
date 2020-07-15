@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_comp_set
+    insert into {{ dwh_db  }}.staging.aggregated_comp_set
     (
 	with comp_set_pu as
 	(
@@ -20,7 +20,7 @@
 		br_count,
 		count(unit_id) as unit_count,
 		distance_miles
-	from rm_platform.rm_platform.aggregated_comp_set_per_unit
+	from {{  rmp_db  }}.rm_platform.aggregated_comp_set_per_unit
 	group by
 		target_date,
 		neighborhood,

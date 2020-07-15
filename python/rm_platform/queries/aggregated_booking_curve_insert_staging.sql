@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_booking_curve
+    insert into {{ dwh_db  }}.staging.aggregated_booking_curve
     (
       select
             neighborhood,
@@ -10,7 +10,7 @@
             sum(booking_counter) as booking_count,
             count(*) as unit_count,
             listagg(unit_id,';') as unit_list
-      from rm_platform.rm_platform.booking_curve_per_unit
+      from {{  rmp_db  }}.rm_platform.booking_curve_per_unit
       group by
             city,
             city_id,

@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.unit_occupancy_calendar
+    insert into {{  rmp_db  }}.rm_platform.unit_occupancy_calendar
     (
     select
         target_date,
@@ -24,5 +24,5 @@
         occupancy_t_14,
         availability_t_14,
         data_freshness
-    from dwh.staging.unit_occupancy_calendar
+    from {{ dwh_db  }}.staging.unit_occupancy_calendar
     );

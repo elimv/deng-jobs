@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.competitive_set
+    insert into {{  rmp_db  }}.rm_platform.competitive_set
     (
     select
         unit_id,
@@ -6,5 +6,5 @@
         sonder_ucid,
         distance_meters,
         distance_rank
-    from dwh.staging.competitive_set
+    from {{ dwh_db  }}.staging.competitive_set
     );

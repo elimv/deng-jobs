@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.competitive_calendars
+    insert into {{  rmp_db  }}.rm_platform.competitive_calendars
     (
     select
         unit_id,
@@ -14,5 +14,5 @@
         br_count,
         sleep_count,
         status
-    from dwh.staging.competitive_calendars
+    from {{ dwh_db  }}.staging.competitive_calendars
     );

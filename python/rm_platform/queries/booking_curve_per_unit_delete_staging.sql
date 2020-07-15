@@ -1,1 +1,1 @@
-truncate table dwh.staging.booking_curve_per_unit ;
+truncate table {{ dwh_db  }}.staging.booking_curve_per_unit ;

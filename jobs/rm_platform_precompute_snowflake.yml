@@ -27,20 +27,6 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_aggregated_comp_set.py"'
     - task_name: rmp_yoy_airdna_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_yoy_airdna_occupancy_change.py"'
-    - task_name: rmp_prod_sync_buildings
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.buildings --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_cities
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.cities --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_inquiries
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.inquiries --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_internal_holds
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.internal_holds --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_date_pricings
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.date_pricings --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_lease_inquiries
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.lease_inquiries --target rmp_prod_sync  --profiles-dir .dbt"'
-    - task_name: rmp_prod_sync_units
-      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.prod_sync.units --target rmp_prod_sync  --profiles-dir .dbt"'
     - task_name: rmp_active_units
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_active_units.py"'
     - task_name: rmp_booking_curve_inquiries
@@ -55,11 +41,11 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_unit_occupancy_calendar.py"'
   execution_order:
     - rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
-    - rmp_prod_sync_buildings >> rmp_prod_sync_cities >> rmp_prod_sync_inquiries >> rmp_prod_sync_internal_holds >> rmp_prod_sync_date_pricings >> rmp_prod_sync_lease_inquiries >> rmp_prod_sync_units >> rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
+    - rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - RMP_DATABASE: {{ env.rmp_database }}
-    - DWH_DATABASE: {{ env.dwh_database }}
-    - PROD_REPL_DATABASE: {{ env.prod_repl_database }}
+    - RMP_DB: {{ env.rmp_database }}
+    - DWH_DB: {{ env.dwh_database }}
+    - PROD_REPL_DB: {{ env.prod_repl_db }}
     - CONFIG_ENV: {{ env.config_env }}

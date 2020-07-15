@@ -1,4 +1,4 @@
-insert into dwh.staging.yoy_airdna_occupancy_change
+insert into {{ dwh_db  }}.staging.yoy_airdna_occupancy_change
 (
 with airdna_cities as
  (

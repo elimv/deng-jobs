@@ -1,4 +1,4 @@
-    insert into dwh.staging.competitive_calendars
+    insert into {{ dwh_db  }}.staging.competitive_calendars
     (
     select
         unit_id,
@@ -14,7 +14,7 @@
         bedrooms as br_count,
         max_guests as sleep_count,
         status
-    from rm_platform.rm_platform.competitive_set cs join rm_platform.rm_platform.ucid_translation using (sonder_ucid)
+    from {{  rmp_db  }}.rm_platform.competitive_set cs join {{  rmp_db  }}.rm_platform.ucid_translation using (sonder_ucid)
     join dwh.airdna.daily_calendars_new_latest cl on airdna_id is not null and airdna_id = cl.property_id
         and target_date >= current_date and datediff(day, current_date, target_date) < 366
     join dwh.airdna.daily_properties_new_latest pl on pl.property_id = cl.property_id

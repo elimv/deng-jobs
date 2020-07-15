@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.yoy_airdna_occupancy_change
+    insert into {{  rmp_db  }}.rm_platform.yoy_airdna_occupancy_change
     (
     select
          to_date(to_date(snapshot_date)::timestamp_ntz) as snapshot_date,
@@ -10,5 +10,5 @@
          booked_volume,
          bookable_volume,
          yoy_percent_change
-    from dwh.staging.yoy_airdna_occupancy_change
+    from {{ dwh_db  }}.staging.yoy_airdna_occupancy_change
     );

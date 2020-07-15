@@ -1,1 +1,1 @@
-truncate table dwh.staging.aggregated_comp_set ;
+truncate table {{ dwh_db  }}.staging.aggregated_comp_set ;

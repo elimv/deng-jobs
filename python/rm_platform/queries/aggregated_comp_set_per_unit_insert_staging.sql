@@ -1,4 +1,4 @@
-    insert into dwh.staging.aggregated_comp_set_per_unit
+    insert into {{ dwh_db  }}.staging.aggregated_comp_set_per_unit
     (
     select
         unit_id,
@@ -19,7 +19,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_0_2
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_0_2
     UNION ALL
     select
         unit_id,
@@ -40,7 +40,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_0_3
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_0_3
     UNION ALL
     select
         unit_id,
@@ -61,7 +61,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_0_5
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_0_5
     UNION ALL
     select
         unit_id,
@@ -82,7 +82,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_0_75
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_0_75
     UNION ALL
     select
         unit_id,
@@ -103,7 +103,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_1
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_1
     UNION ALL
     select
         unit_id,
@@ -124,7 +124,7 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_3
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_3
     UNION ALL
     select
         unit_id,
@@ -145,5 +145,5 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit_1000
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_1000
     )

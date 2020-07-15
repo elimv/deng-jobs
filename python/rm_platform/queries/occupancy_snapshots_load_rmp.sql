@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.occupancy_snapshots
+    insert into {{  rmp_db  }}.rm_platform.occupancy_snapshots
     (
     select
         target_date,
@@ -17,5 +17,5 @@
         day_available,
         day_booked,
         snapshot_date
-    from dwh.staging.occupancy_snapshots
+    from {{ dwh_db  }}.staging.occupancy_snapshots
     );

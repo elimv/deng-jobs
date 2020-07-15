@@ -1,1 +1,1 @@
-truncate table dwh.staging.ucid_translation ;
+truncate table {{ dwh_db  }}.staging.ucid_translation ;

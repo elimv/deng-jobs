@@ -1,1 +1,1 @@
-    delete from rm_platform.rm_platform.unit_occupancy_calendar where data_freshness = current_date::date ;
+    delete from {{  rmp_db  }}.rm_platform.unit_occupancy_calendar where data_freshness = current_date::date ;

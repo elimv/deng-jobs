@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.aggregated_comp_set_per_unit
+    insert into {{  rmp_db  }}.rm_platform.aggregated_comp_set_per_unit
     (
     select
         unit_id,
@@ -19,5 +19,5 @@
         unit_availability,
         comp_count,
         distance_miles
-    from dwh.staging.aggregated_comp_set_per_unit
+    from {{ dwh_db  }}.staging.aggregated_comp_set_per_unit
     );

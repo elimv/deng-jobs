@@ -1,4 +1,4 @@
-    insert into rm_platform.rm_platform.booking_curve_inquiries
+    insert into {{  rmp_db  }}.rm_platform.booking_curve_inquiries
     (
     select
         unit_id,
@@ -10,5 +10,5 @@
         inquiries_id,
         days_before_start,
         days_before_end
-    from dwh.staging.booking_curve_inquiries
+    from {{ dwh_db  }}.staging.booking_curve_inquiries
     );

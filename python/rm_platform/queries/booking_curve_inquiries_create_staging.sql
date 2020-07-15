@@ -1,1 +1,1 @@
-create or replace table dwh.staging.booking_curve_inquiries like rm_platform.rm_platform.booking_curve_inquiries ;
+create or replace table {{ dwh_db  }}.staging.booking_curve_inquiries like {{  rmp_db  }}.rm_platform.booking_curve_inquiries ;
