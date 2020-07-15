@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: rm_platform_snowflake_precompute
     scheduler_interval: '45 17 * * *'
-    description: "RM Platform Precompute SNOWFLAKE : Run every 4 hours"
+    description: "RM_Platform SNOWFLAKE ETLs, RMP-AirDNA Cities ( *Replica* of *most* RMP-RDS Tables for YMs & stakeholders) @ Runs 1x daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -39,13 +39,17 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_occupancy_snapshots.py"'
     - task_name: rmp_unit_occupancy_calendar
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_unit_occupancy_calendar.py"'
+    - task_name: rm_platform_airdna_cities
+      command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target rmp_rmp \
+            --vars ''rmp_database: {{ env.rmp_db }}'' --vars ''rmp_prod_sync_database: {{ env.rmp_prod_sync_db }}''  \
+            --profiles-dir .dbt"'
   execution_order:
-    - rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
+    - rm_platform_airdna_cities >> rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
     - rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - RMP_DB: {{ env.rmp_database }}
+    - RMP_DB: {{ env.rmp_db }}
     - DWH_DB: {{ env.dwh_database }}
     - PROD_REPL_DB: {{ env.prod_repl_db }}
     - CONFIG_ENV: {{ env.config_env }}
