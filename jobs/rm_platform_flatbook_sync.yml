@@ -26,7 +26,8 @@ dag:
     - task_name: price_reduction_and_hold_adjustment_rds_transform
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_price_reduction_hold_adjustment.py"'
   execution_order:
-    - flatbook_rds_source_sync >> booking_curves_rds_transform >> occupancy_rates_rds_transform >> ltr_price_changes_rds_transform >> price_reduction_and_hold_adjustment_rds_transform
+    - flatbook_rds_source_sync >> booking_curves_rds_transform >> occupancy_rates_rds_transform >> ltr_price_changes_rds_transform
+    - occupancy_rates_rds_transform >> price_reduction_and_hold_adjustment_rds_transform
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

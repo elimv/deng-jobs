@@ -13,7 +13,6 @@ dag:
     email:
       - david.kang@sonder.com
       - dhruv.tyagi@sonder.com
-      - khris.rino@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: rm_platform_airdna_cities
