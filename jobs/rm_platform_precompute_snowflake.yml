@@ -41,7 +41,7 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_unit_occupancy_calendar.py"'
     - task_name: rm_platform_airdna_cities
       command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target rmp_rmp \
-            --vars ''rmp_database: {{ env.rmp_db }}'' --vars ''rmp_prod_sync_database: {{ env.rmp_prod_sync_db }}''  \
+            --vars ''rmp_db: {{ env.rmp_db }}'' --vars ''rmp_prod_sync_database: {{ env.rmp_prod_sync_db }}''  \
             --profiles-dir .dbt"'
   execution_order:
     - rm_platform_airdna_cities >> rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
