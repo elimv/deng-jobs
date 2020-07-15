@@ -6,8 +6,10 @@ staging:
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-datalake-dev
-    staging_db: rm_platform_dev
-    target_db:  rm_platform_staging
+    dwh_db: dwh_dev
+    rmp_db: rm_platform_staging
+    prod_repl_db: prod_repl_dev
+    d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:
     config_env: prod
@@ -16,5 +18,7 @@ production:
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-datalake-prod
-    staging_db: rm_platform_staging
-    target_db:  rm_platform
+    dwh_db: dwh
+    rmp_db: rm_platform
+    prod_repl_db: prod_repl
+    d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
