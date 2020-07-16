@@ -1,10 +1,12 @@
 ---
 staging:
     config_env: dev
-    STAGING_DB: rm_platform_staging
-    RMP_DATABASE: rm_platform_staging
+    rmp_database: rm_platform_dev
+    dwh_database: dwh_dev
+    prod_repl_db: prod_repl
 
 production:
     config_env: prod
-    STAGING_DB: rm_platform
-    RMP_DATABASE: rm_platform
+    rmp_database: rm_platform
+    dwh_database: dwh
+    prod_repl_db: prod_repl

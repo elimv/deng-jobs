@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: rm_platform_collection_prices
     scheduler_interval: '35 */6 * * *'
-    description: "RM Platform Collection Prices : Run every 6 hours"
+    description: "RM Platform Collection Prices @ Run every 6 hours i.e. 4x daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -22,6 +22,7 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - RMP_DATABASE:
-    - STAGING_DB:
+    - RMP_DB: {{ env.rmp_database }}
+    - DWH_DB: {{ env.dwh_database }}
+    - PROD_REPL_DB: {{ env.prod_repl_db }}
     - CONFIG_ENV: {{ env.config_env }}

@@ -4,11 +4,11 @@ staging:
     rmp_db: rm_platform_staging
     dwh_database: dwh_dev
     prod_repl_db: prod_repl_dev
-    target: rmp_stg_rmp
+    dbt_target: rmp_stg_rmp
 
 production:
     config_env: prod
     rmp_db: rm_platform
     dwh_database: dwh
     prod_repl_db: prod_repl
-    target: rmp_rmp
+    dbt_target: rmp_rmp
