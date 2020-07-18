@@ -22,7 +22,8 @@ JOIN (
                 ,datediff('day', snapshot_date, target_date) as dba
             FROM {{rmp_db}}.rm_platform.covid_booking_progress
       ) USING (city, property_size, snapshot_date, dba)
-WHERE snapshot_date = current_timestamp::date
+WHERE snapshot_date::date = current_timestamp::date and
+      updated_at::date = (select max(updated_at::date) from {{rmp_db}}.rm_platform.hsbdc_staging)
 GROUP BY
     building_id,
     city,
