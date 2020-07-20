@@ -1,0 +1,23 @@
+dag:
+  dag_args:
+    dag_name: aws_test
+    scheduler_interval: '30 8 * * *' # run every 5 hours
+    description: "test the aws cred"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Money Team
+    page_on_failure: False
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: True
+    email:
+      - joe.zhou@sonder.com
+  tasks:
+    - task_name: run_dbt
+      command: '/bin/bash -c "cd python/monitoring && python test.py"'
+  execution_order:
+    - run_dbt
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
