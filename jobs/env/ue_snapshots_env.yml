@@ -1,6 +1,10 @@
 ---
 staging:
     config_env: dev
+    target_env: prod_repl_dev
+    schema_name: dashboards
 
 production:
     config_env: prod
+    target_env: prod_repl
+    schema_name: dashboards

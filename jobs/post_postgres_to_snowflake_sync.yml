@@ -20,7 +20,7 @@ dag:
       - joe.zhou@sonder.com
   tasks:
     - task_name: run_dbt
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }}  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - run_dbt
   env:

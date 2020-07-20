@@ -68,15 +68,15 @@ FROM prod_repl.flatbook.dates d
     , type
     , check_in_dt::timestamp_ntz::date as check_in_dt
     , check_out_dt::timestamp_ntz::date as check_out_dt
-    FROM prod_repl.flatbook.inquiries i
-      LEFT JOIN prod_repl.flatbook.units u on u.id = i.unit_id
+    FROM flatbook.inquiries i
+      LEFT JOIN flatbook.units u on u.id = i.unit_id
     WHERE i.state = 'booked'
   ) i on i.unit_id = u.id and ((d.date >= i.check_in_dt) AND (d.date < i.check_out_dt))
   LEFT JOIN (
     SELECT
     'lt_booked'::varchar as status
     , *
-    FROM prod_repl.flatbook.lease_inquiries
+    FROM flatbook.lease_inquiries
     WHERE state in ('completed','rented')
   ) li on li.unit_id = u.id and d.date >= li.start_dt AND d.date < li.end_dt
   LEFT JOIN (
@@ -89,9 +89,9 @@ FROM prod_repl.flatbook.dates d
     , ih.state
     , ih.internal_hold_type_id
     , iht.name
-    FROM prod_repl.flatbook.internal_holds ih
-      LEFT JOIN prod_repl.flatbook.units u on u.id = ih.unit_id
-      LEFT JOIN prod_repl.flatbook.internal_hold_types iht on iht.id = ih.internal_hold_type_id
+    FROM flatbook.internal_holds ih
+      LEFT JOIN flatbook.units u on u.id = ih.unit_id
+      LEFT JOIN flatbook.internal_hold_types iht on iht.id = ih.internal_hold_type_id
     WHERE ih.state = 'live' and ih.internal_hold_type_id <> 5
   ) ih on ih.unit_id = u.id and ((d.date >= ih.start_at) AND (d.date <= (ih.end_at - 1)))
 WHERE d.date BETWEEN '2013-01-01' AND '2035-12-31'

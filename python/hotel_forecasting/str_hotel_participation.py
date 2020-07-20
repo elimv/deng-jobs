@@ -14,7 +14,7 @@ from s3_hook import S3Hook
 from sonder_snowflake import SonderSnowflake
 
 
-dwh_snowflake = SonderSnowflake(database='thirdpary',
+dwh_snowflake = SonderSnowflake(database='thirdparty',
 								schema='str',
 								user=os.getenv('SNOWFLAKE_USER'),
 								password=os.getenv("SNOWFLAKE_PASSWORD"))

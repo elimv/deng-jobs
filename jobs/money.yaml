@@ -14,7 +14,7 @@ dag:
       - cedric.guillemette@sonder.com
   tasks:
     - task_name: run_dbt
-      command: '/bin/bash -c "cd sql && dbt run -m {{ model_name }} --target revenue  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m {{ env.model_name }} --target revenue --vars ''database: {{ env.database }}'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - run_dbt
   env:

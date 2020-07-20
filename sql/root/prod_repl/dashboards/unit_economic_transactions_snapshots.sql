@@ -21,9 +21,9 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      FROM prod_repl.flatbook.let_entries
-        LEFT JOIN (SELECT id, type FROM  prod_repl.flatbook.inquiries) i on i.id = inquiry_id
-        LEFT JOIN prod_repl.flatbook.daily_booking_revenues cr on
+      FROM flatbook.let_entries
+        LEFT JOIN (SELECT id, type FROM  flatbook.inquiries) i on i.id = inquiry_id
+        LEFT JOIN flatbook.daily_booking_revenues cr on
           cr.booking_id = let_entries.inquiry_id
           AND cr.booking_revenue_date = let_entries.date
           AND (let_entries.tx_type = 'Revenue' and let_entries.category = 'booking' and revenue_taxes_excluded = let_entries.amount)
@@ -54,8 +54,8 @@ WITH FINANCIALS AS (
       , currency
       , asset_type
       , flex_lease_id
-      FROM prod_repl.flatbook.let_entries
-        LEFT JOIN (SELECT id, type FROM  prod_repl.flatbook.inquiries) i on i.id = inquiry_id
+      FROM flatbook.let_entries
+        LEFT JOIN (SELECT id, type FROM  flatbook.inquiries) i on i.id = inquiry_id
       WHERE COALESCE(amount_type,'') <> 'forecast'
         AND COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
         AND subcategory in ('rent')
@@ -78,19 +78,19 @@ WITH FINANCIALS AS (
       , i.quote_currency
       , null
       , null
-      FROM prod_repl.flatbook.flatbook_charges fc
-        LEFT JOIN prod_repl.flatbook.flatbook_refunds fr on fr.flatbook_charge_id = fc.id
-        LEFT JOIN prod_repl.flatbook.inquiries i on i.id = fc.inquiry_id
-        LEFT JOIN prod_repl.flatbook.units u on u.id = i.unit_id
-        LEFT JOIN prod_repl.flatbook.sources on sources.id = u.source_id
-        LEFT JOIN prod_repl.flatbook.cities on cities.id = u.city_id
-        LEFT JOIN prod_repl.flatbook.rental_sites rs on rs.id = i.rental_site_id
+      FROM flatbook.flatbook_charges fc
+        LEFT JOIN flatbook.flatbook_refunds fr on fr.flatbook_charge_id = fc.id
+        LEFT JOIN flatbook.inquiries i on i.id = fc.inquiry_id
+        LEFT JOIN flatbook.units u on u.id = i.unit_id
+        LEFT JOIN flatbook.sources on sources.id = u.source_id
+        LEFT JOIN flatbook.cities on cities.id = u.city_id
+        LEFT JOIN flatbook.rental_sites rs on rs.id = i.rental_site_id
         LEFT JOIN (
           SELECT
           auditable_id as inquiry_id
           , max(audits.created_at)::date as max_date
-          FROM prod_repl.flatbook.audits
-          LEFT JOIN prod_repl.flatbook.inquiries i on i.id = audits.auditable_id
+          FROM flatbook.audits
+          LEFT JOIN flatbook.inquiries i on i.id = audits.auditable_id
           WHERE auditable_type = 'Inquiry'
           AND i.state = 'dead'
           GROUP BY 1) cancellation_date on cancellation_date.inquiry_id = fc.inquiry_id
@@ -116,8 +116,8 @@ WITH FINANCIALS AS (
         , i.quote_currency
         , null::text
         , null::bigint
-      FROM prod_repl.flatbook.daily_booking_revenues dbr
-        LEFT JOIN prod_repl.flatbook.inquiries i on i.id = dbr.booking_id
+      FROM flatbook.daily_booking_revenues dbr
+        LEFT JOIN flatbook.inquiries i on i.id = dbr.booking_id
         WHERE COALESCE(i.type,'') not in ('EmployeeInquiry','PartnerInquiry')
 
   ),
@@ -141,13 +141,13 @@ ue_trx as (
     , COALESCE(lac,FALSE) as is_lac
     , asset_type
   FROM financials f
-    LEFT JOIN  prod_repl.flatbook.units u on u.id = f.unit_id
+    LEFT JOIN  flatbook.units u on u.id = f.unit_id
 )
   SELECT
   ue_trx.*
   , round(ue_trx.amount_native*1.0/COALESCE(fx.rate,1)*1.0,4)::real as amount_usd
   , to_date('{{ (modules.datetime.datetime.now() - modules.datetime.timedelta(days=1)).strftime("%Y%m%d")}}', 'YYYYMMDD') as snapshot_date
   FROM ue_trx
-  LEFT JOIN prod_repl.utils.currency_exchange fx on (case when ue_trx.date <= current_date
+  LEFT JOIN utils.currency_exchange fx on (case when ue_trx.date <= current_date
     then fx.base = ue_trx.currency and fx.target = 'USD' and ue_trx.date = fx.dt
     else fx.base = ue_trx.currency and fx.target = 'USD' and current_date = fx.dt end)

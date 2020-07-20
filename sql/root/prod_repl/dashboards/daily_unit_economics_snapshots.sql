@@ -27,7 +27,7 @@ WITH ue_financials AS (
 				, SUM(CASE WHEN tx_type = 'Expense' and is_lac = false AND subcategory in ('electricity', 'gas', 'water', 'internet') THEN amount_usd END) as utilities
 			, SUM(CASE WHEN is_lac = false THEN amount_usd END) as contribution
 		FROM dashboards.unit_economic_transactions ue_trx
-		LEFT JOIN (select id, corporate_sales_booking from prod_repl.flatbook.units) u on u.id = ue_trx.unit_id
+		LEFT JOIN (select id, corporate_sales_booking from flatbook.units) u on u.id = ue_trx.unit_id
 		GROUP BY 1,2
 	)
 
@@ -64,7 +64,7 @@ WITH ue_financials AS (
 			else uc.date_status end as date_status_adj
 	, uc.date_status_old
 	FROM dashboards.unit_calendars uc
-        LEFT JOIN (select id, corporate_sales_booking from prod_repl.flatbook.units) u on u.id = uc.unit_id
+        LEFT JOIN (select id, corporate_sales_booking from flatbook.units) u on u.id = uc.unit_id
 		LEFT JOIN ue_financials f on f.unit_id = uc.unit_id and f.date = uc.date
 	WHERE ((contribution is not null) OR (date_status is not null))
 	ORDER BY 2,1
