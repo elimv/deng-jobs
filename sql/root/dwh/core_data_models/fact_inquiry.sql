@@ -54,6 +54,7 @@ LEFT JOIN {{source('flatbook','cities')}} c ON u.city_id = c.id
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id and lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON str.rental_site_id = r.id
 LEFT JOIN dead_inquiry di ON di.inquiry_id=str.id
+WHERE c.name not ilike 'north pole'
 
 {% if is_incremental() %}
 WHERE str.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})
@@ -100,6 +101,7 @@ LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
 ON ltr.id = ml.inquiry_id
 
 WHERE ltr.id <> 8744 --open asana task to resolve this.  It's an error from a hotel takeover data migration.
+AND c.name not ilike 'north pole'
 
 {% if is_incremental() %}
 and ltr.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})

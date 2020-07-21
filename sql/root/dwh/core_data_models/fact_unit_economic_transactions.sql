@@ -44,6 +44,7 @@
   and coalesce(li.link_to_documents,'') = ''
   and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
   and ((i.state <> 'dead' and ueh.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt)) or i.state = 'dead')
+  and i.city not ilike 'north pole'
 
   UNION ALL
 

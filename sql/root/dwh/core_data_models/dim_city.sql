@@ -15,3 +15,4 @@ id
 ,timezone
 ,currency as currency_code
 FROM {{source('flatbook', 'cities')}}
+where name not ilike 'north pole'
