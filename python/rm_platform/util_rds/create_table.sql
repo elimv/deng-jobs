@@ -1005,6 +1005,8 @@ create table rm_platform.occupancy_multiplier
 (
     city_id numeric(38,0),
     city text,
+    segment_size_lower numeric(38,0),
+    segment_size_upper numeric(38,0),
     or_lower numeric(38,2),
     or_upper numeric(38,2),
     price_factor numeric(38,2)

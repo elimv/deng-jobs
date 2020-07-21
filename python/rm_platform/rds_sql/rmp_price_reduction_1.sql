@@ -84,6 +84,8 @@ factorized as (
   from pickup_overview p
   join rm_platform.occupancy_multiplier o on p.city_id = o.city_id
        and (p.occ >= (o.or_lower*100) and p.occ < (o.or_upper*100))
+       and p.unit_count >= o.segment_size_lower
+       and p.unit_count <= o.segment_size_upper
 ),
 
 price_overview as (
