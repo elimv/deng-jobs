@@ -67,7 +67,7 @@ SELECT DISTINCT
       WHEN ((d.date >= r.check_in_dt) AND (d.date < r.check_out_dt)) and coalesce(r.inquiry_type,'') = 'EmployeeInquiry' THEN 'Employee' 
       WHEN u.bookable_at is null and u.final_guest_ready_date is null and ih.status is null then 'not available'
       WHEN d.date < coalesce(convert_timezone('UTC',timezone, bookable_at::timestamp_ntz)::date, u.final_guest_ready_date) and ih.status is null then 'not available' 
-      WHEN d.date > least(coalesce(u.availability_end_date,u.dead_date),
+      WHEN d.date >= least(coalesce(u.availability_end_date,u.dead_date),
                              coalesce(u.dead_date,u.availability_end_date)) and ih.status is null then 'not available' END
       , ih.status
       , 'available'
