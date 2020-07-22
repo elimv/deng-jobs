@@ -89,6 +89,7 @@ where dc.date is null
     and li._fivetran_deleted = FALSE
     and lit._fivetran_deleted = FALSE
     and invoice_state <> 'pending'
+    and c.name not ilike 'north pole'
 
 UNION ALL-- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
 
@@ -134,6 +135,7 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     and lit._fivetran_deleted = FALSE
     and (br.state in ('closed', 'approved') or br.state is null)
     and rri.state <> 'pending' and rci.state <> 'pending'
+    and c.name not ilike 'north pole'
 
 UNION ALL-- cancellation vouchers are currently issued through a seperate system and manually redeemed.  They're also at a higher grain, therefore need to be handled through their own CTE.
 
@@ -207,6 +209,7 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     and rri.state <> 'pending' and rpi.state <> 'pending'
     and i.booked_at IS NOT NULL
     AND lit.id = 21
+    and c.name not ilike 'north pole'
 
 UNION ALL
 
@@ -256,6 +259,7 @@ UNION ALL
     and rri.state <> 'pending' and rpi.state <> 'pending' and rci.state <> 'pending'
     and i.booked_at IS NOT NULL
     AND lit.id = 21
+    and c.name not ilike 'north pole'
 
     UNION ALL
 

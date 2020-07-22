@@ -66,6 +66,7 @@ LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_i
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
 LEFT JOIN dead d on d.auditable_id = u.id
+WHERE c.name not ilike 'north pole'
 
 
 
