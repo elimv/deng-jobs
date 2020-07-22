@@ -380,7 +380,7 @@ class IncrementalSync :
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema,
-                        data=tabulate(df1, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
+                        data=tabulate(df1, headers='keys', tablefmt='plain')))
 
                     check_diff_prod = 'select id, created_at from {table} where id in ({id_list})'.format(
                         table=table, id_list=','.join([str(x) for x in diff1]))
@@ -389,7 +389,7 @@ class IncrementalSync :
                     df1_prod['created_at'] = df1_prod['created_at'].apply(lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
                     self.LOG.info('check_diff_prod = {sql}'.format(sql=check_diff_prod))
                     self.LOG.info('In Prod table\n{data}'.format(
-                        data=tabulate(df1_prod, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
+                        data=tabulate(df1_prod, headers='keys', tablefmt='plain')))
 
 
                     details['source_only'] = df1.to_dict()
@@ -416,7 +416,7 @@ class IncrementalSync :
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema,
-                        data=tabulate(df2, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
+                        data=tabulate(df2, headers='keys', tablefmt='plain')))
 
                     details['target_only'] = df2.to_dict()
 
