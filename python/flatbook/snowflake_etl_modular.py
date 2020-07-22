@@ -50,7 +50,7 @@ def finish_up(start_time, sync_results):
     # sync complete, grant permissions
     grant_permissions()
 
-    # Now done merging, insert data into prod_2_flatbook_sync
+    # insert data into prod_2_flatbook_sync
     end_time = datetime.utcnow()
     insert_sql = """insert into {DB}.{SCHEMA}.prod_2_flatbook_sync select '{job_start_time}', '{job_end_time}', 
                     '{SOURCE_DATABASE}.{SOURCE_SCHEMA}', '{TARGET_DATABASE}.{TARGET_SCHEMA}', 'complete', parse_json('{MESSAGE}') """.format(

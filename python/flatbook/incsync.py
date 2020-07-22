@@ -361,13 +361,16 @@ class IncrementalSync :
 
 
                 if len(diff1) > 0:
+                    if len(diff1) > 16384:
+                        self.LOG.info('Data in source but not in target exceeds 16384.')
+
                     self.LOG.info('In source but not in target = {list}'.format(list=diff1))
                     # If in source, but not target. This could be because the _fivetran_synced time is
                     # later than the max_sync_time
                     check_diff_sql = 'select id, _FIVETRAN_SYNCED, _FIVETRAN_DELETED, created_at from ' \
                                      '{SOURCE_DATABASE}.{SOURCE_SCHEMA}.{TABLE} where id in ({id_list})'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema, TABLE=table.upper(),
-                        id_list=','.join([str(x) for x in diff1])
+                        id_list=','.join([str(x) for x in diff1[:16384]])
                     )
 
                     df1 = self.snowflake.query_to_df(check_diff_sql)
@@ -377,7 +380,7 @@ class IncrementalSync :
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema,
-                        data=tabulate(df1, headers='keys', tablefmt='fancy_grid')))
+                        data=tabulate(df1, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
 
                     check_diff_prod = 'select id, created_at from {table} where id in ({id_list})'.format(
                         table=table, id_list=','.join([str(x) for x in diff1]))
@@ -386,19 +389,22 @@ class IncrementalSync :
                     df1_prod['created_at'] = df1_prod['created_at'].apply(lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
                     self.LOG.info('check_diff_prod = {sql}'.format(sql=check_diff_prod))
                     self.LOG.info('In Prod table\n{data}'.format(
-                        data=tabulate(df1_prod, headers='keys', tablefmt='fancy_grid')))
+                        data=tabulate(df1_prod, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
 
 
                     details['source_only'] = df1.to_dict()
                     details['prod_only'] = df1_prod.to_dict()
 
                 if len(diff2) > 0:
+                    if len(diff2) > 16384:
+                        self.LOG.info('Data in target but not in source exceeds 16384.')
+
                     self.LOG.info('In target but not in source = {list}'.format(list=diff2))
                     # If in target, but not source, then check if it's deleted since last sync
                     check_diff_sql = 'select id, _FIVETRAN_SYNCED, _FIVETRAN_DELETED, created_at from ' \
                                      '{SOURCE_DATABASE}.{SOURCE_SCHEMA}.{TABLE} where id in ({id_list})'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema, TABLE=table.upper(),
-                        id_list=','.join([str(x) for x in diff2])
+                        id_list=','.join([str(x) for x in diff2[:16384]])
                     )
 
                     df2 = self.snowflake.query_to_df(check_diff_sql)
@@ -410,7 +416,7 @@ class IncrementalSync :
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
                         SOURCE_DATABASE=self.source_database, SOURCE_SCHEMA=self.source_schema,
-                        data=tabulate(df2, headers='keys', tablefmt='fancy_grid')))
+                        data=tabulate(df2, headers='keys', tablefmt='fancy_grid').decode('UTF-8')))
 
                     details['target_only'] = df2.to_dict()
 
