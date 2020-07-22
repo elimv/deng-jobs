@@ -1,4 +1,10 @@
-{{config(materialized='table')}}
+{{
+    config(
+        materialized="table",
+        schema="staging",
+        post_hook=["alter table {{this}} swap with core_data_models.{{this.table}}"]
+    )
+}}
 
 SELECT
     concat(du.unit_id, date_trunc('month', date)) as primary_key,
