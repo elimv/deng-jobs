@@ -1,4 +1,10 @@
-{{config(materialized='table')}}
+{{
+    config(
+        materialized="table",
+        schema="staging",
+        post_hook=["alter table {{this}} swap with core_data_models.{{this.table}}"]
+    )
+}}
 
 WITH  contract as -- This block of code finds only the most recent rent contract (lease) information to join to the units table below
   (SELECT
