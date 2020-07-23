@@ -108,14 +108,25 @@ workflows:
           path: .
           region: AWS_REGION_ENV_VAR_NAME
           extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1}
-          repo: ${CIRCLE_BRANCH}/deng-jobs
+          repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:             
             - build_and_test    
           filters:              
             branches:           
-              only:
-                - master
-                - staging
+              only: staging
+      - aws-ecr/build-and-push-image:
+          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          dockerfile: Dockerfile
+          path: .
+          region: AWS_REGION_ENV_VAR_NAME
+          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1}
+          repo: production/deng-jobs
+          tag: ${CIRCLE_SHA1}
+          requires:
+            - build_and_test
+          filters:
+            branches:
+              only: master
 
 
