@@ -362,9 +362,9 @@ class IncrementalSync :
 
                 if len(diff1) > 0:
                     if len(diff1) > 16384:
-                        self.LOG.info('Data in source but not in target exceeds 16384.')
+                        self.LOG.info('Data in prod flatbook but not in snowflake exceeds 16384.')
 
-                    self.LOG.info('In source but not in target = {list}'.format(list=diff1))
+                    self.LOG.info('In prod flatbook but not in snowflake = {list}'.format(list=diff1))
                     # If in source, but not target. This could be because the _fivetran_synced time is
                     # later than the max_sync_time
                     check_diff_sql = 'select id, _FIVETRAN_SYNCED, _FIVETRAN_DELETED, created_at from ' \
