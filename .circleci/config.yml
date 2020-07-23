@@ -53,6 +53,7 @@ jobs:
             elif [ "${CIRCLE_BRANCH}" == "master" ];
             then
                 echo "In production"
+                aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
             fi
 
   deploy_dbt_docs_to_s3:                                                         
