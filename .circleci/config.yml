@@ -22,7 +22,7 @@ jobs:
             then
                python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
                python deng-jobs/validate_yml.py
-            elif [ "${CIRCLE_BRAMCH}" == "master" ];
+            elif [ "${CIRCLE_BRANCH}" == "master" ];
             then
                python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env production --git_sha ${CIRCLE_SHA1}
                python deng-jobs/validate_yml.py
