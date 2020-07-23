@@ -11,8 +11,8 @@ import jinja2
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = str(os.getenv('RMP_RDS_DB_HOST'))
-RMP_RDS_DB_PROD = str(os.getenv('RMP_RDS_DB_NAME'))
+RMP_RDS_HOST = str(os.getenv('RMP_RDS_DB_HOST'))
+RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
 RMP_RDS_PORT = "5432"

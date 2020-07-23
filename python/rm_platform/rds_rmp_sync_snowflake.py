@@ -13,11 +13,11 @@ from aws_hook import AwsHook
 s3_hook = S3Hook()
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = str(os.getenv('RMP_RDS_DB_HOST'))
+RMP_RDS_HOST = str(os.getenv('RMP_RDS_DB_HOST'))
 RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
-RMP_RDS_DB_PROD = str(os.getenv('RMP_RDS_DB_NAME'))
+RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
 SF_SYNC_SCHEMA = "rds_sync"
 SF_STAGING_DB = str(os.getenv('RMP_DB')) + '_dev'
 SF_TARGET_DB = str(os.getenv('RMP_DB'))
