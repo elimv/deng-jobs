@@ -1,6 +1,8 @@
 ---
 staging:
     config_env: dev
+    review_bucket: bookingcom-data
 
 production:
     config_env: prod
+    review_bucket: bookingcom-data

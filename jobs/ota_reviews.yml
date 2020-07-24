@@ -25,4 +25,5 @@ dag:
     - BOOKINGCOM_AUTH_PASSWORD
     - BOOKINGCOM_PROXY_USER
     - BOOKINGCOM_PROXY_PASSWORD
+    - REVIEW_BUCKET: {{ env.review_bucket }}
     - CONFIG_ENV: {{ env.config_env }}
