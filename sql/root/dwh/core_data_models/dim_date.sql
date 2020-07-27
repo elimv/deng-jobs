@@ -1,7 +1,8 @@
 {{
     config(
         materialized='incremental',
-        unique_key='date' 
+        unique_key='date',
+        schema = "staging" 
     )
 }}
 

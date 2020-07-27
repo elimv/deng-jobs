@@ -1,7 +1,8 @@
 {{
     config(
         materialized='incremental',
-        unique_key='payment_structure_id'
+        unique_key='payment_structure_id',
+        schema = "staging"
     )
 }}
 
