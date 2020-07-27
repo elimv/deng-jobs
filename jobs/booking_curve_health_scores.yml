@@ -3,7 +3,7 @@ dag:
     dag_name: booking_curve_health_scores
     scheduler_interval: '50 */11 * * *'
     description: "Feeds into YM Dashboards Booking Curves : Run every 12 hours"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Yield Management
     retries: 2
