@@ -1,9 +1,7 @@
 {{
     config(
         materialized="table",
-        unique_key='id',
-        schema="staging",
-        post_hook=["alter table {{this}} swap with core_data_models.{{this.table}}"]
+        schema = "staging"
     )
 }}
 
