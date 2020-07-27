@@ -1,6 +1,7 @@
 {{
     config(
         materialized="table",
+        unique_key = 'id',
         schema = "staging"
     )
 }}
