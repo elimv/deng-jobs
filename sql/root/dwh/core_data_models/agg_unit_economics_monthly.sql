@@ -1,7 +1,8 @@
 {{
     config(
         materialized="table",
-        schema = "staging"
+        schema = "staging",
+        post_hook=["alter schema {{ this.schema }} SWAP WITH {{ target.schema }}"]
     )
 }}
 

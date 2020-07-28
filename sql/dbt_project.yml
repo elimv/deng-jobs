@@ -46,7 +46,6 @@ on-run-end:
     - "grant select on all views in schema {{ target.schema }} to role metabase_readonly"
     - "grant select on all views in schema {{ target.schema }} to role data"
     - "grant select on all views in schema {{ target.schema }} to role engineering"
-    - "ALTER SCHEMA {{ target.schema }} SWAP WITH {{ target.schema }}_staging"
 
 
 # You can define configurations for models in the `source-paths` directory here.
