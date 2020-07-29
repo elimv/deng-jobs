@@ -33,3 +33,6 @@ dag:
     - DWH: {{ env.dwh }}
     - CONFIG_ENV: {{ env.config_env }}
     - DATABASE: {{ env.target }}
+    - PROD_REPL_DB: {{ env.dest_database }}
+    - DWH_DB: {{ env.dwh }}
+    - S3_BUCKET: {{ env.s3_bucket }}
