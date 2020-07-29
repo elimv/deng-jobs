@@ -18,7 +18,8 @@ SELECT
        when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue','student long term - leasing - incidental','corporate housing - leasing - incidental')
             or trim(lower(subcategory)) like ('%additional charge%')) then 'incidentals'
        when trim(lower(subcategory)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then 'channel_commission'
-       when trim(lower(subcategory)) in ('discount','hospitality discount','member discount','price match','promotional discount','length of stay discount') then 'discounts'
+       when trim(lower(subcategory)) in ('discount','member discount','price match','promotional discount','length of stay discount') then 'discounts'
+              when trim(lower(subcategory)) in ('hospitality discount') then 'hospitality_discount'
        when trim(lower(subcategory)) in ('cancellation revenue') then 'cancelled'
        when trim(lower(subcategory)) in ('cancellation voucher') then 'cancellation_voucher' end uet_bucket,
   amount_usd
@@ -35,7 +36,8 @@ SELECT DISTINCT
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cleaning' then coalesce(ue_trx.amount_usd,0) end) as str_cleaning
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'incidentals' then coalesce(ue_trx.amount_usd,0) end) as str_incidentals
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'channel_commission' then coalesce(ue_trx.amount_usd,0) end) as str_channel_commission
-    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'discounts' then coalesce(ue_trx.amount_usd,0) end) as str_discounts
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-01-01' then coalesce(ue_trx.amount_usd,0) 
+      when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-01-01' then coalesce(ue_trx.amount_usd,0) end) as str_discounts
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancelled' then coalesce(ue_trx.amount_usd,0) end) as str_cancelled_stay
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancellation_voucher' then coalesce(ue_trx.amount_usd,0) end) as str_cancellation_voucher_stay
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'base')
@@ -52,7 +54,10 @@ SELECT DISTINCT
                   or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'channel_commission')) then coalesce(ue_trx.amount_usd,0) end) as ltr_channel_commission
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'discounts')) then coalesce(ue_trx.amount_usd,0) end) as ltr_discounts
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-01-01' )) then coalesce(ue_trx.amount_usd,0) 
+    when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-01-01' )) then coalesce(ue_trx.amount_usd,0) end) as ltr_discounts
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancelled')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancelled')
                   or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cancelled')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancelled_stay
