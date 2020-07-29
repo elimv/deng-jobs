@@ -16,6 +16,8 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.unit_economic_transactions_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} '' --profiles-dir .dbt"'
     - task_name: daily_unit_economics_snapshots
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.daily_unit_economics_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} ''  --profiles-dir .dbt"'
+    - task_name: daily_unit_economics_snapshots
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.ue_model_hybrid_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} ''  --profiles-dir .dbt"'
   execution_order:
     - unit_calenders_snapshots >> unit_economic_transactions_snapshots >> daily_unit_economics_snapshots
   env:
