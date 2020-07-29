@@ -28,19 +28,23 @@ left join {{source('netsuite','entity')}} e on ml.unit_id = e.entity_id
 
 billing_schedule as (
 select distinct
-  transaction_id
-  ,master_lease_id
-  ,sum(bill_net_amount_foreign) as bill_net_amount_foreign
+    bs.transaction_id
+  ,bs.master_lease_id
   ,bill_date
-  ,row_number() over (partition by transaction_id order by bill_date asc) as schedule_order
-  ,row_number() over (partition by transaction_id order by bill_date desc) as reverse_schedule_order
-  ,lag(bill_date,-1) over (partition by transaction_id order by bill_date desc) as last_bill_date
-    ,lag(bill_date,1) over (partition by transaction_id order by bill_date desc) as next_bill_date
-  from {{source('netsuite','billing_schedule')}}
-  where _fivetran_deleted = FALSE
-and transaction_line_id <>0
-and _fivetran_deleted=FALSE
-    group by 1,2,4
+  ,i.displayname
+  ,i.item_id
+  ,sum(bill_net_amount_foreign) as bill_net_amount_foreign
+  ,row_number() over (partition by bs.transaction_id, i.item_id order by bill_date asc) as schedule_order
+  ,row_number() over (partition by bs.transaction_id, i.item_id order by bill_date desc) as reverse_schedule_order
+  ,lag(bill_date,-1) over (partition by bs.transaction_id, i.item_id order by bill_date desc) as last_bill_date
+    ,lag(bill_date,1) over (partition by bs.transaction_id, i.item_id order by bill_date desc) as next_bill_date
+  from {{source('netsuite','billing_schedule')}} bs
+  left join {{source('netsuite','transaction_lines')}} tl on bs.transaction_id = tl.transaction_id and bs.transaction_line_id = tl.transaction_line_id
+  left join {{source('netsuite','items')}} i on tl.item_id = i.item_id
+  where bs._fivetran_deleted = FALSE
+and bs.transaction_line_id <>0
+and tl._fivetran_deleted=FALSE
+    group by 1,2,3,4,5
 ),
 
 sales_order as (
@@ -313,8 +317,8 @@ concat(coalesce(ml.master_lease_id,0),'-',coalesce(bs.transaction_id,0),'-',262,
 ,coalesce(i.check_in_dt,ml.lease_start_date) as check_in_dt
 ,coalesce(i.check_out_dt,ml.lease_end_date) as check_out_dt
 ,ml.unit_id
-,'oustanding bill' as item_type
-,262 as item_id
+,bs.displayname as item_type
+,bs.item_id
 ,bs.schedule_order as schedule_order
 ,bs.reverse_schedule_order
 ,case when bs.bill_date < i.check_in_dt  then i.check_in_dt
