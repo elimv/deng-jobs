@@ -19,7 +19,7 @@ TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} "
 DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
-JOB_TRACKING = "INSERT INTO DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
+JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.CORE_DATA_MODELS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
@@ -32,18 +32,21 @@ RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CUR
 
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
-db_name = os.getenv("DATABASE", "PROD_REPL")
-schema_name = "CORE_DATA_MODELS"
-staging_schema_name = "CORE_DATA_MODELS_STAGING"
+dwh_db = str(os.getenv('DWH_DB'))
+db_name = str(os.getenv('PROD_REPL_DB'))
+schema_name = "CDM_SNAPSHOTS"
+staging_schema_name = "CDM_SNAPSHOTS_STAGING"
 
-S3_BUCKET = "sonder-datalake-prod"
+S3_BUCKET = str(os.getenv('S3_BUCKET'))
 S3_FOLDER_LVL1 = "core_data_models"
 S3_FOLDER_LVL2 = "snapshot_archival"
+
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
 
 def _table_update_operations (table):
     primary_table_name = table
@@ -79,12 +82,13 @@ def _table_update_operations (table):
 
     rec_count = DWH.ret_query(COUNT_RECORDS_SQL.format(staging_table))
     activity_type = 'TABLE_INSERT'
-    DWH.execute(JOB_TRACKING.format(final_table, rec_count[0]['RC_COUNT'], activity_type))
-    LOG.info("Table updates noted... DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS")
+    DWH.execute(JOB_TRACKING.format(dwh_db, final_table, rec_count[0]['RC_COUNT'], activity_type))
+    LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
 
     LOG.info("Executing... %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
     LOG.info("Truncated... staging table")
+
 
 def _add_cluster_to_table (table, column):
     table_name = table
@@ -95,6 +99,7 @@ def _add_cluster_to_table (table, column):
     LOG.info("Executing..." + ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
     DWH.execute(ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
     LOG.info("Done... Clustering operations completed for..." + clustered_table)
+
 
 def _unload_query_to_s3(query,
                         s3_key,
@@ -123,6 +128,7 @@ def _unload_query_to_s3(query,
     DWH.execute(unload_query)
     LOG.info("Unload to S3 complete: s3://" + s3_key)
 
+
 def _apply_retention_records (table):
     table_name = db_name + "." + schema_name + "." + table + '_SNAPSHOTS'
     s3_path = S3_BUCKET + "/" + S3_FOLDER_LVL1 + "/" + S3_FOLDER_LVL2 + "/" + table + '_SNAPSHOTS' + "/" + execution_date
@@ -143,8 +149,8 @@ def _apply_retention_records (table):
         DWH.execute(retention_delete_sql)
         LOG.info("Done... Retention Policy applied on... " + table_name)
         activity_type = 'RECORDS_DELETE - RETENTION_POLICY'
-        DWH.execute(JOB_TRACKING.format(table_name, retention_record_check, activity_type))
-        LOG.info("Table updates noted ... DWH.DATA_JOB_MONITORING.CORE_DATA_MODELS")
+        DWH.execute(JOB_TRACKING.format(dwh_db, table_name, retention_record_check, activity_type))
+        LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
     else:
         LOG.info("No records to archive... ")
 
@@ -200,6 +206,7 @@ table_names = [
     }
 ]
 
+
 def main():
     LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + str(execution_timestamp))
     for table in table_names:
@@ -212,5 +219,6 @@ def main():
 
     LOG.info("All Done ;-)")
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     main()

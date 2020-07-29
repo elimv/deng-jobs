@@ -22,5 +22,8 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - PROD_REPL_DB: {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh_db }}
+    - S3_BUCKET: {{ env.s3_bucket }}
     - DATABASE: {{ env.cdm_target }}
     - CONFIG_ENV: {{ env.config_env }}
