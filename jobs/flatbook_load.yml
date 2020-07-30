@@ -14,14 +14,11 @@ dag:
   tasks:
     - task_name: load_flatbook
       command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py -W 10"'
-    - task_name: dashboards
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars ''schema_name: {{ env.dashboard_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: core_data_model
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
       command: '/bin/bash -c "cd python/core_data_models && python create_snapshots.py"'
   execution_order:
-    - load_flatbook >> dashboards
     - load_flatbook >> core_data_model >> cdm_create_snapshots
   env:
     - SNOWFLAKE_USER
