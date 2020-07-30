@@ -1,3 +1,9 @@
+{{
+config(
+materialized='incremental'
+)
+}}
+
 SELECT 
 	 me.*,
 	 coalesce(ramp.ramp_index/100,1) AS adj_ramp_index,

@@ -18,8 +18,10 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.daily_unit_economics_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} ''  --profiles-dir .dbt"'
     - task_name: ue_model_hybrid_snapshots
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.ue_model_hybrid_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} ''  --profiles-dir .dbt"'
+    - task_name: unit_economics_model_snapshots
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.unit_economics_model_snapshots --target {{ env.target_env}} --vars '' schema_name: {{ env.schema_name}} ''  --profiles-dir .dbt"'
   execution_order:
-    - unit_calenders_snapshots >> unit_economic_transactions_snapshots >> daily_unit_economics_snapshots >> ue_model_hybrid_snapshots
+    - unit_calenders_snapshots >> unit_economic_transactions_snapshots >> daily_unit_economics_snapshots >> ue_model_hybrid_snapshots >> unit_economics_model_snapshots
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
