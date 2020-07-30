@@ -27,6 +27,18 @@ sources:
       - name: booked_rev_forecast_inputs
       - name: units_derived
 
+  - name: netsuite_modeled
+    database: "{{ var('db_name', 'prod_repl') }}"
+    schema: netsuite_modeled
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: fact_lease_inquiries
+
   - name: flatbook
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: flatbook

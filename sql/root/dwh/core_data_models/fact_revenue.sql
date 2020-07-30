@@ -286,7 +286,7 @@ UNION ALL
     ,lei.invoice_type 
     ,lei.created_at
     ,lei.updated_at
-    from prod_repl.netsuite_modeled.fact_lease_inquiries lei
+    from {{source('netsuite_modeled','fact_lease_inquiries')}} lei
     left join {{source('flatbook','lease_inquiries')}} i on lei.inquiry_id=i.id
 
 
