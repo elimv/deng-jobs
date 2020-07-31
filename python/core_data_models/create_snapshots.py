@@ -51,7 +51,7 @@ def _read_file(dir_path, file_name):
 def _table_update_operations (table):
     primary_table_name = table
     snapshot_table_name = primary_table_name + '_SNAPSHOTS'
-    primary_table = db_name + "." + schema_name + "." + primary_table_name
+    primary_table = db_name + "." + 'CORE_DATA_MODELS' + "." + primary_table_name
     staging_table = db_name + "." + staging_schema_name + "." + snapshot_table_name
     final_table = db_name + "." + schema_name + "." + snapshot_table_name
     LOG.info("Working on " + final_table)

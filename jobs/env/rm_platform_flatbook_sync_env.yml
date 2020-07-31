@@ -7,6 +7,8 @@ staging:
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-data-engg-dev
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
+    email_on_failure: False
+    page_on_failure: False
 
 production:
     config_env: prod
@@ -16,3 +18,5 @@ production:
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-datalake-prod
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
+    email_on_failure: True
+    page_on_failure: True

@@ -5,6 +5,8 @@ staging:
     dwh_database: dwh_dev
     prod_repl_db: prod_repl_dev
     dbt_target: rmp_stg_rmp
+    email_on_failure: False
+    page_on_failure: False
 
 production:
     config_env: prod
@@ -12,3 +14,5 @@ production:
     dwh_database: dwh
     prod_repl_db: prod_repl
     dbt_target: rmp_rmp
+    email_on_failure: True
+    page_on_failure: True

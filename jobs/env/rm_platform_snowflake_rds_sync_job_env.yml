@@ -10,6 +10,8 @@ staging:
     rmp_db: rm_platform_staging
     prod_repl_db: prod_repl_dev
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
+    email_on_failure: False
+    page_on_failure: False
 
 production:
     config_env: prod
@@ -22,3 +24,5 @@ production:
     rmp_db: rm_platform
     prod_repl_db: prod_repl
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
+    email_on_failure: True
+    page_on_failure: True

@@ -4,9 +4,13 @@ staging:
     rmp_database: rm_platform_dev
     dwh_database: dwh_dev
     prod_repl_db: prod_repl
+    email_on_failure: False
+    page_on_failure: False
 
 production:
     config_env: prod
     rmp_database: rm_platform
     dwh_database: dwh
     prod_repl_db: prod_repl
+    email_on_failure: True
+    page_on_failure: True
