@@ -4,7 +4,7 @@ staging:
     config_env: dev
     email_on_failure: False
     rmp_db: RM_PLATFORM_STAGING
-    s3_bucket: sonder-datalake-dev
+    s3_bucket: sonder-data-engg-dev
     d_eng_monitor: DWH_DEV.DATA_JOB_MONITORING.YM_DATASETS
 
 production:

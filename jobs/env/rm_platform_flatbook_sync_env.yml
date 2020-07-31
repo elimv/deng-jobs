@@ -1,11 +1,11 @@
 ---
 staging:
     config_env: dev
-    rmp_rds_host: sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com
+    rmp_rds_host: sonder-pricing-staging.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_staging
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
-    s3_bucket: sonder-datalake-dev
+    s3_bucket: sonder-data-engg-dev
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:

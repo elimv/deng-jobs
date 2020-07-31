@@ -3,12 +3,12 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
-    rmp_rds_host: sonder-pricing-staging.c9kcyfjaks9s.us-east-1.rds.amazonaws.com
+    rmp_rds_host: sonder-pricing-staging.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_staging
-    s3_bucket: sonder-datalake-prod
-    dwh_db: dwh
-    rmp_db: rm_platform
-    prod_repl_db: prod_repl
+    s3_bucket: sonder-data-engg-dev
+    dwh_db: dwh_dev
+    rmp_db: rm_platform_staging
+    prod_repl_db: prod_repl_dev
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:
