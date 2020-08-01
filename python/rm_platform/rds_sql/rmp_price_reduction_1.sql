@@ -83,7 +83,9 @@ factorized as (
     o.price_factor
   from pickup_overview p
   join rm_platform.occupancy_multiplier o on p.city_id = o.city_id
-       and (p.occ >= (o.or_lower*100) and p.occ < (o.or_upper*100))
+  where 1=1
+       and p.occ >= o.or_lower
+       and p.occ <= o.or_upper
        and p.unit_count >= o.segment_size_lower
        and p.unit_count <= o.segment_size_upper
 ),
@@ -106,6 +108,7 @@ price_overview as (
     round((v.price_change_lower + (v.price_change_upper - v.price_change_lower)/(v.pickup_upper - v.pickup_lower)*(f.t1_pickup-v.pickup_lower))*f.price_factor,4) as price_change
   from factorized f
   join rm_platform.price_velocity_automation v on f.city = v.city
+  where 1=1
       and f.unit_count >= v.segment_size_lower
       and f.unit_count <= v.segment_size_upper
       and f.dba >= v.dba_lower

@@ -19,8 +19,8 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       database='rm_platform',
                       schema='rds_sync')
 
-STAGING_DB = str(os.getenv('RMP_DB')) + '_dev'
-TARGET_DB = str(os.getenv('RMP_DB'))
+STAGING_DB = str(os.getenv('STAGING_DB_RMP'))
+TARGET_DB = str(os.getenv('RMP_DB')).upper()
 DB_SCHEMA = "rds_sync"
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
@@ -30,6 +30,9 @@ execution_date = datetime.now().strftime("%Y-%m-%d")
 dwh_db = str(os.getenv('DWH_DB'))
 rmp_db = str(os.getenv('RMP_DB'))
 prod_repl_db = str(os.getenv('PROD_REPL_DB'))
+GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE ENGINEERING"
+GRANT_SQL_DATA = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE DATA"
+GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE YIELD_MANAGEMENT"
 
 
 table = [
@@ -92,6 +95,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_availability_change_automation.sql',
         'table': 'availability_change_automation'
+    },
+    {
+        'sql_query': 'queries/comparable_hotel_roomtype.sql',
+        'table': 'comparable_hotel_roomtype'
     }
 ]
 
@@ -115,4 +122,7 @@ for entry in table:
     LOG.info("Truncate staging table... " + TRUNCATE_TABLE_SQL.format(staging_table))
     DWH.execute(TRUNCATE_TABLE_SQL.format(staging_table))
     LOG.info("Proceed to next dataset...")
+DWH.execute(GRANT_SQL_ENGINEERING.format(TARGET_DB))
+DWH.execute(GRANT_SQL_DATA.format(TARGET_DB))
+DWH.execute(GRANT_SQL_YM.format(TARGET_DB))
 LOG.info("All Done")

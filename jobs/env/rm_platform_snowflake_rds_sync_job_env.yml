@@ -12,6 +12,7 @@ staging:
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
     email_on_failure: False
     page_on_failure: False
+    staging_db_rmp: DWH_DEV
 
 production:
     config_env: prod
@@ -26,3 +27,4 @@ production:
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
     email_on_failure: True
     page_on_failure: True
+    staging_db_rmp: RM_PLATFORM_DEV

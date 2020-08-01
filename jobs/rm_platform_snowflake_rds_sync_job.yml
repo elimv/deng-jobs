@@ -50,4 +50,5 @@ dag:
     - RMP_DB: {{ env.rmp_db }}
     - PROD_REPL_DB: {{ env.prod_repl_db }}
     - D_ENG_MONITOR: {{ env.d_eng_monitor }}
+    - STAGING_DB_RMP: {{  env.staging_db_rmp }}
     - CONFIG_ENV: {{ env.config_env }}
