@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: rm_platform_flatbook_sync
+    dag_name: rm_platform_rds_flatbook_sync
     scheduler_interval: '45 */4 * * *'
-    description: "Sync Flatbook_Source RDS to RMP-RDS and related Occupancy metrics ETL in RMP-RDS @ 45th-MIN past each 4th-HR i.e. 6x-daily"
+    description: "Sync Flatbook_RDS Source to RMP-RDS and related Occupancy metrics ETL in RMP-RDS @ 45th-MIN past each 4th-HR i.e. 6x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -17,17 +17,17 @@ dag:
   tasks:
     - task_name: flatbook_rds_source_sync
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_flatbook_rds.py"'
-    - task_name: booking_curves_rds_transform
+    - task_name: booking_curves_transform
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_booking_curves.py"'
-    - task_name: occupancy_rates_rds_transform
+    - task_name: occupancy_rates_transform
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_occupancy_rates.py"'
-    - task_name: ltr_price_changes_rds_transform
+    - task_name: ltr_price_changes_transform
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_ltr_price_changes.py"'
-    - task_name: price_reduction_and_hold_adjustment_rds_transform
+    - task_name: price_reduction_and_hold_adjustment_transform
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_price_reduction_hold_adjustment.py"'
   execution_order:
-    - flatbook_rds_source_sync >> booking_curves_rds_transform >> occupancy_rates_rds_transform >> ltr_price_changes_rds_transform
-    - flatbook_rds_source_sync >> booking_curves_rds_transform >> occupancy_rates_rds_transform >> price_reduction_and_hold_adjustment_rds_transform
+    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> ltr_price_changes_transform
+    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> price_reduction_and_hold_adjustment_transform
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

@@ -15,19 +15,19 @@ dag:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: rmp_competitive_set
+    - task_name: airdna_competitive_set
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_competitive_set.py"'
-    - task_name: rmp_ucid_translation
+    - task_name: airdna_ucid_translation
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_ucid_translation.py"'
-    - task_name: rmp_competitive_calendars
+    - task_name: airdna_competitive_calendars
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_competitive_calendars.py"'
-    - task_name: rmp_aggregated_comp_set_per_unit
+    - task_name: airdna_flatbook_aggregated_comp_set_per_unit
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_aggregated_comp_set_per_unit.py"'
-    - task_name: rmp_aggregated_comp_set
+    - task_name: airdna_flatbook_aggregated_comp_set
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_aggregated_comp_set.py"'
-    - task_name: rmp_yoy_airdna_occupancy_change
+    - task_name: airdna_yoy_occupancy_change
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_yoy_airdna_occupancy_change.py"'
-    - task_name: rmp_active_units
+    - task_name: flatbook_active_units
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_active_units.py"'
     - task_name: rmp_booking_curve_inquiries
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_booking_curve_inquiries.py"'
@@ -35,17 +35,17 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_booking_curve_per_unit.py"'
     - task_name: rmp_aggregated_booking_curve
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_aggregated_booking_curve.py"'
-    - task_name: rmp_occupancy_snapshots
+    - task_name: flatbook_occupancy_snapshots
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_occupancy_snapshots.py"'
-    - task_name: rmp_unit_occupancy_calendar
+    - task_name: flatbook_unit_occupancy_calendar
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_unit_occupancy_calendar.py"'
-    - task_name: rm_platform_airdna_cities
+    - task_name: airdna_cities_rmp
       command: '/bin/bash -c "cd sql && dbt run -m rm_platform.rm_platform.airdna_cities --target {{ env.dbt_target }} --profiles-dir .dbt"'
     - task_name: rategain_roomtype_refresh_for_input_to_rmp_rds
       command: '/bin/bash -c "cd python/rm_platform && python rm_platform_rategain_comp_roomtype.py"'
   execution_order:
-    - rmp_competitive_set >> rmp_ucid_translation >> rmp_competitive_calendars >> rmp_aggregated_comp_set_per_unit >> rmp_aggregated_comp_set >> rmp_yoy_airdna_occupancy_change
-    - rategain_roomtype_refresh_for_input_to_rmp_rds >> rm_platform_airdna_cities >> rmp_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> rmp_occupancy_snapshots >> rmp_unit_occupancy_calendar
+    - airdna_competitive_set >> airdna_ucid_translation >> airdna_competitive_calendars >> airdna_flatbook_aggregated_comp_set_per_unit >> airdna_flatbook_aggregated_comp_set >> airdna_yoy_occupancy_change
+    - rategain_roomtype_refresh_for_input_to_rmp_rds >> airdna_cities_rmp >> flatbook_active_units >> rmp_booking_curve_inquiries >> rmp_booking_curve_per_unit >> rmp_aggregated_booking_curve >> flatbook_occupancy_snapshots >> flatbook_unit_occupancy_calendar
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

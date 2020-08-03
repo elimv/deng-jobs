@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: rm_platform_flatbook_date_pricings_sync
+    dag_name: rm_platform_rds_flatbook_date_pricings_sync
     scheduler_interval: '45 */2 * * *'
     description: "Sync Flatbook_Source RDS _dataset: date_pricings to RMP-RDS @ 45th-MIN past each 2nd-HR i.e. 12x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
