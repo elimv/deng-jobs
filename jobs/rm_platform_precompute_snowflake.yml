@@ -49,6 +49,7 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - S3_BUCKET: {{ env.s3_bucket }}
     - RMP_DB: {{ env.rmp_db }}
     - DWH_DB: {{ env.dwh_database }}
     - PROD_REPL_DB: {{ env.prod_repl_db }}
