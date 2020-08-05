@@ -32,7 +32,7 @@ select
     max(units_derived.currency) as currency,
     sha1(concat(address_adj, concat(units_derived.city, concat(units.br_count, units.sleeps)))) as location_id
 from active_units
-join prod_repl.dashboards.units_derived on active_units.unit_id = units_derived.id
+join {{ prod_repl_db }}.dashboards.units_derived on active_units.unit_id = units_derived.id
 join {{ prod_repl_db }}.flatbook_public.units using (id)
 group by
     units_derived.city,

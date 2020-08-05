@@ -29,7 +29,7 @@ with airdna_cities as
      hours_notice_to_book,
      is_test,
      slack_channel_name
-from prod_repl.flatbook_public.cities
+from {{ prod_repl_db }}.flatbook.cities
  ),
  this_year_otb as
  (
@@ -40,8 +40,8 @@ from prod_repl.flatbook_public.cities
          reservations_OTB / nullif(bookable, 0) as occ_OTB,
          city,
          bedrooms
-     from dwh.airdna.daily_calendars_new_latest C
-        join dwh.airdna.daily_properties_new_latest P using (property_id)
+     from {{ dwh_db }}.airdna.daily_calendars_new_latest C
+        join {{ dwh_db }}.airdna.daily_properties_new_latest P using (property_id)
      where datediff(day, current_date, target_date) between 0 and 365 and
      -- Property characteristics
      (status != 'R' or booked_date is not null) and
@@ -69,8 +69,8 @@ from prod_repl.flatbook_public.cities
          reservations_OTB / nullif(bookable, 0) as occ_OTB,
          city,
          bedrooms
-     from dwh.airdna.historic_bookings H
-     join dwh.airdna.daily_properties_new_latest P using (property_id)
+     from {{ dwh_db }}.airdna.historic_bookings H
+     join {{ dwh_db }}.airdna.daily_properties_new_latest P using (property_id)
      where
      P.report_date >= dateadd(day, -364, current_date) and
      -- Property characteristics

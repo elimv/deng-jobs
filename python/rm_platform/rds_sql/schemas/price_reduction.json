@@ -10,6 +10,15 @@
     ["city_id", "number"],
     ["building_id", "number"],
     ["br_count", "number"],
-    ["load_date", "date"]
+    ["load_date", "date"],
+    ["unit_count", "number"],
+    ["t1_pickup","number"],
+    ["pickup_lower","number"],
+    ["pickup_upper","number"],
+    ["price_change_upper","number"],
+    ["price_change_lower","number"],
+    ["occ","number"],
+    ["price_factor","number"],
+    ["price_change","number"]
   ]
 }

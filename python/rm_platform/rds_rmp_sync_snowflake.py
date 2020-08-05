@@ -19,7 +19,7 @@ RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
 RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
 SF_SYNC_SCHEMA = "rds_sync"
-SF_STAGING_DB = str(os.getenv('RMP_DB')) + '_dev'
+SF_STAGING_DB = str(os.getenv('STAGING_DB_RMP'))
 SF_TARGET_DB = str(os.getenv('RMP_DB'))
 S3_BUCKET = str(os.getenv('S3_BUCKET'))
 S3_FOLDER = "rm_platform_rds_to_snowflake"
@@ -203,7 +203,7 @@ sql_extract = [
         'ref_folder': 'rds_snowflake_sync_price_reduction',
         'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
         'schema': 'rds_sql/schemas/price_reduction.json',
-        'rds_source': 'rm_platform.price_reduction',
+        'rds_source': 'rm_platform.price_reduction_1',
         'load_column': 'load_date'
     },
     {
@@ -234,7 +234,7 @@ sql_extract = [
         'rds_source': 'public.collection_channel_rates',
         'load_column': 'load_date'
     }
-    ]
+]
 
 for entry in sql_extract:
     LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake RM-Platform")
