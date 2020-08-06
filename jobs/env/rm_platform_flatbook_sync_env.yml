@@ -10,6 +10,9 @@ staging:
     email_on_failure: False
     page_on_failure: False
     staging_db_rmp: DWH_DEV
+    dwh_db: DWH_DEV
+    rmp_db: RM_PLATFORM_STAGING
+    prod_repl_db: PROD_REPL_DEV
 
 production:
     config_env: prod
@@ -22,3 +25,6 @@ production:
     email_on_failure: True
     page_on_failure: True
     staging_db_rmp: RM_PLATFORM_DEV
+    dwh_db: DWH
+    rmp_db: RM_PLATFORM
+    prod_repl_db: PROD_REPL

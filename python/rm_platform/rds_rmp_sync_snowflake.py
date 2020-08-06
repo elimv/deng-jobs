@@ -18,7 +18,7 @@ RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
 RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
-SF_SYNC_SCHEMA = "rds_sync"
+SF_SYNC_SCHEMA = "RDS_SYNC"
 SF_STAGING_DB = str(os.getenv('STAGING_DB_RMP'))
 SF_TARGET_DB = str(os.getenv('RMP_DB'))
 S3_BUCKET = str(os.getenv('S3_BUCKET'))
@@ -42,7 +42,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
-                      database='rm_platform',
+                      database=rmp_db,
                       schema='rds_sync')
 
 
@@ -130,9 +130,10 @@ def _s3_to_snowflake(db_env, s3_location):
     archived_s3_folder = s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + 'archived' + '/' + s3_location.split("/")[3]
     staging_table = SF_STAGING_DB + '.' + target_tablespace
     target_table = SF_TARGET_DB + '.' + target_tablespace
-    LOG.info("Executing... " + TRUNCATE_SQL.format(staging_table))
-    DWH.execute(TRUNCATE_SQL.format(staging_table))
-    LOG.info("Truncated staging table: " + staging_table)
+    truncate_table_sql = TRUNCATE_SQL.format(staging_table.upper())
+    LOG.info("Executing...  %s", truncate_table_sql)
+    DWH.execute(truncate_table_sql)
+    LOG.info("Truncated staging table: " + staging_table.upper())
     DWH.load_csv_from_s3(table_schema=db_env,
                          s3_bucket=s3_bucket,
                          s3_key=s3_folder + '/' + file_name,
@@ -141,19 +142,21 @@ def _s3_to_snowflake(db_env, s3_location):
                          aws_session_token=aws_creds[2],
                          compression='NONE')
     LOG.info("Staging table loaded...")
-    LOG.info("Deleting CURRENT DATE records... " + DELETE_CURR_DATE_SQL.format(target_table, load_field))
-    DWH.execute(DELETE_CURR_DATE_SQL.format(target_table, load_field))
-    LOG.info("Executing... " + INSERT_TABLE_SQL.format(target_table, staging_table))
-    DWH.execute(INSERT_TABLE_SQL.format(target_table, staging_table))
-    LOG.info("Target table " + target_table + " loaded...")
+    delete_curr_date_sql = DELETE_CURR_DATE_SQL.format(target_table.upper(), load_field.upper())
+    LOG.info("Deleting CURRENT DATE records...  %s", delete_curr_date_sql)
+    DWH.execute(delete_curr_date_sql)
+    insert_table_sql = INSERT_TABLE_SQL.format(target_table.upper(), staging_table.upper())
+    LOG.info("Executing...  %s", insert_table_sql)
+    DWH.execute(insert_table_sql)
+    LOG.info("Target table " + target_table.upper() + " loaded...")
     LOG.info("Archiving processed s3 file... " + s3_bucket + '/' + s3_folder + '/' + file_name)
     _move_file_to_archive_s3(source_bucket_key=s3_folder + '/' + file_name,
                              destination_bucket_keys=archived_s3_folder + '/' + file_name,
                              source_bucket_name=s3_bucket,
                              destination_bucket_name=s3_bucket)
     LOG.info("Archived file in S3 as s3://" + s3_bucket + '/' + archived_s3_folder + '/' + file_name)
-    DWH.execute(TRUNCATE_SQL.format(staging_table))
-    LOG.info("Truncated staging table: " + staging_table)
+    DWH.execute(truncate_table_sql)
+    LOG.info("Truncated staging table: " + staging_table.upper())
 
 
 sql_extract = [
@@ -236,24 +239,29 @@ sql_extract = [
     }
 ]
 
-for entry in sql_extract:
-    LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake RM-Platform")
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    query_path = entry['extract_sql']
-    query_extract = _read_file(dir_path, query_path)
-    schema_path = entry['schema']
-    schema = json.loads(_read_file(dir_path, schema_path)) #dict datatype
-    namespace, table = entry['rds_source'].split('.')
-    target_tablespace = SF_SYNC_SCHEMA + '.' + table
-    load_field = entry['load_column']
-    file_name = namespace + '_' + table + '_' + execution_date + '.csv'
-    file_path = dir_path + '/' + file_name
-    s3_folder_ref = execution_date + '/' + entry['ref_folder']
-    s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
-    s3_file_key = s3_path + '/' + file_name
-    _query_rds_write_to_s3(query=query_extract,
-                           s3_location=s3_file_key)
-    _s3_to_snowflake(db_env=schema,
-                     s3_location=s3_file_key)
 
-LOG.info("All Done")
+def main():
+    for entry in sql_extract:
+        LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake RM-Platform")
+        dir_path = os.path.dirname(os.path.realpath(__file__))
+        query_path = entry['extract_sql']
+        query_extract = _read_file(dir_path, query_path)
+        schema_path = entry['schema']
+        schema = json.loads(_read_file(dir_path, schema_path)) #dict datatype
+        namespace, table = entry['rds_source'].split('.')
+        target_tablespace = SF_SYNC_SCHEMA + '.' + table
+        load_field = entry['load_column']
+        file_name = namespace + '_' + table + '_' + execution_date + '.csv'
+        file_path = dir_path + '/' + file_name
+        s3_folder_ref = execution_date + '/' + entry['ref_folder']
+        s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
+        s3_file_key = s3_path + '/' + file_name
+        _query_rds_write_to_s3(query=query_extract,
+                               s3_location=s3_file_key)
+        _s3_to_snowflake(db_env=schema,
+                         s3_location=s3_file_key)
+    LOG.info("All Done")
+
+
+if __name__ == '__main__':
+    main()

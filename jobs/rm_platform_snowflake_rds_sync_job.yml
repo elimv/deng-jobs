@@ -27,13 +27,11 @@ dag:
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_airdna_yoy_occupancy_change.py"'
     - task_name: snowflake_airdna_compset_hist_bookings
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_airdna_compset_history.py"'
-    - task_name: rds_transforms_sync_to_snowflake
-      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_snowflake.py"'
     - task_name: snowflake_archive_extracts_to_rds_sync_schema
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_archive_snowflake_extracts.py"'
   execution_order:
     - snowflake_airdna_compset_hist_bookings
-    - snowflake_rategain_hotel_rates >> snowflake_airdna_comp_calendar >> snowflake_archive_extracts_to_rds_sync_schema >> rds_transforms_sync_to_snowflake
+    - snowflake_rategain_hotel_rates >> snowflake_airdna_comp_calendar >> snowflake_archive_extracts_to_rds_sync_schema
     - snowflake_airdna_yoy_occupancy_change
     - snowflake_near_static_datasets_airdna_rategain_d360_etc >> snowflake_airdna_comp_set
   env:
@@ -49,5 +47,6 @@ dag:
     - DWH_DB: {{ env.dwh_db }}
     - RMP_DB: {{ env.rmp_db }}
     - PROD_REPL_DB: {{ env.prod_repl_db }}
+    - STAGING_DB_RMP: {{  env.staging_db_rmp }}
     - D_ENG_MONITOR: {{ env.d_eng_monitor }}
     - CONFIG_ENV: {{ env.config_env }}

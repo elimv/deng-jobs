@@ -6,12 +6,13 @@ staging:
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-data-engg-dev
-    dwh_db: dwh_dev
-    rmp_db: rm_platform_staging
-    prod_repl_db: prod_repl_dev
+    dwh_db: DWH_DEV
+    rmp_db: RM_PLATFORM_STAGING
+    prod_repl_db: PROD_REPL_DEV
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
     email_on_failure: False
     page_on_failure: False
+    staging_db_rmp: DWH_DEV
 
 production:
     config_env: prod
@@ -20,9 +21,10 @@ production:
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-datalake-prod
-    dwh_db: dwh
-    rmp_db: rm_platform
-    prod_repl_db: prod_repl
+    dwh_db: DWH
+    rmp_db: RM_PLATFORM
+    prod_repl_db: PROD_REPL
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
     email_on_failure: True
     page_on_failure: True
+    staging_db_rmp: RM_PLATFORM_DEV
