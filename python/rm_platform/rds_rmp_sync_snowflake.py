@@ -123,13 +123,13 @@ def _query_rds_write_to_s3(query, s3_location):
     _delete_local_file(path_to_file=file_path)
 
 
-def _s3_to_snowflake(db_env, s3_location):
+def _s3_to_snowflake(db_env, s3_location, column_nm, schema_table_nm):
     s3_bucket = s3_location.split("/")[0]
     s3_folder = s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
     file_name = s3_location.split("/")[-1]
     archived_s3_folder = s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + 'archived' + '/' + s3_location.split("/")[3]
-    staging_table = SF_STAGING_DB + '.' + target_tablespace
-    target_table = SF_TARGET_DB + '.' + target_tablespace
+    staging_table = SF_STAGING_DB + '.' + schema_table_nm
+    target_table = SF_TARGET_DB + '.' + schema_table_nm
     truncate_table_sql = TRUNCATE_SQL.format(staging_table.upper())
     LOG.info("Executing...  %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
@@ -141,8 +141,8 @@ def _s3_to_snowflake(db_env, s3_location):
                          aws_secret_key=aws_creds[1],
                          aws_session_token=aws_creds[2],
                          compression='NONE')
-    LOG.info("Staging table loaded...")
-    delete_curr_date_sql = DELETE_CURR_DATE_SQL.format(target_table.upper(), load_field.upper())
+    LOG.info("Staging table loaded... " + staging_table.upper())
+    delete_curr_date_sql = DELETE_CURR_DATE_SQL.format(target_table.upper(), column_nm.upper())
     LOG.info("Deleting CURRENT DATE records...  %s", delete_curr_date_sql)
     DWH.execute(delete_curr_date_sql)
     insert_table_sql = INSERT_TABLE_SQL.format(target_table.upper(), staging_table.upper())
@@ -202,13 +202,13 @@ sql_extract = [
         'rds_source': 'rm_platform.small_segment_ltr_price_changes',
         'load_column': 'load_date'
     },
-    {
-        'ref_folder': 'rds_snowflake_sync_price_reduction',
-        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
-        'schema': 'rds_sql/schemas/price_reduction.json',
-        'rds_source': 'rm_platform.price_reduction_1',
-        'load_column': 'load_date'
-    },
+#    {
+#        'ref_folder': 'rds_snowflake_sync_price_reduction',
+#        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
+#        'schema': 'rds_sql/schemas/price_reduction.json',
+#        'rds_source': 'rm_platform.price_reduction_1',
+#        'load_column': 'load_date'
+#    },
     {
         'ref_folder': 'rds_snowflake_sync_hold_adjustment',
         'extract_sql': 'rds_sql/rds_snowflake_hold_adjustment.sql',
@@ -242,7 +242,7 @@ sql_extract = [
 
 def main():
     for entry in sql_extract:
-        LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake RM-Platform")
+        LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake " + SF_TARGET_DB + "." + SF_SYNC_SCHEMA + ".<TABLE> ")
         dir_path = os.path.dirname(os.path.realpath(__file__))
         query_path = entry['extract_sql']
         query_extract = _read_file(dir_path, query_path)
@@ -252,14 +252,15 @@ def main():
         target_tablespace = SF_SYNC_SCHEMA + '.' + table
         load_field = entry['load_column']
         file_name = namespace + '_' + table + '_' + execution_date + '.csv'
-        file_path = dir_path + '/' + file_name
         s3_folder_ref = execution_date + '/' + entry['ref_folder']
         s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
         s3_file_key = s3_path + '/' + file_name
         _query_rds_write_to_s3(query=query_extract,
                                s3_location=s3_file_key)
         _s3_to_snowflake(db_env=schema,
-                         s3_location=s3_file_key)
+                         s3_location=s3_file_key,
+                         column_nm=load_field,
+                         schema_table_nm=target_tablespace)
     LOG.info("All Done")
 
 
