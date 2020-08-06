@@ -28,8 +28,7 @@ dag:
     - task_name: rds_transforms_archive_to_snowflake
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_sync_snowflake.py"'
   execution_order:
-    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> ltr_price_changes_transform >> rds_transforms_archive_to_snowflake
-    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> price_reduction_and_hold_adjustment_transform >> rds_transforms_archive_to_snowflake
+    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> ltr_price_changes_transform >> price_reduction_and_hold_adjustment_transform >> rds_transforms_archive_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
