@@ -647,18 +647,15 @@ SELECT
  discounts_local,
  hospitality_discount_local,
  incidentals_local,
- case when base_local_adj < 0 then 0 else base_local_adj end as base_local_adj,
- case when taxes_local_adj < 0 then 0 else taxes_local_adj end as taxes_local_adj,
- case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
+ case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 0 else base_local_adj end as base_local_adj,
+ taxes_local_adj,
+ cleaning_local_adj,
  channel_commission_local_adj,
  discounts_local_adj,
  hospitality_discount_local_adj,
- case when incidentals_local_adj < 0 then 0 else incidentals_local_adj end as incidentals_local_adj,
+incidentals_local_adj,
  state,
- case when base_local_adj < 0 then 'base_negative'
-  when taxes_local_adj < 0 then 'taxes_negative'
-  when cleaning_local_adj < 0 then 'cleaning_negative'
-  when incidentals_local_adj < 0 then 'incidentals_negative' 
+ case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 'base_negative'
   else event_detail end as event_detail,
  event_timestamp
 FROM negative
