@@ -16,7 +16,7 @@ with dead_inquiry as (
         and i.state = 'dead'
         and audits.audited_changes like '%%state%%'
         and audits.audited_changes like '%%dead%%'
-    GROUP BY 1
+    GROUP BY 1 
 ),
 
 str_inquiries as
@@ -152,12 +152,15 @@ revenue as (
 SELECT
     inquiry_id
     ,table_source
-    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','cleaning revenue','channel commission','channel transaction fee (long term)', 'channel transaction fee','member discount','hospitality discount','other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities','price match') and item_type not ilike '%discount%' and item_type not ilike '%cleaning%' then charge_local else 0 end) as total_local
+    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
     ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
-    ,sum(case when item_type ilike '%cleaning%' then charge_local else 0 end) as cleaning_local
-    ,sum(case when trim(lower(item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then charge_local else 0 end) as channel_commission_local
-    ,sum(case when trim(lower(item_type)) ilike '%discount%' or lower(item_type) = 'price match' then charge_local else 0 end) as discounts_local
-    ,sum(case when (trim(lower(item_type)) in ('other fee','eci/lco fee','food and beverage','other','damage','additional charge - towels/linens','corporate housing - leasing - pet fee','corporate housing - partnership - parking revenue','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','corporate housing - leasing - parking','credit card - chargebacks','student leasing - leasing - pet fee','additional charge - damages - furniture & fixture','additional charge - shipping','others','parking','utilities')) then charge_local else 0 end) as incidentals_local
+    ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
+    ,sum(case when trim(lower(item_type)) ilike ('%cleaning%') then charge_local else 0 end) as cleaning_local
+    ,sum(case when (trim(lower(item_type)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue','student long term - leasing - incidental','corporate housing - leasing - incidental')
+            or trim(lower(item_type)) like ('%additional charge%')) then charge_local else 0 end) as incidentals_local
+    ,sum(case when trim(lower(item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then charge_local*-1 else 0 end) as channel_commission_local
+    ,sum(case when trim(lower(item_type)) in ('discount','member discount','price match','promotional discount','length of stay discount') then charge_local*-1 else 0 end) as discounts_local
+    ,sum(case when trim(lower(item_type)) in ('hospitality discount') then charge_local*-1 else 0 end) as hospitality_discount_local
 FROM {{ref('fact_revenue')}}
 GROUP BY 1,2
 )
@@ -166,9 +169,11 @@ SELECT
      base.*
     ,revenue.total_local
     ,revenue.taxes_local
+    ,revenue.base_local
     ,revenue.cleaning_local
     ,revenue.channel_commission_local
     ,revenue.discounts_local
+    ,revenue.hospitality_discount_local
     ,revenue.incidentals_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source

@@ -407,10 +407,12 @@ SELECT
  ,coalesce(i.final_booked_at,fi.booked_at) as final_booked_at
  ,coalesce(i.inquiry_level,1) as inquiry_level
  ,fi.total_local
+ ,fi.base_local
  ,fi.taxes_local
  ,fi.cleaning_local
  ,fi.channel_commission_local
  ,fi.discounts_local
+ ,fi.hospitality_discount_local
  ,fi.incidentals_local
  ,coalesce(i.state,fi.state) as state
  ,coalesce(i.event_detail,'lease') as event_detail
@@ -455,10 +457,12 @@ SELECT
  s.final_booked_at,
  s.inquiry_level,
  s.total_local,
+ s.base_local,
  s.taxes_local,
  s.cleaning_local,
  s.channel_commission_local,
  s.discounts_local,
+ s.hospitality_discount_local,
  s.incidentals_local,
  s.state,
  s.event_detail||' | stay_decode: '||s.stay_decode as event_detail,
@@ -499,10 +503,12 @@ SELECT
  s.final_booked_at,
  s.inquiry_level,
  s.total_local,
+ s.base_local,
  s.taxes_local,
  s.cleaning_local,
  s.channel_commission_local,
  s.discounts_local,
+ s.hospitality_discount_local,
  s.incidentals_local,
  s.state,
  s.event_detail,
@@ -538,20 +544,22 @@ SELECT
  final_booked_at,
  inquiry_level,
  total_local,
+ base_local,
  taxes_local,
  cleaning_local,
  channel_commission_local,
  discounts_local,
+ hospitality_discount_local,
  incidentals_local,
  case when decode = 'IGNORE' then 0
-      when decode = 'AS_IS_VAL' then total_local
+      when decode = 'AS_IS_VAL' then base_local
       when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
-      when decode = 'SUM_OVER' then (sum(total_local) over (partition by parent_inquiry_id, table_source)
+      when decode = 'SUM_OVER' then (sum(base_local) over (partition by parent_inquiry_id, table_source)
                                      /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
                                                     over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
                                            else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end) 
                                                     over (partition by parent_inquiry_id, table_source) end)
-                                     *datediff('day',check_in_dt,check_out_dt) end as total_local_adj,
+                                     *datediff('day',check_in_dt,check_out_dt) end as base_local_adj,
  case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then taxes_local
       when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
@@ -589,6 +597,15 @@ SELECT
                                                     over (partition by parent_inquiry_id, table_source) end)
                                      *datediff('day',check_in_dt,check_out_dt) end as discounts_local_adj,
  case when decode = 'IGNORE' then 0
+      when decode = 'AS_IS_VAL' then hospitality_discount_local
+      when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
+      when decode = 'SUM_OVER' then (sum(hospitality_discount_local) over (partition by parent_inquiry_id, table_source)
+                                     /case when sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) = 0 then datediff('day',final_check_in_dt,final_check_out_dt)
+                                           else sum(case when state = 'booked' and check_in_dt<>check_out_dt then datediff('day',check_in_dt, check_out_dt) else 0 end)
+                                                    over (partition by parent_inquiry_id, table_source) end)
+                                     *datediff('day',check_in_dt,check_out_dt) end as hospitality_discount_local_adj,
+ case when decode = 'IGNORE' then 0
       when decode = 'AS_IS_VAL' then incidentals_local
       when datediff('day',final_check_in_dt,final_check_out_dt) = 0 then 0
       when decode = 'SUM_OVER' then (sum(incidentals_local) over (partition by parent_inquiry_id, table_source)
@@ -623,18 +640,22 @@ SELECT
  final_booked_at,
  inquiry_level,
  total_local,
+ base_local,
  taxes_local,
  cleaning_local,
  channel_commission_local,
  discounts_local,
+ hospitality_discount_local,
  incidentals_local,
- case when total_local_adj < 0 then 0 else total_local_adj end as total_local_adj,
- case when taxes_local_adj < 0 then 0 else taxes_local_adj end as taxes_local_adj,
- case when cleaning_local_adj < 0 then 0 else cleaning_local_adj end as cleaning_local_adj,
+ case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 0 else base_local_adj end as base_local_adj,
+ taxes_local_adj,
+ cleaning_local_adj,
  channel_commission_local_adj,
  discounts_local_adj,
- case when incidentals_local_adj < 0 then 0 else incidentals_local_adj end as incidentals_local_adj,
+ hospitality_discount_local_adj,
+incidentals_local_adj,
  state,
- case when total_local_adj < 0 or taxes_local_adj < 0 or cleaning_local_adj < 0 or incidentals_local_adj < 0 then 'negative revenue' else event_detail end as event_detail,
+ case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 'base_negative'
+  else event_detail end as event_detail,
  event_timestamp
 FROM negative
