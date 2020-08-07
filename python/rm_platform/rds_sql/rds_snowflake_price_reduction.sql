@@ -159,7 +159,7 @@ available_units as (
   FROM rm_platform.unit_occupancy_calendar o
   JOIN current_price p ON o.unit_id = p.unit_id
         and o.target_date = p.target_date
-  JOIN flatbook.units u ON p.unit_id = u.id
+  JOIN flatbook.units u ON o.unit_id = u.id
   JOIN flatbook.buildings b ON u.building_id = b.id
   JOIN flatbook.cities c ON b.city_id = c.id
   WHERE 1=1
@@ -190,7 +190,7 @@ latest_records_price_redcn as
       a.unit_internal_ref,
       p.load_date
     FROM rm_platform.price_reduction_1 p
-    LEFT JOIN available_units a ON p.unit_id = a.unit_id
+    LEFT JOIN available_units a ON p.unit_id = a.unit_id and p.target_date = a.target_date
     WHERE p.load_date = (SELECT max_load_date FROM price_reduction)
 )
 

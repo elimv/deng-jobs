@@ -1,7 +1,7 @@
 {
   "database": "rm_platform_dev",
-  "schema": "rds_sync",
-  "tablename": "price_reduction",
+  "schema": "RDS_SYNC",
+  "tablename": "PRICE_REDUCTION_1",
   "columns": [
     ["unit_id", "number"],
     ["target_date", "date"],

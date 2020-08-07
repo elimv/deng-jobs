@@ -202,13 +202,13 @@ sql_extract = [
         'rds_source': 'rm_platform.small_segment_ltr_price_changes',
         'load_column': 'load_date'
     },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_price_reduction',
-#        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
-#        'schema': 'rds_sql/schemas/price_reduction.json',
-#        'rds_source': 'rm_platform.price_reduction_1',
-#        'load_column': 'load_date'
-#    },
+    {
+        'ref_folder': 'rds_snowflake_sync_price_reduction',
+        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
+        'schema': 'rds_sql/schemas/price_reduction.json',
+        'rds_source': 'rm_platform.price_reduction_1',
+        'load_column': 'load_date'
+    },
     {
         'ref_folder': 'rds_snowflake_sync_hold_adjustment',
         'extract_sql': 'rds_sql/rds_snowflake_hold_adjustment.sql',
@@ -255,6 +255,7 @@ def main():
         s3_folder_ref = execution_date + '/' + entry['ref_folder']
         s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
         s3_file_key = s3_path + '/' + file_name
+        schema['database'] = SF_STAGING_DB
         _query_rds_write_to_s3(query=query_extract,
                                s3_location=s3_file_key)
         _s3_to_snowflake(db_env=schema,
