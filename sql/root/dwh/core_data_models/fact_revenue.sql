@@ -51,6 +51,43 @@ left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=d
 where dc.date is null 
 )
 
+     SELECT DISTINCT -- group bookings are uniquely processed
+    it.item_id::varchar as line_item_id
+    ,it.displayname as item_category
+    ,it.displayname as item_type
+    ,it.displayname as item_sub_type
+    ,it.displayname as item_key
+    ,i.account_id as guest_account_id
+    ,i.unit_id
+    ,i.booked_at
+    ,t.trandate::timestamp_ntz as bill_date
+    ,c.currency as currency_code
+    ,i.uniq_key as booking_id
+    ,i.id as inquiry_id
+    ,concat(t.transaction_id, tl.transaction_line_id) as invoice_id
+    ,tl.amount_foreign*-1 as charge_local
+    ,tl.amount_foreign*-1  as payment_local
+    ,'inquiries' as table_source
+    ,'paid' as invoice_state
+    ,'none' as refund_state
+    ,'group booking' as invoice_type 
+    ,t.create_date::timestamp_ntz as created_at
+    ,t.last_modified_date::timestamp_ntz as updated_at
+    
+    FROM {{source('flatbook', 'inquiries')}} i
+    JOIN {{source('netsuite', 'transaction_lines')}} tl ON substr(regexp_substr(tl.memo,'/.*$'),3,6) = i.id
+    JOIN {{source('netsuite', 'transactions')}} t ON t.transaction_id = tl.transaction_id
+    JOIN {{source('netsuite', 'items')}} it ON it.item_id = tl.item_id 
+    LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
+    LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
+    LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
+    WHERE t._fivetran_deleted = FALSE
+    and tl._fivetran_deleted = FALSE
+    and it._fivetran_deleted = FALSE
+    and t.transaction_id in (20208333) --filtering to group bookings only
+
+UNION
+
      SELECT DISTINCT
     li.id::varchar as line_item_id
     ,lit.item_category
