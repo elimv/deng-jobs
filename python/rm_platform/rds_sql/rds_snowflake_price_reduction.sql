@@ -64,8 +64,8 @@ occ_pickup as (
         city_id,
         br_count,
         total_availability_t_0 as t_0_availability,
-        round((case when total_availability_t_0 > 0 then total_occupancy_t_0::real / total_availability_t_0 else 0 end)::numeric,4)*100 as t_0,
-        round((case when total_availability_t_1 > 0 then total_occupancy_t_1::real / total_availability_t_1 else 0 end)::numeric,4)*100 as t_1
+        round((case when total_availability_t_0 > 0 then total_occupancy_t_0 / total_availability_t_0 else 0 end),2) as t_0,
+        round((case when total_availability_t_1 > 0 then total_occupancy_t_1 / total_availability_t_1 else 0 end),2) as t_1
     FROM aggregation_table
     WHERE 1=1
         and target_date <= '2020-12-31'
