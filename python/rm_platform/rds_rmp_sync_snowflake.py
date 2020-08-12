@@ -18,6 +18,7 @@ RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ['PRICING_DB_USER']
 RMP_RDS_PASSWORD = os.environ['PRICING_DB_PASSWORD']
 RMP_RDS_DB = str(os.getenv('RMP_RDS_DB_NAME'))
+RMP_SCHEMA = "RM_PLATFORM"
 SF_SYNC_SCHEMA = "RDS_SYNC"
 SF_STAGING_DB = str(os.getenv('STAGING_DB_RMP'))
 SF_TARGET_DB = str(os.getenv('RMP_DB'))
@@ -29,6 +30,10 @@ INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE {} = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 rmp_db = str(os.getenv('RMP_DB'))
+GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE ENGINEERING"
+GRANT_SQL_DATA = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE DATA"
+GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE YIELD_MANAGEMENT"
+GRANT_SQL_BI_TEAM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE BI_TEAM"
 
 
 RMP_RDS = PostgresHook(login=RMP_RDS_USER,
@@ -262,6 +267,10 @@ def main():
                          s3_location=s3_file_key,
                          column_nm=load_field,
                          schema_table_nm=target_tablespace)
+        DWH.execute(GRANT_SQL_ENGINEERING.format(SF_TARGET_DB, RMP_SCHEMA))
+        DWH.execute(GRANT_SQL_DATA.format(SF_TARGET_DB, RMP_SCHEMA))
+        DWH.execute(GRANT_SQL_YM.format(SF_TARGET_DB, RMP_SCHEMA))
+        DWH.execute(GRANT_SQL_BI_TEAM.format(SF_TARGET_DB, RMP_SCHEMA))
     LOG.info("All Done")
 
 
