@@ -267,10 +267,11 @@ def main():
                          s3_location=s3_file_key,
                          column_nm=load_field,
                          schema_table_nm=target_tablespace)
-        DWH.execute(GRANT_SQL_ENGINEERING.format(SF_TARGET_DB, RMP_SCHEMA))
-        DWH.execute(GRANT_SQL_DATA.format(SF_TARGET_DB, RMP_SCHEMA))
-        DWH.execute(GRANT_SQL_YM.format(SF_TARGET_DB, RMP_SCHEMA))
-        DWH.execute(GRANT_SQL_BI_TEAM.format(SF_TARGET_DB, RMP_SCHEMA))
+        LOG.info("Next dataset...")
+    DWH.execute(GRANT_SQL_ENGINEERING.format(SF_TARGET_DB, RMP_SCHEMA))
+    DWH.execute(GRANT_SQL_DATA.format(SF_TARGET_DB, RMP_SCHEMA))
+    DWH.execute(GRANT_SQL_YM.format(SF_TARGET_DB, RMP_SCHEMA))
+    DWH.execute(GRANT_SQL_BI_TEAM.format(SF_TARGET_DB, RMP_SCHEMA))
     LOG.info("All Done")
 
 
