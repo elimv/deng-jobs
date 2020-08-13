@@ -49,7 +49,7 @@ SELECT
  ia.final_booked_at,
  ia.inquiry_level,
  ia.total_local,
- ia.total_local_adj,
+ ia.base_local_adj,
  ia.state,
  ia.event_detail,
  ia.event_timestamp as updated_at,
