@@ -640,22 +640,22 @@ SELECT
  final_booked_at,
  inquiry_level,
  total_local,
- base_local,
  taxes_local,
  cleaning_local,
  channel_commission_local,
  discounts_local,
- hospitality_discount_local,
  incidentals_local,
- case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 0 else base_local_adj end as base_local_adj,
  taxes_local_adj,
  cleaning_local_adj,
  channel_commission_local_adj,
  discounts_local_adj,
- hospitality_discount_local_adj,
-incidentals_local_adj,
+ incidentals_local_adj,
  state,
  case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 'base_negative'
   else event_detail end as event_detail,
- event_timestamp
+ event_timestamp,
+ hospitality_discount_local,
+ hospitality_discount_local_adj,
+ case when base_local_adj + incidentals_local_adj + cleaning_local_adj < 0 then 0 else base_local_adj end as base_local_adj,
+ base_local
 FROM negative

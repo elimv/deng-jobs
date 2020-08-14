@@ -169,12 +169,12 @@ SELECT
      base.*
     ,revenue.total_local
     ,revenue.taxes_local
-    ,revenue.base_local
     ,revenue.cleaning_local
     ,revenue.channel_commission_local
     ,revenue.discounts_local
-    ,revenue.hospitality_discount_local
     ,revenue.incidentals_local
+    ,revenue.base_local
+    ,revenue.hospitality_discount_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
 
