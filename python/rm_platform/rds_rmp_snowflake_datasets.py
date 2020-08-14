@@ -44,10 +44,12 @@ RMP_RDS = PostgresHook(login=RMP_RDS_USER,
                        port=RMP_RDS_PORT,
                        schema=RMP_RDS_DB)
 
+
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
 
 def _delete_local_file(path_to_file):
     if os.path.exists(path_to_file):
@@ -56,12 +58,14 @@ def _delete_local_file(path_to_file):
         LOG.info("The file " + path_to_file + " doesn't exist...")
     LOG.info("Deleted " + path_to_file + " from local...")
 
+
 def _decompress_gz_file(path_to_file):
     decompressed_file = path_to_file.split(".")[0] + "." + path_to_file.split(".")[1]
     with gzip.open(path_to_file, 'rb') as file_in:
         with open(decompressed_file, 'wb') as file_out:
             shutil.copyfileobj(file_in, file_out)
     LOG.info("Extracted " + decompressed_file + " from " + path_to_file)
+
 
 def move_file_to_archive_s3(source_bucket_key,
                             destination_bucket_keys,
@@ -92,6 +96,7 @@ def move_file_to_archive_s3(source_bucket_key,
     LOG.info("Deleted source_key: s3://{}/{}".format(source_bucket_name, source_bucket_key))
     return response
 
+
 def _unload_query_to_s3(query,
                         s3_key,
                         aws_key_id=aws_creds[0],
@@ -115,11 +120,12 @@ def _unload_query_to_s3(query,
                aws_secret_key=aws_secret_key,
                aws_session_token=aws_session_token)
     LOG.info("Executing Snowflake query unload to s3...")
-    LOG.info(unload_query)
+    # LOG.info(unload_query)
     DWH.execute(unload_query)
     LOG.info("Unload to S3 complete: s3://" + s3_key)
 
-def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
+
+def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table, d_eng_monitor_var):
     s3_bucket = s3_detail.split("/")[0]
     s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + s3_detail.split("/")[3]
     archived_s3_folder = s3_detail.split("/")[1] + '/' + s3_detail.split("/")[2] + '/' + 'archived' + '/' + s3_detail.split("/")[3]
@@ -161,7 +167,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS.execute(INSERT_SQL.format(target_table, staging_table))
     RMP_RDS.execute("commit;")
     LOG.info("Inserted records from RDS staging table: " + staging_table + " to RDS target table: " + target_table)
-    _insert_table_load_stat_sql = INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, entry['dwh_table'], target_table, staging_table)
+    _insert_table_load_stat_sql = INSERT_TABLE_LOAD_STAT_SQL.format(d_eng_monitor, d_eng_monitor_var, target_table, staging_table)
     LOG.info("Executing...  %s", _insert_table_load_stat_sql)
     RMP_RDS.execute(_insert_table_load_stat_sql)
     RMP_RDS.execute("commit;")
@@ -173,6 +179,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
     LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
+
 
 table_to_sync = [
     {
@@ -250,7 +257,7 @@ table_to_sync = [
     {
         'dwh_table': 'rm_platform.covid_booking_progress',
         'ref_folder': 'rm_platform_covid_booking_progress',
-        'extract_sql': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
+        'extract_sql': 'queries/covid_booking_progress.sql',
         'rds_target': 'rm_platform.covid_booking_progress'
     },
     {
@@ -262,32 +269,39 @@ table_to_sync = [
 ]
 
 
-for entry in table_to_sync:
-    LOG.info("Starting sync of Snowflake table  " + entry['dwh_table'] + " to RDS RM-Platform, Date: " + execution_date)
-    s3_folder_ref = execution_date + '/' + entry['ref_folder']
-    s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
-    namespace, table = entry['dwh_table'].split('.')
-    query_path = entry['extract_sql']
+def main():
+    for entry in table_to_sync:
+        source_schema_tbl = str(entry['dwh_table'])
+        LOG.info("Starting sync of Snowflake table  " + source_schema_tbl + " to RDS RM-Platform, Date: " + execution_date)
+        s3_folder_ref = execution_date + '/' + entry['ref_folder']
+        s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
+        namespace, table = source_schema_tbl.split('.')
+        query_path = entry['extract_sql']
+        dir_path = os.path.dirname(os.path.realpath(__file__))
+        query_extract = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
+        file_name = namespace + '_' + table + '_' + execution_date
+        staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
+        target_tablespace = entry['rds_target']
+        file_path = dir_path + '/' + file_name
+        s3_file_key = s3_path + '/' + file_name
+
+        LOG.info("Working on schema: " + namespace)
+        LOG.info("Working on table: " + table)
+
+        _unload_query_to_s3(query=query_extract,
+                            s3_key=s3_file_key)
+        _load_s3_to_rds_postgres(s3_detail=s3_file_key,
+                                 staging_table=staging_tablespace,
+                                 target_table=target_tablespace,
+                                 d_eng_monitor_var=source_schema_tbl)
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    query_extract = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
-    file_name = namespace + '_' + table + '_' + execution_date
-    staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
-    target_tablespace = entry['rds_target']
-    file_path = dir_path + '/' + file_name
-    s3_file_key = s3_path + '/' + file_name
+    index_query_path = 'snowflake_sql/rebuild_tables_index.sql'
+    index_query = _read_file(dir_path, index_query_path)
+    LOG.info("Starting indexing of tables...")
+    RMP_RDS.execute(index_query)
+    LOG.info("Completed table indexing...")
+    LOG.info("All Done")
 
-    LOG.info("Working on schema: " + namespace)
-    LOG.info("Working on table: " + table)
 
-    _unload_query_to_s3(query=query_extract,
-                        s3_key=s3_file_key)
-    _load_s3_to_rds_postgres(s3_detail=s3_file_key,
-                             staging_table=staging_tablespace,
-                             target_table=target_tablespace)
-dir_path = os.path.dirname(os.path.realpath(__file__))
-index_query_path = 'snowflake_sql/rebuild_tables_index.sql'
-index_query = _read_file(dir_path, index_query_path)
-LOG.info("Starting indexing of tables...")
-RMP_RDS.execute(index_query)
-LOG.info("Completed table indexing...")
-LOG.info("All Done")
+if __name__ == '__main__':
+    main()

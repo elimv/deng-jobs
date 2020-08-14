@@ -16,3 +16,8 @@ commit;
 drop index rm_platform.idx_om_city;
 create index idx_om_city on rm_platform.occupancy_multiplier (city, city_id);
 commit;
+drop index rm_platform.idx_cbp_city_date;
+drop index rm_platform.idx_cbp_date_br;
+create index idx_cbp_city_date on rm_platform.covid_booking_progress (city_id, snapshot_date desc);
+create index idx_cbp_date_br on rm_platform.covid_booking_progress (target_date desc, property_size);
+commit;

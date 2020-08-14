@@ -34,7 +34,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
                       database=rmp_db,
-                      schema='rds_sync')
+                      schema=DB_SCHEMA)
 
 table = [
     {
@@ -90,7 +90,7 @@ table = [
         'table': 'yoy_airdna_occupancy_change'
     },
     {
-        'sql_query': 'snowflake_sql/rm_platform_covid_booking_progress.sql',
+        'sql_query': 'queries/covid_booking_progress.sql',
         'table': 'covid_booking_progress'
     },
     {
@@ -100,6 +100,10 @@ table = [
     {
         'sql_query': 'queries/comparable_hotel_roomtype.sql',
         'table': 'comparable_hotel_roomtype'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_cbp_by_stay.sql',
+        'table': 'covid_booking_progress_by_stay'
     }
 ]
 
@@ -113,6 +117,7 @@ def main():
         target_table = TARGET_DB + "." + DB_SCHEMA + "." + table_name
         sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
         truncate_staging_table_sql = TRUNCATE_TABLE_SQL.format(staging_table.upper())
+        LOG.info("Starting... " + table_name + " _env: stg=" + STAGING_DB + " tgt=" + TARGET_DB + " _date:" + str(execution_date))
         LOG.info("Executing...  %s", truncate_staging_table_sql)
         DWH.execute(truncate_staging_table_sql)
         LOG.info("Truncated staging table... " + staging_table.upper())
