@@ -29,6 +29,7 @@ d_eng_monitor = str(os.getenv('D_ENG_MONITOR'))
 dwh_db = str(os.getenv('DWH_DB'))
 rmp_db = str(os.getenv('RMP_DB'))
 prod_repl_db = str(os.getenv('PROD_REPL_DB'))
+sf_db = rmp_db + "; " + dwh_db + "; " + prod_repl_db + "; "
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -266,13 +267,20 @@ table_to_sync = [
         'extract_sql': 'snowflake_sql/rm_platform_availability_change_automation.sql',
         'rds_target': 'rm_platform.availability_change_automation'
     }
+# --- run only when new markets are launched - change sql  per requirement
+#    {
+#        'dwh_table': 'rm_platform.market_booking_progress',
+#        'ref_folder': 'rm_platform_market_booking_progress',
+#        'extract_sql': 'snowflake_sql/rm_platform_market_booking_progress.sql',
+#        'rds_target': 'rm_platform.market_booking_progress'
+#    }  
 ]
 
 
 def main():
     for entry in table_to_sync:
         source_schema_tbl = str(entry['dwh_table'])
-        LOG.info("Starting sync of Snowflake table  " + source_schema_tbl + " to RDS RM-Platform, Date: " + execution_date)
+        LOG.info("Starting sync of Snowflake table __env: " + sf_db + "_ | " + source_schema_tbl + " to RDS RM-Platform, Date: " + execution_date)
         s3_folder_ref = execution_date + '/' + entry['ref_folder']
         s3_path = S3_BUCKET + '/' + S3_FOLDER + '/' + s3_folder_ref
         namespace, table = source_schema_tbl.split('.')
