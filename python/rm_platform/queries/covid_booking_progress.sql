@@ -90,7 +90,7 @@ SELECT
     nvl(((b.str_booking_pct*w.percentage_str) + (b.es_booking_pct*w.percentage_es)),0) as booking_pct,
     nvl(b.property_size,'NULL') as property_size
 FROM bc_values b
-JOIN bc_weights w ON b.city = w.city and (case when b.property_size in ('3+','4+') then left(b.property_size,1) when b.property_size = '01' then '1' end) = to_char(w.br_count)
+JOIN bc_weights w ON b.city = w.city and (case when b.property_size in ('3+','4+') then left(b.property_size,1) when b.property_size = '01' then '1' else b.property_size end) = to_char(w.br_count)
 WHERE 1=1
     and b.city_id is not null
     and b.city is not null
