@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: ym_alerts
     scheduler_interval: '45 */11 * * *'
-    description: {{ env.description }}
+    description: "Creates datasets for serving alerts to YMs @ runs at 12th hour i.e. 2x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Yield Management
