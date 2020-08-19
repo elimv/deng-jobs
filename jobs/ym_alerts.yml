@@ -1,7 +1,7 @@
 dag:
   dag_args:
-    dag_name: YM Alerts
-    scheduler_interval: '50 */11 * * *'
+    dag_name: ym_alerts
+    scheduler_interval: '45 */11 * * *'
     description: {{ env.description }}
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
