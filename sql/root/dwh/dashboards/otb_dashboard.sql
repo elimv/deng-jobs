@@ -10,9 +10,10 @@ with precovid_booking_curve as (
   ,ot.occ_rate as target_occ
   ,bp.booking_pct * ot.occ_rate as td_bc
   from rm_platform.rm_platform.market_booking_progress as bp
-  left join (select * from (select *, max(report_date) over (partition by city, property_size, target_date) as max_report_date
+  left join (select city_id, property_size, target_date, report_date, max(occ_rate) as occ_rate from (select *, max(report_date) over (partition by city, property_size, target_date) as max_report_date
               from rm_platform.rm_platform.target_occ_rate_archived where report_date <= target_date)
-              where report_date = max_report_date) ot on bp.city_id = ot.city_id and bp.property_size = ot.property_size and bp.target_date = ot.target_date
+              where report_date = max_report_date
+             group by 1,2,3,4) ot on bp.city_id = ot.city_id and bp.property_size = ot.property_size and bp.target_date = ot.target_date
   where 1=1
   and bp.property_size in ('0', '1', '2', '3', '4+')
 )
@@ -34,7 +35,7 @@ with precovid_booking_curve as (
   left join rm_platform.rm_platform.target_occ_rate as o on b.city = o.city and b.target_date = o.target_date and b.property_size = o.property_size
   left join rm_platform.rm_platform.yoy_airdna_occupancy_change y on o.city = y.city and o.target_date = y.target_date and o.property_size = y.bedroom_count
   where 1=1
-  and b.property_size not like '%+'
+  and o.property_size in ('0','1','2','3','4')
   and b.load_date = least(b.snapshot_date,(select max(load_date) from rm_platform.rds_sync.covid_booking_progress))
   and abs(datediff('day', current_date, b.target_date)) <= 90
 )
