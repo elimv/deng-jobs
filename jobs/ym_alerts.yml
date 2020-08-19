@@ -1,0 +1,27 @@
+dag:
+  dag_args:
+    dag_name: YM Alerts
+    scheduler_interval: '50 */11 * * *'
+    description: {{ env.description }}
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Yield Management
+    retries: 2
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - arpit.vyas@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: run_ym_alerts
+      command: '/bin/bash -c "cd python/ym && python ym_alerts.py"'
+  execution_order:
+    - run_ym_alerts
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - RMP_DB: {{ env.rmp_db }}
+    - DWH_DB: {{ env.dwh_db }}
+    - PROD_REPL_DB: {{ env.prod_repl_db }}
+    - CONFIG_ENV: {{ env.config_env }}
