@@ -1,0 +1,20 @@
+---
+staging:
+    description: "Staging populates RMP_STAGING YM_Alerts : Run every 12 hours"
+    page_on_failure: True
+    config_env: dev
+    email_on_failure: True
+    rmp_db: RM_PLATFORM_STAGING
+    dwh_db: DWH_DEV
+    prod_repl_db: PROD_REPL_DEV
+    s3_bucket: sonder-data-engg-dev
+
+production:
+    description: "Creates datasets to serve YM Alerts : Run 2x-day"
+    page_on_failure: True
+    config_env: prod
+    email_on_failure: True
+    rmp_db: RM_PLATFORM
+    dwh_db: DWH
+    prod_repl_db: PROD_REPL
+    s3_bucket: sonder-datalake-prod
