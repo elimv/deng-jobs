@@ -58,7 +58,7 @@ if __name__ == '__main__':
             for alert in package_funcs.keys():
                 print('Executing function package', alert)
                 package_funcs[alert](
-                cities_dict[city]
+                    cities_dict[city]
                 )
         except KeyboardInterrupt:
           print('!!!!  Exiting', city, ' (keyboard interrupt)  !!!')
@@ -76,4 +76,4 @@ if __name__ == '__main__':
             continue
 
 alert_check.alert_check()
-print('Closing Snowflake connection')
+print('All Done ;-) ...for now... \n')

@@ -55,7 +55,7 @@ select
     city,
     mega_neighborhood,
     propertytype
-from {{ dwh }}.rategain.hotellist_neighborhood
+from {{ dwh_db }}.rategain.hotellist_neighborhood
 WHERE 1=1
     and city = '{{ city_name }}'
     and mega_neighborhood is not NULL
@@ -68,9 +68,9 @@ select
   target_date,
   avg(previous_adr) as last_adr,
   avg(latest_adr) as current_adr,
-  (current_adr-last_adr)/nullif(last_adr,0) as compset_price_change,
-  count(hotel_id) as compset_size,
-  count(case when price_change_bool = TRUE then hotel_id else NULL end) as number_hotels_changed
+  nvl(((current_adr-last_adr)/nullif(last_adr,0)),0) as compset_price_change,
+  nvl(count(hotel_id),0) as compset_size,
+  nvl(count(case when price_change_bool = TRUE then hotel_id else NULL end),0) as number_hotels_changed
 from mapped_hotels mp
 left join price_changes pc using (hotel_id)
 group by 1,2,3,4

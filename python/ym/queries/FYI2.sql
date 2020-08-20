@@ -3,18 +3,18 @@
 
 with cancels as (
 select
-    I.UNIT_ID
-    ,I.ID as inquiry_id
-    ,Dt.DT
+    I.unit_id
+    ,I.id as inquiry_id
+    ,Dt.dt
     ,UD.internal_ref
     ,UD.building_id
     ,UD.neighborhood_id
     ,UD.neighborhood
-    ,UD.BR_COUNT
+    ,UD.br_count
     ,datediff('day', I.cancelled_date, CURRENT_DATE) as days_since_cancelled
 from {{ prod_repl_db }}.dashboards.inquiries_derived I
-join {{ rmp_db }}.rm_platform.active_units UD on I.UNIT_ID = UD.UNIT_ID
-right join {{ dwh_db }}.utils.dates Dt on (Dt.DT >= I.check_in_dt and DT.DT < I.check_out_dt)
+join {{ rmp_db }}.rm_platform.active_units UD on I.unit_id = UD.unit_id
+right join {{ dwh_db }}.utils.dates Dt on (Dt.DT >= I.check_in_dt and DT.dt < I.check_out_dt)
 where 1=1
     AND datediff('day', I.check_in_dt, CURRENT_DATE) <= {{ horizon }}
     AND cancelled_date is not NULL

@@ -6,7 +6,7 @@ import datetime as dt
 from sonder_snowflake import SonderSnowflake
 
 ALERT_NAME = "OU5"
-rmp_db = str(os.getenv('RMP_DB')).upper()
+rmp_db = str(os.getenv('RMP_DB')).lower()
 prod_repl_db = str(os.getenv('PROD_REPL_DB')).lower()
 todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
 todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
@@ -16,8 +16,8 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
                       database=rmp_db,
-                      schema='RM_PLATFORM')
-HISTORY_SQL = "SELECT * FROM {}.RM_PLATFORM.YM_ALERTS WHERE ALERT_TYPE = '{}' AND CITY ILIKE '{}' "
+                      schema='rm_platform')
+HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "
 
 
 def _read_file(dir_path, file_name):
@@ -50,6 +50,7 @@ def OU5_analyze(city):
     sonder_units_sql_to_exec = jinja2.Template(_read_file(query_path, sonder_units_sql_file)).render(city_name=city.city_name,
                                                                                                      prod_repl_db=prod_repl_db)
     units_df = DWH.query_to_df(sonder_units_sql_to_exec)
+    units_df.columns = units_df.columns.str.lower()
     if len(units_df) < 1:
         print('No valid OU5 units in city')
         return None
@@ -61,8 +62,11 @@ def OU5_analyze(city):
     query_file = ALERT_NAME + '.sql'
     sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(city_name=city.city_name,
                                                                              prod_repl_db=prod_repl_db,
-                                                                             rmp_db=rmp_db.lower())
+                                                                             rmp_db=rmp_db,
+                                                                             dba_cutoff=dba_cutoff,
+                                                                             sonder_units=unit_list)
     df = DWH.query_to_df(sql_to_exec)
+    df.columns = df.columns.str.lower()
     df['target_date'] = pd.to_datetime(df.target_date)
     if len(df) < 1:
         print('OU5 Master query returned empty')
@@ -71,11 +75,12 @@ def OU5_analyze(city):
     # Finds booking VELOCITIES
     velocities_sql_file = 'OU5_velocities.sql'
     velocities_sql_to_exec = jinja2.Template(_read_file(query_path, velocities_sql_file)).render(prod_repl_db=prod_repl_db,
-                                                                                                 rmp_db=rmp_db.lower(),
+                                                                                                 rmp_db=rmp_db,
                                                                                                  dba_cutoff=dba_cutoff,
                                                                                                  sonder_units=unit_list,
                                                                                                  city_name=city.city_name)
     vel_df = DWH.query_to_df(velocities_sql_to_exec)
+    vel_df.columns = vel_df.columns.str.lower()
     vel_df['target_date'] = pd.to_datetime(vel_df.target_date)
     if len(vel_df) < 1:
         print('Unable to read velocities for OU5, skipping city', city.city_name)
@@ -86,8 +91,9 @@ def OU5_analyze(city):
     ou5_bc_file = 'OU5_BC.sql'
     ou5_bc_sql_to_exec = jinja2.Template(_read_file(query_path, ou5_bc_file)).render(city_name=city.city_name,
                                                                                      dba_cutoff=0,
-                                                                                     rmp_db=rmp_db.lower())
+                                                                                     rmp_db=rmp_db)
     bc_df = DWH.query_to_df(ou5_bc_sql_to_exec)
+    bc_df.columns = bc_df.columns.str.lower()
     bc_df['target_date'] = pd.to_datetime(bc_df.target_date)
     if len(bc_df) < 1:
         print('Unable to read booking curve for OU5, skipping', city.city_name)
@@ -104,10 +110,10 @@ def OU5_analyze(city):
     df['adr_sdr_to_abb'] = df.sonder_unbooked_adr / df.adr_comps_unbooked
     df['or_sdr_to_abb'] = df.sonder_or / df.or_comps
     df['ou5_dba_bin'] = ''
-    df['adr_S_ratio_to_ave'] = np.nan
-    df['or_S_ratio_to_ave'] = np.nan
-    df['adr_M_ratio_to_ave'] = np.nan
-    df['or_M_ratio_to_ave'] = np.nan
+    df['adr_s_ratio_to_ave'] = np.nan
+    df['or_s_ratio_to_ave'] = np.nan
+    df['adr_s_ratio_to_ave'] = np.nan
+    df['or_m_ratio_to_ave'] = np.nan
 
     for i in np.arange(7, 399, 7):
         window_idxs = (df.dba > i) & (df.dba <= i + 7)
@@ -136,16 +142,16 @@ def OU5_analyze(city):
 
                     gdf_aveADR_S = gdf.loc[relevants_gdf, 'sonder_unbooked_adr'].to_numpy()
                     gdf_aveOR_S = gdf.loc[relevants_gdf, 'sonder_or'].to_numpy()
-                    df.loc[relevants_df, 'adr_S_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'adr_s_ratio_to_ave'] = \
                         df.loc[relevants_df, 'sonder_unbooked_adr'] / gdf_aveADR_S
-                    df.loc[relevants_df, 'or_S_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'or_s_ratio_to_ave'] = \
                         df.loc[relevants_df, 'sonder_or'] / gdf_aveOR_S
 
                     gdf_aveADR_M = gdf.loc[relevants_gdf, 'adr_comps_unbooked'].to_numpy()
                     gdf_aveOR_M = gdf.loc[relevants_gdf, 'or_comps'].to_numpy()
-                    df.loc[relevants_df, 'adr_M_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'adr_m_ratio_to_ave'] = \
                         df.loc[relevants_df, 'adr_comps_unbooked'] / gdf_aveADR_M
-                    df.loc[relevants_df, 'or_M_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'or_m_ratio_to_ave'] = \
                         df.loc[relevants_df, 'or_comps'] / gdf_aveOR_M
 
     df['adr_ratio_to_ave'] = df.adr_S_ratio_to_ave / df.adr_M_ratio_to_ave
@@ -294,6 +300,7 @@ def OU5_check_duplicates(df, city_obj):
     '''
     history_query = HISTORY_SQL.format(rmp_db, ALERT_NAME, city_obj.city_name)
     history = DWH.query_to_df(history_query)
+    history.columns = history.columns.str.lower()
     history = history.loc[:, df.columns]
     history.set_index(['city'], drop=False, inplace=True)
 
@@ -317,8 +324,8 @@ def OU5_write(df, city_obj):
     '''
     table_schema = {
         'database': rmp_db,
-        'schema': 'RM_PLATFORM',
-        'tablename': 'YM_ALERTS'
+        'schema': 'rm_platform',
+        'tablename': 'ym_alerts'
     }
     DWH.insert_from_df(df=df, schema=table_schema, if_exists='append')
 

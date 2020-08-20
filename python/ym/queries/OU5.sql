@@ -12,7 +12,7 @@ select
   ,u.bookable_at
 from {{ prod_repl_db }}.flatbook.units u
 join {{ prod_repl_db }}.dashboards.units_derived ud using(id)
-where ud.unit_id in {{ sonder_units }}
+where ud.id in {{ sonder_units }}
 )
 
 , sonder_agg as (
@@ -47,7 +47,6 @@ having total_availability_t_0 >= 5
 order by building_ref_adj, target_date
 )
 
-
 --Aggregates relevant Sonder data
 , sonder_metrics as (
   select
@@ -75,7 +74,7 @@ order by building_ref_adj, target_date
     ,row_number() over (partition by sonder_ucid order by sonder_ucid) as rcnt
   from
   	{{ rmp_db }}.rm_platform.competitive_set
-    inner join sonder_units using( unit_id )
+    inner join sonder_units using (unit_id)
 )
 
 --Bin comps into ideal distances
@@ -191,7 +190,7 @@ select
     ,cm.or_comps
     ,cm.comps_count as number_comparables
 from sonder_metrics sm
-  join comp_metrics cm using(target_date, building_ref_adj, br_count)
+  join comp_metrics cm using (target_date, building_ref_adj, br_count)
 where 1=1
   and dba < 399
   and dba > {{ dba_cutoff }}

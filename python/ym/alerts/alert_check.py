@@ -1,15 +1,12 @@
 import pandas as pd
 import os
-# import numpy as np
-# import datetime as dt
-# from collections import OrderedDict
 from sonder_snowflake import SonderSnowflake
 
 todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
 todays_weekday = todays_date_no_tz.strftime('%A')
 todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
-rmp_db = str(os.getenv('RMP_DB')).upper()
-HISTORY_SQL = "SELECT * FROM {}.RM_PLATFORM.YM_ALERTS WHERE DATEDIFF('HOUR', REPORTED_AT, CURRENT_TIMESTAMP) <= 23"
+rmp_db = str(os.getenv('RMP_DB')).lower()
+HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where datediff('hour', reported_at, current_timestamp) <= 23"
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -30,15 +27,16 @@ def alert_check():
 
     history_query = HISTORY_SQL.format(rmp_db)
     history = DWH.query_to_df(history_query)
+    history.columns = history.columns.str.lower()
     # print(history.head(20))
 
-    ch = history.groupby('ALERT_TYPE').agg({'ALERT_ID': 'count'})
+    ch = history.groupby('alert_type').agg({'alert_id': 'count'})
     print('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
     print('====================================================================')
     print('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
     print('Checking alert outputs')
     print(ch)
-    ch = ch.ALERT_ID.to_dict()
+    ch = ch.alert_id.to_dict()
 
     # Series of tests from what I expect in late 2019
     def check_CA1(ch):
