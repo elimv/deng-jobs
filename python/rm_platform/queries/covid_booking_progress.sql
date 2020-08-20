@@ -80,7 +80,7 @@ bc_segments as (
 bc_values as (
   SELECT
     b.*,
-    s.booking_pct as str_booking_pct,covid_booking_progress_by_stay
+    s.booking_pct as str_booking_pct,
     e.booking_pct as es_booking_pct
   FROM bc_segments b
   JOIN str_booking_curve s ON b.city = s.city and b.property_size = s.property_size
