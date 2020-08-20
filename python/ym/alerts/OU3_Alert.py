@@ -1,12 +1,11 @@
 import os
 import jinja2
 import pandas as pd
-# import numpy as np
 import datetime as dt
 from sonder_snowflake import SonderSnowflake
 
 ALERT_NAME = "OU3"
-rmp_db = str(os.getenv('RMP_DB')).upper()
+rmp_db = str(os.getenv('RMP_DB')).lower()
 prod_repl_db = str(os.getenv('PROD_REPL_DB')).lower()
 todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
 todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
@@ -16,8 +15,8 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
                       database=rmp_db,
-                      schema='RM_PLATFORM')
-HISTORY_SQL = "SELECT * FROM {}.RM_PLATFORM.YM_ALERTS WHERE ALERT_TYPE = '{}' AND CITY ILIKE '{}' "
+                      schema='rm_platform')
+HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "
 
 
 def _read_file(dir_path, file_name):
@@ -46,8 +45,9 @@ def OU3_analyze(city):
     query_file = ALERT_NAME + '.sql'
     sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(city_name=city.city_name,
                                                                              prod_repl_db=prod_repl_db,
-                                                                             rmp_db=rmp_db.lower())
+                                                                             rmp_db=rmp_db)
     df = DWH.query_to_df(sql_to_exec)
+    df.columns = df.columns.str.lower()
     df['target_date'] = pd.to_datetime(df.target_date)
     df['building_id'] = df.building_id.astype(int)
     # print('Segment-OR\n', df)
@@ -70,8 +70,9 @@ def OU3_analyze(city):
     ou5_bc_file = 'OU5_BC.sql'
     ou5_bc_sql_to_exec = jinja2.Template(_read_file(query_path, ou5_bc_file)).render(city_name=city.city_name,
                                                                                      dba_cutoff=0,
-                                                                                     rmp_db=rmp_db.lower())
+                                                                                     rmp_db=rmp_db)
     bc_df = DWH.query_to_df(ou5_bc_sql_to_exec)
+    bc_df.columns = bc_df.columns.str.lower()
     bc_df['target_date'] = pd.to_datetime(bc_df.target_date)
     if len(bc_df) < 1:
         print('Unable to read booking curve for OU3, skipping', city.city_name)
@@ -243,6 +244,7 @@ def OU3_check_duplicates(df, city_obj):
     '''
     history_query = HISTORY_SQL.format(rmp_db, ALERT_NAME, city_obj.city_name)
     history = DWH.query_to_df(history_query)
+    history.columns = history.columns.str.lower()
     history = history.loc[:, df.columns]
     history.set_index(['city'], drop=False, inplace=True)  # So index doesn't get confused
 
@@ -272,8 +274,8 @@ def OU3_write(df, city_obj):
     '''
     table_schema = {
         'database': rmp_db,
-        'schema': 'RM_PLATFORM',
-        'tablename': 'YM_ALERTS'
+        'schema': 'rm_platform',
+        'tablename': 'ym_alerts'
     }
     DWH.insert_from_df(df=df, schema=table_schema, if_exists='append')
 

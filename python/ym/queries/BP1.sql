@@ -13,7 +13,7 @@ LEFT JOIN {{ prod_repl_db }}.core_data_models.dim_unit u ON u.id = i.unit_id
 WHERE datediff('month', current_date, i.check_in_dt) >= 4
     and datediff('day', i.booked_at, current_date) <= 2
     and corporate_sales_booking != TRUE
-    and city = '{{ city_name }}'
+    and u.city = '{{ city_name }}'
     and building_ref_adj in
     (
       SELECT building_ref as building_ref_adj
@@ -22,7 +22,7 @@ WHERE datediff('month', current_date, i.check_in_dt) >= 4
       WHERE datediff('month',current_date,i.check_in_dt) >= 4
           and datediff('day',i.booked_at, current_date) <= 2
           and corporate_sales_booking != TRUE
-          and city = '{{ city_name }}'
+          and u.city = '{{ city_name }}'
       GROUP BY building_ref_adj
       HAVING count(i.inquiry_id) >= 3
      )

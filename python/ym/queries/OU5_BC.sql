@@ -18,6 +18,6 @@ where 1=1
     and target_date < dateadd('day', 399, current_date)
     and target_date > dateadd('day', {{ dba_cutoff }}, current_date)
     and br_count in (0, 1, 2, 3, 4)
-    and city = '{{ city_name }}'
+    and p.city = '{{ city_name }}'
 
 order by target_date, city, br_count

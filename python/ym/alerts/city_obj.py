@@ -1,27 +1,29 @@
 import os
-# import pandas as pd
 from sonder_snowflake import SonderSnowflake
 
-rmp_db = str(os.getenv('RMP_DB')).upper()
-CITY_SQL = "SELECT * FROM {}.RM_PLATFORM.YM_ALERTS_CITIES ORDER BY CITY_NAME"
+rmp_db = str(os.getenv('RMP_DB')).lower()
+CITY_SQL = "select * from {}.rm_platform.ym_alerts_cities order by city_name"
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
                       role='DWH_WRITEREAD',
                       database=rmp_db,
-                      schema='RM_PLATFORM')
+                      schema='rm_platform')
 
 
 def read_specifications():
     city_query = CITY_SQL.format(rmp_db.format(rmp_db))
     cities_df = DWH.query_to_df(city_query)
-    cities_df.set_index('CITY_NAME', drop=True, inplace=True, verify_integrity=True)
+    cities_df.columns = cities_df.columns.str.lower()
+    # print('I read these cities first... \n', cities_df.head())
+    cities_df.set_index('city_name', drop=True, inplace=True, verify_integrity=True)
     # print('I read these cities \n', cities_df.head())
     cities_dict = cities_df.to_dict('index')
     city_obj_dict = {}
     for ckey in cities_dict.keys():
       city_obj_dict[ckey] = City(ckey, cities_dict[ckey])
+    # print('Now here.... ')
     print(city_obj_dict)
     return city_obj_dict
 
