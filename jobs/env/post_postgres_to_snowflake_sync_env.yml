@@ -3,8 +3,12 @@ staging:
     config_env: dev
     target: prod_repl_dev
     target_schema_name: dashboards
+    email_on_failure: False
+    page_on_failure: False
 
 production:
     config_env: prod
     target: prod_repl
     target_schema_name: dashboards
+    email_on_failure: True
+    page_on_failure: True
