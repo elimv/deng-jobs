@@ -5,6 +5,7 @@ staging:
     target_schema_name: dashboards
     email_on_failure: False
     page_on_failure: False
+    prod_repl_db: PROD_REPL_DEV
 
 production:
     config_env: prod
@@ -12,3 +13,4 @@ production:
     target_schema_name: dashboards
     email_on_failure: True
     page_on_failure: True
+    prod_repl_db: PROD_REPL
