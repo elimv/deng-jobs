@@ -573,7 +573,7 @@ lease_inquiry_data as (
     sum(coalesce(l.tax,0)) over (partition by ml.id) as total_lease_taxes,
     case when ml.state not in ('completed','rented','dead') then 0 
          else coalesce(l.amount,ml.rent_paid,0) end as net_amount_foreign,
-    ml.currency as currency_code,
+    coalesce(ml.currency,c.currency) as currency_code,
     null as master_lease_id,
     ml.id as inquiry_id,
     ml.start_dt as  check_in_dt,
@@ -616,6 +616,7 @@ lease_inquiry_data as (
         having sum(coalesce(amount,0))<>0
        ) l
   right join flatbook.lease_inquiries ml on l.lease_inquiry_id = ml.id
+  right join flatbook.cities c ON ml.city = c.name
   
   where ml.id not in (8744, 3956, 3204) and -- one of these is a data entry error, and the other 2 are missed in the de-duplication filter because the payment due_date is one day off
   ml.start_dt <= '2019-01-01'
