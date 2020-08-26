@@ -5,7 +5,7 @@
     )
 }}
 
-WITH types_of_inquiries as (
+WITH inquiries_booking_activity as (
 SELECT *,
     sum(nvl(charge_local,0)) over (partition by parent_inquiry_id, inquiry_id, table_source order by inquiry_level, bill_date) as charge_local_sum,
     row_number() over (partition by parent_inquiry_id, inquiry_id, table_source order by inquiry_level, bill_date) as rn
@@ -14,402 +14,134 @@ FROM {{ref('fact_booking_activity')}}
 
 fact_revenue as
 (
-SELECT
-  bill_date,
-  line_item_id,
-  item_type,
-  guest_account_id,
-  unit_id,
-  booked_at,
-  currency_code,
-  inquiry_id,
-  invoice_id,
-  invoice_state,
-  invoice_type,
-  table_source,
-  refund_state,
-  charge_local,
-  payment_local,
-  created_at,
-  updated_at
+SELECT *
 FROM {{ref('fact_revenue')}}
+),
+
+revenue_by_booking_activity as
+(
+SELECT
+  r.bill_date,
+  r.line_item_id,
+  r.item_type,
+  r.guest_account_id,
+  r.unit_id,
+  r.booked_at,
+  r.currency_code,
+  r.inquiry_id,
+  r.invoice_id,
+  r.invoice_state,
+  r.invoice_type,
+  r.table_source,
+  r.refund_state,
+  r.charge_local,
+  r.payment_local,
+  r.created_at,
+  r.updated_at,
+  i.cancelled_date::date as cancelled_date,
+  i.final_booked_at::date as booked_date,
+  i.parent_inquiry_id,
+  i.charge_local_sum,
+  i.rn as inq_level,
+  i.booked_flag,
+  i.stay_flag,
+  i.active_or_cancel,
+  i.event_flag,
+  i.inquiry_flag
+FROM fact_revenue r
+LEFT JOIN inquiries_booking_activity i ON r.inquiry_id = i.inquiry_id and r.table_source = i.table_source and r.line_item_id = i.line_item_id
+  and r.bill_date = i.bill_date and r.booked_at = i.f_rev_booked_at and r.unit_id = i.f_rev_unit_id and r.charge_local = i.charge_local
+  and r.currency_code = i.f_rev_currency_code
 ),
 
 fx_financials as
 (
 -- booked_rev : original booking
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'booked_rev : original_booking' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.event_flag in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'inquiries'
+    and event_flag in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING')
+    and active_or_cancel in ('ACTIVE')
+    and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : extensions
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'booked_rev : extension' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.event_flag in ('EXTN_AND_RELO','EXTENSION','SAME_INQ_EXT')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'inquiries'
+    and event_flag in ('EXTN_AND_RELO','EXTENSION','SAME_INQ_EXT')
+    and active_or_cancel in ('ACTIVE')
+    and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : relocation
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'booked_rev : relocation' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.event_flag in ('RELOCATION')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'inquiries'
+    and event_flag in ('RELOCATION')
+    and active_or_cancel in ('ACTIVE')
+    and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : modification, unit_allocate
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'booked_rev : modification' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.event_flag in ('MODIFICATION','UNIT_ALLOCATE')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'inquiries'
+    and event_flag in ('MODIFICATION','UNIT_ALLOCATE')
+    and active_or_cancel in ('ACTIVE')
+    and table_source = 'inquiries'
 
 UNION ALL
 
 -- cancelled_rev i.e. booked_rev until date of cancel, cancelled_rev after
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'cancelled_rev' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.active_or_cancel in ('CANCEL')
-    and r.table_source = 'inquiries'
+    and active_or_cancel in ('CANCEL')
+    and table_source = 'inquiries'
 
 
 UNION ALL
 
 -- cancellation_rev i.e. rev due to cancellation (eg: net of booking - refund + taxes + ..etc)
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
+SELECT *,
   'cancellation_rev' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.active_or_cancel in ('CANCEL')
-    and r.table_source = 'inquiries'
-    and r.bill_date::date >= i.cancelled_date::date
-    and i.cancelled_date::date is not null
-    and r.currency_code is not null
+    and active_or_cancel in ('CANCEL')
+    and table_source = 'inquiries'
+    and bill_date::date >= cancelled_date::date
+    and cancelled_date::date is not null
+
 
 UNION ALL
 
--- booked_rev : original booking LTR
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'booked_rev : original_booking' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+-- booked_rev : LTR
+SELECT *,
+  'booked_rev : LTR booking ' as flag
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.event_flag in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'lease_inquiries'
-
-UNION ALL
-
--- booked_rev : extensions LTR
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'booked_rev : extension' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
-WHERE 1=1
-    and i.event_flag in ('EXTN_AND_RELO','EXTENSION','SAME_INQ_EXT')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'lease_inquiries'
-
-UNION ALL
-
--- booked_rev : relocation LTR
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'booked_rev : relocation' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
-WHERE 1=1
-    and i.event_flag in ('RELOCATION')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'lease_inquiries'
-
-UNION ALL
-
--- booked_rev : modification, unit_allocate LTR
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'booked_rev : modification' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
-WHERE 1=1
-    and i.event_flag in ('MODIFICATION','UNIT_ALLOCATE')
-    and i.active_or_cancel in ('ACTIVE')
-    and r.table_source = 'lease_inquiries'
-
-UNION ALL
-
--- cancelled_rev LTR i.e. booked_rev until date of cancel, cancelled_rev after
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'cancelled_rev' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
-WHERE 1=1
-    and i.active_or_cancel in ('CANCEL')
-    and r.table_source = 'lease_inquiries'
-
+    and table_source = 'lease_inquiries'
 
 UNION ALL
 
 -- cancellation_rev LTR i.e. rev due to cancellation (eg: net of booking - refund + taxes + ..etc)
-SELECT
-  r.bill_date,
-  r.line_item_id,
-  r.item_type,
-  r.guest_account_id,
-  r.unit_id,
-  r.booked_at,
-  r.currency_code,
-  r.inquiry_id,
-  r.invoice_id,
-  r.invoice_state,
-  r.invoice_type,
-  r.table_source,
-  r.refund_state,
-  r.charge_local,
-  r.payment_local,
-  r.created_at,
-  r.updated_at,
-  i.charge_local as inq_itm_charge_local,
-  i.charge_local_sum,
-  'cancellation_rev' as flag
-FROM fact_revenue r
-LEFT JOIN (SELECT * FROM types_of_inquiries WHERE rn = 1) i ON r.inquiry_id = i.inquiry_id and r.line_item_id = i.line_item_id
+SELECT *,
+  'cancellation_rev : LTR ' as flag
+FROM revenue_by_booking_activity
 WHERE 1=1
-    and i.active_or_cancel in ('CANCEL')
-    and r.table_source = 'lease_inquiries'
-    and r.bill_date::date >= i.cancelled_date::date
-    and i.cancelled_date::date is not null
-    and r.currency_code is not null
+    and active_or_cancel in ('CANCEL')
+    and table_source = 'lease_inquiries'
+    and bill_date::date >= cancelled_date::date
+    and cancelled_date::date is not null
 )
 
 SELECT
@@ -431,8 +163,12 @@ SELECT
  f.payment_local,
  f.created_at,
  f.updated_at,
- f.inq_itm_charge_local,
+ f.cancelled_date,
+ f.booked_date,
+ f.parent_inquiry_id,
  f.charge_local_sum,
+ f.inq_level,
+-- f.inquiry_flag,
  f.flag
 FROM (SELECT * FROM {{ref('dim_date')}}) d
 JOIN fx_financials f ON d.date::date = f.bill_date::date

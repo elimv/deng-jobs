@@ -7,30 +7,10 @@
 
 WITH fact_booking_activity_buckets as
 (
-SELECT
-    date,
-    bill_date
-    line_item_id,
-    item_type,
-    guest_account_id,
-    unit_id,
-    booked_at,
-    currency_code,
-    inquiry_id,
-    invoice_id,
-    invoice_state,
-    invoice_type,
-    table_source,
-    refund_state,
-    charge_local,
-    payment_local,
-    created_at,
-    updated_at,
-    inq_itm_charge_local,
-    charge_local_sum,
+SELECT *,
     case when trim(lower(flag)) like ('booked_rev%') then 'booked'
          when trim(lower(flag)) like ('cancelled_rev%') then 'cancelled'
-         when trim(lower(flag)) like ('cancellation_rev%') then 'cancellation' end flag
+         when trim(lower(flag)) like ('cancellation_rev%') then 'cancellation' end flag_d
 FROM {{ref('fact_revenue_booking_activity')}}
 ),
 
@@ -59,19 +39,19 @@ fx_revenue as
     f.unit_id,
     f.currency_code,
 
-    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag = 'booked' then coalesce(f.charge_local,0) end) as str_booked,
-    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag = 'cancelled' then coalesce(f.charge_local,0) end) as str_cancelled,
-    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag = 'cancellation' then coalesce(f.charge_local,0) end) as str_cancellation,
+    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag_d = 'booked' then coalesce(f.charge_local,0) end) as str_booked,
+    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag_d = 'cancelled' then coalesce(f.charge_local,0) end) as str_cancelled,
+    sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag_d = 'cancellation' then coalesce(f.charge_local,0) end) as str_cancellation,
 
-    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag = 'booked')
-                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag = 'booked')
-                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag = 'booked')) then coalesce(f.charge_local,0) end) as ltr_booked,
-    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag = 'cancelled')
-                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag = 'cancelled')
-                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag = 'cancelled')) then coalesce(f.charge_local,0) end) as ltr_cancelled,
-    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag = 'cancellation')
-                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag = 'cancellation')
-                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag = 'cancellation')) then coalesce(f.charge_local,0) end) as ltr_cancellation
+    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag_d = 'booked')
+                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag_d = 'booked')
+                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag_d = 'booked')) then coalesce(f.charge_local,0) end) as ltr_booked,
+    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag_d = 'cancelled')
+                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag_d = 'cancelled')
+                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag_d = 'cancelled')) then coalesce(f.charge_local,0) end) as ltr_cancelled,
+    sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag_d = 'cancellation')
+                 or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag_d = 'cancellation')
+                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag_d = 'cancellation')) then coalesce(f.charge_local,0) end) as ltr_cancellation
  FROM fact_booking_activity_buckets f
  LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = f.unit_id
  LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
