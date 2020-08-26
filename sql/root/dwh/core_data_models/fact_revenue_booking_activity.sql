@@ -108,6 +108,16 @@ WHERE 1=1
     and active_or_cancel in ('CANCEL')
     and table_source = 'inquiries'
 
+UNION ALL
+
+-- booked_rev unmapped after LEFT join i.e. fact_revenue unmapped to booking / inquiry activities
+-- P.S. D-Eng assumed this as "booked_rev"; check line_item_id, item_type for details
+SELECT *,
+  'booked_rev : miscellaneous' as flag
+FROM revenue_by_booking_activity
+WHERE 1=1
+    and inquiry_flag is null
+
 
 UNION ALL
 
@@ -130,6 +140,7 @@ SELECT *,
 FROM revenue_by_booking_activity
 WHERE 1=1
     and table_source = 'lease_inquiries'
+    and inquiry_flag is not null
 
 UNION ALL
 
