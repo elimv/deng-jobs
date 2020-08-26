@@ -77,7 +77,7 @@ SELECT
     city,
     city_id,
     unbooked_rooms,
-    (bookable_days_t1 - bookable_days_t0) as bookable_days_t1
+    (bookable_days_t0 - bookable_days_t1) as bookable_days_t1
 FROM aggregation_table
 WHERE snapshot_date = (SELECT freshness FROM occ_snapshot_max_fresh)
   and target_date <= '2020-12-31'
