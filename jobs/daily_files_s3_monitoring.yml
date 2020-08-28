@@ -14,7 +14,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_airdna_monitoring
-      command: '/bin/bash -c "cd python/monitoring/ && python daily_files_s3_monitoring.py"'
+      command: '/bin/bash -c "python -m python.monitoring.daily_files_s3_monitoring"'
   execution_order:
     - run_airdna_monitoring
   env:

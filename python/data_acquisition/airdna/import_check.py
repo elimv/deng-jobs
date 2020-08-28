@@ -1,4 +1,4 @@
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 from datetime import datetime
 import os
 

@@ -1,6 +1,6 @@
 import os
 import requests
-from s3_hook import S3Hook
+from dengbase.aws.s3_hook import S3Hook
 
 
 class AirdnaDispatcher():
