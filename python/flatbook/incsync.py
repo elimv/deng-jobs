@@ -374,8 +374,11 @@ class IncrementalSync :
                     )
 
                     df1 = self.snowflake.query_to_df(check_diff_sql)
-                    df1['CREATED_AT'] = df1['CREATED_AT'].apply(lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
-                    df1['_FIVETRAN_SYNCED'] = df1['_FIVETRAN_SYNCED'].apply(lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    df1['CREATED_AT'] = pd.to_datetime(df1['CREATED_AT'], errors='coerce')\
+                        .dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+                    df1['_FIVETRAN_SYNCED'] = pd.to_datetime(df1['_FIVETRAN_SYNCED'], errors='coerce')\
+                        .dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+
                     # print the data
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
@@ -386,7 +389,9 @@ class IncrementalSync :
                         table=table, id_list=','.join([str(x) for x in diff1]))
 
                     df1_prod = self.Postgres.query_to_df(check_diff_prod)
-                    df1_prod['created_at'] = df1_prod['created_at'].apply(lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    df1_prod['created_at'] = pd.to_datetime(df1_prod['created_at'], errors='coerce')\
+                        .dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+
                     self.LOG.info('check_diff_prod = {sql}'.format(sql=check_diff_prod))
                     self.LOG.info('In Prod table\n{data}'.format(
                         data=tabulate(df1_prod, headers='keys', tablefmt='plain')))
@@ -408,10 +413,10 @@ class IncrementalSync :
                     )
 
                     df2 = self.snowflake.query_to_df(check_diff_sql)
-                    df2['CREATED_AT'] = df2['CREATED_AT'].apply(
-                        lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
-                    df2['_FIVETRAN_SYNCED'] = df2['_FIVETRAN_SYNCED'].apply(
-                        lambda x: pd.Timestamp(x).strftime('%Y-%m-%d %H:%M:%S.%f'))
+                    df2['CREATED_AT'] = pd.to_datetime(df2['CREATED_AT'], errors='coerce')\
+                        .dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+                    df2['_FIVETRAN_SYNCED'] = pd.to_datetime(df2['_FIVETRAN_SYNCED'], errors='coerce')\
+                        .dt.strftime('%Y-%m-%d %H:%M:%S.%f')
 
                     self.LOG.info('check_diff_sql = {sql}'.format(sql=check_diff_sql))
                     self.LOG.info('In {SOURCE_DATABASE}.{SOURCE_SCHEMA}\n{data}'.format(
