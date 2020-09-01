@@ -373,8 +373,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
-  ,(coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -408,8 +408,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
-  ,(coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -443,8 +443,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
-  ,(coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
+  ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
+  ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -615,8 +615,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local*-1,0)) as daily_charge_local
-  ,(coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local*-1,0)) as daily_payment_local
+  ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0)) as daily_charge_local
+  ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0)) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -649,8 +649,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local*-1,0)) as daily_charge_local
-  ,(coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local*-1,0)) as daily_payment_local
+  ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0)) as daily_charge_local
+  ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0)) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
@@ -683,8 +683,8 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,(coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_charge_local
-  ,(coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_payment_local
+  ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_charge_local
+  ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_payment_local
   ,d.date
   ,i.event_timestamp as created_at
   ,i.updated_at
