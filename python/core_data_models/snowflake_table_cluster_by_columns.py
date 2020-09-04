@@ -1,6 +1,6 @@
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 from datetime import datetime
-from util import Util
+from dengbase.util import Util
 import os
 
 LOG = Util.get_logger(__name__)

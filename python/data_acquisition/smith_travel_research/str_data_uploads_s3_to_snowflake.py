@@ -8,10 +8,10 @@ step 5: inform user.. it's done
 Total steps: ~20-30 mins
 '''
 
-from sonder_snowflake import SonderSnowflake
-from aws_hook import AwsHook
-from util import Util
-from s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.aws.aws_hook import AwsHook
+from dengbase.util import Util
+from dengbase.aws.s3_hook import S3Hook
 from datetime import datetime
 import os
 import json
