@@ -10,10 +10,10 @@ jobs:
           path: ~/project/deng-jobs
       - setup_remote_docker:
           docker_layer_caching: true
-      - run:                         
-          name: Install Dependencies 
-          working_directory: /       
-          command: |                 
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
             sudo pip install pyyaml  click jinja2
       - run:
           name: Validate YML files # This should ideally be just nosetests
@@ -32,9 +32,9 @@ jobs:
           paths:
             - jobs_rendered
 
-  deploy_to_s3:                                                         
-    docker:                                                             
-      - image: circleci/python:3.7                                      
+  deploy_to_s3:
+    docker:
+      - image: circleci/python:3.7
     steps:
       - attach_workspace:
           at: ~/workspace
@@ -43,8 +43,8 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
-      - run:                                                            
-          name: Copy deng-jobs.yml to s3 -- Ally v2                                
+      - run:
+          name: Copy deng-jobs.yml to s3 -- Ally v2
           command: |
             if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
@@ -56,9 +56,9 @@ jobs:
                 aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
             fi
 
-  deploy_dbt_docs_to_s3:                                                         
-    docker:                                                             
-      - image: circleci/python:3.7                                      
+  deploy_dbt_docs_to_s3:
+    docker:
+      - image: circleci/python:3.7
     steps:
       - checkout
       - run:
@@ -72,8 +72,8 @@ jobs:
             sudo pip install snowflake-connector-python==2.0.2
             # END DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
             sudo pip install dbt==0.14.3
-            
-      - run:                                                            
+
+      - run:
           name: Push dbt docs to s3
           command: |
             cd sql
@@ -86,19 +86,19 @@ workflows:
   build_test_push:
     jobs:
       - build_and_test
-      - deploy_dbt_docs_to_s3:           
-          name: "Deploy dbt docs to s3"  
-          requires:             
+      - deploy_dbt_docs_to_s3:
+          name: "Deploy dbt docs to s3"
+          requires:
             - build_and_test
-          filters:              
-            branches:           
+          filters:
+            branches:
               only: master
-      - deploy_to_s3:           
-          name: "Deploy to S3"  
-          requires:             
+      - deploy_to_s3:
+          name: "Deploy to S3"
+          requires:
             - build_and_test
-          filters:              
-            branches:           
+          filters:
+            branches:
               only:
                 - master
                 - staging
@@ -107,20 +107,20 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1}
+          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
           repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
-          requires:             
-            - build_and_test    
-          filters:              
-            branches:           
+          requires:
+            - build_and_test
+          filters:
+            branches:
               only: staging
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1}
+          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
           repo: production/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
