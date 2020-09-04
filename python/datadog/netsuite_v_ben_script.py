@@ -1,8 +1,8 @@
 import os
 import pandas as pd
-from dengbase.util import Util
-from dengbase.datadog_hook import DatadogHook
-from dengbase.sonder_snowflake import SonderSnowflake
+from util import Util
+from datadog_hook import DatadogHook
+from sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
 LOG = Util.get_logger(__name__)

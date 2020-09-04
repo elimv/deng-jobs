@@ -1,11 +1,12 @@
-dbt-postgres
-dbt-snowflake
+azure-common==1.1.23 # DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
+azure-storage-blob==2.1.0
+snowflake-connector-python==2.0.4
+dbt==0.14.3
 jsonschema==3.0.2
+datadog==0.30.0
 pandas
 numpy
 scipy
 xlrd
 click
 tabulate
-git+https://github.com/Flatbook/deng-base.git@installable#egg=dengbase
-requests<2.23.0 # dbt conflict

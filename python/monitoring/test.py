@@ -1,4 +1,4 @@
-from dengbase.aws.s3_hook import S3Hook
+from s3_hook import S3Hook
 import os
 
 def main() :

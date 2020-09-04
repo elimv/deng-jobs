@@ -1,8 +1,8 @@
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.aws.aws_hook import AwsHook
+from sonder_snowflake import SonderSnowflake
+from s3_hook import S3Hook
+from aws_hook import AwsHook
 from datetime import datetime
-from dengbase.util import os, Util, sys
+from util import os, Util, sys
 
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')
 s3_hook = S3Hook()
@@ -33,14 +33,14 @@ def _unload_query_to_s3(query,
     COPY INTO 's3://{s3_key}'
     FROM ({query})
     CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-    FILE_FORMAT =
+    FILE_FORMAT = 
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE
              FIELD_OPTIONALLY_ENCLOSED_BY = '\\042'
              FIELD_DELIMITER = '|')
     OVERWRITE = TRUE
     MAX_FILE_SIZE = 10000000
-    HEADER = TRUE;
+    HEADER = TRUE;         
     '''.format(s3_key=s3_key,
                query=query,
                aws_key_id=aws_key_id,

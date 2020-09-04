@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: flatbook_load
-    scheduler_interval: '0 1/2 * * *'
+    scheduler_interval: '0 1/2 * * *' 
     description: "Load Flatbook with most recent flatbook_public data and downstream data for exec dashboard"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -13,7 +13,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: load_flatbook
-      command: '/bin/bash -c "python -m python.flatbook.snowflake_etl_modular -W 10"'
+      command: '/bin/bash -c "cd python/flatbook && python snowflake_etl_modular.py -W 10"'
     - task_name: core_data_model
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots

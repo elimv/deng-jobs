@@ -1,8 +1,8 @@
 import os
 import pandas as pd
-from dengbase.aws.s3_hook import S3Hook
+import s3_hook
 import re
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 
 os.environ['CONFIG_ENV'] = 'dev'
 
@@ -46,7 +46,7 @@ def main():
     aws_access_key_id = os.getenv('AWS_ACCESS_KEY_ID')
     aws_secret_access_key = os.getenv('AWS_SECRET_ACCESS_KEY')
 
-    S3 = S3Hook(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key)
+    S3 = s3_hook.S3Hook(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key)
 
     try:
 

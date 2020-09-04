@@ -8,8 +8,8 @@ import numpy as np
 import dateutil.relativedelta as relativedelta
 
 from io import StringIO
-from dengbase.aws.aws_hook import AwsHook
-from dengbase.sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
+from sonder_snowflake import SonderSnowflake
 
 
 dwh_snowflake = SonderSnowflake(database='dwh',
@@ -47,7 +47,7 @@ def tabulate_unit_ttm_values(df):
 	Returns:
 		pd.DataFrame: Sonder TTM unit economics data with revPARs added
 	"""
-	# this is hacky: dropping `bookable_days_ttm` bc its removal here makes
+	# this is hacky: dropping `bookable_days_ttm` bc its removal here makes 
 	# for easier naming where it gets regenerated below
 	#df = df.drop('bookable_days_ttm', axis=1)
 
@@ -75,8 +75,8 @@ def tabulate_unit_ttm_values(df):
 			'fully_adjusted_str_revenue_native': 'sum'
 			}).reset_index().drop('level_1', axis=1)
 	)
-
-
+	
+	
 	df = df.join(df_units_mo_rolling, rsuffix='_ttm').drop('unit_id_ttm', axis=1)
 
 	return df
@@ -85,16 +85,16 @@ def tabulate_unit_ttm_values(df):
 def calculate_ttm_revpars(df):
 
 	df['unadjusted_revpar_usd_ttm'] = df['unadjusted_str_revenue_usd_ttm'] / df['bookable_days_ttm']
-	df['unadjusted_revpar_native_ttm'] = df['unadjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']
+	df['unadjusted_revpar_native_ttm'] = df['unadjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']	
 
 	df['deseasonalized_revpar_usd_ttm'] = df['deseasonalized_str_revenue_usd_ttm'] / df['bookable_days_ttm']
-	df['deseasonalized_revpar_native_ttm'] = df['deseasonalized_str_revenue_native_ttm'] / df['bookable_days_ttm']
+	df['deseasonalized_revpar_native_ttm'] = df['deseasonalized_str_revenue_native_ttm'] / df['bookable_days_ttm']	
 
 	df['deramped_revpar_usd_ttm'] = df['deramped_str_revenue_usd_ttm'] / df['bookable_days_ttm']
-	df['deramped_revpar_native_ttm'] = df['deramped_str_revenue_native_ttm'] / df['bookable_days_ttm']
+	df['deramped_revpar_native_ttm'] = df['deramped_str_revenue_native_ttm'] / df['bookable_days_ttm']	
 
 	df['fully_adjusted_revpar_usd_ttm'] = df['fully_adjusted_str_revenue_usd_ttm'] / df['bookable_days_ttm']
-	df['fully_adjusted_revpar_native_ttm'] = df['fully_adjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']
+	df['fully_adjusted_revpar_native_ttm'] = df['fully_adjusted_str_revenue_native_ttm'] / df['bookable_days_ttm']	
 
 	df['average_monthly_revpar_usd_ttm'] = df['official_str_revenue_usd_ttm'] / df['official_bookable_days_ttm']
 	df['average_monthly_revpar_native_ttm'] = df['official_str_revenue_native_ttm'] / df['official_bookable_days_ttm']
@@ -131,7 +131,7 @@ def main():
 
 	df = tabulate_unit_ttm_values(base_dataframe)
 	df = calculate_ttm_revpars(df)
-	df = calc_ttm_occupancy_rate(df)
+	df = calc_ttm_occupancy_rate(df)	
 
 
 	del df['ramp_month']
@@ -166,11 +166,11 @@ def main():
 
 
 
-	values = {'occupancy_rate_ttm': 0, 'bookable_days_ttm': 0, 'unadjusted_str_revenue_usd_ttm':0, 'unadjusted_str_revenue_native_ttm': 0, 'booked_days_ttm': 0,
-			'deseasonalized_str_revenue_usd_ttm': 0, 'deseasonalized_str_revenue_native_ttm':0, 'deramped_str_revenue_usd_ttm':0,'deramped_str_revenue_native_ttm':0,
-			'deramped_revpar_usd_ttm':0, 'deramped_revpar_native_ttm':0, 'official_str_revenue_usd_ttm':0, 'official_str_revenue_native_ttm':0,
+	values = {'occupancy_rate_ttm': 0, 'bookable_days_ttm': 0, 'unadjusted_str_revenue_usd_ttm':0, 'unadjusted_str_revenue_native_ttm': 0, 'booked_days_ttm': 0, 
+			'deseasonalized_str_revenue_usd_ttm': 0, 'deseasonalized_str_revenue_native_ttm':0, 'deramped_str_revenue_usd_ttm':0,'deramped_str_revenue_native_ttm':0, 
+			'deramped_revpar_usd_ttm':0, 'deramped_revpar_native_ttm':0, 'official_str_revenue_usd_ttm':0, 'official_str_revenue_native_ttm':0, 
 			'average_monthly_revpar_usd_ttm':0, 'average_monthly_revpar_native_ttm':0,'fully_adjusted_str_revenue_usd_ttm':0, 'fully_adjusted_str_revenue_native_ttm':0,
-			'fully_adjusted_revpar_usd_ttm':0, 'fully_adjusted_revpar_native_ttm':0,'unadjusted_revpar_usd_ttm':0, 'unadjusted_revpar_native_ttm':0,
+			'fully_adjusted_revpar_usd_ttm':0, 'fully_adjusted_revpar_native_ttm':0,'unadjusted_revpar_usd_ttm':0, 'unadjusted_revpar_native_ttm':0, 
 			'deseasonalized_revpar_usd_ttm':0, 'deseasonalized_revpar_native_ttm':0, 'official_bookable_days_ttm':0}
 
 
@@ -186,7 +186,7 @@ def main():
 			'fully_adjusted_revpar_native_ttm','unadjusted_revpar_usd_ttm','unadjusted_revpar_native_ttm','deseasonalized_revpar_usd_ttm','deseasonalized_revpar_native_ttm'
 	]]
 
-
+	
 	json_schema = json.loads(read_file(SCHEMA_PATH))  #converts to a dict
 	dwh_snowflake.create_table(json_schema, env="") #creates table in Snowflake
 

@@ -1,6 +1,6 @@
 import os
 from datetime import date
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
 def _read_file(dir_path, file_name):

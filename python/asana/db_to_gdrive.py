@@ -1,11 +1,11 @@
 import os, argparse, datetime, sys
-from dengbase.base import Base
-from dengbase.util import Util
-from dengbase.aws.s3 import S3
-from dengbase.asana_api import Asana
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.pgdb import Pgdb
-from dengbase.google_api import Drive
+from base import Base
+from util import Util
+from s3 import S3
+from asana_api import Asana
+from sonder_snowflake import SonderSnowflake
+from pgdb import Pgdb
+from google_api import Drive
 
 
 class DBtoGdrive:

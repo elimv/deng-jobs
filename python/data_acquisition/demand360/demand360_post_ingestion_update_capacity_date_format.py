@@ -1,5 +1,5 @@
-from dengbase.util import os
-from dengbase.sonder_snowflake import SonderSnowflake
+from util import os
+from sonder_snowflake import SonderSnowflake
 
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
@@ -12,7 +12,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
 print("starting to update date format in DWH.DEMAND360.CAPACITY")
 print("creating temp table with formatted date ...")
 DWH.execute("""
-    create or replace table dwh.staging.capacity_temp as
+    create or replace table dwh.staging.capacity_temp as 
     (select * from dwh.demand360.capacity where 1=0);
         """)
 DWH.execute("""
@@ -38,13 +38,13 @@ DWH.execute("""
         (
         select
          property_id,
-         case when left(to_char(start_date),2) = '00' then to_date('20'||right(to_char(start_date),8)) else to_date(to_char(start_date)) end as start_date,
-         case when left(to_char(end_date),2) = '00' then to_date('20'||right(to_char(end_date),8)) else to_date(to_char(end_date)) end as end_date,
+         case when left(to_char(start_date),2) = '00' then to_date('20'||right(to_char(start_date),8)) else to_date(to_char(start_date)) end as start_date, 
+         case when left(to_char(end_date),2) = '00' then to_date('20'||right(to_char(end_date),8)) else to_date(to_char(end_date)) end as end_date, 
          capacity,
          file_ref_datetime_str,
          dw_load_date
         from dwh.demand360.capacity
-
+        
         ) )
         where rn =1
     );""")
@@ -56,8 +56,8 @@ DWH.execute("""
 
 print("inserting records from temp table to DWH.DEMAND360.CAPACITY")
 DWH.execute("""
-    insert into dwh.demand360.capacity
-    (select
+    insert into dwh.demand360.capacity 
+    (select 
         property_id,
         start_date,
         end_date,

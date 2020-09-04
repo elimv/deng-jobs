@@ -1,14 +1,14 @@
 import os
 import sys
 import json
-from dengbase import table_schema
-from dengbase.sonder_snowflake import SonderSnowflake
+import table_schema
+from sonder_snowflake import SonderSnowflake
 import numpy as np
 import pandas as pd
 from jinja2 import Template
 from datetime import datetime
 from scipy.stats import spearmanr
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 #from sonder_etl import snow_controller, table_schema
 
 CONTROLLER = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
