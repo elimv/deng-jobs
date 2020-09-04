@@ -8,8 +8,8 @@ import numpy as np
 import dateutil.relativedelta as relativedelta
 
 from io import StringIO
-from aws_hook import AwsHook
-from sonder_snowflake import SonderSnowflake
+from dengbase.aws.aws_hook import AwsHook
+from dengbase.sonder_snowflake import SonderSnowflake
 
 
 dwh_snowflake = SonderSnowflake(database='dwh',
@@ -69,22 +69,22 @@ def load_sonder_mue_data():
 	"""Note: approx_dead_date is pulled from a truncate and load table
 	that does not maintain a history of unit level changes. As of Feb 2020,
 	there are a total of 92 units that apppear to have shifted from a "dead"
-	status back to some form of live status for all time. Thus, there is a potential 
-	for "dead" units to disappear entirely from this analysis depending on when the 
-	script is run, or for a unit to have an approx_dead_date, change to live, 
+	status back to some form of live status for all time. Thus, there is a potential
+	for "dead" units to disappear entirely from this analysis depending on when the
+	script is run, or for a unit to have an approx_dead_date, change to live,
 	and then receive a new approx_dead_date later on."""
 
 	# setting NaT to 2099-12-31 to facilitate equality comparisons
 	df.loc[df['approx_dead_date'].isnull(), 'approx_dead_date'] = datetime.date(2099, 12, 31)
 
-	
+
 	return df
 
 
 def fill_month_dates(df):
 	"""
 	Tech debt: Make this easier to digest.
-	
+
 	Padding units month-dates, so there's a history after a unit goes dead
 	for its TTM numbers to be filled into.
 	Args:
@@ -95,11 +95,11 @@ def fill_month_dates(df):
 	# This provides a list of dates to provisionally populate for all units
 	df_dates = df[['month_date']].drop_duplicates()
 	df_dates['key'] = 1
-	
-	measure_cols = ['booked_days', 'bookable_days', 'str_monthly_revenue_usd', 
+
+	measure_cols = ['booked_days', 'bookable_days', 'str_monthly_revenue_usd',
 		'str_monthly_revenue_native']
 	constant_cols = list(set(df.columns) - set(measure_cols + ['month_date']))
-	
+
 	# cross join the constant columns for our monthly unit economics dataframe with
 	# the list of all dates
 	df_tmp = df[constant_cols].drop_duplicates()
@@ -117,24 +117,24 @@ def fill_month_dates(df):
 	# contributes to its unit group's TTM values
 	df['max_date'] = df['approx_dead_date'] + datetime.timedelta(days=365)
 	df = df.loc[df['month_date'] <= df['max_date']]
-	
+
 	return df
 
 def remove_pre_bookable_data(df):
 	"""
 	There are entries in MUE for months before a unit's `mue.availability_start_date` date.
-	This removes those entries from entering into our pipeline. Revenue does not 
+	This removes those entries from entering into our pipeline. Revenue does not
 	appear to be logged before `availability_start_date`, which supports this clean-up.
 	Args:
 		df (pd.DataFrame): Sonder monthly unit economics data
 	Returns:
-		pandas.DataFrame: monthly unit economics data with months prior to 
+		pandas.DataFrame: monthly unit economics data with months prior to
 		availability start removed
 	"""
 	# Round `availability_start_date` down to the first day of its month
 	series_floored_availability_start_date = pd.to_datetime(
 		df['availability_start_date']).dt.to_period('M').dt.to_timestamp()
-	
+
 	df = df.loc[series_floored_availability_start_date <= df['month_date']]
 
 	return df
@@ -188,10 +188,10 @@ def assemble_ramp_indexes(df):
 
 	def is_live(str_monthly_revenue_native):
 		"""
-		We define a unit as live in revenue computations during its ramping months 
+		We define a unit as live in revenue computations during its ramping months
 		only if it has STR in that month.
-		There is no other special treatment of months lacking STR, although months 
-		with bookable_days < 7 get omitted from TTM computations if 
+		There is no other special treatment of months lacking STR, although months
+		with bookable_days < 7 get omitted from TTM computations if
 		bookable_days_ttm < 300. This seems arbitrary, but enforces precedent.
 		Args:
 			str_monthly_revenue_native (int): STR revenue
@@ -201,10 +201,10 @@ def assemble_ramp_indexes(df):
 		if str_monthly_revenue_native == 0: #no need to include usd since usd will also be 0 if native is 0
 			return 0
 		return 1
-	
+
 	# Note here we flag if months have revenue for setting ramp indices
 	df['is_live'] = df['str_monthly_revenue_native'].apply(lambda x: is_live(x))
-   
+
 	df['ramp_month'] = (
 		df.loc[df['is_live'] == 1]
 		.groupby('unit_id')['month_date']
@@ -228,7 +228,7 @@ def assemble_seasonality_indexes(df):
 		sfdb (object): SonderSnowflake connection object
 		df (pd.DataFrame): Sonder monthly unit economics data
 	Returns:
-		pd.DataFrame: Sonder monthly unit economics data with seasonality indices 
+		pd.DataFrame: Sonder monthly unit economics data with seasonality indices
 		properly assigned
 	"""
 
@@ -236,7 +236,7 @@ def assemble_seasonality_indexes(df):
 								   columns=[
 									   'city','br_count', 'month', 'seasonality_index'
 								   ])
- 
+
 	df = df.merge(df_seasonality_indexes, on=['month', 'city', 'br_count'])
 
 	return df
@@ -244,8 +244,8 @@ def assemble_seasonality_indexes(df):
 
 def compute_monthly_revenues(df):
 	"""
-	Tabulating all possible adjustments to STR. 
-	
+	Tabulating all possible adjustments to STR.
+
 	Note that the choice of which correction our "published" or "official" value
 	for TTM takes on is deferred to later steps. We apply the correction to the
 	revenue numbers rather than to the revPAR for convenience.
@@ -258,7 +258,7 @@ def compute_monthly_revenues(df):
 
 	df = df.rename({'str_monthly_revenue_native': 'unadjusted_str_revenue_native'}, axis=1)
 	df = df.rename({'str_monthly_revenue_usd': 'unadjusted_str_revenue_usd'}, axis=1)
-	
+
 	df['deseasonalized_str_revenue_usd'] = df['unadjusted_str_revenue_usd'] / df['seasonality_index']
 	df['deseasonalized_str_revenue_native'] = df['unadjusted_str_revenue_native'] / df['seasonality_index']
 
@@ -288,7 +288,7 @@ def tabulate_unit_ttm_bookable_days(df):
 	df_units_mo_rolling = df.groupby('unit_id').rolling(window=12, min_periods=1).agg({
 		'bookable_days': 'sum',
 		}).reset_index().drop('level_1', axis=1)
-		
+
 	# adds bookable_days_ttm. dropping other joined columns as they're irrelevant
 	df = df.join(df_units_mo_rolling, rsuffix='_ttm').drop(['unit_id_ttm'], axis=1)
 
@@ -298,7 +298,7 @@ def tabulate_official_str(df, currency):
 	"""
 	Applies the business rule around which STR to use in measures
 	according to the comment at the top of this script.
-	Q: If STR == 0 but these conditions are met, should we include even if 
+	Q: If STR == 0 but these conditions are met, should we include even if
 	bookable_days_ttm >= 300?
 	Args:
 		df (pd.DataFrame): Sonder monthly unit economics data
@@ -307,7 +307,7 @@ def tabulate_official_str(df, currency):
 		official STR for use in revPAR calculations
 	"""
 
-	def rule_based_str(x): 
+	def rule_based_str(x):
 		"""
 		Confers whether to use adjusted (deseasonalized and deramped) or
 		unadjusted revenue.
@@ -321,18 +321,18 @@ def tabulate_official_str(df, currency):
 			return x[f'unadjusted_str_revenue_{currency}']
 		elif x['bookable_days'] > 7:
 			return x[f'fully_adjusted_str_revenue_{currency}']
-		
+
 		return None
-	
+
 	df[f'official_str_revenue_{currency}'] = df.apply(lambda x: rule_based_str(x), axis=1)
-		
+
 
 	return df
 
 
 def tabulate_official_bookable_days(df):
 	"""
-	Applies the business rule around how the value for monthly bookable_days (which 
+	Applies the business rule around how the value for monthly bookable_days (which
 	roll up to the denominator in revPAR calculations) is chosen.
 	Args:
 		df (pd.DataFrame): Sonder monthly unit economics data
@@ -353,7 +353,7 @@ def tabulate_official_bookable_days(df):
 
 		if (x['bookable_days_ttm'] >= 300) | (x['bookable_days'] > 7):
 			return x['bookable_days']
-		
+
 		return None
 
 	df['official_bookable_days'] = df.apply(lambda x: rule_based_bookable_days(x), axis=1)
@@ -394,7 +394,7 @@ def compute_revpars(df, suffix=''):
 
 
 """def remove_dead_units(df): #remove dead units, but forget about TTM
-	
+
 	Tech debt: should be combined with above function.
 	For all units, we remove entries where month_date is greater
 	than approx_dead_date for publishing unit-level TTMs. The inclusion
@@ -406,7 +406,7 @@ def compute_revpars(df, suffix=''):
 		df (pd.DataFrame): Sonder units TTM data
 	Returns:
 		pd.DataFrame: Sonder units TTM data with month_dates after approx_dead_date removed
-	
+
 	df = df.loc[df['month_date'] <= df['approx_dead_date']]
 
 	return df"""
@@ -429,11 +429,11 @@ def main():
 	raw_df = tabulate_official_str(raw_df, currency = 'usd')
 	raw_df = tabulate_official_str(raw_df, currency = 'native')
 	raw_df = tabulate_official_bookable_days(raw_df)
-	final_df = compute_revpars(raw_df)	
+	final_df = compute_revpars(raw_df)
 
 	#fill NaN values with 0
 
-	values = {'official_str_revenue_usd': 0, 'official_str_revenue_native': 0, 'official_bookable_days':0, 'occupancy_rate': 0, 'unadjusted_revpar_usd': 0, 'unadjusted_revpar_native': 0, 
+	values = {'official_str_revenue_usd': 0, 'official_str_revenue_native': 0, 'official_bookable_days':0, 'occupancy_rate': 0, 'unadjusted_revpar_usd': 0, 'unadjusted_revpar_native': 0,
 				'deseasonalized_revpar_native':0, 'deseasonalized_revpar_usd': 0, 'deramped_revpar_native': 0, 'deramped_revpar_usd': 0, 'fully_adjusted_revpar_usd': 0, 'fully_adjusted_revpar_native': 0,
 				'official_revpar_native': 0, 'official_revpar_usd': 0}
 	final_df = final_df.fillna(value=values)
