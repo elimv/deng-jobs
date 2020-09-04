@@ -8,8 +8,8 @@ import json
 import pandas as pd
 from pandas.io.json import json_normalize
 from datetime import datetime
-from s3_hook import S3Hook
-from postgres_hook import PostgresHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.postgres_hook import PostgresHook
 
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'deals_change_log.json')
 

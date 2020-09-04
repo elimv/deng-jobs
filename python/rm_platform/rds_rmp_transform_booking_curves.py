@@ -1,10 +1,10 @@
 import os
-from util import Util
-from s3_hook import S3Hook
+from dengbase.util import Util
+from dengbase.aws.s3_hook import S3Hook
 import fnmatch
 from os import listdir
 from os.path import isfile, join, exists
-from postgres_hook import PostgresHook
+from dengbase.postgres_hook import PostgresHook
 from datetime import datetime
 
 RMP_RDS_USER = os.environ['PRICING_DB_USER']

@@ -3,8 +3,8 @@ import logging
 import requests
 import json
 import datetime
-from sonder_snowflake import SonderSnowflake
-from s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.aws.s3_hook import S3Hook
 from jinja2 import Template
 
 LOG = logging.getLogger(__name__)

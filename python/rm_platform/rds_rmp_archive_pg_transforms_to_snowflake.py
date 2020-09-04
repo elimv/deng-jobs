@@ -1,14 +1,14 @@
 import os
-from util import Util
-from s3_hook import S3Hook
+from dengbase.util import Util
+from dengbase.aws.s3_hook import S3Hook
 import fnmatch
 import json
 from os import listdir
 from os.path import isfile, join, exists
-from postgres_hook import PostgresHook
+from dengbase.postgres_hook import PostgresHook
 from datetime import datetime
-from sonder_snowflake import SonderSnowflake
-from aws_hook import AwsHook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.aws.aws_hook import AwsHook
 
 s3_hook = S3Hook()
 aws_creds = AwsHook().get_credentials(region_name='us-east-1')

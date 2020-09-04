@@ -1,12 +1,12 @@
-from base import Base
+from dengbase.base import Base
 import json
-from util import Util
-from glue import Glue
-from s3 import S3
-from asana_api import Asana
+from dengbase.util import Util
+from dengbase.aws.glue import Glue
+from dengbase.aws.s3 import S3
+from dengbase.asana_api import Asana
 import os, argparse, time, datetime, hashlib
-from sonder_snowflake import SonderSnowflake
-from aws_hook import AwsHook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.aws.aws_hook import AwsHook
 
 
 class S3ToSnowflake:
@@ -304,7 +304,7 @@ class S3ToSnowflake:
 
         def gen_sf_create_json_stage(self):
             """create snowflake stage to use for loading data"""
-            sql = """create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' file_format={file_format} 
+            sql = """create or replace stage {sf_load_stage_name} url = '{s3_stage_path}' file_format={file_format}
                     credentials = (aws_key_id='{aws_key_id}' aws_secret_key = '{aws_secret_key}')""" \
                 .format(sf_load_stage_name=self.sf_load_stage_name, s3_stage_path=self.s3_location,
                         file_format=self.sf_json_load_format_name, aws_key_id=self.parent.aws_access_key_id,

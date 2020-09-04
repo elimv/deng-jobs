@@ -3,8 +3,8 @@ import uuid
 from datetime import date, timedelta
 
 from pandas.io.formats.style import jinja2
-from s3_hook import S3Hook
-from util import Util
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.util import Util
 
 
 LOCAL_FILENAME = 'staging_file.csv'

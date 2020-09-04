@@ -1,7 +1,7 @@
-from sonder_snowflake import SonderSnowflake
-from util import Util
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
 from datetime import datetime
-from aws_hook import AwsHook
+from dengbase.aws.aws_hook import AwsHook
 import os
 import jinja2
 
@@ -50,14 +50,14 @@ def _archive_results_to_s3(query,
     COPY INTO 's3://{s3_key}'
     FROM ({query})
     CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-    FILE_FORMAT = 
+    FILE_FORMAT =
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE
              FIELD_OPTIONALLY_ENCLOSED_BY = '\\042'
              FIELD_DELIMITER = '|')
     OVERWRITE = TRUE
     MAX_FILE_SIZE = 10000000
-    HEADER = TRUE;         
+    HEADER = TRUE;
     '''.format(s3_key=s3_key,
                query=query,
                aws_key_id=aws_key_id,

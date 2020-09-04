@@ -1,8 +1,8 @@
 import os
 import json
 from os import path
-from util import Util
-from sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
+from dengbase.sonder_snowflake import SonderSnowflake
 
 LOG = Util.get_logger(__name__)
 

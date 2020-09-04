@@ -1,5 +1,5 @@
 import os
-from postgres_hook import PostgresHook
+from dengbase.postgres_hook import PostgresHook
 
 from python.rm_platform.base_rm_platform_aggregation import PricingAggregationJob
 
