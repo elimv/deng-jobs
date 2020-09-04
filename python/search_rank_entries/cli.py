@@ -1,11 +1,11 @@
 import sys
 import click
-import transformer
+from . import transformer
 
-from extractor import extract_importio
-from loader import load
-from constants import EXTRACTORS
-from util import Util
+from .extractor import extract_importio
+from .loader import load
+from .constants import EXTRACTORS
+from dengbase.util import Util
 
 LOG = Util.get_logger(__name__)
 

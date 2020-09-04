@@ -1,8 +1,8 @@
 from datetime import datetime
-from util import os, Util, sys
-from postgres_hook import PostgresHook
-from s3_hook import S3Hook
-from aws_hook import AwsHook
+from dengbase.util import os, Util, sys
+from dengbase.postgres_hook import PostgresHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.aws.aws_hook import AwsHook
 import gzip
 import shutil
 

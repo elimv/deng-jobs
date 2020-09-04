@@ -1,7 +1,7 @@
 import os
-import constants
+from . import constants
 import pandas as pd
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 from urllib.parse import urlparse, parse_qs
 from re import search
 

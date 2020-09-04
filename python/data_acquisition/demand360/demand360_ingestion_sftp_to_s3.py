@@ -1,12 +1,12 @@
 import json
 import fnmatch
-import table_schema
-from ssh_hook import SSHHook
-from sftp_hook import SFTPHook
-from util import os
+from dengbase import table_schema
+from dengbase.ssh_hook import SSHHook
+from dengbase.sftp_hook import SFTPHook
+from dengbase.util import os
 from os import listdir
 from os.path import isfile, join, exists
-from s3_hook import S3Hook
+from dengbase.aws.s3_hook import S3Hook
 
 demand360_bucket = 'sonder-datalake-prod'
 remote_host = "sftp.travelclick.com"

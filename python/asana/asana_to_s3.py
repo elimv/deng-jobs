@@ -1,8 +1,8 @@
 import argparse, datetime, sys
-from base import Base
-from util import Util
-from s3 import S3
-from asana_api import Asana
+from dengbase.base import Base
+from dengbase.util import Util
+from dengbase.aws.s3 import S3
+from dengbase.asana_api import Asana
 
 
 class Asanatos3:

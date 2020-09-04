@@ -1,9 +1,9 @@
 import os
 import json
 import logging
-import table_schema
-from s3_hook import S3Hook
-from sonder_snowflake import SonderSnowflake
+from dengbase import table_schema
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
 
 ## get from deng-base
 LOG = logging.getLogger(__name__)
