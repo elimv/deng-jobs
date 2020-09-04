@@ -1,6 +1,6 @@
 import os
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.util import Util
+from sonder_snowflake import SonderSnowflake
+from util import Util
 from datetime import datetime
 import jinja2
 

@@ -1,14 +1,14 @@
 import json
 import fnmatch
-from dengbase import table_schema
-from dengbase.ssh_hook import SSHHook
-from dengbase.sftp_hook import SFTPHook
-from dengbase.util import os
+import table_schema
+from ssh_hook import SSHHook
+from sftp_hook import SFTPHook
+from util import os
 from os import listdir
 from os.path import isfile, join
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.aws.aws_hook import AwsHook
+from s3_hook import S3Hook
+from sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
 
 demand360_bucket = 'sonder-datalake-prod'
 remote_host = "sftp.travelclick.com"
@@ -210,7 +210,7 @@ for entry in d360_tables:
                 current_date as dw_load_date
                 from
                 (
-                select
+                select 
                 {staging_schema_columns_str},
                 cast('{yyyymmdd_HHMMSS}' as varchar) as file_ref_datetime_str
                 from {staging_namespace}.{staging_table}

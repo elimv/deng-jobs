@@ -1,15 +1,15 @@
 import os
 from datetime import datetime, timezone
 import json
-from dengbase.util import Util
+from util import Util
 import traceback
-from dengbase.aws.s3 import S3
-from dengbase.aws.aws_hook import AwsHook
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.postgres_hook import PostgresHook
+from s3 import S3
+from aws_hook import AwsHook
+from sonder_snowflake import SonderSnowflake
+from postgres_hook import PostgresHook
 import click
 import concurrent.futures
-from python.flatbook.incsync import IncrementalSync
+from incsync import IncrementalSync
 
 LOG = Util.get_logger(__name__)
 
@@ -52,7 +52,7 @@ def finish_up(start_time, sync_results):
 
     # Now done merging, insert data into prod_2_flatbook_sync
     end_time = datetime.utcnow()
-    insert_sql = """insert into {DB}.{SCHEMA}.prod_2_netsuite_sync select '{job_start_time}', '{job_end_time}',
+    insert_sql = """insert into {DB}.{SCHEMA}.prod_2_netsuite_sync select '{job_start_time}', '{job_end_time}', 
                     '{SOURCE_DATABASE}.{SOURCE_SCHEMA}', '{TARGET_DATABASE}.{TARGET_SCHEMA}', 'complete', parse_json('{MESSAGE}') """.format(
         DB=DWH_DATABASE,
         SCHEMA='DATA_JOB_MONITORING',

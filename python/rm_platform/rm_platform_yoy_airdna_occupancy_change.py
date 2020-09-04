@@ -1,6 +1,6 @@
 import os
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.util import Util
+from sonder_snowflake import SonderSnowflake
+from util import Util
 import jinja2
 
 LOG = Util.get_logger(__name__)

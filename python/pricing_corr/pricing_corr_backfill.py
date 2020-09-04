@@ -6,7 +6,7 @@ import pandas as pd
 from datetime import datetime, timedelta
 from scipy.stats import spearmanr
 from jinja2 import Template
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 
 CONTROLLER = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                              password=os.environ['SNOWFLAKE_PASSWORD'],

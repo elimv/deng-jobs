@@ -6,10 +6,10 @@ import json
 import pandas as pd
 import dateutil.parser
 from io import BytesIO
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.util import Util
+from s3_hook import S3Hook
+from util import Util
 from collections import defaultdict
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 
 import sqlalchemy
 from snowflake.sqlalchemy import URL

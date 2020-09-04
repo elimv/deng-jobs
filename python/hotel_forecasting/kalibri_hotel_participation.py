@@ -9,9 +9,9 @@ import numpy as np
 import dateutil.relativedelta as relativedelta
 
 from io import StringIO
-from dengbase.aws.aws_hook import AwsHook
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.sonder_snowflake import SonderSnowflake
+from aws_hook import AwsHook
+from s3_hook import S3Hook
+from sonder_snowflake import SonderSnowflake
 
 
 dwh_snowflake = SonderSnowflake(database='thirdparty',
@@ -25,8 +25,8 @@ dwh_snowflake = SonderSnowflake(database='thirdparty',
 S3 = boto3.client('s3')
 S3_resource = boto3.resource('s3')
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__),'kalibri_hotel_participation.json')  #table schema
-MARKETS_DATA = os.path.join(os.path.dirname(__file__),'markets_data.sql')
-EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_data_kalibri.sql')
+MARKETS_DATA = os.path.join(os.path.dirname(__file__),'markets_data.sql') 
+EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__),'existing_data_kalibri.sql') 
 AWS_CREDS = AwsHook().get_credentials(region_name='us-east-1')
 S3_KEY = 'investment_analyst_database/hotel_forecasting/kalibri'
 S3_KEY2= '{}/kalibri_hotel_participation.csv'.format(S3_KEY)
@@ -60,7 +60,7 @@ def parse_files():
 
 	new_df = pd.concat(s3_keys)
 	new_df = pd.DataFrame(new_df)
-
+	
 
 	return new_df
 

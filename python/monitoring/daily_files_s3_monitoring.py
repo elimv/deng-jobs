@@ -1,10 +1,10 @@
 import os
 import json
 import boto3
-from dengbase import table_schema
+import table_schema
 from datetime import datetime, timedelta
 from botocore.exceptions import ClientError
-from dengbase.sonder_snowflake import SonderSnowflake
+from sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
 s3 = boto3.resource('s3')
@@ -91,7 +91,7 @@ def check_files(file_type, bucket, prefix_filter, file_filter=None):
     insert_data(file_type, file_count, missing)
 
 
-def main():
+if __name__ == '__main__':
     table_prep()
     check_files('daily_calenader_drop_off', raw_bucket, 'Raw_data_stream_dc',
                 '_forward_')
@@ -103,7 +103,3 @@ def main():
     check_files(
         'daily_properties_datalake', datalake_bucket,
         'datalake-dev/airdna/daily_properties_new/report_date=' + check_date)
-
-
-if __name__ == '__main__':
-    main()

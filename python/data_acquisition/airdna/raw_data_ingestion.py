@@ -1,7 +1,8 @@
-from dengbase.databricks_hook import DatabricksHook
+from databricks_hook import DatabricksHook
 import sys
 import json
-from dengbase.util import Util
+import time
+from util import Util
 
 LOG = Util.get_logger(__name__)
 

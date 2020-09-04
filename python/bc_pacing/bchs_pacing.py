@@ -1,8 +1,8 @@
 import os
 import pandas as pd
 import datetime as dt
-from dengbase.util import Util
-from dengbase.sonder_snowflake import SonderSnowflake
+from util import Util
+from sonder_snowflake import SonderSnowflake
 
 LOG = Util.get_logger(__name__)
 
