@@ -53,7 +53,7 @@ receivable_line_items as
 
   FROM prod_repl.flatbook_public.inquiries i
   JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON i.id = rri.subject_id AND rri.subject_type = 'Inquiry'
-  JOIN prod_repl.flatbook_public.revenue_line_items li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice' AND rri.state = 'paid'
+  JOIN prod_repl.flatbook_public.revenue_line_items li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
   WHERE i.booked_at IS NOT NULL
 ),
@@ -68,7 +68,7 @@ receivable_credit_line_items as
 
   FROM prod_repl.flatbook_public.inquiries i
   JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON i.id = rri.subject_id AND rri.subject_type = 'Inquiry'
-  JOIN prod_repl.flatbook_public.revenue_credit_invoices rci ON rci.invoice_id = rri.id AND invoice_type = 'Revenue::ReceivableInvoice' AND rri.state = 'paid'
+  JOIN prod_repl.flatbook_public.revenue_credit_invoices rci ON rci.invoice_id = rri.id AND invoice_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rci.id = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
   WHERE i.booked_at IS NOT NULL
@@ -85,7 +85,7 @@ payable_line_items as
   FROM prod_repl.flatbook_public.inquiries i
   JOIN prod_repl.flatbook_public.revenue_payable_invoices rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
   //  Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
-  JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice' AND rri.state = 'paid'
+  JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rpi.id = li.invoice_id AND li.invoice_type = 'Revenue::PayableInvoice'
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
   WHERE i.booked_at IS NOT NULL
@@ -100,11 +100,11 @@ payable_credit_line_items as
   ,li.currency as currency_code
   ,lit.booking_item_id as ben_item_id
   ,li.total_amount as item_total
-
+  
   FROM prod_repl.flatbook_public.inquiries i
   JOIN prod_repl.flatbook_public.revenue_payable_invoices rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
   //  Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
-  JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice' AND rri.state = 'paid'
+  JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_credit_invoices rci ON rci.invoice_id = rpi.id AND invoice_type = 'Revenue::PayableInvoice'
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rci.id = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
@@ -135,7 +135,7 @@ ADDITIONAL_CHARGES as
 (
   select i.id from prod_repl.flatbook_public.inquiries i
   join prod_repl.flatbook_public.revenue_receivable_invoices rri on rri.subject_id = i.id and rri.subject_type = 'Inquiry'
-  where rri.state = 'paid'
+  where (rri.state = 'paid' OR rri.state = 'scheduled')
   and rri.id not in (
     select rri.id from prod_repl.flatbook_public.revenue_receivable_invoices rri
     join prod_repl.flatbook_public.revenue_line_items rli on rli.invoice_id = rri.id and rli.invoice_type = 'Revenue::ReceivableInvoice'
