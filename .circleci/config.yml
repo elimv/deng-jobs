@@ -87,10 +87,10 @@ workflows:
     jobs:
       - build_and_test:
           filters:              
-          branches:           
-            only:
-              - master
-              - staging
+            branches:           
+              only:
+                - master
+                - staging
       - deploy_dbt_docs_to_s3:           
           name: "Deploy dbt docs to s3"  
           requires:             
