@@ -21,7 +21,7 @@ bash:
 
 env-up:
 	docker build --build-arg GITHUB_TOKEN=$(GITHUB_TOKEN) -t deng-jobs:local .
-	docker run -it -v ${HOME}/.aws:/root/.aws --env-file .env -w /app deng-jobs:local /bin/bash
+	docker run -it --rm -v ${HOME}/.aws:/root/.aws --env-file .env -w /app deng-jobs:local /bin/bash
 
 env-down:
 	docker container stop devjobs && docker rm $(docker ps -aq)
