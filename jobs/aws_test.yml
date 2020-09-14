@@ -14,7 +14,7 @@ dag:
       - joe.zhou@sonder.com
   tasks:
     - task_name: run_dbt
-      command: '/bin/bash -c "cd python/monitoring && python test.py"'
+      command: '/bin/bash -c "python -m python.monitoring.test"'
   execution_order:
     - run_dbt
   env:
