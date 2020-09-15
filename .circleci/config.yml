@@ -85,10 +85,15 @@ workflows:
   version: 2
   build_test_push:
     jobs:
-      - build_and_test
-      - deploy_dbt_docs_to_s3:
-          name: "Deploy dbt docs to s3"
-          requires:
+      - build_and_test:
+          filters:              
+            branches:           
+              only:
+                - master
+                - staging
+      - deploy_dbt_docs_to_s3:           
+          name: "Deploy dbt docs to s3"  
+          requires:             
             - build_and_test
           filters:
             branches:
