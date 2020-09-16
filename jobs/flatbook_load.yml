@@ -14,6 +14,12 @@ dag:
   tasks:
     - task_name: load_flatbook
       command: '/bin/bash -c "python -m python.flatbook.snowflake_etl_modular -W 10"'
+      is_delete_operator_pod: False
+      resources:
+        request_memory: '1024Mi'
+        request_cpu: '125m'
+        limit_memory: '2028Mi'
+        limit_cpu: '250m'
     - task_name: core_data_model
       command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
