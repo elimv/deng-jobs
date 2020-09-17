@@ -14,7 +14,6 @@ dag:
   tasks:
     - task_name: load_flatbook
       command: '/bin/bash -c "python -m python.flatbook.snowflake_etl_modular -W 10"'
-      is_delete_operator_pod: False
       resources:
         request_memory: '3Gi'
         request_cpu: '250m'
