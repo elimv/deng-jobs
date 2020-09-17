@@ -18,8 +18,8 @@ extensions as
 (
 SELECT
       i.inquiry_id
-    , convert_timezone(i.timezone, 'UTC', i.check_in_dt) as checkin_dt
-    , convert_timezone(i.timezone, 'UTC', i.check_out_dt) as checkout_dt
+    , i.check_in_dt as checkin_dt
+    , i.check_out_dt as checkout_dt
     , l.new_checkin
     , l.new_checkout
     , i.city
@@ -36,16 +36,17 @@ ia_rev_extract as
 SELECT
  ia.parent_inquiry_id,
  ia.parent_inquiry_booked_at,
- convert_timezone(i.timezone, 'UTC', ia.parent_inquiry_check_in_dt) as parent_inquiry_checkin_dt,
- convert_timezone(i.timezone, 'UTC', ia.parent_inquiry_check_out_dt) as parent_inquiry_checkout_dt,
+ ia.parent_inquiry_check_in_dt as parent_inquiry_checkin_dt,
+ ia.parent_inquiry_check_out_dt as parent_inquiry_checkout_dt,
  ia.inquiry_id,
  ia.table_source,
  ia.currency_code,
  ia.booked_at,
- case when convert_timezone(i.timezone, 'UTC', ia.check_in_dt) = e.checkin_dt then convert_timezone(i.timezone, 'UTC', ia.check_in_dt) else convert_timezone(i.timezone, 'UTC', ia.check_in_dt) end as checkin_dt,
- case when convert_timezone(i.timezone, 'UTC', ia.check_out_dt) = e.checkout_dt then convert_timezone(i.timezone, 'UTC', ia.check_out_dt) else convert_timezone(i.timezone, 'UTC', ia.check_out_dt) end as checkout_dt,
- convert_timezone(i.timezone, 'UTC', ia.final_check_in_dt) as final_checkin_dt,
- convert_timezone(i.timezone, 'UTC', ia.final_check_out_dt) as final_checkout_dt,
+ min(ia.booked_at) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc) as min_booked_at,
+ case when ia.check_in_dt = e.checkin_dt then ia.check_in_dt else ia.check_in_dt end as checkin_dt,
+ case when ia.check_out_dt = e.checkout_dt then ia.check_out_dt else ia.check_out_dt end as checkout_dt,
+ ia.final_check_in_dt as final_checkin_dt,
+ ia.final_check_out_dt as final_checkout_dt,
  ia.final_booked_at,
  ia.inquiry_level,
  ia.total_local,
@@ -53,37 +54,53 @@ SELECT
  ia.state,
  ia.event_detail,
  ia.event_timestamp as updated_at,
+
  i.cancelled_date,
+ (max(i.cancelled_date) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc))::date as max_cancelled_dt,
  i.unit_id as inq_unit_id,
  i.city_id as inq_city_id,
  i.city as inq_city,
  i.timezone,
+
  r.bill_date,
  r.line_item_id,
  r.item_type,
  r.invoice_type,
  r.refund_state,
  r.charge_local,
+
  r.booked_at as f_rev_booked_at,
  r.currency_code as f_rev_currency_code,
+
  case when r.bill_date is null then 'NO' else 'YES' end as f_rev_entry,
  case when f_rev_entry = 'YES' then r.unit_id else NULL end as f_rev_unit_id,
- case when r.bill_date::date < ia.booked_at::date then 'BEFORE_BOOKED'
-      when r.bill_date::date > ia.booked_at::date then 'AFTER_BOOKED'
-      when r.bill_date::date = ia.booked_at::date then 'ON_BOOKED_DT' else 'N/A' end as booked_flag,
+
+ case when r.bill_date::date < min_booked_at::date then 'BEFORE_BOOKED'
+      when r.bill_date::date > min_booked_at::date then 'AFTER_BOOKED'
+      when r.bill_date::date = min_booked_at::date then 'ON_BOOKED_DT' else 'N/A' end as booked_flag,
+
  case when r.bill_date::date < final_checkin_dt::date then 'PRE_STAY'
       when r.bill_date::date >= final_checkin_dt::date and r.bill_date <= final_checkout_dt::date then 'DURING_STAY'
       when r.bill_date::date > final_checkout_dt::date then 'POST_STAY' else 'N/A' end as stay_flag,
+
  case when i.cancelled_date is null then 'ACTIVE' else 'CANCEL' end as active_or_cancel,
- case when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is not null and ia.booked_at = ia.parent_inquiry_booked_at then 'INITIAL_BOOKING'
+ case when i.cancelled_date is null then 'N'
+      when i.cancelled_date is not null and i.cancelled_date::date = max_cancelled_dt::date then 'Y' else 'N' end as is_cancelled,
+
+ case when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is not null and ia.booked_at = ia.parent_inquiry_booked_at and f_rev_entry = 'YES' and i.unit_id = r.unit_id then 'INITIAL_BOOKING'
       when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is null then 'INITIAL_INQ_NO_BOOKING'
-      when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout then 'SAME_INQ_EXT'
-      when ia.inquiry_level != 1 and (checkin_dt::date <> final_checkin_dt::date or checkout_dt::date <> final_checkout_dt::date) and f_rev_entry = 'YES' and r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id order by ia.inquiry_level asc, ia.event_timestamp asc),0) then 'EXTN_AND_RELO'
+      when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'YES' and i.unit_id = r.unit_id then 'SAME_INQ-UNIT_EXT'
+      when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'YES' and i.unit_id != r.unit_id then 'SAME_INQ-DIFF_UNIT_EXT'
+      when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'NO' then 'SAME_INQ_EXT'
+      when ia.inquiry_level != 1 and (checkin_dt::date <> final_checkin_dt::date or checkout_dt::date <> final_checkout_dt::date) and f_rev_entry = 'YES' and r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc),0) then 'EXTN_AND_RELO'
       when ia.inquiry_level != 1 and (checkin_dt::date <> final_checkin_dt::date or checkout_dt::date <> final_checkout_dt::date) then 'EXTENSION'
-      when ia.inquiry_level != 1 and (checkin_dt::date = final_checkin_dt::date) and (checkout_dt::date = final_checkout_dt::date) and f_rev_entry = 'YES' and r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id order by ia.inquiry_level asc, ia.event_timestamp asc),0) then 'RELOCATION' --for inquiries rolling upto a parent inquiry, unit is assigned and it had a diff value prior
-      when ia.inquiry_level != 1 and f_rev_entry = 'YES' and (r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id order by ia.inquiry_level asc, ia.event_timestamp asc),0)) and (nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id order by ia.inquiry_level asc, ia.event_timestamp asc),0) = 0) then 'UNIT_ALLOCATE' --prior unit NULL, now has value
-      else 'MODIFICATION' end as event_flag, --TO-DO: all unmapped in MODIFICATION flag
+      when ia.inquiry_level != 1 and (checkin_dt::date = final_checkin_dt::date) and (checkout_dt::date = final_checkout_dt::date) and f_rev_entry = 'YES' and r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc),0) then 'RELOCATION' --for inquiries rolling upto a parent inquiry, unit is assigned and it had a diff value prior
+      when ia.inquiry_level != 1 and f_rev_entry = 'YES' and (r.unit_id != nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc),0)) and (nvl(lag(r.unit_id,1,0) over (partition by ia.parent_inquiry_id, ia.table_source order by ia.inquiry_level asc, ia.event_timestamp asc),0) = 0) then 'UNIT_ALLOCATE' --prior unit NULL, now has value
+      else 'MODIFICATION' end as event_flag,
+    --TO-DO: all unmapped in MODIFICATION flag
+
  booked_flag||' : '||stay_flag||' : '||active_or_cancel||' : '||event_flag as inquiry_flag
+
 FROM {{ref('fact_inquiry_adjustment')}} ia
 LEFT JOIN
     (
@@ -111,5 +128,5 @@ LEFT JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and ia.table
 LEFT JOIN extensions e ON ia.inquiry_id = e.inquiry_id
 )
 
-select * from ia_rev_extract
---where parent_inquiry_id in (781233, 857577)
+SELECT * FROM ia_rev_extract
+--  ORDER BY parent_inquiry_id desc, inquiry_level asc, bill_date asc

@@ -38,16 +38,19 @@ SELECT
   r.payment_local,
   r.created_at,
   r.updated_at,
-  i.cancelled_date::date as cancelled_date,
-  i.final_booked_at::date as booked_date,
+  i.cancelled_date,
+  r.booked_at::date as booked_date,
   i.parent_inquiry_id,
   i.charge_local_sum,
   i.rn as inq_level,
   i.booked_flag,
   i.stay_flag,
   i.active_or_cancel,
+  i.is_cancelled,
   i.event_flag,
-  i.inquiry_flag
+  i.inquiry_flag,
+  min(r.booked_at) over (partition by i.parent_inquiry_id, r.table_source order by i.rn) as min_booked_at,
+  (max(i.cancelled_date) over (partition by i.parent_inquiry_id, r.table_source order by i.rn))::date as max_cancelled_date
 FROM fact_revenue r
 LEFT JOIN inquiries_booking_activity i ON r.inquiry_id = i.inquiry_id and r.table_source = i.table_source and r.line_item_id = i.line_item_id
   and r.bill_date = i.bill_date and r.booked_at = i.f_rev_booked_at and r.unit_id = i.f_rev_unit_id and r.charge_local = i.charge_local
@@ -58,102 +61,134 @@ fx_financials as
 (
 -- booked_rev : original booking
 SELECT *,
+   booked_at::date as activity_dt,
   'booked_rev : original_booking' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
     and event_flag in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING')
-    and active_or_cancel in ('ACTIVE')
+    and is_cancelled = 'N'
     and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : extensions
 SELECT *,
+   updated_at::date as activity_dt,
   'booked_rev : extension' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
-    and event_flag in ('EXTN_AND_RELO','EXTENSION','SAME_INQ_EXT')
-    and active_or_cancel in ('ACTIVE')
+    and event_flag in ('EXTN_AND_RELO','EXTENSION','SAME_INQ_EXT','SAME_INQ-UNIT_EXT','SAME_INQ-DIFF_UNIT_EXT')
+    and is_cancelled = 'N'
     and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : relocation
 SELECT *,
+   updated_at::date as activity_dt,
   'booked_rev : relocation' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
     and event_flag in ('RELOCATION')
-    and active_or_cancel in ('ACTIVE')
+    and is_cancelled = 'N'
     and table_source = 'inquiries'
 
 UNION ALL
 
 -- booked_rev : modification, unit_allocate
 SELECT *,
+   updated_at::date as activity_dt,
   'booked_rev : modification' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
     and event_flag in ('MODIFICATION','UNIT_ALLOCATE')
-    and active_or_cancel in ('ACTIVE')
+    and is_cancelled = 'N'
     and table_source = 'inquiries'
 
 UNION ALL
 
--- cancelled_rev i.e. booked_rev until date of cancel, cancelled_rev after
+-- booked_rev : cancellation
 SELECT *,
-  'cancelled_rev' as flag
+   max_cancelled_date::date as activity_dt,
+  'booked_rev : cancellation' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
-    and active_or_cancel in ('CANCEL')
+    and is_cancelled = 'Y'
     and table_source = 'inquiries'
+    and bill_date::date < activity_dt
+
+UNION ALL
+
+-- cancellation_rev i.e. booked_rev until date of cancel, cancelled_rev after; cancellation_rev is after cancellation_date
+SELECT *,
+   max_cancelled_date::date as activity_dt,
+  'cancellation_rev' as flag
+FROM revenue_by_booking_activity
+WHERE 1=1
+    and is_cancelled = 'Y'
+    and table_source = 'inquiries'
+    and bill_date::date >= activity_dt
 
 UNION ALL
 
 -- booked_rev unmapped after LEFT join i.e. fact_revenue unmapped to booking / inquiry activities
 -- P.S. D-Eng assumed this as "booked_rev"; check line_item_id, item_type for details
 SELECT *,
+   coalesce(booked_at, created_at)::date as activity_dt,
   'booked_rev : miscellaneous' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
-    and inquiry_flag is null
-
-
-UNION ALL
-
--- cancellation_rev i.e. rev due to cancellation (eg: net of booking - refund + taxes + ..etc)
-SELECT *,
-  'cancellation_rev' as flag
-FROM revenue_by_booking_activity
-WHERE 1=1
-    and active_or_cancel in ('CANCEL')
-    and table_source = 'inquiries'
-    and bill_date::date >= cancelled_date::date
-    and cancelled_date::date is not null
+    and event_flag is null
 
 
 UNION ALL
 
 -- booked_rev : LTR
 SELECT *,
+   booked_at::date as activity_dt,
   'booked_rev : LTR booking ' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
     and table_source = 'lease_inquiries'
-    and inquiry_flag is not null
-
-UNION ALL
-
--- cancellation_rev LTR i.e. rev due to cancellation (eg: net of booking - refund + taxes + ..etc)
-SELECT *,
-  'cancellation_rev : LTR ' as flag
-FROM revenue_by_booking_activity
-WHERE 1=1
-    and active_or_cancel in ('CANCEL')
-    and table_source = 'lease_inquiries'
-    and bill_date::date >= cancelled_date::date
-    and cancelled_date::date is not null
 )
+
+SELECT
+ case when flag in ('booked_rev : original_booking','booked_rev : cancellation') then f.bill_date::date
+                                                     else f.booked_at::date end as date,
+ f.bill_date,
+ f.line_item_id,
+ f.item_type,
+ f.guest_account_id,
+ f.unit_id,
+ f.booked_at,
+ f.currency_code,
+ f.inquiry_id,
+ f.invoice_id,
+ f.invoice_state,
+ f.invoice_type,
+ f.table_source,
+ f.refund_state,
+ f.charge_local,
+ f.payment_local,
+ f.created_at,
+ f.updated_at,
+ f.cancelled_date::date as cancelled_date,
+ f.booked_at::date as booked_date,
+ f.parent_inquiry_id,
+ f.charge_local_sum,
+
+ f.max_cancelled_date::date as cancelled_date_final,
+ f.min_booked_at::date as booked_date_min,
+ f.inq_level,
+ f.is_cancelled,
+ f.activity_dt::date as activity_dt,
+-- f.inquiry_flag,
+ f.flag
+FROM (SELECT * FROM {{ref('dim_date')}}) d
+JOIN fx_financials f ON d.date::date = f.bill_date::date
+WHERE f.table_source = 'inquiries'
+
+UNION
 
 SELECT
  d.date::date as date,
@@ -174,12 +209,19 @@ SELECT
  f.payment_local,
  f.created_at,
  f.updated_at,
- f.cancelled_date,
- f.booked_date,
+ f.cancelled_date::date as cancelled_date,
+ f.booked_at::date as booked_date,
  f.parent_inquiry_id,
  f.charge_local_sum,
+
+ f.max_cancelled_date::date as cancelled_date_final,
+ f.min_booked_at::date as booked_date_min,
  f.inq_level,
+ f.is_cancelled,
+ f.activity_dt::date as activity_dt,
 -- f.inquiry_flag,
  f.flag
 FROM (SELECT * FROM {{ref('dim_date')}}) d
-JOIN fx_financials f ON d.date::date = f.bill_date::date
+JOIN fx_financials f ON d.date::date = f.activity_dt::date
+WHERE f.table_source = 'lease_inquiries'
+-- ORDER BY parent_inquiry_id desc, inq_level asc, bill_date asc

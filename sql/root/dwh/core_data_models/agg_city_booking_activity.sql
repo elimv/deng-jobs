@@ -20,7 +20,7 @@ SELECT
   sum(au.cancellation_rev) as cancellation_rev,
   sum(au.total_rev) as total_rev
 FROM {{ref('agg_unit_booking_activity')}} au
-LEFT JOIN prod_repl.flatbook.units u ON au.unit_id = u.id
+LEFT JOIN {{ref('dim_unit')}} u ON au.unit_id = u.id
 WHERE 1=1
     and au.date is not null
     and u.city_id is not null
