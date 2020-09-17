@@ -1,18 +1,18 @@
 import os
 import traceback
-from alerts import city_obj
-from alerts import alert_check
-from alerts import BP1_Alert
-from alerts import BP2_Alert
-from alerts import BP3_Alert
-from alerts import OU1_Alert
-from alerts import OU3_Alert
-from alerts import OU4_Alert
-from alerts import OU5_Alert
-from alerts import OU6_Alert
-from alerts import FYI1_Alert
-from alerts import FYI2_Alert
-from sonder_snowflake import SonderSnowflake
+from .alerts import city_obj
+from .alerts import alert_check
+from .alerts import BP1_Alert
+from .alerts import BP2_Alert
+from .alerts import BP3_Alert
+from .alerts import OU1_Alert
+from .alerts import OU3_Alert
+from .alerts import OU4_Alert
+from .alerts import OU5_Alert
+from .alerts import OU6_Alert
+from .alerts import FYI1_Alert
+from .alerts import FYI2_Alert
+from dengbase.sonder_snowflake import SonderSnowflake
 
 rmp_db = str(os.getenv('RMP_DB')).upper()
 DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],

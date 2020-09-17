@@ -1,6 +1,6 @@
-from postgres_hook import PostgresHook
-from s3_hook import S3Hook
-from util import os, Util, sys
+from dengbase.postgres_hook import PostgresHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.util import os, Util, sys
 from datetime import datetime
 from os import listdir
 from os.path import isfile, join, exists

@@ -1,11 +1,10 @@
-from asana_base import AsanaBase
+from dengbase.asana_base import AsanaBase
 from datetime import date, datetime
 from six import print_
-from logger import logger
+from dengbase.logger import logger
 import json
-#from snowflake_connector import Snowflake
 from dateutil.relativedelta import relativedelta
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 import os
 
 CUSTOM_FIELD_NAME_TO_ID = {

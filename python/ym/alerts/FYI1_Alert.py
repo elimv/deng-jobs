@@ -2,7 +2,7 @@ import pandas as pd
 import datetime as dt
 import os
 import jinja2
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 
 ALERT_NAME = "FYI1"
 rmp_db = str(os.getenv('RMP_DB')).lower()

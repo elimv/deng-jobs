@@ -1,8 +1,8 @@
 import os
 import sys
 import json
-import table_schema
-from sonder_snowflake import SonderSnowflake
+from dengbase import table_schema
+from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
 DATABASE = os.getenv('TARGET_DATABASE')

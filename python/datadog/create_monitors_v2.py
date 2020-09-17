@@ -1,7 +1,7 @@
 import yaml
-from s3_hook import S3Hook
+from dengbase.aws.s3_hook import S3Hook
 from collections import OrderedDict
-from datadog_hook import DatadogHook
+from dengbase.datadog_hook import DatadogHook
 
 S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
 S3_PREFIX = 'ally/v2_jobs'

@@ -1,0 +1,31 @@
+{
+  "database": "DWH",
+  "schema": "SMITH_TRAVEL_RESEARCH",
+  "tablename": "HOTEL_MARKET_DAILY_RAW_STAGING",
+  "columns": [
+    ["markets", "varchar"],
+    ["classes", "varchar"],
+    ["datety", "varchar"],
+    ["dately", "varchar"],
+    ["rooms_supplyty", "number"],
+    ["rooms_demandty", "number"],
+    ["rooms_revenuety", "number"],
+    ["rooms_supplyly", "number"],
+    ["rooms_demandly", "number"],
+    ["rooms_revenuely", "number"],
+    ["census_prop_countty", "number"],
+    ["census_room_countty", "number"],
+    ["rooms_occty", "number"],
+    ["rooms_occly", "number"],
+    ["rooms_occ_pc", "number"],
+    ["rooms_adrty", "number"],
+    ["rooms_adrly", "number"],
+    ["rooms_adr_pc", "number"],
+    ["rooms_revparty", "number"],
+    ["rooms_revparly", "number"],
+    ["rooms_revpar_pc", "number"],
+    ["rooms_supply_pc", "number"],
+    ["rooms_demand_pc", "number"],
+    ["rooms_revenue_pc", "number"]
+  ]
+}

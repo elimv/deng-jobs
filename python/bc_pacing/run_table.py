@@ -3,9 +3,11 @@ import sys
 import numpy as np
 import pandas as pd
 import traceback
-import bchs_pacing
+from python.bc_pacing.bchs_pacing import package
 
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
+
+
 dwh_hook = SonderSnowflake(database='dwh',
                            user=os.getenv('SNOWFLAKE_USER'),
                            password=os.getenv("SNOWFLAKE_PASSWORD"))
@@ -15,10 +17,11 @@ rm_platform_hook = SonderSnowflake(database='rm_platform',
                                    password=os.getenv("SNOWFLAKE_PASSWORD"))
 
 package_funcs = {
-    'BC_pacing': bchs_pacing.package,
+    'BC_pacing': package,
 }
 
-if __name__ == '__main__':
+
+def main():
     for row in package_funcs.keys():
         try:
             print('Executing function package', row)
@@ -36,3 +39,7 @@ if __name__ == '__main__':
             print('Exception triggered')
             traceback.print_exc()
             continue
+
+
+if __name__ == '__main__':
+    main()

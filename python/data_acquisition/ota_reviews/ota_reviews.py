@@ -10,11 +10,11 @@ import logging
 import pandas as pd
 import dateutil.parser
 from io import StringIO
-from s3_hook import S3Hook
-from aws_hook import AwsHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.aws.aws_hook import AwsHook
 from collections import defaultdict
 from botocore.exceptions import ClientError
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__),
                            'ota_reviews_schema.json')  #table schema

@@ -15,7 +15,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_ym_alerts
-      command: '/bin/bash -c "cd python/ym && python ym_alerts.py"'
+      command: '/bin/bash -c "python -m python.ym.ym_alerts"'
   execution_order:
     - run_ym_alerts
   env:

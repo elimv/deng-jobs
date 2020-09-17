@@ -1,5 +1,5 @@
 import os
-from sonder_snowflake import SonderSnowflake
+from dengbase.sonder_snowflake import SonderSnowflake
 
 rmp_db = str(os.getenv('RMP_DB')).lower()
 CITY_SQL = "select * from {}.rm_platform.ym_alerts_cities order by city_name"
