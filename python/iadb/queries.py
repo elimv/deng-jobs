@@ -1,0 +1,40 @@
+sonder_unit_monthly_performance_query = """
+WITH month_dates AS (
+    SELECT DISTINCT
+        month_start_date
+    FROM prod_repl.core_data_models.dim_date
+    ORDER BY month_start_date
+),
+unit_date_windows AS (
+    SELECT
+        units.id AS unit_id
+        , units.availability_start_date AS first_available_day
+        , LEAST(CURRENT_DATE(), DATEADD('day', -1, units.approx_dead_date)) AS most_recent_available_day
+    FROM prod_repl.core_data_models.dim_unit AS units
+)
+SELECT 
+    units.id AS unit_id
+    , month_dates.month_start_date AS month_date
+    , concat_ws('_', units.building_id, units.bedroom_count, units.sleeps) AS building_bed_sleep_id
+    , units.city
+    , units.bedroom_count
+    , units.sleeps
+    , units.availability_start_date
+    , units.approx_dead_date
+    , IFNULL(monthly_unit_economics.st_booked_days, 0) AS booked_days
+    , IFNULL(monthly_unit_economics.st_available_days, 0) AS bookable_days
+    , COALESCE(monthly_unit_economics.str_total, 0) AS str_monthly_revenue_usd
+FROM 
+    prod_repl.core_data_models.dim_unit AS units
+    JOIN unit_date_windows
+        ON units.id = unit_date_windows.unit_id
+    JOIN month_dates
+        ON month_dates.month_start_date
+            BETWEEN DATE_TRUNC('month', unit_date_windows.first_available_day)
+                AND DATE_TRUNC('month', unit_date_windows.most_recent_available_day)
+    JOIN prod_repl.core_data_models.agg_unit_economics_monthly AS monthly_unit_economics
+         ON monthly_unit_economics.unit_id = units.id
+            AND monthly_unit_economics.month_date = month_dates.month_start_date
+ORDER BY
+    units.id, month_date ASC
+"""
