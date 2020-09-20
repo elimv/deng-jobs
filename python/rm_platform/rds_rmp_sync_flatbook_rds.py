@@ -222,6 +222,12 @@ rds_table_sync = [
         'ref_folder': 'flatbook_inquiries',
         'extract_sql': 'flatbook_rds_sql/flatbook_inquiries.sql',
         'rds_rmp': 'flatbook.inquiries'
+    },
+    {
+        'rds_flatbook': 'public.date_pricings',
+        'ref_folder': 'flatbook_date_pricings',
+        'extract_sql': 'flatbook_rds_sql/flatbook_date_pricings.sql',
+        'rds_rmp': 'flatbook.date_pricings'
     }
 ]
 
