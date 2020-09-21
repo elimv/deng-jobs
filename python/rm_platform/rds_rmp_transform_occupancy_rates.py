@@ -33,10 +33,34 @@ INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_
 execution_date = datetime.now().strftime("%Y-%m-%d")
 
 
+RMP_RDS = PostgresHook(login=RMP_RDS_USER,
+                       password=RMP_RDS_PASSWORD,
+                       host=RMP_RDS_HOST,
+                       port=RMP_RDS_PORT,
+                       schema=RMP_RDS_DB)
+
+
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
+
+def _postgres_table_indexing (table_nm):
+    index_query_path = 'rds_sql/rebuild_' + table_nm + '_index.sql'
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    index_query = _read_file(dir_path, index_query_path)
+    LOG.info("Starting indexing of table... " + table_nm)
+    RMP_RDS.execute(index_query)
+    #LOG.info(index_query) #query-script
+    LOG.info("Done indexing... " + table_nm)
+
+
+def _postgres_table_vacuuming (tablespace):
+    LOG.info("Vacuuming table... " + tablespace)
+    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(tablespace))
+    LOG.info("Completed vacuum operations for... " + tablespace)
+
 
 def _delete_local_file(path_to_file):
     if os.path.exists(path_to_file):
@@ -44,6 +68,7 @@ def _delete_local_file(path_to_file):
     else:
         LOG.info("The file " + path_to_file + " doesn't exist...")
     LOG.info("Deleted " + path_to_file + " from local...")
+
 
 def _load_file_to_s3(dir,s3_loc):
     if os.path.exists(dir) == True:
@@ -63,6 +88,7 @@ def _load_file_to_s3(dir,s3_loc):
                 continue
     else:
         LOG.info("Error: Directory path missing... DEBUG/FIX ASAP !!")
+
 
 def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(TRUNCATE_SQL.format(staging_table))
@@ -89,10 +115,8 @@ def _rds_sql_transform(query, staging_table, target_table):
     RMP_RDS.execute(DELETE_RETENTION_SQL.format(target_table, load_field))
     RMP_RDS.execute("commit;")
     LOG.info("Deleted old records (more than 2 weeks) from target table: " + target_table)
-    LOG.info("Vacuuming table... " + target_table)
-    RMP_RDS._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
-    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
+
 
 def _query_rds_write_to_s3(query, s3_location):
     dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -106,12 +130,6 @@ def _query_rds_write_to_s3(query, s3_location):
     _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
     _delete_local_file(path_to_file=file_path)
 
-
-RMP_RDS = PostgresHook(login=RMP_RDS_USER,
-                       password=RMP_RDS_PASSWORD,
-                       host=RMP_RDS_HOST,
-                       port=RMP_RDS_PORT,
-                       schema=RMP_RDS_DB)
 
 sql_extract = [
     {
@@ -137,6 +155,7 @@ sql_extract = [
     }
 ]
 
+
 for entry in sql_extract:
     LOG.info("Starting " + entry['rds_target'] + " to RDS RM-Platform, Date: " + execution_date)
     dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -150,17 +169,14 @@ for entry in sql_extract:
     s3_file_key = s3_path + '/' + file_name
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     target_tablespace = entry['rds_target']
+    target_table_nm = target_tablespace.split(".")[-1]
     load_field = entry['load_column']
     source = entry['source_dataset']
     _rds_sql_transform(query=query_extract,
                        staging_table=staging_tablespace,
                        target_table=target_tablespace)
+    _postgres_table_indexing(table_nm=target_table_nm)
+    _postgres_table_vacuuming(tablespace=target_tablespace)
     _query_rds_write_to_s3(query=query_extract,
                            s3_location=s3_file_key)
-dir_path = os.path.dirname(os.path.realpath(__file__))
-index_query_path = 'rds_sql/rebuild_occupancy_rates_index.sql'
-index_query = _read_file(dir_path, index_query_path)
-LOG.info("Starting indexing of tables...")
-RMP_RDS.execute(index_query)
-LOG.info("Completed table indexing...")
 LOG.info("All Done")

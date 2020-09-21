@@ -1,13 +1,3 @@
-drop index rm_platform.idx_os_target_dt_unit_id;
-drop index rm_platform.idx_os_snapshot;
-create index idx_os_target_dt_unit_id on rm_platform.occupancy_snapshots (target_date, unit_id);
-create index idx_os_snapshot on rm_platform.occupancy_snapshots (snapshot_date);
-commit;
-drop index demand360.idx_d360_occ_date_id;
-drop index demand360.idx_d360_occ_load;
-create index idx_d360_occ_date_id on demand360.d360_occupancy (target_date desc,city_id);
-create index idx_d360_occ_load on demand360.d360_occupancy (load_date desc);
-commit;
 drop index rm_platform.idx_uoc_unit_date_city;
 drop index rm_platform.idx_uoc_date_city;
 drop index rm_platform.idx_uoc_unit_building_neighborhood;
