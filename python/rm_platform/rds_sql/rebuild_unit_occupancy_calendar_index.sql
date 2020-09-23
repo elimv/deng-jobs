@@ -7,3 +7,4 @@ commit;
 drop index rm_platform.idx_uoc_unit_building_neighborhood;
 create index idx_uoc_unit_building_neighborhood on rm_platform.unit_occupancy_calendar(unit_id, building_id, neighborhood_id);
 commit;
+
