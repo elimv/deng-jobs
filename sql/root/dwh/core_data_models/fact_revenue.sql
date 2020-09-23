@@ -5,15 +5,16 @@
     )
 }}
 
-with payments as (
+WITH payments as (
 SELECT
-RI.ID as invoice_id
-,PT.payment_type
-,RI.subject_id as inquiry_id
+     RI.ID as invoice_id
+    ,PT.payment_type
+    ,RI.subject_id as inquiry_id
+    ,P.vcc
 FROM {{source('flatbook_public','revenue_receivable_invoices')}} RI
-LEFT JOIN {{source('flatbook_public', 'revenue_payment_invoices')}} PI on RI.ID = PI.invoice_id
-LEFT JOIN {{source('flatbook_public', 'revenue_payments')}} P on PI.payment_id = P.ID
-LEFT JOIN {{source('flatbook_public', 'revenue_payment_types')}} PT on p.payment_type_id = PT.ID
+LEFT JOIN {{source('flatbook_public', 'revenue_payment_invoices')}} PI ON RI.ID = PI.invoice_id
+LEFT JOIN {{source('flatbook_public', 'revenue_payments')}} P ON PI.payment_id = P.ID
+LEFT JOIN {{source('flatbook_public', 'revenue_payment_types')}} PT ON p.payment_type_id = PT.ID
 WHERE RI._fivetran_deleted = FALSE
     and PI._fivetran_deleted = FALSE
     and P._fivetran_deleted = FALSE
@@ -25,11 +26,11 @@ SELECT
     auditable_id as inquiry_id, 
     max(audits.created_at) as cancelled_date
 FROM {{ source('flatbook', 'audits') }}
-JOIN  {{source('flatbook', 'inquiries')}} i on i.id = audits.auditable_id
+JOIN  {{source('flatbook', 'inquiries')}} i ON i.id = audits.auditable_id
 WHERE auditable_type = 'Inquiry'
     and i.state = 'dead'
-    and audits.audited_changes LIKE '%%state%%'
-    and audits.audited_changes LIKE '%%dead%%'
+    and audits.audited_changes like '%%state%%'
+    and audits.audited_changes like '%%dead%%'
 GROUP BY 1
 ),
 
@@ -52,7 +53,7 @@ where dc.date is null
 )
 
      SELECT DISTINCT -- group bookings are uniquely processed
-    it.item_id::varchar as line_item_id
+     it.item_id::varchar as line_item_id
     ,it.displayname as item_category
     ,it.displayname as item_type
     ,it.displayname as item_sub_type
@@ -89,7 +90,7 @@ where dc.date is null
 UNION
 
      SELECT DISTINCT
-    li.id::varchar as line_item_id
+     li.id::varchar as line_item_id
     ,lit.item_category
     ,lit.item_type
     ,lit.item_sub_type
@@ -102,10 +103,10 @@ UNION
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rri.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' THEN li.total_amount
-          ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' AND coalesce(sp.state,'null') not in ('scheduled', 'failed') THEN li.total_amount
-          ELSE 0 END as payment_local
+    ,case when rri.state = 'paid' or (rri.state = 'scheduled' and p.vcc = TRUE) then li.total_amount
+          else 0 end as charge_local
+    ,case when rri.state = 'paid' and coalesce(sp.state,'null') not in ('scheduled', 'failed') then li.total_amount
+          else 0 end as payment_local
     ,'inquiries' as table_source
     ,rri.state as invoice_state
     ,'none' as refund_state
@@ -119,8 +120,8 @@ UNION
     JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
-    LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp on sp.invoice_id=rri.id
-    LEFT JOIN payments p on rri.id = p.invoice_id
+    LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp ON sp.invoice_id=rri.id
+    LEFT JOIN payments p ON rri.id = p.invoice_id
     LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
     WHERE (to_date(i.booked_at::timestamp_ntz) >= '2019-11-01' or to_date(di.cancelled_date::timestamp_ntz) >= '2019-11-01')
     and rri._fivetran_deleted = FALSE
@@ -132,7 +133,7 @@ UNION
 UNION ALL-- First Result set is receivable invoices, and all amounts are positive values.  Result set below is all credit memos and amounts are all negative values
 
     SELECT DISTINCT
-    li.id::varchar as line_item_id
+     li.id::varchar as line_item_id
     ,lit.item_category
     ,lit.item_type
     ,lit.item_sub_type
@@ -145,10 +146,10 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rci.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' THEN li.total_amount*-1
-          ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' THEN li.total_amount*-1
-          ELSE 0 END as payment_local
+    ,case when rri.state = 'paid' and rci.state = 'paid' or (rri.state = 'scheduled' and p.vcc = TRUE) then li.total_amount*-1
+          else 0 end as charge_local
+    ,case when rri.state = 'paid' and rci.state = 'paid' then li.total_amount*-1
+          else 0 end as payment_local
     ,'inquiries' as table_source
     ,rci.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
@@ -206,7 +207,7 @@ UNION ALL-- cancellation vouchers are currently issued through a seperate system
 UNION ALL --Need to use payable invoices to get channel commission for booking and homeaway
 
     SELECT DISTINCT --payable line items (values need to be negative)
-    li.id::varchar as line_item_id
+     li.id::varchar as line_item_id
     ,lit.item_category
     ,lit.item_type
     ,lit.item_sub_type
@@ -219,10 +220,10 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' and rpi.state = 'paid' THEN li.total_amount*-1
-          ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' and rpi.state = 'paid' THEN li.total_amount*-1
-          ELSE 0 END as payment_local
+    ,case when rri.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and p.vcc = TRUE) then li.total_amount*-1
+          else 0 end as charge_local
+    ,case when rri.state = 'paid' and rpi.state = 'paid' then li.total_amount*-1
+          else 0 end as payment_local
     ,'inquiries' as table_source
     ,rpi.state as invoice_state
     ,'none' as refund_state
@@ -265,10 +266,10 @@ UNION ALL
     ,i.uniq_key as booking_id
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' THEN li.total_amount
-          ELSE 0 END as charge_local
-    ,CASE WHEN rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' THEN li.total_amount
-          ELSE 0 END as payment_local
+    ,case when rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and p.vcc = TRUE) then li.total_amount
+          else 0 end as charge_local
+    ,case when rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' then li.total_amount
+          else 0 end as payment_local
     ,'inquiries' as table_source
     ,rpi.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
