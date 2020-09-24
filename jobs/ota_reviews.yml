@@ -17,13 +17,19 @@ dag:
       command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python bookingcom.py"'
     - task_name: run_ota_reviews
       command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
+    - task_name: run_airbnb_reviews
+      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python airbnb_reviews.py"
   execution_order:
     - run_bookingcom >> run_ota_reviews
+    - run_airbnb_reviews
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - BOOKINGCOM_AUTH_PASSWORD
     - BOOKINGCOM_PROXY_USER
     - BOOKINGCOM_PROXY_PASSWORD
+    - AIRBNB_DATABASE: {{ env.airbnb_database }}
+    - AIRBNB_SCHEMA: {{ env.airbnb_schema }}
+    - AIRBNB_REVIEW_BUCKET: {{ env.airbnb_review_bucket }}
     - REVIEW_BUCKET: {{ env.review_bucket }}
     - CONFIG_ENV: {{ env.config_env }}
