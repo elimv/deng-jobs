@@ -63,6 +63,22 @@ def _delete_local_file(path_to_file):
     LOG.info("Deleted " + path_to_file + " from local...")
 
 
+def _postgres_table_indexing (table_nm):
+    index_query_path = 'flatbook_rds_sql/rebuild_' + table_nm + '_index.sql'
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    index_query = _read_file(dir_path, index_query_path)
+    LOG.info("Starting indexing of table... " + table_nm)
+    RMP.execute(index_query)
+    #LOG.info(index_query) #query-script
+    LOG.info("Done indexing... " + table_nm)
+
+
+def _postgres_table_vacuuming (tablespace):
+    LOG.info("Vacuuming table... " + tablespace)
+    RMP._vacuum(VACUUM_ANALYZE_SQL.format(tablespace))
+    LOG.info("Completed vacuum operations for... " + tablespace)
+
+
 def _load_file_to_s3(dir,s3_loc):
     if exists(dir) == True:
         files = [f for f in listdir(dir) if isfile(join(dir, f))]
@@ -120,7 +136,7 @@ def _query_rds_write_to_s3(query, s3_location):
     file_path = dir_path + '/' + file_name
     s3_path = s3_location.split("/")[0] + '/' + s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
     LOG.info("Executing query...")
-    LOG.info(query)
+    #LOG.info(query)
     FLTBK.copy_expert(sql=COPY_TO_SQL.format(query), filename=file_path)
     LOG.info("CSV output generated as: " + file_path)
     _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
@@ -180,9 +196,6 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
     RMP.execute(DELETE_RETENTION_SQL.format(target_table))
     RMP.execute("commit;")
     LOG.info("Deleted old records (CURRENT_DATE -2) from target table: " + target_table)
-    LOG.info("Vacuuming table... " + target_table)
-    RMP._vacuum(VACUUM_ANALYZE_SQL.format(target_table))
-    LOG.info("Completed vacuum operations for... " + target_table)
     LOG.info("Completed updates with " + target_table)
 
 
@@ -244,17 +257,15 @@ for entry in rds_table_sync:
     file_path = dir_path + '/' + file_name
     s3_file_key = s3_path + '/' + file_name
     target_tablespace = entry['rds_rmp']
+    target_table_nm = target_tablespace.split(".")[-1]
     staging_tablespace = RMP_STAGING_SCHEMA + '.' + table
     LOG.info("Working on RDS Flatbook schema-table: " + entry['rds_flatbook'])
     _query_rds_write_to_s3(query=query_extract, s3_location=s3_file_key)
     _load_s3_to_rds_postgres(s3_detail=s3_file_key,
                              staging_table=staging_tablespace,
                              target_table=target_tablespace)
+    _postgres_table_vacuuming(tablespace=target_tablespace)
+    _postgres_table_indexing(table_nm=target_table_nm)
+    LOG.info("Next table...")
 
-dir_path = os.path.dirname(os.path.realpath(__file__))
-index_query_path = 'flatbook_rds_sql/rebuild_flatbook_index.sql'
-index_query = _read_file(dir_path, index_query_path)
-LOG.info("Starting indexing of tables...")
-RMP.execute(index_query)
-LOG.info("Completed table indexing...")
-LOG.info("All Done")
+LOG.info("All Done ;-) ...for now... ")
