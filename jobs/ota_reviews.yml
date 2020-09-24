@@ -18,7 +18,7 @@ dag:
     - task_name: run_ota_reviews
       command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
     - task_name: run_airbnb_reviews
-      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python airbnb_reviews.py"
+      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python airbnb_reviews.py"'
   execution_order:
     - run_bookingcom >> run_ota_reviews
     - run_airbnb_reviews
