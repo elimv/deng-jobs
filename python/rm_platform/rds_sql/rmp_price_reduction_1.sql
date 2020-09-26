@@ -25,11 +25,11 @@ aggregation_table as (
     u.city_id,
     b.internal_ref as internal_ref,
     u.br_count,
-    count(u.unit_id) as unit_count,
-    sum(u.occupancy_t_0) as total_occupancy_t_0,
-    sum(u.availability_t_0) as total_availability_t_0,
-    sum(u.occupancy_t_1) as total_occupancy_t_1,
-    sum(u.availability_t_1) as total_availability_t_1
+    count(distinct u.unit_id) as unit_count,
+    count(distinct(case when u.occupancy_t_0 = 1 then u.unit_id end)) as total_occupancy_t_0,
+    count(distinct(case when u.availability_t_0 = 1 then u.unit_id end)) as total_availability_t_0,
+    count(distinct(case when u.occupancy_t_1 = 1 then u.unit_id end)) as total_occupancy_t_1,
+    count(distinct(case when u.availability_t_1 = 1 then u.unit_id end)) as total_availability_t_1
   from uoc_dataset u
       join flatbook.buildings b on u.building_id = b.id
     and b.load_date = (select freshness from building_load_date)
