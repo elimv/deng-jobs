@@ -9,7 +9,7 @@ select
     br_count,
     internal_ref,
     inquiries_id,
-    internal_holds_id,
+    max(internal_holds_id) as internal_holds_id,
     lease_inquiries_id,
     internal_inquiry,
     day_available,
@@ -68,5 +68,6 @@ left join (select id as inquiries_id, unit_id, check_in_dt, check_out_dt, type f
        on inquiries.check_in_dt<=dates.dt and inquiries.check_out_dt>dates.dt and inquiries.unit_id = units.unit_id
 ) x
 ) y
+group by 1,2,3,4,5,6,7,8,9,10,12,13,14,15
 
 
