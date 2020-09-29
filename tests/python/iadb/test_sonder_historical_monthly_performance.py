@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from python.iadb.sonder_historical_monthly_performance import (
+    add_adjusted_revenues,
     add_ramp_coefficients,
     add_seasonality_coefficients,
     create_dataframe,
@@ -276,3 +277,43 @@ def test_seasonality_coefficients_added_to_dataframe():
     seasoned_unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
     assert "seasonality_index" in seasoned_unit_df.columns
     assert seasoned_unit_df["seasonality_index"].to_list() == [0.5, 0.6, 0.7]
+
+
+def test_adjusted_revenues_are_added_to_dataframe():
+    columns = [
+        "unit_id",
+        "month_date",
+        "unadjusted_str",
+        "seasonality_index",
+        "ramp_index",
+    ]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 1000, 0.5, 0.8),
+        (1, datetime.datetime(2020, 2, 1), 900, 0.75, 0.85),
+        (1, datetime.datetime(2020, 3, 1), 1200, 0.65, 0.9),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    adjusted_unit_df = add_adjusted_revenues(unit_df)
+
+    assert "deramped_str" in adjusted_unit_df.columns
+    assert adjusted_unit_df["deramped_str"].to_list() == [
+        1000 / 0.8,
+        900 / 0.85,
+        1200 / 0.9,
+    ]
+
+    assert "deseasonalized_str" in adjusted_unit_df.columns
+    assert adjusted_unit_df["deseasonalized_str"].to_list() == [
+        1000 / 0.5,
+        900 / 0.75,
+        1200 / 0.65,
+    ]
+
+    assert "fully_adjusted_str" in adjusted_unit_df.columns
+    assert adjusted_unit_df["fully_adjusted_str"].to_list() == [
+        1000 / 0.8 / 0.5,
+        900 / 0.85 / 0.75,
+        1200 / 0.9 / 0.65,
+    ]

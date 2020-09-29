@@ -154,6 +154,26 @@ def query_seasonality_indices(
     return results
 
 
+def add_adjusted_revenues(unit_df: pd.DataFrame) -> pd.DataFrame:
+    """Compute all possible adjustments to short term rental revenue.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: A pandas dataframe with additional columns for deseasonalized revenue,
+        deramped revenue, and fully adjusted revenue
+    """
+    adjusted_unit_df = unit_df.copy()
+    adjusted_unit_df["deseasonalized_str"] = (
+        adjusted_unit_df["unadjusted_str"] / adjusted_unit_df["seasonality_index"]
+    )
+    adjusted_unit_df["deramped_str"] = (
+        adjusted_unit_df["unadjusted_str"] / adjusted_unit_df["ramp_index"]
+    )
+    adjusted_unit_df["fully_adjusted_str"] = (
+        adjusted_unit_df["deseasonalized_str"] / adjusted_unit_df["ramp_index"]
+    )
+    return adjusted_unit_df
+
+
 def main():
     query_results = get_sonder_historical_monthly_performance()
     all_units_df = create_dataframe(query_results)
@@ -169,6 +189,8 @@ def main():
 
         seasonality_indices = all_seasonality_indices[city, bedroom_count]
         unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
+
+        units_df = add_adjusted_revenues(unit_df)
 
 
 if __name__ == "__main__":
