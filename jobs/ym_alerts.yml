@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: ym_alerts
-    scheduler_interval: '15 1 * * *'
+    scheduler_interval: '25 15 * * *'
     description: "Creates datasets for serving alerts to YMs @ runs at 1st hour i.e. 1x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
