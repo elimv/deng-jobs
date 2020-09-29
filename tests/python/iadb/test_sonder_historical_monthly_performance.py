@@ -1,14 +1,16 @@
 import datetime
 import pathlib
-from typing import List, Dict, Any, Tuple
+from typing import Any, Dict, List, Tuple
 
 import pandas as pd
 import pytest
 
 from python.iadb.sonder_historical_monthly_performance import (
-    create_dataframe,
-    iterate_over_units,
     add_ramp_coefficients,
+    add_seasonality_coefficients,
+    create_dataframe,
+    get_all_seasonality_indices,
+    iterate_over_units,
 )
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -233,3 +235,44 @@ def test_ramp_coefficients_start_at_first_month_if_it_has_nonzero_str_revenue(
 
     ramped_df = add_ramp_coefficients(df)
     assert ramped_df["ramp_coefficient"].to_list() == [0.25, 0.5, 0.75]
+
+
+def test_get_all_seasonality_indices_organizes_query_results_into_dict():
+    columns = ["city", "br_count", "month", "seasonality_index"]
+    seasonality_data = [
+        ("montreal", 1, 1, 0.5),
+        ("montreal", 1, 2, 0.6),
+        ("montreal", 1, 3, 0.7),
+        ("boston", 3, 1, 0.2),
+        ("boston", 3, 2, 0.1),
+        ("boston", 3, 3, 0.4),
+    ]
+    query_results = construct_query_results(
+        column_names=columns, row_data=seasonality_data
+    )
+    all_seasonality_indices = get_all_seasonality_indices(query_results)
+
+    assert len(all_seasonality_indices) == 2
+
+    assert ("montreal", 1) in all_seasonality_indices
+    assert all_seasonality_indices[("montreal", 1)] == {1: 0.5, 2: 0.6, 3: 0.7}
+
+    assert ("boston", 3) in all_seasonality_indices
+    assert all_seasonality_indices[("boston", 3)] == {1: 0.2, 2: 0.1, 3: 0.4}
+
+
+def test_seasonality_coefficients_added_to_dataframe():
+    seasonality_indices = {1: 0.5, 2: 0.6, 3: 0.7}
+
+    columns = ["unit_id", "month_date", "city", "br_count"]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), "montreal", 1),
+        (1, datetime.datetime(2020, 2, 1), "montreal", 1),
+        (1, datetime.datetime(2020, 3, 1), "montreal", 1),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    seasoned_unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
+    assert "seasonality_index" in seasoned_unit_df.columns
+    assert seasoned_unit_df["seasonality_index"].to_list() == [0.5, 0.6, 0.7]

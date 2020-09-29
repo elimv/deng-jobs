@@ -38,3 +38,13 @@ FROM
 ORDER BY
     units.id, month_date ASC
 """
+
+market_seasonality_indices_query = """
+SELECT
+    city
+    , br_count
+    , month
+    , seasonality_index
+FROM
+    prod_repl.dragonfly_underwriting.seasonality_indices;
+"""

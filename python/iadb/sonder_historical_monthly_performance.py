@@ -1,4 +1,6 @@
 import os
+from collections import defaultdict
+from functools import lru_cache
 from typing import List, Dict, Any, Iterable
 
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -109,12 +111,64 @@ def add_ramp_coefficients(unit_df: pd.DataFrame) -> pd.DataFrame:
     return ramped_unit_df
 
 
+def add_seasonality_coefficients(
+    unit_df: pd.DataFrame, seasonality_indices: Dict[int, float]
+) -> pd.DataFrame:
+    """Add a column of seasonality indices providing the relative RevPARs
+         of different months of the year.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param seasonality_indices: A dictionary mapping month to seasonality indices for the unit
+    :return: A copy of the input dataframe with an extra column "seasonality_index"
+    """
+    seasoned_unit_df = unit_df.copy()
+    seasoned_unit_df["seasonality_index"] = [
+        seasonality_indices[month_date.month]
+        for month_date in unit_df.index.get_level_values("month_date")
+    ]
+    return seasoned_unit_df
+
+
+def get_all_seasonality_indices(query_results):
+    seasonality_indices = {}
+    for row in query_results:
+        indices = seasonality_indices.setdefault((row["city"], row["br_count"]), {})
+        indices[row["month"]] = row["seasonality_index"]
+    return seasonality_indices
+
+
+def query_seasonality_indices(
+    warehouse="DATA_ETL", role="PROD_READONLY"
+) -> List[Dict[str, Any]]:
+    snow = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USERNAME"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        warehouse=warehouse,
+        role=role,
+    )
+    try:
+        results = snow.ret_query(queries.market_seasonality_indices_query)
+    finally:
+        snow.close()
+    return results
+
+
 def main():
     query_results = get_sonder_historical_monthly_performance()
     all_units_df = create_dataframe(query_results)
 
+    query_results = query_seasonality_indices()
+    all_seasonality_indices = get_all_seasonality_indices(query_results)
+
     for unit_df in iterate_over_units(all_units_df):
+        city = unit_df["city"].iloc[0]
+        bedroom_count = unit_df["br_count"].iloc[0]
+
         unit_df = add_ramp_coefficients(unit_df)
+
+        seasonality_indices = all_seasonality_indices[city, bedroom_count]
+        unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
 
 
 if __name__ == "__main__":
