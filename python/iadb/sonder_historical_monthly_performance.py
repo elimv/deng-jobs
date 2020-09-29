@@ -9,7 +9,7 @@ from python.iadb import queries
 import pandas as pd
 
 SHORT_TERM_RENTAL_REVENUE_COLUMN = "str_monthly_revenue_usd"
-RAMP_COEFFICIENTS = [
+RAMP_INDICES = [
     0.720,
     0.870,
     0.920,
@@ -84,34 +84,34 @@ def iterate_over_units(all_units_df: pd.DataFrame) -> Iterable[pd.DataFrame]:
         yield unit_df
 
 
-def add_ramp_coefficients(unit_df: pd.DataFrame) -> pd.DataFrame:
+def add_ramp_indices(unit_df: pd.DataFrame) -> pd.DataFrame:
     """Add a column of coefficients defining the typical reduction of RevPAR
         for new units as they "ramp-up". The coefficients are defined for
         each month, starting from the first month with revenue and rising to 1.0.
 
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: A copy of the input dataframe with an extra column "ramp_coefficient"
+    :return: A copy of the input dataframe with an extra column "ramp_index"
     """
     # Find first month of the ramp is the first month with short-term rental revenue
     short_term_rental_revenue = unit_df[SHORT_TERM_RENTAL_REVENUE_COLUMN].cumsum()
     index_of_ramp_start = short_term_rental_revenue.searchsorted(0, side="right")
 
     # Pad months before start of ramp with zeros
-    padded_ramp_coefficients = [0] * index_of_ramp_start + RAMP_COEFFICIENTS
+    padded_ramp_indices = [0] * index_of_ramp_start + RAMP_INDICES
 
-    # Add indices to ramp coefficients to align with the dataframe
-    ramp_coefficients = pd.Series(dict(zip(unit_df.index, padded_ramp_coefficients)))
+    # Add indices to ramp indices to align with the dataframe
+    ramp_indices = pd.Series(dict(zip(unit_df.index, padded_ramp_indices)))
 
     # Create dataframe including ramp coefficients
     ramped_unit_df = unit_df.copy()
-    ramped_unit_df["ramp_coefficient"] = ramp_coefficients
+    ramped_unit_df["ramp_index"] = ramp_indices
 
     # Fill months without a ramp coefficient with a value of 1.0
-    ramped_unit_df["ramp_coefficient"].fillna(value=1.0, inplace=True)
+    ramped_unit_df["ramp_index"].fillna(value=1.0, inplace=True)
     return ramped_unit_df
 
 
-def add_seasonality_coefficients(
+def add_seasonality_indices(
     unit_df: pd.DataFrame, seasonality_indices: Dict[int, float]
 ) -> pd.DataFrame:
     """Add a column of seasonality indices providing the relative RevPARs
@@ -132,8 +132,8 @@ def add_seasonality_coefficients(
 def get_all_seasonality_indices(query_results):
     seasonality_indices = {}
     for row in query_results:
-        indices = seasonality_indices.setdefault((row["city"], row["br_count"]), {})
-        indices[row["month"]] = row["seasonality_index"]
+        indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
+        indices[row["MONTH"]] = row["SEASONALITY_INDEX"]
     return seasonality_indices
 
 
@@ -161,7 +161,9 @@ def add_adjusted_revenues(unit_df: pd.DataFrame) -> pd.DataFrame:
     :return: A pandas dataframe with additional columns for deseasonalized revenue,
         deramped revenue, and fully adjusted revenue
     """
-    adjusted_unit_df = unit_df.copy()
+    adjusted_unit_df = unit_df.rename(
+        columns={"str_monthly_revenue_usd": "unadjusted_str"}
+    )
     adjusted_unit_df["deseasonalized_str"] = (
         adjusted_unit_df["unadjusted_str"] / adjusted_unit_df["seasonality_index"]
     )
@@ -174,23 +176,33 @@ def add_adjusted_revenues(unit_df: pd.DataFrame) -> pd.DataFrame:
     return adjusted_unit_df
 
 
-def main():
+def get_sonder_unit_performance_data() -> pd.DataFrame:
     query_results = get_sonder_historical_monthly_performance()
     all_units_df = create_dataframe(query_results)
+    return all_units_df
 
+
+def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:
     query_results = query_seasonality_indices()
     all_seasonality_indices = get_all_seasonality_indices(query_results)
 
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
-        bedroom_count = unit_df["br_count"].iloc[0]
+        bedroom_count = unit_df["bedroom_count"].iloc[0]
 
-        unit_df = add_ramp_coefficients(unit_df)
+        unit_df = add_ramp_indices(unit_df)
 
         seasonality_indices = all_seasonality_indices[city, bedroom_count]
-        unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
+        unit_df = add_seasonality_indices(unit_df, seasonality_indices)
 
         units_df = add_adjusted_revenues(unit_df)
+
+        return unit_df
+
+
+def main():
+    all_units_df = get_sonder_unit_performance_data()
+    prepared_units_df = prepare_data(all_units_df)
 
 
 if __name__ == "__main__":

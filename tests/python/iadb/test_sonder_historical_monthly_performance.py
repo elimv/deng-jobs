@@ -7,8 +7,8 @@ import pytest
 
 from python.iadb.sonder_historical_monthly_performance import (
     add_adjusted_revenues,
-    add_ramp_coefficients,
-    add_seasonality_coefficients,
+    add_ramp_indices,
+    add_seasonality_indices,
     create_dataframe,
     get_all_seasonality_indices,
     iterate_over_units,
@@ -147,13 +147,13 @@ def test_iterate_over_units_returns_dataframe_for_each_unit():
         pd.testing.assert_frame_equal(unit_df, expected_df)
 
 
-def test_ramp_coefficients_added_to_dataframe_starting_at_first_month_non_zero_str(
+def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
     monkeypatch,
 ):
-    ramp_coefficients = [0.25, 0.5, 0.75, 1.0]
+    ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_COEFFICIENTS",
-        ramp_coefficients,
+        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        ramp_indices,
     )
 
     columns = ["unit_id", "month_date", "str_monthly_revenue_usd"]
@@ -165,17 +165,17 @@ def test_ramp_coefficients_added_to_dataframe_starting_at_first_month_non_zero_s
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     df = create_dataframe(query_results=query_results)
 
-    ramped_df = add_ramp_coefficients(df)
-    assert ramped_df["ramp_coefficient"].to_list() == [0.0, 0.25, 0.5]
+    ramped_df = add_ramp_indices(df)
+    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.25, 0.5]
 
 
-def test_ramp_coefficients_after_ramp_up_are_set_to_one(
+def test_ramp_indices_after_ramp_up_are_set_to_one(
     monkeypatch,
 ):
-    ramp_coefficients = [0.25, 0.5, 0.75, 1.0]
+    ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_COEFFICIENTS",
-        ramp_coefficients,
+        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        ramp_indices,
     )
 
     columns = ["unit_id", "month_date", "str_monthly_revenue_usd"]
@@ -190,17 +190,17 @@ def test_ramp_coefficients_after_ramp_up_are_set_to_one(
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     df = create_dataframe(query_results=query_results)
 
-    ramped_df = add_ramp_coefficients(df)
-    assert ramped_df["ramp_coefficient"].to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
+    ramped_df = add_ramp_indices(df)
+    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
 
 
-def test_ramp_coefficients_are_all_zero_if_no_month_has_str_revenue(
+def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
     monkeypatch,
 ):
-    ramp_coefficients = [0.25, 0.5, 0.75, 1.0]
+    ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_COEFFICIENTS",
-        ramp_coefficients,
+        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        ramp_indices,
     )
 
     columns = ["unit_id", "month_date", "str_monthly_revenue_usd"]
@@ -212,17 +212,17 @@ def test_ramp_coefficients_are_all_zero_if_no_month_has_str_revenue(
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     df = create_dataframe(query_results=query_results)
 
-    ramped_df = add_ramp_coefficients(df)
-    assert ramped_df["ramp_coefficient"].to_list() == [0.0, 0.0, 0.0]
+    ramped_df = add_ramp_indices(df)
+    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.0, 0.0]
 
 
-def test_ramp_coefficients_start_at_first_month_if_it_has_nonzero_str_revenue(
+def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
     monkeypatch,
 ):
-    ramp_coefficients = [0.25, 0.5, 0.75, 1.0]
+    ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_COEFFICIENTS",
-        ramp_coefficients,
+        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        ramp_indices,
     )
 
     columns = ["unit_id", "month_date", "str_monthly_revenue_usd"]
@@ -234,8 +234,8 @@ def test_ramp_coefficients_start_at_first_month_if_it_has_nonzero_str_revenue(
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     df = create_dataframe(query_results=query_results)
 
-    ramped_df = add_ramp_coefficients(df)
-    assert ramped_df["ramp_coefficient"].to_list() == [0.25, 0.5, 0.75]
+    ramped_df = add_ramp_indices(df)
+    assert ramped_df["ramp_indices"].to_list() == [0.25, 0.5, 0.75]
 
 
 def test_get_all_seasonality_indices_organizes_query_results_into_dict():
@@ -262,7 +262,7 @@ def test_get_all_seasonality_indices_organizes_query_results_into_dict():
     assert all_seasonality_indices[("boston", 3)] == {1: 0.2, 2: 0.1, 3: 0.4}
 
 
-def test_seasonality_coefficients_added_to_dataframe():
+def test_seasonality_indices_added_to_dataframe():
     seasonality_indices = {1: 0.5, 2: 0.6, 3: 0.7}
 
     columns = ["unit_id", "month_date", "city", "br_count"]
@@ -274,7 +274,7 @@ def test_seasonality_coefficients_added_to_dataframe():
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     unit_df = create_dataframe(query_results=query_results)
 
-    seasoned_unit_df = add_seasonality_coefficients(unit_df, seasonality_indices)
+    seasoned_unit_df = add_seasonality_indices(unit_df, seasonality_indices)
     assert "seasonality_index" in seasoned_unit_df.columns
     assert seasoned_unit_df["seasonality_index"].to_list() == [0.5, 0.6, 0.7]
 
