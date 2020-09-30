@@ -43,9 +43,9 @@ occ_snapshots as (
     c.name as city,
     b.internal_ref as internal_ref,
     u.br_count,
-    count(distinct o.unit_id) as unit_count,
-    count(distinct(case when o.day_available = 1 then o.unit_id end)) as bookable_days_t0,
-    count(distinct(case when o.day_available = 1 and o.day_booked = 0 then o.unit_id end)) as unbooked_rooms
+    count(o.unit_id) as unit_count,
+    count(case when o.day_available = 1 then o.unit_id end) as bookable_days_t0,
+    count(case when o.day_available = 1 and o.day_booked = 0 then o.unit_id end) as unbooked_rooms
  FROM rm_platform.occupancy_snapshots o
  JOIN flatbook.units u ON o.unit_id = u.id
  JOIN flatbook.buildings b ON u.building_id = b.id
