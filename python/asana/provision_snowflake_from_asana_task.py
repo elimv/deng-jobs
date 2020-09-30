@@ -17,7 +17,7 @@ CUSTOM_FIELD_NAME_TO_ID = {
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou', 'kristin sapelak', 'binay jena'
+    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou', 'kristin sapelak', 'binay jena'
 ]
 
 # - Initialize asana and snowflake objects
@@ -83,11 +83,12 @@ for t in tasks:
                         'The request is approved by DEng users so creating snowflake account'
                     )
                     try:
-                        success = snowflake_obj.create_snowflake_account(
-                            custom_field_to_value['firstname'],
-                            custom_field_to_value['lastname'],
-                            custom_field_to_value['sonder-gmail'],
-                            custom_field_to_value['default-role'])
+                        # Instead of creating users, grants users the appropriate roles.
+                        # success = snowflake_obj.create_snowflake_account(
+                        #     custom_field_to_value['firstname'],
+                        #     custom_field_to_value['lastname'],
+                        #     custom_field_to_value['sonder-gmail'],
+                        #     custom_field_to_value['default-role'])
                         break
                     except Exception as e:
                         logger.error(
