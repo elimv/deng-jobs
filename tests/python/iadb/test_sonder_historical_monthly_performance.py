@@ -12,6 +12,10 @@ from python.iadb.sonder_historical_monthly_performance import (
     create_dataframe,
     get_all_seasonality_indices,
     iterate_over_units,
+    add_trailing_twelve_month_bookable_days,
+    add_trailing_twelve_month_fully_adjusted_str_revenue,
+    add_trailing_twelve_month_unadjusted_str_revenue,
+    add_trailing_twelve_month_revpar_estimate,
 )
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -41,27 +45,11 @@ def construct_query_results(
     return [dict(zip(column_names, row)) for row in row_data]
 
 
-def _test_snowfake_plugin(mocked_sonder_snowflake):
-    snow = mocked_sonder_snowflake(user="user", password="pass")
-
-    csv_file = (
-        RESOURCES_DIRECTORY / "sonder_historical_monthly_performance_test_data.csv"
-    )
-
-    snow.cs.add_query_result_set_from_csv("xyz", csv_file)
-
-    snow.execute("xyz")
-
-    results = snow.cs.fetchall()
-
-    assert len(results) == 102
-
-
 def test_create_dataframe(query_results):
     df = create_dataframe(query_results)
 
     assert isinstance(df, pd.DataFrame)
-    assert len(df) == 102
+    assert len(df) == 37
 
 
 def test_create_dataframe_returns_sorted_indices_regardless_of_input_order():
@@ -166,7 +154,7 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
     df = create_dataframe(query_results=query_results)
 
     ramped_df = add_ramp_indices(df)
-    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.25, 0.5]
+    assert ramped_df["ramp_index"].to_list() == [0.0, 0.25, 0.5]
 
 
 def test_ramp_indices_after_ramp_up_are_set_to_one(
@@ -191,7 +179,7 @@ def test_ramp_indices_after_ramp_up_are_set_to_one(
     df = create_dataframe(query_results=query_results)
 
     ramped_df = add_ramp_indices(df)
-    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
+    assert ramped_df["ramp_index"].to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
 
 
 def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
@@ -213,7 +201,7 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
     df = create_dataframe(query_results=query_results)
 
     ramped_df = add_ramp_indices(df)
-    assert ramped_df["ramp_indices"].to_list() == [0.0, 0.0, 0.0]
+    assert ramped_df["ramp_index"].to_list() == [0.0, 0.0, 0.0]
 
 
 def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
@@ -235,11 +223,11 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
     df = create_dataframe(query_results=query_results)
 
     ramped_df = add_ramp_indices(df)
-    assert ramped_df["ramp_indices"].to_list() == [0.25, 0.5, 0.75]
+    assert ramped_df["ramp_index"].to_list() == [0.25, 0.5, 0.75]
 
 
 def test_get_all_seasonality_indices_organizes_query_results_into_dict():
-    columns = ["city", "br_count", "month", "seasonality_index"]
+    columns = ["CITY", "BR_COUNT", "MONTH", "SEASONALITY_INDEX"]
     seasonality_data = [
         ("montreal", 1, 1, 0.5),
         ("montreal", 1, 2, 0.6),
@@ -317,3 +305,144 @@ def test_adjusted_revenues_are_added_to_dataframe():
         900 / 0.85 / 0.75,
         1200 / 0.9 / 0.65,
     ]
+
+
+def test_add_trailing_twelve_month_bookable_days_to_dataframe():
+    columns = [
+        "unit_id",
+        "month_date",
+        "bookable_days",
+    ]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 2),
+        (1, datetime.datetime(2020, 2, 1), 5),
+        (1, datetime.datetime(2020, 3, 1), 3),
+        (1, datetime.datetime(2020, 4, 1), 4),
+        (1, datetime.datetime(2020, 5, 1), 7),
+        (1, datetime.datetime(2020, 6, 1), 1),
+        (1, datetime.datetime(2020, 7, 1), 0),
+        (1, datetime.datetime(2020, 8, 1), 9),
+        (1, datetime.datetime(2020, 9, 1), 3),
+        (1, datetime.datetime(2020, 10, 1), 4),
+        (1, datetime.datetime(2020, 11, 1), 2),
+        (1, datetime.datetime(2020, 12, 1), 6),
+        (1, datetime.datetime(2021, 1, 1), 8),
+        (1, datetime.datetime(2021, 2, 1), 1),
+        (1, datetime.datetime(2021, 3, 1), 3),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    bookable_unit_df = add_trailing_twelve_month_bookable_days(unit_df)
+
+    expected_bookable_days_ttm = [
+        2,
+        7,
+        10,
+        14,
+        21,
+        22,
+        22,
+        31,
+        34,
+        38,
+        40,
+        46,
+        52,
+        48,
+        48,
+    ]
+    assert bookable_unit_df["bookable_days_ttm"].to_list() == expected_bookable_days_ttm
+
+
+def test_trailing_twelve_month_fully_adjusted_str_revenue():
+    columns = ["unit_id", "month_date", "fully_adjusted_str", "bookable_days"]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 175, 2),
+        (1, datetime.datetime(2020, 2, 1), 3225, 15),
+        (1, datetime.datetime(2020, 3, 1), 4300, 28),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    unit_df_with_revenue = add_trailing_twelve_month_fully_adjusted_str_revenue(unit_df)
+
+    assert "fully_adjusted_str_ttm" in unit_df_with_revenue.columns
+    expected_revenue = [0, 3225, 3225 + 4300]
+    assert unit_df_with_revenue["fully_adjusted_str_ttm"].to_list() == expected_revenue
+
+
+def test_trailing_twelve_month_unadjusted_str_revenue():
+    columns = ["unit_id", "month_date", "unadjusted_str", "bookable_days"]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 1700, 20),
+        (1, datetime.datetime(2020, 2, 1), 3225, 15),
+        (1, datetime.datetime(2020, 3, 1), 4300, 28),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    unit_df_with_revenue = add_trailing_twelve_month_unadjusted_str_revenue(unit_df)
+
+    assert "unadjusted_str_ttm" in unit_df_with_revenue.columns
+    revenue = unit_df_with_revenue["unadjusted_str_ttm"]
+
+    expected_revenue = [
+        1700,
+        (1700 + 3225),
+        (1700 + 3225 + 4300),
+    ]
+
+    assert revenue.to_list() == expected_revenue
+
+
+def test_select_correct_trailing_twelve_month_revpar_estimate():
+    columns = [
+        "unit_id",
+        "month_date",
+        "fully_adjusted_revpar_estimate_ttm",
+        "unadjusted_revpar_estimate_ttm",
+        "bookable_days",
+    ]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 70.5, 65.7, 28),
+        (1, datetime.datetime(2020, 2, 1), 82.6, 71.2, 25),
+        (1, datetime.datetime(2020, 3, 1), 83.1, 75.1, 30),
+        (1, datetime.datetime(2020, 4, 1), 85.7, 80.7, 29),
+        (1, datetime.datetime(2020, 5, 1), 79.8, 85.3, 29),
+        (1, datetime.datetime(2020, 6, 1), 82.2, 95.7, 30),
+        (1, datetime.datetime(2020, 7, 1), 81.0, 101.5, 31),
+        (1, datetime.datetime(2020, 8, 1), 81.4, 110.4, 30),
+        (1, datetime.datetime(2020, 9, 1), 82.3, 98.9, 28),
+        (1, datetime.datetime(2020, 10, 1), 85.9, 84.3, 30),
+        (1, datetime.datetime(2020, 11, 1), 83.7, 68.9, 28),
+        (1, datetime.datetime(2020, 12, 1), 84.2, 85.6, 27),
+        (1, datetime.datetime(2021, 1, 1), 84.4, 64.3, 28),
+        (1, datetime.datetime(2021, 2, 1), 85.1, 74.1, 25),
+        (1, datetime.datetime(2021, 3, 1), 86.3, 74.7, 27),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    unit_df_with_revenue = add_trailing_twelve_month_revpar_estimate(unit_df)
+
+    assert "revpar_estimate_ttm" in unit_df_with_revenue.columns
+    revpar_estimates = unit_df_with_revenue["revpar_estimate_ttm"].to_list()
+    expected_revpars = [
+        70.5,
+        82.6,
+        83.1,
+        85.7,
+        79.8,
+        82.2,
+        81.0,
+        81.4,
+        82.3,
+        85.9,
+        68.9,
+        85.6,
+        64.3,
+        74.1,
+        74.7,
+    ]
+    assert revpar_estimates == expected_revpars

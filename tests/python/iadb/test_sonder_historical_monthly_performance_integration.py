@@ -22,6 +22,15 @@ def sample_data():
 
 
 @pytest.fixture
+def prepared_data():
+    df = pd.read_csv(
+        RESOURCES_DIR / "sonder_historical_monthly_performance_prepared_data.csv",
+        parse_dates=["month_date"],
+    )
+    return df
+
+
+@pytest.fixture
 def seasonality_data():
     df = pd.read_csv(RESOURCES_DIR / "seasonality_test_data.csv")
     return df.to_dict(orient="records")
@@ -36,20 +45,23 @@ def mock_query_seasonality_indices(mocker, seasonality_data):
 
 
 @pytest.mark.usefixtures("mock_query_seasonality_indices")
-def test_end_to_end_data_preparation(sample_data):
+def test_data_preparation(sample_data, prepared_data):
     prepared_units_df = prepare_data(sample_data)
     assert isinstance(prepared_units_df, pd.DataFrame)
 
-    expected_columns = {
+    expected_columns = [
+        "unit_id",
+        "month_date",
         "building_bed_sleep_id",
-        "report_date",
-        "ttm_bookable_days",
-        "ttm_booked_days",
-        "ttm_occupancy",
-        "ttm_revenue",
-        "ttm_revpar",
-        "ttm_adjusted_revpar",
-        "createdon",
-    }
+        "city",
+        "bedroom_count",
+        "booked_days_ttm",
+        "bookable_days_ttm",
+        "unadjusted_str_ttm",
+        "fully_adjusted_str_ttm",
+        "official_str_ttm",
+        "official_bookable_days_ttm",
+    ]
 
-    assert expected_columns == set(prepared_units_df.columns)
+    columns_of_interest = prepared_units_df[expected_columns]
+    pd.testing.assert_frame_equal(columns_of_interest, prepared_data)
