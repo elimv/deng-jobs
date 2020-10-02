@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from python.iadb.sonder_historical_monthly_performance import (
+from python.iadb.historical_sonder_unit_monthly_performance import (
     create_dataframe,
     prepare_data,
 )
@@ -14,7 +14,7 @@ RESOURCES_DIR = Path(__file__).parent / "resources"
 @pytest.fixture
 def sample_data():
     df = pd.read_csv(
-        RESOURCES_DIR / "sonder_historical_monthly_performance_test_data.csv",
+        RESOURCES_DIR / "historical_sonder_unit_monthly_performance_input_data.csv",
         parse_dates=["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"],
     )
     query_results = df.to_dict(orient="records")
@@ -24,7 +24,7 @@ def sample_data():
 @pytest.fixture
 def prepared_data():
     df = pd.read_csv(
-        RESOURCES_DIR / "sonder_historical_monthly_performance_prepared_data.csv",
+        RESOURCES_DIR / "historical_sonder_unit_monthly_performance_results.csv",
         parse_dates=["month_date"],
     )
     return df
@@ -39,7 +39,7 @@ def seasonality_data():
 @pytest.fixture
 def mock_query_seasonality_indices(mocker, seasonality_data):
     mocker.patch(
-        "python.iadb.sonder_historical_monthly_performance.query_seasonality_indices",
+        "python.iadb.historical_sonder_unit_monthly_performance.query_seasonality_indices",
         return_value=seasonality_data,
     )
 

@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Tuple
 import pandas as pd
 import pytest
 
-from python.iadb.sonder_historical_monthly_performance import (
+from python.iadb.historical_sonder_unit_monthly_performance import (
     add_adjusted_revenues,
     add_ramp_indices,
     add_seasonality_indices,
@@ -24,7 +24,7 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 @pytest.fixture
 def query_results() -> List[Dict[str, Any]]:
     csv_file = (
-        RESOURCES_DIRECTORY / "sonder_historical_monthly_performance_test_data.csv"
+        RESOURCES_DIRECTORY / "historical_sonder_unit_monthly_performance_input_data.csv"
     )
 
     datetime_columns = ["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"]
@@ -140,7 +140,7 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -162,7 +162,7 @@ def test_ramp_indices_after_ramp_up_are_set_to_one(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -187,7 +187,7 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -209,7 +209,7 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.sonder_historical_monthly_performance.RAMP_INDICES",
+        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
         ramp_indices,
     )
 
