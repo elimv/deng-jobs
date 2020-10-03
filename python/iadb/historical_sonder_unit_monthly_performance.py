@@ -1,11 +1,11 @@
 import os
-from itertools import zip_longest, takewhile
-from typing import List, Dict, Any, Iterable
+from itertools import takewhile, zip_longest
+from typing import Any, Dict, Iterable, List
+
+import pandas as pd
 
 from dengbase.sonder_snowflake import SonderSnowflake
-
 from python.iadb import queries
-import pandas as pd
 
 RAMP_INDICES = [
     0.720,
@@ -191,30 +191,6 @@ def get_sonder_unit_performance_data() -> pd.DataFrame:
     return all_units_df
 
 
-def get_ttm_bookable_days(unit_df: pd.DataFrame) -> pd.Series:
-    """Get the number of bookable days in the previous 12 months
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: the trailing 12-month count of bookable days
-    """
-    bookable_days = unit_df["bookable_days"]
-    bookable_days_ttm = bookable_days.rolling(window=12, min_periods=1).sum()
-    return bookable_days_ttm.astype("int")
-
-
-def get_ttm_booked_days(unit_df: pd.DataFrame) -> pd.DataFrame:
-    """Compute the number of booked days in the previous 12 months for each
-        row in the input dataframe
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: The trailing 12-month count of booked days for each row in the input
-        dataframe
-    """
-    booked_days = unit_df["booked_days"]
-    booked_days_ttm = booked_days.rolling(window=12, min_periods=1).sum()
-    return booked_days_ttm.astype("int")
-
-
 def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
     """Return a pandas Series that specifies whether the month
     has enough bookable days to be considered usable.
@@ -223,40 +199,6 @@ def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
     :return: A pandas Series containing boolean values
     """
     return unit_df["bookable_days"] > 7
-
-
-def get_ttm_fully_adjusted_str_revenue(
-    unit_df: pd.DataFrame,
-) -> pd.Series:
-    """Compute the trailing 12 month series of fully adjusted revenue
-
-    Note: This calculation ignores months with ≤ 7 bookable days.
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: total of the fully adjusted revenue over the previous 12 months
-        for each row in the input dataframe
-    """
-    window_params = {"window": 12, "min_periods": 1}
-
-    revenue = unit_df["fully_adjusted_str"] * _is_month_usable(unit_df)
-    revenue_ttm = revenue.rolling(**window_params).sum()
-    return revenue_ttm
-
-
-def get_ttm_unadjusted_str_revenue(
-    unit_df: pd.DataFrame,
-) -> pd.Series:
-    """Compute the trailing 12 month unadjusted revenue
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: Total of the unadjusted revenue over the previous 12 months for
-        each row in the input dataframe
-    """
-    window_params = {"window": 12, "min_periods": 1}
-
-    unadjusted_revenue = unit_df["unadjusted_str"]
-    unadjusted_revenue_ttm = unadjusted_revenue.rolling(**window_params).sum()
-    return unadjusted_revenue_ttm
 
 
 def get_ttm_official_str_revenue(
@@ -276,44 +218,12 @@ def get_ttm_official_str_revenue(
     return official_ttm_revenue
 
 
-def add_trailing_twelve_month_revpar_estimate(unit_df: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy of the input dataframe containing a column that provides
-    an estimate of the RevPAR for the trailing 12 months.
-
-    - If there are ≥300 bookable days in the trailing 12 months:
-      estimated RevPAR = sum(revenue)/sum(bookable days)
-
-    - If there are <300 bookable days in the trailing 12 months:
-      estimated RevPAR = sum(fully adjusted revenue)/sum(bookable days in the contributing months)
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: A pandas dataframe with an additional column "revpar_estimate_ttm" containing
-        the estimated RevPAR given the previous 12 months
-    """
-    should_use_unadjusted_revpar = _has_too_few_trailing_twelve_month_bookable_days(
-        unit_df
-    )
-
-    fully_adjusted_revpar = unit_df["fully_adjusted_revpar_estimate_ttm"]
-    unadjusted_revpar = unit_df["unadjusted_revpar_estimate_ttm"]
-
-    revpar_estimate = fully_adjusted_revpar.where(
-        cond=should_use_unadjusted_revpar, other=unadjusted_revpar
-    )
-
-    unit_df_with_revenue = unit_df.copy()
-    unit_df_with_revenue["revpar_estimate_ttm"] = revpar_estimate
-    return unit_df_with_revenue
-
-
 def _has_too_few_trailing_twelve_month_bookable_days(
     unit_df: pd.DataFrame,
 ) -> pd.Series:
     bookable_days = unit_df["bookable_days"]
     usable_bookable_days = bookable_days * _is_month_usable(unit_df)
-    usable_bookable_days_ttm = usable_bookable_days.rolling(
-        window=12, min_periods=1
-    ).sum()
+    usable_bookable_days_ttm = trailing_twelve_month(usable_bookable_days)
 
     has_too_few_bookable_days = usable_bookable_days_ttm < 300
     return has_too_few_bookable_days
@@ -342,10 +252,7 @@ def get_ttm_official_bookable_days(
         too_few_bookable_days_in_current_month & too_few_bookable_days_ttm
     ] = None
 
-    window_params = {"window": 12, "min_periods": 1}
-    official_bookable_days_ttm = official_bookable_days.rolling(**window_params).sum()
-
-    return official_bookable_days_ttm
+    return trailing_twelve_month(official_bookable_days)
 
 
 def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:
@@ -366,14 +273,18 @@ def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:
             unit_df, unit_seasonality_index_by_month
         )
         unit_df["official_bookable_days_ttm"] = get_ttm_official_bookable_days(unit_df)
-        unit_df["bookable_days_ttm"] = get_ttm_bookable_days(unit_df)
-        unit_df["booked_days_ttm"] = get_ttm_booked_days(unit_df)
+        unit_df["bookable_days_ttm"] = trailing_twelve_month(unit_df["bookable_days"])
+        unit_df["booked_days_ttm"] = trailing_twelve_month(unit_df["booked_days"])
 
-        unit_df["unadjusted_str_ttm"] = get_ttm_unadjusted_str_revenue(unit_df)
+        unit_df["unadjusted_str_ttm"] = trailing_twelve_month(unit_df["unadjusted_str"])
+
         unit_df["deseasonalized_str"] = get_deseasonalized_str_revenue(unit_df)
         unit_df["deramped_str"] = get_deramped_str_revenue(unit_df)
+
         unit_df["fully_adjusted_str"] = get_fully_adjusted_str_revenue(unit_df)
-        unit_df["fully_adjusted_str_ttm"] = get_ttm_fully_adjusted_str_revenue(unit_df)
+        unit_df["fully_adjusted_str_ttm"] = trailing_twelve_month(
+            unit_df["fully_adjusted_str"]
+        )
 
         unit_df["official_str_ttm"] = get_ttm_official_str_revenue(unit_df)
 
@@ -381,6 +292,20 @@ def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:
 
     all_prepared_units_df = pd.concat(all_units).reset_index()
     return all_prepared_units_df
+
+
+def trailing_twelve_month(series: pd.Series) -> pd.Series:
+    _series = pd.Series(
+        data=series.values, index=series.index.get_level_values("month_date")
+    )
+    _resampled = _series.resample("MS").asfreq().fillna(0)
+
+    window_params = {"window": 12, "min_periods": 1}
+    output_dtype = series.dtype
+    _resampled_ttm = _resampled.rolling(**window_params).sum()
+    series_ttm = _resampled_ttm.reindex(series.index, level="month_date")
+    series_ttm[series.isna()] = None
+    return series_ttm.astype(output_dtype)
 
 
 def main():

@@ -5,7 +5,6 @@ import pandas as pd
 import pytest
 
 from python.iadb.historical_sonder_unit_monthly_performance import (
-    add_trailing_twelve_month_revpar_estimate,
     create_dataframe,
     get_all_seasonality_indices,
     get_deramped_str_revenue,
@@ -13,10 +12,8 @@ from python.iadb.historical_sonder_unit_monthly_performance import (
     get_fully_adjusted_str_revenue,
     get_ramp_indices,
     get_seasonality_indices,
-    get_ttm_bookable_days,
-    get_ttm_fully_adjusted_str_revenue,
-    get_ttm_unadjusted_str_revenue,
     iterate_over_units,
+    trailing_twelve_month,
 )
 
 
@@ -323,138 +320,96 @@ def test_fully_adjusted_revenue():
     assert fully_adjusted_str.to_list() == expected_fully_adjusted_str
 
 
-def test_add_trailing_twelve_month_bookable_days_to_dataframe():
-    columns = [
-        "unit_id",
-        "month_date",
-        "bookable_days",
-    ]
+def test_trailing_twelve_month_calculator_works_with_less_than_twelve_months_of_data():
+    columns = ["unit_id", "month_date", "data"]
     unit_data = [
-        (1, datetime.datetime(2020, 1, 1), 2),
-        (1, datetime.datetime(2020, 2, 1), 5),
+        (1, datetime.datetime(2020, 1, 1), 1700),
+        (1, datetime.datetime(2020, 2, 1), 3225),
+        (1, datetime.datetime(2020, 3, 1), 4300),
+    ]
+    query_results = construct_query_results(column_names=columns, row_data=unit_data)
+    unit_df = create_dataframe(query_results=query_results)
+
+    trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
+    expected_data_ttm = [
+        1700,
+        1700 + 3225,
+        1700 + 3225 + 4300,
+    ]
+    pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
+    assert trailing_twelve_month_data.to_list() == expected_data_ttm
+
+
+def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_data():
+    columns = ["unit_id", "month_date", "data"]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 1),
+        (1, datetime.datetime(2020, 2, 1), 2),
         (1, datetime.datetime(2020, 3, 1), 3),
         (1, datetime.datetime(2020, 4, 1), 4),
-        (1, datetime.datetime(2020, 5, 1), 7),
-        (1, datetime.datetime(2020, 6, 1), 1),
-        (1, datetime.datetime(2020, 7, 1), 0),
-        (1, datetime.datetime(2020, 8, 1), 9),
-        (1, datetime.datetime(2020, 9, 1), 3),
-        (1, datetime.datetime(2020, 10, 1), 4),
-        (1, datetime.datetime(2020, 11, 1), 2),
-        (1, datetime.datetime(2020, 12, 1), 6),
-        (1, datetime.datetime(2021, 1, 1), 8),
-        (1, datetime.datetime(2021, 2, 1), 1),
-        (1, datetime.datetime(2021, 3, 1), 3),
+        (1, datetime.datetime(2020, 5, 1), 5),
+        (1, datetime.datetime(2020, 6, 1), 6),
+        (1, datetime.datetime(2020, 7, 1), 7),
+        (1, datetime.datetime(2020, 8, 1), 8),
+        (1, datetime.datetime(2020, 9, 1), 9),
+        (1, datetime.datetime(2020, 10, 1), 10),
+        (1, datetime.datetime(2020, 11, 1), 11),
+        (1, datetime.datetime(2020, 12, 1), 12),
+        (1, datetime.datetime(2021, 1, 1), 13),
+        (1, datetime.datetime(2021, 2, 1), 14),
+        (1, datetime.datetime(2021, 3, 1), 15),
     ]
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     unit_df = create_dataframe(query_results=query_results)
 
-    bookable_days_ttm = get_ttm_bookable_days(unit_df)
-
-    expected_bookable_days_ttm = [
-        2,
-        7,
-        10,
-        14,
-        21,
-        22,
-        22,
-        31,
-        34,
-        38,
-        40,
-        46,
-        52,
-        48,
-        48,
-    ]
-    assert bookable_days_ttm.to_list() == expected_bookable_days_ttm
+    trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
+    expected_data_ttm = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 90, 102, 114]
+    pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
+    assert trailing_twelve_month_data.to_list() == expected_data_ttm
 
 
-def test_trailing_twelve_month_fully_adjusted_str_revenue():
-    columns = ["unit_id", "month_date", "fully_adjusted_str", "bookable_days"]
+def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data():
+    columns = ["unit_id", "month_date", "data"]
     unit_data = [
-        (1, datetime.datetime(2020, 1, 1), 175, 2),
-        (1, datetime.datetime(2020, 2, 1), 3225, 15),
-        (1, datetime.datetime(2020, 3, 1), 4300, 28),
+        (1, datetime.datetime(2020, 1, 1), 1),
+        # The entry for 2020-02-01 is deliberately missing (i.e. there is a gap)
+        (1, datetime.datetime(2020, 3, 1), 3),
+        (1, datetime.datetime(2020, 4, 1), 4),
+        (1, datetime.datetime(2020, 5, 1), 5),
+        (1, datetime.datetime(2020, 6, 1), 6),
+        (1, datetime.datetime(2020, 7, 1), 7),
+        (1, datetime.datetime(2020, 8, 1), 8),
+        (1, datetime.datetime(2020, 9, 1), 9),
+        (1, datetime.datetime(2020, 10, 1), 10),
+        (1, datetime.datetime(2020, 11, 1), 11),
+        (1, datetime.datetime(2020, 12, 1), 12),
+        (1, datetime.datetime(2021, 1, 1), 13),
+        (1, datetime.datetime(2021, 2, 1), 14),
+        (1, datetime.datetime(2021, 3, 1), 15),
     ]
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     unit_df = create_dataframe(query_results=query_results)
 
-    reveue_ttm = get_ttm_fully_adjusted_str_revenue(unit_df)
+    trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
+    expected_data_ttm = [1, 4, 8, 13, 19, 26, 34, 43, 53, 64, 76, 88, 102, 114]
+    pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
+    assert trailing_twelve_month_data.to_list() == expected_data_ttm
 
-    expected_revenue_ttm = [0, 3225, 3225 + 4300]
-    assert reveue_ttm.to_list() == expected_revenue_ttm
 
-
-def test_trailing_twelve_month_unadjusted_str_revenue():
-    columns = ["unit_id", "month_date", "unadjusted_str", "bookable_days"]
+def test_trailing_twelve_month_calculator_skips_over_gaps_in_the_data():
+    columns = ["unit_id", "month_date", "data"]
     unit_data = [
-        (1, datetime.datetime(2020, 1, 1), 1700, 20),
-        (1, datetime.datetime(2020, 2, 1), 3225, 15),
-        (1, datetime.datetime(2020, 3, 1), 4300, 28),
+        (1, datetime.datetime(2020, 1, 1), 1700),
+        # The entry for 2020-02-01 is deliberately missing (i.e. there is a gap)
+        (1, datetime.datetime(2020, 3, 1), 4300),
     ]
     query_results = construct_query_results(column_names=columns, row_data=unit_data)
     unit_df = create_dataframe(query_results=query_results)
 
-    revenue_ttm = get_ttm_unadjusted_str_revenue(unit_df)
-
-    expected_revenue_ttm = [
+    trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
+    expected_data_ttm = [
         1700,
-        (1700 + 3225),
-        (1700 + 3225 + 4300),
+        1700 + 0 + 4300,
     ]
-
-    assert revenue_ttm.to_list() == expected_revenue_ttm
-
-
-def test_select_correct_trailing_twelve_month_revpar_estimate():
-    columns = [
-        "unit_id",
-        "month_date",
-        "fully_adjusted_revpar_estimate_ttm",
-        "unadjusted_revpar_estimate_ttm",
-        "bookable_days",
-    ]
-    unit_data = [
-        (1, datetime.datetime(2020, 1, 1), 70.5, 65.7, 28),
-        (1, datetime.datetime(2020, 2, 1), 82.6, 71.2, 25),
-        (1, datetime.datetime(2020, 3, 1), 83.1, 75.1, 30),
-        (1, datetime.datetime(2020, 4, 1), 85.7, 80.7, 29),
-        (1, datetime.datetime(2020, 5, 1), 79.8, 85.3, 29),
-        (1, datetime.datetime(2020, 6, 1), 82.2, 95.7, 30),
-        (1, datetime.datetime(2020, 7, 1), 81.0, 101.5, 31),
-        (1, datetime.datetime(2020, 8, 1), 81.4, 110.4, 30),
-        (1, datetime.datetime(2020, 9, 1), 82.3, 98.9, 28),
-        (1, datetime.datetime(2020, 10, 1), 85.9, 84.3, 30),
-        (1, datetime.datetime(2020, 11, 1), 83.7, 68.9, 28),
-        (1, datetime.datetime(2020, 12, 1), 84.2, 85.6, 27),
-        (1, datetime.datetime(2021, 1, 1), 84.4, 64.3, 28),
-        (1, datetime.datetime(2021, 2, 1), 85.1, 74.1, 25),
-        (1, datetime.datetime(2021, 3, 1), 86.3, 74.7, 27),
-    ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
-
-    unit_df_with_revenue = add_trailing_twelve_month_revpar_estimate(unit_df)
-
-    assert "revpar_estimate_ttm" in unit_df_with_revenue.columns
-    revpar_estimates = unit_df_with_revenue["revpar_estimate_ttm"].to_list()
-    expected_revpars = [
-        70.5,
-        82.6,
-        83.1,
-        85.7,
-        79.8,
-        82.2,
-        81.0,
-        81.4,
-        82.3,
-        85.9,
-        68.9,
-        85.6,
-        64.3,
-        74.1,
-        74.7,
-    ]
-    assert revpar_estimates == expected_revpars
+    pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
+    assert trailing_twelve_month_data.to_list() == expected_data_ttm
