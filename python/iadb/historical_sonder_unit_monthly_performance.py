@@ -37,7 +37,8 @@ def get_sonder_historical_monthly_performance(
         role=role,
     )
     try:
-        results = snow.ret_query(queries.sonder_unit_monthly_performance_query)
+        query = queries.get_query("sonder unit monthly performance")
+        results = snow.ret_query(query)
     finally:
         snow.close()
     return results
@@ -146,7 +147,8 @@ def query_seasonality_indices(
         role=role,
     )
     try:
-        results = snow.ret_query(queries.market_seasonality_indices_query)
+        query = queries.get_query("market seasonality indices")
+        results = snow.ret_query(query)
     finally:
         snow.close()
     return results

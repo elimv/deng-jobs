@@ -9,6 +9,11 @@ from python.iadb.historical_sonder_unit_monthly_performance import create_datafr
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
+@pytest.fixture(autouse=True)
+def config_environment(monkeypatch):
+    monkeypatch.setenv("CONFIG_ENV", "dev")
+
+
 @pytest.fixture
 def query_results() -> List[Dict[str, Any]]:
     csv_filename = "historical_sonder_unit_monthly_performance_input_data.csv"
