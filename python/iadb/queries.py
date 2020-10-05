@@ -2,7 +2,7 @@ import os
 from typing import Dict, Callable
 
 ENVIRONMENT_TO_DATABASE = {"dev": "DWH", "prod": "prod_repl"}
-QUERIES = {}
+QUERIES: Dict[str, Callable[..., str]] = {}
 
 
 def get_query(query_name: str) -> str:
@@ -10,7 +10,7 @@ def get_query(query_name: str) -> str:
     try:
         query_getter = QUERIES[query_name]
     except KeyError as exc:
-        raise ValueError(f"No query registered with the name '{query_name}'!")
+        raise ValueError(f"No query registered with the name '{query_name}'!") from exc
     query = query_getter(**configurations)
     return query
 
@@ -23,14 +23,14 @@ def _get_configurations() -> Dict[str, str]:
 
 
 def register_query(query_name: str):
-    def wrapper(func: Callable[[Dict[str, str]], str]) -> Callable[[Dict[str, str]], str]:
+    def wrapper(func: Callable[..., str]) -> Callable[..., str]:
         QUERIES[query_name] = func
         return func
     return wrapper
 
 
 @register_query("sonder unit monthly performance")
-def get_sonder_unit_monthly_performance_query(**configurations: Dict[str, str]) -> str:
+def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
     query = f"""
     WITH month_dates AS (
         SELECT DISTINCT
@@ -75,7 +75,7 @@ def get_sonder_unit_monthly_performance_query(**configurations: Dict[str, str]) 
 
 
 @register_query("market seasonality indices")
-def get_market_seasonality_indices_query(**configurations: Dict[str, str]) -> str:
+def get_market_seasonality_indices_query(**configurations: str) -> str:
     query = """
     SELECT
         city

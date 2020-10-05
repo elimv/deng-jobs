@@ -99,7 +99,7 @@ def get_ramp_indices(unit_df: pd.DataFrame) -> pd.Series:
     index_of_ramp_start = short_term_rental_revenue.searchsorted(0, side="right")
 
     # Pad months before start of ramp with zeros
-    padded_ramp_indices = [0] * index_of_ramp_start + RAMP_INDICES
+    padded_ramp_indices = [0.0] * index_of_ramp_start + RAMP_INDICES
 
     # Add indices to ramp indices to align with the dataframe
     zipped = zip_longest(unit_df.index, padded_ramp_indices)
