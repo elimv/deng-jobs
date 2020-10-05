@@ -34,6 +34,7 @@ def prepared_data():
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
         parse_dates=["month_date"],
+        comment="#",
     )
     return df
 
