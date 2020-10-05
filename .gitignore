@@ -2,7 +2,6 @@
 *.env
 */__pycache__/
 *.pyc
-*.ipynb
 venv/
 *.ipynb_checkpoints*
 *.egg-info*
