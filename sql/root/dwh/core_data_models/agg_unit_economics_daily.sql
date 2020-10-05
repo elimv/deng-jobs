@@ -66,7 +66,7 @@ SELECT DISTINCT
                   or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancellation_voucher_stay
 FROM fact_uet_buckets ue_trx
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = ue_trx.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
 GROUP BY 1,2
 ),
 
@@ -80,7 +80,7 @@ ue_cancel_stay as
  ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_usd,0) else 0 end) as ltr_cancellation_voucher
  FROM {{ref('fact_unit_economic_transactions')}} ue_trx
  LEFT JOIN (SELECT id, corporate_sales_booking FROM prod_repl.flatbook.units) u ON u.id = ue_trx.unit_id
- LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+ LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
  WHERE ue_trx.subcategory in ('cancellation revenue', 'cancellation voucher')
 GROUP BY 1,2
 )

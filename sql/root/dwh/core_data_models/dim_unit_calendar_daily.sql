@@ -22,7 +22,7 @@ reservation_dates as (
       unit_id
     , min(check_in_dt) as min_checkin
     , max(check_out_dt) as max_checkout 
-    FROM {{ref('fact_inquiry')}}
+    FROM {{ref('fact_inquiry_stage')}}
     WHERE state_derived='booked'
     GROUP BY 1),
    
@@ -37,7 +37,7 @@ reservations as (
     , check_out_dt
     , length_of_stay
     , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
-    FROM {{ref('fact_inquiry')}}),
+    FROM {{ref('fact_inquiry_stage')}}),
 
 internal_holds as (
     SELECT

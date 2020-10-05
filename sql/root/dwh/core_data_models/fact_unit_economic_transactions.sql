@@ -31,7 +31,7 @@
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
   LEFT JOIN {{ref('dim_unit_calendar_daily')}} uc on ueh.inquiry_id=uc.date_status_id and ueh.date=uc.date and uc.date_status<>'internal_hold'
   AND uc.table_source = 'inquiries'
-  JOIN  {{ ref('fact_inquiry') }} i on ueh.inquiry_id = i.inquiry_id and i.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
+  JOIN  {{ ref('fact_inquiry_stage') }} i on ueh.inquiry_id = i.inquiry_id and i.table_source = CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
                                                                                           WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end
   LEFT JOIN dim_date d on d.date between i.check_in_dt and dateadd('day',-1,i.check_out_dt) and i.state = 'dead'
   LEFT JOIN (select inquiry_id, table_source from {{ref('fact_revenue_daily')}} where ((item_type <> 'adjustment' or (item_type = 'adjustment' and daily_charge_local<>0)) and booked_at < '2019-11-01') or booked_at >= '2019-11-01' ) fb
@@ -74,7 +74,7 @@
     , f.table_source
     , FALSE as let_data
   FROM {{ref('fact_revenue_daily')}} f
-  LEFT JOIN {{ref('fact_inquiry')}} i ON f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
+  LEFT JOIN {{ref('fact_inquiry_stage')}} i ON f.inquiry_id = i.inquiry_id and i.table_source='inquiries'
   WHERE f.table_source = 'inquiries'  and f.item_type != 'Combined' and f.item_type not ilike '%tax%'
     and f.item_type not in ('VAT','GST','City','Exempt','County','State','HST','PST','Security Deposits','security deposit')
     and f.invoice_type not ilike 'tax%'
@@ -110,7 +110,7 @@
     , l.table_source
     , FALSE as let_data
   FROM {{ref('fact_revenue_daily')}} l 
-  LEFT JOIN {{ref('fact_inquiry')}} i ON l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+  LEFT JOIN {{ref('fact_inquiry_stage')}} i ON l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
   WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
     and l.item_type != 'Combined' and l.item_type not ilike '%tax%'
     and l.item_type not in ('VAT','GST','City','Exempt','County','State','HST','PST','Security Deposits','security deposit')

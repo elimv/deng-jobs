@@ -13,7 +13,7 @@ SELECT f.*,
     case when trim(lower(f.flag)) like ('booked_rev%') then 'booked'
          when trim(lower(f.flag)) like ('cancellation_rev%') then 'cancellation' end flag_d
 FROM {{ref('fact_revenue_booking_activity')}} f
-LEFT JOIN {{ref('fact_inquiry')}} i ON f.inquiry_id = i.inquiry_id and f.table_source = i.table_source
+LEFT JOIN {{ref('fact_inquiry_stage')}} i ON f.inquiry_id = i.inquiry_id and f.table_source = i.table_source
 WHERE 1=1
     and f.item_type != 'Combined'
     and f.item_type not ilike '%tax%'
@@ -77,7 +77,7 @@ SELECT
                  or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry'))) then c.charges_curr_adj else 0 end ltr_cancelled
 FROM cancelled_unit_rev c
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = c.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
 cancellation_inquiries as
@@ -121,7 +121,7 @@ SELECT
                  or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry'))) then c.charges_curr_adj else 0 end ltr_cancelled
 FROM cancellation_unit_rev c
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = c.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
 fx_revenue as
@@ -142,7 +142,7 @@ fx_revenue as
     0 as ltr_cancellation
  FROM fact_booking_activity_buckets f
  LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = f.unit_id
- LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
+ LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
  GROUP BY 1, 2, 3
 ),
 
