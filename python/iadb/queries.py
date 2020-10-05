@@ -1,5 +1,5 @@
 import os
-from typing import Dict, Callable
+from typing import Callable, Dict
 
 ENVIRONMENT_TO_DATABASE = {"dev": "DWH", "prod": "prod_repl"}
 QUERIES: Dict[str, Callable[..., str]] = {}
@@ -26,6 +26,7 @@ def register_query(query_name: str):
     def wrapper(func: Callable[..., str]) -> Callable[..., str]:
         QUERIES[query_name] = func
         return func
+
     return wrapper
 
 

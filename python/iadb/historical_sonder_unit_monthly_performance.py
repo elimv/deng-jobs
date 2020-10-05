@@ -3,8 +3,8 @@ from itertools import takewhile, zip_longest
 from typing import Any, Dict, Iterable, List
 
 import pandas as pd
-
 from dengbase.sonder_snowflake import SonderSnowflake
+
 from python.iadb import queries
 
 RAMP_INDICES = [

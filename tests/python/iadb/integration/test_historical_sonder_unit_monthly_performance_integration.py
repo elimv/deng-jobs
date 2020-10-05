@@ -1,9 +1,7 @@
 import pandas as pd
 import pytest
 
-from python.iadb.historical_sonder_unit_monthly_performance import (
-    prepare_data,
-)
+from python.iadb.historical_sonder_unit_monthly_performance import prepare_data
 
 
 @pytest.fixture
