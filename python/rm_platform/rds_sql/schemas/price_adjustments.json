@@ -1,0 +1,14 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "price_adjustments",
+  "columns": [
+    ["id", "number"],
+    ["type", "varchar"],
+    ["format", "varchar"],
+    ["value", "number"],
+    ["first_checkin_date", "date"],
+    ["last_checkin_date", "date"],
+    ["load_date", "date"]
+  ]
+}
