@@ -121,7 +121,7 @@ def _query_rds_write_to_s3(query, s3_location):
     file_path = dir_path + '/' + file_name
     s3_path = s3_location.split("/")[0] + '/' + s3_location.split("/")[1] + '/' + s3_location.split("/")[2] + '/' + s3_location.split("/")[3]
     LOG.info("Executing latest (or max_date) records query...")
-    #LOG.info(query)
+    LOG.info(query)
     RMP_RDS.copy_expert(sql=COPY_TO_SQL.format(query), filename=file_path)
     LOG.info("CSV output generated as: " + file_path)
     _load_file_to_s3(dir=dir_path, s3_loc=s3_path)
