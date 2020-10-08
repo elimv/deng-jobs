@@ -11,7 +11,9 @@ dag:
     retries: 1
     email_on_failure: {{ env.email_on_failure }}
     email:
-      - santosh.nagaral@sonder.com
+      - joe.zhou@sonder.com
+      - alexander.chen@sonder.com
+      - patrick.lazarus@sonder.com
   tasks:
     - task_name: move_from_landing_to_staging_and_archive
       command: '/bin/bash -c "cd python/data_acquisition/airdna && python move_to_archive_and_working.py"'
@@ -23,13 +25,20 @@ dag:
       command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3171"'
     - task_name: run_airdna_monthly_performance
       command: '/bin/bash -c "cd python/data_acquisition/airdna && python raw_data_ingestion.py 3172"'
+    - task_name; run_airdna_monthly_historic_booking
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion"'
+    - task_name: run_file_check
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck"'
   execution_order:
-    - move_from_landing_to_staging_and_archive >> run_airdna_daily_properties_job
-    - move_from_landing_to_staging_and_archive >> run_airdna_daily_calendars_job
-    - move_from_landing_to_staging_and_archive >> run_airdna_extended_properties
-    - move_from_landing_to_staging_and_archive >> run_airdna_monthly_performance
+    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_properties_job
+    - move_from_landing_to_staging_and_archive >>  run_airdna_daily_calendars_job
+    - move_from_landing_to_staging_and_archive >>  run_airdna_extended_properties
+    - move_from_landing_to_staging_and_archive >>  run_airdna_monthly_performance
+    - move_from_landing_to_staging_and_archive >>  run_airdna_monthly_historic_booking
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - DATABRICKS_TOKEN
     - CONFIG_ENV: {{ env.config_env }}
+    - DEST_DATABASE: {{ env.dest_database }}
+    - S3BUCKET: {{ env.s3_bucket }}
