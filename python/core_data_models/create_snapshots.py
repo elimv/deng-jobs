@@ -198,11 +198,11 @@ table_names = [
     },
     {
         'primary_table': 'AGG_UNIT_ECONOMICS_DAILY',
-        'clustering_key': 'SNAPSHOT_DATE'
+        'clustering_key': 'SNAPSHOT_DATE,DATE,UNIT_ID'
     },
     {
         'primary_table': 'AGG_UNIT_ECONOMICS_MONTHLY',
-        'clustering_key': 'SNAPSHOT_DATE'
+        'clustering_key': 'SNAPSHOT_DATE,DATE,UNIT_ID'
     }
 ]
 
