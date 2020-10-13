@@ -202,7 +202,7 @@ table_names = [
     },
     {
         'primary_table': 'AGG_UNIT_ECONOMICS_MONTHLY',
-        'clustering_key': 'SNAPSHOT_DATE,DATE,UNIT_ID'
+        'clustering_key': 'SNAPSHOT_DATE,MONTH_DATE,UNIT_ID'
     }
 ]
 
