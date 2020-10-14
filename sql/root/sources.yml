@@ -194,6 +194,39 @@ sources:
       - name: system_notes
       - name: transaction_tax_detail
 
+  - name: airdna
+    database: DWH
+    schema: airdna
+    loaded_at_field: -_loaded_at
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: calendar_snapshots
+      - name: daily_calendars
+      - name: daily_calendars_latest
+      - name: daily_calendars_new
+      - name: daily_calendars_new_latest
+      - name: daily_calendars_new_latest_staging
+      - name: daily_calendars_new_latest_staging_latest
+      - name: daily_calendars_test
+      - name: daily_properties
+      - name: daily_properties_latest
+      - name: daily_properties_new
+      - name: daily_properties_new_latest
+      - name: extended_properties
+      - name: extended_properties_latest
+      - name: historic_bookings
+      - name: historic_bookings_old
+      - name: historic_calendars
+      - name: missing_geodata
+      - name: monthly_performance
+      - name: monthly_performance_latest
+      - name: monthly_perf_prop_char_latest
+      - name: property_snapshots
+      - name: trajectories_daily_properties
+
 
   - name: demand360
     database: "{{ var('dmd360_db_name', 'dwh') }}"

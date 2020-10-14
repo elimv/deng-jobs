@@ -6,6 +6,7 @@ staging:
     airbnb_database: dwh_dev
     airbnb_schema: airbnb
 
+
 production:
     config_env: prod
     review_bucket: bookingcom-data

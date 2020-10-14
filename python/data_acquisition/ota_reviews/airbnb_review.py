@@ -11,6 +11,7 @@ import json
 LOG = Util.get_logger(__name__)
 
 
+
 def process_file(file_name, output_file_name):
     '''
     At this point, the file format is still being worked on by the upstream team. The test file, however has this
@@ -267,7 +268,6 @@ def main():
 
     LOG.info(sql_update)
     sf.execute(sql_update)
-
 
 if __name__ == '__main__':
     main()
