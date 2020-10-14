@@ -206,6 +206,7 @@ def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
 def get_ttm_official_str_revenue(
     unit_df: pd.DataFrame,
 ) -> pd.Series:
+    has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
     should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(
         unit_df
     )
@@ -215,7 +216,11 @@ def get_ttm_official_str_revenue(
 
     official_ttm_revenue = fully_adjusted_ttm_revenue.where(
         cond=should_use_fully_adjusted, other=unadjusted_ttm_revenue
-    )
+    ).copy()
+
+    # If there are no usable months in the last 12 months,
+    # then there should be no official ttm revenue
+    official_ttm_revenue[~has_usable_month_in_last_year] = None
 
     return official_ttm_revenue
 
@@ -244,17 +249,25 @@ def get_ttm_official_bookable_days(
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
     :return: trailing twelve months count of official bookable days
     """
-    too_few_bookable_days_ttm = _has_too_few_trailing_twelve_month_bookable_days(
-        unit_df
+    has_enough_bookable_days_in_month = _is_month_usable(unit_df)
+    has_usable_month_in_last_year = trailing_twelve_month(
+        has_enough_bookable_days_in_month
     )
-    too_few_bookable_days_in_current_month = ~_is_month_usable(unit_df)
 
     official_bookable_days = unit_df["bookable_days"].copy()
-    official_bookable_days[
-        too_few_bookable_days_in_current_month & too_few_bookable_days_ttm
-    ] = None
 
-    return trailing_twelve_month(official_bookable_days)
+    month_should_be_included = (
+        has_enough_bookable_days_in_month | has_usable_month_in_last_year
+    )
+    official_bookable_days[~month_should_be_included] = None
+
+    bookable_days_should_be_excluded = (
+        ~has_enough_bookable_days_in_month & has_usable_month_in_last_year
+    )
+    official_bookable_days[bookable_days_should_be_excluded] = 0
+
+    official_bookable_days_ttm = trailing_twelve_month(official_bookable_days)
+    return official_bookable_days_ttm
 
 
 def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:

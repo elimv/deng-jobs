@@ -14,6 +14,7 @@ def mock_query_seasonality_indices(mocker, seasonality_data):
 
 @pytest.mark.usefixtures("mock_query_seasonality_indices")
 def test_data_preparation(sample_data, prepared_data):
+    expected_prepared_data = prepared_data
     prepared_units_df = prepare_data(sample_data)
     assert isinstance(prepared_units_df, pd.DataFrame)
 
@@ -32,4 +33,4 @@ def test_data_preparation(sample_data, prepared_data):
     ]
 
     columns_of_interest = prepared_units_df[expected_columns]
-    pd.testing.assert_frame_equal(columns_of_interest, prepared_data)
+    pd.testing.assert_frame_equal(columns_of_interest, expected_prepared_data)

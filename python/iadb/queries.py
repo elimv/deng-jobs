@@ -54,7 +54,9 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
         , units.bedroom_count
         , units.sleeps
         , units.availability_start_date
-        , units.approx_dead_date
+        -- Max date for pandas is 2262-04-11, but DB uses 3000-01-01 when dead date is not known
+        -- See https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.max.html
+        , LEAST(units.approx_dead_date, '2262-04-11') AS approx_dead_date
         , IFNULL(monthly_unit_economics.st_booked_days, 0) AS booked_days
         , IFNULL(monthly_unit_economics.st_available_days, 0) AS bookable_days
         , COALESCE(monthly_unit_economics.str_total, 0) AS str_monthly_revenue_usd
