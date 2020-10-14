@@ -36,6 +36,7 @@ def test_data_preparation(
     prepared_units_df = unit_performance.prepare_data(
         all_units_df, all_seasonality_indices
     )
+
     assert isinstance(prepared_units_df, pd.DataFrame)
 
     pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
