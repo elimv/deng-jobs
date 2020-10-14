@@ -1,36 +1,29 @@
 import datetime
-from typing import Any, Dict, List, Tuple
 
 import pandas as pd
 import pytest
 
 from python.iadb.historical_sonder_unit_monthly_performance import (
-    create_dataframe,
     get_all_seasonality_indices,
     get_deramped_str_revenue,
     get_deseasonalized_str_revenue,
     get_fully_adjusted_str_revenue,
     get_ramp_indices,
     get_seasonality_indices,
+    get_sonder_historical_monthly_performance,
     iterate_over_units,
     trailing_twelve_month,
 )
 
 
-def construct_query_results(
-    *, column_names: List[str], row_data: List[Tuple[Any, ...]]
-) -> List[Dict[str, Any]]:
-    return [dict(zip(column_names, row)) for row in row_data]
+def test_sample_data_has_not_changed(sample_data):
+    assert isinstance(sample_data, pd.DataFrame)
+    assert len(sample_data) == 37
 
 
-def test_create_dataframe(query_results):
-    df = create_dataframe(query_results)
-
-    assert isinstance(df, pd.DataFrame)
-    assert len(df) == 37
-
-
-def test_create_dataframe_returns_sorted_indices_regardless_of_input_order():
+def test_get_sonder_historical_monthly_performance_returns_sorted_indices(
+    mocked_sonder_snowflake,
+):
     columns = ["unit_id", "month_date", "data"]
     unsorted_data = [
         (1, datetime.datetime(2020, 1, 1), 5.5),
@@ -39,50 +32,57 @@ def test_create_dataframe_returns_sorted_indices_regardless_of_input_order():
         (1, datetime.datetime(2020, 3, 1), 1.0),
         (1, datetime.datetime(2020, 2, 1), 4.3),
     ]
-    unsorted_query_results = construct_query_results(
-        column_names=columns, row_data=unsorted_data
-    )
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unsorted_data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    df = create_dataframe(query_results=unsorted_query_results)
     assert df.columns == ["data"]
-    assert len(df) == len(unsorted_query_results)
+    assert len(df) == len(unsorted_data)
     assert df.index.is_monotonic_increasing
 
 
-def test_create_dataframe_returns_dataframe_with_lowercase_column_names():
+def test_get_sonder_historical_monthly_performance_returns_dataframe_with_lowercase_column_names(
+    mocked_sonder_snowflake,
+):
     columns = ["UNIT_ID", "MONTH_DATE", "Data"]
     data = [
         (1, datetime.datetime(2020, 1, 1), 5.5),
         (1, datetime.datetime(2020, 2, 1), 4.3),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=data)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    df = create_dataframe(query_results=query_results)
     assert df.columns == ["data"]
     assert df.index.names == ["unit_id", "month_date"]
 
 
-def test_create_dataframe_raises_exception_when_query_results_is_empty():
-    with pytest.raises(ValueError, match=r"^Query results are empty!"):
-        create_dataframe(query_results=[])
+def test_get_sonder_historical_monthly_performance_raises_exception_when_query_results_is_empty(
+    mocked_sonder_snowflake,
+):
+    mocked_sonder_snowflake.register(column_names=[], row_data=[])
+    with pytest.raises(
+        ValueError, match=r"^Dataframe is empty! No data returned by query"
+    ):
+        get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
 
-def test_create_dataframe_raises_exception_if_index_column_is_missing():
+def test_create_dataframe_raises_exception_if_index_column_is_missing(
+    mocked_sonder_snowflake,
+):
     columns = ["month_date", "data"]
     data = [
         (datetime.datetime(2020, 1, 1), 5.5),
         (datetime.datetime(2020, 1, 1), 2.1),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=data)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=data)
 
     with pytest.raises(
         ValueError,
         match=r"^Could not set dataframe index! Excepted to find columns named",
     ):
-        create_dataframe(query_results=query_results)
+        get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
 
-def test_iterate_over_units_returns_dataframe_for_each_unit():
+def test_iterate_over_units_returns_dataframe_for_each_unit(mocked_sonder_snowflake):
     columns = ["unit_id", "month_date", "data"]
     unit_1_data = [
         (1, datetime.datetime(2020, 1, 1), 5.5),
@@ -94,19 +94,17 @@ def test_iterate_over_units_returns_dataframe_for_each_unit():
         (2, datetime.datetime(2020, 2, 1), 6.5),
     ]
     # Construct full dataframe
-    all_data = unit_1_data + unit_2_data
-    query_results = construct_query_results(column_names=columns, row_data=all_data)
-    df = create_dataframe(query_results=query_results)
+    all_units_data = unit_1_data + unit_2_data
+    mocked_sonder_snowflake.register(column_names=columns, row_data=all_units_data)
+    all_units_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     # Construct expected dataframes
-    expected_dfs = []
-    for unit_data in [unit_1_data, unit_2_data]:
-        query_results = construct_query_results(
-            column_names=columns, row_data=unit_data
-        )
-        expected_dfs.append(create_dataframe(query_results=query_results))
+    expected_dfs = [
+        pd.DataFrame(data=data, columns=columns).set_index(["unit_id", "month_date"])
+        for data in (unit_1_data, unit_2_data)
+    ]
 
-    unit_dfs = list(iterate_over_units(df))
+    unit_dfs = list(iterate_over_units(all_units_df))
     assert len(unit_dfs) == len(expected_dfs)
     for unit_df, expected_df in zip(unit_dfs, expected_dfs):
         assert isinstance(unit_df, pd.DataFrame)
@@ -115,6 +113,7 @@ def test_iterate_over_units_returns_dataframe_for_each_unit():
 
 def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
     monkeypatch,
+    mocked_sonder_snowflake,
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
@@ -128,15 +127,15 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
         (1, datetime.datetime(2020, 2, 1), 4.3),
         (1, datetime.datetime(2020, 3, 1), 1.0),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df)
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5]
 
 
 def test_ramp_indices_after_ramp_up_are_set_to_one(
-    monkeypatch,
+    monkeypatch, mocked_sonder_snowflake
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
@@ -153,15 +152,15 @@ def test_ramp_indices_after_ramp_up_are_set_to_one(
         (1, datetime.datetime(2020, 5, 1), 5.3),
         (1, datetime.datetime(2020, 6, 1), 2.0),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df)
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
 
 
 def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
-    monkeypatch,
+    monkeypatch, mocked_sonder_snowflake
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
@@ -175,15 +174,15 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
         (1, datetime.datetime(2020, 2, 1), 0.0),
         (1, datetime.datetime(2020, 3, 1), 0.0),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df)
     assert ramp_indices.to_list() == [0.0, 0.0, 0.0]
 
 
 def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
-    monkeypatch,
+    monkeypatch, mocked_sonder_snowflake
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
@@ -197,8 +196,8 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
         (1, datetime.datetime(2020, 2, 1), 4.3),
         (1, datetime.datetime(2020, 3, 1), 1.0),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df)
     assert ramp_indices.to_list() == [0.25, 0.5, 0.75]
@@ -214,10 +213,10 @@ def test_get_all_seasonality_indices_organizes_query_results_into_dict():
         ("boston", 3, 2, 0.1),
         ("boston", 3, 3, 0.4),
     ]
-    query_results = construct_query_results(
-        column_names=columns, row_data=seasonality_data
-    )
-    all_seasonality_indices = get_all_seasonality_indices(query_results)
+    seasonality_df = pd.DataFrame(data=seasonality_data, columns=columns)
+    # Reformat seasonality_df to be consistent with what we receive from Snowflake query
+    query_results = seasonality_df.to_dict(orient="records")
+    all_seasonality_indices = get_all_seasonality_indices(query_results=query_results)
 
     assert len(all_seasonality_indices) == 2
 
@@ -228,7 +227,7 @@ def test_get_all_seasonality_indices_organizes_query_results_into_dict():
     assert all_seasonality_indices[("boston", 3)] == {1: 0.2, 2: 0.1, 3: 0.4}
 
 
-def test_seasonality_indices_added_to_dataframe():
+def test_seasonality_indices_added_to_dataframe(mocked_sonder_snowflake):
     seasonality_indices = {1: 0.5, 2: 0.6, 3: 0.7}
 
     columns = ["unit_id", "month_date", "city", "br_count"]
@@ -237,14 +236,14 @@ def test_seasonality_indices_added_to_dataframe():
         (1, datetime.datetime(2020, 2, 1), "montreal", 1),
         (1, datetime.datetime(2020, 3, 1), "montreal", 1),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     seasonality_indices = get_seasonality_indices(unit_df, seasonality_indices)
     assert seasonality_indices.to_list() == [0.5, 0.6, 0.7]
 
 
-def test_deramped_revenue():
+def test_deramped_revenue(mocked_sonder_snowflake):
     columns = [
         "unit_id",
         "month_date",
@@ -256,8 +255,8 @@ def test_deramped_revenue():
         (1, datetime.datetime(2020, 2, 1), 900, 0.85),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.9),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     expected_deramped_str = [
         1000 / 0.8,
@@ -269,7 +268,7 @@ def test_deramped_revenue():
     assert deramped_str.to_list() == expected_deramped_str
 
 
-def test_deseasonalized_revenue():
+def test_deseasonalized_revenue(mocked_sonder_snowflake):
     columns = [
         "unit_id",
         "month_date",
@@ -281,8 +280,8 @@ def test_deseasonalized_revenue():
         (1, datetime.datetime(2020, 2, 1), 900, 0.75),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.65),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     deseasonalized_str = get_deseasonalized_str_revenue(unit_df)
 
@@ -294,7 +293,7 @@ def test_deseasonalized_revenue():
     assert deseasonalized_str.to_list() == expected_deseasonalized_str
 
 
-def test_fully_adjusted_revenue():
+def test_fully_adjusted_revenue(mocked_sonder_snowflake):
     columns = [
         "unit_id",
         "month_date",
@@ -307,8 +306,8 @@ def test_fully_adjusted_revenue():
         (1, datetime.datetime(2020, 2, 1), 900, 0.75, 0.85),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.65, 0.9),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     fully_adjusted_str = get_fully_adjusted_str_revenue(unit_df)
 
@@ -320,15 +319,17 @@ def test_fully_adjusted_revenue():
     assert fully_adjusted_str.to_list() == expected_fully_adjusted_str
 
 
-def test_trailing_twelve_month_calculator_works_with_less_than_twelve_months_of_data():
+def test_trailing_twelve_month_calculator_works_with_less_than_twelve_months_of_data(
+    mocked_sonder_snowflake,
+):
     columns = ["unit_id", "month_date", "data"]
     unit_data = [
         (1, datetime.datetime(2020, 1, 1), 1700),
         (1, datetime.datetime(2020, 2, 1), 3225),
         (1, datetime.datetime(2020, 3, 1), 4300),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [
@@ -340,7 +341,9 @@ def test_trailing_twelve_month_calculator_works_with_less_than_twelve_months_of_
     assert trailing_twelve_month_data.to_list() == expected_data_ttm
 
 
-def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_data():
+def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_data(
+    mocked_sonder_snowflake,
+):
     columns = ["unit_id", "month_date", "data"]
     unit_data = [
         (1, datetime.datetime(2020, 1, 1), 1),
@@ -359,8 +362,8 @@ def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_
         (1, datetime.datetime(2021, 2, 1), 14),
         (1, datetime.datetime(2021, 3, 1), 15),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 90, 102, 114]
@@ -368,7 +371,9 @@ def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_
     assert trailing_twelve_month_data.to_list() == expected_data_ttm
 
 
-def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data():
+def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data(
+    mocked_sonder_snowflake,
+):
     columns = ["unit_id", "month_date", "data"]
     unit_data = [
         (1, datetime.datetime(2020, 1, 1), 1),
@@ -387,8 +392,8 @@ def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data():
         (1, datetime.datetime(2021, 2, 1), 14),
         (1, datetime.datetime(2021, 3, 1), 15),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [1, 4, 8, 13, 19, 26, 34, 43, 53, 64, 76, 88, 102, 114]
@@ -396,15 +401,17 @@ def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data():
     assert trailing_twelve_month_data.to_list() == expected_data_ttm
 
 
-def test_trailing_twelve_month_calculator_skips_over_gaps_in_the_data():
+def test_trailing_twelve_month_calculator_skips_over_gaps_in_the_data(
+    mocked_sonder_snowflake,
+):
     columns = ["unit_id", "month_date", "data"]
     unit_data = [
         (1, datetime.datetime(2020, 1, 1), 1700),
         # The entry for 2020-02-01 is deliberately missing (i.e. there is a gap)
         (1, datetime.datetime(2020, 3, 1), 4300),
     ]
-    query_results = construct_query_results(column_names=columns, row_data=unit_data)
-    unit_df = create_dataframe(query_results=query_results)
+    mocked_sonder_snowflake.register(column_names=columns, row_data=unit_data)
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [

@@ -1,10 +1,9 @@
 import pathlib
-from typing import Any, Dict, List
+from typing import List, Tuple, Any, Optional
 
 import pandas as pd
 import pytest
-
-from python.iadb.historical_sonder_unit_monthly_performance import create_dataframe
+from dengbase.sonder_snowflake import SonderSnowflake
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -15,22 +14,13 @@ def config_environment(monkeypatch):
 
 
 @pytest.fixture
-def query_results() -> List[Dict[str, Any]]:
+def sample_data() -> pd.DataFrame:
     csv_filename = "historical_sonder_unit_monthly_performance_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     datetime_columns = ["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"]
     df = pd.read_csv(csv_file, parse_dates=datetime_columns)
-    query_results = df.to_dict(orient="records")
-    for record in query_results:
-        for name in datetime_columns:
-            record[name] = record[name].to_pydatetime()
-    return query_results
-
-
-@pytest.fixture
-def sample_data(query_results):
-    return create_dataframe(query_results)
+    return df
 
 
 @pytest.fixture
@@ -48,3 +38,23 @@ def prepared_data():
 def seasonality_data():
     df = pd.read_csv(RESOURCES_DIRECTORY / "seasonality_test_data.csv")
     return df.to_dict(orient="records")
+
+
+@pytest.fixture
+def mocked_sonder_snowflake(mocker):
+    mocker.patch("snowflake.connector.connect")
+
+    sonder_snowflake = SonderSnowflake()
+
+    def register_query_result(
+        *,
+        df: Optional[pd.DataFrame] = None,
+        column_names: Optional[List[str]] = None,
+        row_data: Optional[List[Tuple[Any, ...]]] = None
+    ):
+        if df is None:
+            df = pd.DataFrame(data=row_data, columns=column_names)
+        mocker.patch("pandas.read_sql_query", return_value=df)
+
+    sonder_snowflake.register = register_query_result
+    yield sonder_snowflake

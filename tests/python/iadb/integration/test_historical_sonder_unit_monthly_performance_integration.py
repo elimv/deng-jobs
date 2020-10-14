@@ -1,21 +1,20 @@
 import pandas as pd
-import pytest
 
-from python.iadb.historical_sonder_unit_monthly_performance import prepare_data
-
-
-@pytest.fixture
-def mock_query_seasonality_indices(mocker, seasonality_data):
-    mocker.patch(
-        "python.iadb.historical_sonder_unit_monthly_performance.query_seasonality_indices",
-        return_value=seasonality_data,
-    )
+from python.iadb.historical_sonder_unit_monthly_performance import (
+    prepare_data,
+    get_all_seasonality_indices, get_sonder_historical_monthly_performance,
+)
 
 
-@pytest.mark.usefixtures("mock_query_seasonality_indices")
-def test_data_preparation(sample_data, prepared_data):
+def test_data_preparation(
+        mocked_sonder_snowflake, seasonality_data, sample_data, prepared_data
+):
     expected_prepared_data = prepared_data
-    prepared_units_df = prepare_data(sample_data)
+    mocked_sonder_snowflake.register(df=sample_data)
+
+    all_seasonality_indices = get_all_seasonality_indices(seasonality_data)
+    all_units_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+    prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
     assert isinstance(prepared_units_df, pd.DataFrame)
 
     expected_columns = [

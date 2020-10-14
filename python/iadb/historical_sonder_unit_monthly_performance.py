@@ -1,6 +1,6 @@
 import os
 from itertools import takewhile, zip_longest
-from typing import Any, Dict, Iterable, List
+from typing import Any, Dict, Iterable, List, Tuple
 
 import pandas as pd
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -26,40 +26,35 @@ RAMP_INDICES = [
 ]
 
 
-def get_sonder_historical_monthly_performance(
+def get_sonder_snowflake_connection(
     warehouse="DATA_ETL", role="PROD_READONLY"
-) -> List[Dict[str, Any]]:
-    snow = SonderSnowflake(
+) -> SonderSnowflake:
+    sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USERNAME"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         warehouse=warehouse,
         role=role,
     )
-    try:
-        query = queries.get_query("sonder unit monthly performance")
-        results = snow.ret_query(query)
-    finally:
-        snow.close()
-    return results
+    return sonder_snowflake
 
 
-def create_dataframe(query_results: List[Dict[str, Any]]) -> pd.DataFrame:
-    """Convert the query results into a pandas dataframe
+def get_sonder_historical_monthly_performance(
+    sonder_snowflake: SonderSnowflake,
+) -> pd.DataFrame:
+    """Query Snowflake database and create dataframe of results
 
-    :param query_results: A list of dictionaries (one for each row returned by Snowflake)
+    :param sonder_snowflake: A SonderSnowflake object with an open database connection
     :return: Pandas dataframe of the query results with the following properties:
         - All column names converted to lower case
         - Multi-level index of ``unit_id`` and ``month_date``
         - Index sorted by ``unit_id`` then ``month_date``
     """
-    raw_df = pd.DataFrame(query_results)
+    query = queries.get_query("sonder unit monthly performance")
+    raw_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
 
     if raw_df.empty:
-        raise ValueError("Query results are empty!")
-
-    # Convert all column names to lower case
-    raw_df.columns = [column_name.lower() for column_name in raw_df.columns]
+        raise ValueError("Dataframe is empty! No data returned by query")
 
     indices = ["unit_id", "month_date"]
     try:
@@ -128,8 +123,10 @@ def get_seasonality_indices(
     return pd.Series(index=unit_df.index, data=aligned_seasonality_indices)
 
 
-def get_all_seasonality_indices(query_results):
-    seasonality_indices = {}
+def get_all_seasonality_indices(
+    query_results: List[Dict[str, Any]]
+) -> Dict[Tuple[str, int], Dict[int, float]]:
+    seasonality_indices: Dict[Tuple[str, int], Dict[int, float]] = {}
     for row in query_results:
         indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
         indices[row["MONTH"]] = row["SEASONALITY_INDEX"]
@@ -185,12 +182,6 @@ def get_fully_adjusted_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
     adjustment = unit_df["ramp_index"] * unit_df["seasonality_index"]
     fully_adjusted_str = unit_df["unadjusted_str"] / adjustment
     return fully_adjusted_str.fillna(0)
-
-
-def get_sonder_unit_performance_data() -> pd.DataFrame:
-    query_results = get_sonder_historical_monthly_performance()
-    all_units_df = create_dataframe(query_results)
-    return all_units_df
 
 
 def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
@@ -270,10 +261,10 @@ def get_ttm_official_bookable_days(
     return official_bookable_days_ttm
 
 
-def prepare_data(all_units_df: pd.DataFrame) -> pd.DataFrame:
-    query_results = query_seasonality_indices()
-    all_seasonality_indices = get_all_seasonality_indices(query_results)
-
+def prepare_data(
+    all_units_df: pd.DataFrame,
+    all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+) -> pd.DataFrame:
     all_units = []
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
@@ -324,8 +315,14 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
 
 
 def main():
-    all_units_df = get_sonder_unit_performance_data()
-    prepared_units_df = prepare_data(all_units_df)
+    sonder_snowflake = get_sonder_snowflake_connection()
+    try:
+        all_units_df = get_sonder_historical_monthly_performance(sonder_snowflake)
+        seasonalities_query_results = query_seasonality_indices()
+    finally:
+        sonder_snowflake.close()
+    all_seasonality_indices = get_all_seasonality_indices(seasonalities_query_results)
+    prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
 
 
 if __name__ == "__main__":
