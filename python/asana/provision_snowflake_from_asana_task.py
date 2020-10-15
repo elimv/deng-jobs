@@ -17,7 +17,7 @@ CUSTOM_FIELD_NAME_TO_ID = {
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou', 'kristin sapelak', 'binay jena'
+    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena'
 ]
 
 # - Initialize asana and snowflake objects
@@ -89,12 +89,15 @@ for t in tasks:
                         #     custom_field_to_value['lastname'],
                         #     custom_field_to_value['sonder-gmail'],
                         #     custom_field_to_value['default-role'])
-                        break
+                        success = snowflake_obj.grant_snowflake_privileges(custom_field_to_value['firstname'],
+                                                                           custom_field_to_value['lastname'],
+                                                                           custom_field_to_value['sonder-gmail'],
+                                                                           custom_field_to_value['default-role'])
                     except Exception as e:
                         logger.error(
-                            f'Unable to create snowflake account for this user!'
+                            f"Unable to grant role {custom_field_to_value['default-role']} for this user!"
                         )
-                        raise e
+                        raise
                         break
         if success:
             logger.info('Completing the task')
