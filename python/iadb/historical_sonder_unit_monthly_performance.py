@@ -1,8 +1,10 @@
+import io
 import os
 from itertools import takewhile, zip_longest
 from typing import Any, Dict, Iterable, List, Tuple
 
 import pandas as pd
+from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.iadb import queries
@@ -314,15 +316,35 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
     return series_ttm.astype(output_dtype)
 
 
+def push_to_s3(prepared_units_df: pd.DataFrame, destination: str):
+    csv_string = prepared_units_df.to_csv()
+    s3 = S3Hook()
+    s3.load_string(
+        csv_string,
+        key=destination,
+    )
+
+
 def main():
     sonder_snowflake = get_sonder_snowflake_connection()
+
+    # Get relevant data from Snowflake
     try:
         all_units_df = get_sonder_historical_monthly_performance(sonder_snowflake)
         seasonalities_query_results = query_seasonality_indices()
     finally:
         sonder_snowflake.close()
     all_seasonality_indices = get_all_seasonality_indices(seasonalities_query_results)
+
+    # Compute historical monthly performance of sonder units
     prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
+
+    # Push prepared unit performance data to S3
+    destination_path = (
+        "s3://underwriting-data/investment_analyst_database/sonder_forecasting/"
+        "sonder_unit_monthly_performance.csv"
+    )
+    push_to_s3(prepared_units_df, destination_path)
 
 
 if __name__ == "__main__":

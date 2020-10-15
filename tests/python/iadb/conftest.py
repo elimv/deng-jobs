@@ -1,5 +1,5 @@
 import pathlib
-from typing import List, Tuple, Any, Optional
+from typing import Any, List, Optional, Tuple
 
 import pandas as pd
 import pytest
@@ -41,7 +41,11 @@ def seasonality_data():
 
 
 @pytest.fixture
-def mocked_sonder_snowflake(mocker):
+def mocked_sonder_snowflake(mocker, monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_USERNAME", "test-snowflake-user")
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
+    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
+
     mocker.patch("snowflake.connector.connect")
 
     sonder_snowflake = SonderSnowflake()
