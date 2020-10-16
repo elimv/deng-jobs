@@ -71,7 +71,7 @@ for t in tasks:
         """
         logger.info(f'Parsing task stories!')
         stories = asana_obj.client.tasks.stories(t['gid'])
-        success = False
+        success = True
         for story in stories:
             if story["resource_subtype"] == 'comment_added' and story[
                     'type'] == 'comment':
@@ -89,14 +89,13 @@ for t in tasks:
                         #     custom_field_to_value['lastname'],
                         #     custom_field_to_value['sonder-gmail'],
                         #     custom_field_to_value['default-role'])
-                        success = snowflake_obj.grant_snowflake_privileges(custom_field_to_value['firstname'],
-                                                                           custom_field_to_value['lastname'],
-                                                                           custom_field_to_value['sonder-gmail'],
+                        success = snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
                                                                            custom_field_to_value['default-role'])
                     except Exception as e:
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!"
                         )
+                        success = False
                         raise
                         break
         if success:
