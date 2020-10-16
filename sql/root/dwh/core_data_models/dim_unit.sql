@@ -63,7 +63,9 @@ SELECT
             ELSE 0 END as onboarding_unit,
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_at,
-       u.updated_at::timestamp_ntz as updated_at
+       u.updated_at::timestamp_ntz as updated_at,
+       coalesce(u.MIN_NIGHT_STAY_OVERRIDE,2) as MIN_LENGTH_OF_STAY,
+       coalesce(u.MAX_NIGHT_STAY_OVERRIDE,365) as MAX_LENGTH_OF_STAY
 FROM {{source('flatbook_public', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
