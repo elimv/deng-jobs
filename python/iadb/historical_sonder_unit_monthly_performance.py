@@ -354,7 +354,21 @@ def get_destination() -> S3Destination:
 
 
 @click.command()
-def main():
+@click.option(
+    "--save-filename",
+    default=None,
+    type=click.Path(writable=True, dir_okay=False),
+    help="Save resulting CSV file locally with the specified file name "
+    "(Default: don't save locally)",
+)
+@click.option(
+    "--no-s3",
+    "upload_csv_to_s3",
+    is_flag=True,
+    default=True,
+    help="Do not push the resulting CSV file to S3 (Default: push to S3)",
+)
+def main(save_filename: str, upload_csv_to_s3: bool):
     sonder_snowflake = get_sonder_snowflake_connection()
 
     # Get relevant data from Snowflake
@@ -368,9 +382,13 @@ def main():
     # Compute historical monthly performance of sonder units
     prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
 
-    # Push prepared unit performance data to S3
-    destination = get_destination()
-    push_to_s3(prepared_units_df, destination)
+    if save_filename is not None:
+        prepared_units_df.to_csv(save_filename, index=False)
+
+    if upload_csv_to_s3:
+        # Push prepared unit performance data to S3
+        destination = get_destination()
+        push_to_s3(prepared_units_df, destination)
 
 
 if __name__ == "__main__":
