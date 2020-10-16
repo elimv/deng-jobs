@@ -1,0 +1,23 @@
+dag:
+  dag_args:
+    dag_name: iadb_load_historical_sonder_monthly_performance
+    scheduler_interval: '0 2 1 * *' # run at 2am on second day of each month
+    description: "Load historical sonder performance to IADB"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - patrick.lazarus@sonder.com
+  tasks:
+    - task_name: compute_historical_sonder_unit_monthly_performance
+      command: '/bin/bash -c "cd python/iadb/ && python historical_sonder_unit_monthly_performance.py"'
+  execution_order:
+    - compute_historical_sonder_unit_monthly_performance
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
