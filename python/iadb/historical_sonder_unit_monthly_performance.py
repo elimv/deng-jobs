@@ -1,8 +1,8 @@
-import io
 import os
 from itertools import takewhile, zip_longest
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, NamedTuple, Tuple
 
+import click
 import pandas as pd
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -26,6 +26,25 @@ RAMP_INDICES = [
     0.999,
     1.000,
 ]
+
+COLUMNS_TO_RETURN = [
+    "unit_id",
+    "month_date",
+    "building_bed_sleep_id",
+    "city",
+    "bedroom_count",
+    "booked_days_ttm",
+    "bookable_days_ttm",
+    "unadjusted_str_ttm",
+    "fully_adjusted_str_ttm",
+    "official_str_ttm",
+    "official_bookable_days_ttm",
+]
+
+
+class S3Destination(NamedTuple):
+    bucket: str
+    key: str
 
 
 def get_sonder_snowflake_connection(
@@ -299,7 +318,7 @@ def prepare_data(
         all_units.append(unit_df)
 
     all_prepared_units_df = pd.concat(all_units).reset_index()
-    return all_prepared_units_df
+    return all_prepared_units_df[COLUMNS_TO_RETURN]
 
 
 def trailing_twelve_month(series: pd.Series) -> pd.Series:
@@ -316,15 +335,25 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
     return series_ttm.astype(output_dtype)
 
 
-def push_to_s3(prepared_units_df: pd.DataFrame, destination: str):
-    csv_string = prepared_units_df.to_csv()
+def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Destination):
+    csv_string = prepared_units_df.to_csv(index=False)
     s3 = S3Hook()
     s3.load_string(
         csv_string,
-        key=destination,
+        key=destination.key,
+        bucket_name=destination.bucket,
     )
 
 
+def get_destination() -> S3Destination:
+    dest = S3Destination(
+        bucket="underwriting-data",
+        key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
+    )
+    return dest
+
+
+@click.command()
 def main():
     sonder_snowflake = get_sonder_snowflake_connection()
 
@@ -340,11 +369,8 @@ def main():
     prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
 
     # Push prepared unit performance data to S3
-    destination_path = (
-        "s3://underwriting-data/investment_analyst_database/sonder_forecasting/"
-        "sonder_unit_monthly_performance.csv"
-    )
-    push_to_s3(prepared_units_df, destination_path)
+    destination = get_destination()
+    push_to_s3(prepared_units_df, destination)
 
 
 if __name__ == "__main__":
