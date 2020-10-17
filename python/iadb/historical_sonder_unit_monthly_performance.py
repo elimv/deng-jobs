@@ -290,6 +290,9 @@ def prepare_data(
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
         bedroom_count = unit_df["bedroom_count"].iloc[0]
+        if (city, bedroom_count) not in all_seasonality_indices:
+            # Skip units for which there are no seasonality indices
+            continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
         unit_df.rename(
             columns={"str_monthly_revenue_usd": "unadjusted_str"}, inplace=True

@@ -24,6 +24,16 @@ def sample_data() -> pd.DataFrame:
 
 
 @pytest.fixture
+def data_with_some_bad_city(sample_data) -> pd.DataFrame:
+    csv_filename = "historical_sonder_unit_monthly_performance_bad_city_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    return pd.concat([df, sample_data])
+
+
+@pytest.fixture
 def prepared_data():
     csv_filename = "historical_sonder_unit_monthly_performance_results.csv"
     df = pd.read_csv(

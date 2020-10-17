@@ -39,6 +39,26 @@ def test_data_preparation(
     pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
 
 
+def test_unit_is_skipped_if_no_seasonality_indices_are_available(
+    mocked_sonder_snowflake, seasonality_data, data_with_some_bad_city, prepared_data
+):
+    expected_prepared_data = prepared_data
+    mocked_sonder_snowflake.register(df=data_with_some_bad_city)
+
+    all_seasonality_indices = unit_performance.get_all_seasonality_indices(
+        seasonality_data
+    )
+    all_units_df = unit_performance.get_sonder_historical_monthly_performance(
+        mocked_sonder_snowflake
+    )
+    prepared_units_df = unit_performance.prepare_data(
+        all_units_df, all_seasonality_indices
+    )
+    assert isinstance(prepared_units_df, pd.DataFrame)
+
+    pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
+
+
 def test_push_to_s3(prepared_data, s3_connection):
     destination = unit_performance.S3Destination(
         bucket="test-bucket", key="path/to/datafile.csv"
