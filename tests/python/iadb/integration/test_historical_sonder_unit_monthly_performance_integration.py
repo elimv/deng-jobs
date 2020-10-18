@@ -1,3 +1,5 @@
+import re
+
 import boto3
 import moto
 import pandas as pd
@@ -40,7 +42,11 @@ def test_data_preparation(
 
 
 def test_unit_is_skipped_if_no_seasonality_indices_are_available(
-    mocked_sonder_snowflake, seasonality_data, data_with_some_bad_city, prepared_data
+    mocked_sonder_snowflake,
+    seasonality_data,
+    data_with_some_bad_city,
+    prepared_data,
+    caplog,
 ):
     expected_prepared_data = prepared_data
     mocked_sonder_snowflake.register(df=data_with_some_bad_city)
@@ -54,8 +60,14 @@ def test_unit_is_skipped_if_no_seasonality_indices_are_available(
     prepared_units_df = unit_performance.prepare_data(
         all_units_df, all_seasonality_indices
     )
-    assert isinstance(prepared_units_df, pd.DataFrame)
 
+    message_pattern = re.compile("^Skipping unit .* No seasonality indices")
+    matches = [
+        rec
+        for rec in caplog.records
+        if (rec.levelname == "WARNING") and (message_pattern.match(rec.message))
+    ]
+    assert len(matches) == 1
     pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
 
 

@@ -6,8 +6,10 @@ import click
 import pandas as pd
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.logger import logger
 
 from python.iadb import queries
+
 
 RAMP_INDICES = [
     0.720,
@@ -290,8 +292,21 @@ def prepare_data(
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
         bedroom_count = unit_df["bedroom_count"].iloc[0]
+        unit_id = unit_df.index.get_level_values("unit_id")[0]
+        logger.info(
+            "Computing historical performance for unit_id=%d (city='%s'; bedroom count=%d)",
+            unit_id,
+            city,
+            bedroom_count,
+        )
         if (city, bedroom_count) not in all_seasonality_indices:
             # Skip units for which there are no seasonality indices
+            logger.warning(
+                "Skipping unit (ID: %d)! No seasonality indices for city='%s'; bedroom count=%d",
+                unit_id,
+                city,
+                bedroom_count,
+            )
             continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
         unit_df.rename(
