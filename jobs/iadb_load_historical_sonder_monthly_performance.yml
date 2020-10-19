@@ -14,7 +14,7 @@ dag:
       - patrick.lazarus@sonder.com
   tasks:
     - task_name: compute_historical_sonder_unit_monthly_performance
-      command: '/bin/bash -c "cd python/iadb/ && python historical_sonder_unit_monthly_performance.py"'
+      command: '/bin/bash -c "python python/iadb/historical_sonder_unit_monthly_performance.py"'
   execution_order:
     - compute_historical_sonder_unit_monthly_performance
   env:
