@@ -20,4 +20,5 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - CONFIG_ENV: {{ env.config_env }}
