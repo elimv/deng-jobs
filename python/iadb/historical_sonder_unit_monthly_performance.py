@@ -53,7 +53,7 @@ def get_sonder_snowflake_connection(
     warehouse="DATA_ETL", role="PROD_READONLY"
 ) -> SonderSnowflake:
     sonder_snowflake = SonderSnowflake(
-        user=os.environ["SNOWFLAKE_USERNAME"],
+        user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         warehouse=warehouse,
@@ -160,7 +160,7 @@ def query_seasonality_indices(
     warehouse="DATA_ETL", role="PROD_READONLY"
 ) -> List[Dict[str, Any]]:
     snow = SonderSnowflake(
-        user=os.environ["SNOWFLAKE_USERNAME"],
+        user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         warehouse=warehouse,
