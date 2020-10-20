@@ -1,7 +1,7 @@
 import click
 import os
 import yaml
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, DebugUndefined
 from pathlib import Path
 
 
@@ -16,7 +16,7 @@ def expand(path, build_env, git_sha):
     print('Checking in directory %s' % (abspath))
 
     file_loader = FileSystemLoader(abspath)
-    env = Environment(loader=file_loader)
+    env = Environment(loader=file_loader, undefined=DebugUndefined)
 
     output_dir = os.path.join(Path(abspath).parent, 'jobs_rendered')
     if not os.path.exists(output_dir):
