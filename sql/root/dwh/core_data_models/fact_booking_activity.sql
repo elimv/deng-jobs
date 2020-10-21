@@ -5,7 +5,6 @@
     )
 }}
 
-
 WITH bm_ext as
 (
 SELECT *,row_number() over (partition by source_inquiry_id order by created_at desc) as last_seq
@@ -29,6 +28,29 @@ SELECT
 FROM bm_ext l
 LEFT JOIN {{ref('fact_inquiry_stage')}} i ON i.inquiry_id = l.source_inquiry_id and i.table_source = 'inquiries'
 WHERE last_seq = 1 and lower(i.state_derived) = 'booked'
+),
+
+inquiries as
+(
+SELECT
+  inquiry_id,
+  inquiry_dt,
+  created_at,
+  unit_id,
+  city_id,
+  check_in_dt,
+  check_out_dt,
+  length_of_stay,
+  booked_at,
+  updated_at,
+  cancelled_date,
+  state,
+  state_derived,
+  table_source
+FROM {{ref('fact_inquiry_stage')}}
+WHERE 1=1
+    and booked_at is not null
+    and unit_id is not null
 ),
 
 ia_rev_extract as
@@ -84,11 +106,21 @@ SELECT
       when r.bill_date::date > final_checkout_dt::date then 'POST_STAY' else 'N/A' end as stay_flag,
 
  case when i.cancelled_date is null then 'ACTIVE' else 'CANCEL' end as active_or_cancel,
+
  case when i.cancelled_date is null then 'N'
       when i.cancelled_date is not null and i.cancelled_date::date = max_cancelled_dt::date then 'Y' else 'N' end as is_cancelled,
 
+ case when r.unit_id <> iq.unit_id then 'Y' else 'N' end as is_relocation,
+
+ case when ia.check_in_dt::date <> ia.parent_inquiry_check_in_dt::date or ia.check_out_dt::date <> ia.parent_inquiry_check_out_dt::date then 'Y'
+      else 'N' end as is_extension,
+
+ case when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is not null and ia.booked_at = ia.parent_inquiry_booked_at and ia.parent_inquiry_booked_at::date = r.bill_date::date and f_rev_entry = 'YES' and i.unit_id = r.unit_id then 'N'
+      else 'Y' end as is_modified,
+
  case when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is not null and ia.booked_at = ia.parent_inquiry_booked_at and f_rev_entry = 'YES' and i.unit_id = r.unit_id then 'INITIAL_BOOKING'
       when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and ia.booked_at is null then 'INITIAL_INQ_NO_BOOKING'
+      when ia.inquiry_level = 1 and ia.parent_inquiry_id = ia.inquiry_id and f_rev_entry = 'NO' then 'INITIAL_INQ_NO_REVENUE'
       when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'YES' and i.unit_id = r.unit_id then 'SAME_INQ-UNIT_EXT'
       when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'YES' and i.unit_id != r.unit_id then 'SAME_INQ-DIFF_UNIT_EXT'
       when ia.inquiry_id = e.inquiry_id and ia.final_check_in_dt = e.new_checkin and ia.final_check_out_dt = e.new_checkout and f_rev_entry = 'NO' then 'SAME_INQ_EXT'
@@ -126,6 +158,7 @@ LEFT JOIN
     ) r ON ia.inquiry_id = r.inquiry_id and ia.table_source = r.table_source
 LEFT JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and ia.table_source = i.table_source
 LEFT JOIN extensions e ON ia.inquiry_id = e.inquiry_id
+LEFT JOIN inquiries iq ON ia.parent_inquiry_id = iq.inquiry_id and ia.table_source = iq.table_source
 )
 
 SELECT * FROM ia_rev_extract

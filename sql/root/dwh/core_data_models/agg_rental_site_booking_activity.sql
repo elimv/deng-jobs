@@ -11,7 +11,7 @@ SELECT f.*,
     case when trim(lower(f.item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee', 'channel_commission_adjustment') then 0
          else nvl(f.charge_local,0) end charge_local_abs,
     case when trim(lower(f.flag)) like ('booked_rev%') then 'booked'
-         when trim(lower(f.flag)) like ('cancellation_rev%') then 'cancellation' end flag_d,
+         when trim(lower(f.flag)) like ('%cancellation%') then 'cancellation' end flag_d,
      i.rental_site_id,
      i.rental_site_name
 FROM {{ref('fact_revenue_booking_activity')}} f
@@ -42,10 +42,11 @@ LEFT JOIN {{ref('dim_currency')}} dc ON dcp.date=dc.date and dcp.currency_code=d
 WHERE dc.date is null
 ),
 
+-- to get cancelled revenue
 cancelled_inquiries as
 (
 SELECT *,
-  case when bill_date::date <= cancelled_date_final::date then sum(charge_local_abs) over (partition by parent_inquiry_id, table_source) else 0 end charge_local_cancel_filtered,
+  sum(case when bill_date::date < cancelled_date_final::date then charge_local_abs else 0 end) over (partition by parent_inquiry_id, table_source) as charge_local_cancel_filtered,
   sum(charge_local_abs) over (partition by parent_inquiry_id, table_source) as charge_local_abs_sum,
   row_number() over (partition by parent_inquiry_id, table_source order by inq_level desc, updated_at desc, bill_date desc) as rn
 FROM fact_booking_activity_buckets
@@ -86,6 +87,7 @@ LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.i
 LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
+-- to derive cancellation revenue
 cancellation_inquiries as
 (
 SELECT *,
@@ -134,6 +136,7 @@ LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.i
 LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
+--booked revenue cte
 fx_revenue as
 (
  SELECT
@@ -255,7 +258,7 @@ SELECT
   sum(ltr_cancellation) as ltr_cancellation,
   sum(booked_rev) as booked_rev,
   sum(cancelled_rev) as cancelled_rev,
-  sum(cancellation_rev) as cancellation_rev,
-  sum(total_rev) as total_rev
+  sum(cancellation_rev) as cancellation_rev
+--  ,sum(total_rev) as total_rev
 FROM agg_revenue
 GROUP BY 1, 2, 3, 4
