@@ -89,14 +89,13 @@ for t in tasks:
                         #     custom_field_to_value['lastname'],
                         #     custom_field_to_value['sonder-gmail'],
                         #     custom_field_to_value['default-role'])
-                        success = snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
+                        snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
                                                                            custom_field_to_value['default-role'])
                     except Exception as e:
                         logger.error(
-                            f"Unable to grant role {custom_field_to_value['default-role']} for this user!"
+                            f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
                         )
                         success = False
-                        raise
                         break
         if success:
             logger.info('Completing the task')
