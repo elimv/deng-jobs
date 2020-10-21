@@ -66,7 +66,7 @@ SELECT DISTINCT
                   or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancellation_voucher_stay
 FROM fact_uet_buckets ue_trx
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = ue_trx.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
 GROUP BY 1,2
 ),
 
@@ -80,7 +80,7 @@ ue_cancel_stay as
  ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_usd,0) else 0 end) as ltr_cancellation_voucher
  FROM {{ref('fact_unit_economic_transactions')}} ue_trx
  LEFT JOIN (SELECT id, corporate_sales_booking FROM prod_repl.flatbook.units) u ON u.id = ue_trx.unit_id
- LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+ LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
  WHERE ue_trx.subcategory in ('cancellation revenue', 'cancellation voucher')
 GROUP BY 1,2
 )
@@ -121,6 +121,16 @@ SELECT DISTINCT
     ,sum(nvl(f.str_base,0) + nvl(f.str_discounts,0) + nvl(f.ltr_base,0) + nvl(f.ltr_discounts,0)) as net_rev
     ,sum(nvl(f.str_base,0) + nvl(f.str_discounts,0) + nvl(f.str_cleaning,0) + nvl(f.ltr_base,0) + nvl(f.ltr_discounts,0) + nvl(f.ltr_cleaning,0)) as room_rev
     ,sum(nvl(f.str_base,0) + nvl(f.str_cleaning,0) + nvl(f.str_incidentals,0) + nvl(f.ltr_base,0) + nvl(f.ltr_cleaning,0) + nvl(f.ltr_incidentals,0)) as total_rev
+    ,sum(nvl(f.str_base,0) + nvl(f.str_channel_commission,0) + nvl(f.str_discounts,0) + nvl(f.ltr_base,0) + nvl(f.ltr_channel_commission,0) + nvl(f.ltr_discounts,0)) as base_rev
+    ,sum(nvl(f.str_cleaning,0) + nvl(f.ltr_cleaning,0)) as cleaning_rev
+    ,sum(nvl(f.str_incidentals,0) + nvl(f.ltr_incidentals,0)) as incidentals_rev
+    ,-1 * sum(nvl(f.str_channel_commission,0) + nvl(f.ltr_channel_commission,0)) as channel_commission_rev
+    ,-1 * sum(nvl(f.str_discounts,0) + nvl(f.ltr_discounts,0)) as discounts_rev
+    ,sum(nvl(f.str_cancelled_stay,0) + nvl(f.ltr_cancelled_stay,0)) as cancelled_stay_rev
+    ,-1 * sum(nvl(f.str_cancellation_voucher_stay,0) + nvl(f.ltr_cancellation_voucher_stay,0)) as cancellation_voucher_stay_rev
+    ,sum(nvl(c.str_cancelled,0) + nvl(c.ltr_cancelled,0)) as cancelled_rev
+    ,-1 * sum(nvl(c.str_cancellation_voucher,0) + nvl(c.ltr_cancellation_voucher,0)) as cancellation_voucher_rev
+
 FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatbook.units) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)

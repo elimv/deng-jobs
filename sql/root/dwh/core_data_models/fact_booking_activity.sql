@@ -27,7 +27,7 @@ SELECT
     , l.last_seq
     , l.created_at
 FROM bm_ext l
-LEFT JOIN {{ref('fact_inquiry')}} i ON i.inquiry_id = l.source_inquiry_id and i.table_source = 'inquiries'
+LEFT JOIN {{ref('fact_inquiry_stage')}} i ON i.inquiry_id = l.source_inquiry_id and i.table_source = 'inquiries'
 WHERE last_seq = 1 and lower(i.state_derived) = 'booked'
 ),
 
@@ -124,7 +124,7 @@ LEFT JOIN
         updated_at
       FROM {{ref('fact_revenue')}}
     ) r ON ia.inquiry_id = r.inquiry_id and ia.table_source = r.table_source
-LEFT JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and ia.table_source = i.table_source
+LEFT JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and ia.table_source = i.table_source
 LEFT JOIN extensions e ON ia.inquiry_id = e.inquiry_id
 )
 

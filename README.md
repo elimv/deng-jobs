@@ -14,6 +14,17 @@ Below are the important parts of project you need to know to get familiar with t
 2. **sql/**
    - This folder contains DBT project. DBT project contains multiple sql files.
 
+## Getting Set Up
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+To run tests install development dependencies:
+```bash
+pip install -r requirements-dev.txt
+```
+
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
 project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder

@@ -1,0 +1,413 @@
+import os
+from itertools import takewhile, zip_longest
+from typing import Any, Dict, Iterable, List, NamedTuple, Tuple
+
+import click
+import pandas as pd
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.logger import logger
+
+from python.iadb import queries
+
+
+RAMP_INDICES = [
+    0.720,
+    0.870,
+    0.920,
+    0.945,
+    0.960,
+    0.970,
+    0.977,
+    0.983,
+    0.987,
+    0.990,
+    0.993,
+    0.995,
+    0.997,
+    0.999,
+    1.000,
+]
+
+COLUMNS_TO_RETURN = [
+    "unit_id",
+    "month_date",
+    "building_bed_sleep_id",
+    "city",
+    "bedroom_count",
+    "booked_days_ttm",
+    "bookable_days_ttm",
+    "unadjusted_str_ttm",
+    "fully_adjusted_str_ttm",
+    "official_str_ttm",
+    "official_bookable_days_ttm",
+]
+
+
+class S3Destination(NamedTuple):
+    bucket: str
+    key: str
+
+
+def get_sonder_snowflake_connection(
+    warehouse="DATA_ETL", role="PROD_READONLY"
+) -> SonderSnowflake:
+    sonder_snowflake = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        warehouse=warehouse,
+        role=role,
+    )
+    return sonder_snowflake
+
+
+def get_sonder_historical_monthly_performance(
+    sonder_snowflake: SonderSnowflake,
+) -> pd.DataFrame:
+    """Query Snowflake database and create dataframe of results
+
+    :param sonder_snowflake: A SonderSnowflake object with an open database connection
+    :return: Pandas dataframe of the query results with the following properties:
+        - All column names converted to lower case
+        - Multi-level index of ``unit_id`` and ``month_date``
+        - Index sorted by ``unit_id`` then ``month_date``
+    """
+    query = queries.get_query("sonder unit monthly performance")
+    raw_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
+
+    if raw_df.empty:
+        raise ValueError("Dataframe is empty! No data returned by query")
+
+    indices = ["unit_id", "month_date"]
+    try:
+        prepared_df = raw_df.sort_values(indices).set_index(indices)
+    except KeyError as exc:
+        expected = "', '".join(indices)
+        raise ValueError(
+            f"Could not set dataframe index! Excepted to find columns named '{expected}' "
+            f"(missing {exc})"
+        ) from exc
+    return prepared_df
+
+
+def iterate_over_units(all_units_df: pd.DataFrame) -> Iterable[pd.DataFrame]:
+    """Break out each unit from a dataframe containing multiple units
+
+    :param all_units_df: Information for all units
+    :return: An iterable consisting of each individual unit
+    """
+    for unit_id, unit_df in all_units_df.groupby(level="unit_id"):
+        yield unit_df
+
+
+def get_ramp_indices(unit_df: pd.DataFrame) -> pd.Series:
+    """Get coefficients defining the typical reduction of revenue for new units
+    as they "ramp-up". The coefficients are specified by month.
+
+    The indices are aligned with the data such that initial months with 0 revenue
+    are ignored. In other words, the ramp indices start from the first month with
+    revenue.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: Ramp indices for the input dataframe
+    """
+    # Find first month of the ramp is the first month with short-term rental revenue
+    short_term_rental_revenue = unit_df["unadjusted_str"].cumsum()
+    index_of_ramp_start = short_term_rental_revenue.searchsorted(0, side="right")
+
+    # Pad months before start of ramp with zeros
+    padded_ramp_indices = [0.0] * index_of_ramp_start + RAMP_INDICES
+
+    # Add indices to ramp indices to align with the dataframe
+    zipped = zip_longest(unit_df.index, padded_ramp_indices)
+    indexed_data = takewhile(lambda el: el[0] is not None, zipped)
+    ramp_indices = pd.Series(dict(indexed_data))
+
+    # Fill months without a ramp coefficient with a value of 1.0
+    ramp_indices.fillna(value=1.0, inplace=True)
+    return ramp_indices
+
+
+def get_seasonality_indices(
+    unit_df: pd.DataFrame, seasonality_index_by_month: Dict[int, float]
+) -> pd.Series:
+    """Get seasonality indices providing the relative RevPARs of different months of the year.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param seasonality_index_by_month: A dictionary mapping month to seasonality indices for the unit
+    :return: Seasonality indices aligned to the input dataframe
+    """
+    aligned_seasonality_indices = [
+        seasonality_index_by_month[month_date.month]
+        for month_date in unit_df.index.get_level_values("month_date")
+    ]
+
+    return pd.Series(index=unit_df.index, data=aligned_seasonality_indices)
+
+
+def get_all_seasonality_indices(
+    query_results: List[Dict[str, Any]]
+) -> Dict[Tuple[str, int], Dict[int, float]]:
+    seasonality_indices: Dict[Tuple[str, int], Dict[int, float]] = {}
+    for row in query_results:
+        indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
+        indices[row["MONTH"]] = row["SEASONALITY_INDEX"]
+    return seasonality_indices
+
+
+def query_seasonality_indices(
+    warehouse="DATA_ETL", role="PROD_READONLY"
+) -> List[Dict[str, Any]]:
+    snow = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        warehouse=warehouse,
+        role=role,
+    )
+    try:
+        query = queries.get_query("market seasonality indices")
+        results = snow.ret_query(query)
+    finally:
+        snow.close()
+    return results
+
+
+def get_deseasonalized_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+    """Compute short term rental revenue adjusted for seasonality.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: Revenue adjusted for seasonality for each row in the input dataframe
+    """
+    deramped_str = unit_df["unadjusted_str"] / unit_df["seasonality_index"]
+    return deramped_str.fillna(0)
+
+
+def get_deramped_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+    """Compute short term rental revenue adjusted for ramp-up of new units.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: Revenue adjusted for ramp-up for each row in the input dataframe
+    """
+    deramped_str = unit_df["unadjusted_str"] / unit_df["ramp_index"]
+    return deramped_str.fillna(0)
+
+
+def get_fully_adjusted_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+    """Compute fully adjusted short term rental revenue.
+
+    Fully adjusted revenue is adjusted for seasonality and ramp-up.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: Fully adjusted revenue for each row in the input dataframe
+    """
+    adjustment = unit_df["ramp_index"] * unit_df["seasonality_index"]
+    fully_adjusted_str = unit_df["unadjusted_str"] / adjustment
+    return fully_adjusted_str.fillna(0)
+
+
+def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
+    """Return a pandas Series that specifies whether the month
+    has enough bookable days to be considered usable.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: A pandas Series containing boolean values
+    """
+    return unit_df["bookable_days"] > 7
+
+
+def get_ttm_official_str_revenue(
+    unit_df: pd.DataFrame,
+) -> pd.Series:
+    has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
+    should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(
+        unit_df
+    )
+
+    fully_adjusted_ttm_revenue = unit_df["fully_adjusted_str_ttm"]
+    unadjusted_ttm_revenue = unit_df["unadjusted_str_ttm"]
+
+    official_ttm_revenue = fully_adjusted_ttm_revenue.where(
+        cond=should_use_fully_adjusted, other=unadjusted_ttm_revenue
+    ).copy()
+
+    # If there are no usable months in the last 12 months,
+    # then there should be no official ttm revenue
+    official_ttm_revenue[~has_usable_month_in_last_year] = None
+
+    return official_ttm_revenue
+
+
+def _has_too_few_trailing_twelve_month_bookable_days(
+    unit_df: pd.DataFrame,
+) -> pd.Series:
+    bookable_days = unit_df["bookable_days"]
+    usable_bookable_days = bookable_days * _is_month_usable(unit_df)
+    usable_bookable_days_ttm = trailing_twelve_month(usable_bookable_days)
+
+    has_too_few_bookable_days = usable_bookable_days_ttm < 300
+    return has_too_few_bookable_days
+
+
+def get_ttm_official_bookable_days(
+    unit_df: pd.DataFrame,
+) -> pd.Series:
+    """Compute trailing twelve months for "official" bookable days.
+
+    The "official" count of bookable days only includes months that either have
+    1) >= 300 bookable days in the last 12 months, or 2) > 7 bookable days in
+    the current month.
+
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: trailing twelve months count of official bookable days
+    """
+    has_enough_bookable_days_in_month = _is_month_usable(unit_df)
+    has_usable_month_in_last_year = trailing_twelve_month(
+        has_enough_bookable_days_in_month
+    )
+
+    official_bookable_days = unit_df["bookable_days"].copy()
+
+    month_should_be_included = (
+        has_enough_bookable_days_in_month | has_usable_month_in_last_year
+    )
+    official_bookable_days[~month_should_be_included] = None
+
+    bookable_days_should_be_excluded = (
+        ~has_enough_bookable_days_in_month & has_usable_month_in_last_year
+    )
+    official_bookable_days[bookable_days_should_be_excluded] = 0
+
+    official_bookable_days_ttm = trailing_twelve_month(official_bookable_days)
+    return official_bookable_days_ttm
+
+
+def prepare_data(
+    all_units_df: pd.DataFrame,
+    all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+) -> pd.DataFrame:
+    all_units = []
+    for unit_df in iterate_over_units(all_units_df):
+        city = unit_df["city"].iloc[0]
+        bedroom_count = unit_df["bedroom_count"].iloc[0]
+        unit_id = unit_df.index.get_level_values("unit_id")[0]
+        logger.info(
+            "Computing historical performance for unit_id=%d (city='%s'; bedroom count=%d)",
+            unit_id,
+            city,
+            bedroom_count,
+        )
+        if (city, bedroom_count) not in all_seasonality_indices:
+            # Skip units for which there are no seasonality indices
+            logger.warning(
+                "Skipping unit (ID: %d)! No seasonality indices for city='%s'; bedroom count=%d",
+                unit_id,
+                city,
+                bedroom_count,
+            )
+            continue
+        unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
+        unit_df.rename(
+            columns={"str_monthly_revenue_usd": "unadjusted_str"}, inplace=True
+        )
+
+        unit_df["ramp_index"] = get_ramp_indices(unit_df)
+        unit_df["seasonality_index"] = get_seasonality_indices(
+            unit_df, unit_seasonality_index_by_month
+        )
+        unit_df["official_bookable_days_ttm"] = get_ttm_official_bookable_days(unit_df)
+        unit_df["bookable_days_ttm"] = trailing_twelve_month(unit_df["bookable_days"])
+        unit_df["booked_days_ttm"] = trailing_twelve_month(unit_df["booked_days"])
+
+        unit_df["unadjusted_str_ttm"] = trailing_twelve_month(unit_df["unadjusted_str"])
+
+        unit_df["deseasonalized_str"] = get_deseasonalized_str_revenue(unit_df)
+        unit_df["deramped_str"] = get_deramped_str_revenue(unit_df)
+
+        unit_df["fully_adjusted_str"] = get_fully_adjusted_str_revenue(unit_df)
+        unit_df["fully_adjusted_str_ttm"] = trailing_twelve_month(
+            unit_df["fully_adjusted_str"]
+        )
+
+        unit_df["official_str_ttm"] = get_ttm_official_str_revenue(unit_df)
+
+        all_units.append(unit_df)
+
+    all_prepared_units_df = pd.concat(all_units).reset_index()
+    return all_prepared_units_df[COLUMNS_TO_RETURN]
+
+
+def trailing_twelve_month(series: pd.Series) -> pd.Series:
+    _series = pd.Series(
+        data=series.values, index=series.index.get_level_values("month_date")
+    )
+    _resampled = _series.resample("MS").asfreq().fillna(0)
+
+    window_params = {"window": 12, "min_periods": 1}
+    output_dtype = series.dtype
+    _resampled_ttm = _resampled.rolling(**window_params).sum()
+    series_ttm = _resampled_ttm.reindex(series.index, level="month_date")
+    series_ttm[series.isna()] = None
+    return series_ttm.astype(output_dtype)
+
+
+def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Destination):
+    csv_string = prepared_units_df.to_csv(index=False)
+    s3 = S3Hook()
+    s3.load_string(
+        csv_string,
+        key=destination.key,
+        bucket_name=destination.bucket,
+    )
+
+
+def get_destination() -> S3Destination:
+    dest = S3Destination(
+        bucket="underwriting-data",
+        key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
+    )
+    return dest
+
+
+@click.command()
+@click.option(
+    "--save-filename",
+    default=None,
+    type=click.Path(writable=True, dir_okay=False),
+    help="Save resulting CSV file locally with the specified file name "
+    "(Default: don't save locally)",
+)
+@click.option(
+    "--no-s3",
+    "upload_csv_to_s3",
+    is_flag=True,
+    default=True,
+    help="Do not push the resulting CSV file to S3 (Default: push to S3)",
+)
+def main(save_filename: str, upload_csv_to_s3: bool):
+    sonder_snowflake = get_sonder_snowflake_connection()
+
+    # Get relevant data from Snowflake
+    try:
+        all_units_df = get_sonder_historical_monthly_performance(sonder_snowflake)
+        seasonalities_query_results = query_seasonality_indices()
+    finally:
+        sonder_snowflake.close()
+    all_seasonality_indices = get_all_seasonality_indices(seasonalities_query_results)
+
+    # Compute historical monthly performance of sonder units
+    prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
+
+    if save_filename is not None:
+        prepared_units_df.to_csv(save_filename, index=False)
+
+    if upload_csv_to_s3:
+        # Push prepared unit performance data to S3
+        destination = get_destination()
+        push_to_s3(prepared_units_df, destination)
+
+
+if __name__ == "__main__":
+    main()

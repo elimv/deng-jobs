@@ -198,10 +198,34 @@ table_names = [
     },
     {
         'primary_table': 'AGG_UNIT_ECONOMICS_DAILY',
-        'clustering_key': 'SNAPSHOT_DATE'
+        'clustering_key': 'SNAPSHOT_DATE,DATE,UNIT_ID'
     },
     {
         'primary_table': 'AGG_UNIT_ECONOMICS_MONTHLY',
+        'clustering_key': 'SNAPSHOT_DATE,MONTH_DATE,UNIT_ID'
+    },
+    {
+        'primary_table': 'AGG_UNIT_BOOKING_ACTIVITY',
+        'clustering_key': 'DATE,SNAPSHOT_DATE,UNIT_ID'
+    },
+    {
+        'primary_table': 'AGG_CITY_BOOKING_ACTIVITY',
+        'clustering_key': 'DATE,SNAPSHOT_DATE,CITY_ID'
+    },
+#    {
+#        'primary_table': 'AGG_INQUIRY_BOOKING_ACTIVITY',
+#        'clustering_key': 'DATE,SNAPSHOT_DATE,INQUIRY_ID'
+#    },
+    {
+        'primary_table': 'AGG_RENTAL_SITE_BOOKING_ACTIVITY',
+        'clustering_key': 'DATE,SNAPSHOT_DATE,RENTAL_SITE_ID'
+    },
+    {
+        'primary_table': 'FACT_REVENUE_BOOKING_ACTIVITY',
+        'clustering_key': 'DATE,SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'FACT_BOOKING_ACTIVITY',
         'clustering_key': 'SNAPSHOT_DATE'
     }
 ]

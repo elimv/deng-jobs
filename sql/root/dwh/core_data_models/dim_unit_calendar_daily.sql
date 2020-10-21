@@ -22,7 +22,7 @@ reservation_dates as (
       unit_id
     , min(check_in_dt) as min_checkin
     , max(check_out_dt) as max_checkout 
-    FROM {{ref('fact_inquiry')}}
+    FROM {{ref('fact_inquiry_stage')}}
     WHERE state_derived='booked'
     GROUP BY 1),
    
@@ -37,15 +37,15 @@ reservations as (
     , check_out_dt
     , length_of_stay
     , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
-    FROM {{ref('fact_inquiry')}}),
+    FROM {{ref('fact_inquiry_stage')}}),
 
 internal_holds as (
     SELECT
      ih.id
     ,'internal_hold'::varchar as status
     , ih.unit_id
-    , to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)) as start_date
-    , to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz)) as end_date
+    , convert_timezone('UTC',u.timezone,start_at::timestamp_ntz) as start_date
+    , convert_timezone('UTC',u.timezone,end_at::timestamp_ntz) as end_date
     , iht.name
     ,ih.state
     , row_number() over (partition by ih.unit_id, concat(to_date(convert_timezone('UTC',u.timezone,start_at::timestamp_ntz)),to_date(convert_timezone('UTC',u.timezone,end_at::timestamp_ntz))), ih.state order by ih.updated_at::timestamp_ntz desc) as row_num
@@ -92,7 +92,7 @@ JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_che
   LEFT JOIN dead_units du on du.auditable_id = u.id
   LEFT JOIN reservation_dates r on u.id=r.unit_id) u on d.date between '2013-01-01' and coalesce(dateadd('month',30,u.dead_date),dateadd('year',2,current_date())) and u.row_num=1
   LEFT JOIN reservations r on r.unit_id = u.id and (d.date >= r.check_in_dt) AND (d.date < r.check_out_dt) and r.state_derived = 'booked' and r.row_num=1
-  LEFT JOIN internal_holds ih on ih.unit_id = u.id and (d.date >= ih.start_date) AND (d.date <= (ih.end_date - 1)) AND ih.row_num = 1 AND ih.state = 'live'),
+  LEFT JOIN internal_holds ih on ih.unit_id = u.id and ((d.date >= to_date(ih.start_date) AND d.date <= (to_date(ih.end_date))-1) or (d.date = to_date(ih.end_date) and hour(ih.end_date) >= 16)) AND ih.row_num = 1 AND ih.state = 'live'),
 
 status_derived as (
 SELECT

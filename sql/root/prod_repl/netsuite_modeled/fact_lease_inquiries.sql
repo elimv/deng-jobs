@@ -496,7 +496,7 @@ lease_inquiry_data as (
   from flatbook.lease_inquiries l
   left join netsuite_data li on li.inquiry_id = l.id 
   where l.id <> 8744 and 
-  (booking_mode = 'instant' or coalesce(l.link_to_documents,'')<>'') and
+  booking_mode = 'instant' and
   l.start_dt>'2019-01-01' and
   li.inquiry_id is null
   
@@ -545,7 +545,6 @@ lease_inquiry_data as (
   left join netsuite_data li on li.inquiry_id = l.id
   join (select distinct month_start_date, days_in_month from core_data_models.dim_date) d on d.month_start_date between date_trunc('month',l.start_dt) and date_trunc('month',dateadd('day',-1,l.end_dt))
   where l.id <> 8744 and 
-  coalesce(l.link_to_documents,'')='' and
   l.start_dt>'2019-01-01' and
   booking_mode = 'manual' and
   li.inquiry_id is null

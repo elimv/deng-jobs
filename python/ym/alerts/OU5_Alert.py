@@ -110,10 +110,10 @@ def OU5_analyze(city):
     df['adr_sdr_to_abb'] = df.sonder_unbooked_adr / df.adr_comps_unbooked
     df['or_sdr_to_abb'] = df.sonder_or / df.or_comps
     df['ou5_dba_bin'] = ''
-    df['adr_s_ratio_to_ave'] = np.nan
-    df['or_s_ratio_to_ave'] = np.nan
-    df['adr_s_ratio_to_ave'] = np.nan
-    df['or_m_ratio_to_ave'] = np.nan
+    df['adr_S_ratio_to_ave'] = np.nan
+    df['or_S_ratio_to_ave'] = np.nan
+    df['adr_M_ratio_to_ave'] = np.nan
+    df['or_M_ratio_to_ave'] = np.nan
 
     for i in np.arange(7, 399, 7):
         window_idxs = (df.dba > i) & (df.dba <= i + 7)
@@ -142,16 +142,16 @@ def OU5_analyze(city):
 
                     gdf_aveADR_S = gdf.loc[relevants_gdf, 'sonder_unbooked_adr'].to_numpy()
                     gdf_aveOR_S = gdf.loc[relevants_gdf, 'sonder_or'].to_numpy()
-                    df.loc[relevants_df, 'adr_s_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'adr_S_ratio_to_ave'] = \
                         df.loc[relevants_df, 'sonder_unbooked_adr'] / gdf_aveADR_S
-                    df.loc[relevants_df, 'or_s_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'or_S_ratio_to_ave'] = \
                         df.loc[relevants_df, 'sonder_or'] / gdf_aveOR_S
 
                     gdf_aveADR_M = gdf.loc[relevants_gdf, 'adr_comps_unbooked'].to_numpy()
                     gdf_aveOR_M = gdf.loc[relevants_gdf, 'or_comps'].to_numpy()
-                    df.loc[relevants_df, 'adr_m_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'adr_M_ratio_to_ave'] = \
                         df.loc[relevants_df, 'adr_comps_unbooked'] / gdf_aveADR_M
-                    df.loc[relevants_df, 'or_m_ratio_to_ave'] = \
+                    df.loc[relevants_df, 'or_M_ratio_to_ave'] = \
                         df.loc[relevants_df, 'or_comps'] / gdf_aveOR_M
 
     df['adr_ratio_to_ave'] = df.adr_S_ratio_to_ave / df.adr_M_ratio_to_ave

@@ -388,7 +388,7 @@ FROM str_inquiries i
 JOIN parent_inquiry p ON i.inquiry_id = p.inquiry_id
 ),
 
---add charges from fact_inquiry
+--add charges from fact_inquiry_stage
 sub_final_cte as
 (
 SELECT
@@ -433,7 +433,7 @@ SELECT
       when stay_concat in ('N-N') and i.check_in_dt<>i.check_out_dt then 'mid-stay' 
       when stay_concat in ('N-N') and i.check_in_dt=i.check_out_dt then 'invalid-stay' end as stay_decode
 FROM inquiry_consol i
-RIGHT JOIN {{ref('fact_inquiry')}} fi ON i.inquiry_id = fi.inquiry_id
+RIGHT JOIN {{ref('fact_inquiry_stage')}} fi ON i.inquiry_id = fi.inquiry_id
 and fi.table_source = case when i.inquiry_id is not null then 'inquiries' else 'lease_inquiries' end
 WHERE fi.city not ilike 'north pole'
 ),

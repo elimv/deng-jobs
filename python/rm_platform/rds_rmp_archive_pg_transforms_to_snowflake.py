@@ -241,6 +241,20 @@ sql_extract = [
         'schema': 'rds_sql/schemas/collection_channel_rates.json',
         'rds_source': 'public.collection_channel_rates',
         'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_price_adjustments',
+        'extract_sql': 'rds_sql/rds_arm_price_adjustments.sql',
+        'schema': 'rds_sql/schemas/price_adjustments.json',
+        'rds_source': 'public.price_adjustments',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_los_price_adjustments',
+        'extract_sql': 'rds_sql/rds_arm_los_price_adjustments.sql',
+        'schema': 'rds_sql/schemas/los_price_adjustments.json',
+        'rds_source': 'public.los_price_adjustments',
+        'load_column': 'load_date'
     }
 ]
 

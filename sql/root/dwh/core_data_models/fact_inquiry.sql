@@ -5,177 +5,98 @@
     )
 }}
 
-with dead_inquiry as (
-	SELECT auditable_id as inquiry_id, 
-	max(audits.created_at) as dead_date
+
+with currency as (
+    SELECT date  
+    ,currency_code
+    ,us_exchange_rate
     
-    FROM {{ source('flatbook', 'audits') }}
-    JOIN  {{source('flatbook', 'inquiries')}} i ON i.id = audits.auditable_id
+    FROM {{ref('dim_currency')}}
+
+    UNION
+
+    SELECT dcp.date
+    ,dcp.currency_code
+    ,dcp.rolling_average_rate as us_exchange_rate
     
-    WHERE auditable_type = 'Inquiry'
-        and i.state = 'dead'
-        and audits.audited_changes like '%%state%%'
-        and audits.audited_changes like '%%dead%%'
-    GROUP BY 1 
+    FROM {{ref('dim_currency_planning')}} dcp
+    LEFT JOIN {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
+    WHERE dc.date is null 
 ),
 
-str_inquiries as
-(
-SELECT
-    str.id as inquiry_id,
-    str.inquiry_dt,
-    str.created_at,
-    str.account_id as guest_account_id,
-    coalesce(str.unit_id,u.id) as unit_id,
-    coalesce(b.city_id,u.city_id) as city_id,
-    c.name as city,
-    coalesce(c.country,b.country) as country,
-    coalesce(c.timezone,b.timezone) as timezone,
-    coalesce(str.quote_currency,c.currency) as currency_code,
-    str.check_in_dt,
-    str.check_out_dt,
-    datediff('day',str.check_in_dt,str.check_out_dt) as length_of_stay,
-    str.uniq_key as booking_id,
-    str.booked_at as booked_at,
-    str.updated_at as updated_at,
-    di.dead_date as cancelled_date,
-    str.state,
-    str.state as state_derived,
-    str.rental_site_id,
-    r.name as rental_site_name,
-    str.source as booking_mode,
-    case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
-         else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
-    'inquiries' as table_source,
-    row_number() over (partition by unit_id,concat(check_in_dt, check_out_dt), str.state order by str.updated_at desc) as row_num
 
-FROM {{source('flatbook','inquiries')}} str
-LEFT JOIN {{source('flatbook','units')}} u ON str.unit_id = u.id
-LEFT JOIN {{source('flatbook','cities')}} c ON u.city_id = c.id
-LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id and lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
-LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON str.rental_site_id = r.id
-LEFT JOIN dead_inquiry di ON di.inquiry_id=str.id
-WHERE c.name not ilike 'north pole'
-
-{% if is_incremental() %}
-WHERE str.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})
-{% endif %}
-) 
-,
-
-ltr_inquiries as
-(
-SELECT
-    ltr.id as inquiry_id,
-    ltr.signed_dt as inquiry_dt,
-    ltr.created_at,
-    ltr.account_id as guest_account_id,
-    coalesce(ltr.unit_id,u.id) as unit_id,
-    coalesce(b.city_id,u.city_id) as city_id,
-    coalesce(c.name,ltr.city) as city,
-    coalesce(c.country,b.country) as country,
-    coalesce(c.timezone,b.timezone) as timezone,
-    coalesce(ltr.currency,c.currency) as currency_code,
-    ltr.start_dt as check_in_dt,
-    ltr.end_dt as check_out_dt,
-    datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
-    ltr.uniq_key as booking_id,
-    ltr.created_at as booked_at,
-    ltr.updated_at as updated_at,
-    null as cancelled_date,
-    ltr.state,
-    case when ltr.state in ('rented', 'completed') then 'booked'
-         when ltr.state in ('pending') then 'on_hold'
-         else ltr.state end as state_derived,
-    ltr.rental_site_id,
-    r.name as rental_site_name,
-    ltr.booking_mode,
-    ltr.category as inquiry_type,
-    'lease_inquiries' as table_source
-
-FROM {{source('flatbook','lease_inquiries')}} ltr
-LEFT JOIN {{source('flatbook','units')}} u ON u.id = ltr.unit_id
-LEFT JOIN {{source('flatbook','cities')}} c ON ltr.city = c.name
-LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id AND lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
-LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON ltr.rental_site_id = r.id
-LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
-ON ltr.id = ml.inquiry_id
-
-WHERE ltr.id <> 8744 --open asana task to resolve this.  It's an error from a hotel takeover data migration.
-AND c.name not ilike 'north pole'
-
-{% if is_incremental() %}
-and ltr.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})
-{% endif %}
-),
-
-base as (
-SELECT
-    str.inquiry_id,
-    str.inquiry_dt,
-    str.created_at,
-    str.guest_account_id,
-    str.unit_id,
-    str.city_id,
-    str.city,
-    str.country,
-    str.timezone,
-    str.currency_code,
-    str.check_in_dt,
-    str.check_out_dt,
-    str.length_of_stay,
-    str.booking_id,
-    str.booked_at,
-    str.updated_at,
-    str.cancelled_date,
-    str.state,
-    str.state_derived,
-    str.rental_site_id,
-    str.rental_site_name,
-    str.booking_mode,
-    str.inquiry_type,
-    str.table_source
-FROM str_inquiries str
-WHERE (str.row_num=1 and str.state = 'booked')
-  or str.state <> 'booked'
-
-
-UNION
-
-SELECT
-ltr.*
-
-FROM
-ltr_inquiries ltr),
 
 revenue as (
-SELECT
-    inquiry_id
+    SELECT r.date_status_id as inquiry_id
+   ,r.table_source
+   ,r.date
+   ,fi.currency_code
+   ,coalesce(sum(r.total_rev),0) as total_rev
+   ,coalesce(sum(r.room_rev),0) as room_rev
+   ,coalesce(sum(r.net_rev),0) as net_rev
+   ,coalesce(sum(r.total_rev),0)/coalesce(max(fx.us_exchange_rate),1)  as total_local
+   ,coalesce(sum(r.room_rev),0)/coalesce(max(fx.us_exchange_rate),1)  as room_local
+   ,coalesce(sum(r.net_rev),0)/coalesce(max(fx.us_exchange_rate),1)  as net_local
+
+    FROM {{ref('agg_unit_economics_daily')}} r 
+    JOIN {{ref('fact_inquiry_stage')}} fi ON r.date_status_id = fi.inquiry_id and r.table_source = fi.table_source
+    LEFT JOIN currency fx on r.date = fx.date and fi.currency_code = fx.currency_code
+    GROUP BY 1,2,3,4
+),
+
+revenue_total as (
+    SELECT inquiry_id
     ,table_source
-    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
-    ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
-    ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
-    ,sum(case when trim(lower(item_type)) ilike ('%cleaning%') then charge_local else 0 end) as cleaning_local
-    ,sum(case when (trim(lower(item_type)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue','student long term - leasing - incidental','corporate housing - leasing - incidental')
-            or trim(lower(item_type)) like ('%additional charge%')) then charge_local else 0 end) as incidentals_local
-    ,sum(case when trim(lower(item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then charge_local*-1 else 0 end) as channel_commission_local
-    ,sum(case when trim(lower(item_type)) in ('discount','member discount','price match','promotional discount','length of stay discount') then charge_local*-1 else 0 end) as discounts_local
-    ,sum(case when trim(lower(item_type)) in ('hospitality discount') then charge_local*-1 else 0 end) as hospitality_discount_local
-FROM {{ref('fact_revenue')}}
-GROUP BY 1,2
+    ,sum(total_rev) as total_rev
+    ,sum(room_rev) as room_rev
+    ,sum(net_rev) as net_rev
+    ,sum(total_local) as total_local
+    ,sum(room_local) as room_local
+    ,sum(net_local) as net_local
+
+    FROM revenue
+    GROUP BY 1,2
 )
 
-SELECT
-     base.*
-    ,revenue.total_local
-    ,revenue.taxes_local
-    ,revenue.cleaning_local
-    ,revenue.channel_commission_local
-    ,revenue.discounts_local
-    ,revenue.incidentals_local
-    ,revenue.base_local
-    ,revenue.hospitality_discount_local
-FROM base
-LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
 
+SELECT
+    fi.inquiry_id
+    ,fi.inquiry_dt
+    ,fi.created_at
+    ,fi.guest_account_id
+    ,fi.unit_id
+    ,fi.city_id
+    ,fi.city
+    ,fi.country
+    ,fi.timezone
+    ,fi.currency_code
+    ,fi.check_in_dt
+    ,fi.check_out_dt
+    ,fi.length_of_stay
+    ,fi.booking_id
+    ,fi.booked_at
+    ,fi.updated_at
+    ,fi.cancelled_date
+    ,fi.state
+    ,fi.state_derived
+    ,fi.rental_site_id
+    ,fi.rental_site_name
+    ,fi.booking_mode
+    ,fi.inquiry_type
+    ,fi.table_source
+    ,nvl(rev.total_local, fi.total_local) as total_local
+    ,fi.taxes_local
+    ,fi.cleaning_local
+    ,fi.channel_commission_local
+    ,fi.discounts_local
+    ,fi.incidentals_local
+    ,fi.base_local
+    ,fi.hospitality_discount_local
+    ,coalesce(rev.room_local,0) as room_local
+    ,coalesce(rev.net_local,0) as net_local
+    ,coalesce(rev.total_rev,0) as total_rev
+    ,coalesce(rev.room_rev,0) as room_rev
+    ,coalesce(rev.net_rev,0) as net_rev
+FROM {{ref('fact_inquiry_stage')}} fi 
+LEFT JOIN revenue_total rev on rev.inquiry_id = fi.inquiry_id and rev.table_source = fi.table_source
 

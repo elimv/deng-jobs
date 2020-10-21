@@ -1,0 +1,27 @@
+dag:
+  dag_args:
+    dag_name: demand360_pipeline
+    scheduler_interval: '0 6 * * *'
+    description: "Demand360 Pipeline Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - dhruv.tyagi@sonder.com
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: demand360_pipeline
+      command: '/bin/bash -c "python -m python.data_acquisition.demand360.demand360"'
+  execution_order:
+    - demand360_pipeline
+  env:
+    - D360_SFTP_USER_UPLOAD
+    - D360_SFTP_PASSWORD_UPLOAD
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - S3_BUCKET: {{ env.s3_bucket }}
+    - CONFIG_ENV: {{ env.config_env }}

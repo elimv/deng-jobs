@@ -1,0 +1,43 @@
+{
+  "database": "{{ dest_database }}",
+  "schema": "airdna",
+  "tablename": "historic_bookings",
+  "bucket": "{{ s3_bucket }}",
+  "key_prefix" : "airdna/working/monthly_historic_bookings/",
+  "staging_schema": "staging",
+  "staging_table_name": "airdna_monthly_historic_bookings_staging",
+  "raw_columns": [
+    [
+      "property_id",
+      "varchar(56)"
+    ],
+    [
+      "target_date",
+      "date"
+    ],
+    [
+      "status",
+      "varchar(16)"
+    ],
+    [
+      "booked_date",
+      "date"
+    ],
+    [
+      "price_usd",
+      "float"
+    ],
+    [
+      "price_native",
+      "float"
+    ],
+    [
+      "currency_native",
+      "varchar(16)"
+    ],
+    [
+      "reservation_id",
+      "varchar(64)"
+    ]
+  ]
+}

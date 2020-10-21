@@ -160,7 +160,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 from prod_repl.netsuite_modeled.fact_lease_inquiries l
-left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+left join {{ref('fact_inquiry_stage')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date = l.bill_date
   where (last_bill_date>=bill_date and bill_date>=next_bill_date)
 
@@ -188,7 +188,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+left join {{ref('fact_inquiry_stage')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date >= l.last_bill_date and d.date <= l.bill_date
   where (l.last_bill_date<l.bill_date and l.bill_date>=l.next_bill_date) 
   or datediff('day',l.last_bill_date,l.bill_date)>0 and l.bill_date>=l.next_bill_date
@@ -217,7 +217,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+left join {{ref('fact_inquiry_stage')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date >= l.bill_date and d.date < l.next_bill_date
   where bill_date<next_bill_date
 
@@ -245,7 +245,7 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.created_at
 ,l.updated_at
 FROM prod_repl.netsuite_modeled.fact_lease_inquiries l
-left join {{ref('fact_inquiry')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
+left join {{ref('fact_inquiry_stage')}} i on l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
 join {{ref('dim_date')}} d on d.date = l.next_bill_date
   where next_bill_date = dateadd('day',-1,l.check_out_dt)
   and bill_date<>next_bill_date
@@ -281,7 +281,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date 
      and coalesce(i.base_local_adj,0) - coalesce(i.base_local,0) <> 0
@@ -316,7 +316,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0) <> 0
@@ -351,7 +351,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0) <> 0
@@ -386,7 +386,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local,0) <> 0
@@ -421,7 +421,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local,0) <> 0
@@ -456,7 +456,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local,0) <> 0
@@ -491,7 +491,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) >= i.check_in_dt::date and to_date(d.date::date) < i.check_out_dt::date
      where i.check_in_dt::date<>i.check_out_dt::date
      and coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0) <> 0
@@ -526,7 +526,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
      ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
      and coalesce(i.base_local_adj,0) - coalesce(i.base_local,0) <> 0
 
@@ -560,7 +560,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0) <> 0
 
@@ -594,7 +594,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0) <> 0
 
@@ -628,7 +628,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.channel_commission_local_adj,0) - coalesce(i.channel_commission_local,0) <> 0
 
@@ -662,7 +662,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.discounts_local_adj,0) - coalesce(i.discounts_local,0) <> 0
 
@@ -696,7 +696,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.hospitality_discount_local_adj,0) - coalesce(i.hospitality_discount_local,0) <> 0
 
@@ -730,7 +730,7 @@ JOIN (SELECT
        i.cancelled_date,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
-      JOIN {{ref('fact_inquiry')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
+      JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
       ON to_date(d.date::date) = i.check_in_dt::date where i.check_in_dt::date=i.check_out_dt::date
       and coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0) <> 0
 
