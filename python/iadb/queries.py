@@ -55,14 +55,15 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
         , units.bedroom_count
         , units.sleeps
         , units.availability_start_date
+        , monthly_unit_economics.currency
         -- Max date for pandas is 2262-04-11, but DB uses 3000-01-01 when dead date is not known
         -- See https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.max.html
         , LEAST(units.approx_dead_date, '2262-04-11') AS approx_dead_date
         , IFNULL(monthly_unit_economics.st_booked_days, 0) AS booked_days
         , IFNULL(monthly_unit_economics.st_available_days, 0) AS bookable_days
         , COALESCE(monthly_unit_economics.str_total, 0) AS str_monthly_revenue_usd
---         , COALESCE(monthly_unit_economics.str_total_local, 0) AS str_monthly_revenue_local
---         , monthly_unit_economics.currency AS local_currency
+        , COALESCE(monthly_unit_economics.str_total_local, 0) AS str_monthly_revenue_local
+        , monthly_unit_economics.currency AS local_currency
     FROM
         {configurations["database"]}.core_data_models.dim_unit AS units
         JOIN unit_date_windows
@@ -71,7 +72,7 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
             ON month_dates.month_start_date
                 BETWEEN DATE_TRUNC('month', unit_date_windows.first_available_day)
                     AND DATE_TRUNC('month', unit_date_windows.most_recent_available_day)
-        JOIN {configurations["database"]}.core_data_models.agg_unit_economics_monthly AS monthly_unit_economics
+        JOIN {configurations["database"]}.core_data_models.agg_unit_economics_monthly_local AS monthly_unit_economics
              ON monthly_unit_economics.unit_id = units.id
                 AND monthly_unit_economics.month_date = month_dates.month_start_date
     ORDER BY

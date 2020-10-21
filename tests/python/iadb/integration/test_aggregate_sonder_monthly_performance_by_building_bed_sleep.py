@@ -21,7 +21,7 @@ def test_end_to_end(s3_connection, prepared_data, aggregated_building_data):
     put_dataframe_csv_to_s3(prepared_data, s3_connection, source)
 
     runner = CliRunner()
-    result = runner.invoke(building_aggregation.main)
+    result = runner.invoke(building_aggregation.main, catch_exceptions=False)
     assert result.exit_code == 0
 
     # Get data from S3
