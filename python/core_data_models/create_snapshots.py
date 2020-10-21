@@ -220,10 +220,10 @@ table_names = [
         'primary_table': 'AGG_RENTAL_SITE_BOOKING_ACTIVITY',
         'clustering_key': 'DATE,SNAPSHOT_DATE,RENTAL_SITE_ID'
     },
-    {
-        'primary_table': 'FACT_REVENUE_BOOKING_ACTIVITY',
-        'clustering_key': 'DATE,SNAPSHOT_DATE'
-    },
+#    {
+#        'primary_table': 'FACT_REVENUE_BOOKING_ACTIVITY',
+#        'clustering_key': 'DATE,SNAPSHOT_DATE'
+#    },
     {
         'primary_table': 'FACT_BOOKING_ACTIVITY',
         'clustering_key': 'SNAPSHOT_DATE'
