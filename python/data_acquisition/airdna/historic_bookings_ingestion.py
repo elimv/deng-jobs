@@ -5,10 +5,15 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 from collections import defaultdict
+from dengbase.aws.aws_hook import AwsHook
 
 ## get from deng-base
 LOG = Util.get_logger(__name__)
 #LOG.setLevel(logging.DEBUG)
+
+aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+# print out to double check in staging
+LOG.info(f'Aws key {aws_creds[0]}, secrete key {aws_creds[1]}, token {aws_creds[2]}')
 
 try:
     dest_database = os.environ['DEST_DATABASE']
@@ -119,6 +124,9 @@ def ingest_data (file_list, snowflake_connection, staging_schema, schema_json, f
                 snowflake_connection.load_csv_from_s3(staging_schema,
                                            s3_bucket=schema_json['bucket'],
                                            s3_key=key,
+                                           aws_key_id=aws_creds[0],
+                                           aws_secret_key=aws_creds[1],
+                                           aws_session_token=aws_creds[2],
                                            file_format=file_format,
                                            compression='AUTO',
                                            date_format='\'YYYY-MM-DD\'',

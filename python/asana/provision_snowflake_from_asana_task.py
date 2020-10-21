@@ -17,7 +17,7 @@ CUSTOM_FIELD_NAME_TO_ID = {
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'prabal tiwaree', 'santosh nagaral', 'christian tan', 'joe zhou', 'kristin sapelak', 'binay jena'
+    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena'
 ]
 
 # - Initialize asana and snowflake objects
@@ -71,7 +71,7 @@ for t in tasks:
         """
         logger.info(f'Parsing task stories!')
         stories = asana_obj.client.tasks.stories(t['gid'])
-        success = False
+        success = True
         for story in stories:
             if story["resource_subtype"] == 'comment_added' and story[
                     'type'] == 'comment':
@@ -83,17 +83,19 @@ for t in tasks:
                         'The request is approved by DEng users so creating snowflake account'
                     )
                     try:
-                        success = snowflake_obj.create_snowflake_account(
-                            custom_field_to_value['firstname'],
-                            custom_field_to_value['lastname'],
-                            custom_field_to_value['sonder-gmail'],
-                            custom_field_to_value['default-role'])
-                        break
+                        # Instead of creating users, grants users the appropriate roles.
+                        # success = snowflake_obj.create_snowflake_account(
+                        #     custom_field_to_value['firstname'],
+                        #     custom_field_to_value['lastname'],
+                        #     custom_field_to_value['sonder-gmail'],
+                        #     custom_field_to_value['default-role'])
+                        snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
+                                                                           custom_field_to_value['default-role'])
                     except Exception as e:
                         logger.error(
-                            f'Unable to create snowflake account for this user!'
+                            f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
                         )
-                        raise e
+                        success = False
                         break
         if success:
             logger.info('Completing the task')
