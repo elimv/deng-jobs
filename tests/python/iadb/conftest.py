@@ -1,6 +1,10 @@
 import pathlib
 from typing import Any, List, Optional, Tuple
 
+import boto3
+import botocore
+import moto
+
 import pandas as pd
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -45,6 +49,17 @@ def prepared_data():
 
 
 @pytest.fixture
+def aggregated_building_data():
+    csv_filename = "historical_sonder_building-bed-sleep_monthly_performance_results.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        parse_dates=["report_date"],
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
 def seasonality_data():
     df = pd.read_csv(RESOURCES_DIRECTORY / "seasonality_test_data.csv")
     return df.to_dict(orient="records")
@@ -72,3 +87,15 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
+
+
+@pytest.fixture
+def s3_connection(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+    with moto.mock_s3():
+        s3 = boto3.client("s3", region_name="us-east-1")
+        yield s3

@@ -1,6 +1,6 @@
 import os
 from itertools import takewhile, zip_longest
-from typing import Any, Dict, Iterable, List, NamedTuple, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 import click
 import pandas as pd
@@ -9,7 +9,7 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.logger import logger
 
 from python.iadb import queries
-
+from python.iadb.utils import S3Location
 
 RAMP_INDICES = [
     0.720,
@@ -42,11 +42,6 @@ COLUMNS_TO_RETURN = [
     "official_str_ttm",
     "official_bookable_days_ttm",
 ]
-
-
-class S3Destination(NamedTuple):
-    bucket: str
-    key: str
 
 
 def get_sonder_snowflake_connection(
@@ -353,7 +348,7 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
     return series_ttm.astype(output_dtype)
 
 
-def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Destination):
+def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
     csv_string = prepared_units_df.to_csv(index=False)
     s3 = S3Hook()
     s3.load_string(
@@ -363,8 +358,8 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Destination):
     )
 
 
-def get_destination() -> S3Destination:
-    dest = S3Destination(
+def get_destination() -> S3Location:
+    dest = S3Location(
         bucket="underwriting-data",
         key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
     )

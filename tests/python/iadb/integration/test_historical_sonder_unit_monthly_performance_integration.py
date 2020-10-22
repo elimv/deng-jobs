@@ -1,24 +1,10 @@
 import re
 
-import boto3
-import moto
 import pandas as pd
-import pytest
 from click.testing import CliRunner
 
+from python.iadb import utils
 from python.iadb import historical_sonder_unit_monthly_performance as unit_performance
-
-
-@pytest.fixture
-def s3_connection(monkeypatch):
-    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
-    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
-    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
-    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
-
-    with moto.mock_s3():
-        conn = boto3.resource("s3", region_name="us-east-1")
-        yield conn
 
 
 def test_data_preparation(
@@ -73,7 +59,7 @@ def test_unit_is_skipped_if_no_seasonality_indices_are_available(
 
 
 def test_push_to_s3(prepared_data, s3_connection):
-    destination = unit_performance.S3Destination(
+    destination = utils.S3Location(
         bucket="test-bucket", key="path/to/datafile.csv"
     )
 
@@ -81,7 +67,7 @@ def test_push_to_s3(prepared_data, s3_connection):
 
     unit_performance.push_to_s3(prepared_data, destination=destination)
 
-    retrieved = s3_connection.Object(destination.bucket, destination.key).get()
+    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
     retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["month_date"])
 
     pd.testing.assert_frame_equal(retrieved_df, prepared_data)
@@ -100,7 +86,7 @@ def test_end_to_end(
         "query_seasonality_indices",
         return_value=seasonality_data,
     )
-    destination = unit_performance.S3Destination(
+    destination = utils.S3Location(
         bucket="test-bucket", key="path/to/datafile.csv"
     )
     mocker.patch.object(
@@ -112,10 +98,10 @@ def test_end_to_end(
     s3_connection.create_bucket(Bucket=destination.bucket)
 
     runner = CliRunner()
-    result = runner.invoke(unit_performance.main, catch_exceptions=False)
+    result = runner.invoke(unit_performance.main)
     assert result.exit_code == 0
 
-    retrieved = s3_connection.Object(destination.bucket, destination.key).get()
+    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
     retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["month_date"])
 
     pd.testing.assert_frame_equal(retrieved_df, prepared_data)
