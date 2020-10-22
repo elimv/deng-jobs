@@ -4,12 +4,11 @@ from typing import Any, Dict, Iterable, List, Tuple
 
 import click
 import pandas as pd
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.logger import logger
 
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
 from python.iadb import queries
-from python.iadb.utils import S3Location
+from python.iadb.utils import S3Location, push_to_s3
 
 RAMP_INDICES = [
     0.720,
@@ -346,16 +345,6 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
     series_ttm = _resampled_ttm.reindex(series.index, level="month_date")
     series_ttm[series.isna()] = None
     return series_ttm.astype(output_dtype)
-
-
-def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
-    csv_string = prepared_units_df.to_csv(index=False)
-    s3 = S3Hook()
-    s3.load_string(
-        csv_string,
-        key=destination.key,
-        bucket_name=destination.bucket,
-    )
 
 
 def get_destination() -> S3Location:

@@ -3,8 +3,8 @@ import re
 import pandas as pd
 from click.testing import CliRunner
 
-from python.iadb import utils
 from python.iadb import historical_sonder_unit_monthly_performance as unit_performance
+from python.iadb import utils
 
 
 def test_data_preparation(
@@ -58,21 +58,6 @@ def test_unit_is_skipped_if_no_seasonality_indices_are_available(
     pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
 
 
-def test_push_to_s3(prepared_data, s3_connection):
-    destination = utils.S3Location(
-        bucket="test-bucket", key="path/to/datafile.csv"
-    )
-
-    s3_connection.create_bucket(Bucket=destination.bucket)
-
-    unit_performance.push_to_s3(prepared_data, destination=destination)
-
-    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
-    retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["month_date"])
-
-    pd.testing.assert_frame_equal(retrieved_df, prepared_data)
-
-
 def test_end_to_end(
     s3_connection,
     prepared_data,
@@ -86,9 +71,7 @@ def test_end_to_end(
         "query_seasonality_indices",
         return_value=seasonality_data,
     )
-    destination = utils.S3Location(
-        bucket="test-bucket", key="path/to/datafile.csv"
-    )
+    destination = utils.S3Location(bucket="test-bucket", key="path/to/datafile.csv")
     mocker.patch.object(
         unit_performance,
         "get_destination",
@@ -118,17 +101,14 @@ def test_end_to_end_without_writing_to_s3(
         "query_seasonality_indices",
         return_value=seasonality_data,
     )
-    mocker.patch.object(
-        unit_performance,
-        "push_to_s3",
-    )
+    mocker.patch.object(utils, "push_to_s3")
 
     mocked_sonder_snowflake.register(df=sample_data)
 
     runner = CliRunner()
     result = runner.invoke(unit_performance.main, ["--no-s3"], catch_exceptions=False)
     assert result.exit_code == 0
-    unit_performance.push_to_s3.assert_not_called()
+    utils.push_to_s3.assert_not_called()
 
 
 def test_end_to_end_save_local(
