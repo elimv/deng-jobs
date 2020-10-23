@@ -2,12 +2,13 @@ import pathlib
 from typing import Any, List, Optional, Tuple
 
 import boto3
-import botocore
 import moto
 
 import pandas as pd
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
+
+from python.iadb.constants import Constants
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -96,6 +97,10 @@ def s3_connection(monkeypatch):
     monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
 
+    test_bucket_name = "test-bucket"
+    monkeypatch.setattr(Constants, "bucket_name", test_bucket_name)
+
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
+        s3.create_bucket(Bucket=test_bucket_name)
         yield s3
