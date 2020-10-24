@@ -27,6 +27,22 @@ sources:
       - name: booked_rev_forecast_inputs
       - name: units_derived
 
+  - name: panorama_public
+    database: prod_repl
+    schema: panorama_public
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: spaces
+      - name: pipeline_instances
+      - name: step_instances
+      - name: step_instance_histories
+      - name: steps
+
   - name: netsuite_modeled
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: netsuite_modeled
