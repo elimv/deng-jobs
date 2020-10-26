@@ -73,6 +73,7 @@ SELECT
     ,fi.check_in_dt
     ,fi.check_out_dt
     ,fi.length_of_stay
+    ,fi.days_before_arrival
     ,fi.booking_id
     ,fi.booked_at
     ,fi.updated_at
