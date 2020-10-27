@@ -4,9 +4,7 @@ from python.iadb import utils
 
 
 def test_push_to_s3(prepared_data, s3_connection):
-    destination = utils.S3Location(
-        bucket="test-bucket", key="path/to/datafile.csv"
-    )
+    destination = utils.S3Location(bucket="test-bucket", key="path/to/datafile.csv")
 
     s3_connection.create_bucket(Bucket=destination.bucket)
 
@@ -19,9 +17,7 @@ def test_push_to_s3(prepared_data, s3_connection):
 
 
 def test_pull_from_s3(prepared_data, s3_connection):
-    source = utils.S3Location(
-        bucket="test-bucket", key="path/to/datafile.csv"
-    )
+    source = utils.S3Location(bucket="test-bucket", key="path/to/datafile.csv")
 
     s3_connection.create_bucket(Bucket=source.bucket)
     csv_string = prepared_data.to_csv(index=False)

@@ -1,8 +1,6 @@
-import os
-
 import click
+import os
 import pandas as pd
-
 from dengbase.logger import logger
 
 from python.iadb.constants import Constants
@@ -10,6 +8,9 @@ from python.iadb.utils import S3Location, pull_from_s3, push_to_s3
 
 
 def get_source() -> S3Location:
+    """Get the location of the source file from S3 (i.e. the input file for our aggregation)
+    The source is the Sonder unit performance CSV file.
+    """
     source = S3Location(
         bucket=os.environ["S3_BUCKET"], key=Constants.sonder_unit_performance_s3_key
     )
@@ -17,6 +18,10 @@ def get_source() -> S3Location:
 
 
 def get_destination() -> S3Location:
+    """Get the location of the destination file from S3 (i.e. the output location for our aggregation)
+    The destination is the Sonder building-bed-sleep-level performance CSV file.
+    """
+
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"], key=Constants.sonder_building_aggregation_s3_key
     )
@@ -24,17 +29,32 @@ def get_destination() -> S3Location:
 
 
 def get_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
+    """Pull CSV data from S3 and convert columns appropriately.
+
+    :param source: S3 location (bucket and key) of the source file
+    :return: A pandas dataframe
+    """
     unit_df = pull_from_s3(source)
     unit_df["month_date"] = pd.to_datetime(unit_df["month_date"])
     return unit_df
 
 
 def get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
+    """Read CSV data from file and convert columns appropriately.
+
+    :param input_filename: Path to the CSV file to read
+    :return: A pandas dataframe
+    """
     unit_df = pd.read_csv(input_filename, parse_dates=["month_date"])
     return unit_df
 
 
 def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate unit performance over building-bed-sleep
+
+    :param unit_df: A pandas dataframe of unit-level performance of Sonder units
+    :return: A pandas dataframe of aggregated build-bed-sleep-level performance
+    """
     group_keys = ["city", "building_bed_sleep_id", "month_date"]
     grouper = unit_df.groupby(by=group_keys, sort=True)
 
@@ -49,12 +69,8 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     )
     building_df.reset_index(inplace=True)
 
-    building_df["ttm_occupancy"] = (
-        building_df["booked_days_ttm"] / building_df["bookable_days_ttm"]
-    )
-    building_df["ttm_revpar"] = (
-        building_df["unadjusted_str_ttm"] / building_df["bookable_days_ttm"]
-    )
+    building_df["ttm_occupancy"] = building_df["booked_days_ttm"] / building_df["bookable_days_ttm"]
+    building_df["ttm_revpar"] = building_df["unadjusted_str_ttm"] / building_df["bookable_days_ttm"]
     building_df["ttm_adjusted_revpar"] = (
         building_df["official_str_ttm"] / building_df["official_bookable_days_ttm"]
     )
@@ -63,11 +79,15 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     return building_df
 
 
-def _clean_up_dataframe(building_df):
+def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
+    """Clean up dataframe by dropping unnecessary columns, renaming columns,
+        and reordering columns.
+
+    :param building_df: A pandas dataframe of aggregated building-bed-sleep level performance
+    :return: A cleaned-up version of the input pandas dataframe
+    """
     # Drop unnecessary columns
-    building_df = building_df.drop(
-        columns=["official_str_ttm", "official_bookable_days_ttm"]
-    )
+    building_df = building_df.drop(columns=["official_str_ttm", "official_bookable_days_ttm"])
     # Rename columns
     building_df = building_df.rename(
         columns={

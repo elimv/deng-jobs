@@ -1,12 +1,10 @@
-import pathlib
-from typing import Any, List, Optional, Tuple
-
 import boto3
 import moto
-
 import pandas as pd
+import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Any, List, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 

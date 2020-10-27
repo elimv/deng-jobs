@@ -1,7 +1,5 @@
-import re
-
-from click.testing import CliRunner
 import pandas as pd
+from click.testing import CliRunner
 
 from python.iadb import (
     aggregate_sonder_monthly_performance_by_building_bed_sleep as building_aggregation,
