@@ -18,7 +18,6 @@ def put_dataframe_csv_to_s3(
 
 
 def test_end_to_end(s3_connection, prepared_data, aggregated_building_data):
-
     # Put data to S3
     source = building_aggregation.get_source()
     put_dataframe_csv_to_s3(prepared_data, s3_connection, source)

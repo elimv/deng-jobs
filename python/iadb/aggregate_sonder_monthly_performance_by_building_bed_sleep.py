@@ -3,22 +3,20 @@ import pandas as pd
 
 from dengbase.logger import logger
 
-from python.iadb.constants import Constants
+from python.iadb.constants import CONSTANTS
 from python.iadb.utils import S3Location, pull_from_s3, push_to_s3
 
 
 def get_source() -> S3Location:
     source = S3Location(
-        bucket=Constants.bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
+        bucket=CONSTANTS.bucket_name, key=CONSTANTS.sonder_unit_performance_s3_key
     )
     return source
 
 
 def get_destination() -> S3Location:
     dest = S3Location(
-        bucket=Constants.bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+        bucket=CONSTANTS.bucket_name, key=CONSTANTS.sonder_building_aggregation_s3_key
     )
     return dest
 
