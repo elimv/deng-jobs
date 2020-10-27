@@ -25,3 +25,4 @@ dag:
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - SNOWFLAKE_DATABASE: {{ env.database }}
     - CONFIG_ENV: {{ env.config_env }}
+    - S3_BUCKET: {{ env.s3_bucket }}

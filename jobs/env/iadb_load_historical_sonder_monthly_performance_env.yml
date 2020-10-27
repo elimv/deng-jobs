@@ -4,9 +4,11 @@ staging:
     config_env: dev
     email_on_failure: False
     database: prod_repl_dev
+    s3_bucket: underwriting-data-staging
 
 production:
     page_on_failure: True
     config_env: prod
     email_on_failure: True
     database: prod_repl
+    s3_bucket: underwriting-data

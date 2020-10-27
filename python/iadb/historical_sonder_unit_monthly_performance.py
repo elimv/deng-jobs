@@ -8,6 +8,7 @@ import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from python.iadb import queries
+from python.iadb.constants import Constants
 from python.iadb.utils import S3Location, push_to_s3
 
 RAMP_INDICES = [
@@ -350,8 +351,8 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
 
 def get_destination() -> S3Location:
     dest = S3Location(
-        bucket="underwriting-data",
-        key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
+        bucket=os.environ["S3_BUCKET"],
+        key=Constants.sonder_unit_performance_s3_key,
     )
     return dest
 
