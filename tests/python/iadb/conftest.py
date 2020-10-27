@@ -71,6 +71,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
 
     mocker.patch("snowflake.connector.connect")
 

@@ -50,6 +50,7 @@ def get_sonder_snowflake_connection(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
+        database=os.environ["SNOWFLAKE_DATABASE"],
         warehouse=warehouse,
         role=role,
     )
