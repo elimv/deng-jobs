@@ -162,6 +162,15 @@ JOIN {{ref('dim_city')}} dct ON u.city_id = dct.id
 LEFT JOIN {{ref('dim_currency_planning')}} dcp ON dcp.currency_code=dct.currency_code
 LEFT JOIN {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
 WHERE dc.date is null 
+),
+
+-- This is to avoid NULL in currency code in case it is not present for specific date. We are using latest currency conversion rate based on unit location
+unit_currency_max as
+(
+SELECT DISTINCT unit_id
+,currency
+,last_value(us_exchange_rate ignore NULLS) over (partition by unit_id,currency order by date) as us_exchange_rate
+from unit_currency
 )
 
 
@@ -174,7 +183,7 @@ SELECT DISTINCT
     ,rev.date_status_derived
     ,rev.table_source
     ,rev.date_status_id
-    ,uc.currency as currency
+    ,coalesce(uc.currency,ucm.currency) as currency
     ,rev.str_base
     ,rev.str_cleaning
     ,rev.str_incidentals
@@ -213,42 +222,43 @@ SELECT DISTINCT
     ,rev.cancelled_rev
     ,rev.cancellation_voucher_rev
     --local currency revenues
-    ,coalesce(rev.str_base,0)/coalesce(uc.us_exchange_rate,1)  as str_base_local
-    ,coalesce(rev.str_cleaning,0)/coalesce(uc.us_exchange_rate,1)  as str_cleaning_local
-    ,coalesce(rev.str_incidentals,0)/coalesce(uc.us_exchange_rate,1)  as str_incidentals_local
-    ,coalesce(rev.str_channel_commission,0)/coalesce(uc.us_exchange_rate,1)  as str_channel_commission_local --discounts and channel commission are negative amounts
-    ,coalesce(rev.str_discounts,0)/coalesce(uc.us_exchange_rate,1)  as str_discounts_local
-    ,coalesce(rev.str_cancelled_stay,0)/coalesce(uc.us_exchange_rate,1)  as str_cancelled_stay_local
-    ,coalesce(rev.str_cancellation_voucher_stay,0)/coalesce(uc.us_exchange_rate,1)  as str_cancellation_voucher_stay_local
-    ,coalesce(rev.str_cancelled,0)/coalesce(uc.us_exchange_rate,1)  as str_cancelled_local
-    ,coalesce(rev.str_cancellation_voucher,0)/coalesce(uc.us_exchange_rate,1)  as str_cancellation_voucher_local
-    ,coalesce(rev.str_net,0)/coalesce(uc.us_exchange_rate,1)  as str_net_local
-    ,coalesce(rev.str_room,0)/coalesce(uc.us_exchange_rate,1)  as str_room_local
-    ,coalesce(rev.str_total,0)/coalesce(uc.us_exchange_rate,1)  as str_total_local
-    ,coalesce(rev.ltr_base,0)/coalesce(uc.us_exchange_rate,1)  as ltr_base_local
-    ,coalesce(rev.ltr_cleaning,0)/coalesce(uc.us_exchange_rate,1)  as ltr_cleaning_local
-    ,coalesce(rev.ltr_incidentals,0)/coalesce(uc.us_exchange_rate,1)  as ltr_incidentals_local
-    ,coalesce(rev.ltr_channel_commission,0)/coalesce(uc.us_exchange_rate,1)  as ltr_channel_commission_local
-    ,coalesce(rev.ltr_discounts,0)/coalesce(uc.us_exchange_rate,1)  as ltr_discounts_local
-    ,coalesce(rev.ltr_cancelled_stay,0)/coalesce(uc.us_exchange_rate,1)  as ltr_cancelled_stay_local
-    ,coalesce(rev.ltr_cancellation_voucher_stay,0)/coalesce(uc.us_exchange_rate,1)  as ltr_cancellation_voucher_stay_local
-    ,coalesce(rev.ltr_cancelled,0)/coalesce(uc.us_exchange_rate,1)  as ltr_cancelled_local
-    ,coalesce(rev.ltr_cancellation_voucher,0)/coalesce(uc.us_exchange_rate,1)  as ltr_cancellation_voucher_local
-    ,coalesce(rev.ltr_net,0)/coalesce(uc.us_exchange_rate,1)  as ltr_net_local
-    ,coalesce(rev.ltr_room,0)/coalesce(uc.us_exchange_rate,1)  as ltr_room_local
-    ,coalesce(rev.ltr_total,0)/coalesce(uc.us_exchange_rate,1)  as ltr_total_local
+    ,coalesce(rev.str_base,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_base_local
+    ,coalesce(rev.str_cleaning,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cleaning_local
+    ,coalesce(rev.str_incidentals,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_incidentals_local
+    ,coalesce(rev.str_channel_commission,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_channel_commission_local --discounts and channel commission are negative amounts
+    ,coalesce(rev.str_discounts,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_discounts_local
+    ,coalesce(rev.str_cancelled_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancelled_stay_local
+    ,coalesce(rev.str_cancellation_voucher_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancellation_voucher_stay_local
+    ,coalesce(rev.str_cancelled,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancelled_local
+    ,coalesce(rev.str_cancellation_voucher,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as str_cancellation_voucher_local
+    ,coalesce(rev.str_net,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_net_local
+    ,coalesce(rev.str_room,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as str_room_local
+    ,coalesce(rev.str_total,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_total_local
+    ,coalesce(rev.ltr_base,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_base_local
+    ,coalesce(rev.ltr_cleaning,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cleaning_local
+    ,coalesce(rev.ltr_incidentals,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_incidentals_local
+    ,coalesce(rev.ltr_channel_commission,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_channel_commission_local
+    ,coalesce(rev.ltr_discounts,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as ltr_discounts_local
+    ,coalesce(rev.ltr_cancelled_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancelled_stay_local
+    ,coalesce(rev.ltr_cancellation_voucher_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancellation_voucher_stay_local
+    ,coalesce(rev.ltr_cancelled,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancelled_local
+    ,coalesce(rev.ltr_cancellation_voucher,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as ltr_cancellation_voucher_local
+    ,coalesce(rev.ltr_net,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_net_local
+    ,coalesce(rev.ltr_room,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_room_local
+    ,coalesce(rev.ltr_total,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_total_local
     -- str + ltr revenue in Native/local Currency
-    ,coalesce(rev.net_rev,0)/coalesce(uc.us_exchange_rate,1) as net_rev_local
-    ,coalesce(rev.room_rev,0)/coalesce(uc.us_exchange_rate,1)  as room_rev_local
-    ,coalesce(rev.total_rev,0)/coalesce(uc.us_exchange_rate,1) as total_rev_local
-    ,coalesce(rev.base_rev,0)/coalesce(uc.us_exchange_rate,1)  as base_rev_local
-    ,coalesce(rev.cleaning_rev,0)/coalesce(uc.us_exchange_rate,1)  as cleaning_rev_local
-    ,coalesce(rev.incidentals_rev,0)/coalesce(uc.us_exchange_rate,1)  as incidentals_rev_local
-    ,coalesce(rev.channel_commission_rev,0)/coalesce(uc.us_exchange_rate,1)  as channel_commission_rev_local
-    ,coalesce(rev.discounts_rev,0)/coalesce(uc.us_exchange_rate,1)  as discounts_rev_local
-    ,coalesce(rev.cancelled_stay_rev,0)/coalesce(uc.us_exchange_rate,1) as cancelled_stay_rev_local
-    ,coalesce(rev.cancellation_voucher_stay_rev,0)/coalesce(uc.us_exchange_rate,1) as cancellation_voucher_stay_rev_local
-    ,coalesce(rev.cancelled_rev,0)/coalesce(uc.us_exchange_rate,1)  as cancelled_rev_local
-    ,coalesce(rev.cancellation_voucher_rev,0)/coalesce(uc.us_exchange_rate,1) as cancellation_voucher_rev_local
+    ,coalesce(rev.net_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as net_rev_local
+    ,coalesce(rev.room_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as room_rev_local
+    ,coalesce(rev.total_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as total_rev_local
+    ,coalesce(rev.base_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as base_rev_local
+    ,coalesce(rev.cleaning_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as cleaning_rev_local
+    ,coalesce(rev.incidentals_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as incidentals_rev_local
+    ,coalesce(rev.channel_commission_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as channel_commission_rev_local
+    ,coalesce(rev.discounts_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as discounts_rev_local
+    ,coalesce(rev.cancelled_stay_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancelled_stay_rev_local
+    ,coalesce(rev.cancellation_voucher_stay_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancellation_voucher_stay_rev_local
+    ,coalesce(rev.cancelled_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancelled_rev_local
+    ,coalesce(rev.cancellation_voucher_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancellation_voucher_rev_local
 FROM revenue_usd rev
 LEFT JOIN unit_currency uc ON rev.unit_id = uc.unit_id and to_date(rev.date) = to_date(uc.date)
+LEFT JOIN unit_currency_max ucm ON rev.unit_id = ucm.unit_id
