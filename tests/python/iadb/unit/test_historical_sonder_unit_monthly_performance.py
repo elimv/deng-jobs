@@ -18,7 +18,7 @@ from python.iadb.historical_sonder_unit_monthly_performance import (
 
 def test_sample_data_has_not_changed(sample_data):
     assert isinstance(sample_data, pd.DataFrame)
-    assert len(sample_data) == 37
+    assert len(sample_data) == 83
 
 
 def test_get_sonder_historical_monthly_performance_returns_sorted_indices(

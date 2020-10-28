@@ -1,15 +1,14 @@
-import os
-from itertools import takewhile, zip_longest
-from typing import Any, Dict, Iterable, List, NamedTuple, Tuple
-
 import click
+import os
 import pandas as pd
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
+from itertools import takewhile, zip_longest
+from typing import Any, Dict, Iterable, List, Tuple
 
 from python.iadb import queries
-
+from python.iadb.constants import Constants
+from python.iadb.utils import S3Location, push_to_s3
 
 RAMP_INDICES = [
     0.720,
@@ -44,18 +43,12 @@ COLUMNS_TO_RETURN = [
 ]
 
 
-class S3Destination(NamedTuple):
-    bucket: str
-    key: str
-
-
-def get_sonder_snowflake_connection(
-    warehouse="DATA_ETL", role="PROD_READONLY"
-) -> SonderSnowflake:
+def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") -> SonderSnowflake:
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
+        database=os.environ["SNOWFLAKE_DATABASE"],
         warehouse=warehouse,
         role=role,
     )
@@ -156,9 +149,7 @@ def get_all_seasonality_indices(
     return seasonality_indices
 
 
-def query_seasonality_indices(
-    warehouse="DATA_ETL", role="PROD_READONLY"
-) -> List[Dict[str, Any]]:
+def query_seasonality_indices(warehouse="DATA_ETL", role="PROD_READONLY") -> List[Dict[str, Any]]:
     snow = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -221,9 +212,7 @@ def get_ttm_official_str_revenue(
     unit_df: pd.DataFrame,
 ) -> pd.Series:
     has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
-    should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(
-        unit_df
-    )
+    should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
 
     fully_adjusted_ttm_revenue = unit_df["fully_adjusted_str_ttm"]
     unadjusted_ttm_revenue = unit_df["unadjusted_str_ttm"]
@@ -264,15 +253,11 @@ def get_ttm_official_bookable_days(
     :return: trailing twelve months count of official bookable days
     """
     has_enough_bookable_days_in_month = _is_month_usable(unit_df)
-    has_usable_month_in_last_year = trailing_twelve_month(
-        has_enough_bookable_days_in_month
-    )
+    has_usable_month_in_last_year = trailing_twelve_month(has_enough_bookable_days_in_month)
 
     official_bookable_days = unit_df["bookable_days"].copy()
 
-    month_should_be_included = (
-        has_enough_bookable_days_in_month | has_usable_month_in_last_year
-    )
+    month_should_be_included = has_enough_bookable_days_in_month | has_usable_month_in_last_year
     official_bookable_days[~month_should_be_included] = None
 
     bookable_days_should_be_excluded = (
@@ -309,9 +294,7 @@ def prepare_data(
             )
             continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
-        unit_df.rename(
-            columns={"str_monthly_revenue_usd": "unadjusted_str"}, inplace=True
-        )
+        unit_df.rename(columns={"str_monthly_revenue_usd": "unadjusted_str"}, inplace=True)
 
         unit_df["ramp_index"] = get_ramp_indices(unit_df)
         unit_df["seasonality_index"] = get_seasonality_indices(
@@ -327,9 +310,7 @@ def prepare_data(
         unit_df["deramped_str"] = get_deramped_str_revenue(unit_df)
 
         unit_df["fully_adjusted_str"] = get_fully_adjusted_str_revenue(unit_df)
-        unit_df["fully_adjusted_str_ttm"] = trailing_twelve_month(
-            unit_df["fully_adjusted_str"]
-        )
+        unit_df["fully_adjusted_str_ttm"] = trailing_twelve_month(unit_df["fully_adjusted_str"])
 
         unit_df["official_str_ttm"] = get_ttm_official_str_revenue(unit_df)
 
@@ -340,9 +321,7 @@ def prepare_data(
 
 
 def trailing_twelve_month(series: pd.Series) -> pd.Series:
-    _series = pd.Series(
-        data=series.values, index=series.index.get_level_values("month_date")
-    )
+    _series = pd.Series(data=series.values, index=series.index.get_level_values("month_date"))
     _resampled = _series.resample("MS").asfreq().fillna(0)
 
     window_params = {"window": 12, "min_periods": 1}
@@ -353,20 +332,10 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
     return series_ttm.astype(output_dtype)
 
 
-def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Destination):
-    csv_string = prepared_units_df.to_csv(index=False)
-    s3 = S3Hook()
-    s3.load_string(
-        csv_string,
-        key=destination.key,
-        bucket_name=destination.bucket,
-    )
-
-
-def get_destination() -> S3Destination:
-    dest = S3Destination(
-        bucket="underwriting-data",
-        key="investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv",
+def get_destination() -> S3Location:
+    dest = S3Location(
+        bucket=os.environ["S3_BUCKET"],
+        key=Constants.sonder_unit_performance_s3_key,
     )
     return dest
 

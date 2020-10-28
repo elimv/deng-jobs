@@ -1,7 +1,6 @@
 import os
 from typing import Callable, Dict
 
-ENVIRONMENT_TO_DATABASE = {"dev": "DWH", "prod": "prod_repl"}
 QUERIES: Dict[str, Callable[..., str]] = {}
 
 
@@ -16,9 +15,7 @@ def get_query(query_name: str) -> str:
 
 
 def _get_configurations() -> Dict[str, str]:
-    environment = os.environ["CONFIG_ENV"]
-    database = ENVIRONMENT_TO_DATABASE[environment]
-    configurations = {"database": database, "environment": environment}
+    configurations = {"database": os.environ["SNOWFLAKE_DATABASE"]}
     return configurations
 
 
