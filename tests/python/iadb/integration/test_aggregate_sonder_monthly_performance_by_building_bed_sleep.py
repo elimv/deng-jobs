@@ -33,6 +33,26 @@ def test_end_to_end(s3_connection, prepared_data, aggregated_building_data):
     pd.testing.assert_frame_equal(retrieved_df, aggregated_building_data)
 
 
+def test_end_to_end_succeeds_when_output_file_already_exists(s3_connection, prepared_data, aggregated_building_data):
+    # Put data to S3
+    source = building_aggregation.get_source()
+    put_dataframe_csv_to_s3(prepared_data, s3_connection, source)
+
+    destination = building_aggregation.get_destination()
+    put_dataframe_csv_to_s3(aggregated_building_data, s3_connection, destination)
+
+    runner = CliRunner()
+    result = runner.invoke(building_aggregation.main, catch_exceptions=False)
+    assert result.exit_code == 0
+
+    # Get data from S3
+    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
+    retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["report_date"])
+
+    # Verify data is as expected
+    pd.testing.assert_frame_equal(retrieved_df, aggregated_building_data)
+
+
 def test_end_to_end_without_writing_to_s3(
     prepared_data,
     s3_connection,

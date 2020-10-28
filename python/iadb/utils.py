@@ -28,4 +28,5 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
         csv_string,
         key=destination.key,
         bucket_name=destination.bucket,
+        replace=True,
     )
