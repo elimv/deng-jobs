@@ -41,7 +41,7 @@ SNOWFLAKE = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
                             password=os.getenv('SNOWFLAKE_PASSWORD'),
                             warehouse='data_etl',
                             account='yq44389.us-east-1',
-                            role='DWH_WRITEREAD'
+                            role='DATA'
                             )
 
 
@@ -126,7 +126,7 @@ def main(tables = None, worker_threads='5'):
                                        password=os.getenv('SNOWFLAKE_PASSWORD'),
                                        warehouse='data_etl',
                                        account='yq44389.us-east-1',
-                                       role='DWH_WRITEREAD'
+                                       role='DATA'
                                        ),
                         PostgresHook(host='flatbook-master.db.eng.sonder.com', schema='***REMOVED***', port=5432,
                                         login='read_only_user',

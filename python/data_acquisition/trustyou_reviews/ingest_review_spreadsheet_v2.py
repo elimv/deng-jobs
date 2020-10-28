@@ -195,7 +195,7 @@ def main():
             password=os.environ['SNOWFLAKE_PASSWORD'],
             warehouse='PROD_ETL',
             account='yq44389.us-east-1',
-            role='PROD_WRITEREAD',
+            role='DATA',
             database='prod_repl',
             schema='dashboards')
 
@@ -325,7 +325,7 @@ def main():
                 password=os.environ['SNOWFLAKE_PASSWORD'],
                 warehouse='PROD_ETL',
                 account='yq44389.us-east-1',
-                role='PROD_WRITEREAD',
+                role='DATA',
                 database='prod_repl',
                 schema='dashboards'))
 

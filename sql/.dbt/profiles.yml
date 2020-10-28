@@ -9,7 +9,7 @@ sonder-snowflake-db:
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: sysadmin
+      role: DATA
       database: prod_repl
       warehouse: data
       schema: "{{ var('schema_name', 'core_data_models') }}"
@@ -20,7 +20,7 @@ sonder-snowflake-db:
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: sysadmin
+      role: DATA
       database: prod_repl_dev
       warehouse: data
       schema: "{{ var('schema_name', 'core_data_models') }}"

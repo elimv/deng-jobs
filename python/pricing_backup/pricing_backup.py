@@ -17,7 +17,7 @@ if __name__ == '__main__':
                           password=os.environ['SNOWFLAKE_PASSWORD'],
                           warehouse='PROD_ETL',
                           account='yq44389.us-east-1',
-                          role='PROD_WRITEREAD',
+                          role='DATA',
                           database='dwh',
                           schema='dashboards')
     today = date.today()
