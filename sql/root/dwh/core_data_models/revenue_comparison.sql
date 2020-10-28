@@ -119,6 +119,12 @@ all_line_items as
   select * from receivable_line_items
   union all
   select * from receivable_credit_line_items
+  /* Ref: https://app.asana.com/0/1197423645793066/1184939537515073
+  union all
+  select * from payable_line_items
+  union all
+  select * from payable_credit_line_items
+  */
 ),
 
 BEN as 
