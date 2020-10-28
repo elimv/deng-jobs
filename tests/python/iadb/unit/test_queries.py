@@ -3,12 +3,6 @@ import pytest
 from python.iadb import queries
 
 
-@pytest.fixture(autouse=True)
-def configure_environment(monkeypatch):
-    monkeypatch.setattr(queries, "ENVIRONMENT_TO_DATABASE", {"test": "TestDatabase"})
-    monkeypatch.setenv("CONFIG_ENV", "test")
-
-
 @pytest.fixture
 def mocked_queries(monkeypatch):
     # Clear query registry for testing
@@ -20,16 +14,21 @@ def mocked_queries(monkeypatch):
 
 
 @pytest.mark.usefixtures("mocked_queries")
-def test_get_query_returns_query_when_provided_with_valid_name():
+def test_get_query_returns_query_when_provided_with_valid_name(monkeypatch):
+    test_database = "TestDatabase"
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", test_database)
     query_name = "sample query"
 
     query = queries.get_query(query_name)
 
-    assert query == "This is a sample query. Database: TestDatabase"
+    assert query == f"This is a sample query. Database: {test_database}"
 
 
 @pytest.mark.usefixtures("mocked_queries")
-def test_get_query_raises_exception_when_provided_with_unknown_name():
+def test_get_query_raises_exception_when_provided_with_unknown_name(monkeypatch):
+    test_database = "TestDatabase"
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", test_database)
+
     invalid_query_name = "non-existant query"
 
     with pytest.raises(

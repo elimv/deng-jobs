@@ -97,6 +97,7 @@ SELECT
     ,coalesce(rev.total_rev,0) as total_rev
     ,coalesce(rev.room_rev,0) as room_rev
     ,coalesce(rev.net_rev,0) as net_rev
+    ,fi.days_before_arrival
 FROM {{ref('fact_inquiry_stage')}} fi 
 LEFT JOIN revenue_total rev on rev.inquiry_id = fi.inquiry_id and rev.table_source = fi.table_source
 

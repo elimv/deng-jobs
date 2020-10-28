@@ -15,10 +15,14 @@ dag:
   tasks:
     - task_name: compute_historical_sonder_unit_monthly_performance
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/historical_sonder_unit_monthly_performance.py"'
+    - task_name: aggregate_sonder_monthly_performance_by_building-bed-sleep
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/aggregate_sonder_monthly_performance_by_building_bed_sleep.py"'
   execution_order:
-    - compute_historical_sonder_unit_monthly_performance
+    - compute_historical_sonder_unit_monthly_performance >> aggregate_sonder_monthly_performance_by_building-bed-sleep
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_DATABASE: {{ env.database }}
     - CONFIG_ENV: {{ env.config_env }}
+    - S3_BUCKET: {{ env.s3_bucket }}
