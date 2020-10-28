@@ -34,6 +34,7 @@ def get_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
     :param source: S3 location (bucket and key) of the source file
     :return: A pandas dataframe
     """
+    logger.info("Reading remote data file from S3: bucket=%s; key=%s", source.bucket, source.key)
     unit_df = pull_from_s3(source)
     unit_df["month_date"] = pd.to_datetime(unit_df["month_date"])
     return unit_df
@@ -45,6 +46,7 @@ def get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
     :param input_filename: Path to the CSV file to read
     :return: A pandas dataframe
     """
+    logger.info("Reading local data file: %s", input_filename)
     unit_df = pd.read_csv(input_filename, parse_dates=["month_date"])
     return unit_df
 
@@ -55,6 +57,8 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     :param unit_df: A pandas dataframe of unit-level performance of Sonder units
     :return: A pandas dataframe of aggregated build-bed-sleep-level performance
     """
+    logger.info("Aggregating unit-level data to building-bed-sleep-level")
+    logger.info("Number of rows in unit-level dataframe: %d", len(unit_df))
     group_keys = ["city", "building_bed_sleep_id", "month_date"]
     grouper = unit_df.groupby(by=group_keys, sort=True)
 
@@ -74,6 +78,7 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     building_df["ttm_adjusted_revpar"] = (
         building_df["official_str_ttm"] / building_df["official_bookable_days_ttm"]
     )
+    logger.info("Number of rows in building-bed-sleep-level dataframe: %d", len(building_df))
 
     building_df = _clean_up_dataframe(building_df)
     return building_df
@@ -86,6 +91,7 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
     :param building_df: A pandas dataframe of aggregated building-bed-sleep level performance
     :return: A cleaned-up version of the input pandas dataframe
     """
+    logger.info("Cleaning building-bed-sleep-level dataframe")
     # Drop unnecessary columns
     building_df = building_df.drop(columns=["official_str_ttm", "official_bookable_days_ttm"])
     # Rename columns
@@ -140,6 +146,8 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
 def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
     if input_filename:
         unit_df = get_dataframe_from_file(input_filename)
+        if upload_csv_to_s3:
+            logger.warning("Disabling results upload to S3 because input file is local!")
         upload_csv_to_s3 = False
     else:
         source = get_source()
@@ -148,11 +156,13 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
     building_df = aggregate_to_building_bed_sleep_level(unit_df)
 
     if save_filename is not None:
+        logger.info("Writing output datafile locally: %s", save_filename)
         building_df.to_csv(save_filename, index=False)
 
     if upload_csv_to_s3:
         # Push aggregated building performance data to S3
         destination = get_destination()
+        logger.info("Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key)
         push_to_s3(building_df, destination)
     else:
         logger.warning("Skipping writing results to S3!")
