@@ -119,10 +119,6 @@ all_line_items as
   select * from receivable_line_items
   union all
   select * from receivable_credit_line_items
-  union all
-  select * from payable_line_items
-  union all
-  select * from payable_credit_line_items
 ),
 
 BEN as 
