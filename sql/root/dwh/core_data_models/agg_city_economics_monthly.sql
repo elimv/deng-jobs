@@ -8,6 +8,7 @@
 SELECT
     concat(u.city_id, date_trunc('month', du.date)) as primary_key,
     c.name,
+    u.city_id as City_ID,
     date_trunc('month', du.date) as month_date,
     last_day(date_trunc('month',du.date)) as days_in_month,
     sum(du.str_base) as str_base,
