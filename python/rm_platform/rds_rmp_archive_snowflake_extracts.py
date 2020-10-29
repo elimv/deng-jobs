@@ -104,6 +104,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_cbp_by_stay.sql',
         'table': 'covid_booking_progress_by_stay'
+    },
+    {
+        'sql_query': 'snowflake_sql/flatbook_rmp_rate_metadata.sql',
+        'table': 'rmp_rate_metadata'
     }
 ]
 
