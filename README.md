@@ -25,6 +25,13 @@ To run tests install development dependencies:
 pip install -r requirements-dev.txt
 ```
 
+To set up pre-commit hooks (for checking type hints, and formatting):
+```bash
+make init
+```
+This will install development dependencies (if you haven't already done so),
+as well as set up `git` pre-commit hooks using `pre-commit` (https://pre-commit.com/).
+
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
 project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder

@@ -15,7 +15,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='DWH_WRITEREAD',
+                      role='DATA',
                       database=rmp_db,
                       schema='rm_platform')
 HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "

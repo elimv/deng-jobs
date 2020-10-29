@@ -59,6 +59,8 @@ SELECT
     sum(du.cancellation_voucher_stay_rev) as cancellation_voucher_stay_rev,
     sum(du.cancelled_rev) as cancelled_rev,
     sum(du.cancellation_voucher_rev) as cancellation_voucher_rev,
+    sum(du.cash_payment) as cash_payment,
+    sum(du.credit_payment) as credit_payment,
     --local currency revenues
     sum(du.str_base_local) as str_base_local,
     sum(du.str_cleaning_local) as str_cleaning_local,
@@ -96,6 +98,8 @@ SELECT
     sum(du.cancellation_voucher_stay_rev_local) as cancellation_voucher_stay_rev_local,
     sum(du.cancelled_rev_local) as cancelled_rev_local,
     sum(du.cancellation_voucher_rev_local) as cancellation_voucher_rev_local,
+    sum(du.cash_payment_local) as cash_payment_local,
+    sum(du.credit_payment_local) as credit_payment_local,
     sum(case when du.date_status_derived = 'st_booked' then 1.0 else 0 end)/1.0::float as st_booked_days,
     sum(case when du.date_status_derived = 'st_booked' or du.date_status_derived = 'st_available' then 1.0 else 0 end)/1.0::float as st_available_days,
     sum(case when du.date_status_derived = 'lt_booked' then 1.0 else 0 end)/1.0::float as lt_booked_days,

@@ -13,7 +13,7 @@ SELECT
   to_date(date_stay) as date_stay,
   tx_type,
   table_source,
-  case when trim(lower(subcategory)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','base_negative','base_adjustment','relocation','eci/lco fee','voucher','short term') then 'base'
+  case when trim(lower(subcategory)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','base_negative','base_adjustment','relocation','eci/lco fee','short term') then 'base'
        when trim(lower(subcategory)) ilike ('%cleaning%') then 'cleaning'
        when (trim(lower(subcategory)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue','student long term - leasing - incidental','corporate housing - leasing - incidental')
             or trim(lower(subcategory)) like ('%additional charge%') or trim(lower(subcategory)) like ('%incidental%')) then 'incidentals'
@@ -24,6 +24,39 @@ SELECT
        when trim(lower(subcategory)) in ('cancellation voucher') then 'cancellation_voucher' end uet_bucket,
   amount_usd
 FROM {{ref('fact_unit_economic_transactions')}}
+),
+
+fact_inquiry_payments as
+(
+SELECT
+    inquiry_id,
+    unit_id,
+    date,
+    'payment_trx_sonder' as tx_type,
+    table_source,
+    'payment_trx_sonder' as uet_bucket,
+    cash_payment_usd_by_los as cash_payment,
+    credit_payment_usd_by_los as credit_payment
+FROM {{ref('fact_inquiry_payment')}}
+),
+
+unit_payments as
+(
+SELECT
+    p.unit_id,
+    p.date,
+    sum(case when p.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and p.uet_bucket = 'payment_trx_sonder' then coalesce(p.cash_payment,0) end) as str_cash_payment,
+    sum(case when p.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and p.uet_bucket = 'payment_trx_sonder' then coalesce(p.credit_payment,0) end) as str_credit_payment,
+    sum(case when ((p.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and p.uet_bucket = 'payment_trx_sonder')
+                      or (p.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and p.uet_bucket = 'payment_trx_sonder')
+                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.cash_payment,0) end) as ltr_cash_payment,
+    sum(case when ((p.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and p.uet_bucket = 'payment_trx_sonder')
+                      or (p.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and p.uet_bucket = 'payment_trx_sonder')
+                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.credit_payment,0) end) as ltr_credit_payment
+FROM fact_inquiry_payments p
+LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = p.unit_id
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=p.inquiry_id and i.table_source=p.table_source
+GROUP BY 1,2
 ),
 
 ue_financials as
@@ -130,9 +163,11 @@ SELECT DISTINCT
     ,-1 * sum(nvl(f.str_cancellation_voucher_stay,0) + nvl(f.ltr_cancellation_voucher_stay,0)) as cancellation_voucher_stay_rev
     ,sum(nvl(c.str_cancelled,0) + nvl(c.ltr_cancelled,0)) as cancelled_rev
     ,-1 * sum(nvl(c.str_cancellation_voucher,0) + nvl(c.ltr_cancellation_voucher,0)) as cancellation_voucher_rev
-
+    ,sum(nvl(p.str_cash_payment,0) + nvl(p.ltr_cash_payment,0)) as cash_payment
+    ,-1 * sum(nvl(p.str_credit_payment,0) + nvl(p.ltr_credit_payment,0)) as credit_payment
 FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatbook.units) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)
 LEFT JOIN ue_cancel_stay c ON c.unit_id = uc.unit_id and to_date(c.date) = to_date(uc.date)
+LEFT JOIN unit_payments p ON p.unit_id = uc.unit_id and to_date(p.date) = to_date(uc.date)
 GROUP BY 1,2,3,4,5,6,7,8

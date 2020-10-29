@@ -77,3 +77,4 @@ SELECT
 FROM payments p
 LEFT JOIN currency c ON to_date(p.updated_at::date) = to_date(c.date::date) and p.currency_code = c.currency_code
 LEFT JOIN {{ref('fact_inquiry_stage')}} fi ON p.inquiry_id = fi.inquiry_id
+WHERE table_source is not null

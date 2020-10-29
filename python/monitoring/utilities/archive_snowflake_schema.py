@@ -20,7 +20,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='DWH_WRITEREAD',
+                      role='DATA',
                       database='dwh',
                       schema='airdna')
 

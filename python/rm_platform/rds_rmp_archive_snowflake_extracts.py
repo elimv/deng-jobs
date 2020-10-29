@@ -32,7 +32,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='DWH_WRITEREAD',
+                      role='DATA',
                       database=rmp_db,
                       schema=DB_SCHEMA)
 
@@ -104,6 +104,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_cbp_by_stay.sql',
         'table': 'covid_booking_progress_by_stay'
+    },
+    {
+        'sql_query': 'snowflake_sql/flatbook_rmp_rate_metadata.sql',
+        'table': 'rmp_rate_metadata'
     }
 ]
 

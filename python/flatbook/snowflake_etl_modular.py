@@ -19,8 +19,8 @@ AWS_SECRET_KEY = AWS_CREDS[1]
 AWS_SESSION_TOKEN = AWS_CREDS[2]
 BUCKET_NAME = 'flatbookstaging-test'
 FILE_KEY = "staging_data"
-SELECT_ROLES = ['bi_team', 'metabase_readonly', 'prod_readonly']
-All_PERM_ROLES = ['prod_writeread', 'dwh_writeread', 'sysadmin']
+SELECT_ROLES = ['readonly_general']
+All_PERM_ROLES = ['DATA']
 FILE_FORMAT = """TYPE = CSV
                  FIELD_DELIMITER ="\x01'"
                  DATE_FORMAT=AUTO
@@ -41,7 +41,7 @@ SNOWFLAKE = SonderSnowflake(user=os.getenv('SNOWFLAKE_USER'),
                             password=os.getenv('SNOWFLAKE_PASSWORD'),
                             warehouse='data_etl',
                             account='yq44389.us-east-1',
-                            role='PROD_WRITEREAD'
+                            role='DATA'
                             )
 
 
@@ -87,18 +87,6 @@ def grant_permissions():
             TARGET_SCHEMA=TARGET_SCHEMA,
             ROLE=role)) for role in
         All_PERM_ROLES]
-    [SNOWFLAKE.execute("grant usage on schema {TARGET_DATABASE}.{TARGET_SCHEMA} to role {ROLE};".format(
-        TARGET_DATABASE=TARGET_DATABASE,
-        TARGET_SCHEMA=TARGET_SCHEMA,
-        ROLE=role)) for role in
-     SELECT_ROLES]
-    [SNOWFLAKE.execute("grant all privileges on schema {TARGET_DATABASE}.{TARGET_SCHEMA} to role {ROLE};".format(
-        TARGET_DATABASE=TARGET_DATABASE,
-        TARGET_SCHEMA=TARGET_SCHEMA,
-        ROLE=role)) for
-     role in All_PERM_ROLES]
-
-
 
 
 def sync_table(sync, table):
@@ -130,7 +118,7 @@ def main(tables = None, worker_threads='5'):
                                        password=os.getenv('SNOWFLAKE_PASSWORD'),
                                        warehouse='data_etl',
                                        account='yq44389.us-east-1',
-                                       role='PROD_WRITEREAD'
+                                       role='DATA'
                                        ),
                         PostgresHook(host='flatbook-master.db.eng.sonder.com', schema='***REMOVED***', port=5432,
                                         login='read_only_user',
