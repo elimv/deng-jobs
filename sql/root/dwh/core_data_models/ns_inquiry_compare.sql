@@ -12,4 +12,3 @@ from
 where booked_at >= current_timestamp - interval '1 week'
 and booked_at < current_timestamp - interval '24 hours' -- Buffer for data to sync to Snowflake
 -- where date_trunc('month',booked_at) = date_trunc('month',current_date())
-;
