@@ -121,53 +121,49 @@ def get_building_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
 
 def get_sonder_walkscore_data(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     query = queries.get_query("sonder walkscores")
-    raw_walkscore_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-    walkscore_df = raw_walkscore_df.set_index("building_id")
+    walkscore_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return walkscore_df
 
 
 def get_sonder_trulia_neighborhood_data(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     query = queries.get_query("sonder trulia neighborhood")
-    raw_trulia_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-    trulia_df = raw_trulia_df.set_index("building_id")
+    trulia_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return trulia_df
 
 
 def get_sonder_airbnb_ratings_data(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     query = queries.get_query("sonder airbnb reviews aggregated by building-bed-sleep")
-    raw_airbnb_ratings_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-    airbnb_ratings_df = raw_airbnb_ratings_df.set_index("building_bed_sleep_id")
+    airbnb_ratings_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return airbnb_ratings_df
 
 
 def get_sonder_building_features_data(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     query = queries.get_query("sonder building features")
-    raw_building_features_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-    building_features_df = raw_building_features_df.set_index("building_bed_sleep_id")
+    building_features_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return building_features_df
 
 
 def get_walkscore_columns(building_df: pd.DataFrame, walkscore_data: pd.DataFrame) -> pd.DataFrame:
-    building_id = building_df["building_id"].to_list()
     columns = ["walk_score", "transit_score", "bike_score"]
 
     # Extract relevant columns for each building ID
-    walkscore_columns_df = walkscore_data.loc[building_id, columns]
+    merged = building_df[["building_id"]].merge(walkscore_data, how="left", on="building_id")
+    walkscore_columns_df = merged[columns]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    walkscore_columns_df.index = building_df.index
+    walkscore_columns_df.reindex_like(building_df)
     return walkscore_columns_df
 
 
 def get_trulia_columns(building_df: pd.DataFrame, trulia_data: pd.DataFrame) -> pd.DataFrame:
-    building_id = building_df["building_id"].to_list()
     columns = ["neighborhood_id", "neighborhood"]
 
     # Extract relevant columns for each building ID
-    trulia_columns_df = trulia_data.loc[building_id, columns]
+    merged = building_df[["building_id"]].merge(trulia_data, how="left", on="building_id")
+    trulia_columns_df = merged[columns]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    trulia_columns_df.index = building_df.index
+    trulia_columns_df.reindex_like(building_df)
 
     # Rename columns
     trulia_columns_df.rename(
@@ -183,7 +179,6 @@ def get_trulia_columns(building_df: pd.DataFrame, trulia_data: pd.DataFrame) -> 
 def get_airbnb_ratings_columns(
     building_df: pd.DataFrame, airbnb_ratings_data: pd.DataFrame
 ) -> pd.DataFrame:
-    building_bed_sleep_id = building_df["building_bed_sleep_id"].to_list()
     columns = [
         "number_of_reviews",
         "rating_overall",
@@ -195,17 +190,19 @@ def get_airbnb_ratings_columns(
     ]
 
     # Extract relevant columns for each building ID
-    airbnb_ratings_columns_df = airbnb_ratings_data.loc[building_bed_sleep_id, columns]
+    merged = building_df[["building_bed_sleep_id"]].merge(
+        airbnb_ratings_data, how="left", on="building_bed_sleep_id"
+    )
+    airbnb_ratings_columns_df = merged[columns]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    airbnb_ratings_columns_df.index = building_df.index
+    airbnb_ratings_columns_df.reindex_like(building_df)
     return airbnb_ratings_columns_df
 
 
 def get_building_feature_columns(
     building_df: pd.DataFrame, building_feature_data: pd.DataFrame
 ) -> pd.DataFrame:
-    building_bed_sleep_id = building_df["building_bed_sleep_id"].to_list()
     columns = [
         "first_unit_live_date",
         "latest_unit_live_date",
@@ -223,10 +220,13 @@ def get_building_feature_columns(
     ]
 
     # Extract relevant columns for each building ID
-    building_feature_columns_df = building_feature_data.loc[building_bed_sleep_id, columns]
+    merged = building_df[["building_bed_sleep_id"]].merge(
+        building_feature_data, how="left", on="building_bed_sleep_id"
+    )
+    building_feature_columns_df = merged[columns]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    building_feature_columns_df.index = building_df.index
+    building_feature_columns_df.reindex_like(building_df)
     return building_feature_columns_df
 
 
@@ -242,28 +242,44 @@ def get_markets(combined_df: pd.DataFrame) -> pd.Series:
 
 @click.command()
 @click.option(
+    "--save-filename",
+    default=None,
+    type=click.Path(writable=True, dir_okay=False),
+    help="Save resulting CSV file locally with the specified file name "
+    "(Default: don't save locally)",
+)
+@click.option(
     "--no-s3",
     "upload_csv_to_s3",
     is_flag=True,
     default=True,
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
-def main(upload_csv_to_s3: bool):
+def main(save_filename: str, upload_csv_to_s3: bool):
     source = get_source()
     building_df = get_building_dataframe_from_s3(source)
 
-    # Get third party data from Snowflake
-    sonder_snowflake = get_sonder_snowflake_connection()
+    additional_data = get_additional_building_data()
+    combined_df = augment_building_data(building_df, *additional_data)
 
-    # Get relevant data from Snowflake
-    try:
-        walkscore_data = get_sonder_walkscore_data(sonder_snowflake)
-        trulia_data = get_sonder_trulia_neighborhood_data(sonder_snowflake)
-        airbnb_ratings_data = get_sonder_airbnb_ratings_data(sonder_snowflake)
-        building_feature_data = get_sonder_building_features_data(sonder_snowflake)
-    finally:
-        sonder_snowflake.close()
+    if save_filename is not None:
+        logger.info("Writing output datafile locally: %s", save_filename)
+        combined_df.to_csv(save_filename, index=False)
 
+    if upload_csv_to_s3:
+        # Push aggregated building performance data to S3
+        destination = get_destination()
+        logger.info(
+            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+        )
+        push_to_s3(combined_df, destination)
+    else:
+        logger.warning("Skipping writing results to S3!")
+
+
+def augment_building_data(
+    building_df, airbnb_ratings_data, building_feature_data, trulia_data, walkscore_data
+):
     combined_df = building_df.copy()
 
     walkscore_columns = get_walkscore_columns(combined_df, walkscore_data)
@@ -281,16 +297,21 @@ def main(upload_csv_to_s3: bool):
     combined_df["market"] = get_markets(combined_df)
 
     combined_df = _clean_combined_data(combined_df)
+    return combined_df
 
-    if upload_csv_to_s3:
-        # Push aggregated building performance data to S3
-        destination = get_destination()
-        logger.info(
-            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
-        )
-        push_to_s3(combined_df, destination)
-    else:
-        logger.warning("Skipping writing results to S3!")
+
+def get_additional_building_data():
+    # Get third party data from Snowflake
+    sonder_snowflake = get_sonder_snowflake_connection()
+    # Get relevant data from Snowflake
+    try:
+        walkscore_data = get_sonder_walkscore_data(sonder_snowflake)
+        trulia_data = get_sonder_trulia_neighborhood_data(sonder_snowflake)
+        airbnb_ratings_data = get_sonder_airbnb_ratings_data(sonder_snowflake)
+        building_feature_data = get_sonder_building_features_data(sonder_snowflake)
+    finally:
+        sonder_snowflake.close()
+    return airbnb_ratings_data, building_feature_data, trulia_data, walkscore_data
 
 
 if __name__ == "__main__":
