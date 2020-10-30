@@ -55,6 +55,8 @@ SELECT
     sum(du.cancellation_voucher_stay_rev) as cancellation_voucher_stay_rev,
     sum(du.cancelled_rev) as cancelled_rev,
     sum(du.cancellation_voucher_rev) as cancellation_voucher_rev,
+    sum(du.cash_payment) as cash_payment,
+    sum(du.credit_payment) as credit_payment,
     s.name as source
 FROM {{ ref('agg_unit_economics_daily') }} du
 LEFT JOIN {{ source('flatbook', 'units') }} u ON u.id = du.unit_id
