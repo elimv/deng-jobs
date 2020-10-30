@@ -15,7 +15,10 @@ def get_query(query_name: str) -> str:
 
 
 def _get_configurations() -> Dict[str, str]:
-    configurations = {"database": os.environ["SNOWFLAKE_DATABASE"]}
+    configurations = {
+        "database": os.environ["SNOWFLAKE_DATABASE"],
+        "airdna_schema": os.environ["AIRDNA_SCHEMA"],
+    }
     return configurations
 
 
@@ -84,5 +87,124 @@ def get_market_seasonality_indices_query(**configurations: str) -> str:
         , seasonality_index
     FROM
         prod_repl.dragonfly_underwriting.seasonality_indices;
+    """
+    return query
+
+
+@register_query("sonder airbnb reviews aggregated by building-bed-sleep")
+def get_aggregated_sonder_airbnb_reviews(**configurations: str) -> str:
+    query = f"""
+    WITH airbnb AS (
+        SELECT REGEXP_REPLACE(daily_properties.property_id, '^ab-') AS property_id
+           , daily_properties.number_of_reviews
+           , daily_properties.rating_overall
+           , daily_properties.rating_communication
+           , daily_properties.rating_accuracy
+           , daily_properties.rating_cleanliness
+           , daily_properties.rating_checkin
+           , daily_properties.rating_location
+        FROM dwh.{configurations["airdna_schema"]}.daily_properties_new_latest AS daily_properties
+        WHERE STARTSWITH(daily_properties.property_id, 'ab-')
+    ), 
+    ratings AS (
+        SELECT concat_ws('_', units.building_id, units.br_count, units.sleeps) AS building_bed_sleep_id
+           , airbnb.number_of_reviews
+           , airbnb.rating_overall
+           , airbnb.rating_communication
+           , airbnb.rating_accuracy
+           , airbnb.rating_cleanliness
+           , airbnb.rating_checkin
+           , airbnb.rating_location
+        FROM {configurations["database"]}.flatbook.units
+          JOIN airbnb
+              ON units.airbnb_id::VARCHAR = airbnb.property_id
+        ORDER BY building_bed_sleep_id
+    )
+    SELECT ratings.building_bed_sleep_id
+         , SUM(ratings.number_of_reviews) AS number_of_reviews
+         , SUM(ratings.number_of_reviews * ratings.rating_overall) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_overall
+         , SUM(ratings.number_of_reviews * ratings.rating_communication) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_communication
+         , SUM(ratings.number_of_reviews * ratings.rating_accuracy) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_accuracy
+         , SUM(ratings.number_of_reviews * ratings.rating_cleanliness) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_cleanliness
+         , SUM(ratings.number_of_reviews * ratings.rating_checkin) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_checkin
+         , SUM(ratings.number_of_reviews * ratings.rating_location) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_location
+    FROM ratings
+    GROUP BY 
+        ratings.building_bed_sleep_id
+    ORDER BY 
+        ratings.building_bed_sleep_id
+    """
+    return query
+
+
+@register_query("sonder trulia neighborhood")
+def get_sonder_trulia_neighborhoods(**configurations: str) -> str:
+    query = f"""
+    SELECT DISTINCT units.building_id
+              , trulia.neighborhood_id
+              , trulia.neighborhood
+    FROM {configurations["database"]}.core_data_models.dim_unit AS units
+        LEFT JOIN thirdparty.trulia.sonder_trulia_neighborhoods_mapping_latest AS trulia
+              ON trulia.unit_id = units.id
+    """
+    return query
+
+
+@register_query("sonder walkscores")
+def get_sonder_walkscores(**configurations: str) -> str:
+    query = f"""
+    SELECT DISTINCT building_id::INT AS building_id
+              , walk_score
+              , transit_score
+              , bike_score
+    FROM thirdparty.walkscore.sonder_walkscores_latest
+    """
+    return query
+
+
+@register_query("sonder building features")
+def get_buildings_and_features(**configurations: str) -> str:
+    query = f"""
+    WITH building_features AS (
+        SELECT concat_ws('_', units.building_id, units.bedroom_count, units.sleeps) AS building_bed_sleep_id
+             , units.building_id
+             , units.bedroom_count AS bedrooms
+             , units.sleeps
+             , MIN(units.availability_start_date) AS first_unit_live_date
+             , MAX(units.availability_start_date) AS latest_unit_live_date
+            -- Max date for pandas is 2262-04-11, but DB uses 3000-01-01 when dead date is not known
+            -- See https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.max.html
+             , LEAST(MIN(units.approx_dead_date), '2262-04-11') AS first_unit_approx_dead_date
+             , LEAST(MAX(units.approx_dead_date), '2262-04-11') AS latest_unit_approx_dead_date
+             , MAX(amenities.communal_pool OR amenities.private_pool) AS pool
+             , MAX(amenities.fitness_room_or_equipment) AS gym
+             , MAX(IFNULL(amenities.outdoor_space, 'none') NOT IN ('none', '')) AS outdoor_space
+             , COUNT(DISTINCT units.id) AS number_of_units
+        FROM {configurations["database"]}.core_data_models.dim_unit AS units
+        LEFT JOIN {configurations["database"]}.flatbook.units AS amenities
+            ON units.id = amenities.id
+        GROUP BY units.building_id, units.bedroom_count, units.sleeps
+    )
+
+    SELECT building_features.building_bed_sleep_id
+         , buildings.id AS building_id
+         , building_features.first_unit_live_date
+         , building_features.latest_unit_live_date
+         , building_features.first_unit_approx_dead_date
+         , building_features.latest_unit_approx_dead_date
+         , buildings.address
+         , buildings.town AS city
+         , buildings.latitude
+         , buildings.longitude
+         , building_features.pool
+         , building_features.gym
+         , building_features.outdoor_space
+         , building_features.bedrooms
+         , building_features.sleeps
+         , building_features.number_of_units
+    FROM {configurations["database"]}.flatbook.buildings
+    LEFT JOIN building_features
+          ON buildings.id = building_features.building_id
+    ORDER BY building_id, building_features.bedrooms, building_features.sleeps
     """
     return query
