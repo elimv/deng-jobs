@@ -17,6 +17,10 @@ CONFIGURATION_PATH = (
 
 
 def get_source() -> S3Location:
+    """Get the location of the source file from S3 (i.e. the data to augment)
+    The source is a CSV file of performance of Sonder units aggregated
+    to the building-bed-sleep-level.
+    """
     source = S3Location(
         bucket=os.environ["S3_BUCKET"],
         key=Constants.sonder_building_aggregation_s3_key,
@@ -25,6 +29,10 @@ def get_source() -> S3Location:
 
 
 def get_destination() -> S3Location:
+    """Get the location of the destination file from S3 (i.e. the augmented data)
+    The destination is a CSV file of Sonder building-bed-sleep-level performance
+    augmented with third-party data and other building features.
+    """
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
         key=Constants.sonder_combined_building_with_features_s3_key,
@@ -57,6 +65,13 @@ def get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
 
 
 def get_dataframe_from_database(sonder_snowflake: SonderSnowflake, query_name: str) -> pd.DataFrame:
+    """Query snowflake database and construct a dataframe from the results
+
+    :param sonder_snowflake: An active SonderSnowflake DB connection
+    :param query_name: The name of the query to use
+    :return: A pandas dataframe of the query results
+        (Note: column names are converted to lower case)
+    """
     query = queries.get_query(query_name)
     df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return df
@@ -69,6 +84,17 @@ def extract_columns(
     columns_to_include: List[str],
     join_on: str
 ) -> pd.DataFrame:
+    """Given a dataframe, extract columns of interest and ensure they're
+        aligned with the `building_df` dataframe.
+
+    :param building_df: Pandas dataframe to align to
+    :param additional_data: A pandas dataframe containing columns to extract and align
+    :param columns_to_include: The names of the columns in `additional_data`
+        that should be extracted
+    :param join_on: The name of the column in both `additional_data` and
+        `building_df` that should be use for alignment
+    :return: A pandas dataframe containing `columns_to_include` aligned to `building_df`
+    """
     # Extract relevant columns for each building ID
     merged = building_df[[join_on]].merge(additional_data, how="left", on=join_on)
     extracted_columns_df = merged[columns_to_include]
@@ -78,7 +104,10 @@ def extract_columns(
     return extracted_columns_df
 
 
-def _load_configurations():
+def _load_configurations() -> Dict[str, Any]:
+    """Load configurations that specify what additional data sources should be
+    used to augment the data, as well as how to clean and output the data
+    """
     with open(CONFIGURATION_PATH, "r") as ff:
         configurations = yaml.safe_load(ff)
     return configurations["configurations"]
@@ -138,6 +167,14 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
 def _augment_building_data(
     building_df: pd.DataFrame, configurations: Dict[str, Any]
 ) -> pd.DataFrame:
+    """Given a pandas dataframe of Sonder building information, augment it with
+        additional data, as specified in the configurations provided.
+
+    :param building_df: A pandas dataframe of data at the building-bed-sleep-level
+    :param configurations: Configurations specifying what data should be used to
+        augment the input data and how to present the output data
+    :return: An augmented, cleaned pandas dataframe
+    """
     combined_df = building_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()
