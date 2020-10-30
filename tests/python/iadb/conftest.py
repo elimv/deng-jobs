@@ -6,6 +6,8 @@ import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Any, List, Optional, Tuple
 
+from python.iadb import utils
+
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
@@ -73,15 +75,22 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake = SonderSnowflake()
 
+    registered_queries: Dict[str, pd.DataFrame] = {}
+
+    def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
+        return registered_queries[query]
+
     def register_query_result(
         *,
+        query: str,
         df: Optional[pd.DataFrame] = None,
         column_names: Optional[List[str]] = None,
         row_data: Optional[List[Tuple[Any, ...]]] = None
     ):
         if df is None:
             df = pd.DataFrame(data=row_data, columns=column_names)
-        mocker.patch("pandas.read_sql_query", return_value=df)
+        registered_queries[query] = df
+        mocker.patch("pandas.read_sql_query", side_effect=_side_effect)
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
