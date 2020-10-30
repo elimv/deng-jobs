@@ -72,6 +72,7 @@ def get_dataframe_from_database(sonder_snowflake: SonderSnowflake, query_name: s
     :return: A pandas dataframe of the query results
         (Note: column names are converted to lower case)
     """
+    logger.info("Getting data with query '%s", query_name)
     query = queries.get_query(query_name)
     df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
     return df
@@ -95,6 +96,8 @@ def extract_columns(
         `building_df` that should be use for alignment
     :return: A pandas dataframe containing `columns_to_include` aligned to `building_df`
     """
+    logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
+    logger.debug("Columns to include: %s", columns_to_include)
     # Extract relevant columns for each building ID
     merged = building_df[[join_on]].merge(additional_data, how="left", on=join_on)
     extracted_columns_df = merged[columns_to_include]
@@ -108,6 +111,7 @@ def _load_configurations() -> Dict[str, Any]:
     """Load configurations that specify what additional data sources should be
     used to augment the data, as well as how to clean and output the data
     """
+    logger.info("Loading configurations: %s", CONFIGURATION_PATH)
     with open(CONFIGURATION_PATH, "r") as ff:
         configurations = yaml.safe_load(ff)
     return configurations["configurations"]
@@ -180,6 +184,7 @@ def _augment_building_data(
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
         for additional_data_source in configurations["additional_data_sources"]:
+            logger.info("Augmenting with '%s' data", additional_data_source["name"])
             additional_data = get_dataframe_from_database(
                 sonder_snowflake=sonder_snowflake, query_name=additional_data_source["query_name"]
             )
