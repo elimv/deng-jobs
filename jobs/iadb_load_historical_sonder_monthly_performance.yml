@@ -17,11 +17,11 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/historical_sonder_unit_monthly_performance.py"'
     - task_name: aggregate_sonder_monthly_performance_by_building-bed-sleep
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/aggregate_sonder_monthly_performance_by_building_bed_sleep.py"'
-    - task_name: combine_sonder_building_features_with_third_party_data
-      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/combine_sonder_building_features_with_third_party_data.py"'
+    - task_name: augment_sonder_building_bed_sleep_data
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/augment_sonder_building_bed_sleep_data.py"'
   execution_order:
     - compute_historical_sonder_unit_monthly_performance >> aggregate_sonder_monthly_performance_by_building-bed-sleep
-    - aggregate_sonder_monthly_performance_by_building-bed-sleep >> combine_sonder_building_features_with_third_party_data
+    - aggregate_sonder_monthly_performance_by_building-bed-sleep >> augment_sonder_building_bed_sleep_data
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

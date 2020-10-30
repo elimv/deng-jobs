@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from python.iadb import combine_sonder_building_features_with_third_party_data as combine_buildings
+from python.iadb import augment_sonder_building_bed_sleep_data as combine_buildings
 from python.iadb import queries, utils
 
 

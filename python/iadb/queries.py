@@ -142,8 +142,8 @@ def get_aggregated_sonder_airbnb_reviews(**configurations: str) -> str:
 def get_sonder_trulia_neighborhoods(**configurations: str) -> str:
     query = f"""
     SELECT DISTINCT units.building_id
-              , trulia.neighborhood_id
-              , trulia.neighborhood
+              , trulia.neighborhood_id AS trulia_neighborhood_id
+              , trulia.neighborhood AS trulia_neighborhood
     FROM {configurations["database"]}.core_data_models.dim_unit AS units
         LEFT JOIN thirdparty.trulia.sonder_trulia_neighborhoods_mapping_latest AS trulia
               ON trulia.unit_id = units.id
