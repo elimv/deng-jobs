@@ -11,11 +11,17 @@ from python.iadb import utils
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
+@pytest.fixture
+def test_bucket_name():
+    return "test-bucket"
+
+
 @pytest.fixture(autouse=True)
-def config_environment(monkeypatch):
+def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("CONFIG_ENV", "dev")
     monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
+    monkeypatch.setenv("S3_BUCKET", test_bucket_name)
 
 
 @pytest.fixture
@@ -155,25 +161,20 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
 
 @pytest.fixture
-def s3_connection(monkeypatch):
+def s3_connection(monkeypatch, test_bucket_name):
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
     monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
 
-    test_bucket_name = "test-bucket"
-    monkeypatch.setenv("S3_BUCKET", test_bucket_name)
-
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket=test_bucket_name)
 
-        def _put_dataframe_csv_to_s3(
-            prepared_data: pd.DataFrame, location: utils.S3Location
-        ) -> None:
+        def _put_dataframe_csv_to_s3(prepared_data: pd.DataFrame, *, bucket: str, key: str) -> None:
             csv_string = prepared_data.to_csv(index=False)
             body = csv_string.encode("utf-8")
-            s3.put_object(Bucket=location.bucket, Key=location.key, Body=body)
+            s3.put_object(Bucket=bucket, Key=key, Body=body)
 
         # Bind method to s3 as a convenience
         s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3

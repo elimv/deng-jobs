@@ -8,6 +8,7 @@ from python.iadb import queries
 def test_end_to_end(
     mocked_sonder_snowflake,
     s3_connection,
+    test_bucket_name,
     aggregated_building_data,
     walkscore_data,
     trulia_neighborhood_data,
@@ -16,8 +17,11 @@ def test_end_to_end(
     combined_building_and_feature_data,
 ):
     # Put data to S3
-    source = combine_buildings.get_source()
-    s3_connection.put_dataframe_to_s3_as_csv(aggregated_building_data, source)
+    s3_connection.put_dataframe_to_s3_as_csv(
+        aggregated_building_data,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+    )
 
     # Register queries
     mocked_sonder_snowflake.register(
@@ -39,8 +43,11 @@ def test_end_to_end(
     assert result.exit_code == 0
 
     # Get data from S3
-    destination = combine_buildings.get_destination()
-    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
+    retrieved = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key="investment_analyst_database/sonder_forecasting/"
+        "sonder-building-bed-sleep-aggregation-with-additional-features.csv",
+    )
     retrieved_df = pd.read_csv(
         retrieved["Body"],
         parse_dates=[

@@ -101,7 +101,7 @@ def get_source() -> S3Location:
 def get_destination() -> S3Location:
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
-        key=Constants.sonder_unit_performance_s3_key,
+        key=Constants.sonder_combined_building_with_features_s3_key,
     )
     return dest
 
