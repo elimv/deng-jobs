@@ -173,7 +173,7 @@ LEFT JOIN ADDITIONAL_CHARGES add_ch on i.id = add_ch.id
 WHERE i.created_at >= '2019-11-01'
 )
 
-select abs(sum(ns_total-ben_total)/sum(ns_total))
+select abs(sum(ns_total-ben_total)/sum(ns_total)) as percent_diff
 -- , abs(sum(ns_total) - sum(ben_total)), sum(ns_total)
 from REV_COMPARISON
 where booked_at >= current_timestamp - interval '1 week'
