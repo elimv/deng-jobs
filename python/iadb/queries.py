@@ -49,6 +49,7 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
     SELECT 
         units.id AS unit_id
         , month_dates.month_start_date AS month_date
+        , units.building_id
         , concat_ws('_', units.building_id, units.bedroom_count, units.sleeps) AS building_bed_sleep_id
         , units.city
         , units.bedroom_count

@@ -31,6 +31,7 @@ RAMP_INDICES = [
 COLUMNS_TO_RETURN = [
     "unit_id",
     "month_date",
+    "building_id",
     "building_bed_sleep_id",
     "city",
     "bedroom_count",

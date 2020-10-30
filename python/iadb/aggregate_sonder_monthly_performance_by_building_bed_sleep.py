@@ -59,7 +59,7 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     """
     logger.info("Aggregating unit-level data to building-bed-sleep-level")
     logger.info("Number of rows in unit-level dataframe: %d", len(unit_df))
-    group_keys = ["city", "building_bed_sleep_id", "month_date"]
+    group_keys = ["city", "building_id", "building_bed_sleep_id", "month_date"]
     grouper = unit_df.groupby(by=group_keys, sort=True)
 
     building_df = grouper.agg(
@@ -107,6 +107,7 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
     building_df = building_df[
         [
             "city",
+            "building_id",
             "building_bed_sleep_id",
             "report_date",
             "ttm_revenue",
@@ -162,7 +163,9 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
     if upload_csv_to_s3:
         # Push aggregated building performance data to S3
         destination = get_destination()
-        logger.info("Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key)
+        logger.info(
+            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+        )
         push_to_s3(building_df, destination)
     else:
         logger.warning("Skipping writing results to S3!")
