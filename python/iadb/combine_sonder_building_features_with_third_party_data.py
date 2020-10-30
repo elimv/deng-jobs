@@ -119,6 +119,17 @@ def get_building_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
     return building_df
 
 
+def get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
+    """Read CSV data from file and convert columns appropriately.
+
+    :param input_filename: Path to the CSV file to read
+    :return: A pandas dataframe
+    """
+    logger.info("Reading local data file: %s", input_filename)
+    building_df = pd.read_csv(input_filename, parse_dates=["report_date"])
+    return building_df
+
+
 def get_sonder_walkscore_data(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     query = queries.get_query("sonder walkscores")
     walkscore_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
@@ -242,6 +253,14 @@ def get_markets(combined_df: pd.DataFrame) -> pd.Series:
 
 @click.command()
 @click.option(
+    "--input-filename",
+    default=None,
+    type=click.Path(readable=True, dir_okay=False),
+    help="Read sonder unit performance from CSV file locally with the specified file name. "
+    "Note: Doing this will automatically set the `--no-s3` flag. "
+    "(Default: read CSV file from S3)",
+)
+@click.option(
     "--save-filename",
     default=None,
     type=click.Path(writable=True, dir_okay=False),
@@ -255,9 +274,15 @@ def get_markets(combined_df: pd.DataFrame) -> pd.Series:
     default=True,
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
-def main(save_filename: str, upload_csv_to_s3: bool):
-    source = get_source()
-    building_df = get_building_dataframe_from_s3(source)
+def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
+    if input_filename:
+        building_df = get_dataframe_from_file(input_filename)
+        if upload_csv_to_s3:
+            logger.warning("Disabling results upload to S3 because input file is local!")
+        upload_csv_to_s3 = False
+    else:
+        source = get_source()
+        building_df = get_building_dataframe_from_s3(source)
 
     additional_data = get_additional_building_data()
     combined_df = augment_building_data(building_df, *additional_data)
