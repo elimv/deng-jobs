@@ -83,6 +83,7 @@ SELECT
   c.rental_site_name,
   c.inquiry_id,
   c.parent_inquiry_id,
+  c.table_source,
   c.booked_date,
   c.length_of_stay,
   c.days_before_arrival,
@@ -137,6 +138,7 @@ SELECT
   c.rental_site_name,
   c.inquiry_id,
   c.parent_inquiry_id,
+  c.table_source,
   c.booked_date,
   c.booked_date_min,
   c.length_of_stay,
@@ -158,6 +160,7 @@ fx_revenue as
     f.unit_id,
     f.inquiry_id,
     f.parent_inquiry_id,
+    f.table_source,
     f.length_of_stay,
     f.days_before_arrival,
     f.currency_code,
@@ -174,7 +177,7 @@ fx_revenue as
  FROM fact_booking_activity_buckets f
  LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = f.unit_id
  LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
- GROUP BY 1, 2, 3, 4, 5, 6, 7
+ GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 ),
 
 fx_financials as (
@@ -183,6 +186,7 @@ SELECT
   f.unit_id,
   f.inquiry_id,
   f.parent_inquiry_id,
+  f.table_source,
   f.length_of_stay,
   f.days_before_arrival,
   f.currency_code,
@@ -200,7 +204,7 @@ FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM {{source('flatbook','units')}}) u ON u.id = uc.unit_id
 LEFT JOIN fx_revenue f ON f.unit_id = uc.unit_id and to_date(f.date::date) = to_date(uc.date::date)
 WHERE f.date is not null
-GROUP BY 1, 2, 3, 4, 5, 6, 7
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 ),
 
 agg_revenue as
@@ -211,6 +215,7 @@ SELECT
   f.unit_id                                               as unit_id,
   f.inquiry_id                                            as inquiry_id,
   f.parent_inquiry_id                                     as parent_inquiry_id,
+  f.table_source                                          as table_source,
   f.length_of_stay                                        as length_of_stay,
   f.days_before_arrival                                   as days_before_arrival,
   nvl((f.str_booked * coalesce(c.us_exchange_rate,1)),0)  as str_booked,
@@ -233,6 +238,7 @@ SELECT
   u.unit_id                                       as unit_id,
   u.inquiry_id                                    as inquiry_id,
   u.parent_inquiry_id                             as parent_inquiry_id,
+  u.table_source                                  as table_source,
   u.length_of_stay                                as length_of_stay,
   u.days_before_arrival                           as days_before_arrival,
   0                                               as str_booked,
@@ -254,6 +260,7 @@ SELECT
   u.unit_id                                       as unit_id,
   u.inquiry_id                                    as inquiry_id,
   u.parent_inquiry_id                             as parent_inquiry_id,
+  u.table_source                                  as table_source,
   u.length_of_stay                                as length_of_stay,
   u.days_before_arrival                           as days_before_arrival,
   0                                               as str_booked,
@@ -274,6 +281,7 @@ SELECT
   unit_id,
   inquiry_id,
   parent_inquiry_id,
+  table_source,
   length_of_stay,
   days_before_arrival,
   sum(str_booked) as str_booked,
@@ -287,4 +295,4 @@ SELECT
   sum(cancellation_rev) as cancellation_rev
 -- ,sum(total_rev) as total_rev
 FROM agg_revenue
-GROUP BY 1, 2, 3, 4, 5, 6
+GROUP BY 1, 2, 3, 4, 5, 6, 7
