@@ -4,7 +4,7 @@ import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Any, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from python.iadb import utils
 
@@ -14,6 +14,8 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 @pytest.fixture(autouse=True)
 def config_environment(monkeypatch):
     monkeypatch.setenv("CONFIG_ENV", "dev")
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
+    monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
 
 
 @pytest.fixture
@@ -65,11 +67,67 @@ def seasonality_data():
 
 
 @pytest.fixture
+def combined_building_and_feature_data():
+    csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        parse_dates=[
+            "first_unit_live_date",
+            "latest_unit_live_date",
+            "first_unit_approx_dead_date",
+            "latest_unit_approx_dead_date",
+            "report_date",
+        ],
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def walkscore_data():
+    csv_filename = "sonder_building_walkscore_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def trulia_neighborhood_data():
+    csv_filename = "sonder_building_trulia_neighborhood_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def sonder_airbnb_review_data():
+    csv_filename = "sonder_building-bed-sleep_airbnb_ratings_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def sonder_building_feature_data():
+    csv_filename = "sonder_buildings_with_features_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
 def mocked_sonder_snowflake(mocker, monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
-    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
 
     mocker.patch("snowflake.connector.connect")
 
@@ -109,4 +167,15 @@ def s3_connection(monkeypatch):
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket=test_bucket_name)
+
+        def _put_dataframe_csv_to_s3(
+            prepared_data: pd.DataFrame, location: utils.S3Location
+        ) -> None:
+            csv_string = prepared_data.to_csv(index=False)
+            body = csv_string.encode("utf-8")
+            s3.put_object(Bucket=location.bucket, Key=location.key, Body=body)
+
+        # Bind method to s3 as a convenience
+        s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3
+
         yield s3

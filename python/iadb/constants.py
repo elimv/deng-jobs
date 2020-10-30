@@ -5,3 +5,7 @@ class Constants:
     sonder_building_aggregation_s3_key = (
         "investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv"
     )
+    sonder_combined_building_with_features_s3_key = (
+        "investment_analyst_database/sonder_forecasting/"
+        "sonder-building-bed-sleep-aggregation-with-additional-features.csv"
+    )
