@@ -43,6 +43,18 @@ sources:
       - name: step_instance_histories
       - name: steps
 
+  - name: salesforce
+    database: prod_repl
+    schema: salesforce
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: sales_view
+
   - name: netsuite_modeled
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: netsuite_modeled
