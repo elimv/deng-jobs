@@ -1,7 +1,7 @@
 ---
 staging:
     config_env: dev
-    target: prod_repl_dev
+    target: PROD_REPL_DEV
     target_schema_name: dashboards
     email_on_failure: False
     page_on_failure: False

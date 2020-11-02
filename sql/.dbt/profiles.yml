@@ -15,6 +15,17 @@ sonder-snowflake-db:
       schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
+    prod_repl_stage:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: prod_repl_stage
+      warehouse: data
+      schema: "{{ var('schema_name', 'core_data_models') }}"
+      threads: 4
+      client_session_keep_alive: True
     prod_repl_dev:
       type: snowflake
       account: yq44389.us-east-1

@@ -2,7 +2,7 @@
 staging:
     source_database: PROD_REPL
     source_schema: FLATBOOK_PUBLIC
-    dest_database: PROD_REPL_DEV
+    dest_database: PROD_REPL_STAGE
     dest_schema: FLATBOOK
     cdm_schema_name: CORE_DATA_MODELS
     dwh: DWH_DEV
