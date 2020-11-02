@@ -107,7 +107,7 @@ LEFT JOIN {{source('flatbook','units')}} u ON u.id = ltr.unit_id
 LEFT JOIN {{source('flatbook','cities')}} c ON ltr.city = c.name
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id AND lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON ltr.rental_site_id = r.id
-LEFT JOIN {{source('salesforce','sales_view')}} sv on sv.inquiry_id::varchar = ltr.id::varchar
+LEFT JOIN {{source('salesforce','sales_view')}} sv on sv.lease_inquiry_id::varchar = ltr.id::varchar
 LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
 ON ltr.id = ml.inquiry_id
 
