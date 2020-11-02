@@ -10,7 +10,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='PROD_WRITEREAD',
+                      role='DATA',
                       database='prod_repl',
                       schema='core_data_models')
 
@@ -227,6 +227,10 @@ table_names = [
     {
         'primary_table': 'FACT_BOOKING_ACTIVITY',
         'clustering_key': 'SNAPSHOT_DATE'
+    },
+    {
+        'primary_table': 'AGG_CITY_ECONOMICS_MONTHLY',
+        'clustering_key': 'SNAPSHOT_DATE,MONTH_DATE,CITY_ID'
     }
 ]
 

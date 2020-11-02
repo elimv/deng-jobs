@@ -35,5 +35,5 @@ group by
 having total_availability_t_0 > 3
   and total_availability_t_1 > 3
   and pickup_t_1 > 1
-order by pickup_t_1, target_date, building_id, br_count
+order by pickup_t_1 desc, target_date, building_id, br_count
 limit {{ ca1_limit }}

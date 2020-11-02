@@ -14,3 +14,7 @@ clean: delete_images delete_stopped_containers
 env-up:
 	docker build --build-arg GITHUB_TOKEN=$(GITHUB_TOKEN) -t deng-jobs:local .
 	docker run -it --rm -v ${HOME}/.aws:/root/.aws --env-file .env -w /app deng-jobs:local /bin/bash
+
+init:
+	pip install -r requirements-dev.txt
+	pre-commit install

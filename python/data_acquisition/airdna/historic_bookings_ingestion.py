@@ -31,7 +31,7 @@ SNOWFLAKE = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                             warehouse='data_etl',
                             database=dest_database,
                             account='yq44389.us-east-1',
-                            role='DWH_WRITEREAD')
+                            role='DATA')
 
 
 

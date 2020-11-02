@@ -15,7 +15,7 @@ DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                       password=os.environ['SNOWFLAKE_PASSWORD'],
                       warehouse='data_etl',
                       account='yq44389.us-east-1',
-                      role='DWH_WRITEREAD')
+                      role='DATA')
 
 demand360_s3_bucket = os.getenv('S3_BUCKET', None)
 assert demand360_s3_bucket is not None, 'S3 bucket cannot be none'

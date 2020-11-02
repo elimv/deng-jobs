@@ -12,7 +12,7 @@ CONTROLLER = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
                              password=os.environ['SNOWFLAKE_PASSWORD'],
                              warehouse='PROD_ETL',
                              account='yq44389.us-east-1',
-                             role='PROD_WRITEREAD',
+                             role='DATA',
                              database='prod_repl',
                              schema='dashboards')
 SCHEMA_PATH = 'pricing_corr_score/pricing_correlation_schema.json'

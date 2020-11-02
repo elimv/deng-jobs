@@ -1,9 +1,10 @@
-import pathlib
-from typing import Any, List, Optional, Tuple
-
+import boto3
+import moto
 import pandas as pd
+import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Any, List, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -45,6 +46,17 @@ def prepared_data():
 
 
 @pytest.fixture
+def aggregated_building_data():
+    csv_filename = "historical_sonder_building-bed-sleep_monthly_performance_results.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        parse_dates=["report_date"],
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
 def seasonality_data():
     df = pd.read_csv(RESOURCES_DIRECTORY / "seasonality_test_data.csv")
     return df.to_dict(orient="records")
@@ -55,6 +67,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
 
     mocker.patch("snowflake.connector.connect")
 
@@ -72,3 +85,19 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
+
+
+@pytest.fixture
+def s3_connection(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+    test_bucket_name = "test-bucket"
+    monkeypatch.setenv("S3_BUCKET", test_bucket_name)
+
+    with moto.mock_s3():
+        s3 = boto3.client("s3", region_name="us-east-1")
+        s3.create_bucket(Bucket=test_bucket_name)
+        yield s3
