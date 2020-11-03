@@ -1,8 +1,9 @@
 import io
-from typing import NamedTuple
-
+import os
 import pandas as pd
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
+from typing import NamedTuple
 
 
 class S3Location(NamedTuple):
@@ -30,3 +31,15 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
         bucket_name=destination.bucket,
         replace=True,
     )
+
+
+def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") -> SonderSnowflake:
+    sonder_snowflake = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        database=os.environ["SNOWFLAKE_DATABASE"],
+        warehouse=warehouse,
+        role=role,
+    )
+    return sonder_snowflake

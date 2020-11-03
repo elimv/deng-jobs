@@ -1,0 +1,120 @@
+configurations:
+  additional_data_sources:
+    - name: walkscore
+      query_name: "sonder walkscores"
+      join_on: building_id
+      columns_to_include:
+        - walk_score
+        - transit_score
+        - bike_score
+    - name: trulia
+      query_name: "sonder trulia neighborhood"
+      join_on: building_id
+      columns_to_include:
+        - trulia_neighborhood_id
+        - trulia_neighborhood
+    - name: airbnb_ratings
+      query_name: "sonder airbnb reviews aggregated by building-bed-sleep"
+      join_on: building_bed_sleep_id
+      columns_to_include:
+        - number_of_reviews
+        - rating_overall
+        - rating_communication
+        - rating_accuracy
+        - rating_cleanliness
+        - rating_checkin
+        - rating_location
+    - name: building_features
+      query_name: "sonder building features"
+      join_on: building_bed_sleep_id
+      columns_to_include:
+        - first_unit_live_date
+        - latest_unit_live_date
+        - first_unit_approx_dead_date
+        - latest_unit_approx_dead_date
+        - address
+        - latitude
+        - longitude
+        - pool
+        - gym
+        - outdoor_space
+        - bedrooms
+        - sleeps
+        - number_of_units
+  market_mapping:
+    Alexandria: Washington
+    Atlanta: Atlanta
+    Austin: Austin
+    Boston: Boston
+    Brookline: Boston
+    Chicago: Chicago
+    Dallas: Dallas
+    Denver: Denver
+    Detroit: Detroit
+    Dubai: Dubai
+    Dublin: Dublin
+    Houston: Houston
+    London: London
+    Miami: Miami
+    Miami Beach: Miami
+    Minneapolis: Minneapolis
+    Montreal: Montreal
+    Montréal: Montreal
+    Mountain View: San Francisco
+    Nashville: Nashville
+    New Orleans: New Orleans
+    New York: New York
+    North Pole: North Pole
+    Oakland: San Francisco
+    Orlando: Orlando
+    Philadelphia: Philadelphia
+    Phoenix: Phoenix
+    Roma: Rome
+    Roxbury Crossing: Boston
+    San Antonio: San Antonio
+    San Diego: San Diego
+    San Francisco: San Francisco
+    San Jose: San Francisco
+    Savannah: Savannah
+    Scottsdale: Phoenix
+    Tempe: Phoenix
+    Toronto: Toronto
+    Vancouver: Vancouver
+    Washington: Washington
+    Wilton Manors: Fort Lauderdale
+  output_columns:
+    - building_bed_sleep_id
+    - market
+    - address
+    - trulia_neighborhood
+    - trulia_neighborhood_id
+    - city
+    - latitude
+    - longitude
+    - number_of_units
+    - bedrooms
+    - sleeps
+    - first_unit_live_date
+    - latest_unit_live_date
+    - first_unit_approx_dead_date
+    - latest_unit_approx_dead_date
+    - pool
+    - gym
+    - outdoor_space
+    - report_date
+    - ttm_revenue
+    - ttm_bookable_days
+    - ttm_booked_days
+    - ttm_occupancy
+    - ttm_revpar
+    - ttm_adjusted_revpar
+    - number_of_reviews
+    - rating_overall
+    - rating_communication
+    - rating_accuracy
+    - rating_cleanliness
+    - rating_checkin
+    - rating_location
+    - walk_score
+    - transit_score
+    - bike_score

@@ -8,7 +8,7 @@ from typing import Any, Dict, Iterable, List, Tuple
 
 from python.iadb import queries
 from python.iadb.constants import Constants
-from python.iadb.utils import S3Location, push_to_s3
+from python.iadb.utils import S3Location, get_sonder_snowflake_connection, push_to_s3
 
 RAMP_INDICES = [
     0.720,
@@ -31,6 +31,7 @@ RAMP_INDICES = [
 COLUMNS_TO_RETURN = [
     "unit_id",
     "month_date",
+    "building_id",
     "building_bed_sleep_id",
     "city",
     "bedroom_count",
@@ -41,18 +42,6 @@ COLUMNS_TO_RETURN = [
     "official_str_ttm",
     "official_bookable_days_ttm",
 ]
-
-
-def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") -> SonderSnowflake:
-    sonder_snowflake = SonderSnowflake(
-        user=os.environ["SNOWFLAKE_USER"],
-        password=os.environ["SNOWFLAKE_PASSWORD"],
-        account=os.environ["SNOWFLAKE_ACCOUNT"],
-        database=os.environ["SNOWFLAKE_DATABASE"],
-        warehouse=warehouse,
-        role=role,
-    )
-    return sonder_snowflake
 
 
 def get_sonder_historical_monthly_performance(

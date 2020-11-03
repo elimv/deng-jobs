@@ -4,14 +4,24 @@ import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Any, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+from python.iadb import utils
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
+@pytest.fixture
+def test_bucket_name():
+    return "test-bucket"
+
+
 @pytest.fixture(autouse=True)
-def config_environment(monkeypatch):
+def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("CONFIG_ENV", "dev")
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
+    monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
+    monkeypatch.setenv("S3_BUCKET", test_bucket_name)
 
 
 @pytest.fixture
@@ -63,41 +73,110 @@ def seasonality_data():
 
 
 @pytest.fixture
+def combined_building_and_feature_data():
+    csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        parse_dates=[
+            "first_unit_live_date",
+            "latest_unit_live_date",
+            "first_unit_approx_dead_date",
+            "latest_unit_approx_dead_date",
+            "report_date",
+        ],
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def walkscore_data():
+    csv_filename = "sonder_building_walkscore_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def trulia_neighborhood_data():
+    csv_filename = "sonder_building_trulia_neighborhood_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def sonder_airbnb_review_data():
+    csv_filename = "sonder_building-bed-sleep_airbnb_ratings_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
+def sonder_building_feature_data():
+    csv_filename = "sonder_buildings_with_features_data.csv"
+    df = pd.read_csv(
+        RESOURCES_DIRECTORY / csv_filename,
+        comment="#",
+    )
+    return df
+
+
+@pytest.fixture
 def mocked_sonder_snowflake(mocker, monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
-    monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
 
     mocker.patch("snowflake.connector.connect")
 
     sonder_snowflake = SonderSnowflake()
 
+    registered_queries: Dict[str, pd.DataFrame] = {}
+
+    def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
+        return registered_queries[query]
+
     def register_query_result(
         *,
+        query: str,
         df: Optional[pd.DataFrame] = None,
         column_names: Optional[List[str]] = None,
         row_data: Optional[List[Tuple[Any, ...]]] = None
     ):
         if df is None:
             df = pd.DataFrame(data=row_data, columns=column_names)
-        mocker.patch("pandas.read_sql_query", return_value=df)
+        registered_queries[query] = df
+        mocker.patch("pandas.read_sql_query", side_effect=_side_effect)
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
 
 
 @pytest.fixture
-def s3_connection(monkeypatch):
+def s3_connection(monkeypatch, test_bucket_name):
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
     monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
 
-    test_bucket_name = "test-bucket"
-    monkeypatch.setenv("S3_BUCKET", test_bucket_name)
-
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket=test_bucket_name)
+
+        def _put_dataframe_csv_to_s3(prepared_data: pd.DataFrame, *, bucket: str, key: str) -> None:
+            csv_string = prepared_data.to_csv(index=False)
+            body = csv_string.encode("utf-8")
+            s3.put_object(Bucket=bucket, Key=key, Body=body)
+
+        # Bind method to s3 as a convenience
+        s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3
+
         yield s3
