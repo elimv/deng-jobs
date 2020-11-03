@@ -43,8 +43,11 @@ SELECT
     str.state,
     str.state as state_derived,
     str.rental_site_id,
-    r.name as rental_site_name,
-    str.source as booking_mode,
+    case when coalesce(str.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
+         else r.name end as rental_site_name,
+    case when coalesce(str.rental_site_id,0) in (0,9,19) and (str.source ilike 'manual' or str.source is null)  and sv.inquiry_id is null then 'manual_get'
+         when coalesce(str.rental_site_id,0) in (0,9,19) and (str.source ilike 'manual' or str.source is null)  and sv.inquiry_id is not null then 'manual_inbound'
+    else str.source end as booking_mode ,  
     case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
     'inquiries' as table_source,
@@ -56,6 +59,7 @@ LEFT JOIN {{source('flatbook','cities')}} c ON u.city_id = c.id
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id and lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON str.rental_site_id = r.id
 LEFT JOIN dead_inquiry di ON di.inquiry_id=str.id
+LEFT JOIN {{source('salesforce','sales_view')}} sv on sv.inquiry_id::varchar = str.id::varchar
 WHERE c.name not ilike 'north pole'
 
 {% if is_incremental() %}
@@ -90,8 +94,11 @@ SELECT
          when ltr.state in ('pending') then 'on_hold'
          else ltr.state end as state_derived,
     ltr.rental_site_id,
-    r.name as rental_site_name,
-    ltr.booking_mode,
+    case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
+         else r.name end as rental_site_name,
+    case when coalesce(ltr.rental_site_id,0) in (0,9,19) and (ltr.booking_mode ilike 'manual' or ltr.booking_mode is null) and sv.inquiry_id is null then 'manual_get'
+         when coalesce(ltr.rental_site_id,0) in (0,9,19) and (ltr.booking_mode ilike 'manual' or ltr.booking_mode is null) and sv.inquiry_id is not null then 'manual_inbound'
+    else ltr.booking_mode end as booking_mode,
     ltr.category as inquiry_type,
     'lease_inquiries' as table_source
 
@@ -100,6 +107,7 @@ LEFT JOIN {{source('flatbook','units')}} u ON u.id = ltr.unit_id
 LEFT JOIN {{source('flatbook','cities')}} c ON ltr.city = c.name
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id AND lower(b._fivetran_deleted) = 'false' --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON ltr.rental_site_id = r.id
+LEFT JOIN {{source('salesforce','sales_view')}} sv on sv.lease_inquiry_id::varchar = ltr.id::varchar
 LEFT JOIN prod_repl.netsuite_modeled.fact_lease_inquiries ml
 ON ltr.id = ml.inquiry_id
 
