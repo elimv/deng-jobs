@@ -24,6 +24,7 @@ aggregation_table as (
     u.city,
     u.city_id,
     b.internal_ref as internal_ref,
+    b.id || u.br_count as segment_code,
     u.br_count,
     count(u.unit_id) as unit_count,
     sum(u.occupancy_t_0) as total_occupancy_t_0,
@@ -34,7 +35,7 @@ aggregation_table as (
       join flatbook.buildings b on u.building_id = b.id
     and b.load_date = (select freshness from building_load_date)
   where 1=1
-  group by 6, 2, 3, 5, 4, 7, 1
+  group by 6, 2, 3, 5, 4, 7, 1, 8
 ),
 
 occ_pickup as (
@@ -53,6 +54,7 @@ occ_pickup as (
   from aggregation_table
   where target_date <= '2020-12-31'
     and br_count in (0,1,2,3,4,5)
+    and segment_code in (12641,14211,13252,12141) -- segments removed from automation i.e. https://app.asana.com/0/1194747733560740/1199077746987565/f
 ),
 
 pickup_overview as (
