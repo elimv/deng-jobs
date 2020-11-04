@@ -1,0 +1,22 @@
+[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+
+[dev-packages]
+
+[packages]
+dbt-postgres = "*"
+dbt-snowflake = "*"
+jsonschema = "==3.0.2"
+pandas = "*"
+numpy = "*"
+scipy = "*"
+xlrd = "*"
+click = "*"
+tabulate = "*"
+dengbase = {git = "https://github.com/Flatbook/deng-base.git", ref = "master"}
+requests = "<2.23.0"
+
+[requires]
+python_version = "3.7"
