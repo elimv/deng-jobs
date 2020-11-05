@@ -5,7 +5,9 @@ pandas
 numpy
 scipy
 xlrd
+pyyaml
 click
+jinja2
 tabulate
 git+https://github.com/Flatbook/deng-base.git@master#egg=dengbase
 requests<2.23.0 # dbt conflict
