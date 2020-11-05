@@ -6,6 +6,13 @@ from python.iadb import augment_sonder_building_bed_sleep_data as combine_buildi
 from python.iadb import queries, utils
 
 
+@pytest.fixture(autouse=True)
+def set_current_utc_time(mocker, createdon_datetime):
+    mocker.patch.object(
+        combine_buildings, "get_current_utc_datetime", return_value=createdon_datetime
+    )
+
+
 @pytest.fixture
 def mocked_database(
     mocked_sonder_snowflake,
@@ -62,6 +69,7 @@ def test_end_to_end(
             "first_unit_approx_dead_date",
             "latest_unit_approx_dead_date",
             "report_date",
+            "createdon",
         ],
     )
 
@@ -109,6 +117,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
             "first_unit_approx_dead_date",
             "latest_unit_approx_dead_date",
             "report_date",
+            "createdon",
         ],
     )
 
@@ -170,6 +179,7 @@ def test_end_to_end_save_local(
             "first_unit_approx_dead_date",
             "latest_unit_approx_dead_date",
             "report_date",
+            "createdon",
         ],
     )
     pd.testing.assert_frame_equal(written_df, combined_building_and_feature_data)
@@ -214,6 +224,7 @@ def test_end_to_end_read_and_save_local(
             "first_unit_approx_dead_date",
             "latest_unit_approx_dead_date",
             "report_date",
+            "createdon",
         ],
     )
     pd.testing.assert_frame_equal(written_df, combined_building_and_feature_data)

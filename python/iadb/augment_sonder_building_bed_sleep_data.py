@@ -1,5 +1,4 @@
 import click
-import datetime
 import os
 import pandas as pd
 import yaml
@@ -10,7 +9,13 @@ from typing import Any, Dict, List
 
 from python.iadb import queries
 from python.iadb.constants import Constants
-from python.iadb.utils import S3Location, get_sonder_snowflake_connection, pull_from_s3, push_to_s3
+from python.iadb.utils import (
+    S3Location,
+    get_current_utc_datetime,
+    get_sonder_snowflake_connection,
+    pull_from_s3,
+    push_to_s3,
+)
 
 CONFIGURATION_PATH = (
     Path(__file__).parent / "augment_sonder_building_bed_sleep_data_configurations.yaml"
@@ -207,7 +212,7 @@ def _augment_building_data(
     combined_df["poi_score"] = None
 
     # Create created-on column
-    combined_df["createdon"] = datetime.datetime.utcnow()
+    combined_df["createdon"] = get_current_utc_datetime()
 
     # Clean up dataframe
     combined_df = combined_df[configurations["output_columns"]]

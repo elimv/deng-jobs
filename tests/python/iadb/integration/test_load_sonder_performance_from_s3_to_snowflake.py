@@ -50,9 +50,7 @@ def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
     assert len(calls) == 1
     args, kwargs = calls[0]
     sql = args[0]
-    assert re.match(
-        r"^\s*copy into test-snowflake-database\.ia_forecasting\.sonder_forecasting", sql
-    )
+    assert re.match(r"^\s*copy into test-iadb\.ia_forecasting\.sonder_forecasting", sql)
     assert re.search(
         rf"from\s*'s3://{test_bucket_name}/"
         rf"investment_analyst_database/sonder_forecasting/"
