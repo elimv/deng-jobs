@@ -12,7 +12,8 @@
     , coalesce(uc.unit_id,ueh.unit_id) as unit_id
     , ueh.tx_type
     , 'booking' as category
-    , ueh.subcategory
+    ,case when i.state = 'dead' then 'cancellation revenue'
+          else ueh.subcategory end as subcategory
     , ueh.title
     , case when i.state = 'dead' and datediff('day',i.check_in_dt, i.check_out_dt) > 0 then ueh.amount_native/datediff('day',i.check_in_dt, i.check_out_dt)
            else ueh.amount_native end as amount_local
