@@ -118,3 +118,6 @@ configurations:
     - walk_score
     - transit_score
     - bike_score
+    - restaurant_score
+    - poi_score
+    - createdon

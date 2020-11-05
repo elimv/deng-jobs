@@ -1,4 +1,5 @@
 import click
+import datetime
 import os
 import pandas as pd
 import yaml
@@ -198,8 +199,17 @@ def _augment_building_data(
     finally:
         sonder_snowflake.close()
 
-    # Clean up dataframe
+    # Create market column from city-to-market mapping
     combined_df["market"] = combined_df["city"].map(configurations["market_mapping"])
+
+    # Add empty columns present in the database
+    combined_df["restaurant_score"] = None
+    combined_df["poi_score"] = None
+
+    # Create created-on column
+    combined_df["createdon"] = datetime.datetime.utcnow()
+
+    # Clean up dataframe
     combined_df = combined_df[configurations["output_columns"]]
 
     return combined_df
