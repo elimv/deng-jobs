@@ -4,7 +4,7 @@ staging:
     config_env: dev
     email_on_failure: False
     prod_repl_db: PROD_REPL
-    prod_repl_stage_db: PROD_REPL_DEV
+    prod_repl_stage_db: PROD_REPL_STAGE
 
 production:
     page_on_failure: True
