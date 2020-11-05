@@ -34,7 +34,20 @@ WITH  contract as -- This block of code finds only the most recent rent contract
     JOIN {{source('panorama_public', 'step_instances')}} si ON pi.id = si.pipeline_instance_id                 
     JOIN {{source('panorama_public', 'step_instance_histories')}} sih ON si.id = sih.step_instance_id                  
     JOIN {{source('panorama_public', 'steps')}} st ON st.id = si.step_id and upper(st.name)='TRIAGE'                 
-    group by 1)               
+    group by 1),  
+
+  deal as 
+  (select 
+    unit_id,
+    lead_id as deal_id 
+    from (select unit_id,
+          lead_id,
+          created_at,
+          updated_at,
+          row_number() over (partition by unit_id order by updated_at desc) rk
+          from {{source('flatbook_public', 'unit_leads')}}
+        )
+    where rk=1)             
 
 
 SELECT
@@ -79,7 +92,8 @@ SELECT
        u.updated_at::timestamp_ntz as updated_at,
        coalesce(u.MIN_NIGHT_STAY_OVERRIDE,2) as MIN_LENGTH_OF_STAY,
        coalesce(u.MAX_NIGHT_STAY_OVERRIDE,365) as MAX_LENGTH_OF_STAY,
-       onboarding_start_date 
+       onboarding_start_date,
+       deal_id 
 FROM {{source('flatbook_public', 'units')}} u
 LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
@@ -88,6 +102,7 @@ LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id
 LEFT JOIN contract co ON co.unit_id = u.id AND update_order = 1
 LEFT JOIN dead d on d.auditable_id = u.id
 LEFT JOIN onboarding o on o.id=u.id
+LEFT JOIN deal l on l.unit_id=u.id
 WHERE c.name not ilike 'north pole'
 
 
