@@ -19,14 +19,18 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/aggregate_sonder_monthly_performance_by_building_bed_sleep.py"'
     - task_name: augment_sonder_building_bed_sleep_data
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/augment_sonder_building_bed_sleep_data.py"'
+    - task_name: load_sonder_performance_from_s3_to_snowflake
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/load_sonder_performance_from_s3_to_snowflake.py"'
   execution_order:
     - compute_historical_sonder_unit_monthly_performance >> aggregate_sonder_monthly_performance_by_building-bed-sleep
     - aggregate_sonder_monthly_performance_by_building-bed-sleep >> augment_sonder_building_bed_sleep_data
+    - load_sonder_performance_from_s3_to_snowflake >> augment_sonder_building_bed_sleep_data
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - SNOWFLAKE_DATABASE: {{ env.database }}
+    - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
     - CONFIG_ENV: {{ env.config_env }}
     - S3_BUCKET: {{ env.s3_bucket }}
     - AIRDNA_SCHEMA: {{ env.airdna_schema }}
