@@ -45,8 +45,8 @@ SELECT
     str.rental_site_id,
     case when coalesce(str.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
-    case when coalesce(str.rental_site_id,0) in (0,9,19) and (str.source ilike 'manual' or str.source is null)  and sv.inquiry_id is null then 'manual_get'
-         when coalesce(str.rental_site_id,0) in (0,9,19) and (str.source ilike 'manual' or str.source is null)  and sv.inquiry_id is not null then 'manual_inbound'
+    case when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is null then 'manual_cgs'
+         when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is not null then 'manual_inbound'
     else str.source end as booking_mode ,  
     case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
@@ -96,8 +96,8 @@ SELECT
     ltr.rental_site_id,
     case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
-    case when coalesce(ltr.rental_site_id,0) in (0,9,19) and (ltr.booking_mode ilike 'manual' or ltr.booking_mode is null) and sv.inquiry_id is null then 'manual_get'
-         when coalesce(ltr.rental_site_id,0) in (0,9,19) and (ltr.booking_mode ilike 'manual' or ltr.booking_mode is null) and sv.inquiry_id is not null then 'manual_inbound'
+    case when coalesce(ltr.rental_site_id,0) in (0,9,19) and coalesce(ltr.booking_mode,'manual')='manual' and sv.lease_inquiry_id is null then 'manual_cgs'
+         when coalesce(ltr.rental_site_id,0) in (0,9,19) and coalesce(ltr.booking_mode,'manual')='manual' and sv.lease_inquiry_id is not null then 'manual_inbound'
     else ltr.booking_mode end as booking_mode,
     ltr.category as inquiry_type,
     'lease_inquiries' as table_source
