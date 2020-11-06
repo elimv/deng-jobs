@@ -27,7 +27,7 @@ WITH  contract as -- This block of code finds only the most recent rent contract
   onboarding as
   (select u.id,                 
     TO_DATE(min(case when upper(sih.state) = 'IDLE' then sih.created_at::timestamp_ntz else null end)) as onboarding_start_date             
-    from {{source('flatbook_public', 'units')}} u  
+    from {{source('flatbook', 'units')}} u  
     JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id  and c.name not ilike 'north pole'              
     JOIN {{source('panorama_public', 'spaces')}} ds on ds.flatbook_id=u.id and upper(ds.type)='UNIT'               
     JOIN {{source('panorama_public', 'pipeline_instances')}} pi ON ds.id = pi.space_id                 
@@ -45,7 +45,7 @@ WITH  contract as -- This block of code finds only the most recent rent contract
           created_at,
           updated_at,
           row_number() over (partition by unit_id order by updated_at desc) rk
-          from {{source('flatbook_public', 'unit_leads')}}
+          from {{source('flatbook', 'unit_leads')}}
         )
     where rk=1)             
 
@@ -94,8 +94,8 @@ SELECT
        coalesce(u.MAX_NIGHT_STAY_OVERRIDE,365) as MAX_LENGTH_OF_STAY,
        onboarding_start_date,
        deal_id 
-FROM {{source('flatbook_public', 'units')}} u
-LEFT JOIN {{source('flatbook_public', 'buildings')}} b on u.building_id = b.id --buildings table not available in prod_repl.flatbook
+FROM {{source('flatbook', 'units')}} u
+LEFT JOIN {{source('flatbook', 'buildings')}} b on u.building_id = b.id
 LEFT JOIN {{source('flatbook', 'cities')}} c on u.city_id = c.id
 LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 LEFT JOIN {{ source('flatbook', 'sources') }} s on u.source_id = s.id

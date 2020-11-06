@@ -109,6 +109,8 @@ sources:
       - name: booking_pricings
       - name: booking_refunds
       - name: flex_lease_inquiries
+      - name: unit_leads
+      - name: buildings
 
   - name: flatbook_public
     database: prod_repl
