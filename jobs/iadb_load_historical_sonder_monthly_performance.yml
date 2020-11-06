@@ -24,7 +24,7 @@ dag:
   execution_order:
     - compute_historical_sonder_unit_monthly_performance >> aggregate_sonder_monthly_performance_by_building-bed-sleep
     - aggregate_sonder_monthly_performance_by_building-bed-sleep >> augment_sonder_building_bed_sleep_data
-    - load_sonder_performance_from_s3_to_snowflake >> augment_sonder_building_bed_sleep_data
+    - augment_sonder_building_bed_sleep_data >> load_sonder_performance_from_s3_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
