@@ -58,6 +58,7 @@ revenue_total as (
     GROUP BY 1,2
 )
 
+
 SELECT
     fi.inquiry_id
     ,fi.inquiry_dt
@@ -72,15 +73,12 @@ SELECT
     ,fi.check_in_dt
     ,fi.check_out_dt
     ,fi.length_of_stay
-    ,fi.days_before_arrival
     ,fi.booking_id
     ,fi.booked_at
     ,fi.updated_at
     ,fi.cancelled_date
     ,fi.state
     ,fi.state_derived
-    ,fi.payment_plan_present
-    ,fi.lts_no_shuffling
     ,fi.rental_site_id
     ,fi.rental_site_name
     ,fi.booking_mode
@@ -99,6 +97,7 @@ SELECT
     ,coalesce(rev.total_rev,0) as total_rev
     ,coalesce(rev.room_rev,0) as room_rev
     ,coalesce(rev.net_rev,0) as net_rev
+    ,fi.days_before_arrival
 FROM {{ref('fact_inquiry_stage')}} fi 
 LEFT JOIN revenue_total rev on rev.inquiry_id = fi.inquiry_id and rev.table_source = fi.table_source
 
