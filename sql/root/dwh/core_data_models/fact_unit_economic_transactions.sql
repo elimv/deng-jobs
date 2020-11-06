@@ -23,11 +23,12 @@
     , ueh.is_lac
     , ueh.asset_type
     , ueh.updated_at
+    , FALSE as payment_plan_present
     , case when i.state = 'dead' and datediff('day',i.check_in_dt, i.check_out_dt) > 0 then ueh.amount_usd/datediff('day',i.check_in_dt, i.check_out_dt)
            else ueh.amount_usd end as amount_usd
-  ,CASE WHEN ueh.inquiry_type = 'booking' then 'inquiries'
-        WHEN ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
-        ,TRUE as let_data  
+    , case when ueh.inquiry_type = 'booking' then 'inquiries'
+           when ueh.inquiry_type = 'guest lease' then 'lease_inquiries' end as table_source
+    ,TRUE as let_data
 
   FROM prod_repl.core_data_models.unit_economic_transactions_history_snapshot ueh
   LEFT JOIN {{ref('dim_unit_calendar_daily')}} uc on ueh.inquiry_id=uc.date_status_id and ueh.date=uc.date and uc.date_status<>'internal_hold'
@@ -70,7 +71,8 @@
     , f.inquiry_id as inquiry_id
     , FALSE as is_lac
     , 'NA' as asset_type
-    , f.updated_at::timestamp_ntz
+    , f.updated_at::timestamp_ntz as updated_at
+    , f.payment_plan_present
     , f.daily_charge_usd as amount_usd
     , f.table_source
     , FALSE as let_data
@@ -107,6 +109,7 @@
     , FALSE as is_lac
     , 'NA' as asset_type
     , l.updated_at
+    , l.payment_plan_present
     , l.daily_charge_usd as amount_usd
     , l.table_source
     , FALSE as let_data

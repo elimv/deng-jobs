@@ -42,6 +42,7 @@ SELECT
     di.dead_date as cancelled_date,
     str.state,
     str.state as state_derived,
+    str.lts_no_shuffling,
     str.rental_site_id,
     case when coalesce(str.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
@@ -93,6 +94,7 @@ SELECT
     case when ltr.state in ('rented', 'completed') then 'booked'
          when ltr.state in ('pending') then 'on_hold'
          else ltr.state end as state_derived,
+    null as lts_no_shuffling,
     ltr.rental_site_id,
     case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
@@ -141,6 +143,7 @@ SELECT
     str.cancelled_date,
     str.state,
     str.state_derived,
+    str.lts_no_shuffling,
     str.rental_site_id,
     str.rental_site_name,
     str.booking_mode,
@@ -178,6 +181,7 @@ GROUP BY 1,2
 
 SELECT
      base.*
+    ,frev.payment_plan_present
     ,revenue.total_local
     ,revenue.taxes_local
     ,revenue.cleaning_local
@@ -188,6 +192,4 @@ SELECT
     ,revenue.hospitality_discount_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
-
-
-
+LEFT JOIN {{ref('fact_revenue')}} frev ON base.inquiry_id = frev.inquiry_id and base.table_source = frev.table_source
