@@ -121,6 +121,8 @@ sources:
       - name: booking_pricings
       - name: booking_refunds
       - name: flex_lease_inquiries
+      - name: unit_leads
+      - name: buildings
 
   - name: flatbook_public
     database: prod_repl
@@ -200,6 +202,7 @@ sources:
       - name: revenue_payable_invoices
         identifier: revenue_payable_invoices
       - name: units
+      - name: unit_leads
 
 
   - name: netsuite
