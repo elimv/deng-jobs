@@ -1,3 +1,4 @@
+import datetime
 import io
 import os
 import pandas as pd
@@ -43,3 +44,8 @@ def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") 
         role=role,
     )
     return sonder_snowflake
+
+
+def get_current_utc_datetime() -> datetime.datetime:
+    """Get datetime in UTC to be used for specifying when dataset is created"""
+    return datetime.datetime.utcnow()

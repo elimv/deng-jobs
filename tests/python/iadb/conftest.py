@@ -1,12 +1,11 @@
 import boto3
+import datetime
 import moto
 import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Any, Dict, List, Optional, Tuple
-
-from python.iadb import utils
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -16,12 +15,19 @@ def test_bucket_name():
     return "test-bucket"
 
 
+@pytest.fixture
+def createdon_datetime():
+    createdon_datetime = datetime.datetime(year=2020, month=11, day=5, hour=14, minute=49, second=5)
+    return createdon_datetime
+
+
 @pytest.fixture(autouse=True)
 def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("CONFIG_ENV", "dev")
     monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
     monkeypatch.setenv("S3_BUCKET", test_bucket_name)
+    monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", "test-iadb")
 
 
 @pytest.fixture
@@ -73,7 +79,7 @@ def seasonality_data():
 
 
 @pytest.fixture
-def combined_building_and_feature_data():
+def combined_building_and_feature_data(createdon_datetime):
     csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
@@ -83,9 +89,11 @@ def combined_building_and_feature_data():
             "first_unit_approx_dead_date",
             "latest_unit_approx_dead_date",
             "report_date",
+            "createdon",
         ],
         comment="#",
     )
+    df["createdon"] = createdon_datetime
     return df
 
 

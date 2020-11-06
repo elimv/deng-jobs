@@ -61,6 +61,8 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
         , IFNULL(monthly_unit_economics.st_booked_days, 0) AS booked_days
         , IFNULL(monthly_unit_economics.st_available_days, 0) AS bookable_days
         , COALESCE(monthly_unit_economics.str_total, 0) AS str_monthly_revenue_usd
+--         , COALESCE(monthly_unit_economics.str_total_local, 0) AS str_monthly_revenue_local
+--         , monthly_unit_economics.currency AS local_currency
     FROM
         {configurations["database"]}.core_data_models.dim_unit AS units
         JOIN unit_date_windows
