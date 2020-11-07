@@ -16,6 +16,7 @@ dead_units as (
       and u.life_status = 'dead'
     group by 1),
 
+
 reservation_dates as (
     SELECT
       unit_id
@@ -24,39 +25,19 @@ reservation_dates as (
     FROM {{ref('fact_inquiry_stage')}}
     WHERE state_derived='booked'
     GROUP BY 1),
-
-inquiry_revenue as (
-SELECT
-    inquiry_id
-    ,table_source
-    ,payment_plan_present
-    ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
-    ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
-    ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
-    ,sum(case when trim(lower(item_type)) ilike ('%cleaning%') then charge_local else 0 end) as cleaning_local
-    ,sum(case when (trim(lower(item_type)) in ('corporate housing - leasing - parking','corporate housing - leasing - pet fee','student leasing - partnership - incidental revenue','student leasing - leasing - pet fee','food and beverage','utilities','damage','parking','additional charge - damages - furniture & fixture','additional charge - shipping','additional charge - damages - unit','additional charge - damages - building','additional charge - lost keys','additional charge - towels/linens','corporate housing - partnership - parking revenue','student long term - leasing - incidental','corporate housing - leasing - incidental')
-            or trim(lower(item_type)) like ('%additional charge%')) then charge_local else 0 end) as incidentals_local
-    ,sum(case when trim(lower(item_type)) in ('channel commission','channel transaction fee (long term)', 'channel transaction fee') then charge_local*-1 else 0 end) as channel_commission_local
-    ,sum(case when trim(lower(item_type)) in ('discount','member discount','price match','promotional discount','length of stay discount') then charge_local*-1 else 0 end) as discounts_local
-    ,sum(case when trim(lower(item_type)) in ('hospitality discount') then charge_local*-1 else 0 end) as hospitality_discount_local
-FROM {{ref('fact_revenue')}}
-GROUP BY 1,2,3
-),
-
+   
 reservations as (
     SELECT
-      i.inquiry_id
-    , i.unit_id
-    , i.inquiry_type
-    , i.table_source
-    , i.state_derived
-    , i.check_in_dt
-    , i.check_out_dt
-    , i.length_of_stay
-    , ir.payment_plan_present
-    , row_number() over (partition by i.inquiry_id, i.table_source order by i.updated_at desc) as row_num
-    FROM {{ref('fact_inquiry_stage')}} i
-    LEFT JOIN inquiry_revenue ir ON ir.inquiry_id = i.inquiry_id and ir.table_source = i.table_source),
+      inquiry_id
+    , unit_id
+    , inquiry_type
+    , table_source
+    , state_derived
+    , check_in_dt
+    , check_out_dt
+    , length_of_stay
+    , row_number() over (partition by inquiry_id, table_source order by updated_at desc) as row_num
+    FROM {{ref('fact_inquiry_stage')}}),
 
 internal_holds as (
     SELECT
@@ -105,7 +86,6 @@ SELECT DISTINCT
     ,'no stay') as length_of_stay
   , COALESCE (r.table_source,ih.status,'Not Applicable') as table_source
   , u.corporate_sales_booking
-  , r.payment_plan_present
 
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_checkout, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit')}} u 
@@ -131,10 +111,9 @@ primary_key
 ,inquiry_type
 ,length_of_stay
 ,table_source
-,corporate_sales_booking
-,payment_plan_present
+,corporate_sales_booking     
 FROM base_calendar
-GROUP BY 1,2,3,4,5,7,8,9,10,11)
+GROUP BY 1,2,3,4,5,7,8,9,10)
 
 select
 sd.*

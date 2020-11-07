@@ -68,7 +68,6 @@ concat(fb.line_item_id, fb.inquiry_id, to_date(pw.price_dt)) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.payment_plan_present
 ,fb.charge_local * pw.price_weight as daily_charge_local
 ,fb.payment_local * pw.price_weight as daily_payment_local
 ,pw.price_dt as date
@@ -96,7 +95,6 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.payment_plan_present
 ,fb.charge_local/ datediff('day',pw.check_in_dt, pw.check_out_dt) as daily_charge_local
 ,fb.payment_local/ datediff('day',pw.check_in_dt,pw.check_out_dt) as daily_payment_local
 ,d.date
@@ -126,7 +124,6 @@ concat(fb.line_item_id, fb.inquiry_id, d.date) as primary_key
 ,fb.table_source
 ,fb.refund_state 
 ,pw.state as inquiry_state
-,fb.payment_plan_present
 ,fb.charge_local
 ,fb.payment_local
 ,d.date
@@ -156,7 +153,6 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.table_source
 ,l.refund_state 
 ,l.state as inquiry_state
-,i.payment_plan_present
 ,l.daily_rate as charge_local
 ,case when d.date > current_date then 0
       else l.daily_rate end as payment_local
@@ -185,7 +181,6 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.table_source
 ,l.refund_state 
 ,l.state as inquiry_state
-,i.payment_plan_present
 ,l.daily_rate as charge_local
 ,case when d.date > current_date then 0
       else l.daily_rate end as payment_local
@@ -215,7 +210,6 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.table_source
 ,l.refund_state 
 ,l.state as inquiry_state
-,i.payment_plan_present
 ,l.daily_rate as charge_local
 ,case when d.date > current_date then 0
       else l.daily_rate end as payment_local
@@ -244,7 +238,6 @@ concat(l.line_item_id, l.inquiry_id, d.date) as primary_key
 ,l.table_source
 ,l.refund_state 
 ,l.state as inquiry_state
-,i.payment_plan_present
 ,l.daily_rate as charge_local
 ,case when d.date > current_date then 0
       else l.daily_rate end as payment_local
@@ -275,7 +268,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.base_local_adj,0) - coalesce(i.base_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.base_local_adj,0) - coalesce(i.base_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -287,7 +279,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -312,7 +303,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -324,7 +314,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -349,7 +338,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -361,7 +349,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -386,7 +373,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -398,7 +384,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -423,7 +408,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -435,7 +419,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -460,7 +443,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -472,7 +454,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -497,7 +478,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_charge_local
   ,(coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0))/datediff('day',i.check_in_dt,i.check_out_dt) as daily_payment_local
   ,d.date
@@ -509,7 +489,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -534,7 +513,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.base_local_adj,0) - coalesce(i.base_local,0)) as daily_charge_local
   ,(coalesce(i.base_local_adj,0) - coalesce(i.base_local,0)) as daily_payment_local
   ,d.date
@@ -546,7 +524,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -570,7 +547,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0)) as daily_charge_local
   ,(coalesce(i.taxes_local_adj,0) - coalesce(i.taxes_local,0)) as daily_payment_local
   ,d.date
@@ -582,7 +558,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -606,7 +581,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0)) as daily_charge_local
   ,(coalesce(i.cleaning_local_adj,0) - coalesce(i.cleaning_local,0)) as daily_payment_local
   ,d.date
@@ -618,7 +592,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -642,7 +615,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0)) as daily_charge_local
   ,(coalesce(i.channel_commission_local_adj*-1,0) - coalesce(i.channel_commission_local*-1,0)) as daily_payment_local
   ,d.date
@@ -654,7 +626,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -678,7 +649,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0)) as daily_charge_local
   ,(coalesce(i.discounts_local_adj*-1,0) - coalesce(i.discounts_local*-1,0)) as daily_payment_local
   ,d.date
@@ -690,7 +660,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -714,7 +683,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_charge_local
   ,(coalesce(i.hospitality_discount_local_adj*-1,0) - coalesce(i.hospitality_discount_local*-1,0)) as daily_payment_local
   ,d.date
@@ -726,7 +694,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
@@ -750,7 +717,6 @@ SELECT
   ,i.table_source
   ,'none' as refund_state
   ,i.state
-  ,i.payment_plan_present
   ,(coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0)) as daily_charge_local
   ,(coalesce(i.incidentals_local_adj,0) - coalesce(i.incidentals_local,0)) as daily_payment_local
   ,d.date
@@ -762,7 +728,6 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i
