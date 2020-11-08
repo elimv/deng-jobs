@@ -243,6 +243,13 @@ sql_extract = [
         'load_column': 'load_date'
     },
     {
+        'ref_folder': 'rds_snowflake_sync_table_load_stat_rmp',
+        'extract_sql': 'rds_sql/rds_snowflake_rmp_table_load_stats.sql',
+        'schema': 'rds_sql/schemas/table_load_stat.json',
+        'rds_source': 'rm_platform.table_load_stat',
+        'load_column': 'load_date'
+    },
+    {
         'ref_folder': 'rds_snowflake_sync_price_adjustments',
         'extract_sql': 'rds_sql/rds_arm_price_adjustments.sql',
         'schema': 'rds_sql/schemas/price_adjustments.json',
@@ -254,13 +261,6 @@ sql_extract = [
         'extract_sql': 'rds_sql/rds_arm_los_price_adjustments.sql',
         'schema': 'rds_sql/schemas/los_price_adjustments.json',
         'rds_source': 'public.los_price_adjustments',
-        'load_column': 'load_date'
-    },
-    {
-        'ref_folder': 'rds_snowflake_sync_table_load_stat_rmp',
-        'extract_sql': 'rds_sql/rds_snowflake_rmp_table_load_stats.sql',
-        'schema': 'rds_sql/schemas/table_load_stat.json',
-        'rds_source': 'rm_platform.table_load_stat',
         'load_column': 'load_date'
     }
 ]
