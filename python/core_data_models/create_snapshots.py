@@ -19,7 +19,7 @@ TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} "
 DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
-JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.CORE_DATA_MODELS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
+JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.CDM_SNAPSHOTS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
@@ -83,7 +83,7 @@ def _table_update_operations (table):
     rec_count = DWH.ret_query(COUNT_RECORDS_SQL.format(staging_table))
     activity_type = 'TABLE_INSERT'
     DWH.execute(JOB_TRACKING.format(dwh_db, final_table, rec_count[0]['RC_COUNT'], activity_type))
-    LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
+    LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CDM_SNAPSHOTS")
 
     LOG.info("Executing... %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
