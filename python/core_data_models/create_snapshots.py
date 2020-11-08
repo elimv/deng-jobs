@@ -150,7 +150,7 @@ def _apply_retention_records (table):
         LOG.info("Done... Retention Policy applied on... " + table_name)
         activity_type = 'RECORDS_DELETE - RETENTION_POLICY'
         DWH.execute(JOB_TRACKING.format(dwh_db, table_name, retention_record_check, activity_type))
-        LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
+        LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CDM_SNAPSHOTS")
     else:
         LOG.info("No records to archive... ")
 
@@ -236,7 +236,7 @@ table_names = [
 
 
 def main():
-    LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + str(execution_timestamp))
+    LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + "env : " + str(db_name) + " | " + str(dwh_db) + " | " + str(execution_timestamp))
     for table in table_names:
         table_nm = table['primary_table']
         columns_in_cluster = table['clustering_key']
