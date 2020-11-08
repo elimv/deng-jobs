@@ -172,62 +172,62 @@ sql_extract = [
         'rds_source': 'rm_platform.active_units',
         'load_column': 'load_date'
     },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_airdna_cities',
-#        'extract_sql': 'rds_sql/rds_snowflake_airdna_cities.sql',
-#        'schema': 'rds_sql/schemas/airdna_cities.json',
-#        'rds_source': 'rm_platform.airdna_cities',
-#        'load_column': 'load_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_d360_occupancy',
-#        'extract_sql': 'rds_sql/rds_snowflake_d360_occupancy.sql',
-#        'schema': 'rds_sql/schemas/d360_occupancy.json',
-#        'rds_source': 'demand360.d360_occupancy',
-#        'load_column': 'load_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_occupancy_snapshots',
-#        'extract_sql': 'rds_sql/rds_snowflake_occupancy_snapshots.sql',
-#        'schema': 'rds_sql/schemas/occupancy_snapshots.json',
-#        'rds_source': 'rm_platform.occupancy_snapshots',
-#        'load_column': 'snapshot_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_unit_occupancy_calendar',
-#        'extract_sql': 'rds_sql/rds_snowflake_unit_occupancy_calendar.sql',
-#        'schema': 'rds_sql/schemas/unit_occupancy_calendar.json',
-#        'rds_source': 'rm_platform.unit_occupancy_calendar',
-#        'load_column': 'data_freshness'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_small_segment_ltr_price_changes',
-#        'extract_sql': 'rds_sql/rds_snowflake_small_segment_ltr_price_changes.sql',
-#        'schema': 'rds_sql/schemas/small_segment_ltr_price_changes.json',
-#        'rds_source': 'rm_platform.small_segment_ltr_price_changes',
-#        'load_column': 'load_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_price_reduction',
-#        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
-#        'schema': 'rds_sql/schemas/price_reduction.json',
-#        'rds_source': 'rm_platform.price_reduction_1',
-#        'load_column': 'load_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_hold_adjustment',
-#        'extract_sql': 'rds_sql/rds_snowflake_hold_adjustment.sql',
-#        'schema': 'rds_sql/schemas/hold_adjustment.json',
-#        'rds_source': 'rm_platform.hold_adjustment',
-#        'load_column': 'load_date'
-#    },
-#    {
-#        'ref_folder': 'rds_snowflake_sync_rates',
-#        'extract_sql': 'rds_sql/rds_public_rates.sql',
-#        'schema': 'rds_sql/schemas/rates.json',
-#        'rds_source': 'public.rates',
-#        'load_column': 'load_date'
-#    },
+    {
+        'ref_folder': 'rds_snowflake_sync_airdna_cities',
+        'extract_sql': 'rds_sql/rds_snowflake_airdna_cities.sql',
+        'schema': 'rds_sql/schemas/airdna_cities.json',
+        'rds_source': 'rm_platform.airdna_cities',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_d360_occupancy',
+        'extract_sql': 'rds_sql/rds_snowflake_d360_occupancy.sql',
+        'schema': 'rds_sql/schemas/d360_occupancy.json',
+        'rds_source': 'demand360.d360_occupancy',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_occupancy_snapshots',
+        'extract_sql': 'rds_sql/rds_snowflake_occupancy_snapshots.sql',
+        'schema': 'rds_sql/schemas/occupancy_snapshots.json',
+        'rds_source': 'rm_platform.occupancy_snapshots',
+        'load_column': 'snapshot_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_unit_occupancy_calendar',
+        'extract_sql': 'rds_sql/rds_snowflake_unit_occupancy_calendar.sql',
+        'schema': 'rds_sql/schemas/unit_occupancy_calendar.json',
+        'rds_source': 'rm_platform.unit_occupancy_calendar',
+        'load_column': 'data_freshness'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_small_segment_ltr_price_changes',
+        'extract_sql': 'rds_sql/rds_snowflake_small_segment_ltr_price_changes.sql',
+        'schema': 'rds_sql/schemas/small_segment_ltr_price_changes.json',
+        'rds_source': 'rm_platform.small_segment_ltr_price_changes',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_price_reduction',
+        'extract_sql': 'rds_sql/rds_snowflake_price_reduction.sql',
+        'schema': 'rds_sql/schemas/price_reduction.json',
+        'rds_source': 'rm_platform.price_reduction_1',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_hold_adjustment',
+        'extract_sql': 'rds_sql/rds_snowflake_hold_adjustment.sql',
+        'schema': 'rds_sql/schemas/hold_adjustment.json',
+        'rds_source': 'rm_platform.hold_adjustment',
+        'load_column': 'load_date'
+    },
+    {
+        'ref_folder': 'rds_snowflake_sync_rates',
+        'extract_sql': 'rds_sql/rds_public_rates.sql',
+        'schema': 'rds_sql/schemas/rates.json',
+        'rds_source': 'public.rates',
+        'load_column': 'load_date'
+    },
     {
         'ref_folder': 'rds_snowflake_sync_rate_capabilities',
         'extract_sql': 'rds_sql/rds_public_rate_capabilities.sql',
