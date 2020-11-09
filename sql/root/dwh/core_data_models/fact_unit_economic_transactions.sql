@@ -12,12 +12,11 @@
     , coalesce(uc.unit_id,ueh.unit_id) as unit_id
     , ueh.tx_type
     , 'booking' as category
-    ,case when i.state = 'dead' then 'cancellation revenue'
-          else ueh.subcategory end as subcategory
+    , ueh.subcategory
     , ueh.title
     , case when i.state = 'dead' and datediff('day',i.check_in_dt, i.check_out_dt) > 0 then ueh.amount_native/datediff('day',i.check_in_dt, i.check_out_dt)
            else ueh.amount_native end as amount_local
-    , ueh.currency 
+    , ueh.currency
     , ueh.amount_type
     , ueh.inquiry_id
     , ueh.is_lac
@@ -83,10 +82,10 @@
     and f.invoice_type not ilike 'tax%'
     and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
 
-  -- LTR data from NetSuite 
-  UNION ALL 
+  -- LTR data from NetSuite
+  UNION ALL
 
-  SELECT DISTINCT 
+  SELECT DISTINCT
       l.primary_key
     , case when i.state = 'dead' then coalesce(i.cancelled_date::timestamp_ntz, l.date::timestamp_ntz)
            else l.date::timestamp_ntz end as date
@@ -103,7 +102,7 @@
        else l.item_type end as subcategory
     , 'corporate' as title
     , l.daily_charge_local as amount_local
-    , l.currency_code as currency 
+    , l.currency_code as currency
     , 'Actual' as amount_type
     , l.inquiry_id
     , FALSE as is_lac
@@ -113,11 +112,10 @@
     , l.daily_charge_usd as amount_usd
     , l.table_source
     , FALSE as let_data
-  FROM {{ref('fact_revenue_daily')}} l 
+  FROM {{ref('fact_revenue_daily')}} l
   LEFT JOIN {{ref('fact_inquiry_stage')}} i ON l.inquiry_id = i.inquiry_id and i.table_source='lease_inquiries'
   WHERE l.table_source = 'lease_inquiries' and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
     and l.item_type != 'Combined' and l.item_type not ilike '%tax%'
     and l.item_type not in ('VAT','GST','City','Exempt','County','State','HST','PST','Security Deposits','security deposit')
     and l.invoice_type not ilike 'tax%'
     and i.inquiry_type not in ('EmployeeInquiry', 'PartnerInquiry')
-

@@ -18,3 +18,4 @@ env-up:
 init:
 	pip install -r requirements-dev.txt
 	pre-commit install
+	pre-commit install -c .pre-push-config.yaml -t pre-push

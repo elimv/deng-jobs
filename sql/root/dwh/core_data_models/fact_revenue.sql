@@ -22,8 +22,8 @@ WHERE RI._fivetran_deleted = FALSE
 ),
 
 dead_inquiry as (
-SELECT 
-    auditable_id as inquiry_id, 
+SELECT
+    auditable_id as inquiry_id,
     max(audits.created_at) as cancelled_date
 FROM {{ source('flatbook', 'audits') }}
 JOIN  {{source('flatbook', 'inquiries')}} i ON i.id = audits.auditable_id
@@ -35,7 +35,7 @@ GROUP BY 1
 ),
 
 currency as (
-select  
+select
 date
 ,currency_code
 ,us_exchange_rate
@@ -49,7 +49,7 @@ dcp.date
 ,dcp.rolling_average_rate as us_exchange_rate
 from {{ref('dim_currency_planning')}} dcp
 left join {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
-where dc.date is null 
+where dc.date is null
 )
 
      SELECT DISTINCT -- group bookings are uniquely processed
@@ -72,14 +72,14 @@ where dc.date is null
     ,'inquiries' as table_source
     ,'paid' as invoice_state
     ,'none' as refund_state
-    ,'group booking' as invoice_type 
+    ,'group booking' as invoice_type
     ,t.create_date::timestamp_ntz as created_at
     ,t.last_modified_date::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('netsuite', 'transaction_lines')}} tl ON substr(regexp_substr(tl.memo,'/.*$'),3,6) = i.id
     JOIN {{source('netsuite', 'transactions')}} t ON t.transaction_id = tl.transaction_id
-    JOIN {{source('netsuite', 'items')}} it ON it.item_id = tl.item_id 
+    JOIN {{source('netsuite', 'items')}} it ON it.item_id = tl.item_id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN dead_inquiry di ON i.id = di.inquiry_id
@@ -112,14 +112,14 @@ UNION
     ,'inquiries' as table_source
     ,rri.state as invoice_state
     ,'none' as refund_state
-    ,'receivable' as invoice_type 
+    ,'receivable' as invoice_type
     ,li.created_at::timestamp_ntz as created_at
     ,li.updated_at::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
     JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN {{source('flatbook_public', 'revenue_scheduled_payments')}} sp ON sp.invoice_id=rri.id
@@ -156,15 +156,15 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     ,'inquiries' as table_source
     ,rci.state as invoice_state
     ,coalesce(br.state,'none') as refund_state
-    ,'credit' as invoice_type 
+    ,'credit' as invoice_type
     ,li.created_at::timestamp_ntz as created_at
     ,li.updated_at::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON i.ID = rri.subject_id and rri.subject_type = 'Inquiry'
     JOIN {{source('flatbook_public', 'revenue_credit_invoices')}} rci ON rci.invoice_id = rri.id and invoice_type = 'Revenue::ReceivableInvoice'
     JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
     LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
@@ -201,10 +201,10 @@ UNION ALL-- cancellation vouchers are currently issued through a seperate system
     ,'inquiries' as table_source
     ,'complete' as invoice_state
     ,'complete' as refund_state
-    ,'credit_voucher' as invoice_type 
+    ,'credit_voucher' as invoice_type
     ,cv.created_at::timestamp_ntz as created_at
     ,cv.updated_at::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'cancellation_vouchers')}} cv on cv.inquiry_id=i.id
 
@@ -235,13 +235,13 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,'payable' as invoice_type
     ,li.created_at::timestamp_ntz as created_at
     ,li.updated_at::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_payable_invoices')}} rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
     --Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice'
     JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rpi.id = li.invoice_id AND li.invoice_type = 'Revenue::PayableInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID  
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
     LEFT JOIN payments p on rri.id = p.invoice_id
@@ -282,14 +282,14 @@ UNION ALL
     ,'payable_credit' as invoice_type
     ,li.created_at::timestamp_ntz as created_at
     ,li.updated_at::timestamp_ntz as updated_at
-    
+
     FROM {{source('flatbook', 'inquiries')}} i
     JOIN {{source('flatbook_public', 'revenue_payable_invoices')}} rpi ON i.id = rpi.subject_id AND rpi.subject_type = 'Inquiry'
     --Ensure that it is sourced from a paid receivable invoice. Currently flatbook marks the payable invoice as paid even if the receivable wasn't paid for.
     JOIN {{source('flatbook_public', 'revenue_receivable_invoices')}} rri ON rpi.source_id = rri.id AND rpi.source_type = 'Revenue::ReceivableInvoice'
     JOIN {{source('flatbook_public', 'revenue_credit_invoices')}} rci ON rci.invoice_id = rpi.id AND invoice_type = 'Revenue::PayableInvoice'
     JOIN {{source('flatbook_public', 'revenue_line_items')}} li ON rci.ID = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
-    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID 
+    JOIN {{source('flatbook_public', 'revenue_line_item_types')}} lit ON li.line_item_type_id = lit.ID
     LEFT JOIN {{source('flatbook', 'booking_refunds')}} br on rci.subject_id=br.id
     LEFT JOIN {{source('flatbook', 'units')}} u ON i.unit_id = u.ID
     LEFT JOIN {{source('flatbook', 'cities')}} c ON u.city_id = c.ID
@@ -337,5 +337,5 @@ UNION ALL
 
 
 {% if is_incremental() %}
-  WHERE updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} ) 
+  WHERE updated_at::timestamp_ntz > (select dateadd('day',-1,max(updated_at::timestamp_ntz)) from {{ this }} )
 {% endif %}

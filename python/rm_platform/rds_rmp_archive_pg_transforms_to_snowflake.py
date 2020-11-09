@@ -243,6 +243,13 @@ sql_extract = [
         'load_column': 'load_date'
     },
     {
+        'ref_folder': 'rds_snowflake_sync_table_load_stat_rmp',
+        'extract_sql': 'rds_sql/rds_snowflake_rmp_table_load_stats.sql',
+        'schema': 'rds_sql/schemas/table_load_stat.json',
+        'rds_source': 'rm_platform.table_load_stat',
+        'load_column': 'load_date'
+    },
+    {
         'ref_folder': 'rds_snowflake_sync_price_adjustments',
         'extract_sql': 'rds_sql/rds_arm_price_adjustments.sql',
         'schema': 'rds_sql/schemas/price_adjustments.json',
@@ -261,7 +268,7 @@ sql_extract = [
 
 def main():
     for entry in sql_extract:
-        LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake " + SF_TARGET_DB + "." + SF_SYNC_SCHEMA + ".<TABLE> ")
+        LOG.info("Starting snapshot sync for date: " + execution_date + " of " + entry['rds_source'] + " from RDS to Snowflake " + SF_TARGET_DB + "." + SF_SYNC_SCHEMA + "." + str(entry['rds_source'].split('.')[-1].upper()))
         dir_path = os.path.dirname(os.path.realpath(__file__))
         query_path = entry['extract_sql']
         query_extract = _read_file(dir_path, query_path)

@@ -12,19 +12,29 @@ jobs:
           docker_layer_caching: true
       - run:
           name: Install Dependencies
-          working_directory: /
+          working_directory: ~/project/deng-jobs
           command: |
-            sudo pip install pyyaml  click jinja2
+            git config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com/"
+            pip install -r requirements.txt
+            pip install -r requirements-dev.txt
+      - run:
+          name: Run tests
+          working_directory: ~/project/deng-jobs
+          command: |
+            sudo mkdir -p /var/src/deng-base
+            sudo chown -R circleci.circleci /var/src/deng-base
+            pytest
+          environment:
+            PYTHONPATH: .
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |
-            if [ "${CIRCLE_BRANCH}" == "staging" ];
-            then
-               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
-               python deng-jobs/validate_yml.py
-            elif [ "${CIRCLE_BRANCH}" == "master" ];
+            if [ "${CIRCLE_BRANCH}" == "master" ];
             then
                python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env production --git_sha ${CIRCLE_SHA1}
+               python deng-jobs/validate_yml.py
+            else
+               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
                python deng-jobs/validate_yml.py
             fi
       - persist_to_workspace:
@@ -85,12 +95,7 @@ workflows:
   version: 2
   build_test_push:
     jobs:
-      - build_and_test:
-          filters:              
-            branches:           
-              only:
-                - master
-                - staging
+      - build_and_test
       - deploy_dbt_docs_to_s3:           
           name: "Deploy dbt docs to s3"  
           requires:             

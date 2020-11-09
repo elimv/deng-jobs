@@ -14,6 +14,7 @@ CREATE_DATABASE_SQL = "CREATE OR REPLACE DATABASE {} "
 CLONE_SCHEMA_SQL = "CREATE OR REPLACE SCHEMA {} CLONE {} "
 DATABASE_SHOW_GRANT_SQL = "SHOW GRANTS ON DATABASE {} " 
 SCHEMA_SHOW_GRANT_SQL = "SHOW GRANTS ON SCHEMA {}.{}" 
+GRANT_FUTURE_TABLE_SQL = "GRANT SELECT ON FUTURE TABLES IN SCHEMA {}.{} TO ROLE {};"
 LOAD_GRANT_SQL = '''SELECT "privilege", "granted_on", "name", "granted_to", "grant_option", "grantee_name" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
     '''
 
@@ -27,9 +28,9 @@ execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
 stage_db = str(os.getenv('PROD_REPL_STAGE_DB'))
 prod_db = str(os.getenv('PROD_REPL_DB'))
+future_grant_role = str(os.getenv('FUTURE_GRANT_ROLE'))
 #stage_db = 'PROD_REPL_STAGE'
 #prod_db = 'PROD_REPL_DEV'
-
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -134,6 +135,16 @@ def _schema_grant_operations(source_database,target_database,schema):
             DWH.execute(grant_sql)
             LOG.info("Grants completed for.." + schema_name )
 
+def _future_table_grant_operations(target_database,schema,role):
+    target_database_name = target_database
+    schema_name = schema
+    role_name = role
+
+    # this section will grant select to role on future table in the schemas
+    grant_future_table_sql = GRANT_FUTURE_TABLE_SQL.format(target_database_name,schema_name,role_name)
+    LOG.info("Executing... %s", grant_future_table_sql)
+    res = DWH.execute(grant_future_table_sql)
+
 
 schema_names = [
     {
@@ -185,14 +196,17 @@ def main():
     for schema in schema_names:
         target_database_nm = stage_db
         source_database_nm = prod_db
+        role_nm = future_grant_role
         schema_nm = schema['schema_name']
-        _schema_clone_operations(schema=schema_nm)
+        _schema_clone_operations(schema = schema_nm)
         _schema_grant_revoke_operations(target_database = target_database_nm,
-                                        schema=schema_nm)
+                                        schema = schema_nm)
         _schema_grant_operations(source_database = source_database_nm,
                                  target_database = target_database_nm,
-                                        schema=schema_nm)
-        
+                                        schema = schema_nm)
+        _future_table_grant_operations(target_database = target_database_nm,
+                                        schema = schema_nm,
+                                        role = role_nm)
 
     LOG.info("All Done ;-)")
 

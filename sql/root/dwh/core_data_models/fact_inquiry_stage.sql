@@ -48,7 +48,7 @@ SELECT
          else r.name end as rental_site_name,
     case when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is null then 'manual_cgs'
          when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is not null then 'manual_inbound'
-    else str.source end as booking_mode ,  
+    else str.source end as booking_mode ,
     case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
     'inquiries' as table_source,
@@ -66,7 +66,7 @@ WHERE c.name not ilike 'north pole'
 {% if is_incremental() %}
 WHERE str.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})
 {% endif %}
-) 
+)
 ,
 
 ltr_inquiries as

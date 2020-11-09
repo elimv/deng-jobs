@@ -189,7 +189,7 @@ LEFT JOIN unit_payments p ON p.unit_id = uc.unit_id and to_date(p.date) = to_dat
 GROUP BY 1,2,3,4,5,6,7,8
 ),
 
-unit_currency as 
+unit_currency as
 (
 SELECT DISTINCT u.id as unit_id
     ,dct.city_name as city_name
@@ -199,7 +199,7 @@ SELECT DISTINCT u.id as unit_id
 FROM {{ref('dim_unit')}} u
 JOIN {{ref('dim_city')}} dct ON u.city_id = dct.id
 LEFT JOIN {{ref('dim_currency')}} dc ON dc.currency_code=dct.currency_code
-    
+
 UNION
 
 SELECT DISTINCT u.id as unit_id
@@ -211,7 +211,7 @@ FROM {{ref('dim_unit')}} u
 JOIN {{ref('dim_city')}} dct ON u.city_id = dct.id
 LEFT JOIN {{ref('dim_currency_planning')}} dcp ON dcp.currency_code=dct.currency_code
 LEFT JOIN {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
-WHERE dc.date is null 
+WHERE dc.date is null
 ),
 
 -- This is to avoid NULL in currency code in case it is not present for specific date. We are using latest currency conversion rate based on unit location

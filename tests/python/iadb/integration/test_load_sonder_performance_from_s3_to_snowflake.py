@@ -15,6 +15,13 @@ class AwsCredentials(NamedTuple):
 
 @pytest.fixture
 def aws_credentials(tmp_path, monkeypatch):
+    # Delete any AWS credential environment variables if they already exist
+    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
+    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
+    monkeypatch.delenv("AWS_SESSION_TOKEN", raising=False)
+    monkeypatch.delenv("AWS_SECURITY_TOKEN", raising=False)
+
+    # Create a credentials file that boto will find and read mocked credentials from
     aws_credentials = AwsCredentials(
         access_key_id="testing-access-key",
         secret_access_key="testing-secret",
