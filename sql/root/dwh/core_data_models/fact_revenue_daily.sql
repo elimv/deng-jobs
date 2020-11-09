@@ -15,15 +15,15 @@ bp.price_dt
 ,sum(bp.price) OVER (PARTITION BY bp.inquiry_id) as total
 ,i.id as inquiry_id
 ,count(bp.price_dt) over (partition by bp.inquiry_id) as staynights_pricing
-,datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt)) as staynights
+,datediff('day',i.check_in_dt,i.check_out_dt) as staynights
 ,i.check_in_dt
 ,i.check_out_dt
 ,i.state
-,case when datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt)) = 0 then 0
-      when count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt)) then 0
+,case when datediff('day',i.check_in_dt,i.check_out_dt) = 0 then 0
+      when count(bp.price_dt) over (partition by bp.inquiry_id) <>  datediff('day',i.check_in_dt,i.check_out_dt) then 0
       when sum(case when (bp.price_dt not between i.check_in_dt and dateadd('day',-1,i.check_out_dt))
                      then 0 else 1 end) over (partition by bp.inquiry_id)
-                      /datediff('day',i.check_in_dt,dateadd('day',-1,i.check_out_dt)) <> 1 then 0
+                      /datediff('day',i.check_in_dt,i.check_out_dt) <> 1 then 0
       else 1 end as staynight_match
 from {{source('flatbook','booking_pricings')}} bp
 right join (select distinct
