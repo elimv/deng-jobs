@@ -486,7 +486,7 @@ lease_inquiry_data as (
     l.account_id as guest_account_id,
     l.id::text as booking_id,
     l.id as invoice_id,
-    l.created_at as booked_at,
+    coalesce(LEAST(l.signed_dt,l.start_dt),coalesce(l.signed_dt,l.start_dt),l.created_at) as booked_at,
     l.state,
     'lease_inquiries' as table_source,
     'none'  as refund_state,
