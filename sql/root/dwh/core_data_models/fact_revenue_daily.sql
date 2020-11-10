@@ -762,7 +762,7 @@ JOIN (SELECT
        i.unit_id,
        i.updated_at,
        i.cancelled_date,
-       --i.payment_plan_present,
+       -- i.payment_plan_present,
        ia.*
       FROM {{ref('fact_inquiry_adjustment')}} ia
       JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and i.table_source=ia.table_source) i

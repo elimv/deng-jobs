@@ -22,7 +22,7 @@
     , ueh.is_lac
     , ueh.asset_type
     , ueh.updated_at
- --   , FALSE as payment_plan_present
+ --  , FALSE as payment_plan_present
     , case when i.state = 'dead' and datediff('day',i.check_in_dt, i.check_out_dt) > 0 then ueh.amount_usd/datediff('day',i.check_in_dt, i.check_out_dt)
            else ueh.amount_usd end as amount_usd
     , case when ueh.inquiry_type = 'booking' then 'inquiries'

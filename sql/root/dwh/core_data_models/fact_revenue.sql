@@ -64,7 +64,7 @@ where dc.date is null
     ,t.trandate::timestamp_ntz as bill_date
     ,c.currency as currency_code
     ,i.uniq_key as booking_id
---    ,FALSE as payment_plan_present
+--  ,FALSE as payment_plan_present
     ,i.id as inquiry_id
     ,concat(t.transaction_id, tl.transaction_line_id) as invoice_id
     ,tl.amount_foreign*-1 as charge_local
