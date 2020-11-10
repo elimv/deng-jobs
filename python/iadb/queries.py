@@ -4,12 +4,13 @@ from typing import Callable, Dict
 QUERIES: Dict[str, Callable[..., str]] = {}
 
 
-def get_query(query_name: str) -> str:
-    configurations = _get_configurations()
+def get_query(query_name: str, **override_configurations: str) -> str:
+    base_configurations = _get_configurations()
     try:
         query_getter = QUERIES[query_name]
     except KeyError as exc:
         raise ValueError(f"No query registered with the name '{query_name}'!") from exc
+    configurations = {**base_configurations, **override_configurations}
     query = query_getter(**configurations)
     return query
 
@@ -212,3 +213,134 @@ def get_buildings_and_features(**configurations: str) -> str:
     ORDER BY building_id, building_features.bedrooms, building_features.sleeps
     """
     return query
+
+
+@register_query("create sonder forecasting table")
+def create_sonder_forecasting_table(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE TABLE {configurations['database']}.ia_forecasting.{configurations['table']} (
+        building_bed_sleep_id VARCHAR(100) NOT NULL,
+        market VARCHAR(100),
+        address VARCHAR(500),
+        trulia_neighborhood VARCHAR(100),
+        trulia_neighborhood_id VARCHAR(100),
+        city VARCHAR(100),
+        latitude NUMBER(9,6),
+        longitude NUMBER(9,6),
+        number_of_units NUMBER(38,0),
+        bedrooms NUMBER(38,0),
+        sleeps NUMBER(38,0),
+        first_unit_live_date TIMESTAMP_TZ(9),
+        latest_unit_live_date TIMESTAMP_TZ(9),
+        first_unit_approx_dead_date DATE,
+        latest_unit_approx_dead_date DATE,
+        pool BOOLEAN,
+        gym BOOLEAN,
+        outdoor_space BOOLEAN,
+        report_date DATE,
+        ttm_revenue_local FLOAT,
+        ttm_bookable_days FLOAT,
+        ttm_booked_days FLOAT,
+        ttm_occupancy FLOAT,
+        ttm_revpar_local FLOAT,
+        ttm_adjusted_revpar_local FLOAT,
+        local_currency VARCHAR(12),
+        number_of_reviews NUMBER(38,0),
+        rating_overall FLOAT,
+        rating_communication FLOAT,
+        rating_accuracy FLOAT,
+        rating_cleanliness FLOAT,
+        rating_checkin FLOAT,
+        rating_location FLOAT,
+        walk_score FLOAT,
+        transit_score FLOAT,
+        bike_score FLOAT,
+        createdon TIMESTAMP_TZ(9)
+    );
+    """
+    return sql
+
+
+@register_query("grant table permissions to role")
+def grant_table_permissions_to_role(**configurations: str) -> str:
+    sql = f"""
+    GRANT {configurations["grant"]}
+    ON TABLE {configurations["database"]}.ia_forecasting.{configurations["table"]}
+    TO ROLE {configurations["role"]};
+    """
+    return sql
+
+
+@register_query("grant table ownership to sysadmin")
+def grant_table_ownerships_to_role(**configurations: str) -> str:
+    sql = f"""
+    GRANT OWNERSHIP
+    ON TABLE {configurations["database"]}.ia_forecasting.{configurations["table"]}
+    TO ROLE sysadmin;
+    """
+    return sql
+
+
+@register_query("swap sonder performance tables")
+def swap_sonder_performance_tables(**configurations: str) -> str:
+    sql = f"""
+    ALTER TABLE {configurations["database"]}.ia_forecasting.sonder_forecasting
+    SWAP WITH {configurations["database"]}.ia_forecasting.{configurations["table"]};
+    """
+    return sql
+
+
+@register_query("create sonder performance view")
+def create_sonder_performance_view(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE VIEW {configurations["database"]}.ia_forecasting.sonder_forecasting_latest
+    COMMENT = 'SONDER FORECASTING TABLE LATEST VIEW'
+        AS
+        SELECT building_bed_sleep_id
+             , market
+             , address
+             , trulia_neighborhood
+             , trulia_neighborhood_id
+             , city
+             , latitude
+             , longitude
+             , number_of_units
+             , bedrooms
+             , sleeps
+             , first_unit_live_date
+             , latest_unit_live_date
+             , first_unit_approx_dead_date
+             , latest_unit_approx_dead_date
+             , report_date
+             , round(ttm_revenue_local, 4) AS ttm_revenue_local
+             , ttm_bookable_days
+             , ttm_booked_days
+             , round(ttm_occupancy, 4) AS ttm_occupancy
+             , round(ttm_revpar_local, 4) AS ttm_revpar_local
+             , round(ttm_adjusted_revpar_local, 4) AS ttm_adjusted_revpar_local
+             , local_currency AS local_currency
+             , pool
+             , gym
+             , outdoor_space
+             , number_of_reviews
+             , round(rating_overall, 1) AS rating_overall
+             , round(rating_communication, 1) AS rating_communication
+             , round(rating_accuracy, 1) AS rating_accuracy
+             , round(rating_cleanliness, 1) AS rating_cleanliness
+             , round(rating_checkin, 1) AS rating_checkin
+             , round(rating_location, 1) AS rating_location
+             , walk_score
+             , transit_score
+             , bike_score
+          FROM sonder_forecasting
+          WHERE ttm_bookable_days > 60;
+    """
+    return sql
+
+
+@register_query("drop table")
+def drop_table(**configurations: str) -> str:
+    sql = f"""
+    DROP TABLE IF EXISTS {configurations["database"]}.ia_forecasting.{configurations["table"]};
+    """
+    return sql

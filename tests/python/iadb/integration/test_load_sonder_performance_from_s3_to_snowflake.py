@@ -46,27 +46,28 @@ def aws_credentials(tmp_path, monkeypatch):
     return aws_credentials
 
 
-# def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
-#     runner = CliRunner()
-#     result = runner.invoke(
-#         load_to_snowflake.main,
-#         catch_exceptions=False,
-#     )
-#     assert result.exit_code == 0
-#     calls = mocked_sonder_snowflake.cs.execute.call_args_list
-#     assert len(calls) == 1
-#     args, kwargs = calls[0]
-#     sql = args[0]
-#     assert re.match(r"^\s*copy into test-iadb\.ia_forecasting\.sonder_forecasting", sql)
-#     assert re.search(
-#         rf"from\s*'s3://{test_bucket_name}/"
-#         rf"investment_analyst_database/sonder_forecasting/"
-#         rf"sonder-building-bed-sleep-aggregation-with-additional-features.csv'",
-#         sql,
-#     )
-#     assert re.search(
-#         rf"credentials=\(aws_key_id='{aws_credentials.access_key_id}' *"
-#         rf"aws_secret_key='{aws_credentials.secret_access_key}' *"
-#         rf"aws_token='{aws_credentials.session_token}'\)",
-#         sql,
-#     )
+def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
+    runner = CliRunner()
+    result = runner.invoke(
+        load_to_snowflake.main,
+        catch_exceptions=False,
+    )
+    assert result.exit_code == 0
+    calls = mocked_sonder_snowflake.cs.execute.call_args_list
+    copy_into_calls = [call for call in calls if "copy into" in call[0][0]]
+    assert len(copy_into_calls) == 1
+    args, kwargs = copy_into_calls[0]
+    sql = args[0]
+    assert re.match(r"^\s*copy into test-iadb\.ia_forecasting\.updated_sonder_forecasting", sql)
+    assert re.search(
+        rf"from\s*'s3://{test_bucket_name}/"
+        rf"investment_analyst_database/sonder_forecasting/"
+        rf"sonder-building-bed-sleep-aggregation-with-additional-features.csv'",
+        sql,
+    )
+    assert re.search(
+        rf"credentials=\(aws_key_id='{aws_credentials.access_key_id}' *"
+        rf"aws_secret_key='{aws_credentials.secret_access_key}' *"
+        rf"aws_token='{aws_credentials.session_token}'\)",
+        sql,
+    )
