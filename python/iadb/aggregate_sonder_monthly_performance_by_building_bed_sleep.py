@@ -59,24 +59,24 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
     """
     logger.info("Aggregating unit-level data to building-bed-sleep-level")
     logger.info("Number of rows in unit-level dataframe: %d", len(unit_df))
-    group_keys = ["city", "building_id", "building_bed_sleep_id", "month_date"]
+    group_keys = ["city", "building_id", "building_bed_sleep_id", "month_date", "local_currency"]
     grouper = unit_df.groupby(by=group_keys, sort=True)
 
     building_df = grouper.agg(
         {
-            "unadjusted_str_ttm": "mean",
+            "unadjusted_str_ttm_local": "mean",
             "booked_days_ttm": "mean",
             "bookable_days_ttm": "mean",
-            "official_str_ttm": "sum",
+            "official_str_ttm_local": "sum",
             "official_bookable_days_ttm": "sum",
         }
     )
     building_df.reset_index(inplace=True)
 
     building_df["ttm_occupancy"] = building_df["booked_days_ttm"] / building_df["bookable_days_ttm"]
-    building_df["ttm_revpar"] = building_df["unadjusted_str_ttm"] / building_df["bookable_days_ttm"]
-    building_df["ttm_adjusted_revpar"] = (
-        building_df["official_str_ttm"] / building_df["official_bookable_days_ttm"]
+    building_df["ttm_revpar_local"] = building_df["unadjusted_str_ttm_local"] / building_df["bookable_days_ttm"]
+    building_df["ttm_adjusted_revpar_local"] = (
+        building_df["official_str_ttm_local"] / building_df["official_bookable_days_ttm"]
     )
     logger.info("Number of rows in building-bed-sleep-level dataframe: %d", len(building_df))
 
@@ -93,12 +93,12 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning building-bed-sleep-level dataframe")
     # Drop unnecessary columns
-    building_df = building_df.drop(columns=["official_str_ttm", "official_bookable_days_ttm"])
+    building_df = building_df.drop(columns=["official_str_ttm_local", "official_bookable_days_ttm"])
     # Rename columns
     building_df = building_df.rename(
         columns={
             "month_date": "report_date",
-            "unadjusted_str_ttm": "ttm_revenue",
+            "unadjusted_str_ttm_local": "ttm_revenue_local",
             "booked_days_ttm": "ttm_booked_days",
             "bookable_days_ttm": "ttm_bookable_days",
         },
@@ -110,12 +110,13 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
             "building_id",
             "building_bed_sleep_id",
             "report_date",
-            "ttm_revenue",
+            "ttm_revenue_local",
             "ttm_booked_days",
             "ttm_bookable_days",
             "ttm_occupancy",
-            "ttm_revpar",
-            "ttm_adjusted_revpar",
+            "ttm_revpar_local",
+            "ttm_adjusted_revpar_local",
+            "local_currency",
         ]
     ]
     return building_df

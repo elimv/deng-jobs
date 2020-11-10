@@ -102,12 +102,13 @@ configurations:
     - gym
     - outdoor_space
     - report_date
-    - ttm_revenue
+    - ttm_revenue_local
     - ttm_bookable_days
     - ttm_booked_days
     - ttm_occupancy
-    - ttm_revpar
-    - ttm_adjusted_revpar
+    - ttm_revpar_local
+    - ttm_adjusted_revpar_local
+    - local_currency
     - number_of_reviews
     - rating_overall
     - rating_communication
@@ -118,6 +119,4 @@ configurations:
     - walk_score
     - transit_score
     - bike_score
-    - restaurant_score
-    - poi_score
     - createdon
