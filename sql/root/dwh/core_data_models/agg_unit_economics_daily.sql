@@ -22,8 +22,7 @@ SELECT
               when trim(lower(subcategory)) in ('hospitality discount', 'hospitality_discount_adjustment') then 'hospitality_discount'
        when trim(lower(subcategory)) in ('cancellation revenue') then 'cancelled'
        when trim(lower(subcategory)) in ('cancellation voucher') then 'cancellation_voucher' end uet_bucket,
-  amount_usd,
-  payment_plan_present
+  amount_usd
 FROM {{ref('fact_unit_economic_transactions')}}
 ),
 
@@ -50,13 +49,13 @@ SELECT
     sum(case when p.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and p.uet_bucket = 'payment_trx_sonder' then coalesce(p.credit_payment,0) end) as str_credit_payment,
     sum(case when ((p.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and p.uet_bucket = 'payment_trx_sonder')
                       or (p.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and p.uet_bucket = 'payment_trx_sonder')
-                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.cash_payment,0) end) as ltr_cash_payment,
+                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.cash_payment,0) end) as ltr_cash_payment,
     sum(case when ((p.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and p.uet_bucket = 'payment_trx_sonder')
                       or (p.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and p.uet_bucket = 'payment_trx_sonder')
-                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.credit_payment,0) end) as ltr_credit_payment
+                      or (p.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and p.uet_bucket = 'payment_trx_sonder')) then coalesce(p.credit_payment,0) end) as ltr_credit_payment
 FROM fact_inquiry_payments p
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = p.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=p.inquiry_id and i.table_source=p.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=p.inquiry_id and i.table_source=p.table_source
 GROUP BY 1,2
 ),
 
@@ -76,31 +75,31 @@ SELECT DISTINCT
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancellation_voucher' then coalesce(ue_trx.amount_usd,0) end) as str_cancellation_voucher_stay
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'base')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'base')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'base')) then coalesce(ue_trx.amount_usd,0) end) as ltr_base
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'base')) then coalesce(ue_trx.amount_usd,0) end) as ltr_base
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cleaning')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cleaning')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cleaning')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cleaning
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cleaning')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cleaning
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'incidentals')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'incidentals')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'incidentals')) then coalesce(ue_trx.amount_usd,0) end) as ltr_incidentals
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'incidentals')) then coalesce(ue_trx.amount_usd,0) end) as ltr_incidentals
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'channel_commission')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'channel_commission')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'channel_commission')) then coalesce(ue_trx.amount_usd,0) end) as ltr_channel_commission
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'channel_commission')) then coalesce(ue_trx.amount_usd,0) end) as ltr_channel_commission
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-02-01' )) then coalesce(ue_trx.amount_usd,0)
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-02-01' )) then coalesce(ue_trx.amount_usd,0)
               when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-02-01' )) then coalesce(ue_trx.amount_usd,0) end) as ltr_discounts
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-02-01' )) then coalesce(ue_trx.amount_usd,0) end) as ltr_discounts
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancelled')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancelled')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cancelled')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancelled_stay
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cancelled')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancelled_stay
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancellation_voucher')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancellation_voucher')
-                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancellation_voucher_stay
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry') and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancellation_voucher_stay
 FROM fact_uet_buckets ue_trx
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = ue_trx.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
 GROUP BY 1,2
 ),
 
@@ -114,7 +113,7 @@ ue_cancel_stay as
  ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_usd,0) else 0 end) as ltr_cancellation_voucher
  FROM {{ref('fact_unit_economic_transactions')}} ue_trx
  LEFT JOIN (SELECT id, corporate_sales_booking FROM prod_repl.flatbook.units) u ON u.id = ue_trx.unit_id
- LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
+ LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
  WHERE ue_trx.subcategory in ('cancellation revenue', 'cancellation voucher')
 GROUP BY 1,2
 )

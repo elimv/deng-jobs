@@ -181,7 +181,7 @@ GROUP BY 1,2
 
 SELECT
      base.*
-    ,frev.payment_plan_present
+    --,frev.payment_plan_present
     ,revenue.total_local
     ,revenue.taxes_local
     ,revenue.cleaning_local
@@ -192,4 +192,4 @@ SELECT
     ,revenue.hospitality_discount_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
-LEFT JOIN {{ref('fact_revenue')}} frev ON base.inquiry_id = frev.inquiry_id and base.table_source = frev.table_source
+--LEFT JOIN {{ref('fact_revenue')}} frev ON base.inquiry_id = frev.inquiry_id and base.table_source = frev.table_source

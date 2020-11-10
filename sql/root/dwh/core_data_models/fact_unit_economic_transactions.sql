@@ -22,7 +22,7 @@
     , ueh.is_lac
     , ueh.asset_type
     , ueh.updated_at
-    , FALSE as payment_plan_present
+ --   , FALSE as payment_plan_present
     , case when i.state = 'dead' and datediff('day',i.check_in_dt, i.check_out_dt) > 0 then ueh.amount_usd/datediff('day',i.check_in_dt, i.check_out_dt)
            else ueh.amount_usd end as amount_usd
     , case when ueh.inquiry_type = 'booking' then 'inquiries'
@@ -71,7 +71,7 @@
     , FALSE as is_lac
     , 'NA' as asset_type
     , f.updated_at::timestamp_ntz as updated_at
-    , f.payment_plan_present
+--    , f.payment_plan_present
     , f.daily_charge_usd as amount_usd
     , f.table_source
     , FALSE as let_data
@@ -108,7 +108,7 @@
     , FALSE as is_lac
     , 'NA' as asset_type
     , l.updated_at
-    , l.payment_plan_present
+--    , l.payment_plan_present
     , l.daily_charge_usd as amount_usd
     , l.table_source
     , FALSE as let_data
