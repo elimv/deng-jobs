@@ -207,10 +207,6 @@ def _augment_building_data(
     # Create market column from city-to-market mapping
     combined_df["market"] = combined_df["city"].map(configurations["market_mapping"])
 
-    # Add empty columns present in the database
-    combined_df["restaurant_score"] = None
-    combined_df["poi_score"] = None
-
     # Create created-on column
     combined_df["createdon"] = get_current_utc_datetime()
 
