@@ -84,12 +84,24 @@ def get_dataframe_from_database(sonder_snowflake: SonderSnowflake, query_name: s
     return df
 
 
+def _validate_no_duplicates(series: pd.Series) -> None:
+    """Validate that there are no duplicates. If there is a duplicate raise an error.
+
+    :param series: Pandas Series to check for duplicates
+    """
+    number_of_duplicates = series.duplicated(keep="first").sum()
+    if number_of_duplicates:
+        raise ValueError(
+            f"Series contains duplicate values (number of duplicates: {number_of_duplicates})"
+        )
+
+
 def extract_columns(
     building_df: pd.DataFrame,
     additional_data: pd.DataFrame,
     *,
     columns_to_include: List[str],
-    join_on: str
+    join_on: str,
 ) -> pd.DataFrame:
     """Given a dataframe, extract columns of interest and ensure they're
         aligned with the `building_df` dataframe.
@@ -104,12 +116,19 @@ def extract_columns(
     """
     logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
     logger.debug("Columns to include: %s", columns_to_include)
+
+    _validate_no_duplicates(additional_data[join_on])
+
+    # Clean up additional_data
+    to_merge = additional_data.dropna(how="all", subset=columns_to_include)
+    to_merge = to_merge.drop_duplicates(subset=[join_on])
+
     # Extract relevant columns for each building ID
-    merged = building_df[[join_on]].merge(additional_data, how="left", on=join_on)
+    merged = building_df[[join_on]].merge(to_merge, how="left", on=join_on)
     extracted_columns_df = merged[columns_to_include]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    extracted_columns_df.reindex_like(building_df)
+    extracted_columns_df.index = building_df.index
     return extracted_columns_df
 
 
