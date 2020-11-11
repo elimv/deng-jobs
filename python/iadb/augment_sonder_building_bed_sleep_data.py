@@ -41,7 +41,7 @@ def get_destination() -> S3Location:
     """
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
-        key=Constants.sonder_combined_building_with_features_s3_key,
+        key=Constants.sonder_buildings_augmented_with_features_s3_key,
     )
     return dest
 
@@ -176,11 +176,11 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
         building_df = get_building_dataframe_from_s3(source)
 
     configurations = _load_configurations()
-    combined_df = _augment_building_data(building_df, configurations)
+    augmented_df = _augment_building_data(building_df, configurations)
 
     if save_filename is not None:
         logger.info("Writing output datafile locally: %s", save_filename)
-        combined_df.to_csv(save_filename, index=False)
+        augmented_df.to_csv(save_filename, index=False)
 
     if upload_csv_to_s3:
         # Push aggregated building performance data to S3
@@ -188,7 +188,7 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
         logger.info(
             "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
         )
-        push_to_s3(combined_df, destination)
+        push_to_s3(augmented_df, destination)
     else:
         logger.warning("Skipping writing results to S3!")
 
@@ -204,7 +204,7 @@ def _augment_building_data(
         augment the input data and how to present the output data
     :return: An augmented, cleaned pandas dataframe
     """
-    combined_df = building_df.copy()
+    augmented_df = building_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
@@ -214,25 +214,25 @@ def _augment_building_data(
                 sonder_snowflake=sonder_snowflake, query_name=additional_data_source["query_name"]
             )
             columns = extract_columns(
-                combined_df,
+                augmented_df,
                 additional_data,
                 columns_to_include=additional_data_source["columns_to_include"],
                 join_on=additional_data_source["join_on"],
             )
-            combined_df = combined_df.join(columns)
+            augmented_df = augmented_df.join(columns)
     finally:
         sonder_snowflake.close()
 
     # Create market column from city-to-market mapping
-    combined_df["market"] = get_market_names(combined_df, configurations["market_mapping"])
+    augmented_df["market"] = get_market_names(augmented_df, configurations["market_mapping"])
 
     # Create created-on column
-    combined_df["createdon"] = get_current_utc_datetime()
+    augmented_df["createdon"] = get_current_utc_datetime()
 
     # Clean up dataframe
-    combined_df = combined_df[configurations["output_columns"]]
+    augmented_df = augmented_df[configurations["output_columns"]]
 
-    return combined_df
+    return augmented_df
 
 
 def get_market_names(augmented_df: pd.DataFrame, market_mapping: Dict[str, str]) -> pd.Series:

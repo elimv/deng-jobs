@@ -80,8 +80,8 @@ def seasonality_data():
 
 
 @pytest.fixture
-def combined_building_and_feature_data(createdon_datetime):
-    csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
+def building_data_augmented_with_features(createdon_datetime):
+    csv_filename = "sonder_buildings_augmented_with_features_data.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
         parse_dates=[

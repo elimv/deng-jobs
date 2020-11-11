@@ -3,7 +3,6 @@ import os
 from botocore.credentials import ReadOnlyCredentials
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
-from textwrap import dedent
 
 from python.iadb.constants import Constants
 from python.iadb.queries import get_query
@@ -26,7 +25,7 @@ def get_source() -> S3Location:
     """
     source = S3Location(
         bucket=os.environ["S3_BUCKET"],
-        key=Constants.sonder_combined_building_with_features_s3_key,
+        key=Constants.sonder_buildings_augmented_with_features_s3_key,
     )
     return source
 
