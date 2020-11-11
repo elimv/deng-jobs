@@ -91,9 +91,8 @@ for t in tasks:
                         #     custom_field_to_value['lastname'],
                         #     custom_field_to_value['sonder-gmail'],
                         #     custom_field_to_value['default-role'])
-                        #changing from grant_snowflake_privileges to grant_snowflake_privileges_default
-                        snowflake_obj.grant_snowflake_privileges_default(custom_field_to_value['sonder-gmail'].upper(),
-                                                                           custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL)
+                        snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
+                                                                           custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL,True)
                     except Exception as e:
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
