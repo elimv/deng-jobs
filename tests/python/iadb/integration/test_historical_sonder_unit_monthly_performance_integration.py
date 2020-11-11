@@ -103,7 +103,7 @@ def test_end_to_end_without_writing_to_s3(
     )
 
     runner = CliRunner()
-    result = runner.invoke(unit_performance.main, ["--no-s3"], catch_exceptions=False)
+    result = runner.invoke(unit_performance.main, ["--no-s3"])
     assert result.exit_code == 0
     utils.push_to_s3.assert_not_called()
 
@@ -133,7 +133,6 @@ def test_end_to_end_save_local(
     result = runner.invoke(
         unit_performance.main,
         ["--no-s3", "--save-filename", str(output_file_path)],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file_path.is_file()

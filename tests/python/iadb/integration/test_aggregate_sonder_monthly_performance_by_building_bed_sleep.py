@@ -21,7 +21,7 @@ def test_end_to_end(s3_connection, prepared_data, aggregated_building_data):
     put_dataframe_csv_to_s3(prepared_data, s3_connection, source)
 
     runner = CliRunner()
-    result = runner.invoke(building_aggregation.main, catch_exceptions=False)
+    result = runner.invoke(building_aggregation.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -33,7 +33,9 @@ def test_end_to_end(s3_connection, prepared_data, aggregated_building_data):
     pd.testing.assert_frame_equal(retrieved_df, aggregated_building_data)
 
 
-def test_end_to_end_succeeds_when_output_file_already_exists(s3_connection, prepared_data, aggregated_building_data):
+def test_end_to_end_succeeds_when_output_file_already_exists(
+    s3_connection, prepared_data, aggregated_building_data
+):
     # Put data to S3
     source = building_aggregation.get_source()
     put_dataframe_csv_to_s3(prepared_data, s3_connection, source)
@@ -42,7 +44,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(s3_connection, prep
     put_dataframe_csv_to_s3(aggregated_building_data, s3_connection, destination)
 
     runner = CliRunner()
-    result = runner.invoke(building_aggregation.main, catch_exceptions=False)
+    result = runner.invoke(building_aggregation.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -90,7 +92,6 @@ def test_end_to_end_save_local(
     result = runner.invoke(
         building_aggregation.main,
         ["--no-s3", "--save-filename", str(output_file_path)],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file_path.is_file()
@@ -125,7 +126,6 @@ def test_end_to_end_read_and_save_local(
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file.is_file()
@@ -156,7 +156,6 @@ def test_end_to_end_reading_local_file_disables_upload_to_s3(
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     utils.push_to_s3.assert_not_called()

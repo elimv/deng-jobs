@@ -52,7 +52,7 @@ def test_end_to_end(
     )
 
     runner = CliRunner()
-    result = runner.invoke(combine_buildings.main, catch_exceptions=False)
+    result = runner.invoke(combine_buildings.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -100,7 +100,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     )
 
     runner = CliRunner()
-    result = runner.invoke(combine_buildings.main, catch_exceptions=False)
+    result = runner.invoke(combine_buildings.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -167,7 +167,6 @@ def test_end_to_end_save_local(
     result = runner.invoke(
         combine_buildings.main,
         ["--no-s3", "--save-filename", str(output_file_path)],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file_path.is_file()
@@ -212,7 +211,6 @@ def test_end_to_end_read_and_save_local(
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file.is_file()
@@ -253,7 +251,6 @@ def test_end_to_end_reading_local_file_disables_upload_to_s3(
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     utils.push_to_s3.assert_not_called()

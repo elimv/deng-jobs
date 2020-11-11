@@ -50,7 +50,6 @@ def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
     runner = CliRunner()
     result = runner.invoke(
         load_to_snowflake.main,
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     calls = mocked_sonder_snowflake.cs.execute.call_args_list
