@@ -15,6 +15,8 @@ CUSTOM_FIELD_NAME_TO_ID = {
     'team': 1134349199788739
 }
 
+DEFAULT_ROLE_VAL='BUSINESS_OPS' #Assign this default role if defaultrole is missing in Asana request
+
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
     'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena'
@@ -91,7 +93,7 @@ for t in tasks:
                         #     custom_field_to_value['default-role'])
                         #changing from grant_snowflake_privileges to grant_snowflake_privileges_default
                         snowflake_obj.grant_snowflake_privileges_default(custom_field_to_value['sonder-gmail'].upper(),
-                                                                           custom_field_to_value['default-role'] or 'BUSINESS_OPS')
+                                                                           custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL)
                     except Exception as e:
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
