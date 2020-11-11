@@ -19,7 +19,7 @@ TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} "
 DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
-JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.CORE_DATA_MODELS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
+JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.CDM_SNAPSHOTS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
@@ -83,7 +83,7 @@ def _table_update_operations (table):
     rec_count = DWH.ret_query(COUNT_RECORDS_SQL.format(staging_table))
     activity_type = 'TABLE_INSERT'
     DWH.execute(JOB_TRACKING.format(dwh_db, final_table, rec_count[0]['RC_COUNT'], activity_type))
-    LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
+    LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CDM_SNAPSHOTS")
 
     LOG.info("Executing... %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
@@ -150,7 +150,7 @@ def _apply_retention_records (table):
         LOG.info("Done... Retention Policy applied on... " + table_name)
         activity_type = 'RECORDS_DELETE - RETENTION_POLICY'
         DWH.execute(JOB_TRACKING.format(dwh_db, table_name, retention_record_check, activity_type))
-        LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CORE_DATA_MODELS")
+        LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.CDM_SNAPSHOTS")
     else:
         LOG.info("No records to archive... ")
 
@@ -236,7 +236,7 @@ table_names = [
 
 
 def main():
-    LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + str(execution_timestamp))
+    LOG.info("Starting... CORE_DATA_MODELS snapshot table creation... " + "env : " + str(db_name) + " | " + str(dwh_db) + " | " + str(execution_timestamp))
     for table in table_names:
         table_nm = table['primary_table']
         columns_in_cluster = table['clustering_key']

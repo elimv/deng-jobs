@@ -23,3 +23,4 @@ dag:
     - PROD_REPL_DB: {{ env.prod_repl_db }}
     - PROD_REPL_STAGE_DB: {{ env.prod_repl_stage_db }}
     - CONFIG_ENV: {{ env.config_env }}
+    - FUTURE_GRANT_ROLE: {{ env.future_grant_role }}

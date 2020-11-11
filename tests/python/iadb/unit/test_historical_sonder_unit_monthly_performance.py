@@ -18,7 +18,7 @@ from python.iadb.historical_sonder_unit_monthly_performance import (
 
 def test_sample_data_has_not_changed(sample_data):
     assert isinstance(sample_data, pd.DataFrame)
-    assert len(sample_data) == 83
+    assert len(sample_data) == 85
 
 
 def test_get_sonder_historical_monthly_performance_returns_sorted_indices(
@@ -152,7 +152,7 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
     )
     df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    ramp_indices = get_ramp_indices(df)
+    ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5]
 
 
@@ -179,7 +179,7 @@ def test_ramp_indices_after_ramp_up_are_set_to_one(monkeypatch, mocked_sonder_sn
     )
     df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    ramp_indices = get_ramp_indices(df)
+    ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
 
 
@@ -205,7 +205,7 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
     )
     df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    ramp_indices = get_ramp_indices(df)
+    ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.0, 0.0]
 
 
@@ -231,7 +231,7 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
     )
     df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    ramp_indices = get_ramp_indices(df)
+    ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.25, 0.5, 0.75]
 
 
@@ -304,7 +304,7 @@ def test_deramped_revenue(mocked_sonder_snowflake):
         1200 / 0.9,
     ]
 
-    deramped_str = get_deramped_str_revenue(unit_df)
+    deramped_str = get_deramped_str_revenue(unit_df, revenue_column_name="unadjusted_str")
     assert deramped_str.to_list() == expected_deramped_str
 
 
@@ -327,7 +327,9 @@ def test_deseasonalized_revenue(mocked_sonder_snowflake):
     )
     unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    deseasonalized_str = get_deseasonalized_str_revenue(unit_df)
+    deseasonalized_str = get_deseasonalized_str_revenue(
+        unit_df, revenue_column_name="unadjusted_str"
+    )
 
     expected_deseasonalized_str = [
         1000 / 0.5,
@@ -357,7 +359,9 @@ def test_fully_adjusted_revenue(mocked_sonder_snowflake):
     )
     unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
 
-    fully_adjusted_str = get_fully_adjusted_str_revenue(unit_df)
+    fully_adjusted_str = get_fully_adjusted_str_revenue(
+        unit_df, revenue_column_name="unadjusted_str"
+    )
 
     expected_fully_adjusted_str = [
         1000 / (0.8 * 0.5),

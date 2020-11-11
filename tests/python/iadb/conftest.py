@@ -1,12 +1,11 @@
 import boto3
+import datetime
 import moto
 import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Any, Dict, List, Optional, Tuple
-
-from python.iadb import utils
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -16,12 +15,19 @@ def test_bucket_name():
     return "test-bucket"
 
 
+@pytest.fixture
+def createdon_datetime():
+    createdon_datetime = datetime.datetime(year=2020, month=11, day=5, hour=14, minute=49, second=5)
+    return createdon_datetime
+
+
 @pytest.fixture(autouse=True)
 def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("CONFIG_ENV", "dev")
     monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
     monkeypatch.setenv("S3_BUCKET", test_bucket_name)
+    monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", "test-iadb")
 
 
 @pytest.fixture
@@ -49,9 +55,10 @@ def prepared_data():
     csv_filename = "historical_sonder_unit_monthly_performance_results.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
-        parse_dates=["month_date"],
+        parse_dates=["MONTH_DATE"],
         comment="#",
     )
+    df.columns = [col.lower() for col in df.columns]
     return df
 
 
@@ -73,19 +80,22 @@ def seasonality_data():
 
 
 @pytest.fixture
-def combined_building_and_feature_data():
-    csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
+def building_data_augmented_with_features(createdon_datetime):
+    csv_filename = "sonder_buildings_augmented_with_features_data.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
         parse_dates=[
-            "first_unit_live_date",
-            "latest_unit_live_date",
-            "first_unit_approx_dead_date",
-            "latest_unit_approx_dead_date",
-            "report_date",
+            "FIRST_UNIT_LIVE_DATE",
+            "LATEST_UNIT_LIVE_DATE",
+            "FIRST_UNIT_APPROX_DEAD_DATE",
+            "LATEST_UNIT_APPROX_DEAD_DATE",
+            "REPORT_DATE",
+            "CREATEDON",
         ],
         comment="#",
     )
+    df.columns = [col.lower() for col in df.columns]
+    df["createdon"] = createdon_datetime
     return df
 
 

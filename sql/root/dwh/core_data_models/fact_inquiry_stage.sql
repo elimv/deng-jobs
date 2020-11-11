@@ -42,12 +42,13 @@ SELECT
     di.dead_date as cancelled_date,
     str.state,
     str.state as state_derived,
+    str.lts_no_shuffling,
     str.rental_site_id,
     case when coalesce(str.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
     case when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is null then 'manual_cgs'
          when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is not null then 'manual_inbound'
-    else str.source end as booking_mode ,  
+    else str.source end as booking_mode ,
     case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
     'inquiries' as table_source,
@@ -65,7 +66,7 @@ WHERE c.name not ilike 'north pole'
 {% if is_incremental() %}
 WHERE str.updated_at::timestamp_ntz > (SELECT max(updated_at::timestamp_ntz) FROM {{ this }})
 {% endif %}
-) 
+)
 ,
 
 ltr_inquiries as
@@ -93,6 +94,7 @@ SELECT
     case when ltr.state in ('rented', 'completed') then 'booked'
          when ltr.state in ('pending') then 'on_hold'
          else ltr.state end as state_derived,
+    null as lts_no_shuffling,
     ltr.rental_site_id,
     case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
@@ -141,6 +143,7 @@ SELECT
     str.cancelled_date,
     str.state,
     str.state_derived,
+    str.lts_no_shuffling,
     str.rental_site_id,
     str.rental_site_name,
     str.booking_mode,
@@ -163,6 +166,7 @@ revenue as (
 SELECT
     inquiry_id
     ,table_source
+    ,nvl(payment_plan_present, FALSE) as payment_plan_present
     ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
     ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
     ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
@@ -173,11 +177,12 @@ SELECT
     ,sum(case when trim(lower(item_type)) in ('discount','member discount','price match','promotional discount','length of stay discount') then charge_local*-1 else 0 end) as discounts_local
     ,sum(case when trim(lower(item_type)) in ('hospitality discount') then charge_local*-1 else 0 end) as hospitality_discount_local
 FROM {{ref('fact_revenue')}}
-GROUP BY 1,2
+GROUP BY 1,2,3
 )
 
 SELECT
      base.*
+    ,nvl(revenue.payment_plan_present, FALSE) as payment_plan_present
     ,revenue.total_local
     ,revenue.taxes_local
     ,revenue.cleaning_local
@@ -188,6 +193,3 @@ SELECT
     ,revenue.hospitality_discount_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
-
-
-
