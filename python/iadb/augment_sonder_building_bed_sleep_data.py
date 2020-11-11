@@ -237,11 +237,15 @@ def _augment_building_data(
 
 def get_market_names(augmented_df: pd.DataFrame, market_mapping: Dict[str, str]) -> pd.Series:
     markets = augmented_df["city"].map(market_mapping)
+    is_missing = markets.isnull()
+    cities_missing_from_mapping = augmented_df.loc[is_missing, "city"].unique().tolist()
 
-    _num_missing = markets.isnull().sum()
-    if _num_missing:
+    num_missing = is_missing.sum()
+    if num_missing:
         raise ValueError(
-            f"Found {_num_missing} rows with missing markets! Ensure `market_mapping` is complete. "
+            f"Found {num_missing} rows with missing markets! "
+            f"(Missing markets: {cities_missing_from_mapping})\n"
+            f"Ensure `market_mapping` is complete. "
             f"`market_mapping` should contain a mapping of all possible `city` names, each mapped "
             f"to their corresponding `market` name."
         )

@@ -47,6 +47,7 @@ configurations:
     Austin: Austin
     Boston: Boston
     Brookline: Boston
+    Charleston: Charleston
     Chicago: Chicago
     Dallas: Dallas
     Denver: Denver
@@ -70,6 +71,7 @@ configurations:
     North Pole: North Pole
     Oakland: San Francisco
     Orlando: Orlando
+    Palm Springs: Palm Springs
     Paris: Paris
     Philadelphia: Philadelphia
     Phoenix: Phoenix
