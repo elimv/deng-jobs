@@ -151,6 +151,7 @@ def get_sonder_trulia_neighborhoods(**configurations: str) -> str:
     FROM {configurations["database"]}.core_data_models.dim_unit AS units
         LEFT JOIN thirdparty.trulia.sonder_trulia_neighborhoods_mapping_latest AS trulia
               ON trulia.unit_id = units.id
+    WHERE trulia.neighborhood_id IS NOT NULL
     """
     return query
 
@@ -207,9 +208,10 @@ def get_buildings_and_features(**configurations: str) -> str:
          , building_features.bedrooms
          , building_features.sleeps
          , building_features.number_of_units
-    FROM {configurations["database"]}.flatbook.buildings
-    LEFT JOIN building_features
+    FROM building_features
+    LEFT JOIN {configurations["database"]}.flatbook.buildings
           ON buildings.id = building_features.building_id
+    WHERE building_features.building_bed_sleep_id IS NOT NULL
     ORDER BY building_id, building_features.bedrooms, building_features.sleeps
     """
     return query
