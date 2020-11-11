@@ -28,13 +28,16 @@ dag:
     - task_name: run_airdna_monthly_historic_booking
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion"'
     - task_name: run_file_check
-      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck"'
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type file_name"'
+    - task_name: run_missing_markets
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type missing_markets"'
   execution_order:
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_properties_job
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_calendars_job
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_extended_properties
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_performance
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_historic_booking
+    - run_missing_markets
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

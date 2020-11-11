@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+import re
 
 from python.iadb.augment_sonder_building_bed_sleep_data import extract_columns, get_market_names
 
@@ -113,5 +114,10 @@ def test_get_market_names_raises_error_if_city_is_missing_from_mapping(market_ma
         data={"city": ["Montreal", "New York City", "Roma", "New York", "non-existent-city"]}
     )
 
-    with pytest.raises(ValueError, match=r"^Found 1 rows with missing markets!"):
+    with pytest.raises(
+        ValueError,
+        match=re.escape(
+            "Found 1 rows with missing markets! (Missing markets: ['non-existent-city'])"
+        ),
+    ):
         get_market_names(df, market_mapping=market_mapping)

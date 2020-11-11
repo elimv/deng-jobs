@@ -2,10 +2,10 @@
 staging:
     page_on_failure: False
     config_env: dev
-    email_on_failure: True
+    email_on_failure: False
     prod_repl_db: PROD_REPL
     prod_repl_stage_db: PROD_REPL_STAGE
-    future_grant_role: READONLY_GENERAL 
+    future_grant_role: READONLY_GENERAL
 
 production:
     page_on_failure: True
@@ -13,4 +13,4 @@ production:
     email_on_failure: True
     prod_repl_db: PROD_REPL
     prod_repl_stage_db: PROD_REPL_STAGE
-    future_grant_role: READONLY_GENERAL 
+    future_grant_role: READONLY_GENERAL
