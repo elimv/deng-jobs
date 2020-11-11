@@ -6,6 +6,7 @@ from dengbase.util import Util
 import re
 from abc import ABC, abstractmethod
 from copy import deepcopy
+import click
 
 LOG = Util.get_logger(__name__)
 dest_database = os.environ['DEST_DATABASE']
@@ -130,7 +131,13 @@ class FileChecker(ABC):
         return {e['NAME'] for e in ret}
 
     def list_failed_files(self):
-        return s3.list_keys(bucket_name=S3_BUCKET, prefix=self.failed_prefix)
+        keys = s3.list_keys(bucket_name=S3_BUCKET, prefix=self.failed_prefix)
+        ret_data = []
+        for file_name in keys:
+            file_name = str(file_name)
+            if file_name.endswith('csv'):
+                ret_data.append(file_name)
+        return ret_data
 
     def get_market_and_report_date(self, file_name):
         for pattern in self.pattern:
@@ -205,16 +212,28 @@ class MonthlyFileCheck(FileChecker):
         return first_str <= date <= end_str
 
 
-def main():
+
+@click.option('--check-type', type=click.Choice(['file_name', 'missing_markets'], case_sensitive=False),  help='Check type Should be either "file_name" or "missing_markets"')
+@click.command(help='Use jinja template to replace the variables')
+def main(check_type):
+
+    if not check_type:
+        raise ValueError("Check type must be specified")
+
     now = datetime.utcnow()
     yesterday = now - timedelta(days=1)
     daily_check = [DailyFileCheck('calendar_snapshots', yesterday), DailyFileCheck('daily_properties', yesterday)]
     errors = []
 
+
     for d in daily_check:
         try:
-            d.check_file_name()
-            d.check_missing_markets()
+            if check_type == 'file_name':
+                d.check_file_name()
+            elif check_type == 'missing_markets':
+                d.check_missing_markets()
+            else:
+                raise ValueError(f"Unsupported check {check_type}")
         except Exception as e:
             errors.append(str(e))
 
