@@ -133,6 +133,13 @@ def get_seasonality_indices(
 def get_all_seasonality_indices(
     query_results: List[Dict[str, Any]]
 ) -> Dict[Tuple[str, int], Dict[int, float]]:
+    """Reformat seasonality indices as return by a Snowflake query into a mapping
+        of city-bedroom_count to monthly seasonality indices
+
+    :param query_results: A list of rows for seasonality indices
+        - one row for each city-bedroom_count-month combination
+    :return: A dictionary mapping city-bedroom_count to seasonality indices
+    """
     seasonality_indices: Dict[Tuple[str, int], Dict[int, float]] = {}
     for row in query_results:
         indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
@@ -141,6 +148,12 @@ def get_all_seasonality_indices(
 
 
 def query_seasonality_indices(warehouse="DATA_ETL", role="PROD_READONLY") -> List[Dict[str, Any]]:
+    """Query Snowflake for seasonality indices for all cities
+
+    :param warehouse: Snowflake warehouse to use
+    :param role: Snowflake role to use
+    :return: A list of rows for seasonality indices - one row for each city-bedroom_count-month combination
+    """
     snow = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -208,6 +221,21 @@ def get_ttm_official_str_revenue(
     unadjusted_revenue_column_name: str,
     adjusted_revenue_column_name: str,
 ) -> pd.Series:
+    """Compute the "official" short-term rental revenue. The official revenue
+        is selected from adjusted and unadjusted revenues based on whether
+        there are sufficient number of bookable days over the previous 12 months.
+
+        - If there are >= 300 bookable days over the last 12 months then revenue does
+            not need to be adjusted
+        - If there are < 300 bookable days over the last 12 months then revenue needs
+            to be adjusted for account for seasonality (and ramp-up)
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param unadjusted_revenue_column_name: Name of the unadjusted revenue column
+    :param adjusted_revenue_column_name: Name of the adjusted revenue column
+    :return: A pandas Series containing the "official" revenue according to the heuristic
+        described above
+    """
     has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
     should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
 
@@ -228,6 +256,16 @@ def get_ttm_official_str_revenue(
 def _has_too_few_trailing_twelve_month_bookable_days(
     unit_df: pd.DataFrame,
 ) -> pd.Series:
+    """Compute a series of boolean values specifying when there are too few
+        bookable days in the previous 12 months.
+
+        This helper function applies the heuristic to be used to select
+        whether adjusted/unadjusted revenues should be reported.
+
+    :param unit_df: A pandas DataFrame of performance for a single unit
+        containing a `bookable_days` column
+    :return: A dataframe reporting the heuristic for "too few bookable days"
+    """
     bookable_days = unit_df["bookable_days"]
     usable_bookable_days = bookable_days * _is_month_usable(unit_df)
     usable_bookable_days_ttm = trailing_twelve_month(usable_bookable_days)
@@ -270,6 +308,14 @@ def prepare_data(
     all_units_df: pd.DataFrame,
     all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
 ) -> pd.DataFrame:
+    """Given data for units and seasonality indices, compute adjusted revenues, bookable days, booked days
+        for trailing twelve month windows for every unit/month combination.
+
+    :param all_units_df: A pandas DataFrame of basic unit information (in local currency)
+    :param all_seasonality_indices: A dictionary of montly seasonality indices for each city
+    :return: A pandas DataFrame of prepared data (adjusted and unadjusted trailing twelve month performance)
+        for all units.
+    """
     all_units = []
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
@@ -332,6 +378,11 @@ def prepare_data(
 
 
 def trailing_twelve_month(series: pd.Series) -> pd.Series:
+    """Given a time series compute and return the sum of the values from the previous 12 months.
+
+    :param series: A pandas Series containing an index called `month_date`
+    :returns: A pandas Series containing sum of trailing twelve month values
+    """
     _series = pd.Series(data=series.values, index=series.index.get_level_values("month_date"))
     _resampled = _series.resample("MS").asfreq().fillna(0)
 
@@ -344,6 +395,9 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
 
 
 def get_destination() -> S3Location:
+    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
+    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    """
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
         key=Constants.sonder_unit_performance_s3_key,
@@ -381,12 +435,19 @@ def main(save_filename: str, upload_csv_to_s3: bool):
     prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
 
     if save_filename is not None:
+        logger.info("Writing output datafile locally: %s", save_filename)
         prepared_units_df.to_csv(save_filename, index=False)
 
     if upload_csv_to_s3:
         # Push prepared unit performance data to S3
         destination = get_destination()
+        logger.info(
+            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+        )
+
         push_to_s3(prepared_units_df, destination)
+    else:
+        logger.warning("Skipping writing results to S3!")
 
 
 if __name__ == "__main__":
