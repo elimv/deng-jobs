@@ -79,7 +79,7 @@ SELECT
     ,fi.cancelled_date
     ,fi.state
     ,fi.state_derived
-    -- ,fi.payment_plan_present
+    ,fi.payment_plan_present
     ,fi.lts_no_shuffling
     ,fi.rental_site_id
     ,fi.rental_site_name

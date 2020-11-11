@@ -75,10 +75,10 @@ SELECT
   case when c.table_source ='inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' then c.charges_curr_adj else 0 end str_cancelled,
   case when ((c.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE )
                  or (c.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE )
-                 or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry'))) then c.charges_curr_adj else 0 end ltr_cancelled
+                 or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE))) then c.charges_curr_adj else 0 end ltr_cancelled
 FROM cancelled_unit_rev c
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = c.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
 -- to derive cancellation revenue
@@ -120,10 +120,10 @@ SELECT
   case when c.table_source ='inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' then c.charges_curr_adj else 0 end str_cancelled,
   case when ((c.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE )
                  or (c.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE )
-                 or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry'))) then c.charges_curr_adj else 0 end ltr_cancelled
+                 or (c.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE))) then c.charges_curr_adj else 0 end ltr_cancelled
 FROM cancellation_unit_rev c
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = c.unit_id
-LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
+LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=c.inquiry_id and i.table_source=c.table_source
 ),
 
 --booked revenue cte
@@ -140,12 +140,12 @@ fx_revenue as
 
     sum(case when ((f.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and f.flag_d = 'booked')
                  or (f.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and f.flag_d = 'booked')
-                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or inquiry_type = 'CorporateInquiry') and f.flag_d = 'booked')) then coalesce(f.charge_local_abs,0) end) as ltr_booked,
+                 or (f.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and f.flag_d = 'booked')) then coalesce(f.charge_local_abs,0) end) as ltr_booked,
     0 as ltr_cancelled,
     0 as ltr_cancellation
  FROM fact_booking_activity_buckets f
  LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = f.unit_id
- LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
+ LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
  GROUP BY 1, 2, 3
 ),
 
