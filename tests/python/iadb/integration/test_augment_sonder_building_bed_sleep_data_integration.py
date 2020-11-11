@@ -2,14 +2,14 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from python.iadb import augment_sonder_building_bed_sleep_data as combine_buildings
+from python.iadb import augment_sonder_building_bed_sleep_data as augment_buildings
 from python.iadb import queries, utils
 
 
 @pytest.fixture(autouse=True)
 def set_current_utc_time(mocker, createdon_datetime):
     mocker.patch.object(
-        combine_buildings, "get_current_utc_datetime", return_value=createdon_datetime
+        augment_buildings, "get_current_utc_datetime", return_value=createdon_datetime
     )
 
 
@@ -42,7 +42,7 @@ def test_end_to_end(
     s3_connection,
     test_bucket_name,
     aggregated_building_data,
-    combined_building_and_feature_data,
+    building_data_augmented_with_features,
 ):
     # Put data to S3
     s3_connection.put_dataframe_to_s3_as_csv(
@@ -52,7 +52,7 @@ def test_end_to_end(
     )
 
     runner = CliRunner()
-    result = runner.invoke(combine_buildings.main, catch_exceptions=False)
+    result = runner.invoke(augment_buildings.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -74,7 +74,7 @@ def test_end_to_end(
     )
 
     # Verify data is as expected
-    pd.testing.assert_frame_equal(retrieved_df, combined_building_and_feature_data)
+    pd.testing.assert_frame_equal(retrieved_df, building_data_augmented_with_features)
 
 
 def test_end_to_end_succeeds_when_output_file_already_exists(
@@ -82,7 +82,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     s3_connection,
     test_bucket_name,
     aggregated_building_data,
-    combined_building_and_feature_data,
+    building_data_augmented_with_features,
 ):
     # Put data to S3
     s3_connection.put_dataframe_to_s3_as_csv(
@@ -91,7 +91,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
         key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
     )
 
-    destination = combine_buildings.get_destination()
+    destination = augment_buildings.get_destination()
     # Put data to S3
     s3_connection.put_dataframe_to_s3_as_csv(
         aggregated_building_data,
@@ -100,7 +100,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     )
 
     runner = CliRunner()
-    result = runner.invoke(combine_buildings.main, catch_exceptions=False)
+    result = runner.invoke(augment_buildings.main)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -122,7 +122,7 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     )
 
     # Verify data is as expected
-    pd.testing.assert_frame_equal(retrieved_df, combined_building_and_feature_data)
+    pd.testing.assert_frame_equal(retrieved_df, building_data_augmented_with_features)
 
 
 def test_end_to_end_without_writing_to_s3(
@@ -138,7 +138,7 @@ def test_end_to_end_without_writing_to_s3(
     mocker.patch.object(utils, "push_to_s3")
 
     runner = CliRunner()
-    result = runner.invoke(combine_buildings.main, ["--no-s3"])
+    result = runner.invoke(augment_buildings.main, ["--no-s3"])
     assert result.exit_code == 0
     utils.push_to_s3.assert_not_called()
 
@@ -148,7 +148,7 @@ def test_end_to_end_save_local(
     tmp_path,
     aggregated_building_data,
     s3_connection,
-    combined_building_and_feature_data,
+    building_data_augmented_with_features,
     test_bucket_name,
 ):
     # Put data to S3
@@ -161,13 +161,12 @@ def test_end_to_end_save_local(
     # Create temporary directory for output file
     output_dir = tmp_path / "output"
     output_dir.mkdir()
-    output_file_path = output_dir / "combined.csv"
+    output_file_path = output_dir / "augmented.csv"
 
     runner = CliRunner()
     result = runner.invoke(
-        combine_buildings.main,
+        augment_buildings.main,
         ["--no-s3", "--save-filename", str(output_file_path)],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file_path.is_file()
@@ -182,14 +181,14 @@ def test_end_to_end_save_local(
             "createdon",
         ],
     )
-    pd.testing.assert_frame_equal(written_df, combined_building_and_feature_data)
+    pd.testing.assert_frame_equal(written_df, building_data_augmented_with_features)
 
 
 def test_end_to_end_read_and_save_local(
     mocked_database,
     tmp_path,
     aggregated_building_data,
-    combined_building_and_feature_data,
+    building_data_augmented_with_features,
 ):
     # Create temporary directory for output files
     input_dir = tmp_path / "input"
@@ -200,11 +199,11 @@ def test_end_to_end_read_and_save_local(
     # Create temporary directory for output files
     output_dir = tmp_path / "output"
     output_dir.mkdir()
-    output_file = output_dir / "combined.csv"
+    output_file = output_dir / "augmented.csv"
 
     runner = CliRunner()
     result = runner.invoke(
-        combine_buildings.main,
+        augment_buildings.main,
         [
             "--no-s3",
             "--save-filename",
@@ -212,7 +211,6 @@ def test_end_to_end_read_and_save_local(
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     assert output_file.is_file()
@@ -227,14 +225,14 @@ def test_end_to_end_read_and_save_local(
             "createdon",
         ],
     )
-    pd.testing.assert_frame_equal(written_df, combined_building_and_feature_data)
+    pd.testing.assert_frame_equal(written_df, building_data_augmented_with_features)
 
 
 def test_end_to_end_reading_local_file_disables_upload_to_s3(
     mocked_database,
     tmp_path,
     aggregated_building_data,
-    combined_building_and_feature_data,
+    building_data_augmented_with_features,
     mocker,
     caplog,
 ):
@@ -248,12 +246,11 @@ def test_end_to_end_reading_local_file_disables_upload_to_s3(
 
     runner = CliRunner()
     result = runner.invoke(
-        combine_buildings.main,
+        augment_buildings.main,
         [
             "--input-filename",
             str(input_file),
         ],
-        catch_exceptions=False,
     )
     assert result.exit_code == 0
     utils.push_to_s3.assert_not_called()

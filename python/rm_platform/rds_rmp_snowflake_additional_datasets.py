@@ -266,6 +266,12 @@ table_to_sync = [
         'ref_folder': 'rm_platform_availability_change_automation',
         'extract_sql': 'snowflake_sql/rm_platform_availability_change_automation.sql',
         'rds_target': 'rm_platform.availability_change_automation'
+    },
+    {
+        'dwh_table': 'rm_platform.rmp_item_list',
+        'ref_folder': 'rm_platform_rmp_item_list',
+        'extract_sql': 'snowflake_sql/rm_platform_rmp_item_list.sql',
+        'rds_target': 'rm_platform.rmp_item_list'
     }
 # --- run only when new markets are launched - change sql  per requirement
 #    {

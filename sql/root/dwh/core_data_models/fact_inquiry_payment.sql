@@ -18,7 +18,8 @@ SELECT
     fi.check_in_dt::date as checkin_date,
     fi.check_out_dt::date as checkout_date,
     fi.length_of_stay,
-    --fi.days_before_arrival,
+    fi.days_before_arrival,
+    fi.payment_plan_present,
     p.parent_inquiry_id
 FROM {{ref('fact_inquiry_stage')}} fi
 JOIN {{ref('fact_inquiry_adjustment')}} p ON fi.inquiry_id = p.inquiry_id and fi.table_source = p.table_source
@@ -39,7 +40,8 @@ SELECT
     i.checkin_date,
     i.checkout_date,
     i.length_of_stay,
-    --i.days_before_arrival,
+    i.days_before_arrival,
+    i.payment_plan_present,
     d.date
 FROM inquiry_facts i
 JOIN {{ref('dim_date')}} d ON d.date >= i.checkin_date and d.date < i.checkout_date
@@ -75,7 +77,8 @@ SELECT
     i.checkin_date,
     i.checkout_date,
     i.length_of_stay,
-    --i.days_before_arrival,
+    i.days_before_arrival,
+    i.payment_plan_present,
     p.pymnt_type_min_create_date,
     p.pymnt_type_max_update_date,
     p.currency as payment_currency,
@@ -91,4 +94,4 @@ SELECT
 FROM inquiries i
 LEFT JOIN inquiry_fact_payment p ON i.inquiry_id = p.inquiry_id and i.table_source = p.table_source
                                     and upper(trim(i.currency)) = upper(trim(p.currency))
-GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17

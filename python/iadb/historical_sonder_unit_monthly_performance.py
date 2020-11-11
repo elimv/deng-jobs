@@ -37,10 +37,11 @@ COLUMNS_TO_RETURN = [
     "bedroom_count",
     "booked_days_ttm",
     "bookable_days_ttm",
-    "unadjusted_str_ttm",
-    "fully_adjusted_str_ttm",
-    "official_str_ttm",
+    "unadjusted_str_ttm_local",
+    "fully_adjusted_str_ttm_local",
+    "official_str_ttm_local",
     "official_bookable_days_ttm",
+    "local_currency",
 ]
 
 
@@ -83,7 +84,7 @@ def iterate_over_units(all_units_df: pd.DataFrame) -> Iterable[pd.DataFrame]:
         yield unit_df
 
 
-def get_ramp_indices(unit_df: pd.DataFrame) -> pd.Series:
+def get_ramp_indices(unit_df: pd.DataFrame, *, revenue_column_name: str) -> pd.Series:
     """Get coefficients defining the typical reduction of revenue for new units
     as they "ramp-up". The coefficients are specified by month.
 
@@ -92,10 +93,11 @@ def get_ramp_indices(unit_df: pd.DataFrame) -> pd.Series:
     revenue.
 
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param revenue_column_name: Name of the revenue column
     :return: Ramp indices for the input dataframe
     """
     # Find first month of the ramp is the first month with short-term rental revenue
-    short_term_rental_revenue = unit_df["unadjusted_str"].cumsum()
+    short_term_rental_revenue = unit_df[revenue_column_name].cumsum()
     index_of_ramp_start = short_term_rental_revenue.searchsorted(0, side="right")
 
     # Pad months before start of ramp with zeros
@@ -131,6 +133,13 @@ def get_seasonality_indices(
 def get_all_seasonality_indices(
     query_results: List[Dict[str, Any]]
 ) -> Dict[Tuple[str, int], Dict[int, float]]:
+    """Reformat seasonality indices as return by a Snowflake query into a mapping
+        of city-bedroom_count to monthly seasonality indices
+
+    :param query_results: A list of rows for seasonality indices
+        - one row for each city-bedroom_count-month combination
+    :return: A dictionary mapping city-bedroom_count to seasonality indices
+    """
     seasonality_indices: Dict[Tuple[str, int], Dict[int, float]] = {}
     for row in query_results:
         indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
@@ -139,6 +148,12 @@ def get_all_seasonality_indices(
 
 
 def query_seasonality_indices(warehouse="DATA_ETL", role="PROD_READONLY") -> List[Dict[str, Any]]:
+    """Query Snowflake for seasonality indices for all cities
+
+    :param warehouse: Snowflake warehouse to use
+    :param role: Snowflake role to use
+    :return: A list of rows for seasonality indices - one row for each city-bedroom_count-month combination
+    """
     snow = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -154,36 +169,39 @@ def query_seasonality_indices(warehouse="DATA_ETL", role="PROD_READONLY") -> Lis
     return results
 
 
-def get_deseasonalized_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+def get_deseasonalized_str_revenue(unit_df: pd.DataFrame, *, revenue_column_name: str) -> pd.Series:
     """Compute short term rental revenue adjusted for seasonality.
 
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param revenue_column_name: Name of the column of revenue to deseasonalize
     :return: Revenue adjusted for seasonality for each row in the input dataframe
     """
-    deramped_str = unit_df["unadjusted_str"] / unit_df["seasonality_index"]
+    deramped_str = unit_df[revenue_column_name] / unit_df["seasonality_index"]
     return deramped_str.fillna(0)
 
 
-def get_deramped_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+def get_deramped_str_revenue(unit_df: pd.DataFrame, *, revenue_column_name: str) -> pd.Series:
     """Compute short term rental revenue adjusted for ramp-up of new units.
 
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param revenue_column_name: Name of the column of revenue to deramp
     :return: Revenue adjusted for ramp-up for each row in the input dataframe
     """
-    deramped_str = unit_df["unadjusted_str"] / unit_df["ramp_index"]
+    deramped_str = unit_df[revenue_column_name] / unit_df["ramp_index"]
     return deramped_str.fillna(0)
 
 
-def get_fully_adjusted_str_revenue(unit_df: pd.DataFrame) -> pd.Series:
+def get_fully_adjusted_str_revenue(unit_df: pd.DataFrame, *, revenue_column_name: str) -> pd.Series:
     """Compute fully adjusted short term rental revenue.
 
     Fully adjusted revenue is adjusted for seasonality and ramp-up.
 
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param revenue_column_name: Name of the column of revenue to fully adjust
     :return: Fully adjusted revenue for each row in the input dataframe
     """
     adjustment = unit_df["ramp_index"] * unit_df["seasonality_index"]
-    fully_adjusted_str = unit_df["unadjusted_str"] / adjustment
+    fully_adjusted_str = unit_df[revenue_column_name] / adjustment
     return fully_adjusted_str.fillna(0)
 
 
@@ -199,12 +217,30 @@ def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
 
 def get_ttm_official_str_revenue(
     unit_df: pd.DataFrame,
+    *,
+    unadjusted_revenue_column_name: str,
+    adjusted_revenue_column_name: str,
 ) -> pd.Series:
+    """Compute the "official" short-term rental revenue. The official revenue
+        is selected from adjusted and unadjusted revenues based on whether
+        there are sufficient number of bookable days over the previous 12 months.
+
+        - If there are >= 300 bookable days over the last 12 months then revenue does
+            not need to be adjusted
+        - If there are < 300 bookable days over the last 12 months then revenue needs
+            to be adjusted for account for seasonality (and ramp-up)
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :param unadjusted_revenue_column_name: Name of the unadjusted revenue column
+    :param adjusted_revenue_column_name: Name of the adjusted revenue column
+    :return: A pandas Series containing the "official" revenue according to the heuristic
+        described above
+    """
     has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
     should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
 
-    fully_adjusted_ttm_revenue = unit_df["fully_adjusted_str_ttm"]
-    unadjusted_ttm_revenue = unit_df["unadjusted_str_ttm"]
+    fully_adjusted_ttm_revenue = unit_df[adjusted_revenue_column_name]
+    unadjusted_ttm_revenue = unit_df[unadjusted_revenue_column_name]
 
     official_ttm_revenue = fully_adjusted_ttm_revenue.where(
         cond=should_use_fully_adjusted, other=unadjusted_ttm_revenue
@@ -220,6 +256,16 @@ def get_ttm_official_str_revenue(
 def _has_too_few_trailing_twelve_month_bookable_days(
     unit_df: pd.DataFrame,
 ) -> pd.Series:
+    """Compute a series of boolean values specifying when there are too few
+        bookable days in the previous 12 months.
+
+        This helper function applies the heuristic to be used to select
+        whether adjusted/unadjusted revenues should be reported.
+
+    :param unit_df: A pandas DataFrame of performance for a single unit
+        containing a `bookable_days` column
+    :return: A dataframe reporting the heuristic for "too few bookable days"
+    """
     bookable_days = unit_df["bookable_days"]
     usable_bookable_days = bookable_days * _is_month_usable(unit_df)
     usable_bookable_days_ttm = trailing_twelve_month(usable_bookable_days)
@@ -262,6 +308,14 @@ def prepare_data(
     all_units_df: pd.DataFrame,
     all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
 ) -> pd.DataFrame:
+    """Given data for units and seasonality indices, compute adjusted revenues, bookable days, booked days
+        for trailing twelve month windows for every unit/month combination.
+
+    :param all_units_df: A pandas DataFrame of basic unit information (in local currency)
+    :param all_seasonality_indices: A dictionary of montly seasonality indices for each city
+    :return: A pandas DataFrame of prepared data (adjusted and unadjusted trailing twelve month performance)
+        for all units.
+    """
     all_units = []
     for unit_df in iterate_over_units(all_units_df):
         city = unit_df["city"].iloc[0]
@@ -283,9 +337,11 @@ def prepare_data(
             )
             continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
-        unit_df.rename(columns={"str_monthly_revenue_usd": "unadjusted_str"}, inplace=True)
+        unit_df.rename(columns={"str_monthly_revenue_local": "unadjusted_str_local"}, inplace=True)
 
-        unit_df["ramp_index"] = get_ramp_indices(unit_df)
+        unit_df["ramp_index"] = get_ramp_indices(
+            unit_df, revenue_column_name="unadjusted_str_local"
+        )
         unit_df["seasonality_index"] = get_seasonality_indices(
             unit_df, unit_seasonality_index_by_month
         )
@@ -293,15 +349,27 @@ def prepare_data(
         unit_df["bookable_days_ttm"] = trailing_twelve_month(unit_df["bookable_days"])
         unit_df["booked_days_ttm"] = trailing_twelve_month(unit_df["booked_days"])
 
-        unit_df["unadjusted_str_ttm"] = trailing_twelve_month(unit_df["unadjusted_str"])
+        unit_df["unadjusted_str_ttm_local"] = trailing_twelve_month(unit_df["unadjusted_str_local"])
 
-        unit_df["deseasonalized_str"] = get_deseasonalized_str_revenue(unit_df)
-        unit_df["deramped_str"] = get_deramped_str_revenue(unit_df)
+        unit_df["deseasonalized_str_local"] = get_deseasonalized_str_revenue(
+            unit_df, revenue_column_name="unadjusted_str_local"
+        )
+        unit_df["deramped_str_local"] = get_deramped_str_revenue(
+            unit_df, revenue_column_name="unadjusted_str_local"
+        )
 
-        unit_df["fully_adjusted_str"] = get_fully_adjusted_str_revenue(unit_df)
-        unit_df["fully_adjusted_str_ttm"] = trailing_twelve_month(unit_df["fully_adjusted_str"])
+        unit_df["fully_adjusted_str_local"] = get_fully_adjusted_str_revenue(
+            unit_df, revenue_column_name="unadjusted_str_local"
+        )
+        unit_df["fully_adjusted_str_ttm_local"] = trailing_twelve_month(
+            unit_df["fully_adjusted_str_local"]
+        )
 
-        unit_df["official_str_ttm"] = get_ttm_official_str_revenue(unit_df)
+        unit_df["official_str_ttm_local"] = get_ttm_official_str_revenue(
+            unit_df,
+            adjusted_revenue_column_name="fully_adjusted_str_ttm_local",
+            unadjusted_revenue_column_name="unadjusted_str_ttm_local",
+        )
 
         all_units.append(unit_df)
 
@@ -310,6 +378,11 @@ def prepare_data(
 
 
 def trailing_twelve_month(series: pd.Series) -> pd.Series:
+    """Given a time series compute and return the sum of the values from the previous 12 months.
+
+    :param series: A pandas Series containing an index called `month_date`
+    :returns: A pandas Series containing sum of trailing twelve month values
+    """
     _series = pd.Series(data=series.values, index=series.index.get_level_values("month_date"))
     _resampled = _series.resample("MS").asfreq().fillna(0)
 
@@ -322,6 +395,9 @@ def trailing_twelve_month(series: pd.Series) -> pd.Series:
 
 
 def get_destination() -> S3Location:
+    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
+    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    """
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
         key=Constants.sonder_unit_performance_s3_key,
@@ -359,12 +435,19 @@ def main(save_filename: str, upload_csv_to_s3: bool):
     prepared_units_df = prepare_data(all_units_df, all_seasonality_indices)
 
     if save_filename is not None:
+        logger.info("Writing output datafile locally: %s", save_filename)
         prepared_units_df.to_csv(save_filename, index=False)
 
     if upload_csv_to_s3:
         # Push prepared unit performance data to S3
         destination = get_destination()
+        logger.info(
+            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+        )
+
         push_to_s3(prepared_units_df, destination)
+    else:
+        logger.warning("Skipping writing results to S3!")
 
 
 if __name__ == "__main__":

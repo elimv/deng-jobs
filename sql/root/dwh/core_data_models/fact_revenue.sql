@@ -64,7 +64,7 @@ where dc.date is null
     ,t.trandate::timestamp_ntz as bill_date
     ,c.currency as currency_code
     ,i.uniq_key as booking_id
---  ,FALSE as payment_plan_present
+    ,FALSE as payment_plan_present
     ,i.id as inquiry_id
     ,concat(t.transaction_id, tl.transaction_line_id) as invoice_id
     ,tl.amount_foreign*-1 as charge_local
@@ -102,10 +102,10 @@ UNION
     ,rri.created_at::timestamp_ntz as bill_date
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
---    ,rri.payment_plan_present
+    ,rri.payment_plan_present
     ,i.id as inquiry_id
     ,rri.id as invoice_id
-    ,case when rri.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE)) then li.total_amount
+    ,case when rri.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE or rri.payment_plan_present = TRUE)) then li.total_amount
           else 0 end as charge_local
     ,case when rri.state = 'paid' and coalesce(sp.state,'null') not in ('scheduled', 'failed') then li.total_amount
           else 0 end as payment_local
@@ -146,10 +146,10 @@ UNION ALL-- First Result set is receivable invoices, and all amounts are positiv
     ,rci.created_at::timestamp_ntz as bill_date
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
---    ,rri.payment_plan_present
+    ,rri.payment_plan_present
     ,i.id as inquiry_id
     ,rci.id as invoice_id
-    ,case when rri.state = 'paid' and rci.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE)) then li.total_amount*-1
+    ,case when rri.state = 'paid' and rci.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE or rri.payment_plan_present = TRUE)) then li.total_amount*-1
           else 0 end as charge_local
     ,case when rri.state = 'paid' and rci.state = 'paid' then li.total_amount*-1
           else 0 end as payment_local
@@ -193,7 +193,7 @@ UNION ALL-- cancellation vouchers are currently issued through a seperate system
     ,cv.cancellation_date::timestamp_ntz as bill_date
     ,cv.currency as currency_code
     ,i.uniq_key as booking_id
---    ,FALSE as payment_plan_present
+    ,FALSE as payment_plan_present
     ,i.id as inquiry_id
     ,cv.id as invoice_id
     ,cv.amount*-1 as charge_local
@@ -222,10 +222,10 @@ UNION ALL --Need to use payable invoices to get channel commission for booking a
     ,rpi.created_at::timestamp_ntz as bill_date
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
---    ,rri.payment_plan_present
+    ,rri.payment_plan_present
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,case when rri.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE)) then li.total_amount*-1
+    ,case when rri.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE or rri.payment_plan_present = TRUE)) then li.total_amount*-1
           else 0 end as charge_local
     ,case when rri.state = 'paid' and rpi.state = 'paid' then li.total_amount*-1
           else 0 end as payment_local
@@ -269,10 +269,10 @@ UNION ALL
     ,rpi.created_at::timestamp_ntz as bill_date
     ,coalesce(li.currency, c.currency) as currency_code
     ,i.uniq_key as booking_id
- --   ,rri.payment_plan_present
+    ,rri.payment_plan_present
     ,i.id as inquiry_id
     ,rpi.id as invoice_id
-    ,case when rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE)) then li.total_amount
+    ,case when rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' or (rri.state = 'scheduled' and (p.vcc = TRUE or rri.payment_plan_present = TRUE)) then li.total_amount
           else 0 end as charge_local
     ,case when rri.state = 'paid' and rci.state = 'paid' and rpi.state = 'paid' then li.total_amount
           else 0 end as payment_local
@@ -320,7 +320,7 @@ UNION ALL
     ,lei.bill_date::timestamp_ntz
     ,lei.currency_code
     ,lei.booking_id
---    ,FALSE as payment_plan_present
+    ,FALSE as payment_plan_present
     ,lei.inquiry_id
     ,lei.invoice_id
     ,lei.net_amount_foreign as charge_local

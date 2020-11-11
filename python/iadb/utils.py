@@ -34,7 +34,9 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
     )
 
 
-def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") -> SonderSnowflake:
+def get_sonder_snowflake_connection(
+    schema="IA_FORECASTING", warehouse="DATA_ETL", role="PROD_READONLY"
+) -> SonderSnowflake:
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -42,6 +44,7 @@ def get_sonder_snowflake_connection(warehouse="DATA_ETL", role="PROD_READONLY") 
         database=os.environ["SNOWFLAKE_DATABASE"],
         warehouse=warehouse,
         role=role,
+        schema=schema,
     )
     return sonder_snowflake
 
