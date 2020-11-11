@@ -1059,3 +1059,13 @@ create table rm_platform.availability_change_automation
     price_change_lower numeric(38,2),
     price_change_upper numeric(38,2)
 );
+
+create table rm_platform.rmp_item_list
+(
+ item_id text,
+ item_grain text,
+ start_date date default current_date,
+ end_date date default current_date,
+ notes text,
+ updated_at timestamp default current_timestamp
+);

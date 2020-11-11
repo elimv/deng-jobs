@@ -14,4 +14,3 @@ production:
     prod_repl_db: PROD_REPL
     prod_repl_stage_db: PROD_REPL_STAGE
     future_grant_role: READONLY_GENERAL 
-
