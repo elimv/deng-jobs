@@ -1,3 +1,4 @@
+import json
 import pandas as pd
 import pathlib
 import pytest
@@ -6,6 +7,18 @@ from click.testing import CliRunner
 from python.iadb.airbnb import compute_airbnb_trailing_twelve_month_performance as airbnb_ttm
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent.parent / "resources" / "airbnb"
+
+
+@pytest.fixture
+def set_up_environment(monkeypatch):
+    with open(RESOURCES_DIRECTORY / "credentials.json", "r") as ff:
+        data = json.load(ff)
+    credentials = data["airflow_etl"]
+
+    monkeypatch.setenv("SNOWFLAKE_USER", credentials["user"])
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", credentials["password"])
+    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", credentials["account"])
+    monkeypatch.setenv("SNOWFLAKE_DATABASE", credentials["database"])
 
 
 @pytest.fixture
@@ -18,6 +31,7 @@ def kissimmee_output_data() -> pd.DataFrame:
     return df
 
 
+@pytest.mark.usefixtures("set_up_environment")
 def test_end_to_end(kissimmee_output_data, tmp_path):
     save_filename = tmp_path / "airbnb_ttm_performance.csv"
 

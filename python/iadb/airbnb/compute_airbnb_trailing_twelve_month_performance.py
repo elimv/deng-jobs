@@ -1,13 +1,10 @@
 import click
 import datetime
-import json
 import pandas as pd
 from dateutil.relativedelta import relativedelta
 from dengbase.logger import logger
-from dengbase.sonder_snowflake import SonderSnowflake
-from pathlib import Path
 
-SNOWFLAKE_CREDENTIALS_JSON = Path(__file__).parent / "credentials.json"
+from python.iadb.utils import get_sonder_snowflake_connection
 
 
 def compute_airbnb_performance() -> pd.DataFrame:
@@ -70,18 +67,6 @@ def compute_airbnb_performance() -> pd.DataFrame:
     month_start_date = datetime.datetime.strptime(as_of_month, "%Y-%m-%d").date()
     month_end_date = month_start_date + relativedelta(months=1) + relativedelta(days=-1)
     print(f"Month start and end dates are: {month_start_date}, {month_end_date}")
-
-    with open(SNOWFLAKE_CREDENTIALS_JSON, "r") as ff:
-        snowflake_config = json.load(ff)
-
-    SF_ACCOUNT = "yq44389.us-east-1"
-    SF_USERNAME = snowflake_config["airflow_etl"]["user"]
-    SF_PASSWORD = snowflake_config["airflow_etl"]["password"]
-    DATABASE = "DWH"
-    SCHEMA = "AIRDNA"
-    PROD_ROLE = "PROD_READONLY"
-    DWH_ROLE = "DWH_WRITEREAD"
-    WAREHOUSE = "DATA_ETL"  # Use DATA as it is a large warehouse which means larger node cluster and runs faster
 
     output_col_order = [
         "property_id",
@@ -148,15 +133,7 @@ def compute_airbnb_performance() -> pd.DataFrame:
     # _ Loop for all cities
     for city in CITIES:
 
-        snowflake_obj = SonderSnowflake(
-            user=SF_USERNAME,
-            account=SF_ACCOUNT,
-            password=SF_PASSWORD,
-            database=DATABASE,
-            schema=SCHEMA,
-            warehouse=WAREHOUSE,
-            role=PROD_ROLE,
-        )
+        sonder_snowflake = get_sonder_snowflake_connection()
 
         print(f"Creating airbnb forecasting table for city: {city}")
         query_ttm_performance = f"""
@@ -276,20 +253,12 @@ def compute_airbnb_performance() -> pd.DataFrame:
               HAVING (ttm_bookable_days >= 300 OR ADJUSTED_TTM_REPORTING_MONTHS > 0)
               AND (seasonally_adjusted_ttm_revpar > 0 OR ttm_revpar > 0);
         """
-        ttm_performance = snowflake_obj.query_to_df(query_ttm_performance, column_name_tolower=True)
+        ttm_performance = sonder_snowflake.query_to_df(
+            query_ttm_performance, column_name_tolower=True
+        )
         ttm_performance.to_csv("ttm_performance.csv")
 
         print(f"Shape of ttm_performance: {ttm_performance.shape}")
-        snowflake_obj.close()
-        snowflake_obj = SonderSnowflake(
-            user=SF_USERNAME,
-            account=SF_ACCOUNT,
-            password=SF_PASSWORD,
-            database=DATABASE,
-            schema=SCHEMA,
-            warehouse=WAREHOUSE,
-            role=DWH_ROLE,
-        )
 
         sql_query = f"""
         WITH property AS (
@@ -351,7 +320,7 @@ def compute_airbnb_performance() -> pd.DataFrame:
             AND sonder.is_sonder IS NULL
           ORDER BY property.property_id, property.report_date DESC, property_report_date DESC
         """
-        properties = snowflake_obj.query_to_df(sql_query, column_name_tolower=True)
+        properties = sonder_snowflake.query_to_df(sql_query, column_name_tolower=True)
         properties.to_csv("properties.csv")
 
         print(f"Shape of properties: {properties.shape}")
@@ -390,7 +359,7 @@ def compute_airbnb_performance() -> pd.DataFrame:
           FROM thirdparty.trulia.airdna_trulia_neighborhoods_mapping_latest
           WHERE city = '{city}'
         """
-        trulia_neighborhoods = snowflake_obj.query_to_df(query, column_name_tolower=True)
+        trulia_neighborhoods = sonder_snowflake.query_to_df(query, column_name_tolower=True)
         trulia_neighborhoods.to_csv("trulia_neighbhorhoods.csv")
 
         print(full_df.shape)
@@ -410,9 +379,9 @@ def compute_airbnb_performance() -> pd.DataFrame:
                       , bike_score
           FROM thirdparty.walkscore.airdna_properties_walkscores_latest
         """
-        walk_scores = snowflake_obj.query_to_df(query, column_name_tolower=True)
+        walk_scores = sonder_snowflake.query_to_df(query, column_name_tolower=True)
         walk_scores.to_csv("walk_scores.csv")
-        snowflake_obj.close()
+        sonder_snowflake.close()
 
         print(f"Shape of walkscore is: {walk_scores.shape}")
         full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
@@ -437,6 +406,7 @@ def compute_airbnb_performance() -> pd.DataFrame:
                 full_df_with_trulia_and_walk_scores[col] = None
 
         full_df_with_trulia_and_walk_scores = full_df_with_trulia_and_walk_scores[output_col_order]
+        sonder_snowflake.close()
         return full_df_with_trulia_and_walk_scores
 
 
