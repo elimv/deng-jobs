@@ -3,64 +3,18 @@ import datetime
 import pandas as pd
 from dateutil.relativedelta import relativedelta
 from dengbase.logger import logger
+from pathlib import Path
+from typing import Any, Dict
 
-from python.iadb.utils import get_sonder_snowflake_connection
+from python.iadb.utils import get_sonder_snowflake_connection, load_configurations
+
+CONFIGURATION_PATH = (
+    Path(__file__).parent
+    / "compute_airbnb_trailing_twelve_month_performance_data_configurations.yaml"
+)
 
 
-def compute_airbnb_performance() -> pd.DataFrame:
-    CITIES = [
-        # "Atlanta",
-        # "Austin",
-        # "Baltimore",
-        # "Boise",
-        # "Boston",
-        # "Charleston",
-        # "Chicago",
-        # "Columbus",
-        # "Dallas",
-        # "Denver",
-        # "Detroit",
-        # "Fort Lauderdale",
-        # "Fort Worth",
-        # "Hollywood",
-        # "Houston",
-        # "Indianapolis",
-        "Kissimmee",
-        # "Los Angeles",
-        # "Memphis",
-        # "Miami",
-        # "Miami Beach",
-        # "Minneapolis",
-        # "Mountain View",
-        # "Nashville",
-        # "New Orleans",
-        # "New York",
-        # "Orlando",
-        # "Palm Springs",
-        # "Philadelphia",
-        # "Phoenix",
-        # "Pittsburgh",
-        # "Portland",
-        # "San Antonio",
-        # "San Diego",
-        # "San Francisco",
-        # "San Jose",
-        # "Savannah",
-        # "Scottsdale",
-        # "Seattle",
-        # "Tampa",
-        # "Tempe",
-        # "Washington",
-        # "Toronto",
-        # "Rome",
-        # "Paris",
-        # "London",
-        # "Dublin",
-        # "Montreal",
-        # "Vancouver",
-        # "Dubai",
-    ]
-
+def compute_airbnb_performance(configurations: Dict[str, Any]) -> pd.DataFrame:
     # ## Parameters
     as_of_month = "2020-10-01"
     # createdon = date.today()  # datetime.now(tz=pytz.utc)
@@ -68,70 +22,8 @@ def compute_airbnb_performance() -> pd.DataFrame:
     month_end_date = month_start_date + relativedelta(months=1) + relativedelta(days=-1)
     print(f"Month start and end dates are: {month_start_date}, {month_end_date}")
 
-    output_col_order = [
-        "property_id",
-        "reporting_month",
-        "url",
-        "listing_title",
-        "property_type",
-        "city",
-        "bedrooms",
-        "sleeps",
-        "ttm_bookable_days",
-        "ttm_booked_days",
-        "ttm_reporting_months",
-        "ttm_occupancy",
-        "ttm_revpar",
-        "seasonally_adjusted_ttm_revpar",
-        "ttm_revenue",
-        "ttm_adr",
-        "ttm_available_days",
-        "ttm_blocked_days",
-        "ttm_number_of_reservations",
-        "trulia_neighborhood",
-        "trulia_neighborhood_id",
-        "longitude",
-        "latitude",
-        "reviews",
-        "rating_overall",
-        "rating_accuracy",
-        "rating_cleanliness",
-        "rating_location",
-        "rating_value",
-        "pool",
-        "gym",
-        "kitchen",
-        "washer",
-        "dryer",
-        "free_parking",
-        "elevator",
-        "buzzer",
-        "hottub",
-        "internet",
-        "exact_location",
-        "superhost",
-        "doorman",
-        "walk_score",
-        "transit_score",
-        "bike_score",
-        "restaurant_score",
-        "poi_score",
-        # "createdon",
-        "cleaning_fee_usd",
-        "cleaning_fee_native",
-        "currency",
-        "new_property_id",
-        "zipcode",
-        "property_report_date",
-        "airdna_neighborhood",
-        "adjusted_ttm_reporting_months",
-        "lifetime_months_live",
-        "minimum_stay",
-        "listing_type",
-    ]
-
     # _ Loop for all cities
-    for city in CITIES:
+    for city in configurations["cities"]:
 
         sonder_snowflake = get_sonder_snowflake_connection()
 
@@ -400,12 +292,14 @@ def compute_airbnb_performance() -> pd.DataFrame:
         ## Save results and create placeholder columns
 
         # Fill missing columns
-        for col in output_col_order:
+        for col in configurations["output_columns"]:
             if col not in full_df_with_trulia_and_walk_scores.columns:
                 print(f"Adding {col} and filling it with None because it is missing.")
                 full_df_with_trulia_and_walk_scores[col] = None
 
-        full_df_with_trulia_and_walk_scores = full_df_with_trulia_and_walk_scores[output_col_order]
+        full_df_with_trulia_and_walk_scores = full_df_with_trulia_and_walk_scores[
+            configurations["output_columns"]
+        ]
         sonder_snowflake.close()
         return full_df_with_trulia_and_walk_scores
 
@@ -419,7 +313,9 @@ def compute_airbnb_performance() -> pd.DataFrame:
     "(Default: don't save locally)",
 )
 def main(save_filename: str):
-    airbnb_performance = compute_airbnb_performance()
+    configurations = load_configurations(CONFIGURATION_PATH)
+
+    airbnb_performance = compute_airbnb_performance(configurations=configurations)
 
     logger.info("Saving airbnb performance")
     airbnb_performance.to_csv(save_filename, index=False)
