@@ -2,9 +2,12 @@ import datetime
 import io
 import os
 import pandas as pd
+import yaml
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import NamedTuple
+from pathlib import Path
+from typing import Any, Dict, NamedTuple, Union
 
 
 class S3Location(NamedTuple):
@@ -52,3 +55,16 @@ def get_sonder_snowflake_connection(
 def get_current_utc_datetime() -> datetime.datetime:
     """Get datetime in UTC to be used for specifying when dataset is created"""
     return datetime.datetime.utcnow()
+
+
+def load_configurations(configuration_path: Union[str, Path]) -> Dict[str, Any]:
+    """Load YAML configurations that specify what additional data sources should be
+    used to augment the data, as well as how to clean and output the data
+
+    :param configuration_path: Path to the configuration file to load
+    :returns: Dictionary of configurations
+    """
+    logger.info("Loading configurations: %s", configuration_path)
+    with open(configuration_path, "r") as ff:
+        configurations = yaml.safe_load(ff)
+    return configurations["configurations"]
