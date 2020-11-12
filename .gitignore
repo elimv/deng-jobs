@@ -27,6 +27,7 @@ sql/logs/*
 .DS_Store?
 
 # others #
+credentials.json
 *.img
 jobs_rendered
 *.csv
