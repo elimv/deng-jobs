@@ -2,12 +2,12 @@
 staging:
     source_database: PROD_REPL
     source_schema: FLATBOOK_PUBLIC
-    dest_database: PROD_REPL_DEV
+    dest_database: PROD_REPL_STAGE
     dest_schema: FLATBOOK
     cdm_schema_name: CORE_DATA_MODELS
     dwh: DWH_DEV
     config_env: dev
-    target: prod_repl_dev
+    target: prod_repl_stage
     dashboard_schema_name: dashboards
     s3_bucket: sonder-data-engg-dev
 
