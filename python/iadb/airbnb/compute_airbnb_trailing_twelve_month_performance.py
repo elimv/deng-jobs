@@ -3,6 +3,7 @@ import datetime
 import pandas as pd
 from dateutil.relativedelta import relativedelta
 from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
 from typing import Any, Dict
 
@@ -18,17 +19,152 @@ def compute_airbnb_performance(configurations: Dict[str, Any]) -> pd.DataFrame:
     # ## Parameters
     as_of_month = "2020-10-01"
     # createdon = date.today()  # datetime.now(tz=pytz.utc)
+
+    # _ Loop for all cities
+    for city in configurations["cities"]:
+        print(f"Creating airbnb forecasting table for city: {city}")
+        sonder_snowflake = get_sonder_snowflake_connection()
+
+        try:
+            ttm_performance = get_airbnb_ttm_performance(as_of_month, city, sonder_snowflake)
+            properties = get_airbnb_property_details(as_of_month, city, sonder_snowflake)
+            trulia_neighborhoods = get_trulia_neighborhood_data(city, sonder_snowflake)
+            walk_scores = get_walkscore_data(sonder_snowflake)
+        finally:
+            sonder_snowflake.close()
+
+        # - Merge properties with ttm performance
+        full_df = properties.merge(ttm_performance, on="property_id", how="inner")
+        full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
+        full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
+            walk_scores, on="property_id", how="left"
+        )
+
+        # Assign load datetime
+        # full_df["createdon"] = createdon
+        full_df_with_trulia_and_walk_scores = clean_up_data(
+            configurations, full_df_with_trulia_and_walk_scores
+        )
+        return full_df_with_trulia_and_walk_scores
+
+
+def clean_up_data(configurations, full_df_with_trulia_and_walk_scores):
+    full_df_with_trulia_and_walk_scores.rename(
+        columns={
+            "listing_url": "url",
+            "ttm_number_of_months_revenue_positive": "ttm_months",
+            "number_of_reviews": "reviews",
+            "ttm_adr_native": "ttm_adr",
+            "ttm_revenue_native": "ttm_revenue",
+        },
+        inplace=True,
+    )
+    full_df_with_trulia_and_walk_scores["restaurant_score"] = None
+    full_df_with_trulia_and_walk_scores["poi_score"] = None
+    full_df_with_trulia_and_walk_scores = full_df_with_trulia_and_walk_scores[
+        configurations["output_columns"]
+    ]
+    return full_df_with_trulia_and_walk_scores
+
+
+def get_walkscore_data(sonder_snowflake):
+    query = f"""
+        SELECT DISTINCT TO_VARCHAR(property_id) AS property_id
+                      , walk_score
+                      , transit AS transit_score
+                      , bike_score
+          FROM thirdparty.walkscore.airdna_properties_walkscores_latest
+        """
+    walk_scores = sonder_snowflake.query_to_df(query, column_name_tolower=True)
+    walk_scores.to_csv("walk_scores.csv")
+    return walk_scores
+
+
+def get_trulia_neighborhood_data(city, sonder_snowflake):
+    query = f"""
+        SELECT DISTINCT TO_VARCHAR(property_id) AS property_id
+                      , neighborhood as trulia_neighborhood
+                      , TO_VARCHAR(neighborhood_id) AS trulia_neighborhood_id
+          FROM thirdparty.trulia.airdna_trulia_neighborhoods_mapping_latest
+          WHERE city = '{city}'
+        """
+    trulia_neighborhoods = sonder_snowflake.query_to_df(query, column_name_tolower=True)
+    trulia_neighborhoods.to_csv("trulia_neighbhorhoods.csv")
+    return trulia_neighborhoods
+
+
+def get_airbnb_property_details(
+    as_of_month: str, city: str, sonder_snowflake: SonderSnowflake
+) -> pd.DataFrame:
     month_start_date = datetime.datetime.strptime(as_of_month, "%Y-%m-%d").date()
     month_end_date = month_start_date + relativedelta(months=1) + relativedelta(days=-1)
     print(f"Month start and end dates are: {month_start_date}, {month_end_date}")
 
-    # _ Loop for all cities
-    for city in configurations["cities"]:
+    sql_query = f"""
+        WITH sonder AS (
+          SELECT DISTINCT airbnb_id::STRING AS property_id, TRUE AS is_sonder
+            FROM prod_repl.flatbook.units
+            WHERE airbnb_id IS NOT NULL
+        )
+        SELECT CONCAT('ab-', property.airbnb_property_id) AS property_id
+             , property.listing_url
+             , property.listing_title
+             , property.city
+             , property.property_type
+             , property.listing_type
+             , property.bedrooms
+             , property.currency_native AS currency
+             , property.max_guests AS sleeps
+             , property.minimum_stay
+             , TO_VARCHAR(property.zipcode) AS zipcode
+             , property.neighborhood AS airdna_neighborhood
+             , TO_NUMBER(property.latitude, 9, 6) AS latitude
+             , TO_NUMBER(property.longitude, 9, 6) AS longitude
+             , property.parsed_amenity:kitchen::BOOLEAN AS kitchen
+             , property.parsed_amenity:washer::BOOLEAN AS washer
+             , property.parsed_amenity:dryer::BOOLEAN AS dryer
+             , property.parsed_amenity:free_parking::BOOLEAN AS free_parking
+             , property.parsed_amenity:elevator::BOOLEAN AS elevator
+             , property.parsed_amenity:buzzer::BOOLEAN AS buzzer
+             , property.parsed_amenity:jacuzzi::BOOLEAN AS hottub
+             , property.parsed_amenity:doorman::BOOLEAN AS doorman
+             , property.exact_loaction AS exact_location
+             , property.amenities
+             , property.cleaning_fee_usd
+             , property.cleaning_fee_native
+             , property.number_of_reviews
+             , property.superhost
+             , property.rating_overall / 10.00 AS rating_overall
+             , property.rating_accuracy
+             , property.rating_cleanliness
+             , property.rating_location
+             , property.rating_value
+             , property.parsed_amenity:pool::BOOLEAN AS pool
+             , property.parsed_amenity:gym::BOOLEAN AS gym
+             , property.parsed_amenity:internet::BOOLEAN AS internet
+             , sonder.is_sonder
+             , property.report_date
+          FROM dwh.airdna.daily_properties_new AS property
+            LEFT JOIN sonder ON property.airbnb_property_id = sonder.property_id
+          WHERE sonder.is_sonder IS NULL
+              AND property.city = '{city}'
+              AND property.report_date BETWEEN '{month_start_date}' AND '{month_end_date}'
+              AND property.property_id IS NOT NULL
+          QUALIFY ROW_NUMBER() OVER (PARTITION BY property.property_id ORDER BY property.report_date DESC) = 1
+          ORDER BY property.property_id, property.report_date DESC;
+    """
+    properties = sonder_snowflake.query_to_df(sql_query, column_name_tolower=True)
+    properties.to_csv("properties.csv")
 
-        sonder_snowflake = get_sonder_snowflake_connection()
+    properties["reporting_month"] = as_of_month
+    properties.is_sonder = properties.is_sonder.fillna(False)
+    return properties
 
-        print(f"Creating airbnb forecasting table for city: {city}")
-        query_ttm_performance = f"""
+
+def get_airbnb_ttm_performance(
+    as_of_month: str, city: str, sonder_snowflake: SonderSnowflake
+) -> pd.DataFrame:
+    query_ttm_performance = f"""
         with monthlyperformance_dedup as (
             SELECT row_number() 
                   OVER (PARTITION BY PROPERTY_ID, REPORTING_MONTH ORDER BY SNAPSHOT_DATE) AS rownumber
@@ -145,163 +281,9 @@ def compute_airbnb_performance(configurations: Dict[str, Any]) -> pd.DataFrame:
               HAVING (ttm_bookable_days >= 300 OR ADJUSTED_TTM_REPORTING_MONTHS > 0)
               AND (seasonally_adjusted_ttm_revpar > 0 OR ttm_revpar > 0);
         """
-        ttm_performance = sonder_snowflake.query_to_df(
-            query_ttm_performance, column_name_tolower=True
-        )
-        ttm_performance.to_csv("ttm_performance.csv")
-
-        print(f"Shape of ttm_performance: {ttm_performance.shape}")
-
-        sql_query = f"""
-        WITH property AS (
-          SELECT ROW_NUMBER() OVER (PARTITION BY property_id ORDER BY report_date DESC) AS rank
-               , *
-            FROM dwh.airdna.daily_properties_new
-            WHERE city = '{city}'
-              AND report_date BETWEEN '{month_start_date}' AND '{month_end_date}'
-              AND airbnb_property_id IS NOT NULL
-        )
-           , sonder AS (
-          SELECT DISTINCT airbnb_id::STRING AS property_id, 1 AS is_sonder
-            FROM prod_repl.flatbook.units
-            WHERE airbnb_id IS NOT NULL
-        )
-
-        SELECT CONCAT('ab-', property.airbnb_property_id) AS property_id
-             , property.listing_url
-             , property.listing_title
-             , property.city
-             , property.property_type
-             , property.listing_type
-             , property.bedrooms
-             , property.currency_native AS currency
-             , property.max_guests AS sleeps
-             , property.minimum_stay
-             , TO_VARCHAR(property.zipcode) AS zipcode
-             , property.neighborhood AS airdna_neighborhood
-             , TO_NUMBER(property.latitude, 9, 6) AS latitude
-             , TO_NUMBER(property.longitude, 9, 6) AS longitude
-             , property.parsed_amenity:kitchen::BOOLEAN AS kitchen
-             , property.parsed_amenity:washer::BOOLEAN AS washer
-             , property.parsed_amenity:dryer::BOOLEAN AS dryer
-             , property.parsed_amenity:free_parking::BOOLEAN AS free_parking
-             , property.parsed_amenity:elevator::BOOLEAN AS elevator
-             , property.parsed_amenity:buzzer::BOOLEAN AS buzzer
-             , property.parsed_amenity:jacuzzi::BOOLEAN AS hottub
-             , property.parsed_amenity:doorman::BOOLEAN AS doorman
-             , property.exact_loaction AS exact_location
-             , property.amenities
-             , property.cleaning_fee_usd
-             , property.cleaning_fee_native
-             , property.number_of_reviews
-             , property.superhost
-             , property.rating_overall / 10.00 AS rating_overall
-             , property.rating_accuracy
-             , property.rating_cleanliness
-             , property.rating_location
-             , property.rating_value
-             , property.parsed_amenity:pool::BOOLEAN AS pool
-             , property.parsed_amenity:gym::BOOLEAN AS gym
-             , property.parsed_amenity:internet::BOOLEAN AS internet
-             , sonder.is_sonder
-             , property.report_date AS property_report_date
-             , property.property_id AS new_property_id
-          FROM property
-            LEFT JOIN sonder ON property.airbnb_property_id = sonder.property_id
-          WHERE property.rank = 1
-            AND sonder.is_sonder IS NULL
-          ORDER BY property.property_id, property.report_date DESC, property_report_date DESC
-        """
-        properties = sonder_snowflake.query_to_df(sql_query, column_name_tolower=True)
-        properties.to_csv("properties.csv")
-
-        print(f"Shape of properties: {properties.shape}")
-        properties["reporting_month"] = as_of_month
-        properties.reporting_month = properties.reporting_month.astype(str)
-        properties = properties.loc[properties.reporting_month <= as_of_month, :].drop_duplicates(
-            subset=["property_id"]
-        )
-        print(f"Shape of properties: {properties.shape}")
-        properties.is_sonder = properties.is_sonder.fillna(0)
-        # print(properties.head(5))
-
-        # - Merge properties with ttm performance
-        full_df = properties.merge(ttm_performance, on="property_id", how="inner")
-        print(f"Shape of full_df is: {full_df.shape}")
-
-        # Assign load datetime
-        # full_df["createdon"] = createdon
-        # - Rename some columns
-        full_df.rename(
-            columns={
-                "listing_url": "url",
-                "ttm_number_of_months_revenue_positive": "ttm_months",
-                "number_of_reviews": "reviews",
-            },
-            inplace=True,
-        )
-
-        print(full_df.head(10))
-
-        ### Add latest Trulia neighborhood data
-        query = f"""
-        SELECT DISTINCT TO_VARCHAR(property_id) AS property_id
-                      , neighborhood as trulia_neighborhood
-                      , TO_VARCHAR(neighborhood_id) AS trulia_neighborhood_id
-          FROM thirdparty.trulia.airdna_trulia_neighborhoods_mapping_latest
-          WHERE city = '{city}'
-        """
-        trulia_neighborhoods = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-        trulia_neighborhoods.to_csv("trulia_neighbhorhoods.csv")
-
-        print(full_df.shape)
-        full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
-        print(
-            f"Shape of df after merging with trulia neighborhoods is: {full_df_with_trulia.shape}"
-        )
-        del full_df
-
-        ### Add Walkscore data
-        # TODO: Next time when I generate walk score, include city
-
-        query = f"""
-        SELECT DISTINCT TO_VARCHAR(property_id) AS property_id
-                      , walk_score
-                      , transit AS transit_score
-                      , bike_score
-          FROM thirdparty.walkscore.airdna_properties_walkscores_latest
-        """
-        walk_scores = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-        walk_scores.to_csv("walk_scores.csv")
-        sonder_snowflake.close()
-
-        print(f"Shape of walkscore is: {walk_scores.shape}")
-        full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
-            walk_scores, on="property_id", how="left"
-        )
-        print(
-            f"Shape of dataframe after merging with walkscore is: {full_df_with_trulia_and_walk_scores.shape}"
-        )
-        del full_df_with_trulia
-
-        full_df_with_trulia_and_walk_scores.rename(
-            columns={"ttm_adr_native": "ttm_adr", "ttm_revenue_native": "ttm_revenue"},
-            inplace=True,
-        )
-
-        ## Save results and create placeholder columns
-
-        # Fill missing columns
-        for col in configurations["output_columns"]:
-            if col not in full_df_with_trulia_and_walk_scores.columns:
-                print(f"Adding {col} and filling it with None because it is missing.")
-                full_df_with_trulia_and_walk_scores[col] = None
-
-        full_df_with_trulia_and_walk_scores = full_df_with_trulia_and_walk_scores[
-            configurations["output_columns"]
-        ]
-        sonder_snowflake.close()
-        return full_df_with_trulia_and_walk_scores
+    ttm_performance = sonder_snowflake.query_to_df(query_ttm_performance, column_name_tolower=True)
+    ttm_performance.to_csv("ttm_performance.csv")
+    return ttm_performance
 
 
 @click.command()

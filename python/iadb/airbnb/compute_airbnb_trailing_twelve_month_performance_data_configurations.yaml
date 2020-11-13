@@ -102,9 +102,9 @@ configurations:
       - cleaning_fee_usd
       - cleaning_fee_native
       - currency
-      - new_property_id
+      - property_id
       - zipcode
-      - property_report_date
+      - report_date
       - airdna_neighborhood
       - adjusted_ttm_reporting_months
       - lifetime_months_live

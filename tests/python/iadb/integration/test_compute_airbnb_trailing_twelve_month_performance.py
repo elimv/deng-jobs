@@ -26,7 +26,7 @@ def kissimmee_output_data() -> pd.DataFrame:
     csv_filename = "Kissimmee_airbnb_forecasting.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
-    datetime_columns = ["reporting_month", "property_report_date"]
+    datetime_columns = ["reporting_month", "report_date"]
     df = pd.read_csv(csv_file, parse_dates=datetime_columns)
     return df
 
@@ -43,5 +43,5 @@ def test_end_to_end(kissimmee_output_data, tmp_path):
     assert result.exit_code == 0
     assert save_filename.is_file()
 
-    written_df = pd.read_csv(save_filename, parse_dates=["reporting_month", "property_report_date"])
+    written_df = pd.read_csv(save_filename, parse_dates=["reporting_month", "report_date"])
     pd.testing.assert_frame_equal(written_df, kissimmee_output_data)
