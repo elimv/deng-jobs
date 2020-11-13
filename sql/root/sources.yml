@@ -26,6 +26,8 @@ sources:
     tables:
       - name: booked_rev_forecast_inputs
       - name: units_derived
+      - name: CHART_OF_ACCOUNT_LOOKUP
+      - name: ONBOARDING_LOOKUP
 
   - name: panorama_public
     database: prod_repl
@@ -224,6 +226,15 @@ sources:
       - name: tenant_details
       - name: system_notes
       - name: transaction_tax_detail
+      - name: CONSOLIDATED_EXCHANGE_RATES
+      - name: SUBSIDIARIES
+      - name: customers
+      - name: ACCOUNTING_PERIODS
+      - name: accounts
+      - name: locations
+      - name: classes
+      - name: currency_exchange_monthly
+
 
   - name: airdna
     database: DWH
