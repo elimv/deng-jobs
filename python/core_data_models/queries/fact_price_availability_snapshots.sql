@@ -1,15 +1,21 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='primary_key',
-        schema = "staging" 
-    )
-}}
+-- query used using flatbook source tables before cdm existed, change num param for backfill
+-- this query/sql is for reference only, its not used in any job, can be used for backfill (using flatbook source tables)
 
 with snapshot_date as
 (
 select to_date(current_date()) as snapshot_date from dual
 ),
+
+--backfill cte
+/*
+select
+  dateadd(
+    day,
+    '-' || row_number() over (order by null),
+    dateadd(day, '+1', current_date())
+  ) as snapshot_date
+from table (generator(rowcount => 1000))
+*/
 
 dp as
 (
@@ -20,7 +26,7 @@ select
  price,
  created_at,
  updated_at
-from {{source('flatbook', 'date_pricings')}}
+from prod_repl.flatbook.date_pricings
 ),
 
 dpc_max as
@@ -28,7 +34,7 @@ dpc_max as
 select
   date_pricing_id,
   max(created_at) as created_at
-from {{source('flatbook', 'date_pricing_changes')}}
+from prod_repl.flatbook.date_pricing_changes
 group by date_pricing_id
 ),
 
@@ -41,13 +47,13 @@ select
  d.price,
  d.created_at,
  d.updated_at
-from {{source('flatbook', 'date_pricing_changes')}} d
+from prod_repl.flatbook.date_pricing_changes d
 join dpc_max m ON d.date_pricing_id = m.date_pricing_id and d.created_at = m.created_at
 ),
 
 pricing as
 (
-select 
+select
     coalesce(old.date_pricing_id,new.date_pricing_id) as date_pricing_id,
     coalesce(old.unit_id,new.unit_id) as unit_id,
     to_date(coalesce(old.price_date,new.price_date)) as price_date,
@@ -55,7 +61,7 @@ select
     least(new.created_at,old.created_at) as created_at,
     greatest(new.updated_at,old.updated_at) as updated_at
 from dpc new
-full outer join dp old on new.date_pricing_id = old.date_pricing_id and new.unit_id = old.unit_id and new.price_date = old.price_date  
+full outer join dp old on new.date_pricing_id = old.date_pricing_id and new.unit_id = old.unit_id and new.price_date = old.price_date
 ),
 
 ds_price_history as
@@ -78,7 +84,7 @@ target_date as
 select
   s.snapshot_date,
   d.date as target_date
-from snapshot_date s,{{ref('dim_date')}} d
+from snapshot_date s,prod_repl.core_data_models.dim_date d
 where 1=1
 --only interested in target_dates that are a year ahead from the as-of snapshot_date
   and datediff(day,s.snapshot_date,d.date) <=366
@@ -91,8 +97,8 @@ dead_units as
 select
   a.auditable_id as unit_id,
   max(a.created_at::date) as dead_date
-from {{source('flatbook','audits')}} a
-left join {{ref('dim_unit')}} u on u.id = a.auditable_id
+from prod_repl.flatbook.audits a
+left join prod_repl.core_data_models.dim_unit u on u.id = a.auditable_id
 where a.auditable_type = 'Unit' and a.audited_changes like '%%dead%%'
   and u.life_status = 'dead'
 group by 1
@@ -103,7 +109,7 @@ units as
 select distinct uc.id as unit_id,
   uc.bookable_at,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date
-from {{ref('dim_unit')}} uc
+from prod_repl.core_data_models.dim_unit uc
 left join dead_units du on uc.id = du.unit_id
 ),
 
@@ -170,16 +176,16 @@ select
  bm.new_checkout::timestamp_ntz as new_checkout,
  bm.created_at::timestamp_ntz as created_at,
  bm.updated_at::timestamp_ntz as updated_at
-from {{source('flatbook','booking_modifications')}} bm
-join (select id, unit_id, 'STR' as inquiry_type from {{source('flatbook','inquiries')}}
+from prod_repl.flatbook.booking_modifications bm
+join (select id, unit_id, 'STR' as inquiry_type from prod_repl.flatbook.inquiries
       union
-      select id, unit_id, 'LTR' as inquiry_type from {{source('flatbook','lease_inquiries')}}) i on bm.source_inquiry_id = i.id
+      select id, unit_id, 'LTR' as inquiry_type from prod_repl.flatbook.lease_inquiries) i on bm.source_inquiry_id = i.id
 where 1=1
    and (lower(bm.type) not like '%relocation%' or lower(bm.type) is null)
    ))
  where rn =1
     ) mc
-join {{ref('dim_unit')}} uc on mc.unit_id = uc.id
+join prod_repl.core_data_models.dim_unit uc on mc.unit_id = uc.id
 left join dead_units du on du.unit_id = mc.unit_id
 ),
 
@@ -196,8 +202,8 @@ select
   uc.bookable_at,
   nvl(du.dead_date,to_date('9999-12-31')) as dead_date,
   max(case when ir.state in ('completed','booked') then ir.booked_at::timestamp_ntz else ir.updated_at::timestamp_ntz end) as updated_timestamp
-from {{ref('fact_inquiry_stage')}} ir
-join {{ref('dim_unit')}} uc on ir.unit_id = uc.id
+from prod_repl.core_data_models.fact_inquiry_stage ir
+join prod_repl.core_data_models.dim_unit uc on ir.unit_id = uc.id
 left join dead_units du on du.unit_id = ir.unit_id
 group by
   ir.inquiry_id,
@@ -250,8 +256,8 @@ select
  ih.created_at::timestamp_ntz as created_at,
  ih.updated_at::timestamp_ntz as updated_at,
  row_number() over (partition by ih.unit_id, concat(to_date(ih.start_at), to_date(ih.end_at)),ih.state order by ih.updated_at::timestamp_ntz desc) as rn
-from {{source('flatbook','internal_holds')}} ih
-left join {{source('flatbook','internal_hold_types')}} iht on iht.id = ih.internal_hold_type_id
+from prod_repl.flatbook.internal_holds ih
+left join prod_repl.flatbook.internal_hold_types iht on iht.id = ih.internal_hold_type_id
   )
 where rn =1 and state = 'live'
 ),
@@ -326,7 +332,3 @@ select
  current_timestamp() as dw_updated_at
 from ds_availability a
 left join ds_price_history p on a.snapshot_date = p.snapshot_date and a.target_date = p.target_date and a.unit_id = p.unit_id
-
-{% if is_incremental() %}
-  and a.snapshot_date::date > (select max(snapshot_date::date) from {{ this }} ) 
-{% endif %}
