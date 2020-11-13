@@ -1,8 +1,7 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='primary_key',
-        schema = "staging" 
+        materialized="table",
+        schema = "staging"
     )
 }}
 
@@ -69,20 +68,20 @@ select
  p.created_at,
  p.updated_at
 from pricing p, snapshot_date d
-where p.price_date >= d.snapshot_date
- and datediff(day,d.snapshot_date,p.price_date) <=366
+--where p.price_date >= d.snapshot_date
+-- and datediff(day,d.snapshot_date,p.price_date) <=366
 ),
 
 target_date as
 (
 select
-  s.snapshot_date,
+  current_date as snapshot_date,
   d.date as target_date
-from snapshot_date s,{{ref('dim_date')}} d
+from {{ref('dim_date')}} d
 where 1=1
---only interested in target_dates that are a year ahead from the as-of snapshot_date
-  and datediff(day,s.snapshot_date,d.date) <=366
-  and d.date >= s.snapshot_date
+--  only interested in target_dates that are a year ahead from the as-of snapshot_date
+--  and datediff(day,current_date,d.date) <=366
+--  and d.date >= current_date
 
 ),
 
@@ -313,8 +312,7 @@ left join internal_holds ih on t.snapshot_date >= ih.created_at and t.target_dat
 
 
 select
- concat(a.snapshot_date,'-',a.unit_id,'-',a.target_date) as primary_key,
- a.snapshot_date,
+ concat(a.unit_id,'-',a.target_date) as primary_key,
  a.unit_id,
  a.target_date,
  a.inquiry_type as status_detail,
@@ -322,10 +320,10 @@ select
  p.price,
  p.date_pricing_id,
  p.created_at as price_created_at,
- p.updated_at as price_updated_at,
- current_timestamp() as dw_updated_at
+ p.updated_at as price_updated_at
 from ds_availability a
 left join ds_price_history p on a.snapshot_date = p.snapshot_date and a.target_date = p.target_date and a.unit_id = p.unit_id
+where price is not null and a.target_date between current_date - 731 and current_date + 731
 
 {% if is_incremental() %}
   and a.snapshot_date::date > (select max(snapshot_date::date) from {{ this }} ) 
