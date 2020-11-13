@@ -247,7 +247,7 @@ def main():
         _table_update_operations(table=table_nm)
         _add_cluster_to_table(table=table_nm,
                               column=columns_in_cluster)
-        _apply_retention_records(table=table_nm)
+        #_apply_retention_records(table=table_nm)
 
     LOG.info("All Done ;-)")
 
