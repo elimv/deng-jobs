@@ -41,7 +41,7 @@ def get_destination() -> S3Location:
     """
     dest = S3Location(
         bucket=os.environ["S3_BUCKET"],
-        key=Constants.sonder_combined_building_with_features_s3_key,
+        key=Constants.sonder_buildings_augmented_with_features_s3_key,
     )
     return dest
 
@@ -84,12 +84,24 @@ def get_dataframe_from_database(sonder_snowflake: SonderSnowflake, query_name: s
     return df
 
 
+def _validate_no_duplicates(series: pd.Series) -> None:
+    """Validate that there are no duplicates. If there is a duplicate raise an error.
+
+    :param series: Pandas Series to check for duplicates
+    """
+    number_of_duplicates = series.duplicated(keep="first").sum()
+    if number_of_duplicates:
+        raise ValueError(
+            f"Series contains duplicate values (number of duplicates: {number_of_duplicates})"
+        )
+
+
 def extract_columns(
     building_df: pd.DataFrame,
     additional_data: pd.DataFrame,
     *,
     columns_to_include: List[str],
-    join_on: str
+    join_on: str,
 ) -> pd.DataFrame:
     """Given a dataframe, extract columns of interest and ensure they're
         aligned with the `building_df` dataframe.
@@ -104,12 +116,19 @@ def extract_columns(
     """
     logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
     logger.debug("Columns to include: %s", columns_to_include)
+
+    _validate_no_duplicates(additional_data[join_on])
+
+    # Clean up additional_data
+    to_merge = additional_data.dropna(how="all", subset=columns_to_include)
+    to_merge = to_merge.drop_duplicates(subset=[join_on])
+
     # Extract relevant columns for each building ID
-    merged = building_df[[join_on]].merge(additional_data, how="left", on=join_on)
+    merged = building_df[[join_on]].merge(to_merge, how="left", on=join_on)
     extracted_columns_df = merged[columns_to_include]
 
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    extracted_columns_df.reindex_like(building_df)
+    extracted_columns_df.index = building_df.index
     return extracted_columns_df
 
 
@@ -157,11 +176,11 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
         building_df = get_building_dataframe_from_s3(source)
 
     configurations = _load_configurations()
-    combined_df = _augment_building_data(building_df, configurations)
+    augmented_df = _augment_building_data(building_df, configurations)
 
     if save_filename is not None:
         logger.info("Writing output datafile locally: %s", save_filename)
-        combined_df.to_csv(save_filename, index=False)
+        augmented_df.to_csv(save_filename, index=False)
 
     if upload_csv_to_s3:
         # Push aggregated building performance data to S3
@@ -169,7 +188,7 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
         logger.info(
             "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
         )
-        push_to_s3(combined_df, destination)
+        push_to_s3(augmented_df, destination)
     else:
         logger.warning("Skipping writing results to S3!")
 
@@ -185,7 +204,7 @@ def _augment_building_data(
         augment the input data and how to present the output data
     :return: An augmented, cleaned pandas dataframe
     """
-    combined_df = building_df.copy()
+    augmented_df = building_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
@@ -195,29 +214,42 @@ def _augment_building_data(
                 sonder_snowflake=sonder_snowflake, query_name=additional_data_source["query_name"]
             )
             columns = extract_columns(
-                combined_df,
+                augmented_df,
                 additional_data,
                 columns_to_include=additional_data_source["columns_to_include"],
                 join_on=additional_data_source["join_on"],
             )
-            combined_df = combined_df.join(columns)
+            augmented_df = augmented_df.join(columns)
     finally:
         sonder_snowflake.close()
 
     # Create market column from city-to-market mapping
-    combined_df["market"] = combined_df["city"].map(configurations["market_mapping"])
-
-    # Add empty columns present in the database
-    combined_df["restaurant_score"] = None
-    combined_df["poi_score"] = None
+    augmented_df["market"] = get_market_names(augmented_df, configurations["market_mapping"])
 
     # Create created-on column
-    combined_df["createdon"] = get_current_utc_datetime()
+    augmented_df["createdon"] = get_current_utc_datetime()
 
     # Clean up dataframe
-    combined_df = combined_df[configurations["output_columns"]]
+    augmented_df = augmented_df[configurations["output_columns"]]
 
-    return combined_df
+    return augmented_df
+
+
+def get_market_names(augmented_df: pd.DataFrame, market_mapping: Dict[str, str]) -> pd.Series:
+    markets = augmented_df["city"].map(market_mapping)
+    is_missing = markets.isnull()
+    cities_missing_from_mapping = augmented_df.loc[is_missing, "city"].unique().tolist()
+
+    num_missing = is_missing.sum()
+    if num_missing:
+        raise ValueError(
+            f"Found {num_missing} rows with missing markets! "
+            f"(Missing markets: {cities_missing_from_mapping})\n"
+            f"Ensure `market_mapping` is complete. "
+            f"`market_mapping` should contain a mapping of all possible `city` names, each mapped "
+            f"to their corresponding `market` name."
+        )
+    return markets.rename("market")
 
 
 if __name__ == "__main__":

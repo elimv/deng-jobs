@@ -55,9 +55,10 @@ def prepared_data():
     csv_filename = "historical_sonder_unit_monthly_performance_results.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
-        parse_dates=["month_date"],
+        parse_dates=["MONTH_DATE"],
         comment="#",
     )
+    df.columns = [col.lower() for col in df.columns]
     return df
 
 
@@ -79,20 +80,21 @@ def seasonality_data():
 
 
 @pytest.fixture
-def combined_building_and_feature_data(createdon_datetime):
-    csv_filename = "sonder_buildings_combined_with_third-party_features_data.csv"
+def building_data_augmented_with_features(createdon_datetime):
+    csv_filename = "sonder_buildings_augmented_with_features_data.csv"
     df = pd.read_csv(
         RESOURCES_DIRECTORY / csv_filename,
         parse_dates=[
-            "first_unit_live_date",
-            "latest_unit_live_date",
-            "first_unit_approx_dead_date",
-            "latest_unit_approx_dead_date",
-            "report_date",
-            "createdon",
+            "FIRST_UNIT_LIVE_DATE",
+            "LATEST_UNIT_LIVE_DATE",
+            "FIRST_UNIT_APPROX_DEAD_DATE",
+            "LATEST_UNIT_APPROX_DEAD_DATE",
+            "REPORT_DATE",
+            "CREATEDON",
         ],
         comment="#",
     )
+    df.columns = [col.lower() for col in df.columns]
     df["createdon"] = createdon_datetime
     return df
 

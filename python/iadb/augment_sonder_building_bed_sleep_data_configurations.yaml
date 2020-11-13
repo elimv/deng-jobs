@@ -47,14 +47,17 @@ configurations:
     Austin: Austin
     Boston: Boston
     Brookline: Boston
+    Charleston: Charleston
     Chicago: Chicago
     Dallas: Dallas
     Denver: Denver
     Detroit: Detroit
     Dubai: Dubai
     Dublin: Dublin
+    Edinburgh: Edinburgh
     Houston: Houston
     London: London
+    Los Angeles: Los Angeles
     Miami: Miami
     Miami Beach: Miami
     Minneapolis: Minneapolis
@@ -64,12 +67,16 @@ configurations:
     Nashville: Nashville
     New Orleans: New Orleans
     New York: New York
+    New York City: New York
     North Pole: North Pole
     Oakland: San Francisco
     Orlando: Orlando
+    Palm Springs: Palm Springs
+    Paris: Paris
     Philadelphia: Philadelphia
     Phoenix: Phoenix
     Roma: Rome
+    Rome: Rome
     Roxbury Crossing: Boston
     San Antonio: San Antonio
     San Diego: San Diego
@@ -77,10 +84,12 @@ configurations:
     San Jose: San Francisco
     Savannah: Savannah
     Scottsdale: Phoenix
+    Seattle: Seattle
     Tempe: Phoenix
     Toronto: Toronto
     Vancouver: Vancouver
     Washington: Washington
+    Washington D.C.: Washington
     Wilton Manors: Fort Lauderdale
   output_columns:
     - building_bed_sleep_id
@@ -102,12 +111,13 @@ configurations:
     - gym
     - outdoor_space
     - report_date
-    - ttm_revenue
+    - ttm_revenue_local
     - ttm_bookable_days
     - ttm_booked_days
     - ttm_occupancy
-    - ttm_revpar
-    - ttm_adjusted_revpar
+    - ttm_revpar_local
+    - ttm_adjusted_revpar_local
+    - local_currency
     - number_of_reviews
     - rating_overall
     - rating_communication
@@ -118,6 +128,4 @@ configurations:
     - walk_score
     - transit_score
     - bike_score
-    - restaurant_score
-    - poi_score
     - createdon

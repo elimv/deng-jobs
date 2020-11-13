@@ -35,7 +35,7 @@ SELECT
     str.check_in_dt,
     str.check_out_dt,
     datediff('day',str.check_in_dt,str.check_out_dt) as length_of_stay,
-    datediff('day',str.booked_at,str.check_in_dt) as days_before_arrival,
+    coalesce(datediff('day',str.booked_at,str.check_in_dt),0) as days_before_arrival,
     str.uniq_key as booking_id,
     str.booked_at as booked_at,
     str.updated_at as updated_at,
@@ -85,9 +85,9 @@ SELECT
     ltr.start_dt as check_in_dt,
     ltr.end_dt as check_out_dt,
     datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
-    datediff('day',ltr.created_at,ltr.start_dt) as days_before_arrival,
+    coalesce(datediff('day',(coalesce(LEAST(ltr.signed_dt,ltr.start_dt),coalesce(ltr.signed_dt,ltr.start_dt),ltr.created_at)),ltr.start_dt),0) as days_before_arrival,
     ltr.uniq_key as booking_id,
-    ltr.created_at as booked_at,
+    coalesce(LEAST(ltr.signed_dt,ltr.start_dt),coalesce(ltr.signed_dt,ltr.start_dt),ltr.created_at) as booked_at,
     ltr.updated_at as updated_at,
     null as cancelled_date,
     ltr.state,
@@ -166,6 +166,7 @@ revenue as (
 SELECT
     inquiry_id
     ,table_source
+    ,nvl(payment_plan_present, FALSE) as payment_plan_present
     ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
     ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
     ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
@@ -176,12 +177,12 @@ SELECT
     ,sum(case when trim(lower(item_type)) in ('discount','member discount','price match','promotional discount','length of stay discount') then charge_local*-1 else 0 end) as discounts_local
     ,sum(case when trim(lower(item_type)) in ('hospitality discount') then charge_local*-1 else 0 end) as hospitality_discount_local
 FROM {{ref('fact_revenue')}}
-GROUP BY 1,2
+GROUP BY 1,2,3
 )
 
 SELECT
      base.*
-    ,frev.payment_plan_present
+    ,nvl(revenue.payment_plan_present, FALSE) as payment_plan_present
     ,revenue.total_local
     ,revenue.taxes_local
     ,revenue.cleaning_local
@@ -192,4 +193,3 @@ SELECT
     ,revenue.hospitality_discount_local
 FROM base
 LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
-LEFT JOIN {{ref('fact_revenue')}} frev ON base.inquiry_id = frev.inquiry_id and base.table_source = frev.table_source

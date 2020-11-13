@@ -26,8 +26,7 @@ sources:
     tables:
       - name: booked_rev_forecast_inputs
       - name: units_derived
-      - name: CHART_OF_ACCOUNT_LOOKUP
-      - name: ONBOARDING_LOOKUP
+      - name: currency_exchange_monthly
 
   - name: panorama_public
     database: prod_repl
@@ -219,6 +218,7 @@ sources:
       - name: billing_schedule
       - name: transactions
       - name: transaction_lines
+      - name: transaction_address
       - name: master_lease
       - name: items 
       - name: currencies
@@ -226,14 +226,19 @@ sources:
       - name: tenant_details
       - name: system_notes
       - name: transaction_tax_detail
+      - name: unit_contract_assignment
+      - name: unit_payment_structure
+      - name: accounts
+      - name: CUSTOMERS
+      - name: accounting_periods 
+      - name: locations
+      - name: payment_cycle
+      - name: contract_type
       - name: CONSOLIDATED_EXCHANGE_RATES
       - name: SUBSIDIARIES
-      - name: customers
-      - name: ACCOUNTING_PERIODS
-      - name: accounts
-      - name: locations
-      - name: classes
-      - name: currency_exchange_monthly
+      - name: ITEMS
+      - name: ENTITY
+      
 
 
   - name: airdna

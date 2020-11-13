@@ -56,7 +56,8 @@ reservations as (
     , ir.payment_plan_present
     , row_number() over (partition by i.inquiry_id, i.table_source order by i.updated_at desc) as row_num
     FROM {{ref('fact_inquiry_stage')}} i
-    LEFT JOIN inquiry_revenue ir ON ir.inquiry_id = i.inquiry_id and ir.table_source = i.table_source),
+    LEFT JOIN inquiry_revenue ir ON ir.inquiry_id = i.inquiry_id and ir.table_source = i.table_source
+ ),
 
 internal_holds as (
     SELECT
@@ -106,7 +107,6 @@ SELECT DISTINCT
   , COALESCE (r.table_source,ih.status,'Not Applicable') as table_source
   , u.corporate_sales_booking
   , r.payment_plan_present
-
 FROM {{ref('dim_date')}} d
 JOIN (select distinct u.*, du.auditable_id, du.dead_date,r.min_checkin,r.max_checkout, row_number() over (partition by u.id order by u.updated_at desc) as row_num from {{ref('dim_unit')}} u
   LEFT JOIN dead_units du on du.auditable_id = u.id

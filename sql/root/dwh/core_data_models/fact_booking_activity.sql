@@ -82,6 +82,10 @@ SELECT
  i.unit_id as inq_unit_id,
  i.city_id as inq_city_id,
  i.city as inq_city,
+ i.payment_plan_present as inq_payment_plan_present,
+ i.length_of_stay,
+ i.days_before_arrival,
+ i.lts_no_shuffling,
  i.timezone,
 
  r.bill_date,
@@ -91,6 +95,7 @@ SELECT
  r.refund_state,
  r.charge_local,
 
+ r.payment_plan_present as payment_plan_present,
  r.booked_at as f_rev_booked_at,
  r.currency_code as f_rev_currency_code,
 
@@ -153,7 +158,8 @@ LEFT JOIN
         charge_local,
         payment_local,
         created_at,
-        updated_at
+        updated_at,
+        payment_plan_present
       FROM {{ref('fact_revenue')}}
     ) r ON ia.inquiry_id = r.inquiry_id and ia.table_source = r.table_source
 LEFT JOIN {{ref('fact_inquiry_stage')}} i ON ia.inquiry_id = i.inquiry_id and ia.table_source = i.table_source
