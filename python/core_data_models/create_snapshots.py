@@ -231,6 +231,10 @@ table_names = [
     {
         'primary_table': 'AGG_CITY_ECONOMICS_MONTHLY',
         'clustering_key': 'SNAPSHOT_DATE,MONTH_DATE,CITY_ID'
+    },
+    {
+        'primary_table': 'FACT_PRICE_AVAILABILITY',
+        'clustering_key': 'TARGET_DATE,SNAPSHOT_DATE,UNIT_ID'
     }
 ]
 

@@ -323,8 +323,6 @@ select
  p.updated_at as price_updated_at
 from ds_availability a
 left join ds_price_history p on a.snapshot_date = p.snapshot_date and a.target_date = p.target_date and a.unit_id = p.unit_id
-where price is not null and a.target_date between current_date - 731 and current_date + 731
-
-{% if is_incremental() %}
-  and a.snapshot_date::date > (select max(snapshot_date::date) from {{ this }} ) 
-{% endif %}
+where 1=1
+ and price is not null
+ and a.target_date between current_date - 731 and current_date + 731 -- each snapshot contains 2 yrs td prior/further from current_date
