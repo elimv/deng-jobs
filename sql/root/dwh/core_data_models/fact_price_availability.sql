@@ -10,6 +10,17 @@ with snapshot_date as
 select to_date(current_date()) as snapshot_date from dual
 ),
 
+--backfill cte
+/*
+select
+  dateadd(
+    day,
+    '-' || row_number() over (order by null),
+    dateadd(day, '+1', current_date())
+  ) as snapshot_date
+from table (generator(rowcount => 1000))
+*/
+
 dp as
 (
 select
@@ -68,8 +79,6 @@ select
  p.created_at,
  p.updated_at
 from pricing p, snapshot_date d
---where p.price_date >= d.snapshot_date
--- and datediff(day,d.snapshot_date,p.price_date) <=366
 ),
 
 target_date as
@@ -82,7 +91,6 @@ where 1=1
 --  only interested in target_dates that are a year ahead from the as-of snapshot_date
 --  and datediff(day,current_date,d.date) <=366
 --  and d.date >= current_date
-
 ),
 
 dead_units as
