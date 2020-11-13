@@ -1,4 +1,5 @@
 -- query used using flatbook source tables before cdm existed, change num param for backfill
+-- this query/sql is for reference only, its not used in any job, can be used for backfill (using flatbook source tables)
 
 with snapshot_date as
 (
