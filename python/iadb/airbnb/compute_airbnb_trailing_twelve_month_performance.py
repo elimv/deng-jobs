@@ -15,37 +15,30 @@ CONFIGURATION_PATH = (
 )
 
 
-def compute_airbnb_performance(configurations: Dict[str, Any]) -> pd.DataFrame:
-    # ## Parameters
+def compute_airbnb_performance_for_city(city: str, configurations: Dict[str, Any]) -> pd.DataFrame:
     as_of_month = "2020-10-01"
-    # createdon = date.today()  # datetime.now(tz=pytz.utc)
 
-    # _ Loop for all cities
-    for city in configurations["cities"]:
-        print(f"Creating airbnb forecasting table for city: {city}")
-        sonder_snowflake = get_sonder_snowflake_connection()
+    print(f"Creating airbnb forecasting table for city: {city}")
+    sonder_snowflake = get_sonder_snowflake_connection()
 
-        try:
-            ttm_performance = get_airbnb_ttm_performance(as_of_month, city, sonder_snowflake)
-            properties = get_airbnb_property_details(as_of_month, city, sonder_snowflake)
-            trulia_neighborhoods = get_trulia_neighborhood_data(city, sonder_snowflake)
-            walk_scores = get_walkscore_data(sonder_snowflake)
-        finally:
-            sonder_snowflake.close()
+    try:
+        ttm_performance = get_airbnb_ttm_performance(as_of_month, city, sonder_snowflake)
+        properties = get_airbnb_property_details(as_of_month, city, sonder_snowflake)
+        trulia_neighborhoods = get_trulia_neighborhood_data(city, sonder_snowflake)
+        walk_scores = get_walkscore_data(sonder_snowflake)
+    finally:
+        sonder_snowflake.close()
 
-        # - Merge properties with ttm performance
-        full_df = properties.merge(ttm_performance, on="property_id", how="inner")
-        full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
-        full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
-            walk_scores, on="property_id", how="left"
-        )
+    full_df = properties.merge(ttm_performance, on="property_id", how="inner")
+    full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
+    full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
+        walk_scores, on="property_id", how="left"
+    )
 
-        # Assign load datetime
-        # full_df["createdon"] = createdon
-        full_df_with_trulia_and_walk_scores = clean_up_data(
-            configurations, full_df_with_trulia_and_walk_scores
-        )
-        return full_df_with_trulia_and_walk_scores
+    full_df_with_trulia_and_walk_scores = clean_up_data(
+        configurations, full_df_with_trulia_and_walk_scores
+    )
+    return full_df_with_trulia_and_walk_scores
 
 
 def clean_up_data(configurations, full_df_with_trulia_and_walk_scores):
@@ -297,10 +290,16 @@ def get_airbnb_ttm_performance(
 def main(save_filename: str):
     configurations = load_configurations(CONFIGURATION_PATH)
 
-    airbnb_performance = compute_airbnb_performance(configurations=configurations)
+    all_cities = []
+    for city in configurations["cities"]:
+        airbnb_performance = compute_airbnb_performance_for_city(
+            city, configurations=configurations
+        )
+        all_cities.append(airbnb_performance)
 
+    all_airbnb_performance = pd.concat(all_cities)
     logger.info("Saving airbnb performance")
-    airbnb_performance.to_csv(save_filename, index=False)
+    all_airbnb_performance.to_csv(save_filename, index=False)
 
 
 if __name__ == "__main__":
