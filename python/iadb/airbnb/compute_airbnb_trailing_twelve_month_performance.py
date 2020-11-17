@@ -154,22 +154,76 @@ def get_airbnb_property_details(
     return properties
 
 
+def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
+    """Query Snowflake database for monthly performance of airbnb properties.
+
+    :param city: Name of the city for which to get data
+    :param sonder_snowflake: An SonderSnowflake object actively connected to the database
+    :return: A pandas DataFrame of monthly performance for airbnb units in the requested city
+    """
+    query = f"""
+    WITH months AS (
+      SELECT DISTINCT month_start_date
+        FROM prod_repl_dev.core_data_models.dim_date
+    ),
+    airbnb_property_start_end_dates AS (
+      SELECT property_id
+           , MIN(reporting_month) AS start_of_data
+           , DATE_TRUNC('MONTH', ADD_MONTHS(CURRENT_DATE(), -1)) AS start_of_last_month
+        FROM dwh.airdna.monthly_performance_new_latest
+        WHERE property_id LIKE 'ab-%'
+          AND city = 'Kissimmee'
+        GROUP BY property_id
+    ),  
+    airbnb_property_calendar AS (
+      SELECT airbnb_property_start_end_dates.property_id
+           , months.month_start_date AS month_start
+        FROM airbnb_property_start_end_dates
+          JOIN months
+               ON months.month_start_date 
+                 BETWEEN airbnb_property_start_end_dates.start_of_data 
+                    AND airbnb_property_start_end_dates.start_of_last_month
+        ORDER BY property_id, month_start_date ASC
+    )
+    SELECT monthly_performance.property_id
+         , monthly_performance.reporting_month
+         , monthly_performance.bedrooms
+         , monthly_performance.number_of_reservations
+         , monthly_performance.city
+         , coalesce(monthly_performance.revenue_native, 0) AS revenue_native
+         , monthly_performance.reservation_days
+         , monthly_performance.available_days
+         , monthly_performance.blocked_days
+         , (COALESCE(monthly_performance.reservation_days, 0) +
+            COALESCE(monthly_performance.available_days, 0)) AS bookable_days
+         , DATEDIFF(MONTH
+                  , airbnb_property_start_end_dates.start_of_data
+                  , monthly_performance.reporting_month) AS lifetime_months_live
+      FROM airbnb_property_calendar
+        LEFT JOIN dwh.airdna.monthly_performance_new_latest AS monthly_performance
+                  ON airbnb_property_calendar.property_id = monthly_performance.property_id 
+                    AND airbnb_property_calendar.month_start = monthly_performance.reporting_month
+        LEFT JOIN airbnb_property_start_end_dates
+                  ON airbnb_property_start_end_dates.property_id = monthly_performance.property_id
+      WHERE monthly_performance.property_id LIKE 'ab-%'
+        AND monthly_performance.city = '{city}'
+        QUALIFY row_number()
+                  OVER (PARTITION BY 
+                          monthly_performance.property_id
+                        , monthly_performance.reporting_month 
+                        ORDER BY monthly_performance.snapshot_date) = 1
+    """
+    property_performance_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
+    return property_performance_df
+
+
 def get_airbnb_ttm_performance(
     as_of_month: str, city: str, sonder_snowflake: SonderSnowflake
 ) -> pd.DataFrame:
     query_ttm_performance = f"""
-        with monthlyperformance_dedup as (
-            SELECT row_number() 
-                  OVER (PARTITION BY PROPERTY_ID, REPORTING_MONTH ORDER BY SNAPSHOT_DATE) AS rownumber
-                  , *
-                  FROM dwh.airdna.monthly_performance_new_latest
-                  WHERE city = '{city}'
-        ) 
-        -- removes duplicates by selecting airdna data where rownumber = 1
-        ,monthlyperformance as (
+        with monthlyperformance as (
                   select property_id
                   , reporting_month
-                  , month(reporting_month) as x_month
                   , max(reporting_month)
                        OVER (PARTITION BY property_id) AS maxreportdate
                   -- max report date is most recent reporting month for by property level
@@ -185,10 +239,13 @@ def get_airbnb_ttm_performance(
                   , DATEDIFF(month
                             , (MIN(reporting_month) OVER (PARTITION BY PROPERTY_ID))
                             , maxreportdate) AS lifetime_months_live
-                  FROM monthlyperformance_dedup
+                  FROM dwh.airdna.monthly_performance_new_latest
                   WHERE REPORTING_MONTH <= '{as_of_month}'
+                    AND property_id LIKE 'ab-%'
+                    AND city = '{city}'
                   -- Limiting data up until the end of July due to airdna data unreliabilty
-                  AND rownumber = 1
+                  QUALIFY row_number() 
+                      OVER (PARTITION BY PROPERTY_ID, REPORTING_MONTH ORDER BY SNAPSHOT_DATE) = 1
         )
         , seasonality_corrected as (
         select si.month
@@ -218,8 +275,7 @@ def get_airbnb_ttm_performance(
                 , s.SEASONALITY_INDEX
                 FROM monthlyperformance as p
                 LEFT JOIN seasonality_corrected AS s
-                ON p.CITY = s.CITY  and p.x_month = s.month and p.bedrooms = s.BR_COUNT
-                -- might revise to group br_count 4-6
+                ON p.CITY = s.CITY  and MONTH(p.reporting_month) = s.month and p.bedrooms = s.BR_COUNT
                 WHERE p.reporting_month <= maxreportdate
                 AND   p.reporting_month >= minreportdate
         )
@@ -228,7 +284,6 @@ def get_airbnb_ttm_performance(
                , SUM(
                CASE WHEN (BOOKABLE_DAYS > 7 AND ttm_bookable_days < 300)
                THEN 1
-               ELSE NULL
                END)
                OVER (PARTITION BY PROPERTY_ID) AS ADJUSTED_TTM_REPORTING_MONTHS
                FROM ttm_bookable_days
@@ -237,13 +292,10 @@ def get_airbnb_ttm_performance(
               SELECT PROPERTY_ID
              , case 
                 when (BOOKABLE_DAYS > 7 AND ttm_bookable_days < 300)
-                -- backtest with 300, 320
                 then ((revenue_native/seasonality_index)/bookable_days)
-                ELSE null
                 END AS AdjustedRevPAR
               FROM
               monthlyperformancefiltered
-          -- increase to 10, 12, 15 for backtest
 
         )
         , adjrevparttm as (
@@ -265,7 +317,7 @@ def get_airbnb_ttm_performance(
               , sum(revenue_native) as ttm_revenue_native
               , sum(revenue_native) / NULLIF(ttm_booked_days,0) as ttm_adr_native
               , (sum(revenue_native)/ttm_bookable_days) AS ttm_revpar
-              , COUNT(X_MONTH) AS TTM_REPORTING_MONTHS
+              , COUNT(property_id) AS TTM_REPORTING_MONTHS
               FROM
               monthlyperformancefiltered AS mpf
               JOIN adjrevparttm
