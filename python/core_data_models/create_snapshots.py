@@ -27,6 +27,12 @@ DROP_TABLE_SQL = "DROP TABLE {}"
 RETENTION_CHECK_SQL = "SELECT COUNT(*) as RC_COUNT FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
 RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
 RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
+GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE ENGINEERING"
+GRANT_SQL_DWH = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE DWH_WRITEREAD"
+GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE YIELD_MANAGEMENT"
+GRANT_SQL_BI_TEAM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE BI_TEAM"
+
+
 
 #TO-DO 3: Identify additional clustering keys for each table
 
@@ -46,6 +52,14 @@ def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
         output = f.read()
     return output
+
+def _grant_role_on_schema():
+    LOG.info("Grant roles... " )
+    DWH.execute(GRANT_SQL_BI_TEAM.format(db_name, schema_name))
+    DWH.execute(GRANT_SQL_YM.format(db_name, schema_name))
+    DWH.execute(GRANT_SQL_DWH.format(db_name, schema_name))
+    DWH.execute(GRANT_SQL_ENGINEERING.format(db_name, schema_name))
+    LOG.info("Completed role grant... " + db_name + "." + schema_name)
 
 
 def _table_update_operations (table):
@@ -231,6 +245,10 @@ table_names = [
     {
         'primary_table': 'AGG_CITY_ECONOMICS_MONTHLY',
         'clustering_key': 'SNAPSHOT_DATE,MONTH_DATE,CITY_ID'
+    },
+    {
+        'primary_table': 'FACT_PRICE_AVAILABILITY',
+        'clustering_key': 'TARGET_DATE,SNAPSHOT_DATE,UNIT_ID'
     }
 ]
 
@@ -243,8 +261,8 @@ def main():
         _table_update_operations(table=table_nm)
         _add_cluster_to_table(table=table_nm,
                               column=columns_in_cluster)
-        _apply_retention_records(table=table_nm)
-
+        #_apply_retention_records(table=table_nm)
+    _grant_role_on_schema()
     LOG.info("All Done ;-)")
 
 
