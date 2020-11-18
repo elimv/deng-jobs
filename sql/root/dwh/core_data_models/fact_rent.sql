@@ -1,7 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        unique_key='payment_structure_id',
+        materialized="table",
         schema = "staging"
     )
 }}
@@ -18,6 +17,7 @@ WITH
     , row_number() OVER (PARTITION BY ps.contract_id ORDER BY ps.start_date desc) as payment_structure_order --This represents the year of the rent contract (lease), in opposite order (so the last year = 1) since different monthly amounts are usually paid each year
     , ps.updated_at
     FROM {{source('flatbook','payment_structures')}} ps 
+    WHERE ps._fivetran_deleted=FALSE
     )
 
   SELECT DISTINCT
