@@ -31,6 +31,7 @@ class S3ToSnowflake:
         self.aws_role = AwsHook().get_caller_identity()
         self.aws_access_key_id = aws_creds[0]
         self.aws_secret_access_key = aws_creds[1]
+        self.aws_session_token = aws_creds[2]
         self.aws_default_region = 'us-east-1'
 
         self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d")
@@ -95,8 +96,9 @@ class S3ToSnowflake:
             #                      aws_secret_access_key=self.parent.aws_secret_access_key,
             #                      aws_default_region=self.parent.aws_default_region)
             self.glue = Glue(
-                aws_access_key_id=self.parent.aws_access_key_id,
+                aws_access_key_id=parent.aws_access_key_id,
                 aws_secret_access_key=parent.aws_secret_access_key,
+                aws_session_token=parent.aws_session_token,
                 aws_default_region=parent.aws_default_region)
             self.crawler_name = database + '_' + table
             self.database = database
