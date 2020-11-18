@@ -18,7 +18,7 @@ configurations:
   #    - Hollywood
   #    - Houston
   #    - Indianapolis
-    - Kissimmee
+  #    - Kissimmee
   #    - London
   #    - Los Angeles
   #    - Memphis
@@ -28,7 +28,7 @@ configurations:
   #    - Montreal
   #    - Mountain View
   #    - Nashville
-  #    - New Orleans
+       - New Orleans
   #    - New York
   #    - Orlando
   #    - Palm Springs

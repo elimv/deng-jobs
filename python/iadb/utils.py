@@ -7,7 +7,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, NamedTuple, Union
+from typing import Any, Dict, NamedTuple, Union, Optional
 
 
 class S3Location(NamedTuple):
@@ -68,3 +68,26 @@ def load_configurations(configuration_path: Union[str, Path]) -> Dict[str, Any]:
     with open(configuration_path, "r") as ff:
         configurations = yaml.safe_load(ff)
     return configurations["configurations"]
+
+
+def trailing_twelve_month(series: pd.Series, index_level_name="month_date", selector: Optional[pd.Series] = None) -> pd.Series:
+    """Given a time series compute and return the sum of the values from the previous 12 months.
+
+    :param series: A pandas Series containing an index called `month_date`
+    :param index_level_name: Name of the index level to use (Default: 'month_date')
+    :param selector: If provided, it should be a pandas Series of same length as `series` providing
+        boolean values. True indicates value in `series` should be included. False indicates
+        value in `series` should be excluded.
+    :returns: A pandas Series containing sum of trailing twelve month values
+    """
+    _series = pd.Series(data=series.values, index=series.index.get_level_values(index_level_name))
+    if selector is not None:
+        _series = _series.where(selector.values)
+    _resampled = _series.resample("MS").asfreq().fillna(0)
+
+    window_params = {"window": 12, "min_periods": 1}
+    output_dtype = series.dtype
+    _resampled_ttm = _resampled.rolling(**window_params).sum()
+    series_ttm = _resampled_ttm.reindex(series.index, level=index_level_name)
+    series_ttm[series.isna()] = None
+    return series_ttm.astype(output_dtype)

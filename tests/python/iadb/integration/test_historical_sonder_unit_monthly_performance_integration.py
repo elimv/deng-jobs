@@ -2,6 +2,7 @@ import pandas as pd
 import re
 from click.testing import CliRunner
 
+import python.iadb.seasonality
 from python.iadb import historical_sonder_unit_monthly_performance as unit_performance
 from python.iadb import queries, utils
 
@@ -12,7 +13,7 @@ def test_data_preparation(mocked_sonder_snowflake, seasonality_data, sample_data
         query=queries.get_query("sonder unit monthly performance"), df=sample_data
     )
 
-    all_seasonality_indices = unit_performance.get_all_seasonality_indices(seasonality_data)
+    all_seasonality_indices = python.iadb.seasonality.get_all_seasonality_indices(seasonality_data)
     all_units_df = unit_performance.get_sonder_historical_monthly_performance(
         mocked_sonder_snowflake
     )
@@ -43,7 +44,7 @@ def test_unit_is_skipped_if_no_seasonality_indices_are_available(
         query=queries.get_query("sonder unit monthly performance"), df=data_with_some_bad_city
     )
 
-    all_seasonality_indices = unit_performance.get_all_seasonality_indices(seasonality_data)
+    all_seasonality_indices = python.iadb.seasonality.get_all_seasonality_indices(seasonality_data)
     all_units_df = unit_performance.get_sonder_historical_monthly_performance(
         mocked_sonder_snowflake
     )

@@ -5,9 +5,10 @@ from dateutil.relativedelta import relativedelta
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Iterable, Tuple
 
-from python.iadb.utils import get_sonder_snowflake_connection, load_configurations
+from python.iadb import performance_calculation_tools as perfcalc
+from python.iadb import seasonality, utils
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
@@ -15,19 +16,106 @@ CONFIGURATION_PATH = (
 )
 
 
+def _compute_ttm_performance(
+    monthly_performance: pd.DataFrame,
+    all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+) -> pd.DataFrame:
+    all_properties = []
+    for property_id, property_df in iterate_over_properties(monthly_performance):
+        property_df.set_index(["property_id", "month_date"], inplace=True)
+
+        city = property_df["city"].iloc[0]
+        bedroom_count = property_df["bedroom_count"].iloc[0]
+        logger.info(
+            "Computing historical performance for property_id=%s (city='%s'; bedroom count=%d)",
+            property_id,
+            city,
+            bedroom_count,
+        )
+        if (city, bedroom_count) not in all_seasonality_indices:
+            # Skip properties for which there are no seasonality indices
+            logger.warning(
+                "Skipping property (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
+                property_id,
+                city,
+                bedroom_count,
+            )
+            continue
+        property_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
+        property_df.rename(columns={"reservation_days": "booked_days"}, inplace=True)
+
+        property_df["seasonality_index"] = seasonality.get_seasonality_indices(
+            property_df, property_seasonality_index_by_month
+        )
+        official_bookable_days = perfcalc.get_official_bookable_days(property_df)
+        property_df["official_bookable_days_ttm"] = utils.trailing_twelve_month(
+            official_bookable_days
+        )
+        property_df["number_of_months_reporting_ttm"] = utils.trailing_twelve_month(
+            official_bookable_days.astype(bool)
+        )
+
+        property_df["bookable_days_ttm"] = utils.trailing_twelve_month(property_df["bookable_days"])
+        property_df["booked_days_ttm"] = utils.trailing_twelve_month(property_df["booked_days"])
+        property_df["blocked_days_ttm"] = utils.trailing_twelve_month(property_df["blocked_days"])
+        property_df["available_days_ttm"] = utils.trailing_twelve_month(
+            property_df["available_days"]
+        )
+        property_df["number_of_reservations_ttm"] = utils.trailing_twelve_month(
+            property_df["number_of_reservations"]
+        )
+        property_df["adjusted_revenue_local"] = perfcalc.get_deseasonalized_str_revenue(
+            property_df, revenue_column_name="revenue_local"
+        )
+        property_df["adjusted_revenue_ttm_local"] = utils.trailing_twelve_month(
+            property_df["adjusted_revenue_local"]
+        )
+
+        property_df["official_revenue_ttm_local"] = utils.trailing_twelve_month(
+            official_bookable_days.astype(bool) * property_df["adjusted_revenue_local"]
+        )
+
+        property_df["adjusted_revpar_ttm_local"] = (
+            property_df["official_revenue_ttm_local"] / property_df["official_bookable_days_ttm"]
+        )
+        property_df["occupancy_ttm"] = (
+            property_df["booked_days_ttm"] / property_df["bookable_days_ttm"]
+        )
+
+        all_properties.append(property_df)
+
+    property_performance_df = pd.concat(all_properties).reset_index()
+    return property_performance_df
+
+
+def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Tuple[int, pd.DataFrame]]:
+    """Break out each property from a dataframe containing multiple properties
+
+    :param all_properties_df: Information for all properties
+    :return: An iterable consisting of each individual property
+    """
+    for property_id, property_df in all_properties_df.groupby(by="property_id"):
+        yield property_id, property_df
+
+
 def compute_airbnb_performance_for_city(city: str, configurations: Dict[str, Any]) -> pd.DataFrame:
     as_of_month = "2020-10-01"
 
     print(f"Creating airbnb forecasting table for city: {city}")
-    sonder_snowflake = get_sonder_snowflake_connection()
+    sonder_snowflake = utils.get_sonder_snowflake_connection()
 
     try:
-        ttm_performance = get_airbnb_ttm_performance(as_of_month, city, sonder_snowflake)
+        monthly_performance = get_monthly_airbnb_data(city, sonder_snowflake)
         properties = get_airbnb_property_details(as_of_month, city, sonder_snowflake)
         trulia_neighborhoods = get_trulia_neighborhood_data(city, sonder_snowflake)
         walk_scores = get_walkscore_data(sonder_snowflake)
+        seasonalities_query_results = seasonality.query_seasonality_indices()
     finally:
         sonder_snowflake.close()
+
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
+
+    ttm_performance = _compute_ttm_performance(monthly_performance, all_seasonality_indices)
 
     full_df = properties.merge(ttm_performance, on="property_id", how="inner")
     full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
@@ -172,7 +260,7 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
            , DATE_TRUNC('MONTH', ADD_MONTHS(CURRENT_DATE(), -1)) AS start_of_last_month
         FROM dwh.airdna.monthly_performance_new_latest
         WHERE property_id LIKE 'ab-%'
-          AND city = 'Kissimmee'
+          AND city = '{city}'
         GROUP BY property_id
     ),  
     airbnb_property_calendar AS (
@@ -186,11 +274,11 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
         ORDER BY property_id, month_start_date ASC
     )
     SELECT monthly_performance.property_id
-         , monthly_performance.reporting_month
-         , monthly_performance.bedrooms
+         , monthly_performance.reporting_month AS month_date
+         , monthly_performance.bedrooms AS bedroom_count
          , monthly_performance.number_of_reservations
          , monthly_performance.city
-         , coalesce(monthly_performance.revenue_native, 0) AS revenue_native
+         , coalesce(monthly_performance.revenue_native, 0) AS revenue_local
          , monthly_performance.reservation_days
          , monthly_performance.available_days
          , monthly_performance.blocked_days
@@ -207,10 +295,12 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
                   ON airbnb_property_start_end_dates.property_id = monthly_performance.property_id
       WHERE monthly_performance.property_id LIKE 'ab-%'
         AND monthly_performance.city = '{city}'
+        AND monthly_performance.bedrooms IS NOT NULL
+        AND monthly_performance.listing_type = 'Entire home/apt'
         QUALIFY row_number()
-                  OVER (PARTITION BY 
+                  OVER (PARTITION BY
                           monthly_performance.property_id
-                        , monthly_performance.reporting_month 
+                        , monthly_performance.reporting_month
                         ORDER BY monthly_performance.snapshot_date) = 1
     """
     property_performance_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
@@ -231,7 +321,7 @@ def get_airbnb_ttm_performance(
                   , bedrooms
                   , number_of_reservations
                   , city
-                  , coalesce(revenue_native, 0) as revenue_native
+                  , coalesce(revenue_native, 0) as revenue_local
                   , reservation_days
                   , available_days
                   , blocked_days
@@ -340,7 +430,7 @@ def get_airbnb_ttm_performance(
     "(Default: don't save locally)",
 )
 def main(save_filename: str):
-    configurations = load_configurations(CONFIGURATION_PATH)
+    configurations = utils.load_configurations(CONFIGURATION_PATH)
 
     all_cities = []
     for city in configurations["cities"]:
