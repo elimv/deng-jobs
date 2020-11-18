@@ -48,7 +48,7 @@ WHERE dc.date is null
 cancelled_inquiries as
 (
 SELECT *,
-  sum(case when bill_date::date < cancelled_date_final::date then charge_local_abs else 0 end) over (partition by parent_inquiry_id, table_source) as charge_local_cancel_filtered,
+  sum(case when bill_date::date <= cancelled_date_final::date then charge_local_abs else 0 end) over (partition by parent_inquiry_id, table_source) as charge_local_cancel_filtered,
   sum(charge_local_abs) over (partition by parent_inquiry_id, table_source) as charge_local_abs_sum,
   row_number() over (partition by parent_inquiry_id, table_source order by inq_level desc, updated_at desc, bill_date desc) as rn
 FROM fact_booking_activity_buckets
