@@ -19,7 +19,7 @@ DEFAULT_ROLE_VAL='BUSINESS_OPS' #Assign this default role if defaultrole is miss
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena' , 'dipti bijpuria'
+    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena' , 'dipti bijpuria', 'mamta gupta', 'pratiksha sathe '
 ]
 
 # - Initialize asana and snowflake objects
@@ -54,7 +54,7 @@ asana_comment=''
 
 for t in tasks:
     #to skip information/Template task
-    if t['name'] in ['Add new tasks in this section','[Template] Snowflake Access Request']:
+    if t['name'] =='Add new tasks in this section' or t['name'].startswith('[Template]'):
         continue
 
     print_(
@@ -86,7 +86,8 @@ for t in tasks:
         logger.info(f'Parsing task stories!')
         stories = asana_obj.client.tasks.stories(t['gid'])
         success = False   #by default success would be false to avoid completion of task without actually granting the role
-        asana_comment='waiting for task to be approved'
+        asana_comment=''
+        task_approved=False
         for story in stories:
             if story["resource_subtype"] == 'comment_added' and story[
                     'type'] == 'comment':
@@ -97,6 +98,7 @@ for t in tasks:
                     logger.info(
                         'The request is approved by DEng users so creating snowflake account'
                     )
+                    task_approved=True
                     try:
                         # Instead of creating users, grants users the appropriate roles.
                         # success = snowflake_obj.create_snowflake_account(
@@ -106,10 +108,11 @@ for t in tasks:
                         #     custom_field_to_value['default-role'])
                         snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
                                                                            custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL,True)
-                        asana_comment=f"{custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} has been granted to this user! Please use https://yq44389.us-east-1.snowflakecomputing.com and your sonder gmail to login!"
+                        asana_comment=f"{custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} has been granted to this user! Please use Snowflake app in Okta to login!"
                         success = True
+                        
                     except Exception as e:
-                        asana_comment=f"Unable to grant role {custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} to this user. Kindly ensure mandatory field sonder-gmail address is filled correctly."
+                        asana_comment=f"Unable to grant role {custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} to this user. Kindly ensure mandatory field sonder-gmail address is filled correctly and Snowflake app is added in Okta for this user"
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
                         )
@@ -121,11 +124,16 @@ for t in tasks:
                 t['gid'],
                 params={
                     'text':asana_comment
-                    #f'Snowflake account has been created! Please use https://yq44389.us-east-1.snowflakecomputing.com and your sonder gmail to login!'
                 })
             asana_obj.client.tasks.update(t['gid'], params={'completed': True})
-        elif not(success) and asana_comment=='waiting for task to be approved':
+        elif task_approved==False:
             logger.info('Skipping this user as the task is still not approved')
+            asana_comment='waiting for approval from DEng'
+            asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':asana_comment
+                })
             continue 
         else:
             asana_obj.client.tasks.add_comment(
