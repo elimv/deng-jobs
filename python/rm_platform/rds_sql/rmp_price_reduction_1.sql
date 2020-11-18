@@ -13,7 +13,7 @@ uoc_dataset as (
     and uoc.data_freshness = (select freshness from uoc_freshness)
     and uoc.data_freshness >= current_date - 1
     and uoc.br_count in (0,1,2,3,4,5)
-    and uoc.target_date <= '2020-12-31'
+    and uoc.target_date <= (current_date + interval '90 day')::date
 ),
 
 aggregation_table as (
@@ -52,7 +52,7 @@ occ_pickup as (
     round((case when total_availability_t_0 > 0 then total_occupancy_t_0 / total_availability_t_0 else 0 end),2) as t_0,
     round((case when total_availability_t_1 > 0 then total_occupancy_t_1 / total_availability_t_1 else 0 end),2) as t_1
   from aggregation_table
-  where target_date <= '2020-12-31'
+  where target_date <= (current_date + interval '90 day')::date
     and br_count in (0,1,2,3,4,5)
     and segment_code not in
     (
@@ -156,7 +156,7 @@ available_units as (
       and c.load_date = (select max(load_date) from flatbook.cities)
       and o.occupancy_t_0 = 0
       and o.availability_t_0 = 1
-      and o.target_date <= '2020-12-31'
+      and o.target_date <= (current_date + interval '90 day')::date
       and o.target_date < u.availability_end_dt
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null

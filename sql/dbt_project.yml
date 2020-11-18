@@ -32,22 +32,15 @@ on-run-end:
     - "grant usage on schema {{ target.schema }} to role readonly_general"
     - "grant all privileges on schema {{ target.schema }} to role data"
     - "grant usage on schema {{ target.schema }} to prod_readonly"
-    - "grant usage on schema {{ target.schema }} to bi_team"
     - "grant usage on schema {{ target.schema }} to metabase_readonly"
     - "grant all privileges on schema {{ target.schema }}  to dwh_writeread"
     - "grant all privileges on schema {{ target.schema }}  to prod_writeread"
     - "grant select on all tables in schema {{ target.schema }} to role prod_readonly"
-    - "grant select on all tables in schema {{ target.schema }} to role bi_team"
     - "grant select on all tables in schema {{ target.schema }} to role metabase_readonly"
-    - "grant select on all tables in schema {{ target.schema }} to role data"
-    - "grant select on all tables in schema {{ target.schema }} to role engineering"
     - "grant all on all tables in schema {{ target.schema }} to role dwh_writeread"
     - "grant all on all tables in schema {{ target.schema }} to role prod_writeread"
     - "grant select on all views in schema {{ target.schema }} to role prod_readonly"
-    - "grant select on all views in schema {{ target.schema }} to role bi_team"
     - "grant select on all views in schema {{ target.schema }} to role metabase_readonly"
-    - "grant select on all views in schema {{ target.schema }} to role data"
-    - "grant select on all views in schema {{ target.schema }} to role engineering"
     - "grant select on all tables in schema {{ target.schema }} to role readonly_general"
     - "grant select on all views in schema {{ target.schema }} to role readonly_general"
 
@@ -69,18 +62,18 @@ models:
       dwh:
         tag: include
         post-hook:
+          - "grant usage on schema {{ this.schema }} to role readonly_general"
           - "grant usage on schema {{ this.schema }} to prod_readonly"
-          - "grant usage on schema {{ this.schema }} to bi_team"
           - "grant usage on schema {{ this.schema }} to metabase_readonly"
           - "grant all privileges on schema {{ this.schema }}  to dwh_writeread"
           - "grant all privileges on schema {{ this.schema }}  to prod_writeread"
           - "grant select on all tables in schema {{ this.schema }} to role prod_readonly"
-          - "grant select on all tables in schema {{ this.schema }} to role bi_team"
           - "grant select on all tables in schema {{ this.schema }} to role metabase_readonly"
           - "grant select on all tables in schema {{ this.schema }} to role data"
-          - "grant select on all tables in schema {{ this.schema }} to role engineering"
           - "grant all on all tables in schema {{ this.schema }} to role dwh_writeread"
           - "grant all on all tables in schema {{ this.schema }} to role prod_writeread"
+          - "grant select on all tables in schema {{ this.schema }} to role readonly_general"
+          - "grant select on all views in schema {{ this.schema }} to role readonly_general"
         materialized: table
         core_data_models:
           tag: exclude      
