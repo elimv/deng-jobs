@@ -19,7 +19,7 @@ DEFAULT_ROLE_VAL='BUSINESS_OPS' #Assign this default role if defaultrole is miss
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena'
+    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena' , 'dipti bijpuria', 'mamta gupta', 'pratiksha sathe '
 ]
 
 # - Initialize asana and snowflake objects
@@ -50,7 +50,13 @@ For each of the task returned, do the following:
     - Complete the task
 """
 custom_field_to_value = {}
+asana_comment=''
+
 for t in tasks:
+    #to skip information/Template task
+    if t['name'] =='Add new tasks in this section' or t['name'].startswith('[Template]'):
+        continue
+
     print_(
         json.dumps(t, indent=4)
     )  #Each task t is a dictionary with default fields returned to be: id, gid, name, resource_type
@@ -64,8 +70,14 @@ for t in tasks:
             #TODO:Make sure custom_field_to_value has all fields and values populated otherwise we could insert nulls
             logger.info(f'Custom field to value: {custom_field_to_value}')
         except Exception as e:
-            logger.error(f'Error parsing custom fields! Skipping this task')
+            asana_comment='Error parsing custom fields! Skipping this task.Please add information in required fields as mentioned in the template'
+            logger.error(asana_comment)
             logger.error(e)
+            asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':asana_comment
+                })
             continue
         """
             Parse "approved" from tasks comment from one of the DEng members
@@ -73,7 +85,9 @@ for t in tasks:
         """
         logger.info(f'Parsing task stories!')
         stories = asana_obj.client.tasks.stories(t['gid'])
-        success = True
+        success = False   #by default success would be false to avoid completion of task without actually granting the role
+        asana_comment=''
+        task_approved=False
         for story in stories:
             if story["resource_subtype"] == 'comment_added' and story[
                     'type'] == 'comment':
@@ -84,6 +98,7 @@ for t in tasks:
                     logger.info(
                         'The request is approved by DEng users so creating snowflake account'
                     )
+                    task_approved=True
                     try:
                         # Instead of creating users, grants users the appropriate roles.
                         # success = snowflake_obj.create_snowflake_account(
@@ -93,28 +108,48 @@ for t in tasks:
                         #     custom_field_to_value['default-role'])
                         snowflake_obj.grant_snowflake_privileges(custom_field_to_value['sonder-gmail'].upper(),
                                                                            custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL,True)
+                        asana_comment=f"{custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} has been granted to this user! Please use Snowflake app in Okta to login!"
+                        success = True
+                        
                     except Exception as e:
+                        asana_comment=f"Unable to grant role {custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} to this user. Kindly ensure mandatory field sonder-gmail address is filled correctly and Snowflake app is added in Okta for this user"
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
                         )
                         success = False
-                        break
+                        break          
         if success:
             logger.info('Completing the task')
             asana_obj.client.tasks.add_comment(
                 t['gid'],
                 params={
-                    'text':
-                    f'Snowflake account has been created! Please use https://yq44389.us-east-1.snowflakecomputing.com and your sonder gmail to login!'
+                    'text':asana_comment
                 })
             asana_obj.client.tasks.update(t['gid'], params={'completed': True})
+        elif task_approved==False:
+            logger.info('Skipping this user as the task is still not approved')
+            asana_comment='waiting for approval from DEng'
+            asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':asana_comment
+                })
+            continue 
         else:
-            logger.error(
-                f'Could not create snowflake account for user: {custom_field_to_value["sonder-gmail"]}!'
-            )
+            asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':asana_comment
+                })
     else:
+        asana_comment=f'Task name should only say "snowflake access request"! Skipping this user!'
         logger.error(
             f'Task name should say "snowflake access request"! Skipping this user!'
         )
+        asana_obj.client.tasks.add_comment(
+                t['gid'],
+                params={
+                    'text':asana_comment
+                })
 # - End snowflake connection by calling the destroyer
 snowflake_obj.close()
