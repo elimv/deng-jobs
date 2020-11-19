@@ -76,6 +76,7 @@ def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
         JOIN {configurations["database"]}.core_data_models.agg_unit_economics_monthly_local AS monthly_unit_economics
              ON monthly_unit_economics.unit_id = units.id
                 AND monthly_unit_economics.month_date = month_dates.month_start_date
+    WHERE units.min_length_of_stay < 30  -- Exclude long-term-rental-only units
     ORDER BY
         units.id, month_date ASC
     """

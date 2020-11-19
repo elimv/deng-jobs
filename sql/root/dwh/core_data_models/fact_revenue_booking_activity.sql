@@ -134,7 +134,7 @@ WHERE 1=1
 -- booked_rev : cancellation
 UNION ALL
 SELECT *,
-   booked_at::date as activity_dt,
+   bill_date::date as activity_dt,
   'booked_rev : cancellation original' as flag
 FROM revenue_by_booking_activity
 WHERE 1=1
@@ -142,7 +142,7 @@ WHERE 1=1
     and is_modified = 'Y'
     and table_source = 'inquiries'
     and event_flag in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING','INITIAL_INQ_NO_REVENUE')
-    and bill_date::date < max_cancelled_date
+    and bill_date::date <= max_cancelled_date
 
 -- booked_rev : cancellation
 UNION ALL
@@ -155,7 +155,7 @@ WHERE 1=1
     and is_modified = 'Y'
     and table_source = 'inquiries'
     and event_flag not in ('INITIAL_BOOKING','INITIAL_INQ_NO_BOOKING','INITIAL_INQ_NO_REVENUE')
-    and bill_date::date < max_cancelled_date
+    and bill_date::date <= max_cancelled_date
 
 -- booked_rev : cancellation
 UNION ALL
@@ -167,7 +167,7 @@ WHERE 1=1
     and is_cancelled = 'Y'
     and is_modified = 'N'
     and table_source = 'inquiries'
-    and bill_date::date < max_cancelled_date
+    and bill_date::date <= max_cancelled_date
 
 -- cancellation_rev i.e. booked_rev until date of cancel, cancelled_rev after; cancellation_rev is after cancellation_date
 UNION ALL
@@ -178,7 +178,7 @@ FROM revenue_by_booking_activity
 WHERE 1=1
     and is_cancelled = 'Y'
     and table_source = 'inquiries'
-    and bill_date::date >= max_cancelled_date
+    and bill_date::date > max_cancelled_date
 
 -- booked_rev unmapped after LEFT join i.e. fact_revenue unmapped to booking / inquiry activities
 -- P.S. D-Eng assumed this as "booked_rev"; check line_item_id, item_type for details
