@@ -27,6 +27,8 @@ sources:
       - name: booked_rev_forecast_inputs
       - name: units_derived
       - name: currency_exchange_monthly
+      - name: CHART_OF_ACCOUNT_LOOKUP
+      - name: ONBOARDING_LOOKUP
 
   - name: panorama_public
     database: prod_repl
