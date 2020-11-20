@@ -19,7 +19,7 @@ AWS_SECRET_KEY = AWS_CREDS[1]
 AWS_SESSION_TOKEN = AWS_CREDS[2]
 BUCKET_NAME = 'flatbookstaging-test'
 FILE_KEY = "staging_data"
-SELECT_ROLES = ['bi_team', 'metabase_readonly', 'prod_readonly']
+SELECT_ROLES = ['metabase_readonly', 'prod_readonly', 'readonly_genereal']
 All_PERM_ROLES = ['prod_writeread', 'dwh_writeread', 'sysadmin']
 FILE_FORMAT = """TYPE = CSV
                  FIELD_DELIMITER ="\x01'"
