@@ -57,6 +57,9 @@ sources:
       identifier: false
     tables:
       - name: sales_view
+      - name: '"GROUP"'
+      - name: group_member
+      - name: user
 
   - name: netsuite_modeled
     database: "{{ var('db_name', 'prod_repl') }}"
@@ -206,6 +209,7 @@ sources:
         identifier: revenue_payable_invoices
       - name: units
       - name: unit_leads
+      - name: users
 
 
   - name: netsuite
