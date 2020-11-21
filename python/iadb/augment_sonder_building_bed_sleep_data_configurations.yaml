@@ -111,12 +111,13 @@ configurations:
     - gym
     - outdoor_space
     - report_date
-    - ttm_revenue_local
+    - ttm_unadjusted_revenue_local
+    - ttm_official_revenue_local
     - ttm_bookable_days
     - ttm_booked_days
     - ttm_occupancy
-    - ttm_revpar_local
-    - ttm_adjusted_revpar_local
+    - ttm_unadjusted_revpar_local
+    - ttm_official_revpar_local
     - local_currency
     - number_of_reviews
     - rating_overall

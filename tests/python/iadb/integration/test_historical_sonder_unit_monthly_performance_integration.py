@@ -20,6 +20,14 @@ def test_data_preparation(mocked_sonder_snowflake, seasonality_data, sample_data
 
     assert isinstance(prepared_units_df, pd.DataFrame)
 
+    for unit_id in sample_data["unit_id"].unique():
+        prepped = prepared_units_df[prepared_units_df["unit_id"] == unit_id]
+        expected = expected_prepared_data[expected_prepared_data["unit_id"] == unit_id]
+        pd.testing.assert_frame_equal(
+            prepped,
+            expected,
+        )
+
     pd.testing.assert_frame_equal(prepared_units_df, expected_prepared_data)
 
 

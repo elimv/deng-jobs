@@ -18,7 +18,7 @@ from python.iadb.historical_sonder_unit_monthly_performance import (
 
 def test_sample_data_has_not_changed(sample_data):
     assert isinstance(sample_data, pd.DataFrame)
-    assert len(sample_data) == 85
+    assert len(sample_data) == 207
 
 
 def test_get_sonder_historical_monthly_performance_returns_sorted_indices(
@@ -485,6 +485,34 @@ def test_trailing_twelve_month_calculator_skips_over_gaps_in_the_data(
     expected_data_ttm = [
         1700,
         1700 + 0 + 4300,
+    ]
+    pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
+    assert trailing_twelve_month_data.to_list() == expected_data_ttm
+
+
+def test_trailing_twelve_month_calculator_selector_excludes_data_appropriately(
+    mocked_sonder_snowflake,
+):
+    columns = ["unit_id", "month_date", "data"]
+    unit_data = [
+        (1, datetime.datetime(2020, 1, 1), 1700),
+        (1, datetime.datetime(2020, 2, 1), 100),
+        (1, datetime.datetime(2020, 3, 1), 4300),
+    ]
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("sonder unit monthly performance"),
+        column_names=columns,
+        row_data=unit_data,
+    )
+    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    selector = unit_df["data"] > 100
+
+    trailing_twelve_month_data = trailing_twelve_month(unit_df["data"], selector=selector)
+    expected_data_ttm = [
+        1700,
+        1700,
+        1700 + 4300,
     ]
     pd.testing.assert_index_equal(unit_df.index, trailing_twelve_month_data.index)
     assert trailing_twelve_month_data.to_list() == expected_data_ttm
