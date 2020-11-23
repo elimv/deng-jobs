@@ -8,7 +8,7 @@ staging:
     s3_bucket: sonder-data-engg-dev
     dwh_db: dwh_dev
     rmp_db: rm_platform_staging
-    prod_repl_db: prod_repl_dev
+    prod_repl_db: prod_repl_stage
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:

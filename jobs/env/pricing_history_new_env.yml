@@ -1,7 +1,7 @@
 ---
 staging:
     config_env: dev
-    database: prod_repl_dev
+    database: prod_repl_stage
 
 production:
     config_env: prod
