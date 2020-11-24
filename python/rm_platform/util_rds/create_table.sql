@@ -1069,3 +1069,15 @@ create table rm_platform.rmp_item_list
  notes text,
  updated_at timestamp default current_timestamp
 );
+
+create table rm_platform.price_elasticity_experiment_input
+(
+    city             text,
+    building_id      numeric(38,0),
+    building_ref     text,
+    unit_id          numeric(38,0),
+    bedroom_count    numeric(38,0),
+    snapshot_date    date,
+    target_date      date,
+    price_multiplier numeric(38,2)
+);
