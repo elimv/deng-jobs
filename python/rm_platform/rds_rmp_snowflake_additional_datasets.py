@@ -189,84 +189,84 @@ table_to_sync = [
         'extract_sql': 'snowflake_sql/active_units_neighborhood.sql',
         'rds_target': 'rategain.active_units_neighborhood'
     },
-#    {
-#        'dwh_table': 'dashboards.units_derived',
-#        'ref_folder': 'prod_repl_dashboards_units_derived',
-#        'extract_sql': 'snowflake_sql/prod_repl_dashboards_units_derived.sql',
-#        'rds_target': 'flatbook.units_derived'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.health_score_latest',
-#        'ref_folder': 'rm_platform_health_score_latest',
-#        'extract_sql': 'snowflake_sql/rm_platform_health_score_latest.sql',
-#        'rds_target': 'rm_platform.health_score_latest'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.target_occ_rate',
-#        'ref_folder': 'rm_platform_target_occ_rate',
-#        'extract_sql': 'snowflake_sql/rm_platform_target_occ_rate.sql',
-#        'rds_target': 'rm_platform.target_occ_rate'
-#    },
-#    {
-#        'dwh_table': 'demand360.sources',
-#        'ref_folder': 'demand360_sources',
-#        'extract_sql': 'snowflake_sql/demand360_sources.sql',
-#        'rds_target': 'demand360.sources'
-#    },
-#    {
-#        'dwh_table': 'demand360.market_segment',
-#        'ref_folder': 'demand360_market_segment',
-#        'extract_sql': 'snowflake_sql/demand360_market_segment.sql',
-#        'rds_target': 'demand360.market_segment'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.airdna_neighborhood',
-#        'ref_folder': 'rm_platform_airdna_neighborhood',
-#        'extract_sql': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
-#        'rds_target': 'rm_platform.airdna_neighborhood'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.comp_price_ratio_automation',
-#        'ref_folder': 'rm_platform_comp_price_ratio_automation',
-#        'extract_sql': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
-#        'rds_target': 'rm_platform.comp_price_ratio_automation'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.automation_blackout_dates',
-#        'ref_folder': 'rm_platform_automation_blackout_dates',
-#        'extract_sql': 'snowflake_sql/rm_platform_automation_blackout_dates.sql',
-#        'rds_target': 'rm_platform.automation_blackout_dates'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.ltr_pricing_limits',
-#        'ref_folder': 'rm_platform_ltr_pricing_limits',
-#        'extract_sql': 'snowflake_sql/rm_platform_ltr_pricing_limits.sql',
-#        'rds_target': 'rm_platform.ltr_pricing_limits'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.price_velocity_automation',
-#        'ref_folder': 'rm_platform_price_velocity_automation',
-#        'extract_sql': 'snowflake_sql/rm_platform_price_velocity_automation.sql',
-#        'rds_target': 'rm_platform.price_velocity_automation'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.occupancy_multiplier',
-#        'ref_folder': 'rm_platform_occupancy_multiplier',
-#        'extract_sql': 'snowflake_sql/rm_platform_occupancy_multiplier.sql',
-#        'rds_target': 'rm_platform.occupancy_multiplier'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.covid_booking_progress',
-#        'ref_folder': 'rm_platform_covid_booking_progress',
-#        'extract_sql': 'queries/covid_booking_progress.sql',
-#        'rds_target': 'rm_platform.covid_booking_progress'
-#    },
-#    {
-#        'dwh_table': 'rm_platform.availability_change_automation',
-#        'ref_folder': 'rm_platform_availability_change_automation',
-#        'extract_sql': 'snowflake_sql/rm_platform_availability_change_automation.sql',
-#        'rds_target': 'rm_platform.availability_change_automation'
-#    },
+    {
+        'dwh_table': 'dashboards.units_derived',
+        'ref_folder': 'prod_repl_dashboards_units_derived',
+        'extract_sql': 'snowflake_sql/prod_repl_dashboards_units_derived.sql',
+        'rds_target': 'flatbook.units_derived'
+    },
+    {
+        'dwh_table': 'rm_platform.health_score_latest',
+        'ref_folder': 'rm_platform_health_score_latest',
+        'extract_sql': 'snowflake_sql/rm_platform_health_score_latest.sql',
+        'rds_target': 'rm_platform.health_score_latest'
+    },
+    {
+        'dwh_table': 'rm_platform.target_occ_rate',
+        'ref_folder': 'rm_platform_target_occ_rate',
+        'extract_sql': 'snowflake_sql/rm_platform_target_occ_rate.sql',
+        'rds_target': 'rm_platform.target_occ_rate'
+    },
+    {
+        'dwh_table': 'demand360.sources',
+        'ref_folder': 'demand360_sources',
+        'extract_sql': 'snowflake_sql/demand360_sources.sql',
+        'rds_target': 'demand360.sources'
+    },
+    {
+        'dwh_table': 'demand360.market_segment',
+        'ref_folder': 'demand360_market_segment',
+        'extract_sql': 'snowflake_sql/demand360_market_segment.sql',
+        'rds_target': 'demand360.market_segment'
+    },
+    {
+        'dwh_table': 'rm_platform.airdna_neighborhood',
+        'ref_folder': 'rm_platform_airdna_neighborhood',
+        'extract_sql': 'snowflake_sql/rm_platform_airdna_neighborhood.sql',
+        'rds_target': 'rm_platform.airdna_neighborhood'
+    },
+    {
+        'dwh_table': 'rm_platform.comp_price_ratio_automation',
+        'ref_folder': 'rm_platform_comp_price_ratio_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
+        'rds_target': 'rm_platform.comp_price_ratio_automation'
+    },
+    {
+        'dwh_table': 'rm_platform.automation_blackout_dates',
+        'ref_folder': 'rm_platform_automation_blackout_dates',
+        'extract_sql': 'snowflake_sql/rm_platform_automation_blackout_dates.sql',
+        'rds_target': 'rm_platform.automation_blackout_dates'
+    },
+    {
+        'dwh_table': 'rm_platform.ltr_pricing_limits',
+        'ref_folder': 'rm_platform_ltr_pricing_limits',
+        'extract_sql': 'snowflake_sql/rm_platform_ltr_pricing_limits.sql',
+        'rds_target': 'rm_platform.ltr_pricing_limits'
+    },
+    {
+        'dwh_table': 'rm_platform.price_velocity_automation',
+        'ref_folder': 'rm_platform_price_velocity_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_price_velocity_automation.sql',
+        'rds_target': 'rm_platform.price_velocity_automation'
+    },
+    {
+        'dwh_table': 'rm_platform.occupancy_multiplier',
+        'ref_folder': 'rm_platform_occupancy_multiplier',
+        'extract_sql': 'snowflake_sql/rm_platform_occupancy_multiplier.sql',
+        'rds_target': 'rm_platform.occupancy_multiplier'
+    },
+    {
+        'dwh_table': 'rm_platform.covid_booking_progress',
+        'ref_folder': 'rm_platform_covid_booking_progress',
+        'extract_sql': 'queries/covid_booking_progress.sql',
+        'rds_target': 'rm_platform.covid_booking_progress'
+    },
+    {
+        'dwh_table': 'rm_platform.availability_change_automation',
+        'ref_folder': 'rm_platform_availability_change_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_availability_change_automation.sql',
+        'rds_target': 'rm_platform.availability_change_automation'
+    },
     {
         'dwh_table': 'rm_platform.rmp_item_list',
         'ref_folder': 'rm_platform_rmp_item_list',

@@ -8,4 +8,3 @@ SELECT
     target_date,
     price_multiplier
 FROM RM_PLATFORM_DEV.RM_PLATFORM.Q4_PRICE_ELASTICITY_TEST
-
