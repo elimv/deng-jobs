@@ -186,7 +186,6 @@ def get_buildings_and_features(**configurations: str) -> str:
              , MAX(amenities.communal_pool OR amenities.private_pool) AS pool
              , MAX(amenities.fitness_room_or_equipment) AS gym
              , MAX(IFNULL(amenities.outdoor_space, 'none') NOT IN ('none', '')) AS outdoor_space
-             , COUNT(DISTINCT units.id) AS number_of_units
         FROM {configurations["database"]}.core_data_models.dim_unit AS units
         LEFT JOIN {configurations["database"]}.flatbook.units AS amenities
             ON units.id = amenities.id
@@ -208,7 +207,6 @@ def get_buildings_and_features(**configurations: str) -> str:
          , building_features.outdoor_space
          , building_features.bedrooms
          , building_features.sleeps
-         , building_features.number_of_units
     FROM building_features
     LEFT JOIN {configurations["database"]}.flatbook.buildings
           ON buildings.id = building_features.building_id
@@ -230,7 +228,9 @@ def create_sonder_forecasting_table(**configurations: str) -> str:
         city VARCHAR(100),
         latitude NUMBER(9,6),
         longitude NUMBER(9,6),
-        number_of_units NUMBER(38,0),
+        number_of_units_included NUMBER(38,0),
+        number_of_unit_months_included NUMBER(38,0),
+        number_of_adjusted_unit_months_included NUMBER(38,0),
         bedrooms NUMBER(38,0),
         sleeps NUMBER(38,0),
         first_unit_live_date TIMESTAMP_TZ(9),
@@ -241,12 +241,15 @@ def create_sonder_forecasting_table(**configurations: str) -> str:
         gym BOOLEAN,
         outdoor_space BOOLEAN,
         report_date DATE,
-        ttm_revenue_local FLOAT,
-        ttm_bookable_days FLOAT,
-        ttm_booked_days FLOAT,
+        sum_of_ttm_unadjusted_str_revenue_local FLOAT,
+        sum_of_ttm_fully_adjusted_str_revenue_local FLOAT,
+        sum_of_ttm_official_str_revenue_local FLOAT,
+        sum_of_ttm_bookable_days NUMBER(38,0),
+        sum_of_ttm_booked_days NUMBER(38,0),
         ttm_occupancy FLOAT,
-        ttm_revpar_local FLOAT,
-        ttm_adjusted_revpar_local FLOAT,
+        ttm_unadjusted_str_revpar_local FLOAT,
+        ttm_fully_adjusted_str_revpar_local FLOAT,
+        ttm_official_str_revpar_local FLOAT,
         local_currency VARCHAR(12),
         number_of_reviews NUMBER(38,0),
         rating_overall FLOAT,
@@ -307,7 +310,9 @@ def create_sonder_performance_view(**configurations: str) -> str:
              , city
              , latitude
              , longitude
-             , number_of_units
+             , number_of_units_included
+             , number_of_unit_months_included
+             , number_of_adjusted_unit_months_included
              , bedrooms
              , sleeps
              , first_unit_live_date
@@ -315,12 +320,15 @@ def create_sonder_performance_view(**configurations: str) -> str:
              , first_unit_approx_dead_date
              , latest_unit_approx_dead_date
              , report_date
-             , round(ttm_revenue_local, 4) AS ttm_revenue_local
-             , ttm_bookable_days
-             , ttm_booked_days
+             , round(sum_of_ttm_unadjusted_str_revenue_local, 4) AS sum_of_ttm_unadjusted_str_revenue_local
+             , round(sum_of_ttm_fully_adjusted_str_revenue_local, 4) AS sum_of_ttm_fully_adjusted_str_revenue_local
+             , round(sum_of_ttm_official_str_revenue_local, 4) AS sum_of_ttm_official_str_revenue_local
+             , sum_of_ttm_bookable_days
+             , sum_of_ttm_booked_days
              , round(ttm_occupancy, 4) AS ttm_occupancy
-             , round(ttm_revpar_local, 4) AS ttm_revpar_local
-             , round(ttm_adjusted_revpar_local, 4) AS ttm_adjusted_revpar_local
+             , round(ttm_unadjusted_str_revpar_local, 4) AS ttm_unadjusted_str_revpar_local
+             , round(ttm_fully_adjusted_str_revpar_local, 4) AS ttm_fully_adjusted_str_revpar_local
+             , round(ttm_official_str_revpar_local, 4) AS ttm_official_str_revpar_local
              , local_currency AS local_currency
              , pool
              , gym
@@ -336,7 +344,7 @@ def create_sonder_performance_view(**configurations: str) -> str:
              , transit_score
              , bike_score
           FROM sonder_forecasting
-          WHERE ttm_bookable_days > 60;
+          WHERE sum_of_ttm_bookable_days > 60;
     """
     return sql
 

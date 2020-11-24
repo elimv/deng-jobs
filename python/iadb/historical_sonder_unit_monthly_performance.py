@@ -35,11 +35,20 @@ COLUMNS_TO_RETURN = [
     "building_bed_sleep_id",
     "city",
     "bedroom_count",
+    "booked_days",
+    "bookable_days",
+    "is_month_usable",
+    "unadjusted_str_revenue_local",
+    "ramp_index",
+    "seasonality_index",
+    "fully_adjusted_str_revenue_local",
     "booked_days_ttm",
     "bookable_days_ttm",
-    "unadjusted_str_ttm_local",
-    "fully_adjusted_str_ttm_local",
-    "official_str_ttm_local",
+    "number_of_months_included_in_ttm",
+    "number_of_months_adjusted_in_ttm",
+    "unadjusted_str_revenue_local_ttm",
+    "fully_adjusted_str_revenue_local_ttm",
+    "official_str_revenue_local_ttm",
     "local_currency",
 ]
 
@@ -301,10 +310,12 @@ def prepare_data(
             )
             continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
-        unit_df.rename(columns={"str_monthly_revenue_local": "unadjusted_str_local"}, inplace=True)
+        unit_df.rename(
+            columns={"str_monthly_revenue_local": "unadjusted_str_revenue_local"}, inplace=True
+        )
 
         unit_df["ramp_index"] = get_ramp_indices(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
         unit_df["seasonality_index"] = get_seasonality_indices(
             unit_df, unit_seasonality_index_by_month
@@ -319,28 +330,37 @@ def prepare_data(
             unit_df["booked_days"], selector=unit_df["is_month_usable"]
         )
 
-        unit_df["unadjusted_str_ttm_local"] = trailing_twelve_month(
-            unit_df["unadjusted_str_local"], selector=unit_df["is_month_usable"]
+        unit_df["number_of_months_included_in_ttm"] = trailing_twelve_month(
+            unit_df["is_month_usable"].astype("int")
+        )
+
+        should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
+        unit_df["number_of_months_adjusted_in_ttm"] = trailing_twelve_month(
+            should_use_fully_adjusted.astype("int"), selector=unit_df["is_month_usable"]
+        )
+
+        unit_df["unadjusted_str_revenue_local_ttm"] = trailing_twelve_month(
+            unit_df["unadjusted_str_revenue_local"], selector=unit_df["is_month_usable"]
         )
 
         unit_df["deseasonalized_str_local"] = get_deseasonalized_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
         unit_df["deramped_str_local"] = get_deramped_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
 
-        unit_df["fully_adjusted_str_local"] = get_fully_adjusted_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+        unit_df["fully_adjusted_str_revenue_local"] = get_fully_adjusted_str_revenue(
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
-        unit_df["fully_adjusted_str_ttm_local"] = trailing_twelve_month(
-            unit_df["fully_adjusted_str_local"], selector=unit_df["is_month_usable"]
+        unit_df["fully_adjusted_str_revenue_local_ttm"] = trailing_twelve_month(
+            unit_df["fully_adjusted_str_revenue_local"], selector=unit_df["is_month_usable"]
         )
 
-        unit_df["official_str_ttm_local"] = get_ttm_official_str_revenue(
+        unit_df["official_str_revenue_local_ttm"] = get_ttm_official_str_revenue(
             unit_df,
-            adjusted_revenue_column_name="fully_adjusted_str_ttm_local",
-            unadjusted_revenue_column_name="unadjusted_str_ttm_local",
+            adjusted_revenue_column_name="fully_adjusted_str_revenue_local_ttm",
+            unadjusted_revenue_column_name="unadjusted_str_revenue_local_ttm",
         )
 
         all_units.append(unit_df)

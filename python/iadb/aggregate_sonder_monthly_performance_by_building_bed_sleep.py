@@ -64,25 +64,27 @@ def aggregate_to_building_bed_sleep_level(unit_df: pd.DataFrame) -> pd.DataFrame
 
     building_df = grouper.agg(
         {
-            "unadjusted_str_ttm_local": "sum",
-            "fully_adjusted_str_ttm_local": "sum",
+            "unadjusted_str_revenue_local_ttm": "sum",
+            "fully_adjusted_str_revenue_local_ttm": "sum",
             "unit_id": "count",
             "booked_days_ttm": "sum",
             "bookable_days_ttm": "sum",
-            "official_str_ttm_local": "sum",
+            "official_str_revenue_local_ttm": "sum",
+            "number_of_months_included_in_ttm": "sum",
+            "number_of_months_adjusted_in_ttm": "sum",
         }
     )
     building_df.reset_index(inplace=True)
 
     building_df["ttm_occupancy"] = building_df["booked_days_ttm"] / building_df["bookable_days_ttm"]
-    building_df["ttm_unadjusted_revpar_local"] = (
-        building_df["unadjusted_str_ttm_local"] / building_df["bookable_days_ttm"]
+    building_df["ttm_unadjusted_str_revpar_local"] = (
+        building_df["unadjusted_str_revenue_local_ttm"] / building_df["bookable_days_ttm"]
     )
-    building_df["ttm_adjusted_revpar_local"] = (
-        building_df["fully_adjusted_str_ttm_local"] / building_df["bookable_days_ttm"]
+    building_df["ttm_fully_adjusted_str_revpar_local"] = (
+        building_df["fully_adjusted_str_revenue_local_ttm"] / building_df["bookable_days_ttm"]
     )
-    building_df["ttm_official_revpar_local"] = (
-        building_df["official_str_ttm_local"] / building_df["bookable_days_ttm"]
+    building_df["ttm_official_str_revpar_local"] = (
+        building_df["official_str_revenue_local_ttm"] / building_df["bookable_days_ttm"]
     )
     logger.info("Number of rows in building-bed-sleep-level dataframe: %d", len(building_df))
 
@@ -103,11 +105,13 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
         columns={
             "month_date": "report_date",
             "unit_id": "number_of_units_included",
-            "unadjusted_str_ttm_local": "ttm_unadjusted_revenue_local",
-            "fully_adjusted_str_ttm_local": "ttm_adjusted_revenue_local",
-            "official_str_ttm_local": "ttm_official_revenue_local",
-            "booked_days_ttm": "ttm_booked_days",
-            "bookable_days_ttm": "ttm_bookable_days",
+            "unadjusted_str_revenue_local_ttm": "sum_of_ttm_unadjusted_str_revenue_local",
+            "fully_adjusted_str_revenue_local_ttm": "sum_of_ttm_fully_adjusted_str_revenue_local",
+            "official_str_revenue_local_ttm": "sum_of_ttm_official_str_revenue_local",
+            "booked_days_ttm": "sum_of_ttm_booked_days",
+            "bookable_days_ttm": "sum_of_ttm_bookable_days",
+            "number_of_months_included_in_ttm": "number_of_unit_months_included",
+            "number_of_months_adjusted_in_ttm": "number_of_adjusted_unit_months_included",
         },
     )
     # Reorder columns
@@ -118,15 +122,17 @@ def _clean_up_dataframe(building_df: pd.DataFrame) -> pd.DataFrame:
             "building_bed_sleep_id",
             "report_date",
             "number_of_units_included",
-            "ttm_unadjusted_revenue_local",
-            "ttm_adjusted_revenue_local",
-            "ttm_official_revenue_local",
-            "ttm_booked_days",
-            "ttm_bookable_days",
+            "number_of_unit_months_included",
+            "number_of_adjusted_unit_months_included",
+            "sum_of_ttm_unadjusted_str_revenue_local",
+            "sum_of_ttm_fully_adjusted_str_revenue_local",
+            "sum_of_ttm_official_str_revenue_local",
+            "sum_of_ttm_booked_days",
+            "sum_of_ttm_bookable_days",
             "ttm_occupancy",
-            "ttm_unadjusted_revpar_local",
-            "ttm_adjusted_revpar_local",
-            "ttm_official_revpar_local",
+            "ttm_unadjusted_str_revpar_local",
+            "ttm_fully_adjusted_str_revpar_local",
+            "ttm_official_str_revpar_local",
             "local_currency",
         ]
     ]

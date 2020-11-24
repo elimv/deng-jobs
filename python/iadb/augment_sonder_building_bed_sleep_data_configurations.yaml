@@ -40,7 +40,6 @@ configurations:
         - outdoor_space
         - bedrooms
         - sleeps
-        - number_of_units
   market_mapping:
     Alexandria: Washington
     Atlanta: Atlanta
@@ -100,7 +99,9 @@ configurations:
     - city
     - latitude
     - longitude
-    - number_of_units
+    - number_of_units_included
+    - number_of_unit_months_included
+    - number_of_adjusted_unit_months_included
     - bedrooms
     - sleeps
     - first_unit_live_date
@@ -111,13 +112,15 @@ configurations:
     - gym
     - outdoor_space
     - report_date
-    - ttm_unadjusted_revenue_local
-    - ttm_official_revenue_local
-    - ttm_bookable_days
-    - ttm_booked_days
+    - sum_of_ttm_unadjusted_str_revenue_local
+    - sum_of_ttm_fully_adjusted_str_revenue_local
+    - sum_of_ttm_official_str_revenue_local
+    - sum_of_ttm_bookable_days
+    - sum_of_ttm_booked_days
     - ttm_occupancy
-    - ttm_unadjusted_revpar_local
-    - ttm_official_revpar_local
+    - ttm_unadjusted_str_revpar_local
+    - ttm_fully_adjusted_str_revpar_local
+    - ttm_official_str_revpar_local
     - local_currency
     - number_of_reviews
     - rating_overall
