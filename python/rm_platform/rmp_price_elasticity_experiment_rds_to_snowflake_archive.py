@@ -167,7 +167,7 @@ sql_extract = [
         'extract_sql': 'rds_sql/rds_snowflake_price_elasticity_experiment.sql',
         'schema': 'rds_sql/schemas/price_elasticity_experiment.json',
         'rds_source': 'rm_platform.price_elasticity_experiment',
-        'load_column': 'load_date'
+        'load_column': 'snapshot_date'
     }
 ]
 
