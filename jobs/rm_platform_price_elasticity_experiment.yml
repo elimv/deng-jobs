@@ -1,8 +1,8 @@
 dag:
   dag_args:
     dag_name: rm_platform_rds_price_elasticity_experiment
-    scheduler_interval: '15 1 * * *'
-    description: "Creates datasets using PostgreSQL RMP-RDS for Pricing experiments and features i.e. 1x-daily"
+    scheduler_interval: '15 10 * * *'
+    description: "Create-Update datasets for Pricing experiments and features Runs 1x-daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -15,10 +15,17 @@ dag:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
   tasks:
-    - task_name: price_elasticity_experiment
-      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_transform_price_elasticity_experiment.py"'
+    - task_name: copy_input_price_schedules_dataset_to_rds
+      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_snowflake_to_rds_datasets.py"'
+    - task_name: archive_input_price_schedules_in_snowflake_rds_sync_schema
+      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_snowflake_archive.py"'
+    - task_name: transform_update_dataset_on_rds
+      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_rds_transform.py"'
+    - task_name: archive_rds_dataset_in_snowflake_rds_sync_schema
+      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_rds_to_snowflake_archive.py"'
   execution_order:
-    - price_elasticity_experiment
+    - copy_input_price_schedules_dataset_to_rds >> transform_update_dataset_on_rds >> archive_rds_dataset_in_snowflake_rds_sync_schema
+    - copy_input_price_schedules_dataset_to_rds >> archive_input_price_schedules_in_snowflake_rds_sync_schema
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
