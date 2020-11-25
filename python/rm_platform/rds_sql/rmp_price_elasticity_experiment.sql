@@ -55,7 +55,7 @@ WHERE 1=1
     and u.load_date = (SELECT max_load_date FROM flatbook_units)
     and b.load_date = (SELECT max_load_date FROM flatbook_buildings)
     and c.load_date = (SELECT max_load_date FROM flatbook_cities)
-  --and u.id = 5836 and dp.price_dt = '2021-03-26'
+    --and u.id = 5836 and dp.price_dt = '2021-03-26'
 ),
 
 target_price_snapshots as
@@ -77,11 +77,11 @@ SELECT
     a.target_date,
     a.price * coalesce(e.price_multiplier,1) as price,
     a.price as from_price,
-    a.snapshot_date,
-    current_date as load_date
-FROM all_units a
+    a.snapshot_date
+FROM target_price_snapshots a
 LEFT JOIN rm_platform.price_elasticity_experiment_input e
      ON a.unit_id = e.unit_id
     and a.target_date = e.target_date
     and a.snapshot_date = e.snapshot_date
---where a.unit_id = 5836 and a.target_date = '2021-03-26' and a.snapshot_date = '2021-01-07'
+--where a.unit_id = 5836 and a.target_date = '2021-03-26'
+--and a.snapshot_date = '2021-01-07'
