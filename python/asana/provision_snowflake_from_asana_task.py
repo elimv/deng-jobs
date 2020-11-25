@@ -19,7 +19,7 @@ DEFAULT_ROLE_VAL='BUSINESS_OPS' #Assign this default role if defaultrole is miss
 
 DATA_ENG_USERS = ['prabal.tiwaree@sonder.com']  # Add more people later
 DATA_ENG_USER_FULLNAMES = [
-    'Alexander Chen', 'Patrick Lazarus ', 'christian tan', 'joe zhou',  'binay jena' , 'dipti bijpuria', 'mamta gupta', 'pratiksha sathe '
+    'alexander chen', 'patrick lazarus', 'christian tan', 'joe zhou',  'binay jena' , 'dipti bijpuria', 'mamta gupta', 'pratiksha sathe'
 ]
 
 # - Initialize asana and snowflake objects
@@ -110,14 +110,14 @@ for t in tasks:
                                                                            custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL,True)
                         asana_comment=f"{custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} has been granted to this user! Please use Snowflake app in Okta to login!"
                         success = True
-                        
+
                     except Exception as e:
                         asana_comment=f"Unable to grant role {custom_field_to_value['default-role'] or DEFAULT_ROLE_VAL} to this user. Kindly ensure mandatory field sonder-gmail address is filled correctly and Snowflake app is added in Okta for this user"
                         logger.error(
                             f"Unable to grant role {custom_field_to_value['default-role']} for this user!: {str(e)}"
                         )
                         success = False
-                        break          
+                        break
         if success:
             logger.info('Completing the task')
             asana_obj.client.tasks.add_comment(
@@ -134,7 +134,7 @@ for t in tasks:
                 params={
                     'text':asana_comment
                 })
-            continue 
+            continue
         else:
             asana_obj.client.tasks.add_comment(
                 t['gid'],
