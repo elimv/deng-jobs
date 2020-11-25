@@ -1,8 +1,12 @@
-with dates as
-(
+with price_schedule as (
 SELECT
-    distinct snapshot_date as snapshots
-FROM rm_platform.price_elasticity_experiment_input
+    p.snapshot_date,
+    p.target_date,
+    p.unit_id,
+    p.price_multiplier
+FROM rm_platform.price_elasticity_experiment_input p
+WHERE (p.snapshot_date = (current_date)::date and p.price_multiplier != 1) -- prices scheduled to reset today
+    or (p.snapshot_date = ((current_date)::date - 1)::date and p.price_multiplier != 1) -- prices from yesterday to reset
 ),
 
 flatbook_units as
@@ -33,7 +37,9 @@ SELECT
 FROM flatbook.date_pricings
 ),
 
-target_date_unit_prices as (
+
+
+current_prices as (
 SELECT
   dp.unit_id,
   u.building_id,
@@ -56,32 +62,21 @@ WHERE 1=1
     and b.load_date = (SELECT max_load_date FROM flatbook_buildings)
     and c.load_date = (SELECT max_load_date FROM flatbook_cities)
     --and u.id = 5836 and dp.price_dt = '2021-03-26'
-),
-
-target_price_snapshots as
-(
-SELECT
-    a.*
-   ,d.snapshots as snapshot_date
-FROM target_date_unit_prices a
-CROSS JOIN dates d
 )
 
 SELECT
-    a.city_id,
-    a.city,
-    a.building_id,
-    a.building_ref,
-    a.unit_id,
-    a.br_count as bedroom_count,
-    a.target_date,
-    a.price * coalesce(e.price_multiplier,1) as price,
-    a.price as from_price,
-    a.snapshot_date
-FROM target_price_snapshots a
-LEFT JOIN rm_platform.price_elasticity_experiment_input e
-     ON a.unit_id = e.unit_id
-    and a.target_date = e.target_date
-    and a.snapshot_date = e.snapshot_date
---where a.unit_id = 5836 and a.target_date = '2021-03-26'
---and a.snapshot_date = '2021-01-07'
+  c.city_id,
+  c.city,
+  c.building_id,
+  c.building_ref,
+  c.unit_id,
+  c.br_count as bedroom_count,
+  c.target_date,
+  (case when p.snapshot_date = ((current_date)::date)::date then c.price * coalesce(p.price_multiplier,1) -- current-day price changes
+        when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 0.9 then c.price * 1.111 -- price resets from yesterday
+        when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 1.1 then c.price * 0.909 end) as price,
+  c.price as from_price,
+  (current_date)::date as snapshot_date,
+  current_date as load_date
+FROM current_prices c
+JOIN price_schedule p ON c.unit_id = p.unit_id and c.target_date = p.target_date
