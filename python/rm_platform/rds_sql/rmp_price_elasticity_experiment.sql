@@ -1,4 +1,4 @@
-with price_schedule as (
+WITH price_schedule as (
 SELECT
     p.snapshot_date,
     p.target_date,
@@ -36,8 +36,6 @@ SELECT
     max(load_date) as max_load_date
 FROM flatbook.date_pricings
 ),
-
-
 
 current_prices as (
 SELECT
@@ -80,3 +78,4 @@ SELECT
   current_date as load_date
 FROM current_prices c
 JOIN price_schedule p ON c.unit_id = p.unit_id and c.target_date = p.target_date
+
