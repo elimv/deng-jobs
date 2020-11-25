@@ -109,10 +109,6 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_rmp_item_list.sql',
         'table': 'rmp_item_list'
-    },
-    {
-        'sql_query': 'snowflake_sql/rm_platform_price_elasticity_experiment_input.sql',
-        'table': 'price_elasticity_input'
     }
 ]
 

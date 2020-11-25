@@ -1,7 +1,7 @@
 import os
 from dengbase.postgres_hook import PostgresHook
 
-from python.rm_platform.base_rm_platform_aggregation import PricingAggregationJob
+from python.rm_platform.archive.base_rm_platform_aggregation import PricingAggregationJob
 
 FLATBOOK_RO_DB = PostgresHook(
     login=os.environ['FLATBOOK_DB_USER'],

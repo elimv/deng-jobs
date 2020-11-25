@@ -272,12 +272,6 @@ table_to_sync = [
         'ref_folder': 'rm_platform_rmp_item_list',
         'extract_sql': 'snowflake_sql/rm_platform_rmp_item_list.sql',
         'rds_target': 'rm_platform.rmp_item_list'
-    },
-    {
-        'dwh_table': 'rm_platform.price_elasticity_experiment_input',
-        'ref_folder': 'rm_platform_price_elasticity_experiment_input',
-        'extract_sql': 'snowflake_sql/rm_platform_price_elasticity_experiment_input.sql',
-        'rds_target': 'rm_platform.price_elasticity_experiment_input'
     }
 # --- run only when new markets are launched - change sql  per requirement
 #    {
