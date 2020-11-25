@@ -1,12 +1,26 @@
 import pandas as pd
 from itertools import takewhile, zip_longest
 
-from python.iadb.historical_sonder_unit_monthly_performance import (
-    RAMP_INDICES,
-    _has_too_few_trailing_twelve_month_bookable_days,
-    _is_month_usable,
-)
+from python.iadb import utils
 from python.iadb.utils import trailing_twelve_month
+
+RAMP_INDICES = [
+    0.720,
+    0.870,
+    0.920,
+    0.945,
+    0.960,
+    0.970,
+    0.977,
+    0.983,
+    0.987,
+    0.990,
+    0.993,
+    0.995,
+    0.997,
+    0.999,
+    1.000,
+]
 
 
 def get_ramp_indices(unit_df: pd.DataFrame, *, revenue_column_name: str) -> pd.Series:
@@ -95,8 +109,7 @@ def get_ttm_official_str_revenue(
     :return: A pandas Series containing the "official" revenue according to the heuristic
         described above
     """
-    has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
-    should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
+    should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(unit_df)
 
     fully_adjusted_ttm_revenue = unit_df[adjusted_revenue_column_name]
     unadjusted_ttm_revenue = unit_df[unadjusted_revenue_column_name]
@@ -104,10 +117,6 @@ def get_ttm_official_str_revenue(
     official_ttm_revenue = fully_adjusted_ttm_revenue.where(
         cond=should_use_fully_adjusted, other=unadjusted_ttm_revenue
     ).copy()
-
-    # If there are no usable months in the last 12 months,
-    # then there should be no official ttm revenue
-    official_ttm_revenue[~has_usable_month_in_last_year] = None
 
     return official_ttm_revenue
 
@@ -140,6 +149,32 @@ def get_official_bookable_days(
     return official_bookable_days
 
 
-def get_is_usable_month(unit_df):
-    has_enough_bookable_days_in_month = _is_month_usable(unit_df)
-    return has_enough_bookable_days_in_month
+def is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
+    """Return a pandas Series that specifies whether the month
+    has enough bookable days to be considered usable.
+
+    :param unit_df: A pandas dataframe of the monthly performance of a single unit
+    :return: A pandas Series containing boolean values
+    """
+    return unit_df["bookable_days"] > 7
+
+
+def has_too_few_trailing_twelve_month_bookable_days(
+    unit_df: pd.DataFrame,
+) -> pd.Series:
+    """Compute a series of boolean values specifying when there are too few
+        bookable days in the previous 12 months.
+
+        This helper function applies the heuristic to be used to select
+        whether adjusted/unadjusted revenues should be reported.
+
+    :param unit_df: A pandas DataFrame of performance for a single unit
+        containing a `bookable_days` column
+    :return: A dataframe reporting the heuristic for "too few bookable days"
+    """
+    usable_bookable_days_ttm = utils.trailing_twelve_month(
+        unit_df["bookable_days"], selector=unit_df["is_month_usable"]
+    )
+
+    has_too_few_bookable_days = usable_bookable_days_ttm < 300
+    return has_too_few_bookable_days

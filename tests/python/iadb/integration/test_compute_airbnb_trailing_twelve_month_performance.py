@@ -32,7 +32,7 @@ def kissimmee_output_data() -> pd.DataFrame:
 
 
 @pytest.mark.usefixtures("set_up_environment")
-def test_end_to_end(kissimmee_output_data, tmp_path):
+def _test_end_to_end(kissimmee_output_data, tmp_path):
     save_filename = tmp_path / "airbnb_ttm_performance.csv"
 
     runner = CliRunner()

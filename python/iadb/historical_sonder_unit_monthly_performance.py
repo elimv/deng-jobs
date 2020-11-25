@@ -8,24 +8,10 @@ from typing import Dict, Iterable, Tuple
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import queries, seasonality, utils
 from python.iadb.constants import Constants
-
-RAMP_INDICES = [
-    0.720,
-    0.870,
-    0.920,
-    0.945,
-    0.960,
-    0.970,
-    0.977,
-    0.983,
-    0.987,
-    0.990,
-    0.993,
-    0.995,
-    0.997,
-    0.999,
-    1.000,
-]
+from python.iadb.performance_calculation_tools import (
+    has_too_few_trailing_twelve_month_bookable_days,
+    is_month_usable,
+)
 
 COLUMNS_TO_RETURN = [
     "unit_id",
@@ -91,37 +77,6 @@ def iterate_over_units(all_units_df: pd.DataFrame) -> Iterable[pd.DataFrame]:
         yield unit_df
 
 
-def _is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
-    """Return a pandas Series that specifies whether the month
-    has enough bookable days to be considered usable.
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: A pandas Series containing boolean values
-    """
-    return unit_df["bookable_days"] > 7
-
-
-def _has_too_few_trailing_twelve_month_bookable_days(
-    unit_df: pd.DataFrame,
-) -> pd.Series:
-    """Compute a series of boolean values specifying when there are too few
-        bookable days in the previous 12 months.
-
-        This helper function applies the heuristic to be used to select
-        whether adjusted/unadjusted revenues should be reported.
-
-    :param unit_df: A pandas DataFrame of performance for a single unit
-        containing a `bookable_days` column
-    :return: A dataframe reporting the heuristic for "too few bookable days"
-    """
-    usable_bookable_days_ttm = utils.trailing_twelve_month(
-        unit_df["bookable_days"], selector=unit_df["is_month_usable"]
-    )
-
-    has_too_few_bookable_days = usable_bookable_days_ttm < 300
-    return has_too_few_bookable_days
-
-
 def prepare_data(
     all_units_df: pd.DataFrame,
     all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
@@ -166,7 +121,7 @@ def prepare_data(
             unit_df, unit_seasonality_index_by_month
         )
 
-        unit_df["is_month_usable"] = _is_month_usable(unit_df)
+        unit_df["is_month_usable"] = is_month_usable(unit_df)
 
         unit_df["bookable_days_ttm"] = utils.trailing_twelve_month(
             unit_df["bookable_days"], selector=unit_df["is_month_usable"]
@@ -179,7 +134,7 @@ def prepare_data(
             unit_df["is_month_usable"].astype("int")
         )
 
-        should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
+        should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(unit_df)
         unit_df["number_of_months_adjusted_in_ttm"] = utils.trailing_twelve_month(
             should_use_fully_adjusted.astype("int"), selector=unit_df["is_month_usable"]
         )
