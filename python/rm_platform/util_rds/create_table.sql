@@ -1081,3 +1081,18 @@ create table rm_platform.price_elasticity_experiment_input
     target_date      date,
     price_multiplier numeric(38,2)
 );
+
+create table rm_platform.price_elasticity_experiment
+(
+    city_id         numeric(38,0),
+    city            text,
+    building_id     numeric(38,0),
+    building_ref    text,
+    unit_id         numeric(38,0),
+    bedroom_count   numeric(38,0),
+    target_date     date,
+    price           numeric(38,2),
+    from_price      numeric(38,2),
+    snapshot_date   date,
+    load_date       date
+);

@@ -77,7 +77,8 @@ SELECT
     a.target_date,
     a.price * coalesce(e.price_multiplier,1) as price,
     a.price as from_price,
-    a.snapshot_date
+    a.snapshot_date,
+    current_date as load_date
 FROM all_units a
 LEFT JOIN rm_platform.price_elasticity_experiment_input e
      ON a.unit_id = e.unit_id

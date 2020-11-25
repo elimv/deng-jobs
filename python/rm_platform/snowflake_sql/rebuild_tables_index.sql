@@ -21,3 +21,6 @@ drop index rm_platform.idx_cbp_date_br;
 create index idx_cbp_city_date on rm_platform.covid_booking_progress (city_id, snapshot_date desc);
 create index idx_cbp_date_br on rm_platform.covid_booking_progress (target_date desc, property_size);
 commit;
+drop index rm_platform.idx_peei_target_snapshot_unit;
+create index idx_peei_target_snapshot_unit on rm_platform.price_elasticity_experiment_input (snapshot_date asc, target_date asc, unit_id);
+commit;
