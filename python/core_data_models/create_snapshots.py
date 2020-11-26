@@ -27,10 +27,7 @@ DROP_TABLE_SQL = "DROP TABLE {}"
 RETENTION_CHECK_SQL = "SELECT COUNT(*) as RC_COUNT FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
 RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE SNAPSHOT_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
 RETENTION_DELETE_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
-GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE ENGINEERING"
-GRANT_SQL_DWH = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE DWH_WRITEREAD"
-GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE YIELD_MANAGEMENT"
-GRANT_SQL_BI_TEAM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE BI_TEAM"
+GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE READONLY_GENERAL"
 
 
 
@@ -55,10 +52,7 @@ def _read_file(dir_path, file_name):
 
 def _grant_role_on_schema():
     LOG.info("Grant roles... " )
-    DWH.execute(GRANT_SQL_BI_TEAM.format(db_name, schema_name))
-    DWH.execute(GRANT_SQL_YM.format(db_name, schema_name))
-    DWH.execute(GRANT_SQL_DWH.format(db_name, schema_name))
-    DWH.execute(GRANT_SQL_ENGINEERING.format(db_name, schema_name))
+    DWH.execute(GRANT_SQL_RO_GENERAL.format(db_name, schema_name))
     LOG.info("Completed role grant... " + db_name + "." + schema_name)
 
 

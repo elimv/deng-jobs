@@ -3,7 +3,7 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
-    database: prod_repl_dev
+    database: prod_repl_stage
     investment_analysis_database: dwh_dev
     airdna_schema: airdna_staging
     s3_bucket: underwriting-data-staging

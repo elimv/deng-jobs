@@ -4,7 +4,7 @@ import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from itertools import takewhile, zip_longest
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from python.iadb import queries
 from python.iadb.constants import Constants
@@ -35,12 +35,20 @@ COLUMNS_TO_RETURN = [
     "building_bed_sleep_id",
     "city",
     "bedroom_count",
+    "booked_days",
+    "bookable_days",
+    "is_month_usable",
+    "unadjusted_str_revenue_local",
+    "ramp_index",
+    "seasonality_index",
+    "fully_adjusted_str_revenue_local",
     "booked_days_ttm",
     "bookable_days_ttm",
-    "unadjusted_str_ttm_local",
-    "fully_adjusted_str_ttm_local",
-    "official_str_ttm_local",
-    "official_bookable_days_ttm",
+    "number_of_months_included_in_ttm",
+    "number_of_months_adjusted_in_ttm",
+    "unadjusted_str_revenue_local_ttm",
+    "fully_adjusted_str_revenue_local_ttm",
+    "official_str_revenue_local_ttm",
     "local_currency",
 ]
 
@@ -236,7 +244,6 @@ def get_ttm_official_str_revenue(
     :return: A pandas Series containing the "official" revenue according to the heuristic
         described above
     """
-    has_usable_month_in_last_year = trailing_twelve_month(_is_month_usable(unit_df))
     should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
 
     fully_adjusted_ttm_revenue = unit_df[adjusted_revenue_column_name]
@@ -245,10 +252,6 @@ def get_ttm_official_str_revenue(
     official_ttm_revenue = fully_adjusted_ttm_revenue.where(
         cond=should_use_fully_adjusted, other=unadjusted_ttm_revenue
     ).copy()
-
-    # If there are no usable months in the last 12 months,
-    # then there should be no official ttm revenue
-    official_ttm_revenue[~has_usable_month_in_last_year] = None
 
     return official_ttm_revenue
 
@@ -266,42 +269,12 @@ def _has_too_few_trailing_twelve_month_bookable_days(
         containing a `bookable_days` column
     :return: A dataframe reporting the heuristic for "too few bookable days"
     """
-    bookable_days = unit_df["bookable_days"]
-    usable_bookable_days = bookable_days * _is_month_usable(unit_df)
-    usable_bookable_days_ttm = trailing_twelve_month(usable_bookable_days)
+    usable_bookable_days_ttm = trailing_twelve_month(
+        unit_df["bookable_days"], selector=unit_df["is_month_usable"]
+    )
 
     has_too_few_bookable_days = usable_bookable_days_ttm < 300
     return has_too_few_bookable_days
-
-
-def get_ttm_official_bookable_days(
-    unit_df: pd.DataFrame,
-) -> pd.Series:
-    """Compute trailing twelve months for "official" bookable days.
-
-    The "official" count of bookable days only includes months that either have
-    1) >= 300 bookable days in the last 12 months, or 2) > 7 bookable days in
-    the current month.
-
-
-    :param unit_df: A pandas dataframe of the monthly performance of a single unit
-    :return: trailing twelve months count of official bookable days
-    """
-    has_enough_bookable_days_in_month = _is_month_usable(unit_df)
-    has_usable_month_in_last_year = trailing_twelve_month(has_enough_bookable_days_in_month)
-
-    official_bookable_days = unit_df["bookable_days"].copy()
-
-    month_should_be_included = has_enough_bookable_days_in_month | has_usable_month_in_last_year
-    official_bookable_days[~month_should_be_included] = None
-
-    bookable_days_should_be_excluded = (
-        ~has_enough_bookable_days_in_month & has_usable_month_in_last_year
-    )
-    official_bookable_days[bookable_days_should_be_excluded] = 0
-
-    official_bookable_days_ttm = trailing_twelve_month(official_bookable_days)
-    return official_bookable_days_ttm
 
 
 def prepare_data(
@@ -337,38 +310,57 @@ def prepare_data(
             )
             continue
         unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
-        unit_df.rename(columns={"str_monthly_revenue_local": "unadjusted_str_local"}, inplace=True)
+        unit_df.rename(
+            columns={"str_monthly_revenue_local": "unadjusted_str_revenue_local"}, inplace=True
+        )
 
         unit_df["ramp_index"] = get_ramp_indices(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
         unit_df["seasonality_index"] = get_seasonality_indices(
             unit_df, unit_seasonality_index_by_month
         )
-        unit_df["official_bookable_days_ttm"] = get_ttm_official_bookable_days(unit_df)
-        unit_df["bookable_days_ttm"] = trailing_twelve_month(unit_df["bookable_days"])
-        unit_df["booked_days_ttm"] = trailing_twelve_month(unit_df["booked_days"])
 
-        unit_df["unadjusted_str_ttm_local"] = trailing_twelve_month(unit_df["unadjusted_str_local"])
+        unit_df["is_month_usable"] = _is_month_usable(unit_df)
+
+        unit_df["bookable_days_ttm"] = trailing_twelve_month(
+            unit_df["bookable_days"], selector=unit_df["is_month_usable"]
+        )
+        unit_df["booked_days_ttm"] = trailing_twelve_month(
+            unit_df["booked_days"], selector=unit_df["is_month_usable"]
+        )
+
+        unit_df["number_of_months_included_in_ttm"] = trailing_twelve_month(
+            unit_df["is_month_usable"].astype("int")
+        )
+
+        should_use_fully_adjusted = _has_too_few_trailing_twelve_month_bookable_days(unit_df)
+        unit_df["number_of_months_adjusted_in_ttm"] = trailing_twelve_month(
+            should_use_fully_adjusted.astype("int"), selector=unit_df["is_month_usable"]
+        )
+
+        unit_df["unadjusted_str_revenue_local_ttm"] = trailing_twelve_month(
+            unit_df["unadjusted_str_revenue_local"], selector=unit_df["is_month_usable"]
+        )
 
         unit_df["deseasonalized_str_local"] = get_deseasonalized_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
         unit_df["deramped_str_local"] = get_deramped_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
 
-        unit_df["fully_adjusted_str_local"] = get_fully_adjusted_str_revenue(
-            unit_df, revenue_column_name="unadjusted_str_local"
+        unit_df["fully_adjusted_str_revenue_local"] = get_fully_adjusted_str_revenue(
+            unit_df, revenue_column_name="unadjusted_str_revenue_local"
         )
-        unit_df["fully_adjusted_str_ttm_local"] = trailing_twelve_month(
-            unit_df["fully_adjusted_str_local"]
+        unit_df["fully_adjusted_str_revenue_local_ttm"] = trailing_twelve_month(
+            unit_df["fully_adjusted_str_revenue_local"], selector=unit_df["is_month_usable"]
         )
 
-        unit_df["official_str_ttm_local"] = get_ttm_official_str_revenue(
+        unit_df["official_str_revenue_local_ttm"] = get_ttm_official_str_revenue(
             unit_df,
-            adjusted_revenue_column_name="fully_adjusted_str_ttm_local",
-            unadjusted_revenue_column_name="unadjusted_str_ttm_local",
+            adjusted_revenue_column_name="fully_adjusted_str_revenue_local_ttm",
+            unadjusted_revenue_column_name="unadjusted_str_revenue_local_ttm",
         )
 
         all_units.append(unit_df)
@@ -377,13 +369,18 @@ def prepare_data(
     return all_prepared_units_df[COLUMNS_TO_RETURN]
 
 
-def trailing_twelve_month(series: pd.Series) -> pd.Series:
+def trailing_twelve_month(series: pd.Series, selector: Optional[pd.Series] = None) -> pd.Series:
     """Given a time series compute and return the sum of the values from the previous 12 months.
 
     :param series: A pandas Series containing an index called `month_date`
+    :param selector: If provided, it should be a pandas Series of same length as `series` providing
+        boolean values. True indicates value in `series` should be included. False indicates
+        value in `series` should be excluded.
     :returns: A pandas Series containing sum of trailing twelve month values
     """
     _series = pd.Series(data=series.values, index=series.index.get_level_values("month_date"))
+    if selector is not None:
+        _series = _series.where(selector.values)
     _resampled = _series.resample("MS").asfreq().fillna(0)
 
     window_params = {"window": 12, "min_periods": 1}

@@ -30,9 +30,7 @@ TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} {} "
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {} "
 DROP_TABLE_SQL = "DROP TABLE {}"
-GRANT_SQL_ENGINEERING = "GRANT SELECT ON TABLE {} TO ROLE ENGINEERING"
-GRANT_SQL_DATA = "GRANT SELECT ON TABLE {} TO ROLE DATA"
-GRANT_SQL_YM = "GRANT SELECT ON TABLE {} TO ROLE YIELD_MANAGEMENT"
+GRANT_SQL_READONLY_GENERAL = "GRANT SELECT ON TABLE {} TO ROLE READONLY_GENERAL"
 
 
 def _read_file(dir_path, file_name):
@@ -103,9 +101,7 @@ def _snowflake_insert_table_from_transform_query(table):
     LOG.info("Final table... " + final_table + " updated... " + str(execution_timestamp))
 
     DWH.execute(truncate_table_sql) #finally staging table is blank
-    DWH.execute(GRANT_SQL_YM.format(final_table))
-    DWH.execute(GRANT_SQL_ENGINEERING.format(final_table))
-    DWH.execute(GRANT_SQL_DATA.format(final_table))
+    DWH.execute(GRANT_SQL_READONLY_GENERAL.format(final_table))
     LOG.info("updates completed for... " + final_table + " date : " + str(execution_date))
 
 

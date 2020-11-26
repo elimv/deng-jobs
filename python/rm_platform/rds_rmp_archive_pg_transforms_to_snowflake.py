@@ -30,10 +30,7 @@ INSERT_TABLE_SQL = "INSERT INTO {} SELECT * FROM {}"
 DELETE_CURR_DATE_SQL = "DELETE FROM {} WHERE {} = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
 rmp_db = str(os.getenv('RMP_DB'))
-GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE ENGINEERING"
-GRANT_SQL_DATA = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE DATA"
-GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE YIELD_MANAGEMENT"
-GRANT_SQL_BI_TEAM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE BI_TEAM"
+GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE READONLY_GENERAL"
 
 
 RMP_RDS = PostgresHook(login=RMP_RDS_USER,
@@ -289,10 +286,7 @@ def main():
                          column_nm=load_field,
                          schema_table_nm=target_tablespace)
         LOG.info("Next dataset...")
-    DWH.execute(GRANT_SQL_ENGINEERING.format(SF_TARGET_DB, RMP_SCHEMA))
-    DWH.execute(GRANT_SQL_DATA.format(SF_TARGET_DB, RMP_SCHEMA))
-    DWH.execute(GRANT_SQL_YM.format(SF_TARGET_DB, RMP_SCHEMA))
-    DWH.execute(GRANT_SQL_BI_TEAM.format(SF_TARGET_DB, RMP_SCHEMA))
+    DWH.execute(GRANT_SQL_RO_GENERAL.format(SF_TARGET_DB, RMP_SCHEMA))
     LOG.info("All Done")
 
 

@@ -16,10 +16,7 @@ execution_date = datetime.now().strftime("%Y-%m-%d")
 dwh_db = str(os.getenv('DWH_DB'))
 rmp_db = str(os.getenv('RMP_DB'))
 prod_repl_db = str(os.getenv('PROD_REPL_DB'))
-GRANT_SQL_ENGINEERING = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE ENGINEERING"
-GRANT_SQL_DATA = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE DATA"
-GRANT_SQL_YM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE YIELD_MANAGEMENT"
-GRANT_SQL_BI_TEAM = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE BI_TEAM"
+GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE READONLY_GENERAL"
 
 
 def _read_file(dir_path, file_name):
@@ -143,10 +140,7 @@ def main():
         LOG.info("Truncate staging table... %s", truncate_staging_table_sql)
         DWH.execute(truncate_staging_table_sql)
         LOG.info("Proceed to next dataset...")
-    DWH.execute(GRANT_SQL_ENGINEERING.format(TARGET_DB))
-    DWH.execute(GRANT_SQL_DATA.format(TARGET_DB))
-    DWH.execute(GRANT_SQL_YM.format(TARGET_DB))
-    DWH.execute(GRANT_SQL_BI_TEAM.format(TARGET_DB))
+    DWH.execute(GRANT_SQL_RO_GENERAL.format(TARGET_DB))
     LOG.info("All Done")
 
 

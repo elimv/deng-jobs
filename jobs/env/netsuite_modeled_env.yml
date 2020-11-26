@@ -1,7 +1,7 @@
 ---
 staging:
     config_env: dev
-    target: prod_repl_dev
+    target: prod_repl_stage
     netsuite_schema_name: netsuite_modeled
 
 production:
