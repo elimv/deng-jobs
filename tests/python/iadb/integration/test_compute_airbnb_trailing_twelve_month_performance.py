@@ -1,47 +1,60 @@
-import json
 import pandas as pd
 import pathlib
 import pytest
-from click.testing import CliRunner
 
-from python.iadb.airbnb import compute_airbnb_trailing_twelve_month_performance as airbnb_ttm
+from python.iadb import queries, seasonality, utils
+from python.iadb.airbnb import (
+    compute_airbnb_trailing_twelve_month_performance as airbnb_performance,
+)
+from python.iadb.airbnb.compute_airbnb_trailing_twelve_month_performance import CONFIGURATION_PATH
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent.parent / "resources" / "airbnb"
 
 
 @pytest.fixture
-def set_up_environment(monkeypatch):
-    with open(RESOURCES_DIRECTORY / "credentials.json", "r") as ff:
-        data = json.load(ff)
-    credentials = data["airflow_etl"]
-
-    monkeypatch.setenv("SNOWFLAKE_USER", credentials["user"])
-    monkeypatch.setenv("SNOWFLAKE_PASSWORD", credentials["password"])
-    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", credentials["account"])
-    monkeypatch.setenv("SNOWFLAKE_DATABASE", credentials["database"])
-
-
-@pytest.fixture
-def kissimmee_output_data() -> pd.DataFrame:
-    csv_filename = "Kissimmee_airbnb_forecasting.csv"
+def sample_airbnb_data() -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
-    datetime_columns = ["reporting_month", "report_date"]
+    datetime_columns = ["MONTH_DATE"]
     df = pd.read_csv(csv_file, parse_dates=datetime_columns)
     return df
 
 
-@pytest.mark.usefixtures("set_up_environment")
-def _test_end_to_end(kissimmee_output_data, tmp_path):
-    save_filename = tmp_path / "airbnb_ttm_performance.csv"
+@pytest.fixture
+def prepared_airbnb_data() -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_results.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
 
-    runner = CliRunner()
-    result = runner.invoke(
-        airbnb_ttm.main, ["--save-filename", str(save_filename)], catch_exceptions=False
+    datetime_columns = ["MONTH_DATE"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    df.columns = [col.lower() for col in df.columns]
+    return df
+
+
+def test_data_preparation_for_one_city(
+    mocked_sonder_snowflake, seasonality_data, sample_airbnb_data, prepared_airbnb_data
+):
+    expected_df = prepared_airbnb_data
+    city = "New Orleans"
+
+    configurations = utils.load_configurations(CONFIGURATION_PATH)
+    configurations["cities"] = [city]
+
+    query = queries.get_query("airbnb monthly performance", city=city)
+    mocked_sonder_snowflake.register(query=query, df=sample_airbnb_data)
+
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
+    prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
+        city=city, configurations=configurations, seasonality_indices=all_seasonality_indices
     )
 
-    assert result.exit_code == 0
-    assert save_filename.is_file()
+    for property_id in sample_airbnb_data["property_id"].unique():
+        prepped = prepared_df[prepared_df["property_id"] == property_id]
+        expected = expected_df[expected_df["property_id"] == property_id]
+        pd.testing.assert_frame_equal(
+            prepped,
+            expected,
+        )
 
-    written_df = pd.read_csv(save_filename, parse_dates=["reporting_month", "report_date"])
-    pd.testing.assert_frame_equal(written_df, kissimmee_output_data)
+    pd.testing.assert_frame_equal(prepared_df, prepared_airbnb_data)

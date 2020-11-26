@@ -9,6 +9,11 @@ from typing import Any, Dict, Iterable, Tuple
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
+from python.iadb.performance_calculation_tools import (
+    has_too_few_trailing_twelve_month_bookable_days,
+    is_month_usable,
+)
+from python.iadb.queries import get_query
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
@@ -16,7 +21,7 @@ CONFIGURATION_PATH = (
 )
 
 
-def _compute_ttm_performance(
+def _compute_ttm_performance_for_city(
     monthly_performance: pd.DataFrame,
     all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
 ) -> pd.DataFrame:
@@ -42,41 +47,68 @@ def _compute_ttm_performance(
             )
             continue
         property_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
-        property_df.rename(columns={"reservation_days": "booked_days"}, inplace=True)
+        property_df.rename(
+            columns={
+                "reservation_days": "booked_days",
+                "revenue_local": "unadjusted_revenue_local",
+            },
+            inplace=True,
+        )
 
+        property_df["is_month_usable"] = is_month_usable(property_df)
         property_df["seasonality_index"] = seasonality.get_seasonality_indices(
             property_df, property_seasonality_index_by_month
         )
-        official_bookable_days = perfcalc.get_official_bookable_days(property_df)
-        property_df["official_bookable_days_ttm"] = utils.trailing_twelve_month(
-            official_bookable_days
-        )
-        property_df["number_of_months_reporting_ttm"] = utils.trailing_twelve_month(
-            official_bookable_days.astype(bool)
-        )
+        property_df["month_occupancy"] = property_df["booked_days"] / property_df["bookable_days"]
 
-        property_df["bookable_days_ttm"] = utils.trailing_twelve_month(property_df["bookable_days"])
-        property_df["booked_days_ttm"] = utils.trailing_twelve_month(property_df["booked_days"])
-        property_df["blocked_days_ttm"] = utils.trailing_twelve_month(property_df["blocked_days"])
+        property_df["bookable_days_ttm"] = utils.trailing_twelve_month(
+            property_df["bookable_days"], selector=property_df["is_month_usable"]
+        )
+        property_df["booked_days_ttm"] = utils.trailing_twelve_month(
+            property_df["booked_days"], selector=property_df["is_month_usable"]
+        )
+        property_df["blocked_days_ttm"] = utils.trailing_twelve_month(
+            property_df["blocked_days"], selector=property_df["is_month_usable"]
+        )
         property_df["available_days_ttm"] = utils.trailing_twelve_month(
-            property_df["available_days"]
+            property_df["available_days"], selector=property_df["is_month_usable"]
         )
         property_df["number_of_reservations_ttm"] = utils.trailing_twelve_month(
-            property_df["number_of_reservations"]
-        )
-        property_df["adjusted_revenue_local"] = perfcalc.get_deseasonalized_str_revenue(
-            property_df, revenue_column_name="revenue_local"
-        )
-        property_df["adjusted_revenue_ttm_local"] = utils.trailing_twelve_month(
-            property_df["adjusted_revenue_local"]
+            property_df["number_of_reservations"], selector=property_df["is_month_usable"]
         )
 
-        property_df["official_revenue_ttm_local"] = utils.trailing_twelve_month(
-            official_bookable_days.astype(bool) * property_df["adjusted_revenue_local"]
+        property_df["number_of_months_included_in_ttm"] = utils.trailing_twelve_month(
+            property_df["is_month_usable"].astype("int")
+        )
+        should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(property_df)
+        property_df["number_of_months_adjusted_in_ttm"] = utils.trailing_twelve_month(
+            should_use_fully_adjusted.astype("int"), selector=property_df["is_month_usable"]
         )
 
-        property_df["adjusted_revpar_ttm_local"] = (
-            property_df["official_revenue_ttm_local"] / property_df["official_bookable_days_ttm"]
+        property_df["unadjusted_revenue_local_ttm"] = utils.trailing_twelve_month(
+            property_df["unadjusted_revenue_local"], selector=property_df["is_month_usable"]
+        )
+        property_df["fully_adjusted_revenue_local"] = perfcalc.get_deseasonalized_str_revenue(
+            property_df, revenue_column_name="unadjusted_revenue_local"
+        )
+        property_df["fully_adjusted_revenue_local_ttm"] = utils.trailing_twelve_month(
+            property_df["fully_adjusted_revenue_local"], selector=property_df["is_month_usable"]
+        )
+
+        property_df["official_revenue_local_ttm"] = perfcalc.get_ttm_official_str_revenue(
+            property_df,
+            adjusted_revenue_column_name="fully_adjusted_revenue_local_ttm",
+            unadjusted_revenue_column_name="unadjusted_revenue_local_ttm",
+        )
+
+        property_df["unadjusted_revpar_local_ttm"] = (
+            property_df["unadjusted_revenue_local_ttm"] / property_df["bookable_days_ttm"]
+        )
+        property_df["fully_adjusted_revpar_local_ttm"] = (
+            property_df["fully_adjusted_revenue_local_ttm"] / property_df["bookable_days_ttm"]
+        )
+        property_df["official_revpar_local_ttm"] = (
+            property_df["official_revenue_local_ttm"] / property_df["bookable_days_ttm"]
         )
         property_df["occupancy_ttm"] = (
             property_df["booked_days_ttm"] / property_df["bookable_days_ttm"]
@@ -98,35 +130,23 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Tuple[i
         yield property_id, property_df
 
 
-def compute_airbnb_performance_for_city(city: str, configurations: Dict[str, Any]) -> pd.DataFrame:
-    as_of_month = "2020-10-01"
+def compute_airbnb_performance_for_city(
+    city: str,
+    configurations: Dict[str, Any],
+    seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+) -> pd.DataFrame:
+    logger.info(f"Computing airbnb performance for city: {city}")
 
-    print(f"Creating airbnb forecasting table for city: {city}")
     sonder_snowflake = utils.get_sonder_snowflake_connection()
-
     try:
         monthly_performance = get_monthly_airbnb_data(city, sonder_snowflake)
-        properties = get_airbnb_property_details(as_of_month, city, sonder_snowflake)
-        trulia_neighborhoods = get_trulia_neighborhood_data(city, sonder_snowflake)
-        walk_scores = get_walkscore_data(sonder_snowflake)
-        seasonalities_query_results = seasonality.query_seasonality_indices()
     finally:
         sonder_snowflake.close()
 
-    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
+    ttm_performance = _compute_ttm_performance_for_city(monthly_performance, seasonality_indices)
+    ttm_performance = ttm_performance[configurations["output_columns"]]
 
-    ttm_performance = _compute_ttm_performance(monthly_performance, all_seasonality_indices)
-
-    full_df = properties.merge(ttm_performance, on="property_id", how="inner")
-    full_df_with_trulia = full_df.merge(trulia_neighborhoods, on="property_id", how="left")
-    full_df_with_trulia_and_walk_scores = full_df_with_trulia.merge(
-        walk_scores, on="property_id", how="left"
-    )
-
-    full_df_with_trulia_and_walk_scores = clean_up_data(
-        configurations, full_df_with_trulia_and_walk_scores
-    )
-    return full_df_with_trulia_and_walk_scores
+    return ttm_performance
 
 
 def clean_up_data(configurations, full_df_with_trulia_and_walk_scores):
@@ -246,64 +266,15 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
     """Query Snowflake database for monthly performance of airbnb properties.
 
     :param city: Name of the city for which to get data
-    :param sonder_snowflake: An SonderSnowflake object actively connected to the database
+    :param sonder_snowflake: A SonderSnowflake object with an open database connection
     :return: A pandas DataFrame of monthly performance for airbnb units in the requested city
     """
-    query = f"""
-    WITH months AS (
-      SELECT DISTINCT month_start_date
-        FROM prod_repl_dev.core_data_models.dim_date
-    ),
-    airbnb_property_start_end_dates AS (
-      SELECT property_id
-           , MIN(reporting_month) AS start_of_data
-           , DATE_TRUNC('MONTH', ADD_MONTHS(CURRENT_DATE(), -1)) AS start_of_last_month
-        FROM dwh.airdna.monthly_performance_new_latest
-        WHERE property_id LIKE 'ab-%'
-          AND city = '{city}'
-        GROUP BY property_id
-    ),  
-    airbnb_property_calendar AS (
-      SELECT airbnb_property_start_end_dates.property_id
-           , months.month_start_date AS month_start
-        FROM airbnb_property_start_end_dates
-          JOIN months
-               ON months.month_start_date 
-                 BETWEEN airbnb_property_start_end_dates.start_of_data 
-                    AND airbnb_property_start_end_dates.start_of_last_month
-        ORDER BY property_id, month_start_date ASC
-    )
-    SELECT monthly_performance.property_id
-         , monthly_performance.reporting_month AS month_date
-         , monthly_performance.bedrooms AS bedroom_count
-         , monthly_performance.number_of_reservations
-         , monthly_performance.city
-         , coalesce(monthly_performance.revenue_native, 0) AS revenue_local
-         , monthly_performance.reservation_days
-         , monthly_performance.available_days
-         , monthly_performance.blocked_days
-         , (COALESCE(monthly_performance.reservation_days, 0) +
-            COALESCE(monthly_performance.available_days, 0)) AS bookable_days
-         , DATEDIFF(MONTH
-                  , airbnb_property_start_end_dates.start_of_data
-                  , monthly_performance.reporting_month) AS lifetime_months_live
-      FROM airbnb_property_calendar
-        LEFT JOIN dwh.airdna.monthly_performance_new_latest AS monthly_performance
-                  ON airbnb_property_calendar.property_id = monthly_performance.property_id 
-                    AND airbnb_property_calendar.month_start = monthly_performance.reporting_month
-        LEFT JOIN airbnb_property_start_end_dates
-                  ON airbnb_property_start_end_dates.property_id = monthly_performance.property_id
-      WHERE monthly_performance.property_id LIKE 'ab-%'
-        AND monthly_performance.city = '{city}'
-        AND monthly_performance.bedrooms IS NOT NULL
-        AND monthly_performance.listing_type = 'Entire home/apt'
-        QUALIFY row_number()
-                  OVER (PARTITION BY
-                          monthly_performance.property_id
-                        , monthly_performance.reporting_month
-                        ORDER BY monthly_performance.snapshot_date) = 1
-    """
+    query = get_query("airbnb monthly performance", city=city)
     property_performance_df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
+
+    if property_performance_df.empty:
+        raise ValueError("Dataframe is empty! No data returned by query")
+
     return property_performance_df
 
 
@@ -432,10 +403,13 @@ def get_airbnb_ttm_performance(
 def main(save_filename: str):
     configurations = utils.load_configurations(CONFIGURATION_PATH)
 
+    seasonalities_query_results = seasonality.query_seasonality_indices()
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
+
     all_cities = []
     for city in configurations["cities"]:
         airbnb_performance = compute_airbnb_performance_for_city(
-            city, configurations=configurations
+            city, configurations=configurations, seasonality_indices=all_seasonality_indices
         )
         all_cities.append(airbnb_performance)
 
