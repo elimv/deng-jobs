@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+from collections import defaultdict
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Any, Dict, List, Tuple
 
@@ -8,7 +9,7 @@ from python.iadb import queries
 
 def get_all_seasonality_indices(
     query_results: List[Dict[str, Any]]
-) -> Dict[Tuple[str, int], Dict[int, float]]:
+) -> Dict[str, Dict[int, Dict[int, float]]]:
     """Reformat seasonality indices as return by a Snowflake query into a mapping
         of city-bedroom_count to monthly seasonality indices
 
@@ -16,9 +17,9 @@ def get_all_seasonality_indices(
         - one row for each city-bedroom_count-month combination
     :return: A dictionary mapping city-bedroom_count to seasonality indices
     """
-    seasonality_indices: Dict[Tuple[str, int], Dict[int, float]] = {}
+    seasonality_indices: Dict[str, Dict[int, Dict[int, float]]] = defaultdict(dict)
     for row in query_results:
-        indices = seasonality_indices.setdefault((row["CITY"], row["BR_COUNT"]), {})
+        indices = seasonality_indices[row["CITY"]].setdefault(row["BR_COUNT"], {})
         indices[row["MONTH"]] = row["SEASONALITY_INDEX"]
     return seasonality_indices
 

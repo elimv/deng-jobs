@@ -156,7 +156,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
         if query not in registered_queries:
             indented_query = indent(query, prefix="    ")
             raise ValueError(f"Query provided has not be registered:\n{indented_query}")
-        return registered_queries[query]
+        return registered_queries.pop(query)
 
     def register_query_result(
         *,
@@ -172,6 +172,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
+    assert len(registered_queries) == 0, "Not all registered queries were executed"
 
 
 @pytest.fixture

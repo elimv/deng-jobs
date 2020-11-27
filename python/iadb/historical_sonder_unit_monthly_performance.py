@@ -79,7 +79,7 @@ def iterate_over_units(all_units_df: pd.DataFrame) -> Iterable[pd.DataFrame]:
 
 def prepare_data(
     all_units_df: pd.DataFrame,
-    all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+    all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
 ) -> pd.DataFrame:
     """Given data for units and seasonality indices, compute adjusted revenues, bookable days, booked days
         for trailing twelve month windows for every unit/month combination.
@@ -100,7 +100,9 @@ def prepare_data(
             city,
             bedroom_count,
         )
-        if (city, bedroom_count) not in all_seasonality_indices:
+        if (city in all_seasonality_indices) and (bedroom_count in all_seasonality_indices[city]):
+            unit_seasonality_index_by_month = all_seasonality_indices[city][bedroom_count]
+        else:
             # Skip units for which there are no seasonality indices
             logger.warning(
                 "Skipping unit (ID: %d)! No seasonality indices for city='%s'; bedroom count=%d",
@@ -109,7 +111,6 @@ def prepare_data(
                 bedroom_count,
             )
             continue
-        unit_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
         unit_df.rename(
             columns={"str_monthly_revenue_local": "unadjusted_str_revenue_local"}, inplace=True
         )

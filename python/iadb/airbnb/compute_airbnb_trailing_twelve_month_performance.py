@@ -4,7 +4,7 @@ import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, Iterable, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
@@ -23,8 +23,8 @@ CONFIGURATION_PATH = (
 
 def _compute_ttm_performance_for_city(
     monthly_performance: pd.DataFrame,
-    all_seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
-) -> pd.DataFrame:
+    all_seasonality_indices: Dict[int, Dict[int, float]],
+) -> List[pd.DataFrame]:
     all_properties = []
     for property_id, property_df in iterate_over_properties(monthly_performance):
         property_df.set_index(["property_id", "month_date"], inplace=True)
@@ -37,7 +37,7 @@ def _compute_ttm_performance_for_city(
             city,
             bedroom_count,
         )
-        if (city, bedroom_count) not in all_seasonality_indices:
+        if bedroom_count not in all_seasonality_indices:
             # Skip properties for which there are no seasonality indices
             logger.warning(
                 "Skipping property (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
@@ -46,7 +46,7 @@ def _compute_ttm_performance_for_city(
                 bedroom_count,
             )
             continue
-        property_seasonality_index_by_month = all_seasonality_indices[city, bedroom_count]
+        property_seasonality_index_by_month = all_seasonality_indices[bedroom_count]
         property_df.rename(
             columns={
                 "reservation_days": "booked_days",
@@ -115,9 +115,7 @@ def _compute_ttm_performance_for_city(
         )
 
         all_properties.append(property_df)
-
-    property_performance_df = pd.concat(all_properties).reset_index()
-    return property_performance_df
+    return all_properties
 
 
 def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Tuple[int, pd.DataFrame]]:
@@ -133,7 +131,7 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Tuple[i
 def compute_airbnb_performance_for_city(
     city: str,
     configurations: Dict[str, Any],
-    seasonality_indices: Dict[Tuple[str, int], Dict[int, float]],
+    seasonality_indices: Dict[int, Dict[int, float]],
 ) -> pd.DataFrame:
     logger.info(f"Computing airbnb performance for city: {city}")
 
@@ -143,9 +141,12 @@ def compute_airbnb_performance_for_city(
     finally:
         sonder_snowflake.close()
 
-    ttm_performance = _compute_ttm_performance_for_city(monthly_performance, seasonality_indices)
-    ttm_performance = ttm_performance[configurations["output_columns"]]
-
+    all_properties = _compute_ttm_performance_for_city(monthly_performance, seasonality_indices)
+    if all_properties:
+        ttm_performance = pd.concat(all_properties).reset_index()
+        ttm_performance = ttm_performance[configurations["output_columns"]]
+    else:
+        ttm_performance = pd.DataFrame(columns=configurations["output_columns"])
     return ttm_performance
 
 
@@ -199,8 +200,12 @@ def main(save_filename: str, upload_csv_to_s3: bool):
 
     all_cities = []
     for city in configurations["cities"]:
+        if city not in all_seasonality_indices:
+            logger.warn("Skipping city '%s'! No seasonality indices", city)
+            continue
+        seasonality_indices = all_seasonality_indices[city]
         airbnb_performance = compute_airbnb_performance_for_city(
-            city, configurations=configurations, seasonality_indices=all_seasonality_indices
+            city, configurations=configurations, seasonality_indices=seasonality_indices
         )
         all_cities.append(airbnb_performance)
 

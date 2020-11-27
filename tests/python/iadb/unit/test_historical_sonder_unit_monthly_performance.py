@@ -252,12 +252,8 @@ def test_get_all_seasonality_indices_organizes_query_results_into_dict():
     all_seasonality_indices = get_all_seasonality_indices(query_results=query_results)
 
     assert len(all_seasonality_indices) == 2
-
-    assert ("montreal", 1) in all_seasonality_indices
-    assert all_seasonality_indices[("montreal", 1)] == {1: 0.5, 2: 0.6, 3: 0.7}
-
-    assert ("boston", 3) in all_seasonality_indices
-    assert all_seasonality_indices[("boston", 3)] == {1: 0.2, 2: 0.1, 3: 0.4}
+    assert all_seasonality_indices["montreal"][1] == {1: 0.5, 2: 0.6, 3: 0.7}
+    assert all_seasonality_indices["boston"][3] == {1: 0.2, 2: 0.1, 3: 0.4}
 
 
 def test_seasonality_indices_added_to_dataframe(mocked_sonder_snowflake):
