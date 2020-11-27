@@ -5,6 +5,7 @@ import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
+from textwrap import indent
 from typing import Any, Dict, List, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -152,6 +153,9 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     registered_queries: Dict[str, pd.DataFrame] = {}
 
     def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
+        if query not in registered_queries:
+            indented_query = indent(query, prefix="    ")
+            raise ValueError(f"Query provided has not be registered:\n{indented_query}")
         return registered_queries[query]
 
     def register_query_result(
@@ -159,7 +163,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
         query: str,
         df: Optional[pd.DataFrame] = None,
         column_names: Optional[List[str]] = None,
-        row_data: Optional[List[Tuple[Any, ...]]] = None
+        row_data: Optional[List[Tuple[Any, ...]]] = None,
     ):
         if df is None:
             df = pd.DataFrame(data=row_data, columns=column_names)

@@ -9,3 +9,6 @@ class Constants:
         "investment_analyst_database/sonder_forecasting/"
         "sonder-building-bed-sleep-aggregation-with-additional-features.csv"
     )
+    airbnb_performance_s3_key = (
+        "investment_analyst_database/airbnb_forecasting/airbnb-performance.csv"
+    )

@@ -2,6 +2,9 @@ import pandas as pd
 import pathlib
 import pytest
 import re
+import yaml
+from click.testing import CliRunner
+from typing import Any, Dict
 
 from python.iadb import queries, seasonality, utils
 from python.iadb.airbnb import (
@@ -13,8 +16,18 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent.parent / "resources" / "airb
 
 
 @pytest.fixture
-def sample_airbnb_data() -> pd.DataFrame:
-    csv_filename = "historical_airbnb_monthly_performance_input_data.csv"
+def sample_neworleans_airbnb_data() -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_neworleans_input_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["MONTH_DATE"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    return df
+
+
+@pytest.fixture
+def sample_montreal_airbnb_data() -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_montreal_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     datetime_columns = ["MONTH_DATE"]
@@ -33,8 +46,8 @@ def bad_bedroom_count_airbnb_data() -> pd.DataFrame:
 
 
 @pytest.fixture
-def prepared_airbnb_data() -> pd.DataFrame:
-    csv_filename = "historical_airbnb_monthly_performance_results.csv"
+def prepared_neworleans_airbnb_data() -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_neworleans_results.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     datetime_columns = ["MONTH_DATE"]
@@ -43,17 +56,56 @@ def prepared_airbnb_data() -> pd.DataFrame:
     return df
 
 
+@pytest.fixture
+def prepared_neworleans_and_montreal_airbnb_data(prepared_neworleans_airbnb_data) -> pd.DataFrame:
+    csv_filename = "historical_airbnb_monthly_performance_montreal_results.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["MONTH_DATE"]
+    montreal_df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    montreal_df.columns = [col.lower() for col in montreal_df.columns]
+    twocity_df = pd.concat([montreal_df, prepared_neworleans_airbnb_data], ignore_index=True)
+    return twocity_df
+
+
+@pytest.fixture
+def configurations(monkeypatch, tmp_path) -> Dict[str, Any]:
+    configurations = utils.load_configurations(CONFIGURATION_PATH)
+    configurations["cities"] = ["New Orleans"]
+
+    configuration_path = tmp_path / "test_configurations.yaml"
+    with configuration_path.open("w") as ff:
+        yaml.safe_dump({"configurations": configurations}, ff)
+
+    monkeypatch.setattr(airbnb_performance, "CONFIGURATION_PATH", str(configuration_path))
+    return configurations
+
+
+@pytest.fixture
+def montreal_and_neworleans_configurations(monkeypatch, tmp_path) -> Dict[str, Any]:
+    configurations = utils.load_configurations(CONFIGURATION_PATH)
+    configurations["cities"] = ["Montreal", "New Orleans"]
+
+    configuration_path = tmp_path / "test_configurations.yaml"
+    with configuration_path.open("w") as ff:
+        yaml.safe_dump({"configurations": configurations}, ff)
+
+    monkeypatch.setattr(airbnb_performance, "CONFIGURATION_PATH", str(configuration_path))
+    return configurations
+
+
 def test_data_preparation_for_one_city(
-    mocked_sonder_snowflake, seasonality_data, sample_airbnb_data, prepared_airbnb_data
+    mocked_sonder_snowflake,
+    seasonality_data,
+    sample_neworleans_airbnb_data,
+    prepared_neworleans_airbnb_data,
+    configurations,
 ):
-    expected_df = prepared_airbnb_data
+    expected_df = prepared_neworleans_airbnb_data
     city = "New Orleans"
 
-    configurations = utils.load_configurations(CONFIGURATION_PATH)
-    configurations["cities"] = [city]
-
     query = queries.get_query("airbnb monthly performance", city=city)
-    mocked_sonder_snowflake.register(query=query, df=sample_airbnb_data)
+    mocked_sonder_snowflake.register(query=query, df=sample_neworleans_airbnb_data)
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
@@ -68,23 +120,23 @@ def test_data_preparation_for_one_city(
             expected,
         )
 
-    pd.testing.assert_frame_equal(prepared_df, prepared_airbnb_data)
+    pd.testing.assert_frame_equal(prepared_df, prepared_neworleans_airbnb_data)
 
 
 def test_data_preparation_skips_properties_without_seasonality_indices(
     mocked_sonder_snowflake,
     seasonality_data,
-    sample_airbnb_data,
+    sample_neworleans_airbnb_data,
     bad_bedroom_count_airbnb_data,
-    prepared_airbnb_data,
+    prepared_neworleans_airbnb_data,
     caplog,
+    configurations,
 ):
-    airbnb_query_response_data = pd.concat([sample_airbnb_data, bad_bedroom_count_airbnb_data])
-    expected_df = prepared_airbnb_data
+    airbnb_query_response_data = pd.concat(
+        [sample_neworleans_airbnb_data, bad_bedroom_count_airbnb_data]
+    )
+    expected_df = prepared_neworleans_airbnb_data
     city = "New Orleans"
-
-    configurations = utils.load_configurations(CONFIGURATION_PATH)
-    configurations["cities"] = [city]
 
     query = queries.get_query("airbnb monthly performance", city=city)
     mocked_sonder_snowflake.register(query=query, df=airbnb_query_response_data)
@@ -110,4 +162,139 @@ def test_data_preparation_skips_properties_without_seasonality_indices(
             expected,
         )
 
-    pd.testing.assert_frame_equal(prepared_df, prepared_airbnb_data)
+    pd.testing.assert_frame_equal(prepared_df, prepared_neworleans_airbnb_data)
+
+
+def test_end_to_end(
+    s3_connection,
+    prepared_neworleans_airbnb_data,
+    sample_neworleans_airbnb_data,
+    mocked_sonder_snowflake,
+    mocker,
+    seasonality_data,
+    configurations,
+):
+    city = "New Orleans"
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    destination = utils.S3Location(bucket="test-bucket", key="path/to/datafile.csv")
+    mocker.patch.object(
+        airbnb_performance,
+        "get_destination",
+        return_value=destination,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("airbnb monthly performance", city=city),
+        df=sample_neworleans_airbnb_data,
+    )
+    s3_connection.create_bucket(Bucket=destination.bucket)
+
+    runner = CliRunner()
+    result = runner.invoke(airbnb_performance.main)
+    assert result.exit_code == 0
+
+    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
+    retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["month_date"])
+
+    pd.testing.assert_frame_equal(retrieved_df, prepared_neworleans_airbnb_data)
+
+
+def test_end_to_end_without_writing_to_s3(
+    sample_neworleans_airbnb_data, mocked_sonder_snowflake, mocker, seasonality_data, configurations
+):
+    city = "New Orleans"
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    mocker.patch.object(utils, "push_to_s3")
+
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("airbnb monthly performance", city=city),
+        df=sample_neworleans_airbnb_data,
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(airbnb_performance.main, ["--no-s3"])
+    assert result.exit_code == 0
+    utils.push_to_s3.assert_not_called()
+
+
+def test_end_to_end_save_local(
+    prepared_neworleans_airbnb_data,
+    sample_neworleans_airbnb_data,
+    mocked_sonder_snowflake,
+    mocker,
+    seasonality_data,
+    tmp_path,
+    configurations,
+):
+    city = "New Orleans"
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    output_file_path = output_dir / "performance.csv"
+
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("airbnb monthly performance", city=city),
+        df=sample_neworleans_airbnb_data,
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(
+        airbnb_performance.main,
+        ["--no-s3", "--save-filename", str(output_file_path)],
+    )
+    assert result.exit_code == 0
+    assert output_file_path.is_file()
+    written_df = pd.read_csv(output_file_path, parse_dates=["month_date"])
+    pd.testing.assert_frame_equal(written_df, prepared_neworleans_airbnb_data)
+
+
+def test_end_to_end_with_multiple_cities(
+    s3_connection,
+    prepared_neworleans_and_montreal_airbnb_data,
+    sample_neworleans_airbnb_data,
+    sample_montreal_airbnb_data,
+    mocked_sonder_snowflake,
+    mocker,
+    seasonality_data,
+    montreal_and_neworleans_configurations,
+):
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    destination = utils.S3Location(bucket="test-bucket", key="path/to/datafile.csv")
+    mocker.patch.object(
+        airbnb_performance,
+        "get_destination",
+        return_value=destination,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("airbnb monthly performance", city="New Orleans"),
+        df=sample_neworleans_airbnb_data,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("airbnb monthly performance", city="Montreal"),
+        df=sample_montreal_airbnb_data,
+    )
+    s3_connection.create_bucket(Bucket=destination.bucket)
+
+    runner = CliRunner()
+    result = runner.invoke(airbnb_performance.main)
+    assert result.exit_code == 0
+
+    retrieved = s3_connection.get_object(Bucket=destination.bucket, Key=destination.key)
+    retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["month_date"])
+
+    pd.testing.assert_frame_equal(retrieved_df, prepared_neworleans_and_montreal_airbnb_data)

@@ -1,4 +1,5 @@
 import click
+import os
 import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -7,6 +8,7 @@ from typing import Any, Dict, Iterable, Tuple
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
+from python.iadb.constants import Constants
 from python.iadb.performance_calculation_tools import (
     has_too_few_trailing_twelve_month_bookable_days,
     is_month_usable,
@@ -163,6 +165,17 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
     return property_performance_df
 
 
+def get_destination() -> utils.S3Location:
+    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
+    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    """
+    dest = utils.S3Location(
+        bucket=os.environ["S3_BUCKET"],
+        key=Constants.airbnb_performance_s3_key,
+    )
+    return dest
+
+
 @click.command()
 @click.option(
     "--save-filename",
@@ -171,7 +184,14 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
     help="Save resulting CSV file locally with the specified file name "
     "(Default: don't save locally)",
 )
-def main(save_filename: str):
+@click.option(
+    "--no-s3",
+    "upload_csv_to_s3",
+    is_flag=True,
+    default=True,
+    help="Do not push the resulting CSV file to S3 (Default: push to S3)",
+)
+def main(save_filename: str, upload_csv_to_s3: bool):
     configurations = utils.load_configurations(CONFIGURATION_PATH)
 
     seasonalities_query_results = seasonality.query_seasonality_indices()
@@ -184,9 +204,24 @@ def main(save_filename: str):
         )
         all_cities.append(airbnb_performance)
 
-    all_airbnb_performance = pd.concat(all_cities)
-    logger.info("Saving airbnb performance")
-    all_airbnb_performance.to_csv(save_filename, index=False)
+    all_airbnb_performance_df = pd.concat(all_cities)
+
+    if save_filename is not None:
+        logger.info("Writing airbnb monthly performance locally: %s", save_filename)
+        all_airbnb_performance_df.to_csv(save_filename, index=False)
+
+    if upload_csv_to_s3:
+        # Push prepared unit performance data to S3
+        destination = get_destination()
+        logger.info(
+            "Writing airbnb monthly performance to S3: bucket=%s; key=%s",
+            destination.bucket,
+            destination.key,
+        )
+
+        utils.push_to_s3(all_airbnb_performance_df, destination)
+    else:
+        logger.warning("Skipping writing results to S3!")
 
 
 if __name__ == "__main__":
