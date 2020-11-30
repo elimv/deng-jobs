@@ -30,7 +30,7 @@ RUN set -ex \
     netcat \
     locales \
     && if [ -n "{$GITHUB_TOKEN}" ]; then git config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com/"; fi \
-    && pip install --no-cache-dir --upgrade pip \
+    # && pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /tmp/requirements.txt \
     && apt-get purge --auto-remove -yqq $buildDeps \
     && apt-get autoremove -yqq --purge \
