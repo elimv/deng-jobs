@@ -149,6 +149,7 @@ ADDITIONAL_CHARGES as
 SELECT DISTINCT
   i.id as inquiry_id,
   i.created_at as booked_at,
+  i.updated_at as updated_at,
   c.name as city,
   rs.name as channel,
   coalesce(BEN.currency_code, NS.currency_code) as currency_code,
