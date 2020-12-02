@@ -235,17 +235,13 @@ sources:
       - name: unit_contract_assignment
       - name: unit_payment_structure
       - name: accounts
-      - name: CUSTOMERS
+      - name: customers
       - name: accounting_periods 
       - name: locations
       - name: payment_cycle
       - name: contract_type
-      - name: CONSOLIDATED_EXCHANGE_RATES
-      - name: SUBSIDIARIES
-      - name: ITEMS
-      - name: ENTITY
-      
-
+      - name: consolidated_exchange_rates
+      - name: subsidiaries
 
   - name: airdna
     database: DWH

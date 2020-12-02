@@ -60,22 +60,22 @@ WITH raw_lac AS (
     tl.amount AS line_cost_local,
     round((tl.amount * AVERAGE_RATE), 2) as line_cost 
   FROM
-    netsuite_public.transactions t
-    JOIN netsuite_public.transaction_lines tl ON t.transaction_id = tl.TRANSACTION_ID
-    LEFT JOIN   netsuite_public.entity e on COALESCE(tl.UNIT_LINE_ID,t.UNIT_BODY_ID) = e.ENTITY_ID
+    prod_repl.netsuite_public.transactions t
+    JOIN prod_repl.netsuite_public.transaction_lines tl ON t.transaction_id = tl.TRANSACTION_ID
+    LEFT JOIN   prod_repl.netsuite_public.entity e on COALESCE(tl.UNIT_LINE_ID,t.UNIT_BODY_ID) = e.ENTITY_ID
     LEFT JOIN  {{source('flatbook', 'units')}}  u  ON e.sonder_unit_id = to_varchar(u.id)
     LEFT JOIN  {{source('flatbook', 'buildings')}} bu on bu.id = u.building_id
     LEFT JOIN  {{source('flatbook', 'buildings')}} b on b.internal_ref = e.BUILDING_CODE
     LEFT JOIN  {{source('flatbook', 'cities')}} c on c.id = COALESCE(u.city_id,b.city_id)
-    LEFT JOIN NETSUITE_PUBLIC.ACCOUNTING_PERIODS AP ON T.ACCOUNTING_PERIOD_ID = AP.ACCOUNTING_PERIOD_ID
-    LEFT JOIN netsuite_public.accounts a ON tl.account_id = a.account_id
-    LEFT JOIN netsuite_public.entity eu ON eu.entity_id = t.entity_id
-    LEFT JOIN netsuite_public.locations l ON tl.location_id = l.location_id
-    LEFT JOIN netsuite_public.classes cl ON tl.class_id = cl.class_id
-    JOIN netsuite_public.CONSOLIDATED_EXCHANGE_RATES cer ON tl.SUBSIDIARY_ID = cer.FROM_SUBSIDIARY_ID
+    LEFT JOIN prod_repl.netsuite_public.ACCOUNTING_PERIODS AP ON T.ACCOUNTING_PERIOD_ID = AP.ACCOUNTING_PERIOD_ID
+    LEFT JOIN prod_repl.netsuite_public.accounts a ON tl.account_id = a.account_id
+    LEFT JOIN prod_repl.netsuite_public.entity eu ON eu.entity_id = t.entity_id
+    LEFT JOIN prod_repl.netsuite_public.locations l ON tl.location_id = l.location_id
+    LEFT JOIN prod_repl.netsuite_public.classes cl ON tl.class_id = cl.class_id
+    JOIN prod_repl.netsuite_public.CONSOLIDATED_EXCHANGE_RATES cer ON tl.SUBSIDIARY_ID = cer.FROM_SUBSIDIARY_ID
     AND cer.ACCOUNTING_PERIOD_ID = T.ACCOUNTING_PERIOD_ID and To_SUBSIDIARY_ID = 1
-    JOIN netsuite_public.SUBSIDIARIES subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
-    LEFT JOIN netsuite_public.currencies cur ON cur.currency_id = t.currency_id
+    JOIN prod_repl.netsuite_public.SUBSIDIARIES subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
+    LEFT JOIN prod_repl.netsuite_public.currencies cur ON cur.currency_id = t.currency_id
     LEFT JOIN {{source('dashboards','CHART_OF_ACCOUNT_LOOKUP')}} coa ON coa.accountnumber = a.accountnumber
     LEFT JOIN {{source('dashboards','ONBOARDING_LOOKUP')}} ol ON ol.CATEGORY_PNL = coa.CATEGORY_PNL
     AND ol.override_account = a.accountnumber

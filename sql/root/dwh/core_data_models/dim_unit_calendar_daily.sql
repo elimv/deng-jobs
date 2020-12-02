@@ -104,7 +104,7 @@ SELECT DISTINCT
          WHEN r.length_of_stay >= 14 and r.length_of_stay < 30 then '14 or more and less than 30'
          WHEN r.length_of_stay >= 30 then '30 or more' END
     ,'no stay') as length_of_stay
-  , COALESCE (r.table_source,ih.status,'Not Applicable') as table_source
+  , COALESCE (r.table_source,'Not Applicable') as table_source
   , u.corporate_sales_booking
   , r.payment_plan_present
 FROM {{ref('dim_date')}} d

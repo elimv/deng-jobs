@@ -78,7 +78,7 @@ SELECT DISTINCT to_date(sn.date_created) as entity_create_date
                 ,sn.standard_field
                 ,sn.value_new
                 ,sn.value_old,to_date(sn._fivetran_synced) as entity_change_date
-  FROM {{source('netsuite','system_notes')}} sn JOIN {{source('netsuite','CUSTOMERS')}} c ON sn.value_new = c.full_name
+  FROM {{source('netsuite','system_notes')}} sn JOIN {{source('netsuite','customers')}} c ON sn.value_new = c.full_name
         WHERE sn.name LIKE '%CHANGE Name/ID%'
 ),
 rent AS 
@@ -141,7 +141,7 @@ LEFT JOIN       {{source('netsuite','transaction_lines')}} tl ON t.transaction_i
 LEFT JOIN       {{source('netsuite','transaction_address')}} ta ON t.transaction_id = ta.transaction_id 
 LEFT JOIN       {{source('netsuite','items')}} I on TL.ITEM_ID = I.ITEM_ID
 LEFT JOIN       {{source('netsuite','accounts')}} ac ON tl.account_id = ac.account_id 
---LEFT JOIN       {{source('netsuite','CUSTOMERS')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = CUSTOMER_ID
+--LEFT JOIN       {{source('netsuite','customers')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = CUSTOMER_ID
 LEFT JOIN       {{source('netsuite','entity')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = c.ENTITY_ID
 LEFT JOIN       {{source('flatbook', 'units')}} u  ON c.sonder_unit_id = to_varchar(u.id)
 LEFT JOIN       {{source('flatbook', 'cities')}} ct on u.city_id = ct.id
@@ -158,10 +158,10 @@ LEFT JOIN       entity_change ec ON c.full_name  = ec.value_new AND  ec.company_
 /*LEFT JOIN       {{source('dashboards','currency_exchange_monthly')}} fx ON fx.dt = date_trunc('month',t.trandate) 
                       AND             fx.base = cur.symbol 
                       AND             fx.target = 'USD' */
-LEFT JOIN {{source('netsuite','CONSOLIDATED_EXCHANGE_RATES')}} cer ON acp.ACCOUNTING_PERIOD_ID = cer.ACCOUNTING_PERIOD_ID
+LEFT JOIN {{source('netsuite','consolidated_exchange_rates')}} cer ON acp.ACCOUNTING_PERIOD_ID = cer.ACCOUNTING_PERIOD_ID
                             AND tl.SUBSIDIARY_ID = cer.from_SUBSIDIARY_ID
-LEFT JOIN {{source('netsuite','SUBSIDIARIES')}} subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
-LEFT JOIN {{source('netsuite','SUBSIDIARIES')}} subTo ON cer.To_SUBSIDIARY_ID = subTo.SUBSIDIARY_ID
+LEFT JOIN {{source('netsuite','subsidiaries')}} subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
+LEFT JOIN {{source('netsuite','subsidiaries')}} subTo ON cer.To_SUBSIDIARY_ID = subTo.SUBSIDIARY_ID
 WHERE           cer.FROM_SUBSIDIARY_ID <> cer.To_SUBSIDIARY_ID
 AND             ac.accountnumber IN (51010,14020,76010,76005,71033)
 AND             t.transaction_type IN ('Bill','Bill Credit','Manual','Deposit','Journal')
