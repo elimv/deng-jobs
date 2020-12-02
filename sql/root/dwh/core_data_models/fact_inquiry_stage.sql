@@ -129,7 +129,7 @@ SELECT
     ltr.rental_site_id,
     case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
-    case  when coalesce(ltr.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(ltr.booking_mode,'manual')='manual') and sv.inquiry_id is not null then 'manual_inbound'
+    case  when coalesce(ltr.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(ltr.booking_mode,'manual')='manual') and sv.lease_inquiry_id is not null then 'manual_inbound'
           else ltr.booking_mode end as booking_mode,
     ltr.category as inquiry_type,
     'lease_inquiries' as table_source
