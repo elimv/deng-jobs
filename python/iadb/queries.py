@@ -344,7 +344,7 @@ def create_sonder_performance_view(**configurations: str) -> str:
              , transit_score
              , bike_score
           FROM sonder_forecasting
-          WHERE sum_of_ttm_bookable_days > 60;
+          WHERE (sum_of_ttm_bookable_days/number_of_units_included) > 60;
     """
     return sql
 
