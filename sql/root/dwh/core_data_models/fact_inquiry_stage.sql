@@ -19,6 +19,35 @@ with dead_inquiry as (
     GROUP BY 1 
 ),
 
+ cgs_inquiry as (
+  with groups as (
+      select distinct u.id as user_id
+      , u.name as user_name
+      , u.username as user_email
+      , g.name as group_name
+      , case when g.name not ilike '%sales%' 
+              and g.name not ilike '%CHET Denver%' 
+              and g.name not ilike '%trust%' 
+             then TRUE 
+             else FALSE 
+             end as get_team
+      from {{source('salesforce','user')}} u
+      left join {{source('salesforce','group_member')}} gm on gm.user_or_group_id = u.id
+      left join {{source('salesforce','"GROUP"')}}  g on g.id = gm.group_id
+      where g.type = 'Regular' 
+    )
+    select distinct s.user_id
+    , user_name
+    , user_email,f.id as flatbook_id, ic.auditable_id as inquiry_id
+    , listagg(get_team, ' | ') within group (order by group_name) over (partition by s.user_id) as get_team_groups
+    , contains(get_team_groups, 'true') as is_cgs -- if person is on any GET team, treat them as GET
+    from groups s
+  left join {{source('flatbook_public','users')}} f on concat(f.first_name::varchar, ' ', f.last_name::varchar) = s.user_name or f.email = s.user_email
+  left join {{source('flatbook','audits')}} ic on f.id = ic.user_id
+    where  ic.auditable_type = 'Inquiry'
+    and ic.action = 'create'
+    and ic._fivetran_deleted = FALSE ),
+
 str_inquiries as
 (
 SELECT
@@ -46,9 +75,10 @@ SELECT
     str.rental_site_id,
     case when coalesce(str.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
-    case when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is null then 'manual_cgs'
-         when coalesce(str.rental_site_id,0) in (0,9,19) and coalesce(str.source,'manual')='manual'  and sv.inquiry_id is not null then 'manual_inbound'
-    else str.source end as booking_mode ,
+    case  when str.rental_site_id in  (1,2,13,12,3) and (coalesce(str.source,'manual')='manual') and cgs.inquiry_id is not null then  'manual_cgs' 
+          when coalesce(str.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(str.source,'manual')='manual') and sv.inquiry_id is not null then 'manual_inbound'
+          when coalesce(str.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(str.source,'manual')='manual') and cgs.inquiry_id is not null then  'manual_cgs' 
+    else str.source end as booking_mode,
     case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
     'inquiries' as table_source,
@@ -61,6 +91,7 @@ LEFT JOIN {{source('flatbook_public', 'buildings')}} b ON u.building_id = b.id a
 LEFT JOIN {{source('flatbook', 'rental_sites')}} r ON str.rental_site_id = r.id
 LEFT JOIN dead_inquiry di ON di.inquiry_id=str.id
 LEFT JOIN {{source('salesforce','sales_view')}} sv on sv.inquiry_id::varchar = str.id::varchar
+left join cgs_inquiry cgs on cgs.inquiry_id = str.id 
 WHERE c.name not ilike 'north pole'
 
 {% if is_incremental() %}
@@ -98,9 +129,8 @@ SELECT
     ltr.rental_site_id,
     case when coalesce(ltr.rental_site_id,0) in (0,9,19) then 'Sonder Direct'
          else r.name end as rental_site_name,
-    case when coalesce(ltr.rental_site_id,0) in (0,9,19) and coalesce(ltr.booking_mode,'manual')='manual' and sv.lease_inquiry_id is null then 'manual_cgs'
-         when coalesce(ltr.rental_site_id,0) in (0,9,19) and coalesce(ltr.booking_mode,'manual')='manual' and sv.lease_inquiry_id is not null then 'manual_inbound'
-    else ltr.booking_mode end as booking_mode,
+    case  when coalesce(ltr.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(ltr.booking_mode,'manual')='manual') and sv.lease_inquiry_id is not null then 'manual_inbound'
+          else ltr.booking_mode end as booking_mode,
     ltr.category as inquiry_type,
     'lease_inquiries' as table_source
 
