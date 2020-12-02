@@ -82,7 +82,7 @@ WITH raw_lac AS (
     LEFT JOIN {{source('dashboards','ONBOARDING_LOOKUP')}} ol1 ON ol1.CATEGORY_PNL = coa.CATEGORY_PNL
     AND ol1.OVERRIDE_ACCOUNT IS NULL
   WHERE ( a.accountnumber ilike '73%' OR cl.name ilike 'Onboarding' OR a.accountnumber = '61130')
-  and a.accountnumber < 40000 and coa.CATEGORY_COA is not null
+  and a.accountnumber > 40000 and coa.CATEGORY_COA is not null
     AND FROM_SUBSIDIARY_ID <> To_SUBSIDIARY_ID AND t.status not in ('Pending Approval','Rejected','Cancelled')
 ),
 
