@@ -186,7 +186,7 @@ LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatboo
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)
 LEFT JOIN ue_cancel_stay c ON c.unit_id = uc.unit_id and to_date(c.date) = to_date(uc.date)
 LEFT JOIN unit_payments p ON p.unit_id = uc.unit_id and to_date(p.date) = to_date(uc.date)
-WHERE uc.table_source not in ('Not Applicable')
+--WHERE uc.table_source not in ('Not Applicable')
 GROUP BY 1,2,3,4,5,6,7,8
 ),
 

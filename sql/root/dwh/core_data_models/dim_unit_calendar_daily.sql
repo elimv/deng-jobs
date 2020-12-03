@@ -121,11 +121,11 @@ primary_key
 ,unit_id
 ,date_status
 ,CASE WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'st_booked'
-      WHEN corporate_sales_booking = TRUE and date_status= 'booked' then 'lt_booked'
-      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'booked' then 'lt_booked'
+      WHEN (corporate_sales_booking = TRUE or payment_plan_present = TRUE) and date_status= 'booked' then 'lt_booked'
+      WHEN ((corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry')) or payment_plan_present = TRUE) and date_status= 'booked' then 'lt_booked'
       WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') not in ('corporate','student','residence','CorporateInquiry') and date_status= 'available' then 'st_available'
-      WHEN corporate_sales_booking = TRUE and date_status= 'available' then 'lt_available'
-      WHEN corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry') and date_status= 'available' then 'lt_available'
+      WHEN (corporate_sales_booking = TRUE or payment_plan_present = TRUE) and date_status= 'available' then 'lt_available'
+      WHEN ((corporate_sales_booking = FALSE and coalesce(inquiry_type,'') in ('corporate','student','residence','CorporateInquiry')) or payment_plan_present = TRUE) and date_status= 'available' then 'lt_available'
       ELSE date_status END as date_status_derived
 ,max(date_status_id) as date_status_id
 ,inquiry_type
