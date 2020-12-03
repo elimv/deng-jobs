@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from collections import defaultdict
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, Optional
 
 from python.iadb import queries
 
@@ -63,3 +63,32 @@ def get_seasonality_indices(
     ]
 
     return pd.Series(index=df.index, data=aligned_seasonality_indices)
+
+
+def select_seasonality_indices(
+    all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
+    city: str,
+    bedroom_count: int,
+    minimum_alternative_bedroom_count: Optional[int] = None,
+) -> Dict[int, float]:
+    """Select the appropriate seasonality indices for the specified city and bedroom count
+
+    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city and bedroom count
+    :param city: Name of city to get seasonality indices for
+    :param bedroom_count: Number of bedrooms to get seasonality indices for
+    :param minimum_alternative_bedroom_count: If no seasonality indices exist (Default: don't consider alternatives)
+    :return: Dictionary mapping each month to seasonality index
+    """
+    if minimum_alternative_bedroom_count is None:
+        minimum_alternative_bedroom_count = bedroom_count
+    minimum_alternative_bedroom_count = min(minimum_alternative_bedroom_count, bedroom_count)
+
+    for br in range(bedroom_count, minimum_alternative_bedroom_count - 1, -1):
+        try:
+            return all_seasonality_indices[city][br]
+        except KeyError:
+            pass
+    raise ValueError(
+        f"No seasonality indices found for city='{city}', bedroom_count={bedroom_count}; "
+        f"Also no alternatives found with bedroom_count >= {minimum_alternative_bedroom_count}"
+    )

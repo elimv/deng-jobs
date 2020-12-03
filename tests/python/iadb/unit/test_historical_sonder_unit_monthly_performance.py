@@ -1,4 +1,5 @@
 import datetime
+
 import pandas as pd
 import pytest
 
@@ -13,7 +14,11 @@ from python.iadb.performance_calculation_tools import (
     get_fully_adjusted_str_revenue,
     get_ramp_indices,
 )
-from python.iadb.seasonality import get_all_seasonality_indices, get_seasonality_indices
+from python.iadb.seasonality import (
+    get_all_seasonality_indices,
+    get_seasonality_indices,
+    select_seasonality_indices,
+)
 from python.iadb.utils import trailing_twelve_month
 
 
@@ -274,6 +279,67 @@ def test_seasonality_indices_added_to_dataframe(mocked_sonder_snowflake):
 
     seasonality_indices = get_seasonality_indices(unit_df, seasonality_indices)
     assert seasonality_indices.to_list() == [0.5, 0.6, 0.7]
+
+
+@pytest.fixture
+def all_seasonality_indices():
+    all_seasonality_indices = {
+        "montreal": {1: {1: 0.5, 2: 0.6, 3: 0.7}},
+        "boston": {3: {1: 0.2, 2: 0.1, 3: 0.4}},
+    }
+    return all_seasonality_indices
+
+
+def test_select_seasonality_indices(all_seasonality_indices):
+    seasonality_indices = select_seasonality_indices(
+        all_seasonality_indices, city="montreal", bedroom_count=1
+    )
+    assert seasonality_indices == {1: 0.5, 2: 0.6, 3: 0.7}
+
+
+def test_select_seasonality_indices_will_raise_error_if_no_seasonality_indices_and_no_alternative_allowed(
+    all_seasonality_indices,
+):
+    with pytest.raises(
+        ValueError, match="^No seasonality indices found for city='boston', bedroom_count=5;"
+    ):
+        select_seasonality_indices(all_seasonality_indices, city="boston", bedroom_count=5)
+
+
+def test_select_seasonality_indices_will_return_alternative(all_seasonality_indices):
+    seasonality_indices = select_seasonality_indices(
+        all_seasonality_indices,
+        city="boston",
+        bedroom_count=5,
+        minimum_alternative_bedroom_count=3,
+    )
+    assert seasonality_indices == {1: 0.2, 2: 0.1, 3: 0.4}
+
+
+def test_select_seasonality_indices_will_raise_error_if_no_seasonality_indices_or_alternatives(
+    all_seasonality_indices,
+):
+    with pytest.raises(
+        ValueError, match="^No seasonality indices found for city='montreal', bedroom_count=5;"
+    ):
+        select_seasonality_indices(
+            all_seasonality_indices,
+            city="montreal",
+            bedroom_count=5,
+            minimum_alternative_bedroom_count=3,
+        )
+
+
+def test_select_seasonality_indices_selects_requested_bedroom_count_if_less_than_minimum_alternative_bedroom_count(
+    all_seasonality_indices,
+):
+    seasonality_indices = select_seasonality_indices(
+        all_seasonality_indices,
+        city="montreal",
+        bedroom_count=1,
+        minimum_alternative_bedroom_count=3,
+    )
+    assert seasonality_indices == {1: 0.5, 2: 0.6, 3: 0.7}
 
 
 def test_deramped_revenue(mocked_sonder_snowflake):
