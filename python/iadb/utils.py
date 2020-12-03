@@ -37,7 +37,7 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
     )
 
 
-def get_sonder_snowflake_connection(schema="IA_FORECASTING") -> SonderSnowflake:
+def get_sonder_snowflake_connection(schema: str = "IA_FORECASTING") -> SonderSnowflake:
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -69,7 +69,7 @@ def load_configurations(configuration_path: Union[str, Path]) -> Dict[str, Any]:
 
 
 def trailing_twelve_month(
-    series: pd.Series, index_level_name="month_date", selector: Optional[pd.Series] = None
+    series: pd.Series, index_level_name: str = "month_date", selector: Optional[pd.Series] = None
 ) -> pd.Series:
     """Given a time series compute and return the sum of the values from the previous 12 months.
 
