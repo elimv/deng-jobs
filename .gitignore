@@ -27,8 +27,9 @@ sql/logs/*
 .DS_Store?
 
 # others #
+credentials.json
 *.img
 jobs_rendered
 *.csv
 # CSV files used as resources for tests should _not_ be ignored
-!tests/**/resources/*.csv
+!tests/**/resources/**/*.csv

@@ -4,16 +4,17 @@ import pytest
 
 from python.iadb import queries
 from python.iadb.historical_sonder_unit_monthly_performance import (
-    get_all_seasonality_indices,
+    get_sonder_historical_monthly_performance,
+    iterate_over_units,
+)
+from python.iadb.performance_calculation_tools import (
     get_deramped_str_revenue,
     get_deseasonalized_str_revenue,
     get_fully_adjusted_str_revenue,
     get_ramp_indices,
-    get_seasonality_indices,
-    get_sonder_historical_monthly_performance,
-    iterate_over_units,
-    trailing_twelve_month,
 )
+from python.iadb.seasonality import get_all_seasonality_indices, get_seasonality_indices
+from python.iadb.utils import trailing_twelve_month
 
 
 def test_sample_data_has_not_changed(sample_data):
@@ -135,7 +136,7 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
+        "python.iadb.performance_calculation_tools.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -159,7 +160,7 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
 def test_ramp_indices_after_ramp_up_are_set_to_one(monkeypatch, mocked_sonder_snowflake):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
+        "python.iadb.performance_calculation_tools.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -188,7 +189,7 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
+        "python.iadb.performance_calculation_tools.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -214,7 +215,7 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
 ):
     ramp_indices = [0.25, 0.5, 0.75, 1.0]
     monkeypatch.setattr(
-        "python.iadb.historical_sonder_unit_monthly_performance.RAMP_INDICES",
+        "python.iadb.performance_calculation_tools.RAMP_INDICES",
         ramp_indices,
     )
 
@@ -251,12 +252,8 @@ def test_get_all_seasonality_indices_organizes_query_results_into_dict():
     all_seasonality_indices = get_all_seasonality_indices(query_results=query_results)
 
     assert len(all_seasonality_indices) == 2
-
-    assert ("montreal", 1) in all_seasonality_indices
-    assert all_seasonality_indices[("montreal", 1)] == {1: 0.5, 2: 0.6, 3: 0.7}
-
-    assert ("boston", 3) in all_seasonality_indices
-    assert all_seasonality_indices[("boston", 3)] == {1: 0.2, 2: 0.1, 3: 0.4}
+    assert all_seasonality_indices["montreal"][1] == {1: 0.5, 2: 0.6, 3: 0.7}
+    assert all_seasonality_indices["boston"][3] == {1: 0.2, 2: 0.1, 3: 0.4}
 
 
 def test_seasonality_indices_added_to_dataframe(mocked_sonder_snowflake):

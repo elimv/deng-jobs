@@ -1,4 +1,4 @@
-﻿CITY,BR_COUNT,MONTH,SEASONALITY_INDEX
+CITY,BR_COUNT,MONTH,SEASONALITY_INDEX
 New Orleans,1,1,0.79
 New Orleans,1,2,1.32
 New Orleans,1,3,1.34
@@ -23,3 +23,15 @@ London,1,9,1.11
 London,1,10,1.09
 London,1,11,0.95
 London,1,12,1.01
+Montreal,2,1,0.57
+Montreal,2,2,0.55
+Montreal,2,3,0.73
+Montreal,2,4,0.84
+Montreal,2,5,1.11
+Montreal,2,6,1.36
+Montreal,2,7,1.3
+Montreal,2,8,1.49
+Montreal,2,9,1.25
+Montreal,2,10,1.18
+Montreal,2,11,0.78
+Montreal,2,12,0.83

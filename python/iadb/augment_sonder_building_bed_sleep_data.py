@@ -1,7 +1,6 @@
 import click
 import os
 import pandas as pd
-import yaml
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
@@ -13,6 +12,7 @@ from python.iadb.utils import (
     S3Location,
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
+    load_configurations,
     pull_from_s3,
     push_to_s3,
 )
@@ -132,16 +132,6 @@ def extract_columns(
     return extracted_columns_df
 
 
-def _load_configurations() -> Dict[str, Any]:
-    """Load configurations that specify what additional data sources should be
-    used to augment the data, as well as how to clean and output the data
-    """
-    logger.info("Loading configurations: %s", CONFIGURATION_PATH)
-    with open(CONFIGURATION_PATH, "r") as ff:
-        configurations = yaml.safe_load(ff)
-    return configurations["configurations"]
-
-
 @click.command()
 @click.option(
     "--input-filename",
@@ -175,7 +165,7 @@ def main(input_filename: str, save_filename: str, upload_csv_to_s3: bool):
         source = get_source()
         building_df = get_building_dataframe_from_s3(source)
 
-    configurations = _load_configurations()
+    configurations = load_configurations(CONFIGURATION_PATH)
     augmented_df = _augment_building_data(building_df, configurations)
 
     if save_filename is not None:

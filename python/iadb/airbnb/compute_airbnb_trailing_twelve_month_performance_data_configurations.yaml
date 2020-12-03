@@ -1,0 +1,84 @@
+configurations:
+  cities:
+    - Atlanta
+    - Austin
+    - Baltimore
+    - Boise
+    - Boston
+    - Charleston
+    - Chicago
+    - Columbus
+    - Dallas
+    - Denver
+    - Detroit
+    - Dubai
+    - Dublin
+    - Fort Lauderdale
+    - Fort Worth
+    - Hollywood
+    - Houston
+    - Indianapolis
+    - Kissimmee
+    - London
+    - Los Angeles
+    - Memphis
+    - Miami
+    - Miami Beach
+    - Minneapolis
+    - Montreal
+    - Mountain View
+    - Nashville
+    - New Orleans
+    - New York
+    - Orlando
+    - Palm Springs
+    - Paris
+    - Philadelphia
+    - Phoenix
+    - Pittsburgh
+    - Portland
+    - Rome
+    - San Antonio
+    - San Diego
+    - San Francisco
+    - San Jose
+    - Savannah
+    - Scottsdale
+    - Seattle
+    - Tampa
+    - Tempe
+    - Toronto
+    - Vancouver
+    - Washington
+  output_columns:
+    - property_id
+    - month_date
+    - city
+    - lifetime_months_live
+    - bedroom_count
+    - max_guests
+    - number_of_reservations
+    - booked_days
+    - bookable_days
+    - available_days
+    - blocked_days
+    - month_occupancy
+    - is_month_usable
+    - unadjusted_revenue_local
+    - seasonality_index
+    - fully_adjusted_revenue_local
+    - number_of_reservations_ttm
+    - booked_days_ttm
+    - bookable_days_ttm
+    - available_days_ttm
+    - blocked_days_ttm
+    - occupancy_ttm
+    - number_of_months_included_in_ttm
+    - number_of_months_adjusted_in_ttm
+    - unadjusted_revenue_local_ttm
+    - fully_adjusted_revenue_local_ttm
+    - official_revenue_local_ttm
+    - unadjusted_revpar_local_ttm
+    - fully_adjusted_revpar_local_ttm
+    - official_revpar_local_ttm
+    - local_currency
