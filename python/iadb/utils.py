@@ -38,6 +38,18 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
 
 
 def get_sonder_snowflake_connection(schema: str = "IA_FORECASTING") -> SonderSnowflake:
+    """Return an active connection to the Sonder Snowflake database. The details of the connection
+    are read from environment variables:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT
+    - SNOWFLAKE_DATABASE
+    - SNOWFLAKE_WAREHOUSE
+    - SNOWFLAKE_ROLE
+
+    :param schema: The schema to connect to. This is required for creating views in a specific schema
+        (Default: IA_FORECASTING)
+    """
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],

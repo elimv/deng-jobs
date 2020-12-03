@@ -122,7 +122,7 @@ def test_data_preparation_for_one_city(
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
         city=city,
         configurations=configurations_customizer.configurations,
-        seasonality_indices=all_seasonality_indices[city],
+        bedroom_count_to_seasonality_indices=all_seasonality_indices[city],
     )
 
     for property_id in expected_df["property_id"].unique():
@@ -159,7 +159,7 @@ def test_data_preparation_skips_properties_without_seasonality_indices(
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
         city=city,
         configurations=configurations_customizer.configurations,
-        seasonality_indices=all_seasonality_indices[city],
+        bedroom_count_to_seasonality_indices=all_seasonality_indices[city],
     )
 
     message_pattern = re.compile("^Skipping .* No seasonality indices")
@@ -197,7 +197,7 @@ def test_data_preparation_fails_gracefully_if_all_properties_in_city_are_skipped
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
         city=city,
         configurations=configurations_customizer.configurations,
-        seasonality_indices=all_seasonality_indices[city],
+        bedroom_count_to_seasonality_indices=all_seasonality_indices[city],
     )
 
     assert prepared_df.empty
