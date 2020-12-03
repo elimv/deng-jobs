@@ -22,6 +22,8 @@ dag:
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - SNOWFLAKE_DATABASE: {{ env.database }}
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
     - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
     - CONFIG_ENV: {{ env.config_env }}
     - S3_BUCKET: {{ env.s3_bucket }}

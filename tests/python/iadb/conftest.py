@@ -29,6 +29,8 @@ def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
     monkeypatch.setenv("S3_BUCKET", test_bucket_name)
     monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", "test-iadb")
+    monkeypatch.setenv("SNOWFLAKE_ROLE", "DATA")
+    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_ETL")
 
 
 @pytest.fixture

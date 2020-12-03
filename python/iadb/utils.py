@@ -7,7 +7,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, NamedTuple, Union, Optional
+from typing import Any, Dict, NamedTuple, Optional, Union
 
 
 class S3Location(NamedTuple):
@@ -37,16 +37,14 @@ def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
     )
 
 
-def get_sonder_snowflake_connection(
-    schema="IA_FORECASTING", warehouse="DATA_ETL", role="PROD_READONLY"
-) -> SonderSnowflake:
+def get_sonder_snowflake_connection(schema="IA_FORECASTING") -> SonderSnowflake:
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         database=os.environ["SNOWFLAKE_DATABASE"],
-        warehouse=warehouse,
-        role=role,
+        warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+        role=os.environ["SNOWFLAKE_ROLE"],
         schema=schema,
     )
     return sonder_snowflake
@@ -70,7 +68,9 @@ def load_configurations(configuration_path: Union[str, Path]) -> Dict[str, Any]:
     return configurations["configurations"]
 
 
-def trailing_twelve_month(series: pd.Series, index_level_name="month_date", selector: Optional[pd.Series] = None) -> pd.Series:
+def trailing_twelve_month(
+    series: pd.Series, index_level_name="month_date", selector: Optional[pd.Series] = None
+) -> pd.Series:
     """Given a time series compute and return the sum of the values from the previous 12 months.
 
     :param series: A pandas Series containing an index called `month_date`

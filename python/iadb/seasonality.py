@@ -24,19 +24,17 @@ def get_all_seasonality_indices(
     return seasonality_indices
 
 
-def query_seasonality_indices(warehouse="DATA_ETL", role="PROD_READONLY") -> List[Dict[str, Any]]:
+def query_seasonality_indices() -> List[Dict[str, Any]]:
     """Query Snowflake for seasonality indices for all cities
 
-    :param warehouse: Snowflake warehouse to use
-    :param role: Snowflake role to use
     :return: A list of rows for seasonality indices - one row for each city-bedroom_count-month combination
     """
     snow = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
-        warehouse=warehouse,
-        role=role,
+        warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+        role=os.environ["SNOWFLAKE_ROLE"],
     )
     try:
         query = queries.get_query("market seasonality indices")
