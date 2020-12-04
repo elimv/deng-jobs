@@ -70,8 +70,8 @@ SELECT DISTINCT
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cleaning' then coalesce(ue_trx.amount_usd,0) end) as str_cleaning
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'incidentals' then coalesce(ue_trx.amount_usd,0) end) as str_incidentals
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'channel_commission' then coalesce(ue_trx.amount_usd,0) end) as str_channel_commission
-    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'discounts' and date_stay between '2020-02-01' and '2020-09-30' then coalesce(ue_trx.amount_usd,0)
-      when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and (date_stay < '2020-02-01' or date_stay >= '2020-10-01') then coalesce(ue_trx.amount_usd,0) end) as str_discounts
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-02-01' then coalesce(ue_trx.amount_usd,0)
+      when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-02-01' then coalesce(ue_trx.amount_usd,0) end) as str_discounts
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancelled' then coalesce(ue_trx.amount_usd,0) end) as str_cancelled_stay
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancellation_voucher' then coalesce(ue_trx.amount_usd,0) end) as str_cancellation_voucher_stay
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'base')
@@ -171,5 +171,4 @@ LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatboo
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)
 LEFT JOIN ue_cancel_stay c ON c.unit_id = uc.unit_id and to_date(c.date) = to_date(uc.date)
 LEFT JOIN unit_payments p ON p.unit_id = uc.unit_id and to_date(p.date) = to_date(uc.date)
---WHERE uc.table_source not in ('Not Applicable')
 GROUP BY 1,2,3,4,5,6,7,8
