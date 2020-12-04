@@ -129,12 +129,12 @@ primary_key
       ELSE date_status END as date_status_derived
 ,max(date_status_id) as date_status_id
 ,inquiry_type
-,length_of_stay
+,max(length_of_stay) as length_of_stay
 ,table_source
 ,corporate_sales_booking
 ,payment_plan_present
 FROM base_calendar
-GROUP BY 1,2,3,4,5,7,8,9,10,11)
+GROUP BY 1,2,3,4,5,7,9,10,11)
 
 select
 sd.*
