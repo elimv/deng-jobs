@@ -3,7 +3,7 @@ import os
 import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Dict, Iterable, Tuple
+from typing import Dict, Iterable
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import queries, seasonality, utils
@@ -12,6 +12,7 @@ from python.iadb.performance_calculation_tools import (
     has_too_few_trailing_twelve_month_bookable_days,
     is_month_usable,
 )
+from python.iadb.seasonality import select_seasonality_indices
 
 COLUMNS_TO_RETURN = [
     "unit_id",
@@ -36,6 +37,7 @@ COLUMNS_TO_RETURN = [
     "official_str_revenue_local_ttm",
     "local_currency",
 ]
+MINIMUM_ALTERNATIVE_BEDROOM_COUNT = 3
 
 
 def get_sonder_historical_monthly_performance(
@@ -85,7 +87,7 @@ def prepare_data(
         for trailing twelve month windows for every unit/month combination.
 
     :param all_units_df: A pandas DataFrame of basic unit information (in local currency)
-    :param all_seasonality_indices: A dictionary of montly seasonality indices for each city
+    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city
     :return: A pandas DataFrame of prepared data (adjusted and unadjusted trailing twelve month performance)
         for all units.
     """
@@ -100,9 +102,14 @@ def prepare_data(
             city,
             bedroom_count,
         )
-        if (city in all_seasonality_indices) and (bedroom_count in all_seasonality_indices[city]):
-            unit_seasonality_index_by_month = all_seasonality_indices[city][bedroom_count]
-        else:
+        try:
+            unit_seasonality_index_by_month = select_seasonality_indices(
+                all_seasonality_indices,
+                city=city,
+                bedroom_count=bedroom_count,
+                minimum_alternative_bedroom_count=MINIMUM_ALTERNATIVE_BEDROOM_COUNT,
+            )
+        except ValueError:
             # Skip units for which there are no seasonality indices
             logger.warning(
                 "Skipping unit (ID: %d)! No seasonality indices for city='%s'; bedroom count=%d",
