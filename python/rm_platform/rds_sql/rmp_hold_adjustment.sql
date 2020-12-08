@@ -151,6 +151,12 @@ available_units as (
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
       and u.corporate_sales_booking = false
+      and c.id not in 
+      (
+      select item_id
+      from rm_platform.rmp_item_list
+      where notes like '%hold_adjustment%' and item_grain = 'CITY'
+      )
 )
 
 SELECT
