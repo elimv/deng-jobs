@@ -7,7 +7,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, NamedTuple, Optional, Union
+from typing import Any, Dict, List, NamedTuple, Optional, Union
 
 
 class S3Location(NamedTuple):
@@ -103,3 +103,51 @@ def trailing_twelve_month(
     series_ttm = _resampled_ttm.reindex(series.index, level=index_level_name)
     series_ttm[series.isna()] = None
     return series_ttm.astype(output_dtype)
+
+
+def _validate_no_duplicates(series: pd.Series) -> None:
+    """Validate that there are no duplicates. If there is a duplicate raise an error.
+
+    :param series: Pandas Series to check for duplicates
+    """
+    number_of_duplicates = series.duplicated(keep="first").sum()
+    if number_of_duplicates:
+        raise ValueError(
+            f"Series contains duplicate values (number of duplicates: {number_of_duplicates})"
+        )
+
+
+def extract_columns(
+    building_df: pd.DataFrame,
+    additional_data: pd.DataFrame,
+    *,
+    columns_to_include: List[str],
+    join_on: str,
+) -> pd.DataFrame:
+    """Given a dataframe, extract columns of interest and ensure they're
+        aligned with the `building_df` dataframe.
+
+    :param building_df: Pandas dataframe to align to
+    :param additional_data: A pandas dataframe containing columns to extract and align
+    :param columns_to_include: The names of the columns in `additional_data`
+        that should be extracted
+    :param join_on: The name of the column in both `additional_data` and
+        `building_df` that should be use for alignment
+    :return: A pandas dataframe containing `columns_to_include` aligned to `building_df`
+    """
+    logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
+    logger.debug("Columns to include: %s", columns_to_include)
+
+    _validate_no_duplicates(additional_data[join_on])
+
+    # Clean up additional_data
+    to_merge = additional_data.dropna(how="all", subset=columns_to_include)
+    to_merge = to_merge.drop_duplicates(subset=[join_on])
+
+    # Extract relevant columns for each building ID
+    merged = building_df[[join_on]].merge(to_merge, how="left", on=join_on)
+    extracted_columns_df = merged[columns_to_include]
+
+    # Set index to be same as building_df, so rows can be correctly aligned by pandas
+    extracted_columns_df.index = building_df.index
+    return extracted_columns_df
