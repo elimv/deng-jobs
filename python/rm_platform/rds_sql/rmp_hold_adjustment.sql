@@ -34,6 +34,13 @@ SELECT max(load_date) as max_load_date
 FROM flatbook.date_pricings
 ),
 
+city_filter_set as 
+(
+SELECT item_id::numeric as city_id
+FROM rm_platform.rmp_item_list
+WHERE notes like '%hold_adjustment%' and item_grain = 'CITY'
+),
+
 occ_snapshots as (
  SELECT
     o.snapshot_date,
@@ -151,6 +158,7 @@ available_units as (
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
       and u.corporate_sales_booking = false
+      and c.id not in (SELECT city_id FROM city_filter_set)
 )
 
 SELECT
