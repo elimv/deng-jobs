@@ -5,6 +5,7 @@ import pandas as pd
 import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
+from textwrap import indent
 from typing import Any, Dict, List, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -28,6 +29,8 @@ def config_environment(monkeypatch, test_bucket_name):
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
     monkeypatch.setenv("S3_BUCKET", test_bucket_name)
     monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", "test-iadb")
+    monkeypatch.setenv("SNOWFLAKE_ROLE", "DATA")
+    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_ETL")
 
 
 @pytest.fixture
@@ -152,14 +155,17 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     registered_queries: Dict[str, pd.DataFrame] = {}
 
     def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
-        return registered_queries[query]
+        if query not in registered_queries:
+            indented_query = indent(query, prefix="    ")
+            raise ValueError(f"Query provided has not be registered:\n{indented_query}")
+        return registered_queries.pop(query)
 
     def register_query_result(
         *,
         query: str,
         df: Optional[pd.DataFrame] = None,
         column_names: Optional[List[str]] = None,
-        row_data: Optional[List[Tuple[Any, ...]]] = None
+        row_data: Optional[List[Tuple[Any, ...]]] = None,
     ):
         if df is None:
             df = pd.DataFrame(data=row_data, columns=column_names)
@@ -168,6 +174,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake.register = register_query_result
     yield sonder_snowflake
+    assert len(registered_queries) == 0, "Not all registered queries were executed"
 
 
 @pytest.fixture

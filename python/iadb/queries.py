@@ -355,3 +355,83 @@ def drop_table(**configurations: str) -> str:
     DROP TABLE IF EXISTS {configurations["database"]}.ia_forecasting.{configurations["table"]};
     """
     return sql
+
+
+@register_query("airbnb monthly performance")
+def airbnb_monthly_performance(**configurations: str) -> str:
+    sql = f"""
+        WITH monthly_performance AS (
+          SELECT *
+            FROM dwh.airdna.monthly_performance_new_latest AS monthly_performance
+              QUALIFY row_number()
+                        OVER (PARTITION BY
+                          monthly_performance.property_id
+                          , monthly_performance.reporting_month
+                          ORDER BY monthly_performance.snapshot_date DESC) = 1
+        ),
+        daily_properties AS (
+          SELECT *
+            FROM dwh.airdna.daily_properties_new_latest AS daily_properties
+              QUALIFY row_number()
+                        OVER (PARTITION BY
+                          daily_properties.property_id
+                          ORDER BY daily_properties.snapshot_date DESC) = 1
+        ),
+        months AS (
+          SELECT DISTINCT month_start_date
+            FROM prod_repl_dev.core_data_models.dim_date
+        ),
+        airbnb_property_start_end_dates AS (
+          SELECT property_id
+               , MIN(reporting_month) AS start_of_data
+               , DATE_TRUNC('MONTH', ADD_MONTHS(CURRENT_DATE(), -1)) AS start_of_last_month
+            FROM dwh.airdna.monthly_performance_new_latest
+            WHERE property_id LIKE 'ab-%'
+              AND city = '{configurations["city"]}'
+            GROUP BY property_id
+        ),
+        airbnb_property_calendar AS (
+          SELECT airbnb_property_start_end_dates.property_id
+               , months.month_start_date AS month_start
+            FROM airbnb_property_start_end_dates
+              JOIN months
+                   ON months.month_start_date
+                     BETWEEN airbnb_property_start_end_dates.start_of_data
+                     AND airbnb_property_start_end_dates.start_of_last_month
+            ORDER BY property_id, month_start_date ASC
+        )
+        SELECT monthly_performance.property_id
+             , monthly_performance.reporting_month AS month_date
+             , monthly_performance.bedrooms AS bedroom_count
+             , daily_properties.max_guests
+             , monthly_performance.number_of_reservations
+             , monthly_performance.city
+             , coalesce(monthly_performance.revenue_native, 0) AS revenue_local
+             , monthly_performance.reservation_days
+             , monthly_performance.available_days
+             , monthly_performance.blocked_days
+             , (COALESCE(monthly_performance.reservation_days, 0)
+                  + COALESCE(monthly_performance.available_days, 0)) AS bookable_days
+             , DATEDIFF(MONTH
+                  , airbnb_property_start_end_dates.start_of_data
+                  , monthly_performance.reporting_month) AS lifetime_months_live
+             , monthly_performance.currency_native AS local_currency
+          FROM airbnb_property_calendar
+            LEFT JOIN monthly_performance
+                      ON airbnb_property_calendar.property_id = monthly_performance.property_id
+                        AND airbnb_property_calendar.month_start = monthly_performance.reporting_month
+            LEFT JOIN airbnb_property_start_end_dates
+                      ON airbnb_property_start_end_dates.property_id = monthly_performance.property_id
+            LEFT JOIN daily_properties
+                      ON daily_properties.property_id = monthly_performance.property_id
+          WHERE daily_properties.property_id LIKE 'ab-%'
+            AND daily_properties.city = '{configurations["city"]}'
+            AND daily_properties.bedrooms <= 5
+            AND daily_properties.listing_type = 'Entire home/apt'
+            AND daily_properties.minimum_stay <= 3
+            AND daily_properties.max_guests <= (daily_properties.bedrooms*2 + 2)
+            AND daily_properties.country IS NOT NULL
+            AND monthly_performance.occupancy_rate BETWEEN 0.25 AND 0.9
+          ORDER BY property_id, month_date;
+    """
+    return sql

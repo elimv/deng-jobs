@@ -97,7 +97,7 @@ def main():
     source = get_source()
     table_name = "updated_sonder_forecasting"
 
-    sonder_snowflake = get_sonder_snowflake_connection(role="DATA")
+    sonder_snowflake = get_sonder_snowflake_connection()
     try:
         _create_and_set_up_new_table(sonder_snowflake, table_name=table_name)
         _upload_s3_csv_to_snowflake(sonder_snowflake, source, table_name=table_name)

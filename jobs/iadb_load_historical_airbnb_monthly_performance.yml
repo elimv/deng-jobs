@@ -1,0 +1,35 @@
+dag:
+  dag_args:
+    dag_name: iadb_load_historical_airbnb_monthly_performance
+    scheduler_interval: '0 2 1 * *' # run at 2am on second day of each month
+    description: "Load historical airbnb performance to IADB"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - patrick.lazarus@sonder.com
+  tasks:
+    - task_name: compute_airbnb_trailing_twelve_month_performance
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/airbnb/compute_airbnb_trailing_twelve_month_performance.py"'
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '16Gi'
+        limit_cpu: '2000m'
+  execution_order:
+    - compute_airbnb_trailing_twelve_month_performance
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_DATABASE: {{ env.database }}
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
+    - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
+    - CONFIG_ENV: {{ env.config_env }}
+    - S3_BUCKET: {{ env.s3_bucket }}
+    - AIRDNA_SCHEMA: {{ env.airdna_schema }}
