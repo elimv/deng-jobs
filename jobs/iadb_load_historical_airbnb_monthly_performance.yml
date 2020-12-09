@@ -15,6 +15,11 @@ dag:
   tasks:
     - task_name: compute_airbnb_trailing_twelve_month_performance
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/airbnb/compute_airbnb_trailing_twelve_month_performance.py"'
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '16Gi'
+        limit_cpu: '2000m'
   execution_order:
     - compute_airbnb_trailing_twelve_month_performance
   env:
