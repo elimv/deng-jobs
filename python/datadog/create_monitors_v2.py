@@ -137,11 +137,11 @@ def update_message(monitor_id, message, new_message):
             retry = retry + 1
             print("Retrying. Retry count: {}".format(retry))
             #response = api.Monitor.update(monitor_id, message=new_message)
-            response = DATADOG_HOOK_monitor.update_monitor(
+            response = DATADOG_HOOK.update_monitor(
                 monitor_id=monitor_id, message=new_message)
             #updated_message = api.Monitor.get(
             #monitor_id, group_states='all')['message']
-            updated_message = DATADOG_HOOK_monitor.get_monitor(
+            updated_message = DATADOG_HOOK.get_monitor(
                 monitor_id)['message']
         if updated_message.strip() != new_message.strip():
             raise Exception("monitor was unable to be updated")
