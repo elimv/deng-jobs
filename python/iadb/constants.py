@@ -12,3 +12,7 @@ class Constants:
     airbnb_performance_s3_key = (
         "investment_analyst_database/airbnb_forecasting/airbnb-performance.csv"
     )
+    airbnb_performance_augmented_with_features_s3_key = (
+        "investment_analyst_database/airbnb_forecasting/"
+        "airbnb-performance-with-additional-features.csv"
+    )

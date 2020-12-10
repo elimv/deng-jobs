@@ -157,7 +157,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
         if query not in registered_queries:
             indented_query = indent(query, prefix="    ")
-            raise ValueError(f"Query provided has not be registered:\n{indented_query}")
+            raise ValueError(f"Query provided has not been registered:\n{indented_query}")
         return registered_queries.pop(query)
 
     def register_query_result(

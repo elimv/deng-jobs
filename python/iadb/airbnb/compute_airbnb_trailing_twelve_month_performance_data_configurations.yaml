@@ -52,7 +52,7 @@ configurations:
     - Washington
   output_columns:
     - property_id
-    - month_date
+    - reporting_month
     - city
     - lifetime_months_live
     - bedroom_count
@@ -67,18 +67,21 @@ configurations:
     - unadjusted_revenue_local
     - seasonality_index
     - fully_adjusted_revenue_local
-    - number_of_reservations_ttm
-    - booked_days_ttm
-    - bookable_days_ttm
-    - available_days_ttm
-    - blocked_days_ttm
-    - occupancy_ttm
-    - number_of_months_included_in_ttm
-    - number_of_months_adjusted_in_ttm
-    - unadjusted_revenue_local_ttm
-    - fully_adjusted_revenue_local_ttm
-    - official_revenue_local_ttm
-    - unadjusted_revpar_local_ttm
-    - fully_adjusted_revpar_local_ttm
-    - official_revpar_local_ttm
+    - ttm_number_of_reservations
+    - ttm_booked_days
+    - ttm_bookable_days
+    - ttm_available_days
+    - ttm_blocked_days
+    - ttm_occupancy
+    - ttm_number_of_months_included
+    - ttm_number_of_months_adjusted
+    - ttm_unadjusted_revenue_local
+    - ttm_fully_adjusted_revenue_local
+    - ttm_official_revenue_local
+    - ttm_unadjusted_revpar_local
+    - ttm_fully_adjusted_revpar_local
+    - ttm_official_revpar_local
+    - ttm_unadjusted_adr_local
+    - ttm_fully_adjusted_adr_local
+    - ttm_official_adr_local
     - local_currency

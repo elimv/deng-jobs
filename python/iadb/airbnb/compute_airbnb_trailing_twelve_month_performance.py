@@ -33,7 +33,7 @@ def _compute_ttm_performance_for_city(
     """
     all_properties = []
     for property_id, property_df in iterate_over_properties(monthly_performance):
-        property_df.set_index(["property_id", "month_date"], inplace=True)
+        property_df.set_index(["property_id", "reporting_month"], inplace=True)
 
         city = property_df["city"].iloc[0]
         bedroom_count = property_df["bedroom_count"].iloc[0]
@@ -63,61 +63,89 @@ def _compute_ttm_performance_for_city(
 
         property_df["is_month_usable"] = is_month_usable(property_df)
         property_df["seasonality_index"] = seasonality.get_seasonality_indices(
-            property_df, property_seasonality_index_by_month
+            property_df, property_seasonality_index_by_month, index_level_name="reporting_month"
         )
         property_df["month_occupancy"] = property_df["booked_days"] / property_df["bookable_days"]
 
-        property_df["bookable_days_ttm"] = utils.trailing_twelve_month(
-            property_df["bookable_days"], selector=property_df["is_month_usable"]
+        property_df["ttm_bookable_days"] = utils.trailing_twelve_month(
+            property_df["bookable_days"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
-        property_df["booked_days_ttm"] = utils.trailing_twelve_month(
-            property_df["booked_days"], selector=property_df["is_month_usable"]
+        property_df["ttm_booked_days"] = utils.trailing_twelve_month(
+            property_df["booked_days"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
-        property_df["blocked_days_ttm"] = utils.trailing_twelve_month(
-            property_df["blocked_days"], selector=property_df["is_month_usable"]
+        property_df["ttm_blocked_days"] = utils.trailing_twelve_month(
+            property_df["blocked_days"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
-        property_df["available_days_ttm"] = utils.trailing_twelve_month(
-            property_df["available_days"], selector=property_df["is_month_usable"]
+        property_df["ttm_available_days"] = utils.trailing_twelve_month(
+            property_df["available_days"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
-        property_df["number_of_reservations_ttm"] = utils.trailing_twelve_month(
-            property_df["number_of_reservations"], selector=property_df["is_month_usable"]
+        property_df["ttm_number_of_reservations"] = utils.trailing_twelve_month(
+            property_df["number_of_reservations"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
 
-        property_df["number_of_months_included_in_ttm"] = utils.trailing_twelve_month(
-            property_df["is_month_usable"].astype("int")
+        property_df["ttm_number_of_months_included"] = utils.trailing_twelve_month(
+            property_df["is_month_usable"].astype("int"), index_level_name="reporting_month"
         )
-        should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(property_df)
-        property_df["number_of_months_adjusted_in_ttm"] = utils.trailing_twelve_month(
-            should_use_fully_adjusted.astype("int"), selector=property_df["is_month_usable"]
+        should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(
+            property_df, index_level_name="reporting_month"
+        )
+        property_df["ttm_number_of_months_adjusted"] = utils.trailing_twelve_month(
+            should_use_fully_adjusted.astype("int"),
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
 
-        property_df["unadjusted_revenue_local_ttm"] = utils.trailing_twelve_month(
-            property_df["unadjusted_revenue_local"], selector=property_df["is_month_usable"]
+        property_df["ttm_unadjusted_revenue_local"] = utils.trailing_twelve_month(
+            property_df["unadjusted_revenue_local"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
         property_df["fully_adjusted_revenue_local"] = perfcalc.get_deseasonalized_str_revenue(
             property_df, revenue_column_name="unadjusted_revenue_local"
         )
-        property_df["fully_adjusted_revenue_local_ttm"] = utils.trailing_twelve_month(
-            property_df["fully_adjusted_revenue_local"], selector=property_df["is_month_usable"]
+        property_df["ttm_fully_adjusted_revenue_local"] = utils.trailing_twelve_month(
+            property_df["fully_adjusted_revenue_local"],
+            selector=property_df["is_month_usable"],
+            index_level_name="reporting_month",
         )
 
-        property_df["official_revenue_local_ttm"] = perfcalc.get_ttm_official_str_revenue(
+        property_df["ttm_official_revenue_local"] = perfcalc.get_ttm_official_str_revenue(
             property_df,
-            adjusted_revenue_column_name="fully_adjusted_revenue_local_ttm",
-            unadjusted_revenue_column_name="unadjusted_revenue_local_ttm",
+            adjusted_revenue_column_name="ttm_fully_adjusted_revenue_local",
+            unadjusted_revenue_column_name="ttm_unadjusted_revenue_local",
+            index_level_name="reporting_month",
         )
 
-        property_df["unadjusted_revpar_local_ttm"] = (
-            property_df["unadjusted_revenue_local_ttm"] / property_df["bookable_days_ttm"]
+        property_df["ttm_unadjusted_revpar_local"] = (
+            property_df["ttm_unadjusted_revenue_local"] / property_df["ttm_bookable_days"]
         )
-        property_df["fully_adjusted_revpar_local_ttm"] = (
-            property_df["fully_adjusted_revenue_local_ttm"] / property_df["bookable_days_ttm"]
+        property_df["ttm_fully_adjusted_revpar_local"] = (
+            property_df["ttm_fully_adjusted_revenue_local"] / property_df["ttm_bookable_days"]
         )
-        property_df["official_revpar_local_ttm"] = (
-            property_df["official_revenue_local_ttm"] / property_df["bookable_days_ttm"]
+        property_df["ttm_official_revpar_local"] = (
+            property_df["ttm_official_revenue_local"] / property_df["ttm_bookable_days"]
         )
-        property_df["occupancy_ttm"] = (
-            property_df["booked_days_ttm"] / property_df["bookable_days_ttm"]
+        property_df["ttm_unadjusted_adr_local"] = (
+            property_df["ttm_unadjusted_revenue_local"] / property_df["ttm_booked_days"]
+        )
+        property_df["ttm_fully_adjusted_adr_local"] = (
+            property_df["ttm_fully_adjusted_revenue_local"] / property_df["ttm_booked_days"]
+        )
+        property_df["ttm_official_adr_local"] = (
+            property_df["ttm_official_revenue_local"] / property_df["ttm_booked_days"]
+        )
+        property_df["ttm_occupancy"] = (
+            property_df["ttm_booked_days"] / property_df["ttm_bookable_days"]
         )
 
         all_properties.append(property_df)
@@ -185,7 +213,7 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
 
 def get_destination() -> utils.S3Location:
     """Get the location of the destination file from S3 (i.e. the unit-level performance data)
-    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    The destination is a CSV file of trailing twelve month performance for Airbnb properties.
     """
     dest = utils.S3Location(
         bucket=os.environ["S3_BUCKET"],
