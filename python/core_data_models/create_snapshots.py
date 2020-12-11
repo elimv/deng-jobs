@@ -243,6 +243,10 @@ table_names = [
     {
         'primary_table': 'FACT_PRICE_AVAILABILITY',
         'clustering_key': 'TARGET_DATE,SNAPSHOT_DATE,UNIT_ID'
+    },
+    {
+        'primary_table': 'FACT_PAYMENT',
+        'clustering_key': 'SNAPSHOT_DATE,INQUIRY_ID'
     }
 ]
 

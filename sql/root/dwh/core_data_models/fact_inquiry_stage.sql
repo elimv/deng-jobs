@@ -196,7 +196,9 @@ revenue as (
 SELECT
     inquiry_id
     ,table_source
-    ,nvl(payment_plan_present, FALSE) as payment_plan_present
+    ,payment_plan_present as payment_plan_present
+    ,case when count(distinct payment_plan_present) over (partition by inquiry_id, table_source) > 1 then TRUE else payment_plan_present end as payment_plan_derived
+    ,row_number() over (partition by inquiry_id, table_source order by inquiry_id, table_source) as rn
     ,sum(case when item_type != 'Combined' and item_type not ilike '%tax%' and trim(lower(item_type)) not in ('vat','gst','city','exempt','county','state','hst','pst','channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as total_local
     ,sum(case when item_type = 'Combined' or item_type ilike '%tax%' or trim(lower(item_type)) in ('vat','gst','city','exempt','county','state','hst','pst') then charge_local else 0 end) as taxes_local
     ,sum(case when trim(lower(item_type)) in ('other fee','other','corporate','corporate lease revenue','outstanding bill','oustanding bill','student lease revenue','rent','base fee','lease inquiry','refund - offsetting revenue - leasing','others','credit card - chargebacks','relocation','eci/lco fee','voucher','short term', 'channel commission','channel transaction fee (long term)', 'channel transaction fee','discount','member discount','price match','promotional discount','length of stay discount', 'hospitality discount') then charge_local else 0 end) as base_local
@@ -212,7 +214,7 @@ GROUP BY 1,2,3
 
 SELECT
      base.*
-    ,nvl(revenue.payment_plan_present, FALSE) as payment_plan_present
+    ,revenue.payment_plan_derived as payment_plan_present
     ,revenue.total_local
     ,revenue.taxes_local
     ,revenue.cleaning_local
@@ -222,4 +224,4 @@ SELECT
     ,revenue.base_local
     ,revenue.hospitality_discount_local
 FROM base
-LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source
+LEFT JOIN revenue ON base.inquiry_id = revenue.inquiry_id and base.table_source = revenue.table_source and revenue.rn = 1
