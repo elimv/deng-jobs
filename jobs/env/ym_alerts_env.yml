@@ -5,7 +5,7 @@ staging:
     email_on_failure: True
     rmp_db: RM_PLATFORM_STAGING
     dwh_db: DWH_DEV
-    prod_repl_db: PROD_REPL_DEV
+    prod_repl_db: PROD_REPL_STAGE
     s3_bucket: sonder-data-engg-dev
 
 production:
