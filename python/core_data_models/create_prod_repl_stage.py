@@ -186,12 +186,7 @@ schema_names = [
 
 def main():
 
-    LOG.info("Starting... PROD_REPL_STAGE database creation... " + str(execution_timestamp))
-#    for database in clone_names:
-    target_database_nm = stage_db
-    source_database_nm = prod_db
-    _create_database_operations(database=target_database_nm)
-    _database_grant_operations(database=source_database_nm)
+
 
     # this section will clone the schemas given in the list of schema_names above
     

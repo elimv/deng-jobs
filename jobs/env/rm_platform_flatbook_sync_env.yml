@@ -12,7 +12,7 @@ staging:
     staging_db_rmp: DWH_DEV
     dwh_db: DWH_DEV
     rmp_db: RM_PLATFORM_STAGING
-    prod_repl_db: PROD_REPL_DEV
+    prod_repl_db: PROD_REPL_STAGE
 
 production:
     config_env: prod
