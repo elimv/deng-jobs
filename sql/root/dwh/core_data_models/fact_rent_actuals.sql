@@ -6,226 +6,346 @@
 }}
 
 
-with reco_period as 
-(
-SELECT DISTINCT tranid 
-                ,transaction_id
-                ,to_date(nvl(try_to_date(('01 '|| substr(split_part(tranid,'_',2),1,3) || ' ' || substr(split_part(tranid,'_',3),1,4)),'DD MON YYYY'),to_date(trandate))) as recognition_date
-                ,monthname(recognition_date)||' '||year(recognition_date) as recognition_period
-  
-from {{source('netsuite','transactions')}} where 
-transaction_type in ('Bill','Bill Credit','Journal','Deposit','Manual')
-),
---this set of code is to get right payment structure details
-payment_structure_a AS 
-( 
-       SELECT uca.unit_id AS unit, 
-              ups.payment_structure_start_date, 
-              ups.payment_structure_end_date,
-              ups.unit_payment_structure_id  
-       FROM   {{source('netsuite','unit_contract_assignment')}} UCA 
-       JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
-       ON     uca.unit_contract_assignment_id = ups.unit_contract_assignment_id 
-), 
-payment_structure_b AS 
-( 
-       SELECT uca.unit_id AS unit, 
-              ups.payment_structure_start_date, 
-              ups.payment_structure_end_date,
-              ups.unit_payment_structure_id 
-       FROM   {{source('netsuite','unit_contract_assignment')}} UCA 
-       JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
-       ON     uca.unit_contract_assignment_id = ups.unit_contract_assignment_id 
-), 
-payment_structure_c AS 
-(
-select b.unit_payment_structure_id 
-FROM   payment_structure_a a 
-JOIN   payment_structure_b b 
-ON     a.unit = b.unit 
-AND    (
-(b.payment_structure_start_date > a.payment_structure_start_date AND    b.payment_structure_start_date < a.payment_structure_end_date ) 
-OR  
-(b.payment_structure_start_date = a.payment_structure_start_date AND    b.payment_structure_end_date < a.payment_structure_end_date)
-OR 
-(b.payment_structure_start_date = a.payment_structure_start_date AND    b.payment_structure_end_date = a.payment_structure_end_date and a.unit_payment_structure_id > b.unit_payment_structure_id))
-),
-payment_structure_row AS 
-( 
-         SELECT   ups.unit_payment_structure_id, 
-                  uca.unit_contract_assignment_id, 
-                  uca.unit_id AS unit, 
-                  uca.contract_start_date as contract_start_date,
-                  ups.payment_structure_start_date, 
-                  ups.payment_structure_end_date, 
-                  ups.unit_payment_structure_number, 
-                  ups.payment_cycle_id, 
-                  ups.free_rent, 
-                  row_number() OVER (partition BY uca.unit_id ORDER BY ups.payment_structure_start_date DESC) AS rn
-        FROM   {{source('netsuite','unit_contract_assignment')}} UCA 
-        JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
-         ON       uca.unit_contract_assignment_id = ups.unit_contract_assignment_id
-         WHERE ups.unit_payment_structure_id NOT IN (SELECT unit_payment_structure_id FROM payment_structure_c)
-         ORDER BY uca.unit_id, 
-                  ups.payment_structure_start_date
-),
---payment structure logic section ends here
---this cte is used to get right internal_ref based on historical change
-entity_change AS
-(
-SELECT DISTINCT to_date(sn.date_created) as entity_create_date
-                ,sn.company_id
-                ,sn.standard_field
-                ,sn.value_new
-                ,sn.value_old,to_date(sn._fivetran_synced) as entity_change_date
-  FROM {{source('netsuite','system_notes')}} sn JOIN {{source('netsuite','customers')}} c ON sn.value_new = c.full_name
-        WHERE sn.name LIKE '%CHANGE Name/ID%'
-),
-rent AS 
-(
-SELECT DISTINCT COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID)                AS unit_id 
-                ,CASE WHEN ec.entity_change_date > to_date(t.trandate) 
-                      THEN ec.value_old
-                      ELSE c.full_name END                              AS internal_ref 
-                ,u.building_id                                          AS buliding_id 
-                ,u.floor_of_the_building                                AS floor
-                ,c.building_code                                        AS building_ref
-                ,TRIM(COALESCE(NULLIF(COALESCE(COALESCE(ct.name,l.city),split_part(l.full_name ,':',2)),''),l.full_name)) AS city
-                ,l.full_name                                            AS location_name 
-                ,ac.accountnumber                                       AS account_number 
-                ,ac.full_name                                           AS account_description 
-                ,to_char(ups.contract_start_date,'MM/DD/YYYY')          AS contract_start_date 
-                ,ups.unit_payment_structure_id                          AS unit_payment_structure_id 
-                ,to_char(ups.payment_structure_start_date,'MM/DD/YYYY') AS payment_structure_start_date 
-                ,to_char(ups.payment_structure_end_date,'MM/DD/YYYY')   AS payment_structure_end_date 
-                ,pc.payment_cycle_name                                  AS payment_cycle_name 
-                ,t.tranid                                               AS document_number 
-                ,t.transaction_type                                     AS transaction_type 
-                ,t.transaction_id                                       AS transaction_id 
-                ,acp.NAME                                               AS bill_period 
-                ,COALESCE(rec.recognition_period,acp.NAME)              AS expense_recognition_period 
-                ,to_char(t.trandate,'MM/DD/YYYY')                       AS bill_date 
-                ,to_char(COALESCE(rec.recognition_date,t.trandate),'MM/DD/YYYY')  AS expense_recognition_date --Check 
-                ,cur.symbol                            AS currency
-                ,CASE WHEN UPPER(ac.cashflow_rate_type) = 'HISTORICAL' THEN cer.historical_rate
-                    WHEN UPPER(ac.cashflow_rate_type) = 'AVERAGE' THEN cer.average_rate
-                    WHEN UPPER(ac.cashflow_rate_type) = 'CURRENT' THEN cer.current_rate
-                    ELSE 1
-                    END AS fx_rate  
-                ,tl.amount_foreign * COALESCE(fx_rate,1) AS actual_amount 
-                --,tl.amount_foreign/COALESCE(fx.rate,1) AS actual_amount  
-                ,actual_amount    / 
-                                      CASE 
-                                                      WHEN pc.payment_cycle_name = 'Quarterly' THEN 3
-                                                      WHEN pc.payment_cycle_name = 'Semianually' THEN 6
-                                                      WHEN pc.payment_cycle_name = 'Annually' THEN 12
-                                                      ELSE 1 
-                                      END               AS monthly_amount  
-                 ,tl.amount_foreign AS actual_amount_local  
-                 ,actual_amount_local / 
-                                      CASE 
-                                                      WHEN pc.payment_cycle_name = 'Quarterly' THEN 3
-                                                      WHEN pc.payment_cycle_name = 'Semianually' THEN 6
-                                                      WHEN pc.payment_cycle_name = 'Annually' THEN 12
-                                                      ELSE 1 
-                                      END AS monthly_amount_local 
-                  ,tl.memo AS memo
-                  ,tl.transaction_line_id AS transaction_line_id
-                  ,t.status  AS status
-                  ,i.name AS rent_type
-                  ,ctr.list_item_name AS contract_type
-                  ,t.due_date          AS due_date 
-                  ,tl._fivetran_synced AS date_synced 
-FROM            {{source('netsuite','transactions')}} t 
-LEFT JOIN       {{source('netsuite','transaction_lines')}} tl ON t.transaction_id = tl.transaction_id 
-LEFT JOIN       {{source('netsuite','transaction_address')}} ta ON t.transaction_id = ta.transaction_id 
-LEFT JOIN       {{source('netsuite','items')}} I on TL.ITEM_ID = I.ITEM_ID
-LEFT JOIN       {{source('netsuite','accounts')}} ac ON tl.account_id = ac.account_id 
---LEFT JOIN       {{source('netsuite','customers')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = CUSTOMER_ID
-LEFT JOIN       {{source('netsuite','entity')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = c.ENTITY_ID
-LEFT JOIN       {{source('flatbook', 'units')}} u  ON c.sonder_unit_id = to_varchar(u.id)
-LEFT JOIN       {{source('flatbook', 'cities')}} ct on u.city_id = ct.id
-LEFT JOIN       {{source('netsuite','locations')}} l ON COALESCE(COALESCE(tl.location_id,t.location_id),c.location_id) = l.location_id 
-LEFT JOIN       {{source('netsuite','contract_type')}} ctr ON c.contract_type_id = ctr.list_id
-LEFT JOIN       {{source('netsuite','accounting_periods')}} acp ON t.accounting_period_id = acp.accounting_period_id 
-LEFT JOIN       {{source('netsuite','currencies')}} cur ON t.currency_id = cur.currency_id 
-LEFT JOIN       payment_structure_row ups ON COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = ups.unit --and max(rn) = 1
-                and payment_structure_start_date <= t.trandate and payment_structure_end_date > t.trandate
-                    
-LEFT JOIN       {{source('netsuite','payment_cycle')}} pc ON ups.payment_cycle_id = pc.payment_cycle_id 
-LEFT JOIN       reco_period rec ON rec.transaction_id = t.transaction_id 
-LEFT JOIN       entity_change ec ON c.full_name  = ec.value_new AND  ec.company_id = COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID)
-/*LEFT JOIN       {{source('dashboards','currency_exchange_monthly')}} fx ON fx.dt = date_trunc('month',t.trandate) 
-                      AND             fx.base = cur.symbol 
-                      AND             fx.target = 'USD' */
-LEFT JOIN {{source('netsuite','consolidated_exchange_rates')}} cer ON acp.ACCOUNTING_PERIOD_ID = cer.ACCOUNTING_PERIOD_ID
-                            AND tl.SUBSIDIARY_ID = cer.from_SUBSIDIARY_ID
-LEFT JOIN {{source('netsuite','subsidiaries')}} subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
-LEFT JOIN {{source('netsuite','subsidiaries')}} subTo ON cer.To_SUBSIDIARY_ID = subTo.SUBSIDIARY_ID
-WHERE           cer.FROM_SUBSIDIARY_ID <> cer.To_SUBSIDIARY_ID
-AND             ac.accountnumber IN (51010,14020,76010,76005,71033)
-AND             t.transaction_type IN ('Bill','Bill Credit','Manual','Deposit','Journal')
-AND             t.tranid  NOT LIKE '%TAX'
-AND             tl._fivetran_deleted=FALSE
-AND             t._fivetran_deleted=FALSE
-)
 
-SELECT
-r.unit_id
+with
+--CTE to split accounting period into different monthly cycle for smooth out rent
+accounting_period as 
+(
+SELECT  acp.accounting_period_id
+  ,monthname(acp.starting)||' '||year(acp.starting) as Input_Period
+  ,monthname(acp.starting)||' '||year(acp.starting) as New_Period
+  ,0 as sq
+  ,'Monthly' as Payment_Cycle
+  ,acp.starting as starting
+  ,acp.ending
+  ,1 as PCT 
+ FROM {{ref('dim_accounting_periods_stage')}} acp
+  
+UNION
+  
+SELECT  acp.accounting_period_id
+ ,monthname(acp.starting)||' '||year(acp.starting) as Input_Period
+ ,monthname(dateadd(month,r.sq,acp.starting))||' '||year(dateadd(month,r.sq,acp.starting)) as New_Period
+ ,r.sq sq
+ ,'Quarterly' as Payment_Cycle
+ ,dateadd(month,r.sq,acp.starting) as starting
+ ,LAST_DAY(dateadd(month,r.sq,acp.starting)) as ending
+,to_decimal('1','99.99',9,2)/to_decimal('3','99.99',9,2) as PCT  
+ FROM {{ref('dim_accounting_periods_stage')}} acp
+ CROSS JOIN (select row_number() over (order by seq1()) -1 as sq from table(generator(rowcount=>3))) r
+  
+ UNION
+  
+ SELECT  acp.accounting_period_id
+ ,monthname(acp.starting)||' '||year(acp.starting) as Input_Period
+ ,monthname(dateadd(month,r.sq,acp.starting))||' '||year(dateadd(month,r.sq,acp.starting)) as New_Period
+ ,r.sq sq
+ ,'Semiannually' as Payment_Cycle
+ ,dateadd(month,r.sq,acp.starting) as starting
+ ,LAST_DAY(dateadd(month,r.sq,acp.starting)) as ending
+ ,to_decimal('1','99.99',9,2)/to_decimal('6','99.99',9,2) as PCT
+ FROM {{ref('dim_accounting_periods_stage')}} acp
+ CROSS JOIN (select row_number() over (order by seq4())-1 as sq from table(generator(rowcount=>6))) r
+  ),
+  
+--CTE to get expected rent for the unit
+rent_expected AS
+( 
+ SELECT DISTINCT f.NETSUITE_UNIT_ID
+ ,f.contract_assignment_id
+ ,TO_DATE(f.CONTRACT_START_DATE) AS CONTRACT_START_DATE
+ ,TO_DATE(f.CONTRACT_END_DATE) AS CONTRACT_END_DATE
+ ,f.PAYMENT_PERIOD_ID
+ ,f.payment_period_name
+ ,f.CURRENCY
+ ,MAX(f.payment_cycle_name) as payment_cycle_name 
+ ,MIN(f.payment_period_start_date) as paymentperiod_start_date
+ ,MAX(f.payment_period_end_date) as payment_period_end_date
+ ,SUM(f.expected_amount) as expected_amount  --This will be issue for 4329
+ ,SUM(f.expected_amount_local) as expected_amount_local
+ FROM {{ref('fact_rent_expected')}} f  where contract_start_date is not null
+   GROUP BY 1,2,3,4,5,6,7
+   ORDER BY 1,4
+),
+
+--CTE to get gaap amount for the unit
+
+gaap_amount_a AS
+(
+SELECT distinct r.NETSUITE_UNIT_ID
+  ,MIN(r.CONTRACT_START_DATE) as CONTRACT_START_DATE
+  ,MAX(r.CONTRACT_END_DATE) as CONTRACT_END_DATE
+  ,SUM(r.expected_amount)  as expected_amount
+ ,SUM(r.expected_amount_local)  as expected_amount_local
+FROM rent_expected r
+group by 1
+),
+
+gaap_amount AS
+(
+SELECT DISTINCT g.NETSUITE_UNIT_ID
+,round((IFF(DAY(g.contract_end_date) >= DAY(g.contract_start_date), DATEDIFF('month', g.contract_start_date,  g.contract_end_date), DATEDIFF('month', g.contract_start_date,  g.contract_end_date) - 1)
+                    +
+ IFF(DAY(g.contract_end_date) >= DAY(g.contract_start_date), (GREATEST(DAY(g.contract_end_date), DAY(g.contract_start_date)) - LEAST(DAY(g.contract_end_date), day(g.contract_start_date))) / 31, 1 - - (GREATEST(DAY(g.contract_end_date), DAY(g.contract_start_date)) - LEAST(DAY(g.contract_end_date), DAY(g.contract_start_date))) / 31)),0) as contract_months
+,SUM(g.expected_amount)/NVL(NULLIF(contract_months,0),1)  as gaap_amount
+,SUM(g.expected_amount_local)/NVL(NULLIF(contract_months,0),1)   as gaap_amount_local
+FROM gaap_amount_a g
+group by 1,2
+),                                                                                                                                            
+
+--CTE to get actuals rent paid for transaction types "Bill and Bill Credit"
+rent_actuals AS
+(
+ SELECT r.netsuite_unit_id
+,r.sonder_unit_id
 ,r.internal_ref
-,r.buliding_id
-,r.floor
+,r.netsuite_building_id
+,r.sonder_building_id
 ,r.building_ref
-,CASE
-      WHEN r.city ilike '%(old)%' THEN replace(r.city, '(old) ', '')
-      WHEN r.city = 'New York' THEN 'New York City'
-      WHEN r.city = 'Washington' THEN 'Washington D.C.'
-      WHEN r.city ilike '%Hospitalité%' THEN replace(replace(r.city, 'Hospitalité ', ''), 'é', 'e')
-      WHEN (r.city ilike '%Warehouse - ROM%' OR r.city ilike 'Italy' OR r.city ilike 'Roma' ) THEN 'Rome'
-      WHEN r.city ilike '%Warehouse - MIA%' THEN 'Miami'
-      WHEN r.city ilike '%Warehouse - DEN%' THEN 'Denver'
-      WHEN r.city ilike '%Warehouse - SFO%' THEN 'San Francisco'
-      WHEN r.city ilike '%Warehouse - DXB%' THEN 'Dubai'
-      WHEN r.city ilike '%Dublin%' THEN 'Dublin'
-      WHEN (r.city ilike '%Dubai%'  OR  r.city = 'UAE') THEN 'Dubai'
-      WHEN r.city ilike '%Cambridge%' THEN 'Boston'
-      WHEN r.city ilike '%Elmwood%' THEN 'New Orleans'
-      WHEN r.city ilike '%Ontario%' THEN 'Toronto'
-      WHEN (r.city ilike '%Warehouse - MTL%' OR r.city ilike '%Warehouse : MTL%' )THEN 'San Francisco'
-      WHEN ( r.city ilike '%MXC%' OR r.city ilike '%Mexico%' ) THEN 'Mexico City'
-      ELSE r.city
-END AS CITY
+,r.floor
+,r.city
 ,r.location_name
 ,r.account_number
 ,r.account_description
 ,r.contract_start_date
-,r.unit_payment_structure_id
+,r.contract_end_date
+,r.payment_structure_id
 ,r.payment_structure_start_date
 ,r.payment_structure_end_date
 ,r.payment_cycle_name
 ,r.document_number
-,r.transaction_type
 ,r.transaction_id
+,r.transaction_line_id
+,r.bill_period_id
 ,r.bill_period
-,r.expense_recognition_period
 ,r.bill_date
+,r.expense_recognition_period_id
+,r.expense_recognition_period
 ,r.expense_recognition_date
 ,r.currency
 ,r.actual_amount
 ,r.actual_amount_local
-,CASE WHEN to_date(bill_date) < to_date(expense_recognition_date) THEN 'TRUE'
-      ELSE 'FALSE' END AS IS_PREPAID
-,r.memo
-,r.transaction_line_id
+,r.transaction_type
 ,r.status
 ,r.rent_type
 ,r.contract_type
-,CASE WHEN (upper(r.document_number) LIKE '%\\_TERM%' escape '\\')  THEN 'Terminated' 
-      WHEN (upper(r.internal_ref) LIKE '%SNDROFF%')  THEN 'Office' 
-      WHEN (upper(r.internal_ref) LIKE '%SNDRWH%')  THEN 'Warehouse' 
-      WHEN (upper(r.internal_ref) LIKE '%BLDG%')  THEN 'Building' 
-      ELSE 'Unit' END AS unit_type
+,r.unit_type
+,r.is_prepaid
+,r.memo
+,r.description
 ,r.due_date
 ,r.date_synced 
-FROM RENT r 
+  FROM {{ref('fact_rent_actuals_stage')}}  r
+    WHERE transaction_type in ('Bill','Bill Credit')
+),
 
+--CTE to smooth out the rents
+smoothed_rent as
+(
+    SELECT r.netsuite_unit_id
+,r.sonder_unit_id
+,r.internal_ref
+,r.netsuite_building_id
+,r.sonder_building_id
+,r.building_ref
+,r.floor
+,r.city
+,r.location_name
+,r.account_number
+,r.account_description
+,r.contract_start_date
+,r.contract_end_date
+,r.payment_structure_id
+,r.payment_structure_start_date
+,r.payment_structure_end_date
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_period_id
+,r.bill_period
+,r.bill_date
+,r.expense_recognition_period_id
+,r.expense_recognition_period
+,r.expense_recognition_date
+,r.currency
+,r.actual_amount
+,r.actual_amount_local
+,r.transaction_type
+,r.status
+,r.rent_type
+,r.contract_type
+,r.unit_type
+,r.is_prepaid
+,r.memo
+,r.description
+,r.due_date
+,r.date_synced 
+,a.input_period
+,a.payment_cycle
+,a.new_period as new_expense_recognition_period
+,a.starting as expense_period_start_date
+,a.ending as expense_period_end_date
+,r.actual_amount*nvl(PCT,1) as New_Actual_Amount
+,r.actual_amount_local*nvl(PCT,1) as New_Actual_Amount_local
+ from rent_actuals r
+  LEFT JOIN accounting_period a
+   on to_varchar(r.expense_recognition_period)=to_varchar(a.Input_Period)
+   and r.PAYMENT_CYCLE_NAME=a.payment_cycle
+   where transaction_type = 'Bill'
+),
+
+--CTE to get actuals present in fact_rent_actuals for non monthly rent
+
+final_actuals as
+(
+SELECT DISTINCT a.netsuite_unit_id
+,a.sonder_unit_id
+,a.internal_ref
+,a.netsuite_building_id
+,a.sonder_building_id
+,a.building_ref
+,a.floor
+,a.city
+,a.location_name
+,a.account_number
+,a.account_description
+,COALESCE(a.contract_start_date,e.contract_start_date) as contract_start_date
+,COALESCE(a.contract_end_date,e.contract_end_date) as contract_end_date
+,a.payment_structure_id
+,a.payment_structure_start_date
+,a.payment_structure_end_date
+,a.payment_cycle_name
+,a.document_number
+,a.transaction_id
+,a.transaction_line_id
+,a.bill_period_id
+,a.bill_period
+,a.bill_date
+,COALESCE(a.new_expense_recognition_period,a.expense_recognition_period) as expense_recognition_period
+,COALESCE(a.expense_period_start_date,a.expense_recognition_date) as expense_recognition_date
+,COALESCE(a.currency,e.CURRENCY) as CURRENCY
+,a.New_Actual_Amount as actual_amount
+,a.New_Actual_Amount_local as actual_amount_local
+,a.transaction_type
+,a.status
+,a.rent_type
+,a.contract_type
+,a.unit_type
+,a.is_prepaid
+,a.memo
+,a.description
+,a.due_date
+,a.date_synced 
+,e.expected_amount
+,e.expected_amount_local
+,g.gaap_amount
+,g.gaap_amount_local 
+   FROM smoothed_rent a
+    LEFT JOIN rent_expected e 
+     ON a.netsuite_unit_id = e.netsuite_unit_id
+      AND a.expense_recognition_period_id = e.PAYMENT_PERIOD_ID  
+    LEFT JOIN gaap_amount g
+     ON a.netsuite_unit_id=g.netsuite_unit_id
+),
+
+bill_credits as
+(
+ SELECT DISTINCT a.netsuite_unit_id
+,a.sonder_unit_id
+,a.internal_ref
+,a.netsuite_building_id
+,a.sonder_building_id
+,a.building_ref
+,a.floor
+,a.city
+,a.location_name
+,a.account_number
+,a.account_description
+,a.contract_start_date
+,a.contract_end_date
+,a.payment_structure_id
+,a.payment_structure_start_date
+,a.payment_structure_end_date
+,a.payment_cycle_name
+,a.document_number
+,a.transaction_id
+,a.transaction_line_id
+,a.bill_period_id
+,a.bill_period
+,a.bill_date
+,a.expense_recognition_period
+,a.expense_recognition_date
+,a.currency
+,a.actual_amount
+,a.actual_amount_local
+,a.transaction_type
+,a.status
+,a.rent_type
+,a.contract_type
+,a.unit_type
+,a.is_prepaid
+,a.memo
+,a.description
+,a.due_date
+,a.date_synced 
+,0 as expected_amount
+,0 as expected_amount_local
+,0 as gaap_amount
+,0 as gaap_amount_local
+
+   FROM rent_actuals a
+     WHERE a.transaction_type = 'Bill Credit'
+),
+final_rents as
+(
+select m.* 
+  FROM final_actuals m 
+UNION ALL 
+select b.*
+  from bill_credits b
+)
+
+SELECT r.netsuite_unit_id
+,r.sonder_unit_id
+,r.internal_ref
+,r.netsuite_building_id
+,r.sonder_building_id
+,r.building_ref
+,r.floor
+,r.city
+,r.location_name
+,r.account_number
+,r.account_description
+,r.currency
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_period_id
+,r.bill_period
+,r.bill_date
+,r.expense_recognition_period
+,r.expense_recognition_date
+,r.actual_amount
+,r.actual_amount_local
+,r.expected_amount
+,r.expected_amount_local
+,r.gaap_amount
+,r.gaap_amount_local
+,r.contract_start_date
+,r.contract_end_date
+,r.payment_structure_id
+,r.payment_structure_start_date
+,r.payment_structure_end_date
+,r.transaction_type
+,r.status
+,r.rent_type
+,r.contract_type
+,r.unit_type
+,r.is_prepaid
+,r.memo
+,r.description
+,r.due_date
+,r.date_synced 
+ from final_rents r

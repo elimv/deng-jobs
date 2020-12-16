@@ -242,6 +242,8 @@ sources:
       - name: contract_type
       - name: consolidated_exchange_rates
       - name: subsidiaries
+      - name: currencyrates
+ 
 
   - name: airdna
     database: DWH
