@@ -23,8 +23,11 @@ dag:
       command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_post_ingestion_update_capacity_date_format.py"'
     - task_name: demand360_snowflake_to_RDS_pricing
       command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_demand360.py"'
+    - task_name: demand360_s3_to_sftp_archival
+      command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_s3_to_sftp_archive.py"'
   execution_order:
     - demand360_ingestion_sftp_to_s3 >> demand360_ingestion_s3_to_snowflake >> demand360_update_snowflake_capacity_format_date >> demand360_snowflake_to_RDS_pricing
+    - demand360_ingestion_sftp_to_s3 >> demand360_ingestion_s3_to_snowflake >> demand360_s3_to_sftp_archival
   env:
     - D360_SFTP_USER
     - D360_SFTP_PASSWORD

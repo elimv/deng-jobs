@@ -8,7 +8,7 @@ from os import listdir
 from os.path import isfile, join, exists
 from dengbase.aws.s3_hook import S3Hook
 
-demand360_bucket = 'sonder-datalake-prod'
+demand360_bucket = str(os.getenv('S3_BUCKET'))
 remote_host = "sftp.travelclick.com"
 username = os.getenv("D360_SFTP_USER")
 password = os.getenv("D360_SFTP_PASSWORD")
