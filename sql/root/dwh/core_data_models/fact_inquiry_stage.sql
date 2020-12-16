@@ -118,7 +118,7 @@ SELECT
     datediff('day',ltr.start_dt,ltr.end_dt) as length_of_stay,
     coalesce(datediff('day',(coalesce(LEAST(ltr.signed_dt,ltr.start_dt),coalesce(ltr.signed_dt,ltr.start_dt),convert_timezone('UTC',u.timezone,ltr.created_at::timestamp_ntz))),ltr.start_dt),0) as days_before_arrival,
     ltr.uniq_key as booking_id,
-    coalesce(LEAST(ltr.signed_dt,ltr.start_dt),coalesce(ltr.signed_dt,ltr.start_dt),ltr.created_at) as booked_at,
+    coalesce(convert_timezone(u.timezone,'UTC',(LEAST(ltr.signed_dt,ltr.start_dt))::timestamp_ntz),convert_timezone(u.timezone,'UTC',(coalesce(ltr.signed_dt,ltr.start_dt))::timestamp_ntz),ltr.created_at) as booked_at,
     ltr.updated_at as updated_at,
     null as cancelled_date,
     ltr.state,
