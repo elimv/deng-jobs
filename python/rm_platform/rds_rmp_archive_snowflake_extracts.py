@@ -109,6 +109,10 @@ table = [
     {
         'sql_query': 'snowflake_sql/rm_platform_rmp_item_list.sql',
         'table': 'rmp_item_list'
+    },
+    {
+        'sql_query': 'snowflake_sql/rm_platform_yesterday_elasticity_changes.sql',
+        'table': 'yesterday_elasticity_changes'
     }
 ]
 

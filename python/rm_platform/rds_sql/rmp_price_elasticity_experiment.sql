@@ -59,7 +59,6 @@ WHERE 1=1
     and u.load_date = (SELECT max_load_date FROM flatbook_units)
     and b.load_date = (SELECT max_load_date FROM flatbook_buildings)
     and c.load_date = (SELECT max_load_date FROM flatbook_cities)
-    --and u.id = 5836 and dp.price_dt = '2021-03-26'
 )
 
 SELECT
@@ -70,12 +69,17 @@ SELECT
   c.unit_id,
   c.br_count as bedroom_count,
   c.target_date,
-  (case when p.snapshot_date = ((current_date)::date)::date then c.price * coalesce(p.price_multiplier,1) -- current-day price changes
-        when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 0.9 then c.price * 1.111 -- price resets from yesterday
+  (case when p.snapshot_date = ((current_date)::date)::date and c.price * coalesce(p.price_multiplier,1) > a.price_min then c.price * coalesce(p.price_multiplier,1)
+        when p.snapshot_date = ((current_date)::date)::date and c.price * coalesce(p.price_multiplier,1) <= a.price_min then a.price_min -- current-day price changes
+        when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 0.9  and l.price_multiplier <= 0.9 then c.price * 1.111 -- price resets from yesterday
+        when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 0.9  and l.price_multiplier > 0.9 then c.price * (1/l.price_multiplier) -- price resets from yesterday
         when p.snapshot_date = ((current_date)::date -1)::date and p.price_multiplier = 1.1 then c.price * 0.909 end) as price,
   c.price as from_price,
   (current_date)::date as snapshot_date,
   current_date as load_date
 FROM current_prices c
 JOIN price_schedule p ON c.unit_id = p.unit_id and c.target_date = p.target_date
-
+JOIN rm_platform.comp_price_ratio_automation a ON c.building_ref = a.building_internal_ref and c.br_count = a.br_count
+LEFT JOIN rm_platform.yesterday_elasticity_changes l ON p.unit_id = l.unit_id
+    and p.snapshot_date = l.created_date
+    and p.target_date = l.target_date

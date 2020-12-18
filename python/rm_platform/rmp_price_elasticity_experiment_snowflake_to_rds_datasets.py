@@ -188,6 +188,18 @@ table_to_sync = [
         'ref_folder': 'rm_platform_price_elasticity_experiment_input',
         'extract_sql': 'snowflake_sql/rm_platform_price_elasticity_experiment_input.sql',
         'rds_target': 'rm_platform.price_elasticity_experiment_input'
+    },
+    {
+        'dwh_table': 'rm_platform.yesterday_elasticity_changes',
+        'ref_folder': 'rm_platform_yesterday_elasticity_changes',
+        'extract_sql': 'snowflake_sql/rm_platform_yesterday_elasticity_changes.sql',
+        'rds_target': 'rm_platform.yesterday_elasticity_changes'
+    },
+    {
+        'dwh_table': 'rm_platform.comp_price_ratio_automation',
+        'ref_folder': 'rm_platform_comp_price_ratio_automation',
+        'extract_sql': 'snowflake_sql/rm_platform_comp_price_ratio_automation.sql',
+        'rds_target': 'rm_platform.comp_price_ratio_automation'
     }
 ]
 

@@ -1096,3 +1096,11 @@ create table rm_platform.price_elasticity_experiment
     snapshot_date   date,
     load_date       date
 );
+
+create table rm_platform.yesterday_elasticity_changes
+(
+    unit_id         numeric(38,0),
+    created_date    date,
+    target_date     date,
+    price_multiplier           numeric(38,4)
+);
