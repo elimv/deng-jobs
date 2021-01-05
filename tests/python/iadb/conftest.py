@@ -1,6 +1,7 @@
 import boto3
 import datetime
 import moto
+import os
 import pandas as pd
 import pathlib
 import pytest
@@ -152,13 +153,17 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
     sonder_snowflake = SonderSnowflake()
 
-    registered_queries: Dict[str, pd.DataFrame] = {}
+    registered_queries: List[Tuple[str, pd.DataFrame]] = []
 
     def _side_effect(query: str, *args, **kwargs) -> pd.DataFrame:
-        if query not in registered_queries:
+        for index, (registered_query, query_result) in enumerate(registered_queries):
+            if query == registered_query:
+                registered_queries.pop(index)
+                break
+        else:
             indented_query = indent(query, prefix="    ")
             raise ValueError(f"Query provided has not been registered:\n{indented_query}")
-        return registered_queries.pop(query)
+        return query_result
 
     def register_query_result(
         *,
@@ -169,7 +174,7 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
     ):
         if df is None:
             df = pd.DataFrame(data=row_data, columns=column_names)
-        registered_queries[query] = df
+        registered_queries.append((query, df))
         mocker.patch("pandas.read_sql_query", side_effect=_side_effect)
 
     sonder_snowflake.register = register_query_result
@@ -188,12 +193,28 @@ def s3_connection(monkeypatch, test_bucket_name):
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket=test_bucket_name)
 
+        def _put_string_to_s3(content: str, *, bucket: str, key: str) -> None:
+            body = content.encode("utf-8")
+            s3.put_object(Bucket=bucket, Key=key, Body=body)
+
         def _put_dataframe_csv_to_s3(prepared_data: pd.DataFrame, *, bucket: str, key: str) -> None:
             csv_string = prepared_data.to_csv(index=False)
-            body = csv_string.encode("utf-8")
-            s3.put_object(Bucket=bucket, Key=key, Body=body)
+            _put_string_to_s3(csv_string, bucket=bucket, key=key)
 
         # Bind method to s3 as a convenience
         s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3
+        s3.put_string_to_s3 = _put_string_to_s3
 
         yield s3
+
+
+@pytest.fixture
+def temporary_current_working_directory(tmp_path):
+    original_directory = os.getcwd()
+
+    current_working_directory = tmp_path / "test-cwd"
+    current_working_directory.mkdir()
+
+    os.chdir(current_working_directory)
+    yield
+    os.chdir(original_directory)

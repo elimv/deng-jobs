@@ -1,13 +1,19 @@
 import click
-import os
+import json
 import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Tuple, Union
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
+from python.iadb.airbnb import (
+    get_airbnb_monthly_performance_manifest_location,
+    get_city_performance_filename,
+    get_city_performance_location,
+    get_job_run_name,
+)
 from python.iadb.constants import Constants
 from python.iadb.performance_calculation_tools import (
     has_too_few_trailing_twelve_month_bookable_days,
@@ -211,24 +217,32 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
     return property_performance_df
 
 
-def get_destination() -> utils.S3Location:
-    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
-    The destination is a CSV file of trailing twelve month performance for Airbnb properties.
-    """
-    dest = utils.S3Location(
-        bucket=os.environ["S3_BUCKET"],
-        key=Constants.airbnb_performance_s3_key,
-    )
-    return dest
+def generate_performance_results_manifest(
+    city_results_info: List[Dict[str, str]], job_run: str
+) -> Dict[str, Any]:
+    results_manifest: Dict[str, Any] = {
+        "job_run": job_run,
+    }
+
+    city_results = []
+    for info in city_results_info:
+        city_results.append(
+            {
+                "city": info["city"],
+                "file_name": get_city_performance_filename(info["city"]),
+                "job_run": job_run,
+            }
+        )
+    results_manifest["city_results"] = city_results
+    return results_manifest
 
 
 @click.command()
 @click.option(
-    "--save-filename",
+    "--base-output-path",
     default=None,
-    type=click.Path(writable=True, dir_okay=False),
-    help="Save resulting CSV file locally with the specified file name "
-    "(Default: don't save locally)",
+    type=click.Path(writable=True, file_okay=False),
+    help="Path at which to save CSV files locally. (Default: save to present working directory)",
 )
 @click.option(
     "--no-s3",
@@ -237,13 +251,21 @@ def get_destination() -> utils.S3Location:
     default=True,
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
-def main(save_filename: str, upload_csv_to_s3: bool):
+def main(base_output_path: Union[str, Path], upload_csv_to_s3: bool):
+    if base_output_path is None:
+        base_output_path = Path.cwd()
+    else:
+        base_output_path = Path(base_output_path)
+
     configurations = utils.load_configurations(CONFIGURATION_PATH)
+
+    job_run_name = get_job_run_name()
+    output_directory = _create_output_directory(base_output_path, job_run_name)
 
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
 
-    all_cities = []
+    all_city_performance_info = []
     for city in configurations["cities"]:
         if city not in all_seasonality_indices:
             logger.warn("Skipping city '%s'! No seasonality indices", city)
@@ -254,26 +276,74 @@ def main(save_filename: str, upload_csv_to_s3: bool):
             configurations=configurations,
             bedroom_count_to_seasonality_indices=seasonality_indices,
         )
-        all_cities.append(airbnb_performance)
+        output_path = _write_city_performance_data(airbnb_performance, city, output_directory)
+        all_city_performance_info.append({"city": city, "path": output_path})
 
-    all_airbnb_performance_df = pd.concat(all_cities)
-
-    if save_filename is not None:
-        logger.info("Writing airbnb monthly performance locally: %s", save_filename)
-        all_airbnb_performance_df.to_csv(save_filename, index=False)
+    results_manifest = generate_performance_results_manifest(
+        city_results_info=all_city_performance_info, job_run=job_run_name
+    )
+    _write_airbnb_performance_manifest(base_output_path, results_manifest)
 
     if upload_csv_to_s3:
-        # Push prepared unit performance data to S3
-        destination = get_destination()
+        for info in results_manifest["city_results"]:
+            _push_airbnb_city_performance_to_s3(base_output_path, info["city"], job_run_name)
+
+        # Push results manifest to S3
+        destination = get_airbnb_monthly_performance_manifest_location()
         logger.info(
-            "Writing airbnb monthly performance to S3: bucket=%s; key=%s",
+            "Writing airbnb monthly performance results manifest to S3: bucket=%s; key=%s",
             destination.bucket,
             destination.key,
         )
-
-        utils.push_to_s3(all_airbnb_performance_df, destination)
+        utils.push_string_to_s3(json.dumps(results_manifest, indent=2), destination=destination)
     else:
         logger.warning("Skipping writing results to S3!")
+
+
+def _write_city_performance_data(
+    airbnb_performance: pd.DataFrame, city: str, output_directory: Path
+) -> Path:
+    output_path = output_directory / get_city_performance_filename(city)
+    logger.info(
+        "Writing airbnb monthly performance for city locally: city=%s; path=%s",
+        city,
+        output_path,
+    )
+    airbnb_performance.to_csv(output_path, index=False)
+    return output_path
+
+
+def _create_output_directory(base_output_path, job_run_name):
+    output_directory = base_output_path / job_run_name
+    output_directory.mkdir(parents=True, exist_ok=True)
+    return output_directory
+
+
+def _push_airbnb_city_performance_to_s3(
+    base_output_path: Path, city: str, job_run_name: str
+) -> None:
+    destination = get_city_performance_location(city=city, job_run=job_run_name)
+    # Push city's prepared property performance data to S3
+    logger.info(
+        "Writing airbnb monthly performance to S3 for city: city=%s, bucket=%s; key=%s",
+        city,
+        destination.bucket,
+        destination.key,
+    )
+    file_name = get_city_performance_filename(city)
+    file_path = base_output_path / job_run_name / file_name
+    utils.push_file_to_s3(str(file_path), destination)
+
+
+def _write_airbnb_performance_manifest(base_output_path, results_manifest):
+    results_manifest_filename = (
+        base_output_path / Constants.airbnb_performance_results_manifest_file_name
+    )
+    logger.info(
+        "Writing airbnb monthly performance results manifest locally: %s", results_manifest_filename
+    )
+    with open(results_manifest_filename, "w") as ff:
+        json.dump(results_manifest, ff, indent=2)
 
 
 if __name__ == "__main__":

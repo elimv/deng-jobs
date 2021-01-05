@@ -72,15 +72,25 @@ def augmented_neworleans_airbnb_data() -> pd.DataFrame:
 
 
 @pytest.fixture
-def prepared_neworleans_and_montreal_airbnb_data(prepared_neworleans_airbnb_data) -> pd.DataFrame:
+def prepared_montreal_airbnb_data() -> pd.DataFrame:
     csv_filename = "historical_airbnb_monthly_performance_montreal_results.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     datetime_columns = ["REPORTING_MONTH"]
     montreal_df = pd.read_csv(csv_file, parse_dates=datetime_columns)
     montreal_df.columns = [col.lower() for col in montreal_df.columns]
-    twocity_df = pd.concat([montreal_df, prepared_neworleans_airbnb_data], ignore_index=True)
-    return twocity_df
+    return montreal_df
+
+
+@pytest.fixture
+def augmented_montreal_airbnb_data() -> pd.DataFrame:
+    csv_filename = "augmented_montreal_airbnb_sample_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["CREATEDON", "REPORTING_MONTH"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    df.columns = [col.lower() for col in df.columns]
+    return df
 
 
 @pytest.fixture
@@ -104,6 +114,24 @@ def airbnb_trulia_neighborhood_data():
 @pytest.fixture
 def airbnb_property_details():
     csv_filename = "airbnb_property_details_sample_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    df = pd.read_csv(csv_file)
+    return df
+
+
+@pytest.fixture
+def airbnb_montreal_trulia_neighborhood_data():
+    csv_filename = "airbnb_montreal_trulia_neighborhood_sample_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    df = pd.read_csv(csv_file)
+    return df
+
+
+@pytest.fixture
+def airbnb_montreal_property_details():
+    csv_filename = "airbnb_montreal_property_details_sample_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     df = pd.read_csv(csv_file)
