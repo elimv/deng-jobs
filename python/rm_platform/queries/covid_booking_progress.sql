@@ -264,20 +264,6 @@ SELECT
     final_query.snapshot_date,
     final_query.booking_pct_new
 FROM final_query
-WHERE final_query.city not in ('Mexico City')
-
-UNION ALL
-
-SELECT
-    final_query.city,
-    final_query.property_size as property_size,
-    final_query.dba,
-    final_query.city_id,
-    final_query.target_date,
-    final_query.snapshot_date,
-    final_query.new_es_booking_pct as booking_pct_new
-FROM final_query
-WHERE final_query.city in ('Mexico City')
 )
 
 SELECT
