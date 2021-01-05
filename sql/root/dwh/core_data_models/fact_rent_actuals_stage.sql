@@ -40,6 +40,7 @@ payment_structure_a AS
        FROM   {{source('netsuite','unit_contract_assignment')}} UCA 
        JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
        ON     uca.unit_contract_assignment_id = ups.unit_contract_assignment_id 
+       WHERE UPS._fivetran_deleted = FALSE
 ), 
 payment_structure_b AS 
 ( 
@@ -51,6 +52,7 @@ payment_structure_b AS
        FROM   {{source('netsuite','unit_contract_assignment')}} UCA 
        JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
        ON     uca.unit_contract_assignment_id = ups.unit_contract_assignment_id 
+       WHERE UPS._fivetran_deleted = FALSE
 ), 
 payment_structure_c AS 
 (
@@ -82,6 +84,7 @@ payment_structure_row AS
         JOIN   {{source('netsuite','unit_payment_structure')}} UPS 
          ON       uca.unit_contract_assignment_id = ups.unit_contract_assignment_id
          WHERE ups.unit_payment_structure_id NOT IN (SELECT unit_payment_structure_id FROM payment_structure_c)
+         AND  UPS._fivetran_deleted = FALSE
          ORDER BY uca.unit_id, 
                   ups.payment_structure_start_date
 ),
@@ -103,7 +106,7 @@ rent AS
 (
 SELECT DISTINCT COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID)                AS unit_id 
                 ,c.sonder_unit_id                                       as sonder_unit_id
-                ,u.building_id                                          AS building_id 
+                ,COALESCE(u.building_id,bu.id)                          AS building_id 
                 ,u.floor_of_the_building                                AS floor
                 ,c.building_code                                        AS building_ref
                 ,TRIM(COALESCE(NULLIF(COALESCE(COALESCE(ct.name,l.city),split_part(l.full_name ,':',2)),''),l.full_name)) AS city
@@ -154,7 +157,8 @@ LEFT JOIN       {{source('netsuite','items')}} I on TL.ITEM_ID = I.ITEM_ID
 LEFT JOIN       {{source('netsuite','accounts')}} ac ON tl.account_id = ac.account_id 
 LEFT JOIN       {{source('netsuite','entity')}} c on COALESCE(t.UNIT_BODY_ID,tl.UNIT_LINE_ID) = c.ENTITY_ID
 LEFT JOIN       {{source('flatbook', 'units')}} u  ON c.sonder_unit_id = to_varchar(u.id)
-LEFT JOIN       {{source('flatbook', 'buildings')}} bu on bu.id = u.building_id
+--LEFT JOIN       {{source('flatbook', 'buildings')}} bu on bu.id = u.building_id
+LEFT JOIN       {{source('flatbook', 'buildings')}} bu on c.sonder_unit_id  = bu.internal_ref
 LEFT JOIN       {{source('flatbook', 'cities')}} ct on u.city_id = ct.id
 LEFT JOIN       {{source('netsuite','locations')}} l ON COALESCE(COALESCE(tl.location_id,t.location_id),c.location_id) = l.location_id 
 LEFT JOIN       {{source('netsuite','contract_type')}} ctr ON c.contract_type_id = ctr.list_id
@@ -177,7 +181,6 @@ WHERE           cer.FROM_SUBSIDIARY_ID <> cer.To_SUBSIDIARY_ID
 AND             ac.accountnumber IN (51010,14020,76010,76005,71033)
 AND             t.transaction_type IN ('Bill','Bill Credit','Manual','Deposit','Journal')
 AND             t.tranid  NOT LIKE '%TAX'
-AND             tl.TRANSACTION_LINE_ID != 0
 AND             tl._fivetran_deleted=FALSE
 AND             t._fivetran_deleted=FALSE
 )
@@ -246,7 +249,7 @@ END AS CITY
       ELSE 'Unit' END AS unit_type
 ,CASE WHEN UPPER(unit_type) = 'UNIT' AND LOWER(internal_ref) not like '%flr%' THEN r.sonder_unit_id
      ELSE NULL END AS sonder_unit_id
-,CASE when UPPER(unit_type) in ('BUILDING') AND LOWER(internal_ref) not like '%flr%' THEN sonder_unit_id
+,CASE when UPPER(unit_type) in ('BUILDING') AND LOWER(internal_ref) not like '%flr%' THEN r.sonder_unit_id
      ELSE NULL END AS sonder_building_id 
 ,r.due_date
 ,r.date_synced 

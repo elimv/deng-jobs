@@ -12,6 +12,7 @@ sources:
       identifier: false
     tables:
       - name: currency_exchange
+      - name: fact_rent_journal_2020
         loaded_at_field: rate_date
 
   - name: dashboards

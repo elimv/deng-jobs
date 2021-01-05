@@ -100,7 +100,7 @@ rent_actuals AS
 ,r.sonder_unit_id
 ,r.internal_ref
 ,r.netsuite_building_id
-,r.sonder_building_id
+,to_varchar(r.sonder_building_id) as sonder_building_id
 ,r.building_ref
 ,r.floor
 ,r.city
@@ -116,7 +116,6 @@ rent_actuals AS
 ,r.document_number
 ,r.transaction_id
 ,r.transaction_line_id
-,r.bill_period_id
 ,r.bill_period
 ,r.bill_date
 ,r.expense_recognition_period_id
@@ -137,6 +136,8 @@ rent_actuals AS
 ,r.date_synced 
   FROM {{ref('fact_rent_actuals_stage')}}  r
     WHERE transaction_type in ('Bill','Bill Credit')
+    and r.is_reversal = 'No'
+    AND r.TRANSACTION_LINE_ID != 0
 ),
 
 --CTE to smooth out the rents
@@ -162,7 +163,6 @@ smoothed_rent as
 ,r.document_number
 ,r.transaction_id
 ,r.transaction_line_id
-,r.bill_period_id
 ,r.bill_period
 ,r.bill_date
 ,r.expense_recognition_period_id
@@ -181,18 +181,64 @@ smoothed_rent as
 ,r.description
 ,r.due_date
 ,r.date_synced 
-,a.input_period
-,a.payment_cycle
 ,a.new_period as new_expense_recognition_period
 ,a.starting as expense_period_start_date
-,a.ending as expense_period_end_date
-,r.actual_amount*nvl(PCT,1) as New_Actual_Amount
-,r.actual_amount_local*nvl(PCT,1) as New_Actual_Amount_local
+,r.actual_amount*nvl(PCT,1) as new_actual_amount
+,r.actual_amount_local*nvl(PCT,1) as new_actual_amount_local
  from rent_actuals r
   LEFT JOIN accounting_period a
    on to_varchar(r.expense_recognition_period)=to_varchar(a.Input_Period)
    and r.PAYMENT_CYCLE_NAME=a.payment_cycle
    where transaction_type = 'Bill'
+   and r.actual_amount <> 0 --This is added to avoid smoothing rent with amount paid as 0, example unit id 4329 in 2019 
+
+UNION ALL
+
+    SELECT r.netsuite_unit_id
+,r.sonder_unit_id
+,r.internal_ref
+,r.netsuite_building_id
+,r.sonder_building_id
+,r.building_ref
+,r.floor
+,r.city
+,r.location_name
+,r.account_number
+,r.account_description
+,r.contract_start_date
+,r.contract_end_date
+,r.payment_structure_id
+,r.payment_structure_start_date
+,r.payment_structure_end_date
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_period
+,r.bill_date
+,r.expense_recognition_period_id
+,r.expense_recognition_period
+,r.expense_recognition_date
+,r.currency
+,r.actual_amount
+,r.actual_amount_local
+,r.transaction_type
+,r.status
+,r.rent_type
+,r.contract_type
+,r.unit_type
+,r.is_prepaid
+,r.memo
+,r.description
+,r.due_date
+,r.date_synced 
+,r.expense_recognition_period as new_expense_recognition_period
+,r.expense_recognition_date as expense_period_start_date
+,r.actual_amount as new_actual_amount
+,r.actual_amount_local as new_actual_amount_local
+ from rent_actuals r
+   where transaction_type = 'Bill'
+   and r.actual_amount = 0
 ),
 
 --CTE to get actuals present in fact_rent_actuals for non monthly rent
@@ -219,7 +265,6 @@ SELECT DISTINCT a.netsuite_unit_id
 ,a.document_number
 ,a.transaction_id
 ,a.transaction_line_id
-,a.bill_period_id
 ,a.bill_period
 ,a.bill_date
 ,COALESCE(a.new_expense_recognition_period,a.expense_recognition_period) as expense_recognition_period
@@ -271,7 +316,6 @@ bill_credits as
 ,a.document_number
 ,a.transaction_id
 ,a.transaction_line_id
-,a.bill_period_id
 ,a.bill_period
 ,a.bill_date
 ,a.expense_recognition_period
@@ -304,9 +348,37 @@ select m.*
 UNION ALL 
 select b.*
   from bill_credits b
+),
+--next two CTEs to get the rent ratio for unit level from building
+total_bedcount as 
+(
+ SELECT d.building_id
+ ,sum(CASE WHEN d.bedroom_count = 0 THEN 1 ELSE d.bedroom_count END) as total_bedroom_count
+  from {{ref('dim_unit')}} d
+  WHERE d.building_ref <> d.internal_ref 
+  group by 1
+),
+rent_ratio as
+(
+
+SELECT  d.building_id as netsuite_building_id
+  ,to_varchar(d.building_ref) as BUILDING_REF
+  ,d.id as sonder_unit_id
+  ,d.internal_ref
+  ,e.entity_id as netsuite_unit_id
+  ,CASE WHEN d.bedroom_count = 0 THEN 1 ELSE d.bedroom_count END AS bedroom_count_new
+  ,bedroom_count_new/total_bedroom_count as rent_ratio 
+  FROM {{ref('dim_unit')}} d
+  LEFT JOIN {{source('netsuite','entity')}} e ON e.sonder_unit_id = to_varchar(d.id)
+  LEFT JOIN total_bedcount t ON t.building_id = d.building_id
+WHERE d.building_ref in (
+      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
+AND  d.internal_ref not in (
+      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
 )
 
-SELECT r.netsuite_unit_id
+
+SELECT DISTINCT r.netsuite_unit_id
 ,r.sonder_unit_id
 ,r.internal_ref
 ,r.netsuite_building_id
@@ -322,7 +394,6 @@ SELECT r.netsuite_unit_id
 ,r.document_number
 ,r.transaction_id
 ,r.transaction_line_id
-,r.bill_period_id
 ,r.bill_period
 ,r.bill_date
 ,r.expense_recognition_period
@@ -348,4 +419,58 @@ SELECT r.netsuite_unit_id
 ,r.description
 ,r.due_date
 ,r.date_synced 
- from final_rents r
+ from final_rents r WHERE (r.unit_type <> 'Building' or r.unit_type IS NULL)
+
+UNION ALL 
+
+select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_unit_id
+,COALESCE(to_varchar(rr.sonder_unit_id),r.sonder_unit_id) as sonder_unit_id
+,COALESCE(rr.internal_Ref,r.internal_Ref) as internal_Ref
+,COALESCE(rr.netsuite_building_id,r.netsuite_building_id) as netsuite_building_id
+,r.sonder_building_id
+,r.building_ref
+,r.floor
+,r.city
+,r.location_name
+,r.account_number
+,r.account_description
+,r.currency
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_period
+,r.bill_date
+,r.expense_recognition_period
+,r.expense_recognition_date
+,CASE WHEN r.actual_amount = 0 THEN 0
+    ELSE r.actual_amount*COALESCE(rr.rent_ratio,1) END AS actual_amount
+,CASE WHEN r.actual_amount_local = 0 THEN 0
+    ELSE r.actual_amount_local*COALESCE(rr.rent_ratio,1)END AS actual_amount_local
+,CASE WHEN r.expected_amount = 0 THEN 0
+    ELSE r.expected_amount*COALESCE(rr.rent_ratio,1) END AS expected_amount
+,CASE WHEN r.expected_amount_local = 0 THEN 0
+    ELSE r.expected_amount_local*COALESCE(rr.rent_ratio,1) END AS expected_amount_local
+,CASE WHEN r.gaap_amount = 0 THEN 0
+    ELSE r.gaap_amount*COALESCE(rr.rent_ratio,1)  END AS gaap_amount
+,CASE WHEN r.gaap_amount_local = 0 THEN 0 
+    ELSE r.gaap_amount_local*COALESCE(rr.rent_ratio,1) END AS gaap_amount_local
+,r.contract_start_date
+,r.contract_end_date
+,r.payment_structure_id
+,r.payment_structure_start_date
+,r.payment_structure_end_date
+,r.transaction_type
+,r.status
+,r.rent_type
+,r.contract_type
+,r.unit_type
+,r.is_prepaid
+,r.memo
+,r.description
+,r.due_date
+,r.date_synced 
+from final_rents r
+ left join rent_ratio rr ON to_varchar(r.SONDER_BUILDING_ID) = to_varchar(rr.building_ref)
+ WHERE r.unit_type = 'Building'
+ 
