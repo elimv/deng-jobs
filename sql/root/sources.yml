@@ -13,6 +13,9 @@ sources:
     tables:
       - name: currency_exchange
         loaded_at_field: rate_date
+      - name: temp_montreal_adj_rent
+      - name: fact_ramp_index
+      - name: fact_seasonality_index
 
   - name: dashboards
     database: prod_repl
@@ -29,6 +32,7 @@ sources:
       - name: currency_exchange_monthly
       - name: CHART_OF_ACCOUNT_LOOKUP
       - name: ONBOARDING_LOOKUP
+      - name: rent_schedule_monthly
 
   - name: panorama_public
     database: prod_repl

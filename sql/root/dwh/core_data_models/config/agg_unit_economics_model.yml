@@ -1,0 +1,92 @@
+version: 2
+
+models:
+
+  - name: agg_unit_economics_model
+    description: This table contains our monthly unit economics model. Contains historical metrics for each unit. Current load strategy is truncate and load.
+
+    columns:
+        - name: unit_id
+          description: This is a unique identifier for the unit
+          tests:
+              - relationships:
+                  to: ref('dim_unit')
+                  field: id
+
+        - name: building_id
+          description: ID of the building the unit is in
+
+        - name: month_date
+          description: Month, represented by first date of corresponding month.
+
+        - name: building_size
+          description: Total number of units present in associated Building_id
+
+        - name: total_sonder_rev
+          description: Total Gross Revenue for Sonder website.Based on rental_site_name='sonder website'
+
+        - name: total_rev
+          description: Total Gross Revenue; this revenue includes LTR and STR revenue, and all revenue line items
+
+        - name: total_discounts
+          description:  TTotal Discounts; sum of LTR discounts and STR discounts
+
+        - name: non_lease_total
+          description: Total Gross Revenue for non lease booking.
+
+        - name: lease_total
+          description: Total Gross Revenue for lease booking.
+
+        - name: rent
+          description: Montly rent of associated unit in USD
+
+        - name: cohort
+          description: Quarter and year of the first month when the unit went live
+
+        - name: months_live
+          description: Month difference between first month when the unit went live and month_date.
+
+        - name: adj_months_live
+          description: Month difference between the first month when the unit went live and month_date excluding months where non_lease_total was 0 for the concerned unit _id.
+
+        - name: annualized_revenue
+          description: Average of total monthly gross revenue - deramped and deseasonalized, and finally multiplied by 12 to get annualized value
+
+        - name: annualized_rent
+          description: Average of historical rent multiplied by 12  if unit is live for more than 3 month else average of future(ntm) rent multiplied by 12
+        
+        - name: annualized_gross_profit
+          description: Annualized Revenue minus Annualized Rent
+
+        - name: ramp_index
+          description: revenue potential of unit based on months_live and size
+
+        - name: dr_monthly_rev
+          description: De-ramped monthly revenue
+
+        - name: seasonality_index
+          description: Impact of the month of an year and city on revenue.
+
+        - name: sa_rev
+          description: Deseasonalized monthly revenue
+
+        - name: dr_ds_monthly_rev
+          description: De-ramped and deseasonalized monthly revenue
+
+        - name: historical_rent
+          description: Average monthly rent of current and previous 11 months (excluding abatement month) and then multiply by 12 to reach at annualized fig
+
+        - name: ntm_rent
+          description: Average monthly rent of current and next 11 months (excluding abatement month) and then multiply by 12 to reach at annualized fig
+        
+        - name: annualized_revenue_ds
+          description: Annualized revenue for deseasonalized monthly revenue - Get average(sa_rev+lease_total) over T12 (previous 11 month and current month) and then multiply by 12 to get annualized fig.
+        
+        - name: annualized_revenue_dr
+          description: Annualized revenue for deramped monthly revenue - Get average(dr_monthly_rev,+lease_total) over T12 (previous 11 month and current month) and then multiply by 12 to get annualized fig."
+        
+        - name: annualized_revenue_nr_ns
+          description: Annualized revenue - Get average(total_rev) over T12 (previous 11 month and current month) and then multiply by 12 to get annualized fig."
+        
+        - name: historical_rent_na
+          description: Average monthly rent of current and next 11 months and then multiply by 12 to reach at annualized fig
