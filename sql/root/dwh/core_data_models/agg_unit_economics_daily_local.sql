@@ -23,6 +23,7 @@ SELECT
        when trim(lower(subcategory)) in ('cancellation revenue') then 'cancelled'
        when trim(lower(subcategory)) in ('cancellation voucher') then 'cancellation_voucher' end uet_bucket,
   amount_usd,
+  amount_local,
   payment_plan_present
 FROM {{ref('fact_unit_economic_transactions')}}
 ),
@@ -76,7 +77,7 @@ GROUP BY 1,2,3
 ue_financials as
 (
 SELECT DISTINCT
-      ue_trx.unit_id
+    ue_trx.unit_id
     ,ue_trx.date_stay
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'base' then coalesce(ue_trx.amount_usd,0) end) as str_base
     ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cleaning' then coalesce(ue_trx.amount_usd,0) end) as str_cleaning
@@ -110,6 +111,39 @@ SELECT DISTINCT
     ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancellation_voucher')
                   or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancellation_voucher')
                   or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_usd,0) end) as ltr_cancellation_voucher_stay
+    -- Local Currency
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'base' then coalesce(ue_trx.amount_local,0) end) as str_base_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cleaning' then coalesce(ue_trx.amount_local,0) end) as str_cleaning_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'incidentals' then coalesce(ue_trx.amount_local,0) end) as str_incidentals_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'channel_commission' then coalesce(ue_trx.amount_local,0) end) as str_channel_commission_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-02-01' then coalesce(ue_trx.amount_local,0)
+      when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-02-01' then coalesce(ue_trx.amount_local,0) end) as str_discounts_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancelled' then coalesce(ue_trx.amount_local,0) end) as str_cancelled_stay_local
+    ,sum(case when ue_trx.table_source = 'inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' and ue_trx.uet_bucket = 'cancellation_voucher' then coalesce(ue_trx.amount_local,0) end) as str_cancellation_voucher_stay_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'base')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'base')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'base')) then coalesce(ue_trx.amount_local,0) end) as ltr_base_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cleaning')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cleaning')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cleaning')) then coalesce(ue_trx.amount_local,0) end) as ltr_cleaning_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'incidentals')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'incidentals')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'incidentals')) then coalesce(ue_trx.amount_local,0) end) as ltr_incidentals_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'channel_commission')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'channel_commission')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'channel_commission')) then coalesce(ue_trx.amount_local,0) end) as ltr_channel_commission_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket in ('discounts', 'hospitality_discount') and date_stay < '2020-02-01' )) then coalesce(ue_trx.amount_local,0)
+              when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'discounts')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'discounts' and date_stay >= '2020-02-01' )) then coalesce(ue_trx.amount_local,0) end) as ltr_discounts_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancelled')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancelled')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cancelled')) then coalesce(ue_trx.amount_local,0) end) as ltr_cancelled_stay_local
+    ,sum(case when ((ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE and ue_trx.uet_bucket = 'cancellation_voucher')
+                  or (ue_trx.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE and ue_trx.uet_bucket = 'cancellation_voucher')
+                  or (ue_trx.table_source = 'inquiries' and (u.corporate_sales_booking = TRUE or i.inquiry_type = 'CorporateInquiry' or i.payment_plan_present = TRUE) and ue_trx.uet_bucket = 'cancellation_voucher')) then coalesce(ue_trx.amount_local,0) end) as ltr_cancellation_voucher_stay_local
 FROM fact_uet_buckets ue_trx
 LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = ue_trx.unit_id
 LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
@@ -124,6 +158,11 @@ ue_cancel_stay as
  ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation revenue' then coalesce(amount_usd,0) else 0 end) as ltr_cancelled
  ,sum(case when ue_trx.table_source = 'inquiries' and (corporate_sales_booking = FALSE or inquiry_type = 'CorporateInquiry') and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_usd,0) else 0 end) as str_cancellation_voucher
  ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_usd,0) else 0 end) as ltr_cancellation_voucher
+ --Local Currency
+ ,sum(case when ue_trx.table_source = 'inquiries' and (corporate_sales_booking = FALSE or inquiry_type = 'CorporateInquiry') and trim(lower(subcategory)) = 'cancellation revenue' then coalesce(amount_local,0) else 0 end) as str_cancelled_local
+ ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation revenue' then coalesce(amount_local,0) else 0 end) as ltr_cancelled_local
+ ,sum(case when ue_trx.table_source = 'inquiries' and (corporate_sales_booking = FALSE or inquiry_type = 'CorporateInquiry') and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_local,0) else 0 end) as str_cancellation_voucher_local
+ ,sum(case when ue_trx.table_source = 'lease_inquiries' or corporate_sales_booking = TRUE and trim(lower(subcategory)) = 'cancellation voucher' then coalesce(amount_local,0) else 0 end) as ltr_cancellation_voucher_local
  FROM {{ref('fact_unit_economic_transactions')}} ue_trx
  LEFT JOIN (SELECT id, corporate_sales_booking FROM prod_repl.flatbook.units) u ON u.id = ue_trx.unit_id
  LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i on i.inquiry_id=ue_trx.inquiry_id and i.table_source=ue_trx.table_source
@@ -131,7 +170,7 @@ ue_cancel_stay as
 GROUP BY 1,2
 ),
 
-revenue_usd as
+revenue_final as
 (
 SELECT DISTINCT
     concat(uc.unit_id, uc.date) as primary_key
@@ -181,6 +220,47 @@ SELECT DISTINCT
     ,-1 * sum(nvl(c.str_cancellation_voucher,0) + nvl(c.ltr_cancellation_voucher,0)) as cancellation_voucher_rev
     ,sum(nvl(p.str_cash_payment,0) + nvl(p.ltr_cash_payment,0)) as cash_payment
     ,-1 * sum(nvl(p.str_credit_payment,0) + nvl(p.ltr_credit_payment,0)) as credit_payment
+    --Local Currency revenue amount
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_channel_commission_local,0) + nvl(f.str_discounts_local,0)) as str_base_local
+    ,sum(nvl(f.str_cleaning_local,0)) as str_cleaning_local
+    ,sum(nvl(f.str_incidentals_local,0)) as str_incidentals_local
+    ,-1 * sum(nvl(f.str_channel_commission_local,0)) as str_channel_commission_local --discounts and channel commission are negative amounts
+    ,-1 * sum(nvl(f.str_discounts_local,0)) as str_discounts_local
+    ,sum(nvl(f.str_cancelled_stay_local,0)) as str_cancelled_stay_local
+    ,-1 * sum(nvl(f.str_cancellation_voucher_stay_local,0)) as str_cancellation_voucher_stay_local
+    ,sum(nvl(c.str_cancelled_local,0)) as str_cancelled_local
+    ,-1 * sum(nvl(c.str_cancellation_voucher_local,0)) as str_cancellation_voucher_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_discounts_local,0)) as str_net_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_discounts_local,0) + nvl(f.str_cleaning_local,0)) as str_room_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_cleaning_local,0) + nvl(f.str_incidentals_local,0)) as str_total_local
+    ,sum(nvl(f.ltr_base_local,0) + nvl(f.ltr_channel_commission_local,0) + nvl(f.ltr_discounts_local,0)) as ltr_base_local
+    ,sum(nvl(f.ltr_cleaning_local,0)) as ltr_cleaning_local
+    ,sum(nvl(f.ltr_incidentals_local,0)) as ltr_incidentals_local
+    ,-1 * sum(nvl(f.ltr_channel_commission,0)) as ltr_channel_commission_local
+    ,-1 * sum(nvl(f.ltr_discounts_local,0)) as ltr_discounts_local
+    ,sum(nvl(f.ltr_cancelled_stay_local,0)) as ltr_cancelled_stay_local
+    ,-1 * sum(nvl(f.ltr_cancellation_voucher_stay_local,0)) as ltr_cancellation_voucher_stay_local
+    ,sum(nvl(c.ltr_cancelled_local,0)) as ltr_cancelled_local
+    ,-1 * sum(nvl(c.ltr_cancellation_voucher_local,0)) as ltr_cancellation_voucher_local
+    ,sum(nvl(f.ltr_base_local,0) + nvl(f.ltr_discounts_local,0)) as ltr_net_local
+    ,sum(nvl(f.ltr_base_local,0) + nvl(f.ltr_discounts_local,0) + nvl(f.ltr_cleaning_local,0)) as ltr_room_local
+    ,sum(nvl(f.ltr_base_local,0) + nvl(f.ltr_cleaning_local,0) + nvl(f.ltr_incidentals_local,0)) as ltr_total_local
+    --str + ltr local currency revenue
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_discounts_local,0) + nvl(f.ltr_base_local,0) + nvl(f.ltr_discounts_local,0)) as net_rev_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_discounts_local,0) + nvl(f.str_cleaning_local,0) + nvl(f.ltr_base_local,0) + nvl(f.ltr_discounts_local,0) + nvl(f.ltr_cleaning_local,0)) as room_rev_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_cleaning_local,0) + nvl(f.str_incidentals_local,0) + nvl(f.ltr_base_local,0) + nvl(f.ltr_cleaning_local,0) + nvl(f.ltr_incidentals_local,0)) as total_rev_local
+    ,sum(nvl(f.str_base_local,0) + nvl(f.str_channel_commission_local,0) + nvl(f.str_discounts_local,0) + nvl(f.ltr_base_local,0) + nvl(f.ltr_channel_commission_local,0) + nvl(f.ltr_discounts_local,0)) as base_rev_local
+    ,sum(nvl(f.str_cleaning_local,0) + nvl(f.ltr_cleaning_local,0)) as cleaning_rev_local
+    ,sum(nvl(f.str_incidentals_local,0) + nvl(f.ltr_incidentals_local,0)) as incidentals_rev_local
+    ,-1 * sum(nvl(f.str_channel_commission_local,0) + nvl(f.ltr_channel_commission_local,0)) as channel_commission_rev_local
+    ,-1 * sum(nvl(f.str_discounts_local,0) + nvl(f.ltr_discounts_local,0)) as discounts_rev_local
+    ,sum(nvl(f.str_cancelled_stay_local,0) + nvl(f.ltr_cancelled_stay_local,0)) as cancelled_stay_rev_local
+    ,-1 * sum(nvl(f.str_cancellation_voucher_stay_local,0) + nvl(f.ltr_cancellation_voucher_stay_local,0)) as cancellation_voucher_stay_rev_local
+    ,sum(nvl(c.str_cancelled_local,0) + nvl(c.ltr_cancelled_local,0)) as cancelled_rev_local
+    ,-1 * sum(nvl(c.str_cancellation_voucher_local,0) + nvl(c.ltr_cancellation_voucher_local,0)) as cancellation_voucher_rev_local
+    ,sum(nvl(p.str_cash_payment_local,0) + nvl(p.ltr_cash_payment_local,0)) as cash_payment_local
+    ,-1 * sum(nvl(p.str_credit_payment_local,0) + nvl(p.ltr_credit_payment_local,0)) as credit_payment_local
+
 FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM prod_repl.flatbook.units) u ON u.id = uc.unit_id
 LEFT JOIN ue_financials f ON f.unit_id = uc.unit_id and to_date(f.date_stay) = to_date(uc.date)
@@ -193,39 +273,14 @@ unit_currency as
 (
 SELECT DISTINCT u.id as unit_id
     ,dct.city_name as city_name
-    ,dc.date as date
-    ,dc.currency_code as currency
-    ,dc.us_exchange_rate as us_exchange_rate
+    ,dct.currency_code as currency
 FROM {{ref('dim_unit')}} u
 JOIN {{ref('dim_city')}} dct ON u.city_id = dct.id
-LEFT JOIN {{ref('dim_currency')}} dc ON dc.currency_code=dct.currency_code
-
-UNION
-
-SELECT DISTINCT u.id as unit_id
-    ,dct.city_name as city_name
-    ,dcp.date as date
-    ,dcp.currency_code as currency
-    ,dc.rolling_average_rate as us_exchange_rate
-FROM {{ref('dim_unit')}} u
-JOIN {{ref('dim_city')}} dct ON u.city_id = dct.id
-LEFT JOIN {{ref('dim_currency_planning')}} dcp ON dcp.currency_code=dct.currency_code
-LEFT JOIN {{ref('dim_currency')}} dc on dcp.date=dc.date and dcp.currency_code=dc.currency_code
-WHERE dc.date is null
-),
-
--- This is to avoid NULL in currency code in case it is not present for specific date. We are using latest currency conversion rate based on unit location
-unit_currency_max as
-(
-SELECT DISTINCT unit_id
-,currency
-,last_value(us_exchange_rate ignore NULLS) over (partition by unit_id,currency order by date) as us_exchange_rate
-from unit_currency
 )
 
 
 SELECT DISTINCT
-    primary_key
+    rev.primary_key
     ,rev.unit_id
     ,rev.date
     ,rev.days_on_str
@@ -233,7 +288,7 @@ SELECT DISTINCT
     ,rev.date_status_derived
     ,rev.table_source
     ,rev.date_status_id
-    ,coalesce(uc.currency,ucm.currency) as currency
+    ,uc.currency --This is unit level currency not for the inquiry
     ,rev.str_base
     ,rev.str_cleaning
     ,rev.str_incidentals
@@ -258,7 +313,6 @@ SELECT DISTINCT
     ,rev.ltr_net
     ,rev.ltr_room
     ,rev.ltr_total
-    --str + ltr USD revenue
     ,rev.net_rev
     ,rev.room_rev
     ,rev.total_rev
@@ -273,46 +327,43 @@ SELECT DISTINCT
     ,rev.cancellation_voucher_rev
     ,rev.cash_payment
     ,rev.credit_payment
-    --local currency revenues
-    ,coalesce(rev.str_base,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_base_local
-    ,coalesce(rev.str_cleaning,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cleaning_local
-    ,coalesce(rev.str_incidentals,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_incidentals_local
-    ,coalesce(rev.str_channel_commission,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_channel_commission_local --discounts and channel commission are negative amounts
-    ,coalesce(rev.str_discounts,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_discounts_local
-    ,coalesce(rev.str_cancelled_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancelled_stay_local
-    ,coalesce(rev.str_cancellation_voucher_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancellation_voucher_stay_local
-    ,coalesce(rev.str_cancelled,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_cancelled_local
-    ,coalesce(rev.str_cancellation_voucher,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as str_cancellation_voucher_local
-    ,coalesce(rev.str_net,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_net_local
-    ,coalesce(rev.str_room,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as str_room_local
-    ,coalesce(rev.str_total,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as str_total_local
-    ,coalesce(rev.ltr_base,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_base_local
-    ,coalesce(rev.ltr_cleaning,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cleaning_local
-    ,coalesce(rev.ltr_incidentals,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_incidentals_local
-    ,coalesce(rev.ltr_channel_commission,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_channel_commission_local
-    ,coalesce(rev.ltr_discounts,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as ltr_discounts_local
-    ,coalesce(rev.ltr_cancelled_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancelled_stay_local
-    ,coalesce(rev.ltr_cancellation_voucher_stay,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancellation_voucher_stay_local
-    ,coalesce(rev.ltr_cancelled,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_cancelled_local
-    ,coalesce(rev.ltr_cancellation_voucher,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as ltr_cancellation_voucher_local
-    ,coalesce(rev.ltr_net,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_net_local
-    ,coalesce(rev.ltr_room,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_room_local
-    ,coalesce(rev.ltr_total,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as ltr_total_local
-    -- str + ltr revenue in Native/local Currency
-    ,coalesce(rev.net_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as net_rev_local
-    ,coalesce(rev.room_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as room_rev_local
-    ,coalesce(rev.total_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as total_rev_local
-    ,coalesce(rev.base_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as base_rev_local
-    ,coalesce(rev.cleaning_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as cleaning_rev_local
-    ,coalesce(rev.incidentals_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as incidentals_rev_local
-    ,coalesce(rev.channel_commission_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as channel_commission_rev_local
-    ,coalesce(rev.discounts_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1)  as discounts_rev_local
-    ,coalesce(rev.cancelled_stay_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancelled_stay_rev_local
-    ,coalesce(rev.cancellation_voucher_stay_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancellation_voucher_stay_rev_local
-    ,coalesce(rev.cancelled_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancelled_rev_local
-    ,coalesce(rev.cancellation_voucher_rev,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cancellation_voucher_rev_local
-    ,coalesce(rev.cash_payment,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as cash_payment_local
-    ,coalesce(rev.credit_payment,0)/coalesce(coalesce(uc.us_exchange_rate,ucm.us_exchange_rate),1) as credit_payment_local
-FROM revenue_usd rev
-LEFT JOIN unit_currency uc ON rev.unit_id = uc.unit_id and to_date(rev.date) = to_date(uc.date)
-LEFT JOIN unit_currency_max ucm ON rev.unit_id = ucm.unit_id
+    ,rev.str_base_local
+    ,rev.str_cleaning_local
+    ,rev.str_incidentals_local
+    ,rev.str_channel_commission_local --discounts and channel commission are negative amounts
+    ,rev.str_discounts_local
+    ,rev.str_cancelled_stay_local
+    ,rev.str_cancellation_voucher_stay_local
+    ,rev.str_cancelled_local
+    ,rev.str_cancellation_voucher_local
+    ,rev.str_net_local
+    ,rev.str_room_local
+    ,rev.str_total_local
+    ,rev.ltr_base_local
+    ,rev.ltr_cleaning_local
+    ,rev.ltr_incidentals_local
+    ,rev.ltr_channel_commission_local
+    ,rev.ltr_discounts_local
+    ,rev.ltr_cancelled_stay_local
+    ,rev.ltr_cancellation_voucher_stay_local
+    ,rev.ltr_cancelled_local
+    ,rev.ltr_cancellation_voucher_local
+    ,rev.ltr_net_local
+    ,rev.ltr_room_local
+    ,rev.ltr_total_local
+    ,rev.net_rev_local
+    ,rev.room_rev_local
+    ,rev.total_rev_local
+    ,rev.base_rev_local
+    ,rev.cleaning_rev_local
+    ,rev.incidentals_rev_local
+    ,rev.channel_commission_rev_local
+    ,rev.discounts_rev_local
+    ,rev.cancelled_stay_rev_local
+    ,rev.cancellation_voucher_stay_rev_local
+    ,rev.cancelled_rev_local
+    ,rev.cancellation_voucher_rev_local
+    ,rev.cash_payment_local
+    ,rev.credit_payment_local
+FROM revenue_final rev
+LEFT JOIN unit_currency uc ON rev.unit_id = uc.unit_id 

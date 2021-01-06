@@ -1,0 +1,70 @@
+version: 2
+
+models:
+
+  - name: fact_rent_expected
+    description: This table contains the expected rent for each unit for all the billing periods. This is derived from contract and payment structure table in NetSuite. In case contract and payment structure for the period is not present in NetSuite then it is loaded from PAM/Flatbook
+
+    columns:
+        - name: NETSUITE_UNIT_ID
+          description: This is a unique identifier for the unit id from NetSuite. This should not be NULL. 
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: SONDER_UNIT_ID
+          description: This is a unit id from Flatbook. This is NULL in case of Building, Office or Warehouse units
+
+        - name: internal_ref
+          description: The unique code that sonder assigns to unit.  Will always follow the following format "BOS-STREET###-###" with the last few numbers being the unit number.
+          tests: 
+              - not_null:
+                  severity: warn
+
+        - name: NETSUITE_BUILDING_ID
+          description: ID of the building coming from NetSuite
+
+        - name: SONDER_BUILDING_ID
+          description: ID of the building coming from Flatbook, also known as Sonder building ID. This is same as SONDER_UNIT_ID but populated only when unit is "Building"
+
+        - name: contract_assignment_id
+          description: This is contract id for the Unit.  
+
+        - name: contract_start_date
+          description: This is the start date of the unit's lease.  
+
+        - name: contract_end_date
+          description: This is the end date of the unit's lease.  
+
+        - name: payment_structure_id
+          description: payment structure id represents the payment structure for particular period of the Unit's Lease.
+
+        - name: payment_structure_start_date
+          description: This is the start date of the unit's payment structure. 
+
+        - name: payment_structure_end_date
+          description: This is the end date of the unit's payment structure.   
+
+        - name: payment_cycle_name
+          description: This column tells the rent payment cycle (Monthly, Quarterly, Semiannually).
+
+        - name: payment_period_id
+          description: This id represents the accounting period ID for which rent needs to be paid.
+
+        - name: payment_period_name
+          description: This is the name of the accounting period for which rent needs to be paid in "MON-YYYY" format.
+
+        - name: payment_period_start_date
+          description: This is the start date of the accounting period/payment period. 
+
+        - name: payment_period_end_date
+          description: This is the end date of the accounting period/payment period.   
+
+        - name: currency
+          description: This column shows the currency in which rent needs to be paid.
+
+        - name: expected_amount
+          description: This is the expected rent amount in USD which needs to be paid for the accounting period.
+
+        - name: expected_amount_local
+          description: This is the expected rent amount in ocal/native currency which needs to be paid for the accounting period.

@@ -15,7 +15,13 @@ SELECT * FROM {{ ref('agg_unit_economics_monthly') }}  WHERE 1=0
 dummy_cte_fact_inquiry as
 (
 SELECT * FROM {{ ref('fact_inquiry') }}  WHERE 1=0
+),
+
+dummy_cte_agg_ue_model as
+(
+SELECT * FROM {{ ref('v_agg_unit_economics_model') }}  WHERE 1=0
 )
+
 
 
 SELECT

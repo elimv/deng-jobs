@@ -2,6 +2,11 @@ import os
 from datetime import date
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
+from dengbase.util import Util
+
+LOG = Util.get_logger(__name__)
+DELETE_CURR_SNAPSHOT = "DELETE FROM {} WHERE SNAPSHOT_DATE = '{}'::date"
+SNOWFLAKE_SCHEMA_TABLE = "dashboards.price_histories_new"
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -25,6 +30,11 @@ if __name__ == '__main__':
 
     today = date.today()
     formatted_today = today.strftime("%Y-%m-%d")
+
+    snowflake_table_name = database.upper() + "." + SNOWFLAKE_SCHEMA_TABLE.upper()
+    delete_snapshot_sql = DELETE_CURR_SNAPSHOT.format(snowflake_table_name, formatted_today)
+    LOG.info("deleting " + str(formatted_today) + " snapshot date... %s", delete_snapshot_sql)
+    DWH.execute(delete_snapshot_sql)
     sql = sql.format(recorded_at=formatted_today)
-    print(sql)
+    LOG.info(sql)
     DWH.execute(sql)

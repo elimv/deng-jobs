@@ -1,0 +1,7 @@
+version: 2
+
+models:
+
+  - name: fact_rent_actuals_stage
+    description: This is staging table for all rent related transactions. This contains all type for transactions related to rent "Bill", "Bill Credit", "Journal" and "Deposits".This table is used to load other CDM tables and should be moved to staging schema only and should not be swapped to CORE_DATA_MODELS.
+   
