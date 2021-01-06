@@ -6,6 +6,9 @@ jobs:
     docker:
       - image: circleci/python:3.7
     steps:
+      - add_ssh_keys:
+          fingerprints:
+            - "9d:45:0d:ff:c3:1f:55:cc:ce:08:f8:d1:f3:ac:56:83"
       - checkout:
           path: ~/project/deng-jobs
       - setup_remote_docker:
@@ -14,7 +17,6 @@ jobs:
           name: Install Dependencies
           working_directory: ~/project/deng-jobs
           command: |
-            git config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com/"
             pip install -r requirements.txt
             pip install -r requirements-dev.txt
       - run:
