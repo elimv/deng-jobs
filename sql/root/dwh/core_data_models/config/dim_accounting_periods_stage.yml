@@ -1,0 +1,6 @@
+version: 2
+
+models:
+
+  - name: dim_accounting_periods_stage
+    description: This is staging table for the accounting periods. For now we have contracts/lease units for till 2040 but the accouting period table in NetSuite don't have periods till 2040. This temporary table is created to have periods for maximum contract end date so that rent related tables can be loaded for those periods. This table is temporarily created only during load process.
