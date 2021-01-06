@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: pricing_history_new
-    scheduler_interval: '0 20 * * *'
+    scheduler_interval: '45 */11 * * *'
     description: "Pricing History New"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
