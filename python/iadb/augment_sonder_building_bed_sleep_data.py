@@ -2,14 +2,14 @@ import click
 import os
 import pandas as pd
 from dengbase.logger import logger
-from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
-from python.iadb import queries
+from python.iadb.augment import get_dataframe_from_database
 from python.iadb.constants import Constants
 from python.iadb.utils import (
     S3Location,
+    extract_columns,
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
     load_configurations,
@@ -68,68 +68,6 @@ def get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
     logger.info("Reading local data file: %s", input_filename)
     building_df = pd.read_csv(input_filename, parse_dates=["report_date"])
     return building_df
-
-
-def get_dataframe_from_database(sonder_snowflake: SonderSnowflake, query_name: str) -> pd.DataFrame:
-    """Query snowflake database and construct a dataframe from the results
-
-    :param sonder_snowflake: An active SonderSnowflake DB connection
-    :param query_name: The name of the query to use
-    :return: A pandas dataframe of the query results
-        (Note: column names are converted to lower case)
-    """
-    logger.info("Getting data with query '%s", query_name)
-    query = queries.get_query(query_name)
-    df = sonder_snowflake.query_to_df(query, column_name_tolower=True)
-    return df
-
-
-def _validate_no_duplicates(series: pd.Series) -> None:
-    """Validate that there are no duplicates. If there is a duplicate raise an error.
-
-    :param series: Pandas Series to check for duplicates
-    """
-    number_of_duplicates = series.duplicated(keep="first").sum()
-    if number_of_duplicates:
-        raise ValueError(
-            f"Series contains duplicate values (number of duplicates: {number_of_duplicates})"
-        )
-
-
-def extract_columns(
-    building_df: pd.DataFrame,
-    additional_data: pd.DataFrame,
-    *,
-    columns_to_include: List[str],
-    join_on: str,
-) -> pd.DataFrame:
-    """Given a dataframe, extract columns of interest and ensure they're
-        aligned with the `building_df` dataframe.
-
-    :param building_df: Pandas dataframe to align to
-    :param additional_data: A pandas dataframe containing columns to extract and align
-    :param columns_to_include: The names of the columns in `additional_data`
-        that should be extracted
-    :param join_on: The name of the column in both `additional_data` and
-        `building_df` that should be use for alignment
-    :return: A pandas dataframe containing `columns_to_include` aligned to `building_df`
-    """
-    logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
-    logger.debug("Columns to include: %s", columns_to_include)
-
-    _validate_no_duplicates(additional_data[join_on])
-
-    # Clean up additional_data
-    to_merge = additional_data.dropna(how="all", subset=columns_to_include)
-    to_merge = to_merge.drop_duplicates(subset=[join_on])
-
-    # Extract relevant columns for each building ID
-    merged = building_df[[join_on]].merge(to_merge, how="left", on=join_on)
-    extracted_columns_df = merged[columns_to_include]
-
-    # Set index to be same as building_df, so rows can be correctly aligned by pandas
-    extracted_columns_df.index = building_df.index
-    return extracted_columns_df
 
 
 @click.command()

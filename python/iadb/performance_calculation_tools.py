@@ -93,6 +93,7 @@ def get_ttm_official_str_revenue(
     *,
     unadjusted_revenue_column_name: str,
     adjusted_revenue_column_name: str,
+    index_level_name: str = "month_date",
 ) -> pd.Series:
     """Compute the "official" short-term rental revenue. The official revenue
         is selected from adjusted and unadjusted revenues based on whether
@@ -106,10 +107,13 @@ def get_ttm_official_str_revenue(
     :param unit_df: A pandas dataframe of the monthly performance of a single unit
     :param unadjusted_revenue_column_name: Name of the unadjusted revenue column
     :param adjusted_revenue_column_name: Name of the adjusted revenue column
+    :param index_level_name: Name of the index level to use (Default: 'month_date')
     :return: A pandas Series containing the "official" revenue according to the heuristic
         described above
     """
-    should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(unit_df)
+    should_use_fully_adjusted = has_too_few_trailing_twelve_month_bookable_days(
+        unit_df, index_level_name=index_level_name
+    )
 
     fully_adjusted_ttm_revenue = unit_df[adjusted_revenue_column_name]
     unadjusted_ttm_revenue = unit_df[unadjusted_revenue_column_name]
@@ -160,7 +164,7 @@ def is_month_usable(unit_df: pd.DataFrame) -> pd.Series:
 
 
 def has_too_few_trailing_twelve_month_bookable_days(
-    unit_df: pd.DataFrame,
+    unit_df: pd.DataFrame, *, index_level_name: str = "month_date"
 ) -> pd.Series:
     """Compute a series of boolean values specifying when there are too few
         bookable days in the previous 12 months.
@@ -170,10 +174,13 @@ def has_too_few_trailing_twelve_month_bookable_days(
 
     :param unit_df: A pandas DataFrame of performance for a single unit
         containing a `bookable_days` column
+    :param index_level_name: Name of the index level to use (Default: 'month_date')
     :return: A dataframe reporting the heuristic for "too few bookable days"
     """
     usable_bookable_days_ttm = utils.trailing_twelve_month(
-        unit_df["bookable_days"], selector=unit_df["is_month_usable"]
+        unit_df["bookable_days"],
+        selector=unit_df["is_month_usable"],
+        index_level_name=index_level_name,
     )
 
     has_too_few_bookable_days = usable_bookable_days_ttm < 300

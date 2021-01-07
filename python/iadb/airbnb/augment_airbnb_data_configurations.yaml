@@ -1,0 +1,165 @@
+configurations:
+  cities:
+    - Atlanta
+    - Austin
+    - Baltimore
+    - Boise
+    - Boston
+    - Charleston
+    - Chicago
+    - Columbus
+    - Dallas
+    - Denver
+    - Detroit
+    - Dubai
+    - Dublin
+    - Fort Lauderdale
+    - Fort Worth
+    - Hollywood
+    - Houston
+    - Indianapolis
+    - Kissimmee
+    - London
+    - Los Angeles
+    - Memphis
+    - Miami
+    - Miami Beach
+    - Minneapolis
+    - Montreal
+    - Mountain View
+    - Nashville
+    - New Orleans
+    - New York
+    - Orlando
+    - Palm Springs
+    - Paris
+    - Philadelphia
+    - Phoenix
+    - Pittsburgh
+    - Portland
+    - Rome
+    - San Antonio
+    - San Diego
+    - San Francisco
+    - San Jose
+    - Savannah
+    - Scottsdale
+    - Seattle
+    - Tampa
+    - Tempe
+    - Toronto
+    - Vancouver
+    - Washington
+  additional_data_sources:
+    - name: walkscore
+      query_name: "airbnb walkscores"
+      join_on: property_id
+      columns_to_include:
+        - walk_score
+        - transit_score
+        - bike_score
+    - name: trulia
+      query_name: "airbnb city trulia neighborhood"
+      join_on: property_id
+      columns_to_include:
+        - trulia_neighborhood_id
+        - trulia_neighborhood
+    - name: airbnb_property_details
+      query_name: "airbnb city property details"
+      join_on: property_id
+      columns_to_include:
+        - listing_url
+        - listing_title
+        - property_type
+        - listing_type
+        - bedrooms
+        - sleeps
+        - minimum_stay
+        - latitude
+        - longitude
+        - zipcode
+        - kitchen
+        - washer
+        - dryer
+        - free_parking
+        - elevator
+        - buzzer
+        - hottub
+        - doorman
+        - exact_location
+        - cleaning_fee_usd
+        - cleaning_fee_local
+        - pool
+        - gym
+        - outdoor_space
+        - internet
+        - number_of_reviews
+        - superhost
+        - rating_overall
+        - rating_accuracy
+        - rating_cleanliness
+        - rating_location
+        - rating_value
+        - is_sonder
+        - airdna_neighborhood
+  output_columns:
+    - property_id
+    - reporting_month
+    - listing_url
+    - listing_title
+    - property_type
+    - city
+    - bedrooms
+    - sleeps
+    - ttm_number_of_months_included
+    - ttm_number_of_months_adjusted
+    - ttm_occupancy
+    - ttm_unadjusted_revenue_local
+    - ttm_fully_adjusted_revenue_local
+    - ttm_official_revenue_local
+    - ttm_unadjusted_revpar_local
+    - ttm_fully_adjusted_revpar_local
+    - ttm_official_revpar_local
+    - ttm_unadjusted_adr_local
+    - ttm_fully_adjusted_adr_local
+    - ttm_official_adr_local
+    - local_currency
+    - ttm_booked_days
+    - ttm_bookable_days
+    - ttm_available_days
+    - ttm_blocked_days
+    - ttm_number_of_reservations
+    - trulia_neighborhood
+    - trulia_neighborhood_id
+    - longitude
+    - latitude
+    - number_of_reviews
+    - rating_overall
+    - rating_accuracy
+    - rating_cleanliness
+    - rating_location
+    - rating_value
+    - pool
+    - gym
+    - kitchen
+    - washer
+    - dryer
+    - free_parking
+    - elevator
+    - buzzer
+    - hottub
+    - internet
+    - exact_location
+    - superhost
+    - doorman
+    - walk_score
+    - transit_score
+    - bike_score
+    - createdon
+    - cleaning_fee_usd
+    - cleaning_fee_local
+    - zipcode
+    - airdna_neighborhood
+    - lifetime_months_live
+    - minimum_stay
+    - listing_type

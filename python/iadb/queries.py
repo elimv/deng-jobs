@@ -401,7 +401,7 @@ def airbnb_monthly_performance(**configurations: str) -> str:
             ORDER BY property_id, month_start_date ASC
         )
         SELECT monthly_performance.property_id
-             , monthly_performance.reporting_month AS month_date
+             , monthly_performance.reporting_month
              , monthly_performance.bedrooms AS bedroom_count
              , daily_properties.max_guests
              , monthly_performance.number_of_reservations
@@ -434,4 +434,84 @@ def airbnb_monthly_performance(**configurations: str) -> str:
             AND monthly_performance.occupancy_rate BETWEEN 0.25 AND 0.9
           ORDER BY property_id, month_date;
     """
+    return sql
+
+
+@register_query("airbnb city property details")
+def airbnb_city_property_details(**configurations: str) -> str:
+    sql = f"""
+        WITH sonder AS (
+          SELECT DISTINCT airbnb_id::STRING AS property_id, TRUE AS is_sonder
+            FROM prod_repl.flatbook.units
+            WHERE airbnb_id IS NOT NULL
+        )
+        SELECT CONCAT('ab-', property.airbnb_property_id) AS property_id
+             , property.listing_url
+             , property.listing_title
+             , property.property_type
+             , property.listing_type
+             , property.bedrooms
+             , property.max_guests AS sleeps
+             , property.minimum_stay
+             , TO_VARCHAR(property.zipcode) AS zipcode
+             , property.neighborhood AS airdna_neighborhood
+             , TO_NUMBER(property.latitude, 9, 6) AS latitude
+             , TO_NUMBER(property.longitude, 9, 6) AS longitude
+             , property.parsed_amenity:kitchen::BOOLEAN AS kitchen
+             , property.parsed_amenity:washer::BOOLEAN AS washer
+             , property.parsed_amenity:dryer::BOOLEAN AS dryer
+             , property.parsed_amenity:free_parking::BOOLEAN AS free_parking
+             , property.parsed_amenity:outdoor_space::BOOLEAN AS outdoor_space
+             , property.parsed_amenity:elevator::BOOLEAN AS elevator
+             , property.parsed_amenity:buzzer::BOOLEAN AS buzzer
+             , property.parsed_amenity:jacuzzi::BOOLEAN AS hottub
+             , property.parsed_amenity:doorman::BOOLEAN AS doorman
+             , property.exact_loaction AS exact_location
+             , property.cleaning_fee_usd
+             , property.cleaning_fee_native AS cleaning_fee_local
+             , property.number_of_reviews
+             , property.superhost
+             , property.rating_overall / 10.00 AS rating_overall
+             , property.rating_accuracy
+             , property.rating_cleanliness
+             , property.rating_location
+             , property.rating_value
+             , property.parsed_amenity:pool::BOOLEAN AS pool
+             , property.parsed_amenity:gym::BOOLEAN AS gym
+             , property.parsed_amenity:internet::BOOLEAN AS internet
+             , COALESCE(sonder.is_sonder, FALSE) AS is_sonder
+             , property.report_date
+          FROM dwh.airdna.daily_properties_new AS property
+            LEFT JOIN sonder ON property.airbnb_property_id = sonder.property_id
+          WHERE sonder.is_sonder IS NULL
+              AND property.city = '{configurations['city']}'
+              AND property.property_id IS NOT NULL
+          QUALIFY ROW_NUMBER() OVER (PARTITION BY property.property_id ORDER BY property.report_date DESC) = 1
+          ORDER BY property.property_id, property.report_date DESC;
+    """
+    return sql
+
+
+@register_query("airbnb city trulia neighborhood")
+def airbnb_city_trulia_neighborhood(**configurations: str) -> str:
+    sql = f"""
+        SELECT DISTINCT CONCAT('ab-', property_id) AS property_id
+                      , neighborhood as trulia_neighborhood
+                      , TO_VARCHAR(neighborhood_id) AS trulia_neighborhood_id
+          FROM thirdparty.trulia.airdna_trulia_neighborhoods_mapping_latest
+          QUALIFY ROW_NUMBER() OVER (PARTITION BY property_id ORDER BY property_id) = 1
+        """
+    return sql
+
+
+@register_query("airbnb walkscores")
+def airbnb_walkscores(**configurations: str) -> str:
+    sql = f"""
+        SELECT DISTINCT CONCAT('ab-', property_id) AS property_id
+                              , walk_score
+                              , transit AS transit_score
+                              , bike_score
+        FROM thirdparty.walkscore.airdna_properties_walkscores_latest
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY property_id ORDER BY property_id) = 1
+        """
     return sql
