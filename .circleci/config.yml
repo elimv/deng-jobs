@@ -47,6 +47,9 @@ jobs:
   deploy_to_s3:
     docker:
       - image: circleci/python:3.7
+    environment:
+      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
+      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
     steps:
       - attach_workspace:
           at: ~/workspace
@@ -58,6 +61,10 @@ jobs:
       - run:
           name: Copy deng-jobs.yml to s3 -- Ally v2
           command: |
+            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
+            export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
+            export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
+
             if [ "${CIRCLE_BRANCH}" == "staging" ];
             then
                 echo "In staging"
@@ -77,6 +84,10 @@ jobs:
           name: Install Dependencies
           working_directory: /
           command: |
+            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
+            export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
+            export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
+
             sudo pip install awscli
             # START DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
             sudo pip install azure-common==1.1.23
@@ -98,14 +109,16 @@ workflows:
   build_test_push:
     jobs:
       - build_and_test
-      - deploy_dbt_docs_to_s3:           
-          name: "Deploy dbt docs to s3"  
-          requires:             
+      - deploy_dbt_docs_to_s3:
+          context: dockerization
+          name: "Deploy dbt docs to s3"
+          requires:
             - build_and_test
           filters:
             branches:
               only: master
       - deploy_to_s3:
+          context: dockerization
           name: "Deploy to S3"
           requires:
             - build_and_test
@@ -115,7 +128,10 @@ workflows:
                 - master
                 - staging
       - aws-ecr/build-and-push-image:
-          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          context: dockerization
+          account-url: AWS_ECR_ACCOUNT_URL
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
@@ -128,7 +144,10 @@ workflows:
             branches:
               only: staging
       - aws-ecr/build-and-push-image:
-          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          context: dockerization
+          account-url: AWS_ECR_ACCOUNT_URL
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
