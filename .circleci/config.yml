@@ -78,6 +78,9 @@ jobs:
   deploy_dbt_docs_to_s3:
     docker:
       - image: circleci/python:3.7
+    environment:
+      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
+      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
     steps:
       - checkout
       - run:
