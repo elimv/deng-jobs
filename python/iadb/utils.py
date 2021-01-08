@@ -26,11 +26,41 @@ def pull_from_s3(source: S3Location) -> pd.DataFrame:
     return df
 
 
+def pull_string_from_s3(source: S3Location) -> str:
+    buffer = io.BytesIO()
+    s3 = S3Hook()
+    s3.download_file(bucket_name=source.bucket, key=source.key, download_file=buffer)
+
+    # Rewind the buffer and read the contents
+    buffer.seek(0)
+    return buffer.read().decode("utf-8")
+
+
 def push_to_s3(prepared_units_df: pd.DataFrame, destination: S3Location):
     csv_string = prepared_units_df.to_csv(index=False)
     s3 = S3Hook()
     s3.load_string(
         csv_string,
+        key=destination.key,
+        bucket_name=destination.bucket,
+        replace=True,
+    )
+
+
+def push_string_to_s3(data: str, destination: S3Location):
+    s3 = S3Hook()
+    s3.load_string(
+        data,
+        key=destination.key,
+        bucket_name=destination.bucket,
+        replace=True,
+    )
+
+
+def push_file_to_s3(file_path: str, destination: S3Location):
+    s3 = S3Hook()
+    s3.load_file(
+        filename=file_path,
         key=destination.key,
         bucket_name=destination.bucket,
         replace=True,
