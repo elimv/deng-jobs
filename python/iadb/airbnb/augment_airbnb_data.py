@@ -13,6 +13,7 @@ from python.iadb.airbnb import (
     get_augmented_city_data_filename,
     get_augmented_city_data_location,
     get_city_performance_location,
+    read_json_from_s3,
 )
 from python.iadb.augment import get_dataframe_from_database
 from python.iadb.constants import Constants
@@ -23,7 +24,6 @@ from python.iadb.utils import (
     get_sonder_snowflake_connection,
     load_configurations,
     pull_from_s3,
-    pull_string_from_s3,
 )
 
 CONFIGURATION_PATH = Path(__file__).parent / "augment_airbnb_data_configurations.yaml"
@@ -129,19 +129,13 @@ def read_results_manifest(local_input_path: Optional[Path]) -> Dict[str, Any]:
         results_manifest = _read_results_manifest_from_file(results_manifest_path)
     else:
         results_manifest_location = get_airbnb_monthly_performance_manifest_location()
-        results_manifest = _read_results_manifest_from_s3(results_manifest_location)
+        results_manifest = read_json_from_s3(results_manifest_location)
     return results_manifest
 
 
 def _read_results_manifest_from_file(results_manifest_path: Path) -> Dict[str, Any]:
     with open(results_manifest_path, "r") as ff:
         results_manifest = json.load(ff)
-    return results_manifest
-
-
-def _read_results_manifest_from_s3(results_manifest_location: S3Location) -> Dict[str, Any]:
-    results_manifest_json = pull_string_from_s3(results_manifest_location)
-    results_manifest = json.loads(results_manifest_json)
     return results_manifest
 
 
