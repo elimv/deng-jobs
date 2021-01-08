@@ -20,8 +20,13 @@ dag:
         request_cpu: '1000m'
         limit_memory: '16Gi'
         limit_cpu: '2000m'
+    - task_name: augment_airbnb_performance
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/airbnb/augment_airbnb_data.py"'
+    - task_name: load_airbnb_performance_from_s3_to_snowflake
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/airbnb/load_airbnb_performance_from_s3_to_snowflake.py"'
   execution_order:
-    - compute_airbnb_trailing_twelve_month_performance
+    - compute_airbnb_trailing_twelve_month_performance >> augment_airbnb_performance
+    - augment_airbnb_performance >> load_airbnb_performance_from_s3_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
