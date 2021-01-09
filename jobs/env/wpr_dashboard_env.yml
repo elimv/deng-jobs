@@ -8,7 +8,6 @@ staging:
     prod_repl_db: prod_repl_stage
     dwh: dwh_dev
     s3_bucket: sonder-data-engg-dev
-    rmp_db: rm_platform_staging
 
 production:
     config_env: prod
@@ -19,4 +18,3 @@ production:
     prod_repl_db: prod_repl
     dwh: dwh
     s3_bucket: sonder-datalake-prod
-    rmp_db: rm_platform
