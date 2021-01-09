@@ -5,8 +5,8 @@ staging:
     target_schema_name: dashboards
     email_on_failure: False
     page_on_failure: False
-    prod_repl_db: PROD_REPL_STAGE
-    dwh: DWH_DEV
+    prod_repl_db: prod_repl_stage
+    dwh: dwh_dev
     s3_bucket: sonder-data-engg-dev
     rmp_db: rm_platform_staging
 
@@ -16,7 +16,7 @@ production:
     target_schema_name: dashboards
     email_on_failure: True
     page_on_failure: True
-    prod_repl_db: PROD_REPL
-    dwh: DWH
+    prod_repl_db: prod_repl
+    dwh: dwh
     s3_bucket: sonder-datalake-prod
     rmp_db: rm_platform
