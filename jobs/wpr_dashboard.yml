@@ -1,0 +1,32 @@
+dag:
+  dag_args:
+    dag_name: wpr_dashboard
+    scheduler_interval: '55 2/4 * * *'
+    description: "builds datasets for Weekly Performance Report @ every 4 hours"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Revenue
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+      - georgia.mangham@sonder.com
+  tasks:
+    - task_name: wpr_str_data
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_str_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: wpr_airbnb_data
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: create_wpr_table_snapshots
+      command: '/bin/bash -c "cd python/ym && python snapshots_for_wpr_dashboard.py"'
+  execution_order:
+    - wpr_str_data >> create_wpr_table_snapshots
+    - wpr_airbnb_data >> create_wpr_table_snapshots
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - S3_BUCKET: {{ env.s3_bucket }}

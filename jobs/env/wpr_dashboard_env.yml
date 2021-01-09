@@ -1,0 +1,22 @@
+---
+staging:
+    config_env: dev
+    target: prod_repl_stage
+    target_schema_name: dashboards
+    email_on_failure: False
+    page_on_failure: False
+    prod_repl_db: PROD_REPL_STAGE
+    dwh: DWH_DEV
+    s3_bucket: sonder-data-engg-dev
+    rmp_db: rm_platform_staging
+
+production:
+    config_env: prod
+    target: prod_repl
+    target_schema_name: dashboards
+    email_on_failure: True
+    page_on_failure: True
+    prod_repl_db: PROD_REPL
+    dwh: DWH
+    s3_bucket: sonder-datalake-prod
+    rmp_db: rm_platform

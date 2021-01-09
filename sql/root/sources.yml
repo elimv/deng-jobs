@@ -251,9 +251,9 @@ sources:
  
 
   - name: airdna
-    database: DWH
+    database: dwh
     schema: airdna
-    loaded_at_field: -_loaded_at
+    loaded_at_field: report_date
     quoting:
       database: false
       schema: false
@@ -477,20 +477,49 @@ sources:
           - name: source_type
           - name: dw_load_date
 
-  - name: rmp_prod_sync
-    database: "{{ var('rmp_prod_sync_database', 'rm_platform') }}"
-    schema: prod_sync
-    loader: sonder-data-batch_jenkins # informational only (free text)
-    loaded_at_field: updated_at # configure for all sources
+  - name: rmp_rds_sync
+    database: "{{ var('rmp_db_name', 'rm_platform') }}"
+    schema: rds_sync
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: load_date # configure for all sources
     quoting:
       database: false
       schema: false
       identifier: false
     tables:
-      - name: cities
-      - name: date_pricings
-      - name: inquiries
-      - name: internal_holds
-      - name: lease_inquiries
-      - name: units
+      - name: competitive_calendars
+      - name: competitive_set
+      - name: occupancy_snapshots
+      - name: unit_occupancy_calendar
+      - name: covid_booking_progress
+      - name: yoy_airdna_occupancy_change
 
+  - name: str
+    database: dwh
+    schema: smith_travel_research
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: snapshot_date
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: hotel_market_daily
+
+  - name: cdm_snapshots
+    database: "{{ var('db_name', 'prod_repl') }}"
+    schema: cdm_snapshots
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: snapshot_date
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: agg_city_economics_monthly_snapshots
+      - name: agg_unit_economics_monthly_snapshots
+      - name: agg_unit_economics_daily_snapshots
+      - name: agg_unit_booking_activity_snapshots
+      - name: agg_city_booking_activity_snapshots
+      - name: agg_inquiry_booking_activity_snapshots
+      - name: agg_rental_site_booking_activity_snapshots
