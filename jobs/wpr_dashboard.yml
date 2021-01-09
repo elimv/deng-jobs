@@ -15,9 +15,9 @@ dag:
       - georgia.mangham@sonder.com
   tasks:
     - task_name: wpr_str_data
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_str_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_str_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --vars '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: wpr_airbnb_data
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --vars '' rmp_db_name: {{ env.rmp_db }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: create_wpr_table_snapshots
       command: '/bin/bash -c "cd python/ym && python snapshots_for_wpr_dashboard.py"'
   execution_order:
