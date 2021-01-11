@@ -1,7 +1,10 @@
+import json
 import os
+from typing import Any, Dict
 
 from python.iadb import utils
 from python.iadb.constants import Constants
+from python.iadb.utils import S3Location, pull_string_from_s3
 
 
 def get_city_performance_filename(city: str) -> str:
@@ -69,3 +72,9 @@ def get_augmented_city_data_filename(city: str) -> str:
     formatted_city_name = city.lower().replace(" ", "_")
     filename = f"{formatted_city_name}-augmented-airbnb-data.csv"
     return filename
+
+
+def read_json_from_s3(results_manifest_location: S3Location) -> Dict[str, Any]:
+    results_manifest_json = pull_string_from_s3(results_manifest_location)
+    results_manifest = json.loads(results_manifest_json)
+    return results_manifest

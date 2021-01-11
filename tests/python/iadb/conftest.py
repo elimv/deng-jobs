@@ -1,4 +1,5 @@
 import boto3
+import configparser
 import datetime
 import moto
 import os
@@ -7,7 +8,7 @@ import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from textwrap import indent
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -218,3 +219,42 @@ def temporary_current_working_directory(tmp_path):
     os.chdir(current_working_directory)
     yield
     os.chdir(original_directory)
+
+
+class AwsCredentials(NamedTuple):
+    access_key_id: str
+    secret_access_key: str
+    session_token: str
+
+
+@pytest.fixture
+def aws_credentials(tmp_path, monkeypatch):
+    # Delete any AWS credential environment variables if they already exist
+    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
+    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
+    monkeypatch.delenv("AWS_SESSION_TOKEN", raising=False)
+    monkeypatch.delenv("AWS_SECURITY_TOKEN", raising=False)
+
+    # Create a credentials file that boto will find and read mocked credentials from
+    aws_credentials = AwsCredentials(
+        access_key_id="testing-access-key",
+        secret_access_key="testing-secret",
+        session_token="testing-token",
+    )
+
+    aws_profile_name = "testing-dev"
+    credentials = configparser.ConfigParser()
+    credentials[aws_profile_name] = {
+        "aws_access_key_id": aws_credentials.access_key_id,
+        "aws_secret_access_key": aws_credentials.secret_access_key,
+        "aws_session_token": aws_credentials.session_token,
+    }
+
+    credentials_file = tmp_path / "credentials"
+    with credentials_file.open("w") as ff:
+        credentials.write(ff)
+
+    monkeypatch.setenv("AWS_PROFILE", aws_profile_name)
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(credentials_file))
+
+    return aws_credentials
