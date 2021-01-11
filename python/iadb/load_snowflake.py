@@ -42,15 +42,19 @@ def upload_s3_csv_to_snowflake(
     )
 
 
-def create_and_set_up_new_table(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
-    _create_table(sonder_snowflake, table_name)
+def create_and_set_up_new_table(
+    sonder_snowflake: SonderSnowflake, table_name: str, create_table_query_name: str
+) -> None:
+    _create_table(sonder_snowflake, table_name, create_table_query_name)
     _transfer_table_ownership_to_sysadmin(sonder_snowflake, table_name)
     _grant_table_permissions_to_roles(sonder_snowflake, table_name)
 
 
-def _create_table(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
+def _create_table(
+    sonder_snowflake: SonderSnowflake, table_name: str, create_table_query_name: str
+) -> None:
     create_table_sql = get_query(
-        "create sonder forecasting table",
+        create_table_query_name,
         table=table_name,
         database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
     )
@@ -97,8 +101,8 @@ def swap_tables(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
     sonder_snowflake.execute(swap_tables_sql)
 
 
-def create_view(sonder_snowflake: SonderSnowflake, table_name: str):
+def create_view(sonder_snowflake: SonderSnowflake, create_view_query_name: str):
     create_view_sql = get_query(
-        "create sonder performance view", database=os.environ["INVESTMENT_ANALYSIS_DATABASE"]
+        create_view_query_name, database=os.environ["INVESTMENT_ANALYSIS_DATABASE"]
     )
     sonder_snowflake.execute(create_view_sql)

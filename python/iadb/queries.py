@@ -515,3 +515,149 @@ def airbnb_walkscores(**configurations: str) -> str:
         QUALIFY ROW_NUMBER() OVER (PARTITION BY property_id ORDER BY property_id) = 1
         """
     return sql
+
+
+@register_query("create airbnb forecasting table")
+def create_airbnb_forecasting_table(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE TABLE {configurations['database']}.ia_forecasting.{configurations['table']} (
+        property_id VARCHAR(56) NOT NULL,
+        reporting_month DATE NOT NULL,
+        listing_url VARCHAR(1000),
+        listing_title VARCHAR(16777216),
+        property_type VARCHAR(1000),
+        city VARCHAR(56),
+        bedrooms FLOAT,
+        sleeps NUMBER(38,0),
+        ttm_number_of_months_included NUMBER(38, 0),
+        ttm_number_of_months_adjusted NUMBER(38, 0),
+        ttm_occupancy FLOAT,
+        ttm_unadjusted_revenue_local FLOAT,
+        ttm_fully_adjusted_revenue_local FLOAT,
+        ttm_official_revenue_local FLOAT,
+        ttm_unadjusted_revpar_local FLOAT,
+        ttm_fully_adjusted_revpar_local FLOAT,
+        ttm_official_revpar_local FLOAT,
+        ttm_unadjusted_adr_local FLOAT,
+        ttm_fully_adjusted_adr_local FLOAT,
+        ttm_official_adr_local FLOAT,
+        local_currency VARCHAR(12),
+        ttm_booked_days NUMBER(38,0),
+        ttm_bookable_days NUMBER(38,0),
+        ttm_available_days NUMBER(38,0),
+        ttm_blocked_days NUMBER(38,0),
+        ttm_number_of_reservations NUMBER(38,0),
+        trulia_neighborhood VARCHAR(512),
+        trulia_neighborhood_id VARCHAR(56),
+        longitude NUMBER(9,6),
+        latitude NUMBER(9,6),
+        number_of_reviews NUMBER(38,0),
+        rating_overall FLOAT,
+        rating_accuracy FLOAT,
+        rating_cleanliness FLOAT,
+        rating_location FLOAT,
+        rating_value FLOAT,
+        pool BOOLEAN,
+        gym BOOLEAN,
+        kitchen BOOLEAN,
+        washer BOOLEAN,
+        dryer BOOLEAN,
+        free_parking BOOLEAN,
+        elevator BOOLEAN,
+        buzzer BOOLEAN,
+        hottub BOOLEAN,
+        internet BOOLEAN,
+        exact_location BOOLEAN,
+        superhost BOOLEAN,
+        doorman BOOLEAN,
+        walk_score FLOAT,
+        transit_score FLOAT,
+        bike_score FLOAT,
+        createdon TIMESTAMP_TZ(6),
+        cleaning_fee_usd FLOAT,
+        cleaning_fee_local FLOAT,
+        zipcode VARCHAR(56),
+        airdna_neighborhood VARCHAR(512),
+        lifetime_months_live NUMBER(38,0),
+        minimum_stay FLOAT,
+        listing_type VARCHAR(512),
+        );
+    """
+    return sql
+
+
+@register_query("create airbnb performance view")
+def create_airbnb_performance_view(**configurations: str) -> str:
+    sql = f"""CREATE OR REPLACE VIEW {configurations["database"]}.ia_forecasting.airbnb_forecasting_latest
+    COMMENT ='AIRDNA FORECASTING TABLE LATEST VIEW'
+    AS
+    SELECT property_id
+         , reporting_month
+         , listing_url
+         , listing_title
+         , listing_type
+         , property_type
+         , city
+         , bedrooms
+         , sleeps
+         , ttm_number_of_months_included
+         , ttm_number_of_months_adjusted
+         , ROUND(ttm_occupancy, 4) AS ttm_occupancy
+         , ROUND(ttm_unadjusted_revenue_local, 4) AS ttm_unadjusted_revenue_local
+         , ROUND(ttm_fully_adjusted_revenue_local, 4) AS ttm_fully_adjusted_revenue_local
+         , ROUND(ttm_official_revenue_local, 4) AS ttm_official_revenue_local
+         , ROUND(ttm_unadjusted_revpar_local, 4) AS ttm_unadjusted_revpar_local
+         , ROUND(ttm_fully_adjusted_revpar_local, 4) AS ttm_fully_adjusted_revpar_local
+         , ROUND(ttm_official_revpar_local, 4) AS ttm_official_revpar_local
+         , ROUND(ttm_unadjusted_adr_local, 4) AS ttm_unadjusted_adr_local
+         , ROUND(ttm_fully_adjusted_adr_local, 4) AS ttm_fully_adjusted_adr_local
+         , ROUND(ttm_official_adr_local, 4) AS ttm_official_adr_local
+         , local_currency
+         , ttm_booked_days
+         , ttm_bookable_days
+         , ttm_available_days
+         , ttm_blocked_days
+         , ttm_number_of_reservations
+         , trulia_neighborhood
+         , trulia_neighborhood_id
+         , longitude
+         , latitude
+         , number_of_reviews
+         , rating_overall
+         , rating_accuracy
+         , rating_cleanliness
+         , rating_location
+         , rating_value
+         , pool
+         , gym
+         , kitchen
+         , washer
+         , dryer
+         , free_parking
+         , elevator
+         , buzzer
+         , hottub
+         , internet
+         , exact_location
+         , superhost
+         , doorman
+         , walk_score
+         , transit_score
+         , bike_score
+         , cleaning_fee_local
+         , zipcode
+         , airdna_neighborhood
+         , lifetime_months_live
+         , minimum_stay
+      FROM "AIRBNB_FORECASTING" AS a
+      WHERE createdon = (SELECT MAX(createdon)
+                           FROM AIRBNB_FORECASTING
+                           WHERE property_id = a.property_id
+                             AND reporting_month = a.reporting_month)
+        AND a.minimum_stay <= 3
+        AND a.sleeps <= (a.bedrooms * 2) + 2
+        AND a.ttm_bookable_days >= 150
+        AND LOWER(a.listing_type) = 'entire home/apt'
+        AND ttm_occupancy >= 0.3;
+    """
+    return sql
