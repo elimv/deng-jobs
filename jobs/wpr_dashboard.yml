@@ -19,10 +19,9 @@ dag:
     - task_name: wpr_airbnb_data
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: create_wpr_table_snapshots
-      command: '/bin/bash -c "cd python/ym && python snapshots_for_wpr_dashboard.py"'
+      command: '/bin/bash -c "cd python/core_data_models && python snapshots_for_dashboards.py"'
   execution_order:
-    - wpr_str_data >> create_wpr_table_snapshots
-    - wpr_airbnb_data >> create_wpr_table_snapshots
+    - wpr_str_data >> wpr_airbnb_data >> create_wpr_table_snapshots
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

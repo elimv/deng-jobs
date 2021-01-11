@@ -1,11 +1,13 @@
 ---
 staging:
     config_env: dev
-    target: PROD_REPL_STAGE
+    target: prod_repl_stage
     target_schema_name: dashboards
     email_on_failure: False
     page_on_failure: False
     prod_repl_db: PROD_REPL_STAGE
+    rmp_db: RM_PLATFORM_STAGING
+    d_eng_monitor: DWH_DEV.DATA_JOB_MONITORING.DASHBOARDS
 
 production:
     config_env: prod
@@ -14,3 +16,5 @@ production:
     email_on_failure: True
     page_on_failure: True
     prod_repl_db: PROD_REPL
+    rmp_db: RM_PLATFORM
+    d_eng_monitor: DWH.DATA_JOB_MONITORING.DASHBOARDS

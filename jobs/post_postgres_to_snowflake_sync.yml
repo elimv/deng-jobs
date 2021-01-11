@@ -50,11 +50,16 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.raw_derived_me --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: snowflake_add_cluster_to_tables
       command: '/bin/bash -c "cd python/core_data_models && python snowflake_table_cluster_by_columns.py"'
+    - task_name: otb_dashboard_v2
+      command: '/bin/bash -c "cd python/core_data_models && python cdm_dashboards.py"'
   execution_order:
     - units_derived >> inquiries_derived >> unit_economic_transactions_stage >> unit_economic_transactions >> unit_calendars >> unit_calendars_old >> daily_unit_economics >> daily_unit_economics_old >> monthly_unit_economics >> monthly_unit_economics_old >> raw_derived_me >> ue_model_hybrid >> unit_economics_model >> occupancy_revenue >> otb_dashboard >> raw_lac_data
     - snowflake_add_cluster_to_tables
+    - otb_dashboard_v2
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: {{ env.config_env }}
     - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - RMP_DB: {{ env.rmp_db }}
+    - D_ENG_MONITOR: {{ env.d_eng_monitor }}
