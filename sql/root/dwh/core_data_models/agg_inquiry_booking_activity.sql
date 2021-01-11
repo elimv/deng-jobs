@@ -69,6 +69,8 @@ SELECT
     ci.charge_local_cancel_filtered * coalesce(c.us_exchange_rate,1) as charges_curr_adj,
     ci.length_of_stay
     ,ci.days_before_arrival
+    ,ci.booked_days
+    ,ci.flag
 FROM cancelled_inquiries ci
 LEFT JOIN currency c ON to_date(ci.cancelled_date_final::date) = to_date(c.date::date) and ci.currency_code = c.currency_code
 WHERE rn = 1
@@ -87,6 +89,8 @@ SELECT
   c.booked_date,
   c.length_of_stay,
   c.days_before_arrival,
+  c.booked_days,
+  c.flag,
   case when c.table_source ='inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' then c.charges_curr_adj else 0 end str_cancelled,
   case when ((c.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE )
                  or (c.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE )
@@ -124,6 +128,8 @@ SELECT
         * coalesce(c.us_exchange_rate,1) as charges_curr_adj,
     ci.length_of_stay
     ,ci.days_before_arrival
+    ,ci.booked_days
+    ,ci.flag
 FROM cancellation_inquiries ci
 LEFT JOIN currency c ON to_date(ci.cancelled_date_final::date) = to_date(c.date::date) and ci.currency_code = c.currency_code
 WHERE rn = 1
@@ -143,6 +149,8 @@ SELECT
   c.booked_date_min,
   c.length_of_stay,
   c.days_before_arrival,
+  c.booked_days,
+  c.flag,
   case when c.table_source ='inquiries' and u.corporate_sales_booking = FALSE and i.inquiry_type <> 'CorporateInquiry' then c.charges_curr_adj else 0 end str_cancelled,
   case when ((c.table_source = 'lease_inquiries' and u.corporate_sales_booking = TRUE )
                  or (c.table_source = 'lease_inquiries' and u.corporate_sales_booking = FALSE )
@@ -163,6 +171,8 @@ fx_revenue as
     f.table_source,
     f.length_of_stay,
     f.days_before_arrival,
+    f.booked_days,
+    f.flag,
     f.currency_code,
 
     sum(case when f.table_source ='inquiries' and u.corporate_sales_booking = FALSE and inquiry_type <> 'CorporateInquiry' and f.flag_d = 'booked' then coalesce(f.charge_local_abs,0) end) as str_booked,
@@ -177,7 +187,7 @@ fx_revenue as
  FROM fact_booking_activity_buckets f
  LEFT JOIN (SELECT id, corporate_sales_booking FROM {{ref('dim_unit')}}) u ON u.id = f.unit_id
  LEFT JOIN (SELECT inquiry_id, table_source, inquiry_type, payment_plan_present FROM {{ref('fact_inquiry_stage')}}) i ON i.inquiry_id=f.inquiry_id and i.table_source=f.table_source
- GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+ GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 ),
 
 fx_financials as (
@@ -189,6 +199,8 @@ SELECT
   f.table_source,
   f.length_of_stay,
   f.days_before_arrival,
+  f.booked_days,
+  f.flag,
   f.currency_code,
   sum(nvl(f.str_booked,0)) as str_booked,
   0 as str_cancelled,
@@ -204,7 +216,7 @@ FROM {{ref('dim_unit_calendar_daily')}} uc
 LEFT JOIN (SELECT id, corporate_sales_booking, updated_at FROM {{source('flatbook','units')}}) u ON u.id = uc.unit_id
 LEFT JOIN fx_revenue f ON f.unit_id = uc.unit_id and to_date(f.date::date) = to_date(uc.date::date)
 WHERE f.date is not null
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 ),
 
 agg_revenue as
@@ -218,6 +230,8 @@ SELECT
   f.table_source                                          as table_source,
   f.length_of_stay                                        as length_of_stay,
   f.days_before_arrival                                   as days_before_arrival,
+  f.booked_days                                           as booked_days,
+  f.flag                                                  as flag,
   nvl((f.str_booked * coalesce(c.us_exchange_rate,1)),0)  as str_booked,
   0                                                       as str_cancelled,
   0                                                       as str_cancellation,
@@ -241,6 +255,8 @@ SELECT
   u.table_source                                  as table_source,
   u.length_of_stay                                as length_of_stay,
   u.days_before_arrival                           as days_before_arrival,
+  u.booked_days                                   as booked_days,
+  u.flag                                          as flag,
   0                                               as str_booked,
   nvl(u.str_cancelled,0)                          as str_cancelled,
   0                                               as str_cancellation,
@@ -263,6 +279,8 @@ SELECT
   u.table_source                                  as table_source,
   u.length_of_stay                                as length_of_stay,
   u.days_before_arrival                           as days_before_arrival,
+  u.booked_days                                   as booked_days,
+  u.flag                                          as flag,
   0                                               as str_booked,
   0                                               as str_cancelled,
   nvl(u.str_cancelled,0)                          as str_cancellation,
@@ -284,6 +302,7 @@ SELECT
   table_source,
   length_of_stay,
   days_before_arrival,
+  booked_days,
   sum(str_booked) as str_booked,
   sum(str_cancelled) as str_cancelled,
   sum(str_cancellation) as str_cancellation,
@@ -293,6 +312,6 @@ SELECT
   sum(booked_rev) as booked_rev,
   sum(cancelled_rev) as cancelled_rev,
   sum(cancellation_rev) as cancellation_rev
--- ,sum(total_rev) as total_rev
+  ,substring(flag, charindex(':',flag,1)+1, length(flag)) as inquiry_details
 FROM agg_revenue
-GROUP BY 1, 2, 3, 4, 5, 6, 7
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 18

@@ -52,6 +52,7 @@ SELECT
   i.inquiry_flag,
   i.is_relocation,
   i.is_modified,
+  i.booked_days,
   min(r.booked_at) over (partition by i.parent_inquiry_id, r.table_source order by i.rn) as min_booked_at,
   (max(i.cancelled_date) over (partition by i.parent_inquiry_id, r.table_source order by i.rn))::date as max_cancelled_date
 FROM fact_revenue r
@@ -227,6 +228,7 @@ SELECT
  f.charge_local_sum,
  f.max_cancelled_date::date as cancelled_date_final,
  f.min_booked_at::date as booked_date_min,
+ f.booked_days,
  f.inq_level,
  f.is_cancelled,
  f.activity_dt::date as activity_dt,
@@ -263,6 +265,7 @@ SELECT
  f.charge_local_sum,
  f.max_cancelled_date::date as cancelled_date_final,
  f.min_booked_at::date as booked_date_min,
+ f.booked_days,
  f.inq_level,
  f.is_cancelled,
  f.activity_dt::date as activity_dt,
