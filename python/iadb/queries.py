@@ -432,7 +432,7 @@ def airbnb_monthly_performance(**configurations: str) -> str:
             AND daily_properties.max_guests <= (daily_properties.bedrooms*2 + 2)
             AND daily_properties.country IS NOT NULL
             AND monthly_performance.occupancy_rate BETWEEN 0.25 AND 0.9
-          ORDER BY property_id, month_date;
+          ORDER BY property_id, reporting_month;
     """
     return sql
 
