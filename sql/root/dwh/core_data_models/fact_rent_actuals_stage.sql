@@ -195,6 +195,7 @@ r.unit_id as netsuite_unit_id
       WHEN r.city ilike '%(old)%' THEN replace(r.city, '(old) ', '')
       WHEN r.city = 'New York' THEN 'New York City'
       WHEN r.city = 'Washington' THEN 'Washington D.C.'
+      WHEN (r.city = 'Hospitalité Montreal' or r.city = 'Hospitalite Montreal') Then 'Montreal'
       WHEN r.city ilike '%Hospitalité%' THEN replace(replace(r.city, 'Hospitalité ', ''), 'é', 'e')
       WHEN (r.city ilike '%Warehouse - ROM%' OR r.city ilike 'Italy' OR r.city ilike 'Roma' ) THEN 'Rome'
       WHEN r.city ilike '%Warehouse - MIA%' THEN 'Miami'
@@ -226,12 +227,41 @@ END AS CITY
 ,r.bill_period_id
 ,r.bill_period
 ,r.expense_recognition_period_id
-,r.expense_recognition_period
+--This hardcoding is for Palm spring Unit rent, need to change once we have MEMO/Description fixed in NetSuite
+,CASE WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 1
+    THEN 'Sep 2021' 
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 2
+    THEN 'Oct 2021'
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 3
+    THEN 'Nov 2021'
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 4
+    THEN 'Dec 2021'
+   ELSE r.expense_recognition_period END AS expense_recognition_period
+--,r.expense_recognition_period
 ,r.bill_date
-,r.expense_recognition_date
+,CASE WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 1
+    THEN '2021-09-01' 
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 2
+    THEN '2021-10-01'
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 3
+    THEN '2021-11-01'
+   WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 4
+    THEN '2021-12-01'
+   ELSE r.expense_recognition_date END AS expense_recognition_date
+--,r.expense_recognition_date
 ,r.bill_payment_date
-,r.currency
-,r.actual_amount
+--This hardcoding is due to wrong currency for few DUBAI units, need to remove once fixed in NetSuite
+,CASE WHEN (r.city ilike '%Dubai%'  OR  r.city = 'UAE' OR r.city ilike '%Warehouse - DXB%' OR r.city = 'Dubai' OR CITY = 'Dubai' OR building_ref = 'DXB - ALFA') AND r.currency = 'USD'
+      THEN 'AED'
+ ELSE r.currency END AS currency
+--,r.currency
+--This hardcoding is due to wrong currency for few DUBAI units, need to remove once fixed in NetSuite
+,CASE WHEN (r.city ilike '%Dubai%'  OR  r.city = 'UAE' OR r.city ilike '%Warehouse - DXB%' OR r.city = 'Dubai' OR CITY = 'Dubai' OR building_ref = 'DXB - ALFA') AND r.currency = 'USD'
+      THEN r.actual_amount * .27
+      WHEN r.location_name = 'USA : Dubai (TEMPORARY - US)'
+      THEN r.actual_amount * .27
+ ELSE r.actual_amount END AS actual_amount
+--,r.actual_amount
 ,r.actual_amount_local
 ,CASE WHEN to_date(bill_date) < to_date(expense_recognition_date) THEN 'TRUE'
       ELSE 'FALSE' END AS IS_PREPAID

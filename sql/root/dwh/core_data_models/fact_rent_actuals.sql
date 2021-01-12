@@ -471,6 +471,6 @@ select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_uni
 ,r.due_date
 ,r.date_synced 
 from final_rents r
- left join rent_ratio rr ON to_varchar(r.SONDER_BUILDING_ID) = to_varchar(rr.building_ref)
+ left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) OR to_varchar(r.building_ref) = to_varchar(rr.building_ref)
  WHERE r.unit_type = 'Building'
  

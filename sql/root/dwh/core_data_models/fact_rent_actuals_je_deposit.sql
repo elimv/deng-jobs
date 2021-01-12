@@ -57,8 +57,8 @@ r.netsuite_unit_id
    --   THEN r.bill_payment_date 
       ELSE r.bill_date END as new_expense_recognition_date
 ,monthname(new_expense_recognition_date)||' '||year(new_expense_recognition_date) as new_expense_recognition_period
-,CASE WHEN ((r.memo like '% AP %') OR (r.memo is NULL and UPPER(r.description) like 'VEN%' ) OR (lower(r.memo) like '%reclass%' and r.actual_amount_local > 0 )
-           OR (r.memo is NULL and r.description like '% AP %' )	OR (r.memo is NULL AND lower(r.description) like '%reclass%' and r.actual_amount_local > 0 ))
+,CASE WHEN (r.memo like '% AP %' OR r.memo like '%AP Reclass%' OR (r.memo is NULL and UPPER(r.description) like 'VEN%' ) OR ((lower(r.memo) like '%reclass%' AND NOT (r.memo like '%AP Reclass%')) and r.actual_amount_local > 0  )
+            OR (r.memo is NULL and r.description like '% AP %' )	OR (r.memo is NULL AND lower(r.description) like '%reclass%' and r.actual_amount_local > 0 ))
       THEN 'Cash'
       ELSE 'Non-Cash' END AS cash_effect
 ,r.due_date
@@ -122,12 +122,14 @@ r.netsuite_unit_id
 ,r.bill_date
 ,r.bill_period
 -- This is to handle 2020 Journal entry
-,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+--,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+,CASE WHEN r.bill_period in ('Dec 2019','Jan 2020','Feb 2020','Mar 2020','Apr 2020','May 2020','Jun 2020','Jul 2020','Aug 2020','Sep 2020','Oct 2020','Nov 2020')
       THEN COALESCE(COALESCE(j.acc_expense_recognition_date,r.new_expense_recognition_date),r.bill_date) 
       ELSE COALESCE(r.new_expense_recognition_date,r.bill_date)
       END AS expense_recognition_date
 ,monthname(expense_recognition_date)||' '||year(expense_recognition_date) as expense_recognition_period
-,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+--,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+ ,CASE WHEN r.bill_period in ('Dec 2019','Jan 2020','Feb 2020','Mar 2020','Apr 2020','May 2020','Jun 2020','Jul 2020','Aug 2020','Sep 2020','Oct 2020','Nov 2020')
       THEN COALESCE(j.cash_effect,'Non-Cash') 
       ELSE COALESCE(r.cash_effect,'Non-Cash') 
       END AS cash_effect
@@ -225,18 +227,22 @@ r.netsuite_unit_id
 ,r.location_name
 ,r.account_number
 ,r.account_description
+,r.currency
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_date
+,r.bill_period
+,r.expense_recognition_date
+,r.expense_recognition_period
+,r.actual_amount
+,r.actual_amount_local
 ,r.contract_start_date
 ,r.contract_end_date
 ,r.payment_structure_id
 ,r.payment_structure_start_date
 ,r.payment_structure_end_date
-,r.payment_cycle_name
-,r.document_number
-,r.transaction_id
-,r.transaction_line_id
-,r.currency
-,r.actual_amount
-,r.actual_amount_local
 ,r.transaction_type
 ,r.status
 ,r.rent_type
@@ -246,10 +252,6 @@ r.netsuite_unit_id
 ,r.is_reversal
 ,r.memo
 ,r.description
-,r.bill_date
-,r.bill_period
-,r.expense_recognition_date
-,r.expense_recognition_period
 ,r.cash_effect
 ,r.due_date
 ,r.date_synced 
@@ -268,20 +270,24 @@ select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_uni
 ,r.location_name
 ,r.account_number
 ,r.account_description
+,r.currency
+,r.payment_cycle_name
+,r.document_number
+,r.transaction_id
+,r.transaction_line_id
+,r.bill_date
+,r.bill_period
+,r.expense_recognition_date
+,r.expense_recognition_period
+,CASE WHEN r.actual_amount = 0 THEN 0
+    ELSE r.actual_amount*COALESCE(rr.rent_ratio,1) END AS actual_amount
+,CASE WHEN r.actual_amount_local = 0 THEN 0
+    ELSE r.actual_amount_local*COALESCE(rr.rent_ratio,1)END AS actual_amount_local
 ,r.contract_start_date
 ,r.contract_end_date
 ,r.payment_structure_id
 ,r.payment_structure_start_date
 ,r.payment_structure_end_date
-,r.payment_cycle_name
-,r.document_number
-,r.transaction_id
-,r.transaction_line_id
-,r.currency
-,CASE WHEN r.actual_amount = 0 THEN 0
-    ELSE r.actual_amount*COALESCE(rr.rent_ratio,1) END AS actual_amount
-,CASE WHEN r.actual_amount_local = 0 THEN 0
-    ELSE r.actual_amount_local*COALESCE(rr.rent_ratio,1)END AS actual_amount_local
 ,r.transaction_type
 ,r.status
 ,r.rent_type
@@ -291,15 +297,11 @@ select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_uni
 ,r.is_reversal
 ,r.memo
 ,r.description
-,r.bill_date
-,r.bill_period
-,r.expense_recognition_date
-,r.expense_recognition_period
 ,r.cash_effect
 ,r.due_date
 ,r.date_synced 
 from final_rents r
-  left join rent_ratio rr ON to_varchar(r.SONDER_BUILDING_ID) = to_varchar(rr.building_ref)
+  left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) OR to_varchar(r.building_ref) = to_varchar(rr.building_ref)
  WHERE r.unit_type = 'Building'
  
 
