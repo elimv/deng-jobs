@@ -289,11 +289,11 @@ def grant_table_ownerships_to_role(**configurations: str) -> str:
     return sql
 
 
-@register_query("swap sonder performance tables")
+@register_query("swap tables")
 def swap_sonder_performance_tables(**configurations: str) -> str:
     sql = f"""
-    ALTER TABLE {configurations["database"]}.ia_forecasting.sonder_forecasting
-    SWAP WITH {configurations["database"]}.ia_forecasting.{configurations["table"]};
+    ALTER TABLE {configurations["database"]}.ia_forecasting.{configurations["destination_table"]}
+    SWAP WITH {configurations["database"]}.ia_forecasting.{configurations["source_table"]};
     """
     return sql
 
@@ -487,9 +487,9 @@ def airbnb_city_property_details(**configurations: str) -> str:
             LEFT JOIN sonder ON property.airbnb_property_id = sonder.property_id
           WHERE sonder.is_sonder IS NULL
               AND property.city = '{configurations['city']}'
-              AND property.property_id IS NOT NULL
-          QUALIFY ROW_NUMBER() OVER (PARTITION BY property.property_id ORDER BY property.report_date DESC) = 1
-          ORDER BY property.property_id, property.report_date DESC;
+              AND property.airbnb_property_id IS NOT NULL
+          QUALIFY ROW_NUMBER() OVER (PARTITION BY property.airbnb_property_id ORDER BY property.report_date DESC) = 1
+          ORDER BY property.airbnb_property_id, property.report_date DESC;
     """
     return sql
 
@@ -582,7 +582,7 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         airdna_neighborhood VARCHAR(512),
         lifetime_months_live NUMBER(38,0),
         minimum_stay FLOAT,
-        listing_type VARCHAR(512),
+        listing_type VARCHAR(512)
         );
     """
     return sql

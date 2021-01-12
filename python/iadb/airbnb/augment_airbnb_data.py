@@ -91,6 +91,7 @@ def augment_airbnb_data_for_city(
     :param city: Name of the city for which to augment airbnb data
     :return: An augmented, cleaned pandas dataframe
     """
+    logger.info("Augmenting Airbnb Data for city: %s", city)
     augmented_df = properties_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()

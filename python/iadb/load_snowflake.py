@@ -1,6 +1,7 @@
 import os
 from botocore.credentials import ReadOnlyCredentials
 from dengbase.aws.aws_hook import AwsHook
+from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.iadb.queries import get_query
@@ -25,6 +26,7 @@ def get_aws_credentials() -> ReadOnlyCredentials:
 def upload_s3_csv_to_snowflake(
     sonder_snowflake: SonderSnowflake, source: S3Location, table_name: str
 ) -> None:
+    logger.info("Uploading CSV from S3 to Snowflake: bucket=%s; key=%s", source.bucket, source.key)
     aws_credentials = get_aws_credentials()
     table_schema = {
         "database": os.environ["INVESTMENT_ANALYSIS_DATABASE"],
@@ -92,10 +94,13 @@ def drop_old_table(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
     sonder_snowflake.execute(drop_table_sql)
 
 
-def swap_tables(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
+def swap_tables(
+    sonder_snowflake: SonderSnowflake, source_table_name: str, destination_table_name: str
+) -> None:
     swap_tables_sql = get_query(
-        "swap sonder performance tables",
-        table=table_name,
+        "swap tables",
+        destination_table=destination_table_name,
+        source_table=source_table_name,
         database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
     )
     sonder_snowflake.execute(swap_tables_sql)

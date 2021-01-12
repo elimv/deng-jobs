@@ -182,7 +182,7 @@ def compute_airbnb_performance_for_city(
     :return: A pandas DataFrame containing prepared monthly performance for all catalogued airbnb properties
         in the city
     """
-    logger.info(f"Computing airbnb performance for city: {city}")
+    logger.info("Computing airbnb performance for city: %s", city)
 
     sonder_snowflake = utils.get_sonder_snowflake_connection()
     try:
