@@ -49,19 +49,24 @@ def main():
     sources = get_augmented_airbnb_city_performance_data_locations(results_manifest)
 
     sonder_snowflake = get_sonder_snowflake_connection()
-    table_name = "updated_airbnb_forecasting"
+    working_table_name = "updated_airbnb_forecasting"
+    final_table_name = "airbnb_forecasting"
     try:
         create_and_set_up_new_table(
             sonder_snowflake,
-            table_name=table_name,
+            table_name=working_table_name,
             create_table_query_name="create airbnb forecasting table",
         )
         for source in sources:
-            upload_s3_csv_to_snowflake(sonder_snowflake, source, table_name=table_name)
-        swap_tables(sonder_snowflake, table_name=table_name)
+            upload_s3_csv_to_snowflake(sonder_snowflake, source, table_name=working_table_name)
+        swap_tables(
+            sonder_snowflake,
+            source_table_name=working_table_name,
+            destination_table_name=final_table_name,
+        )
         create_view(sonder_snowflake, create_view_query_name="create airbnb performance view")
     finally:
-        drop_old_table(sonder_snowflake, table_name=table_name)
+        drop_old_table(sonder_snowflake, table_name=working_table_name)
         sonder_snowflake.close()
 
 

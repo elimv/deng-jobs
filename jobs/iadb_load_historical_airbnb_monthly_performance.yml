@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: iadb_load_historical_airbnb_monthly_performance
-    scheduler_interval: '0 2 1 * *' # run at 2am on second day of each month
+    scheduler_interval: '0 3 1 * *' # run at 3am on first day of each month
     description: "Load historical airbnb performance to IADB"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:

@@ -27,20 +27,25 @@ def get_source() -> S3Location:
 @click.command()
 def main():
     source = get_source()
-    table_name = "updated_sonder_forecasting"
+    working_table_name = "updated_sonder_forecasting"
+    final_table_name = "sonder_forecasting"
 
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
         create_and_set_up_new_table(
             sonder_snowflake,
-            table_name=table_name,
+            table_name=working_table_name,
             create_table_query_name="create sonder forecasting table",
         )
-        upload_s3_csv_to_snowflake(sonder_snowflake, source, table_name=table_name)
-        swap_tables(sonder_snowflake, table_name=table_name)
+        upload_s3_csv_to_snowflake(sonder_snowflake, source, table_name=working_table_name)
+        swap_tables(
+            sonder_snowflake,
+            source_table_name=working_table_name,
+            destination_table_name=final_table_name,
+        )
         create_view(sonder_snowflake, create_view_query_name="create sonder performance view")
     finally:
-        drop_old_table(sonder_snowflake, table_name=table_name)
+        drop_old_table(sonder_snowflake, table_name=working_table_name)
         sonder_snowflake.close()
 
 
