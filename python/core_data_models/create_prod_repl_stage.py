@@ -181,6 +181,9 @@ schema_names = [
         'schema_name': 'NETSUITE_MODELED'
     },
     {
+        'schema_name': 'BACKBONE_PUBLIC'
+    },
+    {
         'schema_name': 'UTILS'
     }
 ]

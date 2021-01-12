@@ -38,10 +38,6 @@ ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({}::date)"
 DROP_TABLE_SQL = "DROP TABLE {}"
 GRANT_SQL = "GRANT SELECT ON TABLE {} TO ROLE READONLY_GENERAL"
 
-RETENTION_CHECK_SQL = "SELECT COUNT(*) as RC_COUNT FROM {} WHERE DW_UPDATE_AT::date <= DATEADD(YEAR,-2,CURRENT_DATE)"
-RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE DW_UPDATE_AT::date <= DATEADD(YEAR,-2,CURRENT_DATE)"
-RETENTION_DELETE_SQL = "DELETE FROM {} WHERE DW_UPDATE_AT::date < DATEADD(YEAR,-2,CURRENT_DATE)"
-
 
 def _read_file(dir_path, file_name):
     with open("{}/{}".format(dir_path, file_name)) as f:
@@ -89,11 +85,9 @@ def _snowflake_insert_table_from_transform_query(table):
     DWH.execute(insert_sql_to_staging_sql)
     LOG.info("Inserted records... into staging table... " + staging_table)
 
-    delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table)
-    LOG.info("Deleting... UPDATED_AT = CURRENT_DATE records, if any from " + final_table + "... %s",
-             delete_current_date_sql)
-    DWH.execute(delete_current_date_sql)
-    LOG.info("Deleted records loaded today i.e. CURRENT_DATE from... " + final_table)
+    delete_final_table_sql = TRUNCATE_TABLE_SQL.format(final_table)
+    DWH.execute(delete_final_table_sql)
+    LOG.info("Deleted records from... " + final_table + str(execution_timestamp))
 
     insert_table_staging_to_final_sql = INSERT_TABLE_SQL.format(final_table, staging_table)
     LOG.info("Executing... %s", insert_table_staging_to_final_sql)
@@ -107,8 +101,8 @@ def _snowflake_insert_table_from_transform_query(table):
 
 table_names = [
     {
-        'primary_table': 'otb_dashboard_v2',
-        'clustering_key': 'stay_date, unit_id, snapshot_date'
+        'primary_table': 'otb_dashboard',
+        'clustering_key': 'snapshot_date, stay_date, unit_id'
     }
 ]
 
