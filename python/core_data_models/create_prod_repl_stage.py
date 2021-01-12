@@ -163,6 +163,9 @@ schema_names = [
         'schema_name': 'DASHBOARDS'
     },
     {
+        'schema_name': 'DASHBOARDS_STAGING'
+    },
+    {
         'schema_name': 'FLATBOOK'
     },
     {
