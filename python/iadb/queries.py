@@ -1,4 +1,5 @@
 import os
+from dengbase.logger import logger
 from typing import Callable, Dict
 
 QUERIES: Dict[str, Callable[..., str]] = {}
@@ -11,6 +12,7 @@ def get_query(query_name: str, **override_configurations: str) -> str:
     except KeyError as exc:
         raise ValueError(f"No query registered with the name '{query_name}'!") from exc
     configurations = {**base_configurations, **override_configurations}
+    logger.info("Getting query '%s' with configurations: %r", query_name, configurations)
     query = query_getter(**configurations)
     return query
 
