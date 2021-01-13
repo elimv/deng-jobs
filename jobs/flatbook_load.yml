@@ -20,7 +20,7 @@ dag:
         limit_memory: '8Gi'
         limit_cpu: '2000m'
     - task_name: core_data_model
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
       command: '/bin/bash -c "cd python/core_data_models && python create_snapshots.py"'
   execution_order:
