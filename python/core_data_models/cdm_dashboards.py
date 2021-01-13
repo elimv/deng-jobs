@@ -87,7 +87,7 @@ def _snowflake_insert_table_from_transform_query(table):
 
     delete_final_table_sql = TRUNCATE_TABLE_SQL.format(final_table)
     DWH.execute(delete_final_table_sql)
-    LOG.info("Deleted records from... " + final_table + str(execution_timestamp))
+    LOG.info("Deleted records from... " + final_table + " at... " + str(execution_timestamp))
 
     insert_table_staging_to_final_sql = INSERT_TABLE_SQL.format(final_table, staging_table)
     LOG.info("Executing... %s", insert_table_staging_to_final_sql)
