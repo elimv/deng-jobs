@@ -490,3 +490,10 @@ commit;
 create index idx_cc_c_70_ucid_unit on rm_platform.competitive_calendars_city_70 (sonder_ucid, unit_id) ;
 create index idx_cc_c_70_target_unit on rm_platform.competitive_calendars_city_70 (target_date, unit_id);
 commit;
+
+drop table rm_platform.competitive_calendars_city_71;
+create table rm_platform.competitive_calendars_city_71 as (select * from rm_platform.competitive_calendars where city_id = 71);
+commit;
+create index idx_cc_c_71_ucid_unit on rm_platform.competitive_calendars_city_71 (sonder_ucid, unit_id) ;
+create index idx_cc_c_71_target_unit on rm_platform.competitive_calendars_city_71 (target_date, unit_id);
+commit;
