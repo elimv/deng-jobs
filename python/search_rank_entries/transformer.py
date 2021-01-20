@@ -1,22 +1,25 @@
 import os
-from . import constants
 import pandas as pd
 from dengbase.sonder_snowflake import SonderSnowflake
-from urllib.parse import urlparse, parse_qs
 from re import search
+from urllib.parse import parse_qs, urlparse
 
-#PROD = setl.db_controller.get_db_controller('prod', verbose_logging=False)
+from . import constants
 
-PROD = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                       password=os.environ['SNOWFLAKE_PASSWORD'],
-                       warehouse='prod_etl',
-                       account='yq44389.us-east-1',
-                       role='prod_writeread',
-                       database='prod_repl',
-                       schema='importio')
+# PROD = setl.db_controller.get_db_controller('prod', verbose_logging=False)
 
-#PROD = setl.snow_controller.get_snow_controller('prod_etl', 'production')
-#PROD.get_engine()
+PROD = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="prod_etl",
+    account="yq44389.us-east-1",
+    role="prod_writeread",
+    database="prod_repl",
+    schema="importio",
+)
+
+# PROD = setl.snow_controller.get_snow_controller('prod_etl', 'production')
+# PROD.get_engine()
 
 homeaway_query = """
         SELECT id AS unit_id, homeaway_nbr::text AS channel_listing_id
@@ -31,17 +34,19 @@ def homeaway(raw_df):
     units_df = units_df.set_index("channel_listing_id")
 
     output_df = pd.DataFrame(index=raw_df.index)
-    output_df["channel_listing_id"] = raw_df["AdName_link"] \
-        .apply(lambda z: z.split("/")[-1].replace("p", ""))
+    output_df["channel_listing_id"] = raw_df["AdName_link"].apply(
+        lambda z: z.split("/")[-1].replace("p", "")
+    )
 
     output_df = output_df.join(units_df, on="channel_listing_id", how="left")
 
-    output_df["city"] = raw_df["url"] \
-        .apply(lambda z: urlparse(z).path.split("/")[2].split(":")[-1]) \
+    output_df["city"] = (
+        raw_df["url"]
+        .apply(lambda z: urlparse(z).path.split("/")[2].split(":")[-1])
         .apply(lambda z: constants.HOMEAWAY_CITIES[int(z)])
+    )
 
-    output_df["page"] = raw_df["url"] \
-        .apply(lambda z: int(z.split(":")[-1]))
+    output_df["page"] = raw_df["url"].apply(lambda z: int(z.split(":")[-1]))
 
     output_df["channel"] = "homeaway"
     output_df["observation_date"] = _observation_date()
@@ -56,11 +61,13 @@ def homeaway(raw_df):
 
 
 def trip_advisor(raw_df):
-    units_df = PROD.query_to_df("""
+    units_df = PROD.query_to_df(
+        """
         SELECT id AS unit_id, ad_name
         FROM flatbook.units
         WHERE live = true
-    """)
+    """
+    )
     units_df.columns = map(str.lower, units_df.columns)
     units_df = units_df.set_index("ad_name")
 
@@ -72,13 +79,17 @@ def trip_advisor(raw_df):
     output_df["observation_date"] = _observation_date()
     output_df["brand"] = raw_df["AdName"].apply(_parse_brand)
 
-    output_df["page"] = raw_df["url"] \
-        .map(lambda name: int(search(".+Reviews-oa([0-9]+).+", name).group(1))) \
+    output_df["page"] = (
+        raw_df["url"]
+        .map(lambda name: int(search(".+Reviews-oa([0-9]+).+", name).group(1)))
         .map(lambda offset: divmod(offset, 50)[0] + 1)
+    )
 
-    output_df["city"] = raw_df["url"] \
-        .map(lambda url: int(search(".+VacationRentals-g([0-9]+).+", url).group(1))) \
+    output_df["city"] = (
+        raw_df["url"]
+        .map(lambda url: int(search(".+VacationRentals-g([0-9]+).+", url).group(1)))
         .map(lambda city_id: constants.TRIP_ADVISOR_CITIES[city_id])
+    )
 
     output_df = _apply_rank(output_df)
 
@@ -87,7 +98,8 @@ def trip_advisor(raw_df):
 
 
 def expedia(raw_df):
-    units_df = PROD.query_to_df("""
+    units_df = PROD.query_to_df(
+        """
         SELECT b.id                      AS building_id,
                ud.building_ref_adj       AS building_ref,
                count(u.id)               AS num_units,
@@ -105,7 +117,8 @@ def expedia(raw_df):
                  5
         ORDER BY 4,
                  2
-    """)
+    """
+    )
     units_df.columns = map(str.lower, units_df.columns)
     units_df = units_df.set_index("channel_listing_id")
 
@@ -115,19 +128,23 @@ def expedia(raw_df):
     output_df["observation_date"] = _observation_date()
     output_df["brand"] = raw_df["AdName"].apply(_parse_brand)
 
-    output_df["channel_listing_id"] = raw_df["AdText_link"] \
-        .map(lambda url: urlparse(url).path.__str__()) \
-        .map(lambda path: path.split(".")) \
+    output_df["channel_listing_id"] = (
+        raw_df["AdText_link"]
+        .map(lambda url: urlparse(url).path.__str__())
+        .map(lambda path: path.split("."))
         .map(lambda hotel_ids: hotel_ids[1][1:] if len(hotel_ids) > 1 else None)
+    )
 
     output_df = output_df.join(units_df, on="channel_listing_id", how="left")
 
     # output_df["page"] = raw_df["url"] \
     #     .map(lambda url: int(parse_qs(urlparse(url).query)["page"][0]))
 
-    output_df["city"] = raw_df["url"] \
-        .map(lambda url: int(parse_qs(urlparse(url).query)["regionId"][0])) \
+    output_df["city"] = (
+        raw_df["url"]
+        .map(lambda url: int(parse_qs(urlparse(url).query)["regionId"][0]))
         .map(lambda region_id: constants.EXPEDIA_CITIES[region_id])
+    )
 
     output_df = _apply_rank(output_df)
 
@@ -138,11 +155,13 @@ def expedia(raw_df):
 
 
 def airbnb(raw_df):
-    units_df = PROD.query_to_df("""
+    units_df = PROD.query_to_df(
+        """
         SELECT id AS unit_id, airbnb_id::text AS channel_listing_id
         FROM flatbook.units
         WHERE live = true AND airbnb_id IS NOT NULL
-    """)
+    """
+    )
     units_df.columns = map(str.lower, units_df.columns)
     units_df = units_df.set_index("channel_listing_id")
 
@@ -151,18 +170,23 @@ def airbnb(raw_df):
     output_df["channel"] = "airbnb"
     output_df["observation_date"] = _observation_date()
 
-    output_df["channel_listing_id"] = raw_df["AdName_link"] \
-        .map(lambda url: urlparse(url).path.split("/")[-1])
+    output_df["channel_listing_id"] = raw_df["AdName_link"].map(
+        lambda url: urlparse(url).path.split("/")[-1]
+    )
 
     output_df = output_df.join(units_df, on="channel_listing_id", how="left")
 
-    output_df["city"] = raw_df["url"] \
-        .map(lambda url: urlparse(url).path.split("/")[2]) \
+    output_df["city"] = (
+        raw_df["url"]
+        .map(lambda url: urlparse(url).path.split("/")[2])
         .map(lambda city: constants.AIRBNB_CITIES[city])
+    )
 
-    output_df["page"] = raw_df["url"] \
-        .map(lambda url: parse_qs(urlparse(url).query)["section_offset"][0]) \
+    output_df["page"] = (
+        raw_df["url"]
+        .map(lambda url: parse_qs(urlparse(url).query)["section_offset"][0])
         .map(lambda offset: int(offset) + 1)
+    )
 
     output_df["brand"] = raw_df["AdName"].apply(_parse_brand)
     output_df = _apply_rank(output_df)
@@ -174,7 +198,8 @@ def airbnb(raw_df):
 
 
 def bookingcom(raw_df):
-    units_df = PROD.query_to_df("""
+    units_df = PROD.query_to_df(
+        """
         SELECT b.id                      AS building_id,
                ud.building_ref_adj       AS building_ref,
                count(u.id)               AS num_units,
@@ -192,7 +217,8 @@ def bookingcom(raw_df):
                  5
         ORDER BY 4,
                  2
-    """)
+    """
+    )
     units_df.columns = map(str.lower, units_df.columns)
     units_df = units_df.set_index("channel_listing_id")
     output_df = pd.DataFrame(index=raw_df.index)
@@ -204,13 +230,17 @@ def bookingcom(raw_df):
 
     output_df["brand"] = raw_df["AdName"].apply(_parse_brand)
 
-    output_df["page"] = raw_df["url"] \
-        .map(lambda url: int(search(".+offset=([0-9]+)", url).group(1))) \
+    output_df["page"] = (
+        raw_df["url"]
+        .map(lambda url: int(search(".+offset=([0-9]+)", url).group(1)))
         .map(lambda offset: divmod(offset, 15)[0] + 1)
+    )
 
-    output_df["city"] = raw_df["url"] \
-        .map(lambda url: search(".+dest_id=([-,0-9]+).+", url).group(1)) \
+    output_df["city"] = (
+        raw_df["url"]
+        .map(lambda url: search(".+dest_id=([-,0-9]+).+", url).group(1))
         .map(lambda dest_id: constants.BOOKINGCOM_CITIES[dest_id])
+    )
 
     output_df = _apply_rank(output_df)
 
@@ -234,10 +264,7 @@ def _parse_brand(ad_name):
 # dataframe has a 'city' column
 def _apply_rank(df):
     df["rownum"] = range(df.shape[0])
-    df["rank"] = df.reset_index() \
-        .groupby("city")["rownum"] \
-        .rank() \
-        .map(int)
+    df["rank"] = df.reset_index().groupby("city")["rownum"].rank().map(int)
     return df.drop(["rownum"], axis="columns")
 
 

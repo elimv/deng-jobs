@@ -1,0 +1,40 @@
+version: 2
+
+models:
+
+  - name: wpr_expected_metrics_building
+    description: flatbook consolidated metrics for weekly performance report
+
+    columns:
+        - name: markets
+          description: city of the hotel
+
+        - name: classes
+          description: type of hotel category
+
+        - name: snapshot_date
+          description: as of this date
+
+        - name: str_total_available_rooms
+          description: available rooms
+
+        - name: str_booked_nights
+          description: booked nights
+
+        - name: str_revenue
+          description: revenue
+
+        - name: census_prop_count
+          description:  count of hotel properties
+
+        - name: census_room_count
+          description: count of rooms
+
+        - name: rooms_occ
+          description: room occupancy percentage
+
+        - name: rooms_adr_lc
+          description: room average daily rate local currency
+
+        - name: rooms_revpar_lc
+          description: room revenue per available room local currency

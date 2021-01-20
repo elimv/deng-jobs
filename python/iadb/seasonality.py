@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from collections import defaultdict
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Any, Dict, List, Tuple, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from python.iadb import queries
 

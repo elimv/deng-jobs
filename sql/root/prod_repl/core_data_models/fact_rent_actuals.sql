@@ -134,7 +134,8 @@ rent_actuals AS
 ,r.description
 ,r.due_date
 ,r.date_synced 
-  FROM {{ref('fact_rent_actuals_stage')}}  r
+FROM {{ref('fact_rent_actuals_stage')}}  r
+--  FROM DWH.CDM_UE_SANDBOX.fact_rent_actuals_stage r
     WHERE transaction_type in ('Bill','Bill Credit')
     and r.is_reversal = 'No'
     AND r.TRANSACTION_LINE_ID != 0
@@ -371,10 +372,8 @@ SELECT  d.building_id as netsuite_building_id
   FROM {{ref('dim_unit')}} d
   LEFT JOIN {{source('netsuite','entity')}} e ON e.sonder_unit_id = to_varchar(d.id)
   LEFT JOIN total_bedcount t ON t.building_id = d.building_id
-WHERE d.building_ref in (
-      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
-AND  d.internal_ref not in (
-      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
+  WHERE d.building_ref <> d.internal_ref
+
 )
 
 
@@ -419,7 +418,10 @@ SELECT DISTINCT r.netsuite_unit_id
 ,r.description
 ,r.due_date
 ,r.date_synced 
- from final_rents r WHERE (r.unit_type <> 'Building' or r.unit_type IS NULL)
+ from final_rents r WHERE r.unit_type in ('Unit','Office','Warehouse')
+ --Handle NULL SONDER UNIT ID in case of no NETSUITE UNIT ID passed only for Series F audit
+ OR (r.unit_type = 'NA' AND not (r.document_number like any ('NOL - ESPL427%','AUS - WHIT2060 - BLDG%','ROM - MORO2%','HOU - WATE2801%','DUB - HANO6%','SFO - CHAN185 - BLDG%')))
+ 
 
 UNION ALL 
 
@@ -471,6 +473,17 @@ select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_uni
 ,r.due_date
 ,r.date_synced 
 from final_rents r
- left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) OR to_varchar(r.building_ref) = to_varchar(rr.building_ref)
- WHERE r.unit_type = 'Building'
+ left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) 
+ --Handle NULL SONDER UNIT ID in case of no NETSUITE UNIT ID passed only for Series F audit
+ OR (CASE WHEN to_varchar(r.building_ref) = 'SFO - FULL1000' then 'SFO - FULT1000' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'AUS - WHIT2060 - BLDG%') then 'AUS - WHIT2060' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'NOL - ESPL427%') then 'NOL - ESPL427' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'ROM - MORO2%') then 'ROM - MORO2' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'HOU - WATE2801%') then 'HOU - WATE2801' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'DUB - HANO6%') then 'DUB - HANO6' = to_varchar(rr.building_ref)
+     WHEN (r.unit_type = 'NA'  AND r.document_number like 'SFO - CHAN185 - BLDG%') then 'SFO - CHAN185' = to_varchar(rr.building_ref)
+     else to_varchar(r.building_ref)  = to_varchar(rr.building_ref)
+     END )
+ WHERE r.unit_type in ('Building','Floor')
+ OR (r.unit_type = 'NA' AND r.document_number like any ('NOL - ESPL427%','AUS - WHIT2060 - BLDG%','ROM - MORO2%','HOU - WATE2801%','DUB - HANO6%','SFO - CHAN185 - BLDG%'))
  

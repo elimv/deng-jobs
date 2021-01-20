@@ -237,7 +237,6 @@ END AS CITY
    WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 4
     THEN 'Dec 2021'
    ELSE r.expense_recognition_period END AS expense_recognition_period
---,r.expense_recognition_period
 ,r.bill_date
 ,CASE WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 1
     THEN '2021-09-01' 
@@ -248,20 +247,17 @@ END AS CITY
    WHEN r.document_number = 'PSP - E - PALM333 - BLDG_PREPAID_RENT' and r.transaction_line_id = 4
     THEN '2021-12-01'
    ELSE r.expense_recognition_date END AS expense_recognition_date
---,r.expense_recognition_date
 ,r.bill_payment_date
 --This hardcoding is due to wrong currency for few DUBAI units, need to remove once fixed in NetSuite
 ,CASE WHEN (r.city ilike '%Dubai%'  OR  r.city = 'UAE' OR r.city ilike '%Warehouse - DXB%' OR r.city = 'Dubai' OR CITY = 'Dubai' OR building_ref = 'DXB - ALFA') AND r.currency = 'USD'
       THEN 'AED'
  ELSE r.currency END AS currency
---,r.currency
 --This hardcoding is due to wrong currency for few DUBAI units, need to remove once fixed in NetSuite
 ,CASE WHEN (r.city ilike '%Dubai%'  OR  r.city = 'UAE' OR r.city ilike '%Warehouse - DXB%' OR r.city = 'Dubai' OR CITY = 'Dubai' OR building_ref = 'DXB - ALFA') AND r.currency = 'USD'
       THEN r.actual_amount * .27
       WHEN r.location_name = 'USA : Dubai (TEMPORARY - US)'
       THEN r.actual_amount * .27
  ELSE r.actual_amount END AS actual_amount
---,r.actual_amount
 ,r.actual_amount_local
 ,CASE WHEN to_date(bill_date) < to_date(expense_recognition_date) THEN 'TRUE'
       ELSE 'FALSE' END AS IS_PREPAID
@@ -275,7 +271,9 @@ END AS CITY
 ,CASE WHEN (upper(r.document_number) LIKE '%\\_TERM%' escape '\\')  THEN 'Terminated' 
       WHEN (upper(r.internal_ref) LIKE '%SNDROFF%')  THEN 'Office' 
       WHEN (upper(r.internal_ref) LIKE '%SNDRWH%')  THEN 'Warehouse' 
-      WHEN (upper(r.internal_ref) LIKE '%BLDG%')  THEN 'Building' 
+      WHEN (upper(r.internal_ref) LIKE '%BLDG%')  THEN 'Building'
+      WHEN (upper(r.internal_ref) LIKE ANY ('%FLR%','%COMM%','%VALET%','NOL - ESPL427 - 100')) THEN 'Floor'  
+      WHEN (r.internal_ref IS  NULL)  THEN 'NA' 
       ELSE 'Unit' END AS unit_type
 ,CASE WHEN UPPER(unit_type) = 'UNIT' AND LOWER(internal_ref) not like '%flr%' THEN r.sonder_unit_id
      ELSE NULL END AS sonder_unit_id

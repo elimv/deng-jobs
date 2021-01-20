@@ -1,21 +1,26 @@
-from dengbase.util import os
 from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import os
 
-DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='DATA',
-                      database='dwh',
-                      schema='demand360')
+DWH = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="DATA",
+    database="dwh",
+    schema="demand360",
+)
 
 print("starting to update date format in DWH.DEMAND360.CAPACITY")
 print("creating temp table with formatted date ...")
-DWH.execute("""
+DWH.execute(
+    """
     create or replace table dwh.staging.capacity_temp as
     (select * from dwh.demand360.capacity where 1=0);
-        """)
-DWH.execute("""
+        """
+)
+DWH.execute(
+    """
     insert into dwh.staging.capacity_temp
     (   select
             property_id,
@@ -47,15 +52,19 @@ DWH.execute("""
 
         ) )
         where rn =1
-    );""")
+    );"""
+)
 
 print("deleting records from DWH.DEMAND360.CAPACITY")
-DWH.execute("""
+DWH.execute(
+    """
     delete from dwh.demand360.capacity where 1=1;
-        """)
+        """
+)
 
 print("inserting records from temp table to DWH.DEMAND360.CAPACITY")
-DWH.execute("""
+DWH.execute(
+    """
     insert into dwh.demand360.capacity
     (select
         property_id,
@@ -65,11 +74,14 @@ DWH.execute("""
         file_ref_datetime_str,
         dw_load_date
      from dwh.staging.capacity_temp);
-        """)
+        """
+)
 print("inserted formatted records into DWH.DEMAND360.CAPACITY")
 
 print("deleting temp table")
-DWH.execute("""
+DWH.execute(
+    """
     delete from dwh.staging.capacity_temp where 1=1;
-        """)
+        """
+)
 print("completed updating DWH.DEMAND360.CAPACITY")

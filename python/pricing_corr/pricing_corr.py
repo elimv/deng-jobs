@@ -11,19 +11,20 @@ def _read_file(dir_path, file_name):
     return output
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     folder_name = str(sys.argv[1])
-    schema_path = os.path.join(os.path.dirname(__file__), 'query.sql')
-    dir_path = os.path.dirname(
-        os.path.realpath(__file__)) + "/" + "{}".format(folder_name)
+    schema_path = os.path.join(os.path.dirname(__file__), "query.sql")
+    dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "{}".format(folder_name)
     sql = _read_file(dir_path, schema_path)
-    DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                          password=os.environ['SNOWFLAKE_PASSWORD'],
-                          warehouse='PROD_ETL',
-                          account='yq44389.us-east-1',
-                          role='DATA',
-                          database='prod_repl',
-                          schema='dashboards')
+    DWH = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        warehouse="PROD_ETL",
+        account="yq44389.us-east-1",
+        role="DATA",
+        database="prod_repl",
+        schema="dashboards",
+    )
 
     today = date.today()
     formatted_today = today.strftime("%Y%m%d")

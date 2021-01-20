@@ -31,9 +31,95 @@ dag:
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type file_name"'
     - task_name: run_missing_markets
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type missing_markets"'
+    - task_name: null_value_count
+      task_type: great_expectations_task
+      connection_secret_key: prod/snowflake/dwh
+      failed_expectation_tolerence: 2
+      additional_connection_args:
+        query:
+          schema: airdna
+          warehouse: data
+          role: data
+      custom_sql: |
+        select c.property_id,
+        p.city,
+        c.price_usd  as PRICE_USD,
+        c.booked_date as BOOKED_DATE,
+        c.target_date,
+        c.report_date,
+        datediff(day, c.booked_date, c.target_date) as DBA,
+        datediff(day, c.booked_date, c.report_date) as RPT_LAG
+        from daily_calendars_new c
+        join daily_properties_new p on c.property_id = p.property_id
+        and c.report_date = p.report_date
+        where c.report_date = dateadd(day, -1, '{{ ds }}') and p.property_id like 'ab%';
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: PRICE_USD
+            mostly: 0.999
+        - expectation_type: expect_column_values_to_not_be_null
+          kwargs:
+            column: BOOKED_DATE
+            mostly: 0.9
+        - expectation_type: expect_column_values_to_be_between
+          priority: HIGH
+          kwargs:
+            column: DBA
+            min_value: 0
+            max_value: 1000
+            mostly: 0.99
+        - expectation_type: expect_column_values_to_be_between
+          priority: HIGH
+          kwargs:
+            column: RPT_LAG
+            min_value: 0
+            max_value: 1000
+            mostly: 0.9999
+    - task_name: row_count_check
+      task_type: great_expectations_task
+      connection_secret_key: prod/snowflake/dwh
+      failed_expectation_tolerence: 2
+      additional_connection_args:
+        query:
+          schema: airdna_monitoring
+          warehouse: data
+          role: data
+      custom_sql: |
+        select city,
+               record_count
+        from data_job_history
+        where file_type = 'calendar_snapshots' and report_date = '{{ ds }}';
+      sql_stores:
+        historical_mean:
+          return_type: list
+          query: |
+            with city_dates (
+                city,
+                end_date,
+                start_date
+            ) as
+            ( select city, max(report_date) as end_date, dateadd(week, -1, max(report_date)) as start_date
+            from dwh.airdna_monitoring.data_job_history where file_type = 'calendar_snapshots'
+            group by city
+            )
+            select c.city, cast(avg(c.record_count) as int) as mean
+            from dwh.airdna_monitoring.data_job_history c
+            join city_dates cd on cd.city = c.city and c.report_date < cd.end_date and c.report_date > cd.start_date
+            group by c.city
+      expectations:
+        - expectation_type: expect_column_val_in_range
+          kwargs:
+            key_column: city
+            column: record_count
+            lb_margin: 20
+            ub_margin: 20
+            value_set:
+              $PARAMETER: historical_mean
   execution_order:
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_properties_job
-    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_calendars_job
+    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_calendars_job >> null_value_count >> row_count_check
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_extended_properties
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_performance
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_historic_booking

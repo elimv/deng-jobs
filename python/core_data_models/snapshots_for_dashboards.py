@@ -1,22 +1,24 @@
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.util import Util
+import os
 from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
-import os
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
 
 LOG = Util.get_logger(__name__)
-aws_creds = AwsHook().get_credentials(region_name='us-east-1')
+aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
-dwh_db = str(os.getenv('DWH_DB'))
-db_name = str(os.getenv('PROD_REPL_DB'))
+dwh_db = str(os.getenv("DWH_DB"))
+db_name = str(os.getenv("PROD_REPL_DB"))
 schema_name = "CDM_SNAPSHOTS"
 staging_schema_name = "CDM_SNAPSHOTS_STAGING"
-S3_BUCKET = str(os.getenv('S3_BUCKET'))
+S3_BUCKET = str(os.getenv("S3_BUCKET"))
 S3_FOLDER_LVL1 = "core_data_models"
 S3_FOLDER_LVL2 = "snapshot_archival"
 
-CREATE_TABLE_SQL = "CREATE OR REPLACE TABLE {} AS SELECT *, CURRENT_DATE as DW_LOAD_DATE FROM {} WHERE 1=0"
+CREATE_TABLE_SQL = (
+    "CREATE OR REPLACE TABLE {} AS SELECT *, CURRENT_DATE as DW_LOAD_DATE FROM {} WHERE 1=0"
+)
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as DW_LOAD_DATE FROM {} "
@@ -26,19 +28,23 @@ COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
 DROP_TABLE_SQL = "DROP TABLE {}"
-RETENTION_CHECK_SQL = "SELECT COUNT(*) as RC_COUNT FROM {} WHERE DW_LOAD_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
+RETENTION_CHECK_SQL = (
+    "SELECT COUNT(*) as RC_COUNT FROM {} WHERE DW_LOAD_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
+)
 RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE DW_LOAD_DATE <= DATEADD(YEAR,-2,CURRENT_DATE)"
 RETENTION_DELETE_SQL = "DELETE FROM {} WHERE DW_LOAD_DATE < DATEADD(YEAR,-2,CURRENT_DATE)"
 GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE READONLY_GENERAL"
-#TO-DO 3: Identify additional clustering keys for each table
+# TO-DO 3: Identify additional clustering keys for each table
 
-DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='DATA',
-                      database=db_name,
-                      schema=schema_name)
+DWH = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="DATA",
+    database=db_name,
+    schema=schema_name,
+)
 
 
 def _read_file(dir_path, file_name):
@@ -48,42 +54,46 @@ def _read_file(dir_path, file_name):
 
 
 def _grant_role_on_schema():
-    LOG.info("Grant roles... " )
+    LOG.info("Grant roles... ")
     DWH.execute(GRANT_SQL_RO_GENERAL.format(db_name, schema_name))
     LOG.info("Completed role grant... " + db_name + "." + schema_name)
 
 
-def _table_update_operations (table):
+def _table_update_operations(table):
     primary_table_name = table
-    snapshot_table_name = primary_table_name + '_SNAPSHOTS'
-    primary_table = db_name + "." + 'DASHBOARDS' + "." + primary_table_name
+    snapshot_table_name = primary_table_name + "_SNAPSHOTS"
+    primary_table = db_name + "." + "DASHBOARDS" + "." + primary_table_name
     staging_table = db_name + "." + staging_schema_name + "." + snapshot_table_name
     final_table = db_name + "." + schema_name + "." + snapshot_table_name
     LOG.info("Working on " + final_table)
 
     truncate_table_sql = TRUNCATE_TABLE_SQL.format(staging_table)
-    LOG.info("Executing... %s", truncate_table_sql )
+    LOG.info("Executing... %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
     LOG.info("Truncated... staging table")
 
     insert_table_primary_to_staging_sql = INSERT_TABLE_SQL.format(staging_table, primary_table)
     LOG.info("Executing... %s", insert_table_primary_to_staging_sql)
     DWH.execute(insert_table_primary_to_staging_sql)
-    LOG.info("Inserted records... into staging table... " + staging_table + " from " + primary_table)
+    LOG.info(
+        "Inserted records... into staging table... " + staging_table + " from " + primary_table
+    )
 
     delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table)
-    LOG.info("Deleting... CURRENT_DATE snapshot from " + final_table + "... %s", delete_current_date_sql)
+    LOG.info(
+        "Deleting... CURRENT_DATE snapshot from " + final_table + "... %s", delete_current_date_sql
+    )
     DWH.execute(delete_current_date_sql)
     LOG.info("Deleted CURRENT_DATE snapshot from " + final_table)
 
     insert_table_staging_to_final_sql = INSERT_QUERY_SQL.format(final_table, staging_table)
-    LOG.info("Executing... %s", insert_table_staging_to_final_sql )
+    LOG.info("Executing... %s", insert_table_staging_to_final_sql)
     DWH.execute(insert_table_staging_to_final_sql)
     LOG.info("Final table " + final_table + " updated... " + str(execution_timestamp))
 
     rec_count = DWH.ret_query(COUNT_RECORDS_SQL.format(staging_table))
-    activity_type = 'WPR_DASHBOARD: TABLE_INSERT - ' + final_table
-    DWH.execute(JOB_TRACKING.format(dwh_db, final_table, rec_count[0]['RC_COUNT'], activity_type))
+    activity_type = "WPR_DASHBOARD: TABLE_INSERT - " + final_table
+    DWH.execute(JOB_TRACKING.format(dwh_db, final_table, rec_count[0]["RC_COUNT"], activity_type))
     LOG.info("Table updates noted...  " + str(dwh_db) + ".DATA_JOB_MONITORING.DASHBOARDS")
 
     LOG.info("Executing... %s", truncate_table_sql)
@@ -91,10 +101,10 @@ def _table_update_operations (table):
     LOG.info("Truncated... staging table")
 
 
-def _add_cluster_to_table (table, column):
+def _add_cluster_to_table(table, column):
     table_name = table
     cluster_columns = column
-    clustered_table = db_name + "." + schema_name + "." + table_name + '_SNAPSHOTS'
+    clustered_table = db_name + "." + schema_name + "." + table_name + "_SNAPSHOTS"
     LOG.info("Adding clusters for... " + clustered_table)
     DWH.execute(DROP_CLUSTER_SQL.format(clustered_table))
     LOG.info("Executing..." + ADD_CLUSTER_SQL.format(clustered_table, cluster_columns))
@@ -102,12 +112,14 @@ def _add_cluster_to_table (table, column):
     LOG.info("Done... Clustering operations completed for..." + clustered_table)
 
 
-def _unload_query_to_s3(query,
-                        s3_key,
-                        aws_key_id=aws_creds[0],
-                        aws_secret_key=aws_creds[1],
-                        aws_session_token=aws_creds[2]):
-    unload_query = '''
+def _unload_query_to_s3(
+    query,
+    s3_key,
+    aws_key_id=aws_creds[0],
+    aws_secret_key=aws_creds[1],
+    aws_session_token=aws_creds[2],
+):
+    unload_query = """
     COPY INTO 's3://{s3_key}'
     FROM ({query})
     CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
@@ -119,37 +131,49 @@ def _unload_query_to_s3(query,
     OVERWRITE = TRUE
     MAX_FILE_SIZE = 10000000
     HEADER = TRUE;
-    '''.format(s3_key=s3_key,
-               query=query,
-               aws_key_id=aws_key_id,
-               aws_secret_key=aws_secret_key,
-               aws_session_token=aws_session_token)
+    """.format(
+        s3_key=s3_key,
+        query=query,
+        aws_key_id=aws_key_id,
+        aws_secret_key=aws_secret_key,
+        aws_session_token=aws_session_token,
+    )
     LOG.info("Executing Snowflake query unload to s3...")
     LOG.info(unload_query)
     DWH.execute(unload_query)
     LOG.info("Unload to S3 complete: s3://" + s3_key)
 
 
-def _apply_retention_records (table):
-    table_name = db_name + "." + schema_name + "." + table + '_SNAPSHOTS'
-    s3_path = S3_BUCKET + "/" + S3_FOLDER_LVL1 + "/" + S3_FOLDER_LVL2 + "/" + table + '_SNAPSHOTS' + "/" + execution_date
+def _apply_retention_records(table):
+    table_name = db_name + "." + schema_name + "." + table + "_SNAPSHOTS"
+    s3_path = (
+        S3_BUCKET
+        + "/"
+        + S3_FOLDER_LVL1
+        + "/"
+        + S3_FOLDER_LVL2
+        + "/"
+        + table
+        + "_SNAPSHOTS"
+        + "/"
+        + execution_date
+    )
     file_name = table_name + "_" + str(execution_timestamp) + "_"
     s3_file_key = s3_path + "/" + file_name
     retention_check_sql = RETENTION_CHECK_SQL.format(table_name)
     retention_record_count = DWH.ret_query(retention_check_sql)
-    retention_record_check = retention_record_count[0]['RC_COUNT']
+    retention_record_check = retention_record_count[0]["RC_COUNT"]
     LOG.info("Performing check... retention policy... ")
     if retention_record_check > 0:
         LOG.info("Archiving records in S3, before removal from table... ")
         retention_select_query = RETENTION_SELECT_SQL.format(table_name)
-        _unload_query_to_s3(query=retention_select_query,
-                            s3_key=s3_file_key)
+        _unload_query_to_s3(query=retention_select_query, s3_key=s3_file_key)
 
         retention_delete_sql = RETENTION_DELETE_SQL.format(table_name)
         LOG.info("Deleting records... %s", retention_delete_sql)
         DWH.execute(retention_delete_sql)
         LOG.info("Done... Retention Policy applied on... " + table_name)
-        activity_type = 'WPR_DASHBOARD : RECORDS_DELETE - RETENTION_POLICY'
+        activity_type = "WPR_DASHBOARD : RECORDS_DELETE - RETENTION_POLICY"
         DWH.execute(JOB_TRACKING.format(dwh_db, table_name, retention_record_check, activity_type))
         LOG.info("Table updates noted ...  " + str(dwh_db) + ".DATA_JOB_MONITORING.DASHBOARDS")
     else:
@@ -157,29 +181,31 @@ def _apply_retention_records (table):
 
 
 table_names = [
-    {
-        'primary_table': 'WPR_STR_DATA',
-        'clustering_key': 'DW_LOAD_DATE'
-    },
-    {
-        'primary_table': 'WPR_AIRBNB_DATA',
-        'clustering_key': 'DW_LOAD_DATE'
-    }
+    {"primary_table": "WPR_STR_DATA", "clustering_key": "DW_LOAD_DATE"},
+    {"primary_table": "WPR_AIRBNB_DATA", "clustering_key": "DW_LOAD_DATE"},
+    {"primary_table": "WPR_EXPECTED_METRICS_BUILDING", "clustering_key": "DW_LOAD_DATE"},
 ]
 
 
 def main():
-    LOG.info("Starting... WPR_DASHBOARD table snapshot creation... " + "env : " + str(db_name) + " | " + str(dwh_db) + " | " + str(execution_timestamp))
+    LOG.info(
+        "Starting... WPR_DASHBOARD table snapshot creation... "
+        + "env : "
+        + str(db_name)
+        + " | "
+        + str(dwh_db)
+        + " | "
+        + str(execution_timestamp)
+    )
     for table in table_names:
-        table_nm = table['primary_table']
-        columns_in_cluster = table['clustering_key']
+        table_nm = table["primary_table"]
+        columns_in_cluster = table["clustering_key"]
         _table_update_operations(table=table_nm)
-        _add_cluster_to_table(table=table_nm,
-                              column=columns_in_cluster)
+        _add_cluster_to_table(table=table_nm, column=columns_in_cluster)
         _apply_retention_records(table=table_nm)
     _grant_role_on_schema()
     LOG.info("All Done ;-)")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

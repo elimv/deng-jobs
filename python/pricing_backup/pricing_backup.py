@@ -9,17 +9,19 @@ def _read_file(dir_path, file_name):
     return output
 
 
-if __name__ == '__main__':
-    schema_path = os.path.join(os.path.dirname(__file__), 'backfill.sql')
+if __name__ == "__main__":
+    schema_path = os.path.join(os.path.dirname(__file__), "backfill.sql")
     dir_path = os.path.dirname(os.path.realpath(__file__))
     sql = _read_file(dir_path, schema_path)
-    DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                          password=os.environ['SNOWFLAKE_PASSWORD'],
-                          warehouse='PROD_ETL',
-                          account='yq44389.us-east-1',
-                          role='DATA',
-                          database='dwh',
-                          schema='dashboards')
+    DWH = SonderSnowflake(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        warehouse="PROD_ETL",
+        account="yq44389.us-east-1",
+        role="DATA",
+        database="dwh",
+        schema="dashboards",
+    )
     today = date.today()
     formatted_today = today.strftime("%Y%m%d")
     sql = sql.format(YYYYMMDD=formatted_today)

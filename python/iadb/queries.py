@@ -279,12 +279,12 @@ def grant_table_permissions_to_role(**configurations: str) -> str:
     return sql
 
 
-@register_query("grant table ownership to sysadmin")
+@register_query("grant table ownership to role")
 def grant_table_ownerships_to_role(**configurations: str) -> str:
     sql = f"""
     GRANT OWNERSHIP
     ON TABLE {configurations["database"]}.ia_forecasting.{configurations["table"]}
-    TO ROLE sysadmin;
+    TO ROLE {configurations["role"]};
     """
     return sql
 
@@ -362,16 +362,7 @@ def drop_table(**configurations: str) -> str:
 @register_query("airbnb monthly performance")
 def airbnb_monthly_performance(**configurations: str) -> str:
     sql = f"""
-        WITH monthly_performance AS (
-          SELECT *
-            FROM dwh.airdna.monthly_performance_new_latest AS monthly_performance
-              QUALIFY row_number()
-                        OVER (PARTITION BY
-                          monthly_performance.property_id
-                          , monthly_performance.reporting_month
-                          ORDER BY monthly_performance.snapshot_date DESC) = 1
-        ),
-        daily_properties AS (
+        WITH daily_properties AS (
           SELECT *
             FROM dwh.airdna.daily_properties_new_latest AS daily_properties
               QUALIFY row_number()
@@ -387,7 +378,7 @@ def airbnb_monthly_performance(**configurations: str) -> str:
           SELECT property_id
                , MIN(reporting_month) AS start_of_data
                , DATE_TRUNC('MONTH', ADD_MONTHS(CURRENT_DATE(), -1)) AS start_of_last_month
-            FROM dwh.airdna.monthly_performance_new_latest
+            FROM dwh.airdna.monthly_performance_new
             WHERE property_id LIKE 'ab-%'
               AND city = '{configurations["city"]}'
             GROUP BY property_id
@@ -402,12 +393,12 @@ def airbnb_monthly_performance(**configurations: str) -> str:
                      AND airbnb_property_start_end_dates.start_of_last_month
             ORDER BY property_id, month_start_date ASC
         )
-        SELECT monthly_performance.property_id
+        SELECT daily_properties.property_id
              , monthly_performance.reporting_month
-             , monthly_performance.bedrooms AS bedroom_count
+             , daily_properties.bedrooms AS bedroom_count
              , daily_properties.max_guests
              , monthly_performance.number_of_reservations
-             , monthly_performance.city
+             , daily_properties.city
              , coalesce(monthly_performance.revenue_native, 0) AS revenue_local
              , monthly_performance.reservation_days
              , monthly_performance.available_days
@@ -419,7 +410,7 @@ def airbnb_monthly_performance(**configurations: str) -> str:
                   , monthly_performance.reporting_month) AS lifetime_months_live
              , monthly_performance.currency_native AS local_currency
           FROM airbnb_property_calendar
-            LEFT JOIN monthly_performance
+            LEFT JOIN dwh.airdna.monthly_performance_new AS monthly_performance
                       ON airbnb_property_calendar.property_id = monthly_performance.property_id
                         AND airbnb_property_calendar.month_start = monthly_performance.reporting_month
             LEFT JOIN airbnb_property_start_end_dates
@@ -434,6 +425,10 @@ def airbnb_monthly_performance(**configurations: str) -> str:
             AND daily_properties.max_guests <= (daily_properties.bedrooms*2 + 2)
             AND daily_properties.country IS NOT NULL
             AND monthly_performance.occupancy_rate BETWEEN 0.25 AND 0.9
+            -- AirDNA was not scraping Airbnb calendar frequently enough to have accurate data
+            -- We exclude the Aug 2019 to Dec 2019 data (inclusive)
+            -- See https://app.asana.com/0/0/1199222924061417/f
+            AND monthly_performance.reporting_month NOT BETWEEN '2019-08-01' and '2019-12-01'
           ORDER BY property_id, reporting_month;
     """
     return sql

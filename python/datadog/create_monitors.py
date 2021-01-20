@@ -1,18 +1,17 @@
+import base64
+import boto3
+import json
 import os
 import yaml
-import yaml
-import json
-import boto3
-import base64
-from dengbase.aws.s3_hook import S3Hook
 from collections import OrderedDict
+from dengbase.aws.s3_hook import S3Hook
 from dengbase.datadog_hook import DatadogHook
 
-S3_BUCKET_NAME = 'sonder-airflow-job-scheduler'
-S3_PREFIX = 'ally/jobs'
+S3_BUCKET_NAME = "sonder-airflow-job-scheduler"
+S3_PREFIX = "ally/jobs"
 
 
-class UpdateMonitor():
+class UpdateMonitor:
     def __init__(self, monitor_query):
         configs = []
         self.s3_hook = S3Hook()
@@ -26,8 +25,7 @@ class UpdateMonitor():
         return True
 
     def main(self):
-        s3_keys = self.s3_hook.list_keys(bucket_name=S3_BUCKET_NAME,
-                                         prefix=S3_PREFIX)
+        s3_keys = self.s3_hook.list_keys(bucket_name=S3_BUCKET_NAME, prefix=S3_PREFIX)
         print("List of jobs to create: {}".format(s3_keys))
         # Search monitors
         monitor_id = self.get_current_monitor_id(self.monitor_query)
@@ -47,10 +45,7 @@ class UpdateMonitor():
         else:
             print("Monitor message didn't change. No need to update")
 
-    def ordered_load(self,
-                     stream,
-                     Loader=yaml.Loader,
-                     object_pairs_hook=OrderedDict):
+    def ordered_load(self, stream, Loader=yaml.Loader, object_pairs_hook=OrderedDict):
         class OrderedLoader(Loader):
             pass
 
@@ -59,39 +54,40 @@ class UpdateMonitor():
             return object_pairs_hook(loader.construct_pairs(node))
 
         OrderedLoader.add_constructor(
-            yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
+            yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
+        )
         return yaml.load(stream, OrderedLoader)
 
     def parse_config(self, job_config):
         parsed_job_config = self.ordered_load(job_config, yaml.SafeLoader)
-        jobs = parsed_job_config['jobs']
+        jobs = parsed_job_config["jobs"]
         # Only run the first config for each yaml
         job = jobs[0]
         return job
 
     def validate_config(self, job):
-        if 'job_name' not in job:
+        if "job_name" not in job:
             print("JOB NAME MISSING")
             return False
 
-        if 'scheduler_args' not in job:
+        if "scheduler_args" not in job:
             print("Schdueler args MISSING")
             return False
 
-        if 'email' not in job['scheduler_args']:
+        if "email" not in job["scheduler_args"]:
             print("EMAIL is MISSING")
-            if 'page_on_failure' not in scheduler_args:
+            if "page_on_failure" not in scheduler_args:
                 print("Pager info also MISSING")
                 return False
         return True
 
     def add_pager_duty_to_monitor(self, email_list, scheduler_args):
-        if 'page_on_failure' in scheduler_args:
-            alert = scheduler_args['page_on_failure']
+        if "page_on_failure" in scheduler_args:
+            alert = scheduler_args["page_on_failure"]
             if alert:
-                if 'pager_address' in scheduler_args:
-                    pager_address = scheduler_args['pager_address'].strip()
-                    pager_address = '@' + pager_address
+                if "pager_address" in scheduler_args:
+                    pager_address = scheduler_args["pager_address"].strip()
+                    pager_address = "@" + pager_address
                     email_list.append(pager_address)
         return email_list
 
@@ -100,8 +96,7 @@ class UpdateMonitor():
         for s3_key in s3_keys:
             if self.is_yaml_file(s3_key) is False:
                 continue
-            job_config = self.s3_hook.read_key(key=s3_key,
-                                               bucket_name=S3_BUCKET_NAME)
+            job_config = self.s3_hook.read_key(key=s3_key, bucket_name=S3_BUCKET_NAME)
             job = self.parse_config(job_config)
             if self.validate_config(job) is False:
                 continue
@@ -109,19 +104,20 @@ class UpdateMonitor():
         return new_message
 
     def generate_monitor_message(self, job):
-        dag_id = 'ally__{}'.format(job['job_name'])
-        scheduler_args = job['scheduler_args']
-        email_list = scheduler_args['email']
-        email_list = ['@' + email for email in email_list]
+        dag_id = "ally__{}".format(job["job_name"])
+        scheduler_args = job["scheduler_args"]
+        email_list = scheduler_args["email"]
+        email_list = ["@" + email for email in email_list]
         email_list = self.add_pager_duty_to_monitor(email_list, scheduler_args)
         email_list_str = " ".join(email_list)
         new_message = '{{{{#is_match "event.title" "{}"}}}} {{{{event.title}}}} {{{{event.text}}}}   {} {{{{/is_match}}}} \n'.format(
-            "airflow.jobs." + dag_id, email_list_str)
+            "airflow.jobs." + dag_id, email_list_str
+        )
         return new_message
 
     def get_current_monitor_message(self, monitor_id):
-        response = self.datadog.get_monitor(monitor_id, group_states='all')
-        message = response['message']
+        response = self.datadog.get_monitor(monitor_id, group_states="all")
+        message = response["message"]
         return message
 
     def get_current_monitor_id(self, query):
@@ -129,25 +125,24 @@ class UpdateMonitor():
         print(
             "******************************************************************************************************************************************************************************************************************"
         )
-        print(response['monitors'])
-        print(len(response['monitors']))
+        print(response["monitors"])
+        print(len(response["monitors"]))
         print(
             "******************************************************************************************************************************************************************************************************************"
         )
-        if len(response['monitors']) > 1:
+        if len(response["monitors"]) > 1:
             raise Exception("Too many monitors with the same name")
 
-        if len(response['monitors']) == 0:
+        if len(response["monitors"]) == 0:
             raise Exception("Monitor currently missing")
 
-        monitor_id = response['monitors'][0]['id']
+        monitor_id = response["monitors"][0]["id"]
         return monitor_id
 
     def update_message(self, monitor_id, message, new_message):
         retry = 0
         response = self.datadog.update_monitor(monitor_id, message=new_message)
-        updated_message = self.datadog.get_monitor(
-            monitor_id, group_states='all')['message']
+        updated_message = self.datadog.get_monitor(monitor_id, group_states="all")["message"]
         if updated_message is None:
             updated_message = ""
 
@@ -155,17 +150,16 @@ class UpdateMonitor():
         # Retrying made it work. Could just be lag between the update
         # but didn't get the chance to look further into this
         if updated_message.strip() != new_message.strip():
-            while (updated_message.strip() != new_message.strip()
-                   and retry < 3):
+            while updated_message.strip() != new_message.strip() and retry < 3:
                 retry = retry + 1
                 print("Retrying. Retry count: {}".format(retry))
-                #response = api.Monitor.update(monitor_id, message=new_message)
+                # response = api.Monitor.update(monitor_id, message=new_message)
                 response = self.datadog_monitor.update_monitor(
-                    monitor_id=monitor_id, message=new_message)
-                #updated_message = api.Monitor.get(
-                #monitor_id, group_states='all')['message']
-                updated_message = self.datadog_monitor.get_monitor(
-                    monitor_id)['message']
+                    monitor_id=monitor_id, message=new_message
+                )
+                # updated_message = api.Monitor.get(
+                # monitor_id, group_states='all')['message']
+                updated_message = self.datadog_monitor.get_monitor(monitor_id)["message"]
             if updated_message.strip() != new_message.strip():
                 raise Exception("monitor was unable to be updated")
         return response

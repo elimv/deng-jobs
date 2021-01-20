@@ -1,0 +1,160 @@
+version: 2
+
+models:
+
+  - name: fact_booking_activity
+    description: based on fact_inquiry inquiry_adjustments and fact_revenue, this table is the raw starting table that produces revenue metrics based on activity types
+
+    columns:
+        - name: parent_inquiry_id
+          description: interaction or booking request identifier
+
+        - name: parent_inquiry_booked_at
+          description: booked timestamp for the parent inquiry
+
+        - name: parent_inquiry_checkin_dt
+          description: checkin date of parent iqnuiry
+
+        - name: parent_inquiry_checkout_dt
+          description: checkout date of parent inquiry
+
+        - name: inquiry_id
+          description: customer request or interaction identifier
+
+        - name: table_source
+          description: inquiries or lease inquires based on nature of inquiry
+
+        - name: currency_code
+          description: currency code
+
+        - name: booked_at
+          description: booking timestamp of the inquiry
+
+        - name: min_booked_at
+          description: minimum booking date timestamp of all inquiries of a parent inquiry
+
+        - name: checkin_dt
+          description: inquiry checkin
+
+        - name: checkout_dt
+          description: inquiry checkout
+
+        - name: final_checkin_dt
+          description: last checkin for parent inquiry (derived)
+
+        - name: final_checkout_dt
+          description: last checkout for parent inquiry (derived)
+
+        - name: final_booked_at
+          description: last booked at timestamp for parent inquiry (derived)
+
+        - name: inquiry_level
+          description: number indicating hierachy of inquiry w.r.t. initial intercation i.e. parent inquiry
+
+        - name: total_local
+          description: amount in local currency
+
+        - name: base_local_adj
+          description: base amount adjusted local
+
+        - name: state
+          description: transaction state
+
+        - name: event_detail
+          description: derived detail of activity
+
+        - name: updated_at
+          description: timestamp of event occurence
+
+        - name: booked_days
+          description: difference of checkin checkout dates i.e. no of days booked
+
+        - name: cancelled_date
+          description: cancelled date of inquiry
+
+        - name: max_cancelled_dt
+          description: last cancelled date across all inquiries of a parent inquiry
+
+        - name: inq_unit_id
+          description: unit id from inquiries
+
+        - name: inq_city_id
+          description: city id from inquiries
+
+        - name: inq_city
+          description: city from inquiries
+
+        - name: inq_payment_plan_present
+          description: payment_plan_present value from inquiries
+
+        - name: length_of_stay
+          description: stay length i.e. diff of checkin checkout dates
+
+        - name: days_before_arrival
+          description: diff of booked at and checkin in days
+
+        - name: lts_no_shuffling
+          description: source attribute at unit grain
+
+        - name: timezone
+          description: inquiry timezone
+
+        - name: bill_date
+          description: transaction date from fact_revenue
+
+        - name: line_item_id
+          description: transaction grain from netsuite
+
+        - name: item_type
+          description: transaction detail from netsuite
+
+        - name: invoice_type
+          description: type of invoice
+
+        - name: refund_state
+          description: state of refund
+
+        - name: charge_local
+          description: charges in local currency
+
+        - name: payment_plan_present
+          description: flexible payment options
+
+        - name: f_rev_booked_at
+          description: booking timestamp from revenue facts
+
+        - name: f_rev_currency_code
+          description: currency code from revenue facts
+
+        - name: f_rev_entry
+          description: flag value if the record exists in revenue facts
+
+        - name: f_rev_unit_id
+          description: unit id from revenue facts
+
+        - name: booked_flag
+          description: indicates if booked
+
+        - name: stay_flag
+          description: indicates stay details
+
+        - name: active_or_cancel
+          description: indicates if booking is active or cancelled
+
+        - name: is_cancelled
+          description: indicates cancelled state
+
+        - name: is_relocation
+          description: indicates if relocation
+
+        - name: is_extension
+          description: indicates if there's an extension
+
+        - name: is_modified
+          description: indicates if there's a modification
+
+        - name: event_flag
+          description: concat of other flag descriving the record grain
+
+        - name: inquiry_flag
+          description: derived value providing inquiry details

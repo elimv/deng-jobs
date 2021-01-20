@@ -53,8 +53,6 @@ r.netsuite_unit_id
 ,CASE WHEN (r.memo like '%Prepaid Rent Adjusting Entries%' or r.memo like '%Prepaid Rent Reclass Entry%' or r.memo like '%Prepaid Rent AP Reclassification%' or r.memo like '%Prepaid Rent AP Reclass%' or r.memo like '%Prepaid Rent Adjusting Entry%') 
 		      and new_diff >= 0
 	    THEN date_trunc('MONTH',add_months(r.bill_date::date, 1))		
-   -- WHEN (r.memo is NULL AND date_trunc('month',r.bill_payment_date) > date_trunc('month',r.bill_date))
-   --   THEN r.bill_payment_date 
       ELSE r.bill_date END as new_expense_recognition_date
 ,monthname(new_expense_recognition_date)||' '||year(new_expense_recognition_date) as new_expense_recognition_period
 ,CASE WHEN (r.memo like '% AP %' OR r.memo like '%AP Reclass%' OR (r.memo is NULL and UPPER(r.description) like 'VEN%' ) OR ((lower(r.memo) like '%reclass%' AND NOT (r.memo like '%AP Reclass%')) and r.actual_amount_local > 0  )
@@ -68,6 +66,7 @@ r.netsuite_unit_id
 FROM {{ref('fact_rent_actuals_stage')}} r
 WHERE transaction_type in ('Journal')
 ),
+--This CTE to load cash effect column from static table provided by accounting
 accounting_cash_effect as
 (
 SELECT DISTINCT j.document_number
@@ -122,13 +121,13 @@ r.netsuite_unit_id
 ,r.bill_date
 ,r.bill_period
 -- This is to handle 2020 Journal entry
---,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+
 ,CASE WHEN r.bill_period in ('Dec 2019','Jan 2020','Feb 2020','Mar 2020','Apr 2020','May 2020','Jun 2020','Jul 2020','Aug 2020','Sep 2020','Oct 2020','Nov 2020')
       THEN COALESCE(COALESCE(j.acc_expense_recognition_date,r.new_expense_recognition_date),r.bill_date) 
       ELSE COALESCE(r.new_expense_recognition_date,r.bill_date)
       END AS expense_recognition_date
 ,monthname(expense_recognition_date)||' '||year(expense_recognition_date) as expense_recognition_period
---,CASE WHEN (r.bill_period like '%2020' or r.bill_period = 'Dec 2019')
+
  ,CASE WHEN r.bill_period in ('Dec 2019','Jan 2020','Feb 2020','Mar 2020','Apr 2020','May 2020','Jun 2020','Jul 2020','Aug 2020','Sep 2020','Oct 2020','Nov 2020')
       THEN COALESCE(j.cash_effect,'Non-Cash') 
       ELSE COALESCE(r.cash_effect,'Non-Cash') 
@@ -196,6 +195,7 @@ total_bedcount as
   WHERE d.building_ref <> d.internal_ref 
   group by 1
 ),
+
 rent_ratio as
 (
 
@@ -209,10 +209,8 @@ SELECT  d.building_id as netsuite_building_id
   FROM {{ref('dim_unit')}} d
   LEFT JOIN {{source('netsuite','entity')}} e ON e.sonder_unit_id = to_varchar(d.id)
   LEFT JOIN total_bedcount t ON t.building_id = d.building_id
-WHERE d.building_ref in (
-      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
-AND  d.internal_ref not in (
-      SELECT DISTINCT regexp_replace(internal_Ref, ' - BLDG','') from final_rents where unit_type = 'Building')
+  WHERE d.building_ref <> d.internal_ref
+
 )
 
 SELECT DISTINCT
@@ -255,9 +253,10 @@ r.netsuite_unit_id
 ,r.cash_effect
 ,r.due_date
 ,r.date_synced 
-from final_rents r WHERE r.unit_type <> 'Building' 
+from final_rents r WHERE r.unit_type in ('Unit','Office','Warehouse','NA')
 
 UNION ALL
+--Unit level smoothing
 
 select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_unit_id
 ,COALESCE(to_varchar(rr.sonder_unit_id),r.sonder_unit_id) as sonder_unit_id
@@ -301,8 +300,9 @@ select DISTINCT COALESCE(rr.netsuite_unit_id,r.netsuite_unit_id) as netsuite_uni
 ,r.due_date
 ,r.date_synced 
 from final_rents r
-  left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) OR to_varchar(r.building_ref) = to_varchar(rr.building_ref)
- WHERE r.unit_type = 'Building'
+  left join rent_ratio rr ON to_varchar(regexp_replace(r.internal_Ref, ' - BLDG',''))  = to_varchar(rr.building_ref) 
+  OR to_varchar(r.building_ref) = to_varchar(rr.building_ref)
+ WHERE r.unit_type in ('Building','Floor')
  
 
 

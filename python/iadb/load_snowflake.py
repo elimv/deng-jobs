@@ -48,7 +48,7 @@ def create_and_set_up_new_table(
     sonder_snowflake: SonderSnowflake, table_name: str, create_table_query_name: str
 ) -> None:
     _create_table(sonder_snowflake, table_name, create_table_query_name)
-    _transfer_table_ownership_to_sysadmin(sonder_snowflake, table_name)
+    _transfer_table_ownership(sonder_snowflake, table_name)
     _grant_table_permissions_to_roles(sonder_snowflake, table_name)
 
 
@@ -76,13 +76,12 @@ def _grant_table_permissions_to_roles(sonder_snowflake: SonderSnowflake, table_n
             sonder_snowflake.execute(grant_permissions_sql)
 
 
-def _transfer_table_ownership_to_sysadmin(
-    sonder_snowflake: SonderSnowflake, table_name: str
-) -> None:
+def _transfer_table_ownership(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
     grant_table_ownership_sql = get_query(
-        "grant table ownership to sysadmin",
+        "grant table ownership to role",
         table=table_name,
         database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        role=os.environ["SNOWFLAKE_ROLE"],
     )
     sonder_snowflake.execute(grant_table_ownership_sql)
 

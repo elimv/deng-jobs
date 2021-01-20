@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import click
 import json
 import pandas as pd
@@ -20,11 +22,20 @@ from python.iadb.performance_calculation_tools import (
     is_month_usable,
 )
 from python.iadb.queries import get_query
+from python.iadb.utils import validate_no_duplicates
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
     / "compute_airbnb_trailing_twelve_month_performance_data_configurations.yaml"
 )
+
+
+@dataclass
+class Property:
+    id: str
+    city: str
+    bedroom_count: int
+    performance: pd.DataFrame
 
 
 def _compute_ttm_performance_for_city(
@@ -38,27 +49,32 @@ def _compute_ttm_performance_for_city(
     :return: A list of prepared pandas DataFrames, one for each property
     """
     all_properties = []
-    for property_id, property_df in iterate_over_properties(monthly_performance):
+    for airbnb_property in iterate_over_properties(monthly_performance):
+        property_df = airbnb_property.performance
+
         property_df.set_index(["property_id", "reporting_month"], inplace=True)
 
-        city = property_df["city"].iloc[0]
-        bedroom_count = property_df["bedroom_count"].iloc[0]
+        # Duplicated data implies there is an error with the query or database
+        validate_no_duplicates(property_df.index)
+
         logger.info(
             "Computing historical performance for property_id=%s (city='%s'; bedroom count=%d)",
-            property_id,
-            city,
-            bedroom_count,
+            airbnb_property.id,
+            airbnb_property.city,
+            airbnb_property.bedroom_count,
         )
-        if bedroom_count not in bedroom_count_to_seasonality_indices:
+        if airbnb_property.bedroom_count not in bedroom_count_to_seasonality_indices:
             # Skip properties for which there are no seasonality indices
             logger.warning(
                 "Skipping property (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
-                property_id,
-                city,
-                bedroom_count,
+                airbnb_property.id,
+                airbnb_property.city,
+                airbnb_property.bedroom_count,
             )
             continue
-        property_seasonality_index_by_month = bedroom_count_to_seasonality_indices[bedroom_count]
+        property_seasonality_index_by_month = bedroom_count_to_seasonality_indices[
+            airbnb_property.bedroom_count
+        ]
         property_df.rename(
             columns={
                 "reservation_days": "booked_days",
@@ -158,14 +174,33 @@ def _compute_ttm_performance_for_city(
     return all_properties
 
 
-def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Tuple[int, pd.DataFrame]]:
+def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Property]:
     """Break out each property from a dataframe containing multiple properties
 
     :param all_properties_df: Information for all properties
     :return: An iterable consisting of each individual property
     """
     for property_id, property_df in all_properties_df.groupby(by="property_id"):
-        yield property_id, property_df
+        try:
+            city = _get_first_non_null_value(property_df, "city")
+            bedroom_count = _get_first_non_null_value(property_df, "bedroom_count")
+        except ValueError as exc:
+            logger.warn("Skipping property (ID=%s): %s", property_id, str(exc))
+        else:
+            airbnb_property = Property(
+                id=str(property_id), city=city, bedroom_count=bedroom_count, performance=property_df
+            )
+            yield airbnb_property
+
+
+def _get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
+    non_null_values = df[column_name].dropna()
+    if non_null_values.empty:
+        raise ValueError(
+            f"Could not get first non-null value from dataframe for column '{column_name}'! "
+            f"No non-null values."
+        )
+    return non_null_values.iloc[0]
 
 
 def compute_airbnb_performance_for_city(

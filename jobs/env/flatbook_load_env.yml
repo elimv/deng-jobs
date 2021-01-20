@@ -5,11 +5,12 @@ staging:
     dest_database: PROD_REPL_STAGE
     dest_schema: FLATBOOK
     cdm_schema_name: core_data_models
-    dwh: DWH_DEV
+    dwh: DWH_STAGE
     config_env: dev
     target: prod_repl_stage
     dashboard_schema_name: dashboards
     s3_bucket: sonder-data-engg-dev
+    rmp_db: RM_PLATFORM_STAGING
 
 production:
     source_database: PROD_REPL
@@ -22,3 +23,4 @@ production:
     target: prod_repl
     dashboard_schema_name: dashboards
     s3_bucket: sonder-datalake-prod
+    rmp_db: RM_PLATFORM

@@ -135,7 +135,7 @@ def trailing_twelve_month(
     return series_ttm.astype(output_dtype)
 
 
-def _validate_no_duplicates(series: pd.Series) -> None:
+def validate_no_duplicates(series: Union[pd.Series, pd.Index]) -> None:
     """Validate that there are no duplicates. If there is a duplicate raise an error.
 
     :param series: Pandas Series to check for duplicates
@@ -143,7 +143,7 @@ def _validate_no_duplicates(series: pd.Series) -> None:
     number_of_duplicates = series.duplicated(keep="first").sum()
     if number_of_duplicates:
         raise ValueError(
-            f"Series contains duplicate values (number of duplicates: {number_of_duplicates})"
+            f"Data contain duplicate values (number of duplicates: {number_of_duplicates})"
         )
 
 
@@ -168,7 +168,7 @@ def extract_columns(
     logger.info("Extracting %d columns; Aligning on %s", len(columns_to_include), join_on)
     logger.debug("Columns to include: %s", columns_to_include)
 
-    _validate_no_duplicates(additional_data[join_on])
+    validate_no_duplicates(additional_data[join_on])
 
     # Clean up additional_data
     to_merge = additional_data.dropna(how="all", subset=columns_to_include)

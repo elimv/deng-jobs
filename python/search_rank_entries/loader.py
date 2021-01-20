@@ -1,19 +1,21 @@
-import os
 import json
-from os import path
-from dengbase.util import Util
+import os
 from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
+from os import path
 
 LOG = Util.get_logger(__name__)
 
 SCHEMA_PATH = "table_schema.json"
-DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='data',
-                      database='dwh',
-                      schema='importio')
+DWH = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="data",
+    database="dwh",
+    schema="importio",
+)
 
 
 def load(dataframe, channel):
@@ -24,18 +26,22 @@ def load(dataframe, channel):
     # If we made it this far without an exception,
     # should be safe to wipe existing records...
     LOG.info("Wiping existing records from table...")
-    DWH.execute("""
+    DWH.execute(
+        """
     DELETE FROM {database}.{schema}.{table}
     WHERE observation_date = current_date
     AND channel = '{channel}'
-    """.format(table=schema['tablename'],
-               schema=schema['schema'],
-               database=schema['database'],
-               channel=channel))
+    """.format(
+            table=schema["tablename"],
+            schema=schema["schema"],
+            database=schema["database"],
+            channel=channel,
+        )
+    )
 
     # Write new records
     LOG.info("Writing new data to table...")
-    DWH.insert_from_df(df=dataframe, schema=schema, if_exists='append')
+    DWH.insert_from_df(df=dataframe, schema=schema, if_exists="append")
 
 
 def _find_or_create_table(schema):

@@ -1,21 +1,21 @@
+import jinja2
 import os
+from datetime import datetime
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
-from datetime import datetime
-import jinja2
 
 LOG = Util.get_logger(__name__)
-STAGING_DB = str(os.getenv('STAGING_DB_RMP'))
-TARGET_DB = str(os.getenv('RMP_DB')).upper()
+STAGING_DB = str(os.getenv("STAGING_DB_RMP"))
+TARGET_DB = str(os.getenv("RMP_DB")).upper()
 DB_SCHEMA = "RDS_SYNC"
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} ({})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE AS LOAD_DATE FROM {} "
 DELETE_CURR_DATE_RECORDS_SQL = "DELETE FROM {} WHERE LOAD_DATE = CURRENT_DATE"
 execution_date = datetime.now().strftime("%Y-%m-%d")
-dwh_db = str(os.getenv('DWH_DB'))
-rmp_db = str(os.getenv('RMP_DB'))
-prod_repl_db = str(os.getenv('PROD_REPL_DB'))
+dwh_db = str(os.getenv("DWH_DB"))
+rmp_db = str(os.getenv("RMP_DB"))
+prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE READONLY_GENERAL"
 
 
@@ -25,50 +25,79 @@ def _read_file(dir_path, file_name):
     return output
 
 
-DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='DATA',
-                      database=rmp_db,
-                      schema=DB_SCHEMA)
+DWH = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="DATA",
+    database=rmp_db,
+    schema=DB_SCHEMA,
+)
 
 table = [
     {
-        'sql_query': 'snowflake_sql/rm_platform_price_elasticity_experiment_input.sql',
-        'table': 'price_elasticity_input'
+        "sql_query": "snowflake_sql/rm_platform_price_elasticity_experiment_input.sql",
+        "table": "price_elasticity_input",
     },
     {
-        'sql_query': 'snowflake_sql/rm_platform_yesterday_elasticity_changes.sql',
-        'table': 'yesterday_elasticity_changes'
-    }
+        "sql_query": "snowflake_sql/rm_platform_yesterday_elasticity_changes.sql",
+        "table": "yesterday_elasticity_changes",
+    },
 ]
 
 
 def main():
     for entry in table:
         dir_path = os.path.dirname(os.path.realpath(__file__))
-        query_path = entry['sql_query']
-        table_name = entry['table'].upper()
+        query_path = entry["sql_query"]
+        table_name = entry["table"].upper()
         staging_table = STAGING_DB + "." + DB_SCHEMA + "." + table_name
         target_table = TARGET_DB + "." + DB_SCHEMA + "." + table_name
-        sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
+        sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(
+            dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
+        )
         truncate_staging_table_sql = TRUNCATE_TABLE_SQL.format(staging_table.upper())
-        LOG.info("Starting... " + table_name + " _env: stg=" + STAGING_DB + " tgt=" + TARGET_DB + " _date:" + str(execution_date))
+        LOG.info(
+            "Starting... "
+            + table_name
+            + " _env: stg="
+            + STAGING_DB
+            + " tgt="
+            + TARGET_DB
+            + " _date:"
+            + str(execution_date)
+        )
         LOG.info("Executing...  %s", truncate_staging_table_sql)
         DWH.execute(truncate_staging_table_sql)
         LOG.info("Truncated staging table... " + staging_table.upper())
-        insert_staging_table_from_query_sql = INSERT_QUERY_SQL.format(staging_table.upper(), sql_query)
-        #LOG.info("Insert to staging table...  %s", insert_staging_table_from_query_sql)
+        insert_staging_table_from_query_sql = INSERT_QUERY_SQL.format(
+            staging_table.upper(), sql_query
+        )
+        # LOG.info("Insert to staging table...  %s", insert_staging_table_from_query_sql)
         DWH.execute(insert_staging_table_from_query_sql)
         LOG.info("Inserted into staging table... " + staging_table.upper())
         delete_current_date_records_sql = DELETE_CURR_DATE_RECORDS_SQL.format(target_table.upper())
-        LOG.info("Delete CURRENT_DATE records in target table...  %s", delete_current_date_records_sql)
+        LOG.info(
+            "Delete CURRENT_DATE records in target table...  %s", delete_current_date_records_sql
+        )
         DWH.execute(delete_current_date_records_sql)
-        insert_target_table_from_staging_table_sql = INSERT_TABLE_SQL.format(target_table.upper(), staging_table.upper())
-        LOG.info("Insert records from staging to target...  %s", insert_target_table_from_staging_table_sql)
+        insert_target_table_from_staging_table_sql = INSERT_TABLE_SQL.format(
+            target_table.upper(), staging_table.upper()
+        )
+        LOG.info(
+            "Insert records from staging to target...  %s",
+            insert_target_table_from_staging_table_sql,
+        )
         DWH.execute(insert_target_table_from_staging_table_sql)
-        LOG.info("Captured snapshot for " + table_name.upper() + " for Date: " + execution_date + " in " + target_table.upper())
+        LOG.info(
+            "Captured snapshot for "
+            + table_name.upper()
+            + " for Date: "
+            + execution_date
+            + " in "
+            + target_table.upper()
+        )
         LOG.info("Truncate staging table... %s", truncate_staging_table_sql)
         DWH.execute(truncate_staging_table_sql)
         LOG.info("Proceed to next dataset...")
@@ -76,5 +105,5 @@ def main():
     LOG.info("All Done")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

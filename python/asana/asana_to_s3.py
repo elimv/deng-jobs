@@ -1,14 +1,18 @@
-import argparse, datetime, sys
+import argparse
+import datetime
+import sys
+from dengbase.asana_api import Asana
+from dengbase.aws.s3 import S3
 from dengbase.base import Base
 from dengbase.util import Util
-from dengbase.aws.s3 import S3
-from dengbase.asana_api import Asana
 
 
 class Asanatos3:
     """Retrieve Procurement Requests tasks from Asana and load into Snowflake"""
 
-    def __init__(self, config_file=None, config_section=None, created_before=None, created_after=None):
+    def __init__(
+        self, config_file=None, config_section=None, created_before=None, created_after=None
+    ):
         """ constructor class"""
         self.util = Util()
         self.base = Base(config_section=config_section, config_file=config_file)
@@ -25,18 +29,18 @@ class Asanatos3:
 
         self.created_before = created_before
         self.created_after = created_after
-        print('Processing ' + self.created_after + '...')
+        print("Processing " + self.created_after + "...")
 
-        self.task_data_fields_to_include = eval(self.gv['task_data_fields_to_include'])
-        self.project_gid = self.gv['project_gid']
-        if 'section_gid' in self.gv.keys():
-            self.section_gid = self.gv['section_gid']
+        self.task_data_fields_to_include = eval(self.gv["task_data_fields_to_include"])
+        self.project_gid = self.gv["project_gid"]
+        if "section_gid" in self.gv.keys():
+            self.section_gid = self.gv["section_gid"]
         else:
             self.section_gid = None
-        self.s3_bucket = self.gv['s3_bucket']
-        self.min_fields_present_cnt = self.gv['min_fields_present_cnt']
-        self.required_fields = eval(self.gv['required_fields'])
-        self.s3_filename = self.project_gid + '/' + self.created_after + '.json'
+        self.s3_bucket = self.gv["s3_bucket"]
+        self.min_fields_present_cnt = self.gv["min_fields_present_cnt"]
+        self.required_fields = eval(self.gv["required_fields"])
+        self.s3_filename = self.project_gid + "/" + self.created_after + ".json"
 
     ####################################################################################
     class AsanaOperations:
@@ -62,9 +66,11 @@ class Asanatos3:
             tasks = self.asana.tasks_search(condition)
             print(tasks)
             actionable_tasks = []
-            for task in tasks['data']:
+            for task in tasks["data"]:
                 # print(task['gid'])
-                fields = self.asana.ret_task_fields(task['gid'], self.parent.task_data_fields_to_include)
+                fields = self.asana.ret_task_fields(
+                    task["gid"], self.parent.task_data_fields_to_include
+                )
 
                 passed_fields_check = True
                 # filter out tasks that don't have enough fields
@@ -88,7 +94,13 @@ class Asanatos3:
             tasks = self.get_tasks()
             # print(tasks)
             # escape quotes and remove '[' and ']' at beginning and end of line
-            tasks = str(tasks).replace('"', "\'").replace("'", '"').replace('None', '""').replace('""""', '""')[1:-1]
+            tasks = (
+                str(tasks)
+                .replace('"', "'")
+                .replace("'", '"')
+                .replace("None", '""')
+                .replace('""""', '""')[1:-1]
+            )
             # split each array into new lines
             tasks = tasks.replace('"},', '"},\n')
             # print(tasks)
@@ -106,16 +118,28 @@ class Launcher:
     """ Launch the ETL job """
 
     def __init__(self):
-        parser = argparse.ArgumentParser(description='Procurement Requests')
-        parser.add_argument("--config_file", help="Configuration filename where configuration section can be found",
-                            type=str)
+        parser = argparse.ArgumentParser(description="Procurement Requests")
+        parser.add_argument(
+            "--config_file",
+            help="Configuration filename where configuration section can be found",
+            type=str,
+        )
         parser.add_argument("--config_section", help="Configuration section to execute", type=str)
-        parser.add_argument("--created_before", help='Pull tasks created before this date (YYYY-MM-DD)')
-        parser.add_argument("--created_after", help='Pull tasks created after this date (YYYY-MM-DD)')
+        parser.add_argument(
+            "--created_before", help="Pull tasks created before this date (YYYY-MM-DD)"
+        )
+        parser.add_argument(
+            "--created_after", help="Pull tasks created after this date (YYYY-MM-DD)"
+        )
         self.args = parser.parse_args()
 
     def launch(self):
-        pr = Asanatos3(self.args.config_file, self.args.config_section, self.args.created_before, self.args.created_after)
+        pr = Asanatos3(
+            self.args.config_file,
+            self.args.config_section,
+            self.args.created_before,
+            self.args.created_after,
+        )
         pr.main()
 
 

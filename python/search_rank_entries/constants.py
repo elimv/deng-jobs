@@ -3,7 +3,7 @@ EXTRACTORS = {
     "bookingcom": "a0be60bc-e8d2-4ab4-8bac-e0d8c6b37a45",
     "expedia": "098c2bd8-0fbb-4d69-888b-18dcfa652f08",
     "homeaway": "be4da9a9-42f1-4845-bc47-9cd547c2d8a8",
-    "trip_advisor": "05b4a6d3-bb9a-4065-9e01-55c6b628b498"
+    "trip_advisor": "05b4a6d3-bb9a-4065-9e01-55c6b628b498",
 }
 
 HOMEAWAY_CITIES = {
@@ -18,7 +18,7 @@ HOMEAWAY_CITIES = {
     2440: "rome",
     6369: "san_diego",
     16204: "toronto",
-    5000: "washington_dc"
+    5000: "washington_dc",
 }
 
 TRIP_ADVISOR_CITIES = {
@@ -32,7 +32,7 @@ TRIP_ADVISOR_CITIES = {
     187791: "rome",
     60750: "san_diego",
     155019: "toronto",
-    28970: "washington_dc"
+    28970: "washington_dc",
 }
 
 EXPEDIA_CITIES = {
@@ -46,7 +46,7 @@ EXPEDIA_CITIES = {
     178305: "san_francisco",
     178304: "san_diego",
     178298: "phoenix",
-    178297: "philadelphia"
+    178297: "philadelphia",
 }
 
 AIRBNB_CITIES = {
@@ -60,7 +60,7 @@ AIRBNB_CITIES = {
     "New-Orleans--LA--United-States": "new_orleans",
     "Rome--Metropolitan-City-of-Rome--Italy": "rome",
     "Toronto--ON--Canada": "toronto",
-    "Washington--DC--United-States": "washington_dc"
+    "Washington--DC--United-States": "washington_dc",
 }
 
 BOOKINGCOM_CITIES = {
@@ -71,13 +71,13 @@ BOOKINGCOM_CITIES = {
     "20023181": "miami",
     "20050264": "new_orleans",
     "20088325": "new_york_city",
-	"20111994": "philadelphia",
-	"20006890": "phoenix",
-	"20015725": "san_diego",
-	"20015732": "san_francisco",
+    "20111994": "philadelphia",
+    "20006890": "phoenix",
+    "20015725": "san_diego",
+    "20015732": "san_francisco",
     "20061717": "boston",
-	"-126693": "rome",
-	"-574890": "toronto",
+    "-126693": "rome",
+    "-574890": "toronto",
     "20014181": "los_angeles",
-    "20021296":"washington"
+    "20021296": "washington",
 }

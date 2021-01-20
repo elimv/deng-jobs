@@ -1,0 +1,91 @@
+version: 2
+
+models:
+
+  - name: fact_onboarding_cost
+    description: This table contains the city-approved onboarding costs associated with city/building/unit for all the accounting periods. This is derived from transactions table in NetSuite which have class name as onboarding or have account number in ‘73xxx’ range( that also includes transactions that belong to offboarding & refreshes class), it should not be a purchase order and include HA onboarding cost.
+
+    columns:
+      - name: ID
+        description: This is a unique identifier for a transaction and transaction line in NetSuite. This should not be NULL. ( Transaction_number + Transaction line id)
+        tests:
+          - not_null:
+              severity: warn
+
+      - name: TRANSACTION_ID
+        description: This is a transaction id from TRANSACTIONS table in Netsuite.
+
+      - name: TRANSACTION_LINE_ID
+        description: This is a transaction line id from TRANSACTION_LINE table in Netsuite.
+
+      - name: TRANSACTION_REF
+        description: Transaction reference value. In the absence of building/unit, city name mapped to the transaction name will be used.
+        tests:
+          - not_null:
+              severity: warn
+
+      - name: CITY
+        description: Altered city name associated with transactions in NetSuite. In absense of any city it will be maked as 'Unassigned'
+        tests:
+          - not_null:
+              severity: warn
+
+      - name: CITY_RAW
+        description: Unaltered version of city, Primarily used for checking data accuracy with netsuite. Can be removed later.
+
+      - name: BUILDING_REF
+        description: This column is derived from the middle portion of the internal_ref.
+
+      - name: SPACE
+        description: This is contract id for the Unit.
+
+      - name: INTERNAL_REF
+        description: The unique code that sonder assigns to unit.  Will always follow the following format "BOS-STREET###-###" with the last few numbers being the unit number.
+
+      - name: BUILDING_SIZE
+        description: Total number of units present in associated Building_id
+
+      - name: ACCOUNT_NUMBER
+        description: The column stores the account number from which the money went out /transaction happended  or posted in.
+
+      - name: ACCOUNT
+        description: This column describes the name of the account.
+
+      - name: DESCRIPTION
+        description: Description is the memo entered in NetSuite for each transaction line to describe the nature of the transaction
+
+      - name: VENDOR
+        description: This column holds the vendor associated with the transaction.
+
+      - name: COST_TYPE
+        description: This column is to classify if the transaction belong to city/hq.
+
+      - name: CLASS_TYPE
+        description: This is the column with class grouped into following categories - Onboarding, Offboarding, References, No Class.
+
+      - name: CLASS_NAME
+        description: This is the Class name associated with transaction.
+
+      - name: CATEGORY_COA
+        description: This is the chart of account category. It is referenced from static table CHART_OF_ACCOUNT_LOOKUP.
+
+      - name: CATEGORY_PNL
+        description: This is the categories used by the P&L team. It is referenced from static table ONBOARDING_LOOKUP.
+
+      - name: CATEGORY_ONBOARDING
+        description: This is the categories used by city onboarding teams. It is referenced from static table ONBOARDING_LOOKUP.
+
+      - name: ACCOUNT_PERIOD_DATE
+        description: This is the accounting period start date.
+
+      - name: TRANSACTION_DATE
+        description: This column shows the date on which the transaction occured.
+
+      - name: CURRENCY_CODE
+        description: This is the 3 digit currency code associated with the transaction.
+
+      - name: LINE_COST_LOCAL
+        description: This is the cost associated with the transaction in local currency.
+
+      - name: LINE_COST
+        description: This is the cost associated with the transaction in USD.

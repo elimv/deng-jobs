@@ -33,7 +33,22 @@ sources:
       - name: currency_exchange_monthly
       - name: CHART_OF_ACCOUNT_LOOKUP
       - name: ONBOARDING_LOOKUP
+      - name: onboarding_assumptions
       - name: rent_schedule_monthly
+      - name: city_regions
+
+
+  - name: DWH_DEV
+    database: DWH_DEV
+    schema: GSHEET_STAGING
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: ONBOARDING_SSOT_TIME
 
   - name: panorama_public
     database: prod_repl
@@ -50,6 +65,19 @@ sources:
       - name: step_instances
       - name: step_instance_histories
       - name: steps
+      - name: GROUPINGS
+
+  - name: dragonfly_pipedrive
+    database: prod_repl
+    schema: dragonfly_pipedrive
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: deals_view
 
   - name: salesforce
     database: prod_repl
@@ -134,6 +162,7 @@ sources:
       - name: flex_lease_inquiries
       - name: unit_leads
       - name: buildings
+      - name: cuf_spaces
 
   - name: flatbook_public
     database: prod_repl
@@ -248,8 +277,7 @@ sources:
       - name: consolidated_exchange_rates
       - name: subsidiaries
       - name: currencyrates
- 
-
+      
   - name: airdna
     database: dwh
     schema: airdna
@@ -523,3 +551,15 @@ sources:
       - name: agg_city_booking_activity_snapshots
       - name: agg_inquiry_booking_activity_snapshots
       - name: agg_rental_site_booking_activity_snapshots
+
+  - name: rmp_db
+    database: "{{ var('rmp_db_name', 'rm_platform') }}"
+    schema: rm_platform
+    loader: rmp-app-data-repo-includes-static-and-manual-files # informational only (free text)
+    loaded_at_field: snapshot_date
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: target_occ_rate_archived

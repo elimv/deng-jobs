@@ -23,8 +23,10 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
       command: '/bin/bash -c "cd python/core_data_models && python create_snapshots.py"'
+    - task_name: add_table_clusters_snowflake
+      command: '/bin/bash -c "cd python/core_data_models && python snowflake_table_cluster_by_columns.py"'
   execution_order:
-    - load_flatbook >> core_data_model >> cdm_create_snapshots
+    - load_flatbook >> core_data_model >> cdm_create_snapshots >> add_table_clusters_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
@@ -38,3 +40,4 @@ dag:
     - PROD_REPL_DB: {{ env.dest_database }}
     - DWH_DB: {{ env.dwh }}
     - S3_BUCKET: {{ env.s3_bucket }}
+    - RMP_DB: {{ env.rmp_db }}

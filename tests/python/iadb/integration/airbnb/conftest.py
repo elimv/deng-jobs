@@ -50,6 +50,16 @@ def bad_bedroom_count_airbnb_data() -> pd.DataFrame:
 
 
 @pytest.fixture
+def airbnb_data_with_duplicates() -> pd.DataFrame:
+    csv_filename = "airbnb_monthly_performance_data_with_duplicates.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["REPORTING_MONTH"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    return df
+
+
+@pytest.fixture
 def prepared_neworleans_airbnb_data() -> pd.DataFrame:
     csv_filename = "historical_airbnb_monthly_performance_neworleans_results.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename

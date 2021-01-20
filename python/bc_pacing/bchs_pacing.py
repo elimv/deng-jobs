@@ -1,40 +1,40 @@
+import datetime as dt
 import os
 import pandas as pd
-import datetime as dt
-from dengbase.util import Util
 from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
 
 LOG = Util.get_logger(__name__)
 
 todays_date_no_tz = pd.to_datetime(
-    pd.to_datetime('now').tz_localize('UTC').tz_convert(
-        'America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
-todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
+    pd.to_datetime("now").tz_localize("UTC").tz_convert("America/Los_Angeles").strftime("%Y-%m-%d")
+) + pd.Timedelta(13, "h")
+todays_date_no_tz = todays_date_no_tz.strftime("%Y-%m-%d")
 
 
 def create_table(dwh_hook):
-    with open('./create_table.sql') as f:
+    with open("./create_table.sql") as f:
         create_table = f.read()
     dwh_hook.execute(create_table)
-    LOG.info('creating table'.format(table))
+    LOG.info("creating table".format(table))
 
 
 def pacing_analyze(rm_platform_hook):
-    with open('./Pacing_HS_by_DBA.sql') as f:
+    with open("./Pacing_HS_by_DBA.sql") as f:
         query = f.read()
         df = rm_platform_hook.query_to_df(query)
         df.columns = map(str.lower, df.columns)
-        df['target_date'] = pd.to_datetime(df.target_date)
-        df['building_id'] = df.loc[:, 'building_id'].astype(int)
+        df["target_date"] = pd.to_datetime(df.target_date)
+        df["building_id"] = df.loc[:, "building_id"].astype(int)
 
-        if (len(df) < 1):
-            print('query is empty')
+        if len(df) < 1:
+            print("query is empty")
             return None
 
-    if (len(df) > 0):
+    if len(df) > 0:
         pass
     else:
-        print('No results')
+        print("No results")
         return None
 
     return df
@@ -42,22 +42,19 @@ def pacing_analyze(rm_platform_hook):
 
 def pacing_clean(df):
     df = df.copy()
-    df.rename(columns={'building_ref_adj': 'building'}, inplace=True)
-    df['snapshot_date'] = dt.datetime.now()
+    df.rename(columns={"building_ref_adj": "building"}, inplace=True)
+    df["snapshot_date"] = dt.datetime.now()
     return df
 
 
 def write(df, eng):
-    table_schema = {
-        'database': 'dwh',
-        'schema': 'dashboards',
-        'tablename': 'bc_pacing_by_dba'
-    }
-    eng.insert_from_df(df, table_schema, if_exists='append')
+    table_schema = {"database": "dwh", "schema": "dashboards", "tablename": "bc_pacing_by_dba"}
+    eng.insert_from_df(df, table_schema, if_exists="append")
 
 
 def package(dwh_hook, rm_platform_hook):
     new_rows = pacing_analyze(rm_platform_hook)
-    if new_rows is None: return None
+    if new_rows is None:
+        return None
     clean_rows = pacing_clean(new_rows)
     write(clean_rows, dwh_hook)

@@ -1,0 +1,20 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "adjustment_strategy",
+  "columns": [
+    ["id", "number"],
+    ["name", "varchar"],
+    ["description", "varchar"],
+    ["base_price_functions", "variant"],
+    ["increase_delta_bc_factor", "variant"],
+    ["increase_dba_factor", "variant"],
+    ["increase_bc_deviation_base", "number"],
+    ["increase_bc_deviation_lower_bound", "number(6,5)"],
+    ["decrease_delta_bc_factor", "variant"],
+    ["decrease_dba_factor", "variant"],
+    ["decrease_bc_deviation_base", "number"],
+    ["decrease_bc_deviation_upper_bound", "number(6,5)"],
+    ["load_date", "date"]
+  ]
+}

@@ -6,7 +6,7 @@ staging:
     rmp_rds_host: sonder-pricing-staging.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_staging
     s3_bucket: sonder-data-engg-dev
-    dwh_db: dwh_dev
+    dwh_db: dwh_stage
     rmp_db: rm_platform_staging
     prod_repl_db: prod_repl_stage
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT

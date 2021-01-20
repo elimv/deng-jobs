@@ -1,11 +1,11 @@
-import sys
 import click
-from . import transformer
+import sys
+from dengbase.util import Util
 
+from . import transformer
+from .constants import EXTRACTORS
 from .extractor import extract_importio
 from .loader import load
-from .constants import EXTRACTORS
-from dengbase.util import Util
 
 LOG = Util.get_logger(__name__)
 
@@ -20,8 +20,7 @@ def main(channel):
     LOG.info("Transforming data for '{channel}'...".format(channel=channel))
     output_df = _transform(channel, raw_df)
     if output_df is None:
-        LOG.info("The transformation '{channel}' isn't implemented.".format(
-            channel=channel))
+        LOG.info("The transformation '{channel}' isn't implemented.".format(channel=channel))
     else:
         load(output_df, channel)
 

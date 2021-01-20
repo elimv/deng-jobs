@@ -1,13 +1,13 @@
+import jinja2
 import os
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
-import jinja2
 
 LOG = Util.get_logger(__name__)
-rmp_db = str(os.getenv('RMP_DB'))
-dwh_db = str(os.getenv('DWH_DB'))
-prod_repl_db = str(os.getenv('PROD_REPL_DB'))
-staging_database = 'rm_platform_staging'
+rmp_db = str(os.getenv("RMP_DB"))
+dwh_db = str(os.getenv("DWH_DB"))
+prod_repl_db = str(os.getenv("PROD_REPL_DB"))
+staging_database = "rm_platform_staging"
 
 
 def _read_file(dir_path, file_name):
@@ -16,13 +16,15 @@ def _read_file(dir_path, file_name):
     return output
 
 
-RMP = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='DATA',
-                      database=rmp_db,
-                      schema='rm_platform')
+RMP = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="DATA",
+    database=rmp_db,
+    schema="rm_platform",
+)
 
 CREATE_TABLE_SQL = "CREATE OR REPLACE TABLE {} LIKE {} "
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
@@ -33,25 +35,27 @@ DELETE_RECORDS_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
 
 table = [
     {
-        'staging_db': staging_database,
-        'staging_schema': 'rmp_staging',
-        'sql_query': 'queries/collection_prices.sql',
-        'target_db': rmp_db,
-        'target_schema': 'rm_platform',
-        'table': 'collection_prices'
+        "staging_db": staging_database,
+        "staging_schema": "rmp_staging",
+        "sql_query": "queries/collection_prices.sql",
+        "target_db": rmp_db,
+        "target_schema": "rm_platform",
+        "table": "collection_prices",
     }
 ]
 
 for entry in table:
-    staging_db = entry['staging_db']
-    staging_schema = entry['staging_schema']
-    staging_table = staging_db + "." + staging_schema + "." + entry['table']
-    target_db = entry['target_db']
-    target_schema = entry['target_schema']
-    target_table = target_db + "." + target_schema + "." + entry['table']
+    staging_db = entry["staging_db"]
+    staging_schema = entry["staging_schema"]
+    staging_table = staging_db + "." + staging_schema + "." + entry["table"]
+    target_db = entry["target_db"]
+    target_schema = entry["target_schema"]
+    target_table = target_db + "." + target_schema + "." + entry["table"]
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    query_path = entry['sql_query']
-    sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db)
+    query_path = entry["sql_query"]
+    sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(
+        dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
+    )
     _create_table_sql = CREATE_TABLE_SQL.format(staging_table, target_table)
     LOG.info("Creating staging table as:  %s", _create_table_sql)
     RMP.execute(_create_table_sql)

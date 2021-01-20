@@ -3,7 +3,7 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
-    dmd360_db_name: dwh_dev
+    dmd360_db_name: dwh_stage
 
 production:
     page_on_failure: True

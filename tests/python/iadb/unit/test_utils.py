@@ -1,8 +1,9 @@
 import pandas as pd
 import pytest
+import re
 
 from python.iadb import utils
-from python.iadb.utils import extract_columns
+from python.iadb.utils import extract_columns, validate_no_duplicates
 
 
 def test_push_to_s3(prepared_data, s3_connection):
@@ -110,3 +111,21 @@ def test_extract_columns_raises_error_if_additional_data_join_on_column_has_dupl
         extract_columns(
             building_df, additional_data, columns_to_include=columns_to_include, join_on=join_on
         )
+
+
+def test_validate_no_duplicates_finds_duplicates_in_two_element_index():
+    df = pd.DataFrame(
+        columns=["building_id", "report_date", "city"],
+        data=[
+            [1, "2020-10-01", "Montreal"],
+            [1, "2020-10-01", "Montreal"],
+            [2, "2020-10-01", "London"],
+            [1, "2020-11-01", "Montreal"],
+        ],
+    )
+    df.set_index(["building_id", "report_date"], inplace=True)
+
+    with pytest.raises(
+        ValueError, match=re.escape("Data contain duplicate values (number of duplicates: 1)")
+    ):
+        validate_no_duplicates(df.index)

@@ -6,6 +6,9 @@ staging:
     prod_repl_db: PROD_REPL
     prod_repl_stage_db: PROD_REPL_STAGE
     future_grant_role: READONLY_GENERAL
+    dwh_stage_db: DWH_STAGE
+    dwh_prod_db: DWH
+    sysadmin_role: SYSADMIN
 
 production:
     page_on_failure: True
@@ -14,3 +17,6 @@ production:
     prod_repl_db: PROD_REPL
     prod_repl_stage_db: PROD_REPL_STAGE
     future_grant_role: READONLY_GENERAL
+    dwh_stage_db: DWH_STAGE
+    dwh_prod_db: DWH
+    sysadmin_role: SYSADMIN

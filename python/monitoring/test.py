@@ -1,11 +1,12 @@
-from dengbase.aws.s3_hook import S3Hook
 import os
+from dengbase.aws.s3_hook import S3Hook
 
-def main() :
 
-    print(os.getenv('AWS_ACCESS_KEY_ID'))
-    print(os.getenv('AWS_SECRET_ACCESS_KEY'))
-    print(os.getenv('AWS_SESSION_TOKEN'))
+def main():
+
+    print(os.getenv("AWS_ACCESS_KEY_ID"))
+    print(os.getenv("AWS_SECRET_ACCESS_KEY"))
+    print(os.getenv("AWS_SESSION_TOKEN"))
 
     s3_hook = S3Hook()
     cred = s3_hook.get_credentials()
@@ -15,5 +16,5 @@ def main() :
     print(cred[2])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

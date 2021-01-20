@@ -1,35 +1,38 @@
+import click
 import os
-from dengbase.aws.s3_hook import S3Hook
-from dengbase.sonder_snowflake import SonderSnowflake
-from datetime import datetime, timedelta
-from dengbase.util import Util
 import re
 from abc import ABC, abstractmethod
 from copy import deepcopy
-import click
+from datetime import datetime, timedelta
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
 
 LOG = Util.get_logger(__name__)
-dest_database = os.environ['DEST_DATABASE']
+dest_database = os.environ["DEST_DATABASE"]
 
-SNOWFLAKE = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                            password=os.environ['SNOWFLAKE_PASSWORD'],
-                            warehouse='data_etl',
-                            database=dest_database,
-                            account='yq44389.us-east-1',
-                            role='DATA'
-                            )
+SNOWFLAKE = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    database=dest_database,
+    account="yq44389.us-east-1",
+    role="DATA",
+)
 s3 = S3Hook()
 
-S3_BUCKET = 'sonder-datalake-prod'
+S3_BUCKET = "sonder-datalake-prod"
 
-WORKING_PREFIX = 'airdna/working'
-ARCHIVE_PREFIX = 'airdna/archive/raw'
-FAILED_PREFIX = 'airdna/failed'
+WORKING_PREFIX = "airdna/working"
+ARCHIVE_PREFIX = "airdna/archive/raw"
+FAILED_PREFIX = "airdna/failed"
 
-KEY_NAME = {'calendar_snapshots': 'daily_calendars_new',
-            'daily_properties': 'daily_properties_new',
-            'monthly_extended_properties': 'monthly_extended_properties',
-            'monthly_performance': 'monthly_performance'}
+KEY_NAME = {
+    "calendar_snapshots": "daily_calendars_new",
+    "daily_properties": "daily_properties_new",
+    "monthly_extended_properties": "monthly_extended_properties",
+    "monthly_performance": "monthly_performance",
+}
 
 # for calendar_snapshots: files look like sonder_atlanta_forward_2020-09-20.csv
 # for properties_snapshots: file names like sonder_atlanta_property_extended_2020-09-20.csv
@@ -38,60 +41,69 @@ KEY_NAME = {'calendar_snapshots': 'daily_calendars_new',
 
 # TODO: USE NAMED GROUPS (https://docs.python.org/3/library/re.html) AFTER FINALIZING THE FORMAT WITH
 # AIRDNA
-FILE_PATTERN = {'calendar_snapshots': [('(.*)_(.*)_forward_(.*).csv', 2, 3)],
-                'daily_properties': [('(.*)_(.*)_property_extended_(.*).csv', 2, 3)],
-                'monthly_extended_properties': [('([^-]*)-(.*)_Property_Extended_Match_(.*).csv', 2, 3),
-                                                ('([^-]*)-(.*)_1Month_Property_Extended_Match_(.*).csv', 2, 3),
-                                                ('(.*)_Property_Extended_Match_(.*).csv', 1, 2)],
-                'monthly_performance': [('([^-]*)-(.*)_1Month_Monthly_Match_(.*).csv', 2, 3),
-                                        ('([^-]*)-(.*)_Month_Monthly_Match_(.*).csv', 2, 3),
-                                        ('([^-]*)-(.*)_Monthly_Match_(.*).csv', 2, 3),
-                                        ('(.*)_Monthly_Match_(.*).csv', 1, 2)]}
+FILE_PATTERN = {
+    "calendar_snapshots": [("(.*)_(.*)_forward_(.*).csv", 2, 3)],
+    "daily_properties": [("(.*)_(.*)_property_extended_(.*).csv", 2, 3)],
+    "monthly_extended_properties": [
+        ("([^-]*)-(.*)_Property_Extended_Match_(.*).csv", 2, 3),
+        ("([^-]*)-(.*)_1Month_Property_Extended_Match_(.*).csv", 2, 3),
+        ("(.*)_Property_Extended_Match_(.*).csv", 1, 2),
+    ],
+    "monthly_performance": [
+        ("([^-]*)-(.*)_1Month_Monthly_Match_(.*).csv", 2, 3),
+        ("([^-]*)-(.*)_Month_Monthly_Match_(.*).csv", 2, 3),
+        ("([^-]*)-(.*)_Monthly_Match_(.*).csv", 2, 3),
+        ("(.*)_Monthly_Match_(.*).csv", 1, 2),
+    ],
+}
 
 
 class FileChecker(ABC):
-
     def __init__(self, file_type, date):
         self.file_type = file_type
         self.pattern = FILE_PATTERN[self.file_type]
-        self.working_prefix = f'{WORKING_PREFIX}/{KEY_NAME[self.file_type]}'
-        self.archive_prefix = f'{ARCHIVE_PREFIX}/{KEY_NAME[self.file_type]}'
-        self.failed_prefix = f'{FAILED_PREFIX}/{KEY_NAME[self.file_type]}'
+        self.working_prefix = f"{WORKING_PREFIX}/{KEY_NAME[self.file_type]}"
+        self.archive_prefix = f"{ARCHIVE_PREFIX}/{KEY_NAME[self.file_type]}"
+        self.failed_prefix = f"{FAILED_PREFIX}/{KEY_NAME[self.file_type]}"
         self.market_set = self.get_marketset()
         self.market_size = len(self.market_set)
         self.check_date = date
-        self.check_date_str = self.check_date.strftime('%Y-%m-%d')
+        self.check_date_str = self.check_date.strftime("%Y-%m-%d")
         self.archived_files_to_check = self.list_archive_files()
         self.failed_list = self.list_failed_files()
 
-        LOG.info(f'Total # of archived {self.file_type} file = {len(self.archived_files_to_check)}')
+        LOG.info(f"Total # of archived {self.file_type} file = {len(self.archived_files_to_check)}")
 
     def check_file_name(self):
 
         file_list = s3.list_keys(bucket_name=S3_BUCKET, prefix=self.working_prefix)
 
-        LOG.info(f'Number of {self.file_type} files to be ingested in {self.working_prefix} = {len(file_list) - 1}')
+        LOG.info(
+            f"Number of {self.file_type} files to be ingested in {self.working_prefix} = {len(file_list) - 1}"
+        )
 
         all_errors = []
         for file_name in file_list:
             file_name = str(file_name)
-            if file_name.endswith('csv'):
+            if file_name.endswith("csv"):
                 try:
-                    LOG.info(f'Checking file_name {file_name}')
-                    market, report_date = self.get_market_and_report_date(file_name.split('/')[-1])
+                    LOG.info(f"Checking file_name {file_name}")
+                    market, report_date = self.get_market_and_report_date(file_name.split("/")[-1])
                     if market not in self.market_set:
-                        raise ValueError(f'{market} not in airdna_monitoring.markets but files have been received.')
+                        raise ValueError(
+                            f"{market} not in airdna_monitoring.markets but files have been received."
+                        )
                 except Exception as e:
                     all_errors.append(str(e))
             else:
-                LOG.info(f'Skipping {file_name}')
+                LOG.info(f"Skipping {file_name}")
 
         if all_errors:
-            raise ValueError(';\n'.join(all_errors))
+            raise ValueError(";\n".join(all_errors))
 
     def check_missing_markets(self):
 
-        LOG.info(f'Checking completeness for {self.file_type} of {self.check_date_str}')
+        LOG.info(f"Checking completeness for {self.file_type} of {self.check_date_str}")
 
         market_set = deepcopy(self.market_set)
 
@@ -102,11 +114,12 @@ class FileChecker(ABC):
             except KeyError:
                 if market not in self.market_set:
                     raise ValueError(
-                        f'{market} for {file_name} not in airdna_monitoring.markets but files have been received.')
+                        f"{market} for {file_name} not in airdna_monitoring.markets but files have been received."
+                    )
 
         # if file is missing in archive, it may be in "failed"
         if len(market_set) == 0:
-            LOG.info(f'All markets imported for {self.file_type}: market size {self.market_size}')
+            LOG.info(f"All markets imported for {self.file_type}: market size {self.market_size}")
             return
         else:
             failed_market = []
@@ -116,26 +129,30 @@ class FileChecker(ABC):
                     failed_market.append(market)
                     market_set.remove(market)
             if len(failed_market) > 0:
-                LOG.info(f'Following markets failed to import for {self.check_date_str}: {failed_market}')
-                raise ValueError(f'Following markets failed to import for {self.check_date_str}: {failed_market}')
+                LOG.info(
+                    f"Following markets failed to import for {self.check_date_str}: {failed_market}"
+                )
+                raise ValueError(
+                    f"Following markets failed to import for {self.check_date_str}: {failed_market}"
+                )
 
         if len(market_set) != 0:
-            LOG.info(f'Missing the following markets {market_set} for {self.file_type}')
-            raise ValueError(f'Missing the following markets {market_set} for {self.file_type}')
+            LOG.info(f"Missing the following markets {market_set} for {self.file_type}")
+            raise ValueError(f"Missing the following markets {market_set} for {self.file_type}")
         else:
-            LOG.info(f'No missing markets for {self.file_type}')
+            LOG.info(f"No missing markets for {self.file_type}")
 
     def get_marketset(self):
-        sql_markets = f'select file_type, name from airdna_monitoring.markets where file_type = \'{self.file_type}\''
+        sql_markets = f"select file_type, name from airdna_monitoring.markets where file_type = '{self.file_type}'"
         ret = SNOWFLAKE.ret_query(sql_markets)
-        return {e['NAME'] for e in ret}
+        return {e["NAME"] for e in ret}
 
     def list_failed_files(self):
         keys = s3.list_keys(bucket_name=S3_BUCKET, prefix=self.failed_prefix)
         ret_data = []
         for file_name in keys:
             file_name = str(file_name)
-            if file_name.endswith('csv'):
+            if file_name.endswith("csv"):
                 ret_data.append(file_name)
         return ret_data
 
@@ -147,18 +164,20 @@ class FileChecker(ABC):
             res = re.search(match_pattern, file_name)
             if not res:
                 raise ValueError(
-                    f'Unable to match {file_name} against pattern of {self.pattern}. {file_name} is not properly formed. Inform AirDNA')
+                    f"Unable to match {file_name} against pattern of {self.pattern}. {file_name} is not properly formed. Inform AirDNA"
+                )
 
-            market = res.group(group_number_market).replace('-', '')
+            market = res.group(group_number_market).replace("-", "")
             report_date = res.group(group_number_report__date)
             # market cannot have '_' in it.
-            if market.find('_') != -1:
+            if market.find("_") != -1:
                 continue
             try:
-                datetime.strptime(report_date, '%Y-%m-%d')
+                datetime.strptime(report_date, "%Y-%m-%d")
             except ValueError:
                 raise ValueError(
-                    f'{report_date} doesn\'t appear to be correctly formatted in file name {file_name}')
+                    f"{report_date} doesn't appear to be correctly formatted in file name {file_name}"
+                )
 
             return market, report_date
 
@@ -172,15 +191,15 @@ class FileChecker(ABC):
 
 
 class DailyFileCheck(FileChecker):
-
     def list_archive_files(self):
         today = datetime.utcnow()
-        check_date_str = self.check_date.strftime('%Y-%m-%d')
+        check_date_str = self.check_date.strftime("%Y-%m-%d")
         # Don't check the archived files for today since files may not be archived yet
         if self.check_date < today:
-            file_list = s3.list_keys(bucket_name=S3_BUCKET,
-                                     prefix=f'{self.archive_prefix}/{check_date_str}')
-            return [each_file.split('/')[-1] for each_file in file_list]
+            file_list = s3.list_keys(
+                bucket_name=S3_BUCKET, prefix=f"{self.archive_prefix}/{check_date_str}"
+            )
+            return [each_file.split("/")[-1] for each_file in file_list]
         return []
 
     def satisfy_check_date(self, date):
@@ -188,18 +207,17 @@ class DailyFileCheck(FileChecker):
 
 
 class MonthlyFileCheck(FileChecker):
-
     def list_archive_files(self):
         file_list = []
-        prefix = s3.list_prefixes(bucket_name=S3_BUCKET,
-                                  prefix=f'{self.archive_prefix}/',
-                                  delimiter='/')
+        prefix = s3.list_prefixes(
+            bucket_name=S3_BUCKET, prefix=f"{self.archive_prefix}/", delimiter="/"
+        )
         for p in prefix:
             # since we are listing prefixes, so p is guaranteed to contain self.archive_prefix
-            date = p[len(self.archive_prefix) + 1:-1]
+            date = p[len(self.archive_prefix) + 1 : -1]
             if self.satisfy_check_date(date):
                 all_files = s3.list_keys(bucket_name=S3_BUCKET, prefix=p)
-                file_list.extend([each_file.split('/')[-1] for each_file in all_files])
+                file_list.extend([each_file.split("/")[-1] for each_file in all_files])
 
         return file_list
 
@@ -207,14 +225,17 @@ class MonthlyFileCheck(FileChecker):
         first_day = self.check_date.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         end = first_day - timedelta(days=1)
         first_day = end.replace(day=1)
-        first_str = first_day.strftime('%Y-%m-%d')
-        end_str = end.strftime('%Y-%m-%d')
+        first_str = first_day.strftime("%Y-%m-%d")
+        end_str = end.strftime("%Y-%m-%d")
         return first_str <= date <= end_str
 
 
-
-@click.option('--check-type', type=click.Choice(['file_name', 'missing_markets'], case_sensitive=False),  help='Check type Should be either "file_name" or "missing_markets"')
-@click.command(help='Use jinja template to replace the variables')
+@click.option(
+    "--check-type",
+    type=click.Choice(["file_name", "missing_markets"], case_sensitive=False),
+    help='Check type Should be either "file_name" or "missing_markets"',
+)
+@click.command(help="Use jinja template to replace the variables")
 def main(check_type):
 
     if not check_type:
@@ -222,15 +243,17 @@ def main(check_type):
 
     now = datetime.utcnow()
     yesterday = now - timedelta(days=1)
-    daily_check = [DailyFileCheck('calendar_snapshots', yesterday), DailyFileCheck('daily_properties', yesterday)]
+    daily_check = [
+        DailyFileCheck("calendar_snapshots", yesterday),
+        DailyFileCheck("daily_properties", yesterday),
+    ]
     errors = []
-
 
     for d in daily_check:
         try:
-            if check_type == 'file_name':
+            if check_type == "file_name":
                 d.check_file_name()
-            elif check_type == 'missing_markets':
+            elif check_type == "missing_markets":
                 d.check_missing_markets()
             else:
                 raise ValueError(f"Unsupported check {check_type}")
@@ -249,10 +272,10 @@ def main(check_type):
     #         errors.append(str(e))
 
     if len(errors) > 0:
-        errstr = '\n'.join(errors)
+        errstr = "\n".join(errors)
         LOG.error(errstr)
-        raise ValueError(f'Error: {errstr}')
+        raise ValueError(f"Error: {errstr}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

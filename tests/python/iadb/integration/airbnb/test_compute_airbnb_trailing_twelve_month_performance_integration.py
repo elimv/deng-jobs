@@ -140,6 +140,32 @@ def test_data_preparation_fails_gracefully_if_all_properties_in_city_are_skipped
     assert prepared_df.empty
 
 
+def test_data_preparation_raises_exception_if_monthly_performance_data_contains_duplicates(
+    mocked_sonder_snowflake,
+    seasonality_data,
+    airbnb_data_with_duplicates,
+    configurations_customizer,
+):
+    city = "New Orleans"
+    configurations_customizer.load(airbnb_performance.CONFIGURATION_PATH)
+    configurations_customizer.cities = [city]
+    configurations_customizer.patch(airbnb_performance)
+
+    query = queries.get_query("airbnb monthly performance", city=city)
+    mocked_sonder_snowflake.register(query=query, df=airbnb_data_with_duplicates)
+
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
+    with pytest.raises(
+        ValueError,
+        match=re.escape("Data contain duplicate values (number of duplicates: 2)"),
+    ):
+        airbnb_performance.compute_airbnb_performance_for_city(
+            city=city,
+            configurations=configurations_customizer.configurations,
+            bedroom_count_to_seasonality_indices=all_seasonality_indices[city],
+        )
+
+
 def test_end_to_end_with_one_city(
     s3_connection,
     prepared_neworleans_airbnb_data,

@@ -1,4 +1,4 @@
-'''
+"""
 ---
 staging:
     config_env: dev
@@ -9,4 +9,4 @@ production:
     config_env: prod
     s3_bucket: sonder-datalake-prod
     dwh_db: DWH
-'''
+"""

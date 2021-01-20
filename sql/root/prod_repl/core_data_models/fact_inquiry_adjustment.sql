@@ -362,8 +362,11 @@ SELECT
  i.booked_at,
  i.check_in_dt,
  i.check_out_dt,
- least(p.check_in_dt, min(i.check_in_dt) over (partition by p.parent_inquiry_id order by i.created_at asc)) as final_check_in_dt,
- p.check_out_dt as final_check_out_dt,
+ count(case when i.state='booked' then 1 end) over (partition by p.parent_inquiry_id) > 0 AS has_booked_inquiry,
+ case when has_booked_inquiry then min(case when i.state='booked' then i.check_in_dt end) over (partition by p.parent_inquiry_id)
+      else least(p.check_in_dt, min(i.check_in_dt) over (partition by p.parent_inquiry_id order by i.created_at asc)) end as final_check_in_dt,
+  case when has_booked_inquiry then max(case when i.state='booked' then i.check_out_dt end) over (partition by p.parent_inquiry_id)
+      else greatest(p.check_out_dt, max(i.check_out_dt) over (partition by p.parent_inquiry_id )) end as final_check_out_dt,
  p.booked_at as final_booked_at,
  row_number() over (partition by p.parent_inquiry_id order by i.created_at asc) as inquiry_level,
  i.state,

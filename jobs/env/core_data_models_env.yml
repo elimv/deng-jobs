@@ -6,7 +6,7 @@ staging:
     cdm_target: prod_repl_stage
     cdm_schema_name: core_data_models
     prod_repl_db: PROD_REPL_STAGE
-    dwh_db: DWH_DEV
+    dwh_db: DWH_STAGE
     s3_bucket: sonder-data-engg-dev
 
 production:

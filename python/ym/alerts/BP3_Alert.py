@@ -1,21 +1,25 @@
-import os
-import jinja2
-import pandas as pd
 import datetime as dt
+import jinja2
+import os
+import pandas as pd
 from dengbase.sonder_snowflake import SonderSnowflake
 
 ALERT_NAME = "BP3"
-rmp_db = str(os.getenv('RMP_DB')).lower()
-prod_repl_db = str(os.getenv('PROD_REPL_DB')).lower()
-todays_date_no_tz = pd.to_datetime(pd.to_datetime('now').tz_localize('UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d')) + pd.Timedelta(13, 'h')
-todays_date_no_tz = todays_date_no_tz.strftime('%Y-%m-%d')
-DWH = SonderSnowflake(user=os.environ['SNOWFLAKE_USER'],
-                      password=os.environ['SNOWFLAKE_PASSWORD'],
-                      warehouse='data_etl',
-                      account='yq44389.us-east-1',
-                      role='DATA',
-                      database=rmp_db,
-                      schema='rm_platform')
+rmp_db = str(os.getenv("RMP_DB")).lower()
+prod_repl_db = str(os.getenv("PROD_REPL_DB")).lower()
+todays_date_no_tz = pd.to_datetime(
+    pd.to_datetime("now").tz_localize("UTC").tz_convert("America/Los_Angeles").strftime("%Y-%m-%d")
+) + pd.Timedelta(13, "h")
+todays_date_no_tz = todays_date_no_tz.strftime("%Y-%m-%d")
+DWH = SonderSnowflake(
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    warehouse="data_etl",
+    account="yq44389.us-east-1",
+    role="DATA",
+    database=rmp_db,
+    schema="rm_platform",
+)
 HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "
 
 
@@ -29,38 +33,40 @@ def _read_file(dir_path, file_name):
 # FOR ALERT BP3 ####
 ########################################
 def BP3_analyze(city):
-    ''' Does the heavy lifting to analyze BP3.
+    """Does the heavy lifting to analyze BP3.
     Recent bookings for the same unit within 3 weeks of each other
     and 4+ months out.
     Returns a list of BP3 alerts w/ 'messy' columns.
 
     :param city: city object containing city info
     :rtype: pd.DataFrame
-    '''
+    """
 
     dir_path = os.path.dirname(os.path.realpath(__file__))
     (base_dir, alerts) = os.path.split(dir_path)
-    query_path = str(base_dir) + '/queries/'
-    query_file = ALERT_NAME + '.sql'
-    sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(city_name=city.city_name, prod_repl_db=prod_repl_db)
+    query_path = str(base_dir) + "/queries/"
+    query_file = ALERT_NAME + ".sql"
+    sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(
+        city_name=city.city_name, prod_repl_db=prod_repl_db
+    )
     df = DWH.query_to_df(sql_to_exec)
     df.columns = df.columns.str.lower()
 
     # df['building_id'] = df.loc[:, 'building_id'].astype(int)
     # print('Segment-OR\n', df)
     if len(df) < 1:
-        print('BP3 query is empty')
+        print("BP3 query is empty")
         return None
     # print('The BP3 sql output looks like\n', df.head(3))
 
     BP3_Alert_df = df.copy()
-    BP3_Alert_df['suggestion'] = 'Check BC progress at high DBA'
+    BP3_Alert_df["suggestion"] = "Check BC progress at high DBA"
 
     if len(BP3_Alert_df) > 0:
         pass
         # print('Attempting on', len(BP3_Alert_df), 'size\n', BP3_Alert_df)
     else:
-        print('No days met the BP3 thresholds')
+        print("No days met the BP3 thresholds")
         # print(df.head(10) )
         return None
 
@@ -68,52 +74,55 @@ def BP3_analyze(city):
 
 
 def BP3_clean(df, city_obj):
-    '''Cleans the messy DataFrame from BP3_Analyze. The column names must
+    """Cleans the messy DataFrame from BP3_Analyze. The column names must
     match exactly with the columns in the Snowflake Table or Snowflake
     controller will raise SQL errors when written.
     Returns the cleaned pd.DataFrame
     :param df: pd.DataFrame from BP3_Analyze
     :rtype: pd.DataFrame
-    '''
+    """
 
     # print('Cleaning')
     df = df.copy()
-    df.rename(columns={
-        'target_date': 'date_affected',
-        'number_of_bookings': 'bp3_number_of_bookings',
-        'days_apart': 'bp3_days_apart',
-    }, inplace=True)
+    df.rename(
+        columns={
+            "target_date": "date_affected",
+            "number_of_bookings": "bp3_number_of_bookings",
+            "days_apart": "bp3_days_apart",
+        },
+        inplace=True,
+    )
 
-    df['reported_at'] = dt.datetime.now()
-    df['alert_type'] = 'BP3'
-    df['alert_name'] = 'Unit 2+ bookings at DBA>120'
-    df['city_id'] = city_obj.city_id
-    df['city'] = city_obj.city_name
-    df['ym_assigned'] = city_obj.ym_assigned
+    df["reported_at"] = dt.datetime.now()
+    df["alert_type"] = "BP3"
+    df["alert_name"] = "Unit 2+ bookings at DBA>120"
+    df["city_id"] = city_obj.city_id
+    df["city"] = city_obj.city_name
+    df["ym_assigned"] = city_obj.ym_assigned
     return df
 
 
 def BP3_check_duplicates(df, city_obj):
-    ''' Checks for duplicate rows already in YM_ALERTS by comparing key columns.
+    """Checks for duplicate rows already in YM_ALERTS by comparing key columns.
     Presently, I see no way to make this work for BP3
 
     Returns pd.DataFrame of new alerts not yet contained in YM_ALERTS
     :param df: pd.DataFrame from BP3_clean()
     :rtype: pd.DataFrame
-    '''
+    """
     # print('Possible values\n', df.sort_values('building_id').head())
-    print('Proposing %i new alerts' % len(df))
+    print("Proposing %i new alerts" % len(df))
     history_query = HISTORY_SQL.format(rmp_db, ALERT_NAME, city_obj.city_name)
     history = DWH.query_to_df(history_query)
     history.columns = history.columns.str.lower()
     history = history.loc[:, df.columns].copy()
-    history.set_index(['city'], drop=False, inplace=True)  # So index doesn't get confused
+    history.set_index(["city"], drop=False, inplace=True)  # So index doesn't get confused
 
     def clean_date(ddt):
-        return pd.to_datetime(ddt).strftime('%Y-%m-%d')
+        return pd.to_datetime(ddt).strftime("%Y-%m-%d")
 
     history.reported_at = history.reported_at.map(clean_date)
-    hdups = (history.reported_at == todays_date_no_tz)
+    hdups = history.reported_at == todays_date_no_tz
 
     history = history[hdups]
 
@@ -123,37 +132,35 @@ def BP3_check_duplicates(df, city_obj):
     tdf.date_affected = tdf.date_affected.map(clean_date)
     tdf.reported_at = tdf.reported_at.map(clean_date)
     tdf.city = tdf.city.astype(str)
-    tdf = tdf.drop_duplicates(keep=False, subset=['date_affected', 'city', 'unit_id'])
+    tdf = tdf.drop_duplicates(keep=False, subset=["date_affected", "city", "unit_id"])
 
     df = df.loc[df.index.isin(tdf.index), :]
     if len(df) > 0:
-        print(len(df), 'New values\n', df.sort_values('date_affected').head())
+        print(len(df), "New values\n", df.sort_values("date_affected").head())
     else:
-        print('No new BP3 alerts')
+        print("No new BP3 alerts")
 
     return df
 
 
 def BP3_write(df, city_obj):
-    ''' Simple wrapper to write to Snowflake (should add S3 upload)
+    """Simple wrapper to write to Snowflake (should add S3 upload)
     :param df: 'cleaned' pd.DataFrame
     :param eng: Snowflake_controller.engine attribute
-    '''
-    table_schema = {
-        'database': rmp_db,
-        'schema': 'rm_platform',
-        'tablename': 'ym_alerts'
-    }
-    DWH.insert_from_df(df=df, schema=table_schema, if_exists='append')
+    """
+    table_schema = {"database": rmp_db, "schema": "rm_platform", "tablename": "ym_alerts"}
+    DWH.insert_from_df(df=df, schema=table_schema, if_exists="append")
 
 
 def BP3_package(city_obj):
-    ''' Wraps the relevant alert functions together
+    """Wraps the relevant alert functions together
     :param city_obj: the city_obj data
-    '''
+    """
     new_alerts = BP3_analyze(city=city_obj)
-    if new_alerts is None: return None
+    if new_alerts is None:
+        return None
     clean_alerts = BP3_clean(df=new_alerts, city_obj=city_obj)
     fresh_alerts = BP3_check_duplicates(df=clean_alerts, city_obj=city_obj)
-    if fresh_alerts is None: return None
+    if fresh_alerts is None:
+        return None
     BP3_write(df=fresh_alerts, city_obj=city_obj)

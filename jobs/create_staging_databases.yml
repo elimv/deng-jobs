@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: create_prod_repl_stage
+    dag_name: create_staging_databases
     scheduler_interval: '0 0 * * 5' # runs at 00:00 on Fridays
-    description: "Job running to create PROD_REPL_STAGE and cone schemas from PROD_REPL. Also provide same grants as PROD_REPL"
+    description: "Job running to create PROD_REPL_STAGE and DWH_STAGE and cone schemas from PROD_REPL and DWH respectively. Also provide same grants as PROD_REPL and DWH"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
@@ -15,12 +15,18 @@ dag:
   tasks:
     - task_name: create_prod_repl_stage
       command: '/bin/bash -c "cd python/core_data_models && python create_prod_repl_stage.py"'
+    - task_name: create_dwh_stage
+      command: '/bin/bash -c "cd python/core_data_models && python create_dwh_stage.py"'
   execution_order:
     - create_prod_repl_stage
+    - create_dwh_stage
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - SYSADMIN_ROLE: {{ env.sysadmin_role }}
     - PROD_REPL_DB: {{ env.prod_repl_db }}
     - PROD_REPL_STAGE_DB: {{ env.prod_repl_stage_db }}
     - CONFIG_ENV: {{ env.config_env }}
     - FUTURE_GRANT_ROLE: {{ env.future_grant_role }}
+    - DWH_STAGE_DB: {{ env.dwh_stage_db }}
+    - DWH_PROD_DB: {{ env.dwh_prod_db }}
