@@ -188,8 +188,8 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Propert
     """
     for property_id, property_df in all_properties_df.groupby(by="property_id"):
         try:
-            city = _get_first_non_null_value(property_df, "city")
-            bedroom_count = _get_first_non_null_value(property_df, "bedroom_count")
+            city = str(_get_first_non_null_value(property_df, "city"))
+            bedroom_count = int(_get_first_non_null_value(property_df, "bedroom_count"))
         except ValueError as exc:
             logger.warn("Skipping property (ID=%s): %s", property_id, str(exc))
         else:
