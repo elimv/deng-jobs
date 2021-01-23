@@ -4,13 +4,23 @@ import hashlib
 import json
 import os
 import time
+from configparser import ConfigParser
 from dengbase.asana_api import Asana
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.glue import Glue
 from dengbase.aws.s3 import S3
-from dengbase.base import Base
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
+
+from python.snowflake_default_config import snowflake_default_config
+from python.utils.get_file_path import get_relative_file_path
+
+
+def read_cnf_file(config_file: str, config_section: str):
+    parser = ConfigParser()
+    parser.read(config_file)
+
+    return parser[config_section]
 
 
 class S3ToSnowflake:
@@ -24,9 +34,8 @@ class S3ToSnowflake:
     def __init__(self, config_file=None, config_section=None):
         """ constructor class"""
         self.util = Util()
-        self.base = Base(config_section=config_section, config_file=config_file)
-        self.gv = self.base.config
         self.s3 = S3()
+        self.gv = read_cnf_file(config_file=config_file, config_section=config_section)
 
         aws_creds = AwsHook().get_credentials(region_name="us-east-1")
         self.aws_role = AwsHook().get_caller_identity()
@@ -233,6 +242,9 @@ class S3ToSnowflake:
                 password=os.environ["SNOWFLAKE_PASSWORD"],
                 database=self.database,
                 schema=self.schema,
+                role=snowflake_default_config.role,
+                warehouse=snowflake_default_config.warehouse,
+                account=snowflake_default_config.account,
             )
             self.s3_location = s3_location
             (
@@ -549,7 +561,12 @@ class Launcher:
         self.args = parser.parse_args()
 
     def launch(self):
-        s3sf = S3ToSnowflake(self.args.config_file, self.args.config_section)
+        s3sf = S3ToSnowflake(
+            config_file=get_relative_file_path(
+                file_path=self.args.config_file, caller_file_path=__file__
+            ),
+            config_section=self.args.config_section,
+        )
         s3sf.main()
 
 

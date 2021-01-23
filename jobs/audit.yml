@@ -13,7 +13,7 @@ dag:
     retries: 1
   tasks:
     - task_name: audit
-      command: '/bin/bash -c "cd python/data_acquisition/airdna && python audit_import.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/python audit_import.py"'
   execution_order:
     - audit
   env:

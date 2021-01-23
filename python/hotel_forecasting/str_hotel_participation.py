@@ -12,11 +12,16 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from io import StringIO
 
+from python.snowflake_default_config import snowflake_default_config
+
 dwh_snowflake = SonderSnowflake(
     database="thirdparty",
     schema="str",
     user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
+    role=snowflake_default_config.role,
+    warehouse=snowflake_default_config.warehouse,
+    account=snowflake_default_config.account,
 )
 
 

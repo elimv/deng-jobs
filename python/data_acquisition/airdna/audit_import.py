@@ -4,6 +4,8 @@ import re
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 
+from python.snowflake_default_config import snowflake_default_config
+
 os.environ["CONFIG_ENV"] = "dev"
 
 
@@ -74,6 +76,10 @@ def main():
             user=os.getenv("SNOWFLAKE_USER"),
             password=os.getenv("SNOWFLAKE_PASSWORD"),
             schema="airdna_monitoring",
+            database=snowflake_default_config.database,
+            account=snowflake_default_config.account,
+            role=snowflake_default_config.role,
+            warehouse=snowflake_default_config.warehouse,
         )
 
         results = sf.execute("select current_version()").fetchone()

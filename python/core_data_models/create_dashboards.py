@@ -5,6 +5,8 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 d_eng_monitor = str(os.getenv("D_ENG_MONITOR"))
 prod_repl_db = str(os.getenv("PROD_REPL_DB"))
@@ -41,8 +43,9 @@ DROP_TABLE_SQL = "DROP TABLE {}"
 GRANT_SQL = "GRANT SELECT ON TABLE {} TO ROLE READONLY_GENERAL"
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -70,9 +73,8 @@ def _add_cluster_to_table(table_name, cluster_columns):
 def _snowflake_insert_table_from_transform_query(table):
     staging_table = prod_repl_db + "." + staging_schema_name + "." + table
     final_table = prod_repl_db + "." + schema_name + "." + table
-    dir_path = os.path.dirname(os.path.realpath(__file__))
     transform_sql_dir_path = "queries/" + table.lower() + ".sql"
-    transform_sql_template = _read_file(dir_path, transform_sql_dir_path)
+    transform_sql_template = _read_file(transform_sql_dir_path)
     transform_sql = jinja2.Template(transform_sql_template).render(
         prod_repl_db=prod_repl_db, rmp_db=rmp_db
     )

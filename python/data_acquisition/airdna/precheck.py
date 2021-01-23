@@ -8,6 +8,8 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.snowflake_default_config import snowflake_default_config
+
 LOG = Util.get_logger(__name__)
 dest_database = os.environ["DEST_DATABASE"]
 
@@ -16,8 +18,9 @@ SNOWFLAKE = SonderSnowflake(
     password=os.environ["SNOWFLAKE_PASSWORD"],
     warehouse="data_etl",
     database=dest_database,
-    account="yq44389.us-east-1",
-    role="DATA",
+    account=snowflake_default_config.account,
+    role=snowflake_default_config.role,
+    schema=snowflake_default_config.schema,
 )
 s3 = S3Hook()
 

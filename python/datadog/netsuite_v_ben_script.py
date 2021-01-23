@@ -5,6 +5,11 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from jinja2 import Template
 
+from python.snowflake_default_config import snowflake_default_config
+
+DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
+DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
+
 LOG = Util.get_logger(__name__)
 SQL_QUERY = os.path.join(os.path.dirname(__file__), "netsuite_v_ben_alert.sql")
 # snowflake connection
@@ -13,8 +18,11 @@ DWH_SNOWFLAKE = SonderSnowflake(
     schema="core_data_models",
     user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
+    role=snowflake_default_config.role,
+    warehouse=snowflake_default_config.warehouse,
+    account=snowflake_default_config.account,
 )
-DD_HOOK = DatadogHook()
+DD_HOOK = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
 BEN_NS_DIFF_METRIC_NAME = "revenue.ben.ns.diff"
 NS_TOTAL_MERIC_NAME = "revenue.ns.total"
 BEN_TOTAL_METRIC_NAME = "revenue.ben.total"

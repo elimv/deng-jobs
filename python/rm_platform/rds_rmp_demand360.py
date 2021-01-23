@@ -6,6 +6,8 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.postgres_hook import PostgresHook
 from dengbase.util import Util, os, sys
 
+from python.utils.get_file_path import get_relative_file_path
+
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
@@ -35,8 +37,9 @@ RMP_RDS = PostgresHook(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -286,9 +289,8 @@ for entry in table_to_sync:
         s3_detail=s3_path, staging_table=staging_tablespace, target_table=target_tablespace
     )
 
-dir_path = os.path.dirname(os.path.realpath(__file__))
 index_query_path = "snowflake_sql/rebuild_demand360_index.sql"
-index_query = _read_file(dir_path, index_query_path)
+index_query = _read_file(index_query_path)
 LOG.info("Starting indexing of tables...")
 RMP_RDS.execute(index_query)
 LOG.info("Completed table indexing...")

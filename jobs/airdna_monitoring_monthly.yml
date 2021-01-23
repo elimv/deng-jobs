@@ -14,7 +14,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_airdna_monitoring
-      command: '/bin/bash -c "cd python/monitoring/ && python get_airdna_monitor_tables.py True"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/monitoring/python get_airdna_monitor_tables.py True"'
   execution_order:
     - run_airdna_monitoring
   env:

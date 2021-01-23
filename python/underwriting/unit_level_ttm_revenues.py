@@ -10,11 +10,16 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from io import StringIO
 
+from python.snowflake_default_config import snowflake_default_config
+
 dwh_snowflake = SonderSnowflake(
     database="dwh",
     schema="ia_forecasting",
     user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
+    role=snowflake_default_config.role,
+    account=snowflake_default_config.account,
+    warehouse=snowflake_default_config.warehouse,
 )
 
 S3 = boto3.resource("s3")

@@ -5,6 +5,8 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 DWH = SonderSnowflake(
@@ -48,8 +50,9 @@ RETENTION_SELECT_SQL = "SELECT * FROM {} WHERE UPDATED_AT::date <= DATEADD(YEAR,
 RETENTION_DELETE_SQL = "DELETE FROM {} WHERE UPDATED_AT::date < DATEADD(YEAR,-2,CURRENT_DATE)"
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -202,9 +205,8 @@ def main():
             + str(execution_timestamp)
             + "_"
         )
-        dir_path = os.path.dirname(os.path.realpath(__file__))
-        transform_query_path = "queries/" + table_nm.lower() + ".sql"
-        transform_read_file_ = _read_file(dir_path, transform_query_path)
+        transform_query_path = "alerts/queries/" + table_nm.lower() + ".sql"
+        transform_read_file_ = _read_file(transform_query_path)
         transform_query = jinja2.Template(transform_read_file_).render(rmp_db=db_name)
         _snowflake_insert_table_from_transform_query(table=table_nm)
         _add_cluster_to_table(table_name=table_nm, cluster_columns=columns_in_cluster)

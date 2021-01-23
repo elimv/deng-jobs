@@ -11,11 +11,11 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: pricing_corr_revpar
-      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_revpar"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/pricing_corr/pricing_corr.py pricing_corr_revpar"'
     - task_name: pricing_corr_adr
-      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr.py pricing_corr_adr"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/pricing_corr/pricing_corr.py pricing_corr_adr"'
     - task_name: pricing_corr
-      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr_score.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/pricing_corr/pricing_corr_score.py"'
   execution_order:
     - pricing_corr_revpar >> pricing_corr_adr >> pricing_corr
   env:

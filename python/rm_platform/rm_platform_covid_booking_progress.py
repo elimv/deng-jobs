@@ -5,6 +5,8 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 execution_date = datetime.now().strftime("%Y-%m-%d")
@@ -33,8 +35,9 @@ DWH = SonderSnowflake(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -76,7 +79,7 @@ def _snowflake_insert_table_from_transform_query(table):
     final_table = db_name + "." + schema_name + "." + table
     dir_path = os.path.dirname(os.path.realpath(__file__))
     transform_sql_dir_path = "queries/" + table.lower() + ".sql"
-    transform_sql_template = _read_file(dir_path, transform_sql_dir_path)
+    transform_sql_template = _read_file(transform_sql_dir_path)
     transform_sql = jinja2.Template(transform_sql_template).render(
         prod_repl_db=PROD_REPL_DB.lower(), rmp_db=db_name.lower()
     )
@@ -137,9 +140,8 @@ def main():
             + str(execution_timestamp)
             + "_"
         )
-        dir_path = os.path.dirname(os.path.realpath(__file__))
         transform_query_path = "queries/" + table_nm.lower() + ".sql"
-        transform_read_file_ = _read_file(dir_path, transform_query_path)
+        transform_read_file_ = _read_file(transform_query_path)
         transform_query = jinja2.Template(transform_read_file_).render(
             prod_repl_db=PROD_REPL_DB.lower(), rmp_db=db_name.lower()
         )

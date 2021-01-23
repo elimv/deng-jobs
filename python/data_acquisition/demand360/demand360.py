@@ -7,14 +7,19 @@ from dengbase.sftp_hook import SFTPHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.ssh_hook import SSHHook
 
+from python.snowflake_default_config import snowflake_default_config
+from python.utils.get_file_path import get_relative_file_path
+
 DATADOG_METRIC = "airflow.jobs.demand360"
 
 DWH = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
     password=os.environ["SNOWFLAKE_PASSWORD"],
     warehouse="data_etl",
-    account="yq44389.us-east-1",
-    role="DATA",
+    account=snowflake_default_config.account,
+    role=snowflake_default_config.role,
+    schema=snowflake_default_config.schema,
+    database=snowflake_default_config.database,
 )
 
 demand360_s3_bucket = os.getenv("S3_BUCKET", None)
@@ -43,7 +48,7 @@ def save_sql_result_to_csv(abs_path, config):
     name = config["name"]
     sql_path = f"sql/{name}_feed.sql"
 
-    sql_abs_path = os.path.join(abs_path, sql_path)
+    sql_abs_path = get_relative_file_path(sql_path, __file__)
 
     with (open(sql_abs_path, "r")) as f:
         sql_str = f.read()
@@ -105,7 +110,8 @@ def main():
 
     abs_path = os.path.dirname(os.path.abspath(__file__))
 
-    with (open(os.path.join(abs_path, "job_detail.json"), "r")) as f:
+    job_json_path = get_relative_file_path("job_detail.json", __file__)
+    with open(job_json_path, "r") as f:
         configuration = json.load(f)
 
     for config in configuration["config"]:

@@ -10,6 +10,8 @@ from dengbase.util import Util
 from os import listdir
 from os.path import exists, isfile, join
 
+from python.utils.get_file_path import get_relative_file_path
+
 s3_hook = S3Hook()
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 LOG = Util.get_logger(__name__)
@@ -52,8 +54,9 @@ DWH = SonderSnowflake(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -354,11 +357,10 @@ def main():
             + "."
             + str(entry["rds_source"].split(".")[-1].upper())
         )
-        dir_path = os.path.dirname(os.path.realpath(__file__))
         query_path = entry["extract_sql"]
-        query_extract = _read_file(dir_path, query_path)
+        query_extract = _read_file(query_path)
         schema_path = entry["schema"]
-        schema = json.loads(_read_file(dir_path, schema_path))  # dict datatype
+        schema = json.loads(_read_file(schema_path))  # dict datatype
         namespace, table = entry["rds_source"].split(".")
         target_tablespace = SF_SYNC_SCHEMA + "." + table
         load_field = entry["load_column"]

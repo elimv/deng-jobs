@@ -11,6 +11,7 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
 from python.flatbook.incsync import IncrementalSync
+from python.snowflake_default_config import snowflake_default_config
 
 LOG = Util.get_logger(__name__)
 
@@ -42,8 +43,10 @@ SNOWFLAKE = SonderSnowflake(
     user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
     warehouse="data_etl",
-    account="yq44389.us-east-1",
-    role="DATA",
+    account=snowflake_default_config.account,
+    role=snowflake_default_config.role,
+    schema=snowflake_default_config.schema,
+    database=snowflake_default_config.database,
 )
 
 
@@ -128,8 +131,10 @@ def main(tables=None, worker_threads="5"):
                     user=os.getenv("SNOWFLAKE_USER"),
                     password=os.getenv("SNOWFLAKE_PASSWORD"),
                     warehouse="data_etl",
-                    account="yq44389.us-east-1",
-                    role="DATA",
+                    account=snowflake_default_config.account,
+                    role=snowflake_default_config.role,
+                    schema=snowflake_default_config.schema,
+                    database=snowflake_default_config.database,
                 ),
                 PostgresHook(
                     host="flatbook-master.db.eng.sonder.com",

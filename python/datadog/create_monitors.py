@@ -9,6 +9,8 @@ from dengbase.datadog_hook import DatadogHook
 
 S3_BUCKET_NAME = "sonder-airflow-job-scheduler"
 S3_PREFIX = "ally/jobs"
+DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
+DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
 
 
 class UpdateMonitor:
@@ -16,7 +18,7 @@ class UpdateMonitor:
         configs = []
         self.s3_hook = S3Hook()
         self.monitor_query = monitor_query
-        self.datadog = DatadogHook()
+        self.datadog = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
 
     def is_yaml_file(self, s3_key):
         if ".yml" not in s3_key:

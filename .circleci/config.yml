@@ -34,6 +34,7 @@ jobs:
             pytest
           environment:
             PYTHONPATH: .
+            CONFIG_ENV: dev
       - run:
           name: Validate YML files # This should ideally be just nosetests
           command: |

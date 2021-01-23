@@ -1,8 +1,8 @@
 import datetime as dt
-import os
 import pandas as pd
-from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
+
+from python.utils.get_file_path import get_relative_file_path
 
 LOG = Util.get_logger(__name__)
 
@@ -20,7 +20,10 @@ def create_table(dwh_hook):
 
 
 def pacing_analyze(rm_platform_hook):
-    with open("./Pacing_HS_by_DBA.sql") as f:
+    file_path = "./Pacing_HS_by_DBA.sql"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         query = f.read()
         df = rm_platform_hook.query_to_df(query)
         df.columns = map(str.lower, df.columns)

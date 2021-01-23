@@ -14,7 +14,7 @@ dag:
       - santosh.nagaral@sonder.come
   tasks:
     - task_name: run_job
-      command: '/bin/bash -c "cd python/asana/ && python s3_to_snowflake.py --config_section s3_to_snowflake.py --config_file s3_to_snowflake.cnf"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/asana/s3_to_snowflake.py --config_section s3_to_snowflake.py --config_file s3_to_snowflake.cnf"'
   execution_order:
     - run_job
   env:

@@ -3,14 +3,17 @@ import os
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 rmp_db = str(os.getenv("RMP_DB"))
 dwh_db = str(os.getenv("DWH_DB"))
 prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -37,23 +40,23 @@ if record_count_check == 0:
     LOG.info("Source table blank...")
     LOG.info("Skipping table update steps...")
 else:
-    create_staging = os.path.join(os.path.dirname(__file__), "ucid_translation_create_staging.sql")
-    sql_create_staging = jinja2.Template(_read_file(dir_path, create_staging)).render(
+    create_staging = "queries/ucid_translation_create_staging.sql"
+    sql_create_staging = jinja2.Template(_read_file(create_staging)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     RMP.execute(sql_create_staging)
     LOG.info("staging table created...")
 
-    insert_staging = os.path.join(os.path.dirname(__file__), "ucid_translation_insert_staging.sql")
-    sql_insert_staging = jinja2.Template(_read_file(dir_path, insert_staging)).render(
+    insert_staging = "queries/ucid_translation_insert_staging.sql"
+    sql_insert_staging = jinja2.Template(_read_file(insert_staging)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     RMP.execute(sql_insert_staging)
     LOG.info("staging table populated...")
 
     LOG.info("deleting records from " + str(rmp_db) + ".rm_platform.ucid_translation ...")
-    truncate_rmp_prod = os.path.join(os.path.dirname(__file__), "ucid_translation_truncate_rmp.sql")
-    sql_truncate_rmp_prod = jinja2.Template(_read_file(dir_path, truncate_rmp_prod)).render(
+    truncate_rmp_prod = "queries/ucid_translation_truncate_rmp.sql"
+    sql_truncate_rmp_prod = jinja2.Template(_read_file(truncate_rmp_prod)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     RMP.execute(sql_truncate_rmp_prod)
@@ -63,8 +66,8 @@ else:
         + str(rmp_db)
         + ".rm_platform.ucid_translation ..."
     )
-    load_rmp_prod = os.path.join(os.path.dirname(__file__), "ucid_translation_load_rmp.sql")
-    sql_load_rmp_prod = jinja2.Template(_read_file(dir_path, load_rmp_prod)).render(
+    load_rmp_prod = "queries/ucid_translation_load_rmp.sql"
+    sql_load_rmp_prod = jinja2.Template(_read_file(load_rmp_prod)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     RMP.execute(sql_load_rmp_prod)
@@ -72,8 +75,8 @@ else:
     LOG.info("records updated " + str(rmp_db) + ".rm_platform.ucid_translation ...")
 
     LOG.info("deleting staging table...")
-    delete_staging = os.path.join(os.path.dirname(__file__), "ucid_translation_delete_staging.sql")
-    sql_delete_staging = jinja2.Template(_read_file(dir_path, delete_staging)).render(
+    delete_staging = "queries/ucid_translation_delete_staging.sql"
+    sql_delete_staging = jinja2.Template(_read_file(delete_staging)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     RMP.execute(sql_delete_staging)

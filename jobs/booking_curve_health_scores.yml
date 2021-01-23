@@ -16,7 +16,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: create_booking_curve_health_scores
-      command: '/bin/bash -c "cd python/ym && python booking_curve_health_scores.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/ym/booking_curve_health_scores.py"'
   execution_order:
     - create_booking_curve_health_scores
   env:

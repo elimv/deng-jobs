@@ -2,17 +2,13 @@ import os
 from datetime import date
 from dengbase.sonder_snowflake import SonderSnowflake
 
-
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
-        output = f.read()
-    return output
-
+from python.utils.get_file_path import get_relative_file_path
 
 if __name__ == "__main__":
-    schema_path = os.path.join(os.path.dirname(__file__), "query.sql")
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    sql = _read_file(dir_path, schema_path)
+    file_path = get_relative_file_path("query.sql", __file__)
+    with open(file_path) as f:
+        sql = f.read()
+
     DWH = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],

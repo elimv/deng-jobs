@@ -16,13 +16,13 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: copy_input_price_schedules_dataset_to_rds
-      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_snowflake_to_rds_datasets.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rmp_price_elasticity_experiment_snowflake_to_rds_datasets.py"'
     - task_name: archive_input_price_schedules_in_snowflake_rds_sync_schema
-      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_snowflake_archive.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rmp_price_elasticity_experiment_snowflake_archive.py"'
     - task_name: transform_update_dataset_on_rds
-      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_rds_transform.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rmp_price_elasticity_experiment_rds_transform.py"'
     - task_name: archive_rds_dataset_in_snowflake_rds_sync_schema
-      command: '/bin/bash -c "cd python/rm_platform && python rmp_price_elasticity_experiment_rds_to_snowflake_archive.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rmp_price_elasticity_experiment_rds_to_snowflake_archive.py"'
   execution_order:
     - copy_input_price_schedules_dataset_to_rds >> transform_update_dataset_on_rds >> archive_rds_dataset_in_snowflake_rds_sync_schema
     - copy_input_price_schedules_dataset_to_rds >> archive_input_price_schedules_in_snowflake_rds_sync_schema

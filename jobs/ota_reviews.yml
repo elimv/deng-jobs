@@ -14,11 +14,11 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: run_bookingcom
-      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python bookingcom.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/ota_reviews/bookingcom.py"'
     - task_name: run_ota_reviews
-      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python ota_reviews.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/ota_reviews/ota_reviews.py"'
     - task_name: run_airbnb_reviews
-      command: '/bin/bash -c "cd python/data_acquisition/ota_reviews && python airbnb_reviews.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/ota_reviews/airbnb_reviews.py"'
   execution_order:
     - run_bookingcom >> run_ota_reviews
     - run_airbnb_reviews

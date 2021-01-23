@@ -4,6 +4,8 @@ from datetime import datetime
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 STAGING_DB = str(os.getenv("STAGING_DB_RMP"))
 TARGET_DB = str(os.getenv("RMP_DB")).upper()
@@ -19,8 +21,9 @@ prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.RDS_SYNC TO ROLE READONLY_GENERAL"
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -97,12 +100,11 @@ table = [
 
 def main():
     for entry in table:
-        dir_path = os.path.dirname(os.path.realpath(__file__))
         query_path = entry["sql_query"]
         table_name = entry["table"].upper()
         staging_table = STAGING_DB + "." + DB_SCHEMA + "." + table_name
         target_table = TARGET_DB + "." + DB_SCHEMA + "." + table_name
-        sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(
+        sql_query = jinja2.Template(_read_file(query_path)).render(
             dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
         )
         truncate_staging_table_sql = TRUNCATE_TABLE_SQL.format(staging_table.upper())

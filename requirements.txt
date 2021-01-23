@@ -10,6 +10,6 @@ click
 jinja2
 tabulate
 tenacity
-git+https://github.com/Flatbook/deng-base.git@master#egg=dengbase
+git+https://github.com/Flatbook/deng-base.git@staging#egg=dengbase
 requests<2.23.0 # dbt conflict
 pyOpenSSL<20.0.0

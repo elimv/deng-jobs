@@ -10,6 +10,8 @@ from dengbase.util import os
 from os import listdir
 from os.path import isfile, join
 
+from python.utils.get_file_path import get_relative_file_path
+
 demand360_bucket = str(os.getenv("S3_BUCKET"))
 remote_host = "sftp.travelclick.com"
 username = os.getenv("D360_SFTP_USER")
@@ -71,8 +73,11 @@ d360_tables = [
 ]
 
 
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(dir_path, file_name):
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -139,8 +144,8 @@ for entry in d360_tables:
     print("Working on table: ")
     print(table)
 
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(read_file(dir_path, schema_path))
+    directory, file_name = schema_path.split("/")
+    schema_json = json.loads(_read_file(directory, file_name))
     schema = table_schema.TableSchema.from_dict(schema_json)
     staging_namespace = "staging"
     staging_table = table + "_staging"

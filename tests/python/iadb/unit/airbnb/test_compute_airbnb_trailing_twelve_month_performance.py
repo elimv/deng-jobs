@@ -80,4 +80,8 @@ def test_iterate_over_properties_skips_properties_without_bedroom_count(
         "Could not get first non-null value from dataframe for column 'bedroom_count'! "
         "No non-null values."
     )
-    assert ("dengbase.logger", logging.WARN, expected_log_message) in caplog.record_tuples
+    assert (
+        "dengbase.logger.LoggingMixin",
+        logging.WARN,
+        expected_log_message,
+    ) in caplog.record_tuples

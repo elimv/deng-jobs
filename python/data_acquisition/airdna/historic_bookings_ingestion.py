@@ -7,6 +7,9 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util, os, sys
 from jinja2 import Template
 
+from python.snowflake_default_config import snowflake_default_config
+from python.utils.get_file_path import get_relative_file_path
+
 ## get from deng-base
 LOG = Util.get_logger(__name__)
 # LOG.setLevel(logging.DEBUG)
@@ -35,8 +38,9 @@ SNOWFLAKE = SonderSnowflake(
     password=os.environ["SNOWFLAKE_PASSWORD"],
     warehouse="data_etl",
     database=dest_database,
-    account="yq44389.us-east-1",
-    role="DATA",
+    account=snowflake_default_config.account,
+    role=snowflake_default_config.role,
+    schema=snowflake_default_config.schema,
 )
 
 
@@ -60,10 +64,10 @@ def dedup(snowflake_connection, staging_schema, schema_json, final_table_clone):
     snowflake_connection.execute(sql_create_dedup)
 
     sql_insert = """insert into {database}.{schema}.historic_bookings_dedup
-                 (select property_id, target_date, status, booked_date, price_usd, price_native, 
+                 (select property_id, target_date, status, booked_date, price_usd, price_native,
                         currency_native, reservation_id, report_date
                  from
-                    (select *, row_number() over(partition by property_id, target_date order by report_date desc) 
+                    (select *, row_number() over(partition by property_id, target_date order by report_date desc)
                     as rn from {database}.{staging_schema}.{tablename}) where rn = 1)""".format(
         database=final_table_clone["database"],
         schema=schema_json["schema"],
@@ -207,10 +211,7 @@ def main():
     for task in EXECUTION_TASKS:
 
         table_schema_path = task["schema"]
-
-        dir_path = os.path.dirname(os.path.realpath(__file__))
-
-        schema_file_path = os.path.join(dir_path, table_schema_path)
+        schema_file_path = get_relative_file_path(table_schema_path, __file__)
 
         with open(schema_file_path) as f:
             tm = Template(f.read())

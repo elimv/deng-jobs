@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: netsuite_ben_script
-      command: '/bin/bash -c "cd python/datadog && python netsuite_v_ben_script.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/datadog/netsuite_v_ben_script.py"'
   execution_order:
     - netsuite_ben_script
   env:

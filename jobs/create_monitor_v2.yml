@@ -13,7 +13,7 @@ dag:
       - santosh.nagaral@sonder.com
   tasks:
     - task_name: create_monitors_v2
-      command: '/bin/bash -c "cd python/datadog && python create_monitors_v2.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/datadog/create_monitors_v2.py"'
   execution_order:
     - create_monitors_v2
   env:

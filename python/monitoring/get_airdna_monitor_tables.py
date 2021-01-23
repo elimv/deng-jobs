@@ -5,6 +5,8 @@ from dengbase import table_schema
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
+from python.utils.get_file_path import get_relative_file_path
+
 DATABASE = os.getenv("TARGET_DATABASE")
 
 DWH = SonderSnowflake(
@@ -31,17 +33,17 @@ monthly_queries = [
 ]
 
 
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(dir_path, file_name):
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 
 
 def table_prep(query_alias, monthly=False):
-    schema_path = "monitoring_table_schemas/" + query_alias + ".json"
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-
-    tm = Template(read_file(dir_path, schema_path))
+    tm = Template(_read_file("monitoring_table_schemas", f"{query_alias}.json"))
     rendered_str = tm.render(database=DATABASE)
     schema_json = json.loads(rendered_str)
 
@@ -65,10 +67,7 @@ def table_prep(query_alias, monthly=False):
 
 
 def query_monitor_data(query_alias):
-    sql_path = "monitoring_queries/" + query_alias + ".sql"
-
-    with open(sql_path) as f:
-        query = f.read()
+    query = get_relative_file_path("monitoring_queries", f"{query_alias}".json)
     print(query)
     DWH.execute(query)
 

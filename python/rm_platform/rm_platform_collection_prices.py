@@ -3,6 +3,8 @@ import os
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 rmp_db = str(os.getenv("RMP_DB"))
 dwh_db = str(os.getenv("DWH_DB"))
@@ -10,8 +12,9 @@ prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 staging_database = "rm_platform_staging"
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -53,7 +56,7 @@ for entry in table:
     target_table = target_db + "." + target_schema + "." + entry["table"]
     dir_path = os.path.dirname(os.path.realpath(__file__))
     query_path = entry["sql_query"]
-    sql_query = jinja2.Template(_read_file(dir_path, query_path)).render(
+    sql_query = jinja2.Template(_read_file(query_path)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
     _create_table_sql = CREATE_TABLE_SQL.format(staging_table, target_table)
