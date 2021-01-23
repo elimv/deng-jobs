@@ -50,7 +50,6 @@ record_count_check = (
     * rmp_competitive_set_count[0]
     * rmp_ucid_translation_count[0]
 )
-dir_path = os.path.dirname(os.path.realpath(__file__)) + "/" + "queries"
 
 if record_count_check == 0:
     LOG.info("Source table blank...")
@@ -82,7 +81,7 @@ else:
         + str(rmp_db)
         + ".rm_platform.competitive_calendars ..."
     )
-    load_rmp_prod = os.path.join(os.path.dirname(__file__), "competitive_calendars_load_rmp.sql")
+    load_rmp_prod = "queries/competitive_calendars_load_rmp.sql"
     sql_load_rmp_prod = jinja2.Template(_read_file(load_rmp_prod)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
