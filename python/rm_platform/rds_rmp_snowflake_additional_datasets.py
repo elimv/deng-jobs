@@ -360,6 +360,7 @@ def main():
         file_name = namespace + "_" + table + "_" + execution_date
         staging_tablespace = RMP_STAGING_SCHEMA + "." + table
         target_tablespace = entry["rds_target"]
+        dir_path = os.path.dirname(os.path.realpath(__file__))
         file_path = dir_path + "/" + file_name
         s3_file_key = s3_path + "/" + file_name
 
