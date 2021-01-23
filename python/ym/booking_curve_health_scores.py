@@ -144,7 +144,7 @@ def _snowflake_insert_table_from_transform_query(table):
     final_table = db_name + "." + schema_name + "." + table
     dir_path = os.path.dirname(os.path.realpath(__file__))
     transform_sql_dir_path = "queries/" + table.lower() + ".sql"
-    transform_sql_template = _read_file(dir_path, transform_sql_dir_path)
+    transform_sql_template = _read_file(transform_sql_dir_path)
     transform_sql = jinja2.Template(transform_sql_template).render(rmp_db=db_name)
     LOG.info("Working on... " + final_table)
     # DWH.execute(DROP_TABLE_SQL.format(final_table))
