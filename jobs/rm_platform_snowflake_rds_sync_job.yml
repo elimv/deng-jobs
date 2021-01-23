@@ -22,7 +22,7 @@ dag:
     - task_name: snowflake_airdna_comp_set
       command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_snowflake_airdna_comp_set.py"'
     - task_name: snowflake_airdna_comp_calendar
-      command: '/bin/bash -c "PYTHONPATH=. && python python/rm_platform/rds_rmp_snowflake_airdna_comp_cal.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_snowflake_airdna_comp_cal.py"'
     - task_name: snowflake_airdna_yoy_occupancy_change
       command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_snowflake_airdna_yoy_occupancy_change.py"'
     - task_name: snowflake_airdna_compset_hist_bookings
