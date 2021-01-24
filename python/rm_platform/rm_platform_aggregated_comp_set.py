@@ -66,7 +66,7 @@ else:
         + str(rmp_db)
         + ".rm_platform.aggregated_comp_set ..."
     )
-    load_rmp_prod = os.path.join(os.path.dirname(__file__), "aggregated_comp_set_load_rmp.sql")
+    load_rmp_prod = "queries/aggregated_comp_set_load_rmp.sql"
     sql_load_rmp_prod = jinja2.Template(_read_file(load_rmp_prod)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
