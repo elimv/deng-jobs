@@ -376,7 +376,7 @@ def main():
         )
     dir_path = os.path.dirname(os.path.realpath(__file__))
     index_query_path = "snowflake_sql/rebuild_tables_index.sql"
-    index_query = _read_file(dir_path, index_query_path)
+    index_query = _read_file(index_query_path)
     LOG.info("Starting indexing of tables...")
     RMP_RDS.execute(index_query)
     LOG.info("Completed table indexing...")
