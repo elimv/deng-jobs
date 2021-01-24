@@ -69,7 +69,7 @@ else:
         + str(rmp_db)
         + ".rm_platform.booking_curve_per_unit ..."
     )
-    load_rmp_prod = os.path.join(os.path.dirname(__file__), "booking_curve_per_unit_load_rmp.sql")
+    load_rmp_prod = "queries/booking_curve_per_unit_load_rmp.sql"
     sql_load_rmp_prod = jinja2.Template(_read_file(load_rmp_prod)).render(
         dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
     )
