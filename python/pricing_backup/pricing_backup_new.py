@@ -5,8 +5,10 @@ from dengbase.util import Util
 from jinja2 import Template
 from pathlib import Path
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
 from python.utils.get_file_path import get_relative_file_path
+
+snowflake_default_config = get_snowflake_default_config()
 
 LOG = Util.get_logger(__name__)
 DELETE_CURR_SNAPSHOT = "DELETE FROM {} WHERE SNAPSHOT_DATE = '{}'::date"

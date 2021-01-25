@@ -5,7 +5,9 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from jinja2 import Template
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
 
 DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
 DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")

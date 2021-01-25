@@ -4,7 +4,9 @@ from dengbase.sonder_snowflake import SonderSnowflake
 
 os.environ["CONFIG_ENV"] = "dev"
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
 
 os.environ["CONFIG_ENV"] = "dev"
 

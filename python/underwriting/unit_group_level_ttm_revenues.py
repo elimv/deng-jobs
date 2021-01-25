@@ -10,7 +10,9 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from io import StringIO
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
 
 dwh_snowflake = SonderSnowflake(
     database="dwh",

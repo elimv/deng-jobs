@@ -16,7 +16,7 @@ def create_table(dwh_hook):
     with open("./create_table.sql") as f:
         create_table = f.read()
     dwh_hook.execute(create_table)
-    LOG.info("creating table".format(table))
+    LOG.info("creating table")
 
 
 def pacing_analyze(rm_platform_hook):

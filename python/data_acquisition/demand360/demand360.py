@@ -7,8 +7,10 @@ from dengbase.sftp_hook import SFTPHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.ssh_hook import SSHHook
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
 from python.utils.get_file_path import get_relative_file_path
+
+snowflake_default_config = get_snowflake_default_config()
 
 DATADOG_METRIC = "airflow.jobs.demand360"
 

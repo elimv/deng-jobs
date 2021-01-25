@@ -2,8 +2,6 @@ from dataclasses import dataclass
 
 import os
 
-config_env = os.environ["CONFIG_ENV"]
-
 
 @dataclass
 class SnowflakeDefaultConfig:
@@ -38,4 +36,9 @@ config_env_default_config_mapping = {
     "dev": dev_snowflake_default_config,
 }
 
-snowflake_default_config = config_env_default_config_mapping[config_env]
+
+def get_snowflake_default_config() -> SnowflakeDefaultConfig:
+    config_env = os.environ["CONFIG_ENV"]
+
+    snowflake_default_config = config_env_default_config_mapping[config_env]
+    return snowflake_default_config

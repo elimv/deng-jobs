@@ -12,8 +12,10 @@ from dengbase.aws.s3 import S3
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
 from python.utils.get_file_path import get_relative_file_path
+
+snowflake_default_config = get_snowflake_default_config()
 
 
 def read_cnf_file(config_file: str, config_section: str):

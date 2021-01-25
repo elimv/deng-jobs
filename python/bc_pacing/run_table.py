@@ -6,7 +6,9 @@ import traceback
 from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.bc_pacing.bchs_pacing import package
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
 
 dwh_hook = SonderSnowflake(
     database="dwh",
