@@ -67,7 +67,7 @@ def table_prep(query_alias, monthly=False):
 
 
 def query_monitor_data(query_alias):
-    query = get_relative_file_path("monitoring_queries", f"{query_alias}.json")
+    query = _read_file("monitoring_queries", f"{query_alias}.json")
     print(query)
     DWH.execute(query)
 
