@@ -58,25 +58,14 @@ dag:
           priority: HIGH
           kwargs:
             column: PRICE_USD
-            mostly: 0.999
-        - expectation_type: expect_column_values_to_not_be_null
-          kwargs:
-            column: BOOKED_DATE
             mostly: 0.9
-        - expectation_type: expect_column_values_to_be_between
-          priority: HIGH
-          kwargs:
-            column: DBA
-            min_value: 0
-            max_value: 1000
-            mostly: 0.99
         - expectation_type: expect_column_values_to_be_between
           priority: HIGH
           kwargs:
             column: RPT_LAG
             min_value: 0
             max_value: 1000
-            mostly: 0.9999
+            mostly: 0.9
     - task_name: row_count_check
       task_type: great_expectations_task
       connection_secret_key: prod/snowflake/dwh
