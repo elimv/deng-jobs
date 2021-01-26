@@ -2,7 +2,7 @@
 staging:
     config_env: dev
     rmp_database: rm_platform_dev
-    dwh_database: dwh_dev
+    dwh_database: dwh_stage
     prod_repl_db: prod_repl_stage
     email_on_failure: False
     page_on_failure: False

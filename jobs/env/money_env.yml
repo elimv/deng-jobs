@@ -2,7 +2,7 @@
 staging:
     config_env: dev
     model_name: dwh_dev.revenue
-    database: dwh_dev
+    database: dwh_stage
 
 production:
     config_env: prod

@@ -6,7 +6,7 @@ staging:
     email_on_failure: False
     page_on_failure: False
     prod_repl_db: prod_repl_stage
-    dwh: dwh_dev
+    dwh: dwh_stage
     s3_bucket: sonder-data-engg-dev
 
 production:

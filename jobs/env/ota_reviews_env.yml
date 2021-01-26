@@ -3,7 +3,7 @@ staging:
     config_env: dev
     review_bucket: bookingcom-data
     airbnb_review_bucket: ota-reviews-data
-    airbnb_database: dwh_dev
+    airbnb_database: dwh_stage
     airbnb_schema: airbnb
 
 

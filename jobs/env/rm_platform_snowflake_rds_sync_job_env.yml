@@ -6,7 +6,7 @@ staging:
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
     s3_bucket: sonder-data-engg-dev
-    dwh_db: DWH_DEV
+    dwh_db: DWH_STAGE
     rmp_db: RM_PLATFORM_STAGING
     prod_repl_db: PROD_REPL_STAGE
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT

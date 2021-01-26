@@ -7,8 +7,8 @@ staging:
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
     email_on_failure: False
     page_on_failure: False
-    staging_db_rmp: DWH_DEV
-    dwh_db: DWH_DEV
+    staging_db_rmp: DWH_STAGE
+    dwh_db: DWH_STAGE
     rmp_db: RM_PLATFORM_STAGING
     prod_repl_db: PROD_REPL_STAGE
 
