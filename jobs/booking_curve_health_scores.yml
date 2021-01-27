@@ -5,7 +5,7 @@ dag:
     description: "Feeds into YM Dashboards Booking Curves : Run every 12 hours"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
-    owner : Yield Management
+    owner : Revenue Management
     retries: 2
     page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
