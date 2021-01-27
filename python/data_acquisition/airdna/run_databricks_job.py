@@ -3,7 +3,7 @@ import os
 from dengbase.databricks_hook import DatabricksHook
 from dengbase.util import Util
 
-DATABRICKS_HOST = "default_host = dbc-e73e91a3-52bb.cloud.databricks.com"
+DATABRICKS_HOST = "dbc-e73e91a3-52bb.cloud.databricks.com"
 DATABRICK_LOGIN = os.environ.get("DATABRICKS_LOGIN")
 DATABRICKS_PASSWORD = os.environ.get("DATABRICKS_PASSWORD")
 DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
