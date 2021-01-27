@@ -10,7 +10,7 @@ from jinja2 import Template
 from pathlib import Path
 from typing import Any, Dict, List
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
 from python.utils.get_file_path import get_relative_file_path
 
 # get from deng-base
@@ -98,6 +98,7 @@ def main():
 
 
 def connect_to_snowflake() -> SonderSnowflake:
+    snowflake_default_config = get_snowflake_default_config()
     snowflake_connection = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],

@@ -16,8 +16,10 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from io import StringIO
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
 from python.utils.get_file_path import get_relative_file_path
+
+snowflake_default_config = get_snowflake_default_config()
 
 SCHEMA_PATH = "ota_reviews_schema.json"  # table schema
 S3 = boto3.resource("s3")

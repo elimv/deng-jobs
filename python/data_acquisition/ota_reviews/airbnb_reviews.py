@@ -7,7 +7,9 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
-from python.snowflake_default_config import snowflake_default_config
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
 
 LOG = Util.get_logger(__name__)
 

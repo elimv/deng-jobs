@@ -393,9 +393,7 @@ class IncrementalSync:
                     )
                 )
             else:
-                source_rc_query = "select count(*) from {table} ".format(
-                    table=table, timestamp=max_sync_time
-                )
+                source_rc_query = "select count(*) from {table} ".format(table=table)
 
             res = self._get_exec_result(source_rc_query)
             source_rc = res[0][0]
@@ -477,7 +475,7 @@ class IncrementalSync:
                         )
                     )
                 else:
-                    "select id from {table} ".format(table=table, timestamp=max_sync_time)
+                    "select id from {table} ".format(table=table)
 
                 self.LOG.info("get IDs from prod source: {query}".format(query=source_id_query))
 
