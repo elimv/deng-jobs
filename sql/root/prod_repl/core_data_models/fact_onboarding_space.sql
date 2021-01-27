@@ -6,7 +6,7 @@
 }}
 with stage_actual_calculation as 
 (
-select distinct onboarding_id,flatbook_id,flatbook_table,current_step
+select distinct dsd.onboarding_id,flatbook_id,flatbook_table,current_step
 --Triage Step
 , to_date(min(case when dsd.step = 'Triage' and dsd.state = 'idle' then dsd.started_at else null end)) as Triage_idle_started_at --Get triage request date
 --Design Step
@@ -21,8 +21,9 @@ select distinct onboarding_id,flatbook_id,flatbook_table,current_step
 , to_date(max(case when dsd.step = 'FINAL_GUEST_READY' then dsd.started_at else null end)) as Override_GUEST_READY_DATE
 , to_date(max(case when dsd.step = 'PREDICTED_GUEST_BOOKABLE' then dsd.started_at else null end)) as Override_guest_bookable_date
 , to_date(max(case when dsd.step = 'MOVE-IN_DATE' then dsd.started_at else null end)) as Override_MOVE_IN_ACCESS_DATE
-from  (select *, last_value(step) over (partition by ONBOARDING_ID order by STARTED_AT) as current_step from 
-       {{ref('fact_onboarding_timestamp_stage')}} where data_source not like 'SSOT-Gsheet') as dsd
+from  (select onboarding_id, last_value(step) over (partition by ONBOARDING_ID order by STARTED_AT) as current_step from 
+       {{ref('fact_onboarding_timestamp_stage')}} where data_source not like 'SSOT-Gsheet') as ts 
+       join {{ref('fact_onboarding_timestamp_stage')}} dsd on dsd.onboarding_id = ts.onboarding_id
    group by 1,2,3,4
 ),
 
