@@ -7,6 +7,8 @@ from dengbase.util import Util
 from os import listdir
 from os.path import exists, isfile, join
 
+from python.utils.get_file_path import get_relative_file_path
+
 RMP_RDS_USER = os.environ["PRICING_DB_USER"]
 RMP_RDS_PASSWORD = os.environ["PRICING_DB_PASSWORD"]
 RMP_RDS_HOST = str(os.getenv("RMP_RDS_DB_HOST"))
@@ -42,16 +44,16 @@ RMP_RDS = PostgresHook(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
 
 def _postgres_table_indexing(table_nm):
     index_query_path = "rds_sql/rebuild_" + table_nm + "_index.sql"
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    index_query = _read_file(dir_path, index_query_path)
+    index_query = _read_file(index_query_path)
     LOG.info("Starting indexing of table... " + table_nm)
     RMP_RDS.execute(index_query)
     # LOG.info(index_query) #query-script
@@ -192,7 +194,7 @@ for entry in sql_extract:
     LOG.info("Starting " + entry["rds_target"] + " to RDS RM-Platform, Date: " + execution_date)
     dir_path = os.path.dirname(os.path.realpath(__file__))
     query_path = entry["extract_sql"]
-    query_extract = _read_file(dir_path, query_path)
+    query_extract = _read_file(query_path)
     namespace, table = entry["rds_target"].split(".")
     file_name = namespace + "_" + table + "_" + execution_date + ".csv"
     file_path = dir_path + "/" + file_name

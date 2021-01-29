@@ -3,7 +3,7 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
-    target_database: dwh_dev
+    target_database: dwh_stage
 
 production:
     page_on_failure: True

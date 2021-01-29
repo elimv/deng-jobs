@@ -3,7 +3,7 @@ staging:
     page_on_failure: False
     config_env: dev
     email_on_failure: False
-    dest_database: dwh_dev
+    dest_database: dwh_stage
     s3_bucket: sonder-datalake-prod
 
 production:

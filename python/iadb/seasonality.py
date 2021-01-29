@@ -2,9 +2,10 @@ import os
 import pandas as pd
 from collections import defaultdict
 from dengbase.sonder_snowflake import SonderSnowflake
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from python.iadb import queries
+from python.snowflake_default_config import get_snowflake_default_config
 
 
 def get_all_seasonality_indices(
@@ -29,12 +30,16 @@ def query_seasonality_indices() -> List[Dict[str, Any]]:
 
     :return: A list of rows for seasonality indices - one row for each city-bedroom_count-month combination
     """
+    snowflake_default_config = get_snowflake_default_config()
+
     snow = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
         role=os.environ["SNOWFLAKE_ROLE"],
+        database=snowflake_default_config.database,
+        schema=snowflake_default_config.schema,
     )
     try:
         query = queries.get_query("market seasonality indices")

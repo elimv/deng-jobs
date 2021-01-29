@@ -5,6 +5,8 @@ import os
 import pandas as pd
 from dengbase.sonder_snowflake import SonderSnowflake
 
+from python.utils.get_file_path import get_relative_file_path
+
 ALERT_NAME = "OU6"
 rmp_db = str(os.getenv("RMP_DB")).lower()
 prod_repl_db = str(os.getenv("PROD_REPL_DB")).lower()
@@ -25,8 +27,9 @@ DWH = SonderSnowflake(
 HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -52,11 +55,8 @@ def OU6_analyze(city):
     """
     # Some data validation
     # On second thought... I would really prefer this does not bomb out and stop running!
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    (base_dir, alerts) = os.path.split(dir_path)
-    query_path = str(base_dir) + "/queries/"
-    query_file = ALERT_NAME + ".sql"
-    sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(
+    query_file = "queries/" + ALERT_NAME + ".sql"
+    sql_to_exec = jinja2.Template(_read_file(query_file)).render(
         city_name=city.city_name,
         max_comps_dist=city.max_comps_dist,
         max_starrating=4,
@@ -75,8 +75,8 @@ def OU6_analyze(city):
     # print('The main sql output looks like\n', df.head(3))
 
     # Finds BOOKING CURVE
-    ou5_bc_file = "OU5_BC.sql"
-    ou5_bc_sql_to_exec = jinja2.Template(_read_file(query_path, ou5_bc_file)).render(
+    ou5_bc_file = "queries/OU5_BC.sql"
+    ou5_bc_sql_to_exec = jinja2.Template(_read_file(ou5_bc_file)).render(
         city_name=city.city_name, dba_cutoff=0, rmp_db=rmp_db
     )
     bc_df = DWH.query_to_df(ou5_bc_sql_to_exec)

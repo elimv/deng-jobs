@@ -15,11 +15,11 @@ dag:
       - another_email@sonder.com
   tasks:
     - task_name: sample_task1
-      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/your_python_project/your_python_program.py"'
     - task_name: sample_task2
-      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/your_python_project/your_python_program.py"'
     - task_name: sample_task3
-      command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/your_python_project/your_python_program.py"'
   execution_order:
     - sample_task1 >> sample_task2
     - sample_task1 >> sample_task3

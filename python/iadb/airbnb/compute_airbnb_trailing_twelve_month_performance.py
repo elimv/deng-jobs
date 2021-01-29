@@ -22,12 +22,14 @@ from python.iadb.performance_calculation_tools import (
     is_month_usable,
 )
 from python.iadb.queries import get_query
+from python.iadb.seasonality import select_seasonality_indices
 from python.iadb.utils import validate_no_duplicates
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
     / "compute_airbnb_trailing_twelve_month_performance_data_configurations.yaml"
 )
+MINIMUM_ALTERNATIVE_BEDROOM_COUNT = 3
 
 
 @dataclass
@@ -40,12 +42,12 @@ class Property:
 
 def _compute_ttm_performance_for_city(
     monthly_performance: pd.DataFrame,
-    bedroom_count_to_seasonality_indices: Dict[int, Dict[int, float]],
+    all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
 ) -> List[pd.DataFrame]:
     """Compute the trailing-twelve-month performance for a single city.
 
     :param monthly_performance: The raw monthly performance for all airbnb properties in a city
-    :param bedroom_count_to_seasonality_indices: Seasonality indices for each bedroom count for the given city
+    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city
     :return: A list of prepared pandas DataFrames, one for each property
     """
     all_properties = []
@@ -63,7 +65,14 @@ def _compute_ttm_performance_for_city(
             airbnb_property.city,
             airbnb_property.bedroom_count,
         )
-        if airbnb_property.bedroom_count not in bedroom_count_to_seasonality_indices:
+        try:
+            property_seasonality_index_by_month = select_seasonality_indices(
+                all_seasonality_indices,
+                city=airbnb_property.city,
+                bedroom_count=airbnb_property.bedroom_count,
+                minimum_alternative_bedroom_count=MINIMUM_ALTERNATIVE_BEDROOM_COUNT,
+            )
+        except ValueError:
             # Skip properties for which there are no seasonality indices
             logger.warning(
                 "Skipping property (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
@@ -72,9 +81,6 @@ def _compute_ttm_performance_for_city(
                 airbnb_property.bedroom_count,
             )
             continue
-        property_seasonality_index_by_month = bedroom_count_to_seasonality_indices[
-            airbnb_property.bedroom_count
-        ]
         property_df.rename(
             columns={
                 "reservation_days": "booked_days",
@@ -182,8 +188,8 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Propert
     """
     for property_id, property_df in all_properties_df.groupby(by="property_id"):
         try:
-            city = _get_first_non_null_value(property_df, "city")
-            bedroom_count = _get_first_non_null_value(property_df, "bedroom_count")
+            city = str(_get_first_non_null_value(property_df, "city"))
+            bedroom_count = int(_get_first_non_null_value(property_df, "bedroom_count"))
         except ValueError as exc:
             logger.warn("Skipping property (ID=%s): %s", property_id, str(exc))
         else:
@@ -206,14 +212,14 @@ def _get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
 def compute_airbnb_performance_for_city(
     city: str,
     configurations: Dict[str, Any],
-    bedroom_count_to_seasonality_indices: Dict[int, Dict[int, float]],
+    all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
 ) -> pd.DataFrame:
     """Query Snowflake for the raw monthly performance of airbnb properties in a given city,
         then compute and assemble the trailing-twelve-month performance of the properties.
 
     :param city: The name of the city for which to compute data
     :param configurations: The dict of configurations for this script.
-    :param bedroom_count_to_seasonality_indices: Seasonality indices for each bedroom count for the given city
+    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city
     :return: A pandas DataFrame containing prepared monthly performance for all catalogued airbnb properties
         in the city
     """
@@ -225,9 +231,7 @@ def compute_airbnb_performance_for_city(
     finally:
         sonder_snowflake.close()
 
-    all_properties = _compute_ttm_performance_for_city(
-        monthly_performance, bedroom_count_to_seasonality_indices
-    )
+    all_properties = _compute_ttm_performance_for_city(monthly_performance, all_seasonality_indices)
     if all_properties:
         ttm_performance = pd.concat(all_properties).reset_index()
         ttm_performance = ttm_performance[configurations["output_columns"]]
@@ -305,11 +309,10 @@ def main(base_output_path: Union[str, Path], upload_csv_to_s3: bool):
         if city not in all_seasonality_indices:
             logger.warn("Skipping city '%s'! No seasonality indices", city)
             continue
-        seasonality_indices = all_seasonality_indices[city]
         airbnb_performance = compute_airbnb_performance_for_city(
             city,
             configurations=configurations,
-            bedroom_count_to_seasonality_indices=seasonality_indices,
+            all_seasonality_indices=all_seasonality_indices,
         )
         output_path = _write_city_performance_data(airbnb_performance, city, output_directory)
         all_city_performance_info.append({"city": city, "path": output_path})

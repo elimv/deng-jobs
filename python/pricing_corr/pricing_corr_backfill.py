@@ -8,6 +8,8 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 from scipy.stats import spearmanr
 
+from python.utils.get_file_path import get_relative_file_path
+
 CONTROLLER = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
     password=os.environ["SNOWFLAKE_PASSWORD"],
@@ -17,18 +19,22 @@ CONTROLLER = SonderSnowflake(
     database="prod_repl",
     schema="dashboards",
 )
-SCHEMA_PATH = "pricing_corr_score/pricing_correlation_schema.json"
+DIR_PATH = "pricing_corr_score"
+SCHEMA_PATH = "pricing_correlation_schema.json"
 
 
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(dir_path, file_name):
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 
 
 def create_tables():
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(read_file(dir_path, SCHEMA_PATH))
+    schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
     CONTROLLER.create_table(schema_json, "", if_not_exists=True)
 
 
@@ -109,8 +115,7 @@ def calculate_correlation_values(df, run_date):
 
 def query_revpar_adr_data(run_date):
     labels = ["city", "date", "br_count", "adr", "revpar"]
-    with open("pricing_corr_score/query.sql") as f:
-        query = f.read()
+    query = _read_file("pricing_corr_score", "query.sql")
     query = Template(query).render(backfill=True, run_date=run_date)
     input_rows = CONTROLLER.execute(query).fetchall()
     df = pd.DataFrame.from_records(input_rows, columns=labels)
@@ -120,10 +125,9 @@ def query_revpar_adr_data(run_date):
 def write_to_snowflake(output_data):
     insert_query = None
     delete_query = None
-    with open("pricing_corr_score/insert_query.sql") as f:
-        insert_query = f.read()
-    with open("pricing_corr_score/delete_query.sql") as f:
-        delete_query = f.read()
+    insert_query = _read_file("pricing_corr_score", "insert_query.sql")
+    delete_query = _read_file("pricing_corr_score", "delete_query.sql")
+
     for row in output_data:
         delete_query = delete_query.format(row[0], row[1], row[2])
         insert_query = insert_query.format(row[0], row[1], row[2], row[3], row[4])

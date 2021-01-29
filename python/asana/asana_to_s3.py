@@ -1,10 +1,19 @@
 import argparse
 import datetime
-import sys
+from configparser import ConfigParser
 from dengbase.asana_api import Asana
 from dengbase.aws.s3 import S3
-from dengbase.base import Base
 from dengbase.util import Util
+
+from python.utils.get_file_path import get_relative_file_path
+
+
+def read_cnf_file(config_file: str, config_section: str):
+
+    parser = ConfigParser()
+    parser.read(config_file)
+
+    return parser[config_section]
 
 
 class Asanatos3:
@@ -15,8 +24,7 @@ class Asanatos3:
     ):
         """ constructor class"""
         self.util = Util()
-        self.base = Base(config_section=config_section, config_file=config_file)
-        self.gv = self.base.config
+        self.gv = read_cnf_file(config_file=config_file, config_section=config_section)
 
         # calling S3 class init will call Aws class init which will retrieve temporary aws credentials and set env vars
         self.s3 = S3()
@@ -135,10 +143,12 @@ class Launcher:
 
     def launch(self):
         pr = Asanatos3(
-            self.args.config_file,
-            self.args.config_section,
-            self.args.created_before,
-            self.args.created_after,
+            config_file=get_relative_file_path(
+                file_path=self.args.config_file, caller_file_path=__file__
+            ),
+            config_section=self.args.config_section,
+            created_before=self.args.created_before,
+            created_after=self.args.created_after,
         )
         pr.main()
 

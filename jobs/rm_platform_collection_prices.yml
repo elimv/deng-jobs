@@ -16,7 +16,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: rmp_collection_prices
-      command: '/bin/bash -c "cd python/rm_platform && python rm_platform_collection_prices.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python  python/rm_platform/rm_platform_collection_prices.py"'
   execution_order:
     - rmp_collection_prices
   env:

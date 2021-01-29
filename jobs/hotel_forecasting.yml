@@ -14,9 +14,9 @@ dag:
       - erica.washington@sonder.com
   tasks:
     - task_name: str_hotel_participation
-      command: '/bin/bash -c "cd python/hotel_forecasting && python str_hotel_participation.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/hotel_forecasting/str_hotel_participation.py"'
     - task_name: kalibri_hotel_participation
-      command: '/bin/bash -c "cd python/hotel_forecasting && python kalibri_hotel_participation.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/hotel_forecasting/kalibri_hotel_participation.py"'
 
   execution_order:
     - str_hotel_participation

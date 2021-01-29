@@ -5,6 +5,8 @@ from dengbase.sftp_hook import SFTPHook
 from dengbase.ssh_hook import SSHHook
 from dengbase.util import Util, os, sys
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = Util.get_logger(__name__)
 demand360_bucket = str(os.getenv("S3_BUCKET"))
 demand360_folder = "demand360"
@@ -20,8 +22,11 @@ ssh_hook = SSHHook(remote_host=remote_host, username=username, password=password
 sftp_hook = SFTPHook(ssh_hook=ssh_hook)
 
 
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(dir_path, file_name):
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 

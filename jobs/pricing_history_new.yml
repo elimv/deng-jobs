@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: run_pricing_history
-      command: '/bin/bash -c "cd python/pricing_backup/ && python pricing_backup_new.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/pricing_backup/pricing_backup_new.py"'
   execution_order:
     - run_pricing_history
   env:

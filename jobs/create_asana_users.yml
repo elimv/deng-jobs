@@ -11,7 +11,7 @@ dag:
     retries: 0
   tasks:
     - task_name: run_asana
-      command: '/bin/bash -c "cd python/asana && python provision_snowflake_from_asana_task.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/asana/provision_snowflake_from_asana_task.py"'
   execution_order:
     - run_asana
   env:

@@ -14,9 +14,9 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: create_prod_repl_stage
-      command: '/bin/bash -c "cd python/core_data_models && python create_prod_repl_stage.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_prod_repl_stage.py"'
     - task_name: create_dwh_stage
-      command: '/bin/bash -c "cd python/core_data_models && python create_dwh_stage.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_dwh_stage.py"'
   execution_order:
     - create_prod_repl_stage
     - create_dwh_stage

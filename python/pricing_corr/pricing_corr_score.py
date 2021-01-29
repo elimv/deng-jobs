@@ -9,6 +9,8 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 from scipy.stats import spearmanr
 
+from python.utils.get_file_path import get_relative_file_path
+
 # from sonder_etl import snow_controller, table_schema
 
 CONTROLLER = SonderSnowflake(
@@ -23,8 +25,11 @@ CONTROLLER = SonderSnowflake(
 TODAYS_DATE = datetime.now().date()
 
 
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(dir_path, file_name):
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -70,8 +75,7 @@ def calculate_correlation_values(df):
 
 def query_revpar_adr_data():
     labels = ["city", "date", "br_count", "adr", "revpar"]
-    with open("pricing_corr_score/query.sql") as f:
-        query = f.read()
+    query = _read_file("pricing_corr_score", "query.sql")
     query = Template(query).render(backfill=False)
     print(query)
     input_rows = CONTROLLER.execute(query).fetchall()
@@ -80,18 +84,15 @@ def query_revpar_adr_data():
 
 
 def write_to_snowflake(output_data):
-    with open("pricing_corr_score/insert_query.sql") as f:
-        insert_query = f.read()
-        print(insert_query)
-        for row in output_data:
-            CONTROLLER.execute(insert_query.format(row[0], row[1], row[2], row[3], row[4]))
-            print(insert_query.format(row[0], row[1], row[2], row[3], row[4]))
+    insert_query = _read_file("pricing_corr_score", "insert_query.sql")
+    print(insert_query)
+    for row in output_data:
+        CONTROLLER.execute(insert_query.format(row[0], row[1], row[2], row[3], row[4]))
+        print(insert_query.format(row[0], row[1], row[2], row[3], row[4]))
 
 
 def main():
-    schema_path = "pricing_corr_score/pricing_correlation_schema.json"
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(read_file(dir_path, schema_path))
+    schema_json = json.loads(_read_file("pricing_corr_score", "pricing_correlation_schema.json"))
     CONTROLLER.create_table(schema_json, "")
     df = query_revpar_adr_data()
     output_data = calculate_correlation_values(df)

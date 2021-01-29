@@ -7,6 +7,8 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 
+from python.utils.get_file_path import get_relative_file_path
+
 LOG = logging.getLogger(__name__)
 database = os.getenv("DATABASE")
 DWH = SonderSnowflake(
@@ -19,17 +21,12 @@ DWH = SonderSnowflake(
     schema="demand360",
 )
 
-
-def read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
-        output = f.read()
-    return output
+schema_path = get_relative_file_path("listing_uptime.json", __file__)
 
 
-dir_path = os.path.dirname(os.path.realpath(__file__))
-TARGET_SCHEMA = json.loads(
-    Template(read_file(dir_path, "listing_uptime.json")).render(DATABASE=database)
-)
+with open(schema_path) as f:
+    TARGET_SCHEMA = json.loads(Template(f.read()).render(DATABASE=database))
+
 s3_hook = S3Hook()
 CHANNELS = ["TripAdvisor", "Expedia", "Homeaway", "Airbnb", "Bookingcom"]
 NEWRELIC_ENDPOINT = "https://insights-api.newrelic.com/v1/accounts/2070358/query"

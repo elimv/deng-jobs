@@ -16,6 +16,7 @@ env-up:
 	docker run -it --rm -v ${HOME}/.aws:/root/.aws --env-file .env -w /app deng-jobs:local /bin/bash
 
 init:
+	pip install -r requirements.txt
 	pip install -r requirements-dev.txt
 	pre-commit install
 	pre-commit install -c .pre-push-config.yaml -t pre-push

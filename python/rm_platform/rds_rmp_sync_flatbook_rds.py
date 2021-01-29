@@ -6,6 +6,8 @@ from dengbase.util import Util, os, sys
 from os import listdir
 from os.path import exists, isfile, join
 
+from python.utils.get_file_path import get_relative_file_path
+
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
 execution_date = datetime.now().strftime("%Y-%m-%d")
@@ -53,8 +55,9 @@ FLTBK = PostgresHook(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -70,7 +73,7 @@ def _delete_local_file(path_to_file):
 def _postgres_table_indexing(table_nm):
     index_query_path = "flatbook_rds_sql/rebuild_" + table_nm + "_index.sql"
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    index_query = _read_file(dir_path, index_query_path)
+    index_query = _read_file(index_query_path)
     LOG.info("Starting indexing of table... " + table_nm)
     RMP.execute(index_query)
     # LOG.info(index_query) #query-script
@@ -323,7 +326,7 @@ for entry in rds_table_sync:
     namespace, table = entry["rds_flatbook"].split(".")
     query_path = entry["extract_sql"]
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    query_extract = _read_file(dir_path, query_path)
+    query_extract = _read_file(query_path)
     file_name = "flatbook" + "_" + table + "_" + execution_date + ".csv"
     file_path = dir_path + "/" + file_name
     s3_file_key = s3_path + "/" + file_name

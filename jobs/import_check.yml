@@ -13,7 +13,7 @@ dag:
     retries: 1
   tasks:
     - task_name: check
-      command: '/bin/bash -c "cd python/data_acquisition/airdna && python import_check.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python/data_acquisition/airdna/python import_check.py"'
   execution_order:
     - check
   env:

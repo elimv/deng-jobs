@@ -14,7 +14,9 @@ from io import BytesIO
 from snowflake.sqlalchemy import URL
 from sqlalchemy import text
 
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "trustyou_reviews.json")  # table schema
+from python.utils.get_file_path import get_relative_file_path
+
+SCHEMA_PATH = get_relative_file_path("trustyou_reviews.json", __file__)  # table schema
 LOG = Util.get_logger(__name__)
 
 

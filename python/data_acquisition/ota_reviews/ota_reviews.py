@@ -16,18 +16,26 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from io import StringIO
 
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "ota_reviews_schema.json")  # table schema
+from python.snowflake_default_config import get_snowflake_default_config
+from python.utils.get_file_path import get_relative_file_path
+
+snowflake_default_config = get_snowflake_default_config()
+
+SCHEMA_PATH = "ota_reviews_schema.json"  # table schema
 S3 = boto3.resource("s3")
 BOOKINGCOM_BUCKET = S3.Bucket("bookingcom-data")
 S3_HOOK = S3Hook()
 S3_CLIENT = boto3.client("s3")
-SQL_QUERY = os.path.join(os.path.dirname(__file__), "ota_reviews_sql.sql")
-EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__), "existing_data_query.sql")
+SQL_QUERY = "ota_reviews_sql.sql"
+EXISTING_DATA_QUERY = "existing_data_query.sql"
 dwh_snowflake = SonderSnowflake(
     database="prod_repl",
     schema="flatbook",
     user=os.getenv("SNOWFLAKE_USER"),
     password=os.getenv("SNOWFLAKE_PASSWORD"),
+    role=snowflake_default_config.role,
+    warehouse=snowflake_default_config.warehouse,
+    account=snowflake_default_config.account,
 )
 
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
@@ -131,8 +139,9 @@ def main():
     del bookingcom_data["url"]
     del bookingcom_data["content"]
 
+    sql_query_path = get_relative_file_path(SQL_QUERY, __file__)
     query_data_pull = pd.DataFrame(
-        sql_query_reader(SQL_QUERY),
+        sql_query_reader(sql_query_path),
         columns=[
             "inquiry_id",
             "unit_id",
@@ -212,11 +221,14 @@ def main():
         ]
     ]
 
-    json_schema = json.loads(read_file(SCHEMA_PATH))  # converts to a dict
+    relative_schema_path = get_relative_file_path(SCHEMA_PATH, __file__)
+    json_schema = json.loads(read_file(relative_schema_path))  # converts to a dict
     dwh_snowflake.create_table(json_schema, env="")
 
+    existing_data_query_path = get_relative_file_path(EXISTING_DATA_QUERY, __file__)
+
     existing_data = pd.DataFrame(
-        sql_query_reader(EXISTING_DATA_QUERY),
+        sql_query_reader(existing_data_query_path),
         columns=[
             "uuid",
             "created_timestamp",

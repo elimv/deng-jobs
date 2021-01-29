@@ -7,6 +7,10 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.snowflake_default_config import get_snowflake_default_config
+
+snowflake_default_config = get_snowflake_default_config()
+
 LOG = Util.get_logger(__name__)
 
 
@@ -83,11 +87,11 @@ def ingest_file(
     sf.execute(sql_put)
 
     # create a temp table
-    sql_create = f"""create or replace table {database}.{schema}.{staging_table_name} 
-    (PROPERTY_ID NUMBER(38,0), 
-     VALUE_RATING NUMBER(38,0), 
+    sql_create = f"""create or replace table {database}.{schema}.{staging_table_name}
+    (PROPERTY_ID NUMBER(38,0),
+     VALUE_RATING NUMBER(38,0),
      EXPIRES_AT DATE,
-     FIRST_COMPLETED_AT DATE, 
+     FIRST_COMPLETED_AT DATE,
      HIDDEN VARCHAR(16777216),
      ID VARCHAR(16777216),
      IS_REVIEWEE_RECOMMENDED VARCHAR(16777216),
@@ -109,7 +113,7 @@ def ingest_file(
      CHECKIN_RATING NUMBER(38,0),
      CLEANLINESS_RATING NUMBER(38,0),
      COMMUNICATION_RATING NUMBER(38,0),
-     LOCATION_RATING NUMBER(38,0)) 
+     LOCATION_RATING NUMBER(38,0))
     as select parse_json($1):listing_id as property_id,
               parse_json($1):value_rating as value_rating,
               parse_json($1):expires_at as expires_at,
@@ -126,8 +130,8 @@ def ingest_file(
               parse_json($1):reviewee_id as reviewee_id,
               parse_json($1):reviewee_response as reviewee_response,
               parse_json($1):reviewee_role as reviewee_role,
-              parse_json($1):reviewer_id as reviewer_id, 
-              parse_json($1):reviewer_role as reviewer_role, 
+              parse_json($1):reviewer_id as reviewer_id,
+              parse_json($1):reviewer_role as reviewer_role,
               parse_json($1):submitted as submitted,
               parse_json($1):submitted_at as submitted_at,
               parse_json($1):category_ratings as cat_ratings,
@@ -146,8 +150,8 @@ def ingest_file(
         select id,
                vm.value:category,
                vm.value:rating
-        from {database}.{schema}.{staging_table_name}, 
-            lateral flatten(input => cat_ratings) vm    
+        from {database}.{schema}.{staging_table_name},
+            lateral flatten(input => cat_ratings) vm
     """
 
     sf.execute(sql_temp)
@@ -158,9 +162,9 @@ def ingest_file(
             s.checkin_rating = t.checkin_rating,
             s.communication_rating = t.communication_rating,
             s.accuracy_rating = t.accuracy_rating
-        from 
+        from
         (
-          select * 
+          select *
           from {database}.{schema}.temp
             pivot(sum(rating) for category in ('location', 'cleanliness', 'checkin', 'communication', 'accuracy'))
               as p (ID, location_rating, cleanliness_rating, checkin_rating, communication_rating, accuracy_rating)
@@ -169,9 +173,9 @@ def ingest_file(
 
     sf.execute(sql_pivot)
 
-    sql_final = f"""insert into {database}.{schema}.{final_table_name} 
-                select '{start_time}', '{job_id}', 
-                PROPERTY_ID, VALUE_RATING, EXPIRES_AT, FIRST_COMPLETED_AT, HIDDEN, 
+    sql_final = f"""insert into {database}.{schema}.{final_table_name}
+                select '{start_time}', '{job_id}',
+                PROPERTY_ID, VALUE_RATING, EXPIRES_AT, FIRST_COMPLETED_AT, HIDDEN,
                 ID, IS_REVIEWEE_RECOMMENDED, LISTING_ID, OVERALL_RATING, PRIVATE_FEEDBACK,
                 PUBLIC_REVIEW, RESERVATION_CONFIRMATION_CODE, RESPONDED_AT, REVIEWEE_ID,
                 REVIEWEE_RESPONSE, REVIEWEE_ROLE, REVIEWER_ID, REVIEWER_ROLE, SUBMITTED,
@@ -191,7 +195,7 @@ def log_exit(log_data, database, job_id, status):
     LOG.info(f"job_data = {job_data}")
 
     sql_update = f"""update {database}.monitoring.data_job_history set end_time='{end_time}',
-                               job_data = parse_json('{job_data}'), status='{status}' 
+                               job_data = parse_json('{job_data}'), status='{status}'
                                where job_id = '{job_id}' """
 
     return sql_update
@@ -220,6 +224,8 @@ def main():
         role=role,
         user=os.getenv("SNOWFLAKE_USER"),
         password=os.getenv("SNOWFLAKE_PASSWORD"),
+        schema=snowflake_default_config.schema,
+        database=snowflake_default_config.database,
     )
 
     job_id = str(uuid.uuid4())
@@ -243,7 +249,7 @@ def main():
     LOG.info(f"Start time = {start_time}")
 
     # create stage
-    sql_create_stage = f"""create or replace temporary stage {database}.{schema}.airbnb_review_stage 
+    sql_create_stage = f"""create or replace temporary stage {database}.{schema}.airbnb_review_stage
     file_format = {database}.{schema}.{airbnb_review_format}"""
 
     sf.execute(sql_create_stage)

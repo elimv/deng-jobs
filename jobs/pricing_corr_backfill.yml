@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: pricing_corr_backfill
-      command: '/bin/bash -c "cd python/pricing_corr/ && python pricing_corr_backfill.py"'
+      command: '/bin/bash -c "PYTHONPATH=. && python python/pricing_corr/pricing_corr_backfill.py"'
   execution_order:
     - pricing_corr_backfill
   env:

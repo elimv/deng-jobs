@@ -8,6 +8,8 @@ from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util, os, sys
 
+from python.utils.get_file_path import get_relative_file_path
+
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
@@ -49,8 +51,9 @@ RMP_RDS = PostgresHook(
 )
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -223,7 +226,7 @@ def _load_s3_to_rds_postgres(s3_detail, staging_table, target_table):
             raise e
     LOG.info("Starting table renaming and reindexing operation... ")
     comp_cal_dml_query_path = "snowflake_sql/rebuild_comp_cal_index.sql"
-    comp_cal_dml_query = _read_file(dir_path, comp_cal_dml_query_path)
+    comp_cal_dml_query = _read_file(comp_cal_dml_query_path)
     LOG.info("Executing... ")
     # LOG.info(comp_cal_dml_query)
     RMP_RDS.execute(comp_cal_dml_query)
@@ -284,13 +287,13 @@ else:
         s3_path = S3_BUCKET + "/" + S3_FOLDER + "/" + s3_folder_ref
         namespace, table = entry["rds_target"].split(".")
         query_path = entry["extract_sql"]
-        dir_path = os.path.dirname(os.path.realpath(__file__))
-        query_extract = jinja2.Template(_read_file(dir_path, query_path)).render(
+        query_extract = jinja2.Template(_read_file(query_path)).render(
             dwh_db=dwh_db, rmp_db=rmp_db, prod_repl_db=prod_repl_db
         )
         file_name = namespace + "_" + table + "_" + execution_date
         staging_tablespace = RMP_STAGING_SCHEMA + "." + table
         target_tablespace = entry["rds_target"]
+        dir_path = os.path.dirname(os.path.realpath(__file__))
         file_path = dir_path + "/" + file_name
         s3_file_key = s3_path + "/" + file_name
         _unload_query_to_s3(query=query_extract, s3_key=s3_file_key)

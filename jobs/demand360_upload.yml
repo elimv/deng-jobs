@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: demand360_pipeline
+    dag_name: demand360_pipeline_upload_sftp
     scheduler_interval: '0 6 * * *'
-    description: "Demand360 Pipeline Job"
+    description: "Demand360 Pipeline to upload datasets to D360 SFTP"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering

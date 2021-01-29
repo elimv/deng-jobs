@@ -5,6 +5,8 @@ import os
 import pandas as pd
 from dengbase.sonder_snowflake import SonderSnowflake
 
+from python.utils.get_file_path import get_relative_file_path
+
 ALERT_NAME = "OU5"
 rmp_db = str(os.getenv("RMP_DB")).lower()
 prod_repl_db = str(os.getenv("PROD_REPL_DB")).lower()
@@ -24,8 +26,9 @@ DWH = SonderSnowflake(
 HISTORY_SQL = "select * from {}.rm_platform.ym_alerts where alert_type = '{}' and city ilike '{}' "
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_path):
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -48,13 +51,10 @@ def OU5_analyze(city):
     # !print('\tCity specific OU5 thresholds are:', city.ou5_min_adr_error, city.ou5_min_occ_error)
     dba_cutoff = 7
     # Start by making a list of the units I'm interested in
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    (base_dir, alerts) = os.path.split(dir_path)
-    query_path = str(base_dir) + "/queries/"
-    sonder_units_sql_file = "sonder_units.sql"
-    sonder_units_sql_to_exec = jinja2.Template(
-        _read_file(query_path, sonder_units_sql_file)
-    ).render(city_name=city.city_name, prod_repl_db=prod_repl_db)
+    sonder_units_sql_file = "queries/sonder_units.sql"
+    sonder_units_sql_to_exec = jinja2.Template(_read_file(sonder_units_sql_file)).render(
+        city_name=city.city_name, prod_repl_db=prod_repl_db
+    )
     units_df = DWH.query_to_df(sonder_units_sql_to_exec)
     units_df.columns = units_df.columns.str.lower()
     if len(units_df) < 1:
@@ -66,8 +66,8 @@ def OU5_analyze(city):
     # print('Units have been read, using list ', unit_list)
 
     # This query does 90% of the lifting
-    query_file = ALERT_NAME + ".sql"
-    sql_to_exec = jinja2.Template(_read_file(query_path, query_file)).render(
+    query_file = "queries/" + ALERT_NAME + ".sql"
+    sql_to_exec = jinja2.Template(_read_file(query_file)).render(
         city_name=city.city_name,
         prod_repl_db=prod_repl_db,
         rmp_db=rmp_db,
@@ -82,8 +82,8 @@ def OU5_analyze(city):
         return None
 
     # Finds booking VELOCITIES
-    velocities_sql_file = "OU5_velocities.sql"
-    velocities_sql_to_exec = jinja2.Template(_read_file(query_path, velocities_sql_file)).render(
+    velocities_sql_file = "queries/OU5_velocities.sql"
+    velocities_sql_to_exec = jinja2.Template(_read_file(velocities_sql_file)).render(
         prod_repl_db=prod_repl_db,
         rmp_db=rmp_db,
         dba_cutoff=dba_cutoff,
@@ -99,8 +99,8 @@ def OU5_analyze(city):
     # print('Velocities read')
 
     # Finds BOOKING CURVE
-    ou5_bc_file = "OU5_BC.sql"
-    ou5_bc_sql_to_exec = jinja2.Template(_read_file(query_path, ou5_bc_file)).render(
+    ou5_bc_file = "queries/OU5_BC.sql"
+    ou5_bc_sql_to_exec = jinja2.Template(_read_file(ou5_bc_file)).render(
         city_name=city.city_name, dba_cutoff=0, rmp_db=rmp_db
     )
     bc_df = DWH.query_to_df(ou5_bc_sql_to_exec)

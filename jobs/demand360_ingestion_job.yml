@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: demand360_ingestion
     scheduler_interval: '0 0 * * 3,6'
-    description: "D360 Ingestion Job"
+    description: "D360 Ingestion from D360-SFTP to DW and downstream"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -16,15 +16,15 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: demand360_ingestion_sftp_to_s3
-      command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_sftp_to_s3.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/demand360/demand360_ingestion_sftp_to_s3.py"'
     - task_name: demand360_ingestion_s3_to_snowflake
-      command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_s3_to_snowflake.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/demand360_ingestion_s3_to_snowflake.py"'
     - task_name: demand360_update_snowflake_capacity_format_date
-      command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_post_ingestion_update_capacity_date_format.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/demand360_post_ingestion_update_capacity_date_format.py"'
     - task_name: demand360_snowflake_to_RDS_pricing
-      command: '/bin/bash -c "cd python/rm_platform && python rds_rmp_snowflake_demand360.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_snowflake_demand360.py"'
     - task_name: demand360_s3_to_sftp_archival
-      command: '/bin/bash -c "cd python/data_acquisition/demand360 && python demand360_ingestion_s3_to_sftp_archive.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/python demand360_ingestion_s3_to_sftp_archive.py"'
   execution_order:
     - demand360_ingestion_sftp_to_s3 >> demand360_ingestion_s3_to_snowflake >> demand360_update_snowflake_capacity_format_date >> demand360_snowflake_to_RDS_pricing
     - demand360_ingestion_sftp_to_s3 >> demand360_ingestion_s3_to_snowflake >> demand360_s3_to_sftp_archival

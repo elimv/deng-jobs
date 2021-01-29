@@ -5,7 +5,7 @@ dag:
     description: "builds datasets for Weekly Performance Report @ every 4 hours"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
-    owner: Performance Management
+    owner: Revenue Management
     page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
@@ -19,7 +19,7 @@ dag:
     - task_name: wpr_airbnb_data
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: create_wpr_table_snapshots
-      command: '/bin/bash -c "cd python/core_data_models && python snapshots_for_dashboards.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/snapshots_for_dashboards.py"'
     - task_name: wpr_expected_metrics_building
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_expected_metrics_building --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:

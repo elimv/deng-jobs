@@ -8,6 +8,7 @@
     ["description", "varchar"],
     ["booking_qualifiers", "variant"],
     ["is_locked", "boolean"],
+    ["rate_type", "varchar"],
     ["load_date", "date"]
   ]
 }

@@ -5,7 +5,7 @@ staging:
     email_on_failure: False
     rmp_db: RM_PLATFORM_STAGING
     s3_bucket: sonder-data-engg-dev
-    d_eng_monitor: DWH_DEV.DATA_JOB_MONITORING.YM_DATASETS
+    d_eng_monitor: DWH_STAGE.DATA_JOB_MONITORING.YM_DATASETS
 
 production:
     page_on_failure: True

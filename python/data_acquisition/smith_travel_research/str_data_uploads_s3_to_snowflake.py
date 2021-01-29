@@ -16,6 +16,8 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
+from python.utils.get_file_path import get_relative_file_path
+
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
 execution_date = str(datetime.now().strftime("%Y-%m-%d"))
@@ -45,7 +47,10 @@ DWH = SonderSnowflake(
 
 
 def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+    file_path = f"{dir_path}/{file_name}"
+    file_path = get_relative_file_path(file_path=file_path, caller_file_path=__file__)
+
+    with open(file_path) as f:
         output = f.read()
     return output
 
@@ -143,8 +148,8 @@ def _csv_from_s3_to_snowflake(input_tbl):
     input_tbl_nm = DB_NAME + "." + SCHEMA_NAME + "." + str(input_table_raw).upper()
     final_tbl = str(input_tbl_nm)
     staging_tbl = final_tbl + "_STAGING"
-    schema_path = "schema/" + str(input_table_raw).lower() + ".json"
-    schema = json.loads(_read_file(dir_path, schema_path))  # type dict
+    schema_path = str(input_table_raw).lower() + ".json"
+    schema = json.loads(_read_file("schema", schema_path))  # type dict
     schema["database"] = DB_NAME
     s3_folder_input_file = (
         S3_FOLDER_LVL00

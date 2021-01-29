@@ -1,3 +1,4 @@
+import os
 import yaml
 from collections import OrderedDict
 from dengbase.aws.s3_hook import S3Hook
@@ -8,6 +9,9 @@ S3_BUCKET_NAME = "sonder-airflow-job-scheduler"
 S3_PREFIX = "ally/v2_jobs"
 ALLY_MONITOR_NAME_TEMPLATE = "ally_{}"
 ALLY_MONITOR_QUERY = "type: metric {}"
+
+DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
+DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
 
 
 def check_if_monitor_exists(query, monitor_name, datadog_hook: DatadogHook):
@@ -228,7 +232,7 @@ def create_monitors_for_ally(datadog_hook: DatadogHook, s3_hook: S3Hook):
 
 
 def main():
-    datadog_hook = DatadogHook()
+    datadog_hook = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
     s3_hook = S3Hook()
 
     valid_datadog_monitors = create_monitors_for_ally(datadog_hook, s3_hook)

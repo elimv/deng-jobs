@@ -11,7 +11,7 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: pipedrive_deals
-      command: '/bin/bash -c "cd python/pipedrive/ && python deals_change_log_etl.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/pipedrive/deals_change_log_etl.py"'
       resources:
         request_memory: '3Gi'
         request_cpu: '250m'

@@ -7,7 +7,7 @@ staging:
     page_on_failure: False
     prod_repl_db: PROD_REPL_STAGE
     rmp_db: RM_PLATFORM_STAGING
-    d_eng_monitor: DWH_DEV.DATA_JOB_MONITORING.DASHBOARDS
+    d_eng_monitor: DWH_STAGE.DATA_JOB_MONITORING.DASHBOARDS
 
 production:
     config_env: prod
