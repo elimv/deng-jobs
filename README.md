@@ -29,8 +29,22 @@ To set up pre-commit hooks (for checking type hints, and formatting):
 ```bash
 make init
 ```
-This will install development dependencies (if you haven't already done so),
-as well as set up `git` pre-commit hooks using `pre-commit` (https://pre-commit.com/).
+This will install production and development dependencies (if you haven't already done so),
+as well as set up `git` pre-commit and pre-push hooks using `pre-commit` (https://pre-commit.com/).
+The pre-commit hook will check code formatting (with `black` and `isort`) as well
+as type hinting (with `mypy`). The pre-push hook will run tests (with `mypy`).
+
+**Note**, you can do a one-time skip of specific checks with the following:
+
+```bash
+SKIP=pytest git push
+```
+
+or
+
+```bash
+SKIP=black,isort git commit
+```
 
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
