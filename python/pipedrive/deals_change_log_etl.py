@@ -169,7 +169,7 @@ def main():
     print(deals_change_logs)
 
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
+    schema_json = json.loads(_read_file(SCHEMA_PATH))
 
     if len(deals_change_logs) > 0:
         DWH.df_to_table(
