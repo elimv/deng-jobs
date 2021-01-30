@@ -31,15 +31,14 @@ PIPEDRIVE_API_TOKEN_KEY = "pipedrive_api_key"
 PIPEDRIVE_URL = "https://api.pipedrive.com/v1/"
 
 
-def _read_file(dir_path, file_name):
-    with open("{}/{}".format(dir_path, file_name)) as f:
+def _read_file(file_name):
+    with open(file_name) as f:
         output = f.read()
     return output
 
 
 def _create_target_table_if_not_exists():
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    schema_json = json.loads(_read_file(dir_path, SCHEMA_PATH))
+    schema_json = json.loads(_read_file(SCHEMA_PATH))
     DWH.create_table(schema_json, env="", if_not_exists=True)
     return schema_json
 
