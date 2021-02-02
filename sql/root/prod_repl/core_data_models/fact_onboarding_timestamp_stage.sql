@@ -31,7 +31,7 @@
 
 select distinct * from PANORAMA_DATA_STEP_DURATIONS 
 
-union all
+/*union all
 
 select distinct onboarding_id, fot.ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,BUILDING_ID ,ss.STEP,NULL, to_date(ss.STARTED_AT) as started_at,to_date(ss.FINISHED_AT) as finished_at,
 'SSOT-Gsheet' as DATA_SOURCE from PANORAMA_DATA_STEP_DURATIONS fot
@@ -39,5 +39,5 @@ join (select id,Internal_ref,STARTED_AT,step,STARTED_AT as FINISHED_AT  from "DW
     unpivot(STARTED_AT for step in (LEASE_COMMENCEMENT, "MOVE-IN_ACCESS_DATE", PREDICTED_GUEST_BOOKABLE, "MOVE-IN_DATE",FINAL_GUEST_READY))) ss on ss.id = fot.flatbook_id 
     and fot.ONBOARDING_REF = ss.Internal_ref
 
-
+*/
  
