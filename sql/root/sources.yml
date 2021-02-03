@@ -17,6 +17,7 @@ sources:
       - name: temp_montreal_adj_rent
       - name: fact_ramp_index
       - name: fact_seasonality_index
+      - name: onyx_codes
 
   - name: dashboards
     database: prod_repl
@@ -563,3 +564,22 @@ sources:
       identifier: false
     tables:
       - name: target_occ_rate_archived
+
+  - name: core_data_models
+    database: "{{ var('db_name', 'prod_repl') }}"
+    schema: core_data_models
+    loader: ally-airflow-dbt # informational only (free text)
+    loaded_at_field: snapshot_date
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: dim_unit
+      - name: dim_unit_calendar_daily
+      - name: dim_date
+      - name: dim_city
+      - name: dim_currency
+      - name: dim_currency_planning
+      - name: fact_inquiry
+      - name: fact_inquiry_adjustment

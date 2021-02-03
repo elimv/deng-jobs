@@ -21,7 +21,7 @@
       s.internal_ref as ONBOARDING_REF,s.flatbook_id,s.FLATBOOK_TABLE ,sd.building_id,st.name AS step,
       sd.state,
       sd.started_at as started_at,
-      sd.finished_at as finished_at, 'Panaroma' as DATA_SOURCE
+      sd.finished_at as finished_at, 'Panorama' as DATA_SOURCE
      FROM (((( {{source('panorama_public', 'spaces')}} s
        JOIN {{source('panorama_public', 'pipeline_instances')}} pi ON ((s.id = pi.space_id)))
        JOIN {{source('panorama_public', 'step_instances')}} si ON ((pi.id = si.pipeline_instance_id)))
@@ -31,13 +31,10 @@
 
 select distinct * from PANORAMA_DATA_STEP_DURATIONS 
 
-/*union all
+union all
 
 select distinct onboarding_id, fot.ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,BUILDING_ID ,ss.STEP,NULL, to_date(ss.STARTED_AT) as started_at,to_date(ss.FINISHED_AT) as finished_at,
 'SSOT-Gsheet' as DATA_SOURCE from PANORAMA_DATA_STEP_DURATIONS fot
-join (select id,Internal_ref,STARTED_AT,step,STARTED_AT as FINISHED_AT  from "DWH_DEV"."GSHEET_STAGING"."ONBOARDING_SSOT_TIME"
-    unpivot(STARTED_AT for step in (LEASE_COMMENCEMENT, "MOVE-IN_ACCESS_DATE", PREDICTED_GUEST_BOOKABLE, "MOVE-IN_DATE",FINAL_GUEST_READY))) ss on ss.id = fot.flatbook_id 
+join (select id,Internal_ref,STARTED_AT,step,STARTED_AT as FINISHED_AT  from "DWH"."GSHEET"."ONBOARDING_SSOT_TIME"
+    unpivot(STARTED_AT for step in (LEASE_COMMENCEMENT, MOVE_IN_ACCESS_DATE, PREDICTED_GUEST_BOOKABLE, MOVE_IN_DATE,FINAL_GUEST_READY))) ss on ss.id = fot.flatbook_id 
     and fot.ONBOARDING_REF = ss.Internal_ref
-
-*/
- 

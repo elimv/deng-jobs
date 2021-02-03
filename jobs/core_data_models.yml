@@ -16,7 +16,7 @@ dag:
     - task_name: run_dbt
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.core_data_models --target {{ env.cdm_target }} --vars ''db_name: {{ env.cdm_target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_snapshots.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_cdm_snapshots.py"'
   execution_order:
     - run_dbt >> cdm_create_snapshots
   env:

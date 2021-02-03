@@ -12,7 +12,7 @@ select
     pub.address_adj as address,
     sha1(concat(address_adj, concat(pub.city, concat(pub.br_count, pro.sleeps)))) as location_id
 from {{ prod_repl_db }}.dashboards.units_derived pub
-inner join prod_repl.flatbook_public.units pro on pub.id = pro.id
+inner join {{ prod_repl_db }}.flatbook.units pro on pub.id = pro.id
 where pub.life_status in ('complete','on_boarding')
     and pro.bookable_at is not null
     and pro.corporate_sales_booking = FALSE

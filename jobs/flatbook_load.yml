@@ -22,7 +22,7 @@ dag:
     - task_name: core_data_model
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.core_data_models --target {{ env.target }} --vars ''db_name: {{ env.target }}'' --vars '' schema_name: {{ env.cdm_schema_name}} ''  --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: cdm_create_snapshots
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_snapshots.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_cdm_snapshots.py"'
     - task_name: add_table_clusters_snowflake
       command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/snowflake_table_cluster_by_columns.py"'
   execution_order:

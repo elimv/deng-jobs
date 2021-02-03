@@ -51,7 +51,7 @@ jobs:
           paths:
             - jobs_rendered
 
-  deploy_to_s3:
+  deploy_to_s3_staging:
     docker:
       - image: circleci/python:3.7
     environment:
@@ -72,15 +72,31 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
             export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
 
-            if [ "${CIRCLE_BRANCH}" == "staging" ];
-            then
-                echo "In staging"
-                aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
-            elif [ "${CIRCLE_BRANCH}" == "master" ];
-            then
-                echo "In production"
-                aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
-            fi
+            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
+
+
+  deploy_to_s3_prod:
+    docker:
+      - image: circleci/python:3.7
+    environment:
+      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
+      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
+    steps:
+      - attach_workspace:
+          at: ~/workspace
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
+            sudo pip install awscli
+      - run:
+          name: Copy deng-jobs.yml to s3 -- Ally v2
+          command: |
+            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
+            export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
+            export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
+
+            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
 
   deploy_dbt_docs_to_s3:
     docker:
@@ -119,24 +135,26 @@ workflows:
   build_test_push:
     jobs:
       - build_and_test
-      - deploy_dbt_docs_to_s3:
+      - deploy_to_s3_staging:
           context: dockerization
-          name: "Deploy dbt docs to s3"
+          name: "Deploy to S3 - Staging"
           requires:
             - build_and_test
+            - aws-ecr/build-and-push-image
           filters:
             branches:
-              only: master
-      - deploy_to_s3:
+              only:
+                - staging
+      - deploy_to_s3_prod:
           context: dockerization
-          name: "Deploy to S3"
+          name: "Deploy to S3 - Production"
           requires:
             - build_and_test
+            - aws-ecr/build-and-push-image
           filters:
             branches:
               only:
                 - master
-                - staging
       - aws-ecr/build-and-push-image:
           context: dockerization
           account-url: AWS_ECR_ACCOUNT_URL
@@ -152,22 +170,16 @@ workflows:
             - build_and_test
           filters:
             branches:
-              only: staging
-      - aws-ecr/build-and-push-image:
+              only:
+                - staging
+                - master
+      - deploy_dbt_docs_to_s3:
           context: dockerization
-          account-url: AWS_ECR_ACCOUNT_URL
-          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
-          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
-          dockerfile: Dockerfile
-          path: .
-          region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
-          repo: production/deng-jobs
-          tag: ${CIRCLE_SHA1}
+          name: "Deploy dbt docs to s3"
           requires:
             - build_and_test
+            - aws-ecr/build-and-push-image
+            - Deploy to S3 - Production
           filters:
             branches:
               only: master
-
-

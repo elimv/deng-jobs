@@ -1,0 +1,20 @@
+---
+staging:
+    config_env: dev
+    target: prod_repl_dev
+    target_schema_name: onyx
+    email_on_failure: False
+    page_on_failure: False
+    prod_repl_db: prod_repl_dev
+    dwh: dwh_dev
+    s3_bucket: sonder-data-engg-dev
+
+production:
+    config_env: prod
+    target: prod_repl_stage
+    target_schema_name: onyx
+    email_on_failure: True
+    page_on_failure: True
+    prod_repl_db: prod_repl_stage
+    dwh: dwh_stage
+    s3_bucket: sonder-datalake-prod

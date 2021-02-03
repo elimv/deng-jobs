@@ -1,0 +1,198 @@
+dag:
+  dag_args:
+    dag_name: onyx_data_pipeline
+    scheduler_interval: '15 * * * *'
+    description: "support GDS Business Travel Onyx related process and stakeholders"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+      - sharat.jenigiri@sonder.com
+      - kristin.sapelak@sonder.com
+  tasks:
+    - task_name: onyx_pm
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: audit_track_pm_updates
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_update_tracker.py"'
+    - task_name: snapshot_pm
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_create_snapshot.py"'
+    - task_name: dq_onyx_pm_unique_property_id
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        brand_code,
+        property_id,
+        count(*) as prop_id_count
+        FROM prod_repl_dev.onyx.pm_property_maintenance
+        GROUP BY 1, 2;
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: brand_code
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_be_unique
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_unique_value_count_to_be_between
+          priority: HIGH
+          kwargs:
+            column: prop_id_count
+            min_value: 1
+            max_value: 1.01
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: property_id
+            value: 10
+            result_format: COMPLETE
+    - task_name: dq_onyx_pm_required_state_code
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        property_id,
+        state_code
+        FROM prod_repl_dev.onyx.pm_property_maintenance
+        WHERE country_code in ('US','CA','AU');
+      sql_stores:
+        us_ca_au_state_code:
+          return_type: list
+          query: |
+            select code_value as state_code
+            from prod_repl.utils.onyx_codes
+            where code_type = 'STATE'
+            and code_desc_2 in ('US','CA','AU');
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_be_unique
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: property_id
+            value: 10
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: state_code
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_be_in_set
+          priority: HIGH
+          kwargs:
+            column: state_code
+            value_set:
+              $PARAMETER: us_ca_au_state_code
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: state_code
+            min_value: 1
+            max_value: 3
+            mostly: 1
+            result_format: COMPLETE
+    - task_name: dq_onyx_pm_required_postal_code
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        property_id,
+        postal_code
+        FROM prod_repl_dev.onyx.pm_property_maintenance
+        WHERE country_code in ('US','CA');
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_be_unique
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: property_id
+            value: 10
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: postal_code
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: postal_code
+            min_value: 1
+            max_value: 15
+            mostly: 1
+            result_format: COMPLETE
+  execution_order:
+    - onyx_pm >> dq_onyx_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm
+    - onyx_pm >> dq_onyx_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm
+    - onyx_pm >> dq_onyx_pm_required_postal_code >> audit_track_pm_updates >> snapshot_pm
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - S3_BUCKET: {{ env.s3_bucket }}
