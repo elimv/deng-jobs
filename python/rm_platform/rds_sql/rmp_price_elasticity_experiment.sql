@@ -103,3 +103,4 @@ SELECT
   load_date
 FROM final_prices
 WHERE price is not null and from_price is not null
+    and city_id <> 17 -- 04-Feb-2021 remove PHI https://app.asana.com/0/0/1199897656271055/f
