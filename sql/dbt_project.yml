@@ -2,7 +2,6 @@
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
 name: 'ally'
-config-version: 2
 version: '1.0'
 
 # This setting configures which "profile" dbt uses for this project. Profiles contain
