@@ -140,7 +140,7 @@ workflows:
           name: "Deploy to S3 - Staging"
           requires:
             - build_and_test
-            - aws-ecr/build-and-push-image
+            - ecr_push_staging
           filters:
             branches:
               only:
@@ -150,12 +150,13 @@ workflows:
           name: "Deploy to S3 - Production"
           requires:
             - build_and_test
-            - aws-ecr/build-and-push-image
+            - ecr_push_prod
           filters:
             branches:
               only:
                 - master
       - aws-ecr/build-and-push-image:
+          name: ecr_push_staging
           context: dockerization
           account-url: AWS_ECR_ACCOUNT_URL
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
@@ -172,13 +173,30 @@ workflows:
             branches:
               only:
                 - staging
+      - aws-ecr/build-and-push-image:
+          name: ecr_push_prod
+          context: dockerization
+          account-url: AWS_ECR_ACCOUNT_URL
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          dockerfile: Dockerfile
+          path: .
+          region: AWS_REGION_ENV_VAR_NAME
+          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
+          repo: production/deng-jobs
+          tag: ${CIRCLE_SHA1}
+          requires:
+            - build_and_test
+          filters:
+            branches:
+              only:
                 - master
       - deploy_dbt_docs_to_s3:
           context: dockerization
           name: "Deploy dbt docs to s3"
           requires:
             - build_and_test
-            - aws-ecr/build-and-push-image
+            - ecr_push_prod
             - Deploy to S3 - Production
           filters:
             branches:
