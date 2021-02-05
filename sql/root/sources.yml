@@ -599,3 +599,6 @@ sources:
       - name: dim_currency_planning
       - name: fact_inquiry
       - name: fact_inquiry_adjustment
+      - name: fact_revenue
+      - name: fact_revenue_booking_activity
+      - name: fact_unit_economic_transactions
