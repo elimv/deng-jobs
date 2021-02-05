@@ -8,7 +8,6 @@ from python.medallia.utils import (
     push_csv_file_to_sftp,
     save_query,
 )
-
 from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_hook_from_secret
 
 
