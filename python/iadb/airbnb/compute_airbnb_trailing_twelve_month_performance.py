@@ -6,7 +6,7 @@ import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple, Union
+from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
@@ -33,11 +33,11 @@ MINIMUM_ALTERNATIVE_BEDROOM_COUNT = 3
 
 
 @dataclass
-class Property:
+class Lodging:
     id: str
     city: str
-    bedroom_count: int
     performance: pd.DataFrame
+    bedroom_count: Optional[int] = None
 
 
 def _compute_ttm_performance_for_city(
@@ -65,6 +65,10 @@ def _compute_ttm_performance_for_city(
             airbnb_property.city,
             airbnb_property.bedroom_count,
         )
+        if airbnb_property.bedroom_count is None:
+            logger.warning("Skipping property (ID: %s)! Bedroom count is None")
+            continue
+
         try:
             property_seasonality_index_by_month = select_seasonality_indices(
                 all_seasonality_indices,
@@ -180,7 +184,7 @@ def _compute_ttm_performance_for_city(
     return all_properties
 
 
-def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Property]:
+def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Lodging]:
     """Break out each property from a dataframe containing multiple properties
 
     :param all_properties_df: Information for all properties
@@ -193,7 +197,7 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Propert
         except ValueError as exc:
             logger.warn("Skipping property (ID=%s): %s", property_id, str(exc))
         else:
-            airbnb_property = Property(
+            airbnb_property = Lodging(
                 id=str(property_id), city=city, bedroom_count=bedroom_count, performance=property_df
             )
             yield airbnb_property
