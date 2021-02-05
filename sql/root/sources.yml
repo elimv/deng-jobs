@@ -19,6 +19,20 @@ sources:
       - name: fact_seasonality_index
       - name: onyx_codes
 
+  - name: onyx
+    database: prod_repl_dev
+    schema: onyx
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: pr_payment_record
+      - name: pm_property_maintenance
+      - name: pa_agency_information
+
   - name: dashboards
     database: prod_repl
     schema: dashboards
@@ -134,6 +148,7 @@ sources:
       - name: lease_inquiries
       - name: internal_holds
       - name: internal_hold_types
+      - name: ota_reservations
       - name: sources
         description: let_entries table description
         columns:
@@ -245,6 +260,7 @@ sources:
       - name: units
       - name: unit_leads
       - name: users
+      - name: inquiries
 
 
   - name: netsuite
