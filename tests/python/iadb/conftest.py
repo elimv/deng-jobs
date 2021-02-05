@@ -202,9 +202,13 @@ def s3_connection(monkeypatch, test_bucket_name):
             csv_string = prepared_data.to_csv(index=False)
             _put_string_to_s3(csv_string, bucket=bucket, key=key)
 
+        def _put_file_to_s3(path: pathlib.Path, *, bucket: str, key: str) -> None:
+            s3.upload_file(str(path), Bucket=bucket, Key=key)
+
         # Bind method to s3 as a convenience
         s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3
         s3.put_string_to_s3 = _put_string_to_s3
+        s3.put_file_to_s3 = _put_file_to_s3
 
         yield s3
 

@@ -15,14 +15,14 @@ class S3Location(NamedTuple):
     key: str
 
 
-def pull_from_s3(source: S3Location) -> pd.DataFrame:
+def pull_from_s3(source: S3Location, **kwargs) -> pd.DataFrame:
     buffer = io.BytesIO()
     s3 = S3Hook()
     s3.download_file(bucket_name=source.bucket, key=source.key, download_file=buffer)
 
     # Rewind the buffer and read the contents
     buffer.seek(0)
-    df = pd.read_csv(buffer, encoding="utf-8")
+    df = pd.read_csv(buffer, encoding="utf-8", **kwargs)
     return df
 
 
