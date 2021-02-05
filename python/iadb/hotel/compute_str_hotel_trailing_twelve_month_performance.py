@@ -1,8 +1,11 @@
+import json
 import os
 import pandas as pd
 import re
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, Iterable
 
 from python.iadb import seasonality, utils
@@ -11,6 +14,7 @@ from python.iadb.constants import Constants
 from python.iadb.utils import S3Location, pull_from_s3
 
 HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting seasonality indices
+CITY_TO_CURRENCY_CSV_FILE = Path(__file__).parent / "city_currency_codes.json"
 OUTPUT_COLUMNS = [
     "compset_id",
     "reporting_month",
@@ -222,6 +226,23 @@ def _compute_ttm_performance_for_compset(
     return pd.DataFrame
 
 
+@lru_cache()
+def read_city_to_currency_mapping() -> Dict[str, str]:
+    with open(CITY_TO_CURRENCY_CSV_FILE, "r") as ff:
+        data = json.load(ff)
+    city_to_currency = data["currencies"]
+    return city_to_currency
+
+
+def get_currency_for_city(city: str) -> str:
+    city_to_currency = read_city_to_currency_mapping()
+    try:
+        currency = city_to_currency[city]
+    except IndexError:
+        raise ValueError(f"No currency for city '{city}'")
+    return currency
+
+
 def _clean_compset_performance(compset: Lodging) -> None:
     compset.performance.drop(
         columns=[
@@ -254,6 +275,7 @@ def _clean_compset_performance(compset: Lodging) -> None:
         inplace=True,
     )
     compset.performance["city"] = compset.city
+    compset.performance["local_currency"] = get_currency_for_city(compset.city)
 
 
 def _finalize_compset_performance(compset_df) -> pd.DataFrame:
@@ -262,13 +284,10 @@ def _finalize_compset_performance(compset_df) -> pd.DataFrame:
     return compset_df
 
 
-def compute_hotel_performance() -> pd.DataFrame:
+def compute_hotel_compset_performance(
+    str_hotel_data: pd.DataFrame, all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]]
+) -> pd.DataFrame:
     logger.info("Computing STR hotel performance")
-
-    str_hotel_data = read_latest_str_hotel_data_from_s3()
-
-    seasonalities_query_results = seasonality.query_seasonality_indices()
-    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
 
     all_compsets = []
     for compset in iterate_over_compsets(str_hotel_data):
@@ -280,3 +299,17 @@ def compute_hotel_performance() -> pd.DataFrame:
         all_compsets.append(finalized_ttm_compset_performance)
     hotel_performance = pd.concat(all_compsets)
     return hotel_performance
+
+
+def main():
+    seasonalities_query_results = seasonality.query_seasonality_indices()
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
+
+    str_hotel_data = read_latest_str_hotel_data_from_s3()
+    hotel_compset_performance = compute_hotel_compset_performance(
+        str_hotel_data, all_seasonality_indices
+    )
+
+
+if __name__ == "__main__":
+    main()
