@@ -1,4 +1,4 @@
-# Deng-jobs
+# deng-jobs
 
 ## Overview
 This repo has all the python and sql jobs owned by the Data Engineering team.
