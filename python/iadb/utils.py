@@ -131,7 +131,6 @@ def trailing_twelve_month(
     output_dtype = series.dtype
     _resampled_ttm = _resampled.rolling(**window_params).sum()
     series_ttm = _resampled_ttm.reindex(series.index, level=index_level_name)
-    series_ttm[series.isna()] = None
     return series_ttm.astype(output_dtype)
 
 

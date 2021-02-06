@@ -141,16 +141,24 @@ def _compute_ttm_performance_for_compset(
         compset_df["compset_booked_days"] / compset_df["compset_bookable_days"]
     )
     compset_df["ttm_compset_bookable_days"] = utils.trailing_twelve_month(
-        compset_df["compset_bookable_days"], index_level_name="reporting_month"
+        compset_df["compset_bookable_days"],
+        index_level_name="reporting_month",
+        selector=month_is_included,
     )
     compset_df["ttm_compset_booked_days"] = utils.trailing_twelve_month(
-        compset_df["compset_booked_days"], index_level_name="reporting_month"
+        compset_df["compset_booked_days"],
+        index_level_name="reporting_month",
+        selector=month_is_included,
     )
     compset_df["ttm_compset_unadjusted_revenue_local"] = utils.trailing_twelve_month(
-        compset_df["compset_unadjusted_revenue_local"], index_level_name="reporting_month"
+        compset_df["compset_unadjusted_revenue_local"],
+        index_level_name="reporting_month",
+        selector=month_is_included,
     )
     compset_df["ttm_compset_fully_adjusted_revenue_local"] = utils.trailing_twelve_month(
-        compset_df["compset_fully_adjusted_revenue_local"], index_level_name="reporting_month"
+        compset_df["compset_fully_adjusted_revenue_local"],
+        index_level_name="reporting_month",
+        selector=month_is_included,
     )
 
     should_use_fully_adjusted = compset_df["ttm_number_of_months_reporting"] < 10
@@ -295,10 +303,10 @@ def compute_hotel_compset_performance(
         ttm_compset_performance = _compute_ttm_performance_for_compset(
             compset, all_seasonality_indices=all_seasonality_indices
         )
-        finalized_ttm_compset_performance = _finalize_compset_performance(ttm_compset_performance)
-        all_compsets.append(finalized_ttm_compset_performance)
-    hotel_performance = pd.concat(all_compsets)
-    return hotel_performance
+        all_compsets.append(ttm_compset_performance)
+    ttm_performance = pd.concat(all_compsets).reset_index()
+    finalized_ttm_performance = _finalize_compset_performance(ttm_performance)
+    return finalized_ttm_performance
 
 
 def main():
