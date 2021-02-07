@@ -41,6 +41,7 @@ aggregation_table as (
         u.city_id,
         b.internal_ref as internal_ref,
         u.br_count,
+        concat(b.id, u.br_count) as segment_code,
         count(u.unit_id) as unit_count,
         sum(u.occupancy_t_0) as total_occupancy_t_0,
         sum(u.availability_t_0) as total_availability_t_0,
