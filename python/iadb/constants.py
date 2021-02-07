@@ -21,8 +21,4 @@ class Constants:
     airbnb_performance_augmented_with_features_s3_key = (
         f"{airbnb_performance_base_s3_key}" "airbnb-performance-with-additional-features.csv"
     )
-    str_hotel_performance_base_s3_key = (
-        "investment_analyst_database/raw_hotel_data/smith_travel_research"
-    )
-    str_hotel_performance_file_name = "str_hotel_compset_performance.csv"
     str_hotel_response_tab_file_name = "str_hotel_response_tab.xlsx"

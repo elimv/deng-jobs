@@ -3,9 +3,9 @@ import pandas as pd
 import pytest
 
 from python.iadb.airbnb.compute_airbnb_trailing_twelve_month_performance import (
-    Lodging,
     iterate_over_properties,
 )
+from python.iadb.utils import Lodging
 
 
 @pytest.fixture

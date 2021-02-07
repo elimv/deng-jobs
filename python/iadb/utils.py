@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import datetime
 import io
 import os
@@ -180,3 +182,31 @@ def extract_columns(
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
     extracted_columns_df.index = building_df.index
     return extracted_columns_df
+
+
+def get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
+    """Find and return the first non-null value in Pandas data frame column
+
+    :param df: A Pandas data frame
+    :param column_name: The name of the data frame to find a value from
+    :returns: The first non-null value from the specified data frame column
+    """
+    non_null_values = df[column_name].dropna()
+    if non_null_values.empty:
+        raise ValueError(
+            f"Could not get first non-null value from dataframe for column '{column_name}'! "
+            f"No non-null values."
+        )
+    return non_null_values.iloc[0]
+
+
+@dataclass
+class Lodging:
+    """A generic data class to represent a place where a guest can stay.
+    This can be be a Sonder unit, Airbnb property, or a hotel/hotel compset.
+    """
+
+    id: str
+    city: str
+    performance: pd.DataFrame
+    bedroom_count: Optional[int] = None

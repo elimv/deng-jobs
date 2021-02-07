@@ -29,7 +29,7 @@ def atlanta_001_str_hotel_data():
         parse_dates=["Date"],
         date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
     )
-    return str_hotel_data
+    return str_hotel_performance.SmithTravelResearchHotelData(data=str_hotel_data)
 
 
 @pytest.fixture
@@ -52,7 +52,7 @@ def two_compset_str_hotel_data():
         parse_dates=["Date"],
         date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
     )
-    return str_hotel_data
+    return str_hotel_performance.SmithTravelResearchHotelData(data=str_hotel_data)
 
 
 def test_compute_hotel_performance_for_single_compset(
@@ -86,7 +86,8 @@ def test_compute_hotel_performance_for_multiple_compsets(
 def test_compute_hotel_performance_fills_currency_for_city(
     atlanta_001_str_hotel_data, prepared_str_hotel_compset_performance, seasonality_data
 ):
-    atlanta_001_str_hotel_data["Currency Code"] = None
+    atlanta_001_str_hotel_data._compset_df["Currency Code"] = None
+
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
 
     prepared_df = str_hotel_performance.compute_hotel_compset_performance(

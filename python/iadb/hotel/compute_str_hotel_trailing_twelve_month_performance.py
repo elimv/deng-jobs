@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import pandas as pd
@@ -6,12 +7,10 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Iterable
+from typing import BinaryIO, Dict, Iterator, Union
 
 from python.iadb import seasonality, utils
-from python.iadb.airbnb.compute_airbnb_trailing_twelve_month_performance import Lodging
-from python.iadb.constants import Constants
-from python.iadb.utils import S3Location, pull_from_s3
+from python.iadb.utils import Lodging, S3Location, get_first_non_null_value
 
 HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting seasonality indices
 CITY_TO_CURRENCY_CSV_FILE = Path(__file__).parent / "city_currency_codes.json"
@@ -49,71 +48,131 @@ OUTPUT_COLUMNS = [
     "compset_number_of_rooms",
 ]
 
-hotel_performance_key_pattern = re.compile(
-    re.escape(Constants.str_hotel_performance_base_s3_key)
-    + r"/\d{4}-\d{2}/"
-    + re.escape(Constants.str_hotel_performance_file_name)
-)
 
+class SmithTravelResearchHotelDataStore:
+    base_s3_key = "investment_analyst_database/raw_hotel_data/smith_travel_research"
+    file_name = "str_hotel_compset_performance.csv"
+    s3_key_pattern = re.compile(re.escape(base_s3_key) + r"/\d{4}-\d{2}/" + re.escape(file_name))
 
-def iterate_over_compsets(all_hotel_compsets_df: pd.DataFrame) -> Iterable[Lodging]:
-    """Break out each hotel compset from a dataframe containing multiple compsets
+    def __init__(self):
+        self.s3_bucket = os.environ["S3_BUCKET"]
 
-    :param all_hotel_compsets_df: Information for all hotel compsets
-    :return: An iterable consisting of each individual compset
-    """
-    for compset_id, compset_df in all_hotel_compsets_df.groupby(by="SegmentName"):
-        compset_id = str(compset_id)
-        city = compset_id.split("_")[0].title()
-        str_hotel_compset = Lodging(id=compset_id, city=city, performance=compset_df)
-        yield str_hotel_compset
+    @staticmethod
+    def _read_from_s3(source: S3Location) -> io.BytesIO:
+        buffer = io.BytesIO()
+        s3 = S3Hook()
+        s3.download_file(bucket_name=source.bucket, key=source.key, download_file=buffer)
 
+        # Rewind the buffer and read the contents
+        buffer.seek(0)
+        return buffer
 
-def _validate_hotel_performance_data(hotel_performance_data: pd.DataFrame):
-    dtypes = hotel_performance_data.dtypes
-    for column_name, dtype in [
-        ("SegmentName", "object"),
-        ("Date", "datetime64[ns]"),
-        ("Supply", "int64"),
-        ("Demand", "int64"),
-        ("Revenue", "int64"),
-    ]:
-        if dtypes.get(column_name, None) != dtype:
-            raise ValueError(
-                f"Column '{column_name}' with type '{dtype}' "
-                f"not found in hotel performance data!"
-            )
+    def pull_latest_raw_data(self) -> "SmithTravelResearchHotelData":
+        s3 = S3Hook()
+        s3_keys = s3.list_keys(bucket_name=self.s3_bucket, prefix=self.base_s3_key)
+        hotel_performance_report_keys = [key for key in s3_keys if self.s3_key_pattern.match(key)]
+        if not hotel_performance_report_keys:
+            raise FileNotFoundError("Could not find any STR hotel data reports!")
 
+        most_recent_hotel_performance_report_key = max(hotel_performance_report_keys)
 
-def read_latest_str_hotel_data_from_s3() -> pd.DataFrame:
-    s3 = S3Hook()
-    s3_keys = s3.list_keys(
-        bucket_name=os.environ["S3_BUCKET"], prefix=Constants.str_hotel_performance_base_s3_key
-    )
-    hotel_performance_report_keys = [
-        key for key in s3_keys if hotel_performance_key_pattern.match(key)
-    ]
-    if not hotel_performance_report_keys:
-        raise FileNotFoundError("Could not find any STR hotel data reports!")
-
-    most_recent_hotel_performance_report_key = max(hotel_performance_report_keys)
-
-    hotel_performance_source = S3Location(
-        bucket=os.environ["S3_BUCKET"], key=most_recent_hotel_performance_report_key
-    )
-
-    try:
-        hotel_performance_data = pull_from_s3(
-            hotel_performance_source,
-            sep="\t",
-            parse_dates=["Date"],
-            date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
+        hotel_performance_source = S3Location(
+            bucket=self.s3_bucket, key=most_recent_hotel_performance_report_key
         )
-        _validate_hotel_performance_data(hotel_performance_data)
-    except ValueError as exc:
-        raise ValueError("Could not parse STR hotel performance CSV data!") from exc
+        buffer = self._read_from_s3(hotel_performance_source)
+        return SmithTravelResearchHotelData.from_csv(buffer)
 
-    return hotel_performance_data
+
+class SmithTravelResearchHotelData:
+    def __init__(self, data: pd.DataFrame):
+        standardized_data = self._standardize_str_compset_performance_data(data)
+        self._compset_df = standardized_data
+
+    @classmethod
+    def from_csv(cls, buffer: Union[str, Path, BinaryIO]) -> "SmithTravelResearchHotelData":
+        try:
+            hotel_performance_data = pd.read_csv(
+                buffer,
+                encoding="utf-8",
+                sep="\t",
+                parse_dates=["Date"],
+                date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
+            )
+            cls._validate_hotel_performance_data(hotel_performance_data)
+        except ValueError as exc:
+            raise ValueError("Could not parse STR hotel performance CSV data!") from exc
+
+        return cls(data=hotel_performance_data)
+
+    def compsets(self) -> Iterator[Lodging]:
+        """Break out each hotel compset from a dataframe containing multiple compsets
+
+        :return: An iterable consisting of each individual compset
+        """
+        for compset_id, compset_df in self._compset_df.groupby(by="compset_id"):
+            city = str(get_first_non_null_value(compset_df, "city"))
+            str_hotel_compset = Lodging(id=str(compset_id), city=city, performance=compset_df)
+            yield str_hotel_compset
+
+    @staticmethod
+    def _validate_hotel_performance_data(hotel_performance_data: pd.DataFrame):
+        dtypes = hotel_performance_data.dtypes
+        for column_name, dtype in [
+            ("SegmentName", "object"),
+            ("Date", "datetime64[ns]"),
+            ("Supply", "int64"),
+            ("Demand", "int64"),
+            ("Revenue", "int64"),
+        ]:
+            if dtypes.get(column_name, None) != dtype:
+                raise ValueError(
+                    f"Column '{column_name}' with type '{dtype}' "
+                    f"not found in hotel performance data!"
+                )
+
+    @staticmethod
+    def _standardize_str_compset_performance_data(
+        compset_performance_data: pd.DataFrame,
+    ) -> pd.DataFrame:
+        compset_performance_data.drop(
+            columns=[
+                "Census Props",
+                "Census Rooms",
+                "Revenue USD",
+                "Contract Revenue USD",
+                "Transient Revenue USD",
+                "Group Revenue USD",
+            ],
+            inplace=True,
+            errors="ignore",
+        )
+
+        compset_performance_data.rename(
+            columns={
+                "Supply": "compset_bookable_days",
+                "Demand": "compset_booked_days",
+                "Revenue": "compset_unadjusted_revenue_local",
+                "Sample Rooms": "compset_number_of_rooms",
+                "Sample Props": "compset_number_of_hotels",
+                "Date": "reporting_month",
+                "SegmentName": "compset_id",
+                "Currency Code": "local_currency",
+                "Group Revenue": "compset_group_revenue_local",
+                "Contract Revenue": "compset_contract_revenue_local",
+                "Transient Revenue": "compset_transient_revenue_local",
+                "Group Demand": "compset_group_demand",
+                "Contract Demand": "compset_contract_demand",
+                "Transient Demand": "compset_transient_demand",
+            },
+            inplace=True,
+        )
+
+        compset_id_parts = compset_performance_data["compset_id"].str.split("_")
+        city_name = compset_id_parts.str[0]
+        capitalized_city_name = city_name.str.title()
+        compset_performance_data["city"] = capitalized_city_name
+
+        return compset_performance_data
 
 
 def _compute_ttm_performance_for_compset(
@@ -252,36 +311,6 @@ def get_currency_for_city(city: str) -> str:
 
 
 def _clean_compset_performance(compset: Lodging) -> None:
-    compset.performance.drop(
-        columns=[
-            "Census Props",
-            "Census Rooms",
-            "Revenue USD",
-            "Contract Revenue USD",
-            "Transient Revenue USD",
-            "Group Revenue USD",
-        ],
-        inplace=True,
-    )
-    compset.performance.rename(
-        columns={
-            "Supply": "compset_bookable_days",
-            "Demand": "compset_booked_days",
-            "Revenue": "compset_unadjusted_revenue_local",
-            "Sample Rooms": "compset_number_of_rooms",
-            "Sample Props": "compset_number_of_hotels",
-            "Date": "reporting_month",
-            "SegmentName": "compset_id",
-            "Currency Code": "local_currency",
-            "Group Revenue": "compset_group_revenue_local",
-            "Contract Revenue": "compset_contract_revenue_local",
-            "Transient Revenue": "compset_transient_revenue_local",
-            "Group Demand": "compset_group_demand",
-            "Contract Demand": "compset_contract_demand",
-            "Transient Demand": "compset_transient_demand",
-        },
-        inplace=True,
-    )
     compset.performance["city"] = compset.city
     compset.performance["local_currency"] = get_currency_for_city(compset.city)
 
@@ -293,12 +322,13 @@ def _finalize_compset_performance(compset_df) -> pd.DataFrame:
 
 
 def compute_hotel_compset_performance(
-    str_hotel_data: pd.DataFrame, all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]]
+    hotel_data: SmithTravelResearchHotelData,
+    all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
 ) -> pd.DataFrame:
     logger.info("Computing STR hotel performance")
 
     all_compsets = []
-    for compset in iterate_over_compsets(str_hotel_data):
+    for compset in hotel_data.compsets():
         _clean_compset_performance(compset)
         ttm_compset_performance = _compute_ttm_performance_for_compset(
             compset, all_seasonality_indices=all_seasonality_indices
@@ -313,9 +343,11 @@ def main():
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
 
-    str_hotel_data = read_latest_str_hotel_data_from_s3()
+    data_store = SmithTravelResearchHotelDataStore()
+    hotel_data = data_store.pull_latest_raw_data()
+
     hotel_compset_performance = compute_hotel_compset_performance(
-        str_hotel_data, all_seasonality_indices
+        hotel_data, all_seasonality_indices
     )
 
 

@@ -1,12 +1,10 @@
-from dataclasses import dataclass
-
 import click
 import json
 import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Dict, Iterable, List, Union
 
 from python.iadb import performance_calculation_tools as perfcalc
 from python.iadb import seasonality, utils
@@ -23,21 +21,13 @@ from python.iadb.performance_calculation_tools import (
 )
 from python.iadb.queries import get_query
 from python.iadb.seasonality import select_seasonality_indices
-from python.iadb.utils import validate_no_duplicates
+from python.iadb.utils import Lodging, get_first_non_null_value, validate_no_duplicates
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
     / "compute_airbnb_trailing_twelve_month_performance_data_configurations.yaml"
 )
 MINIMUM_ALTERNATIVE_BEDROOM_COUNT = 3
-
-
-@dataclass
-class Lodging:
-    id: str
-    city: str
-    performance: pd.DataFrame
-    bedroom_count: Optional[int] = None
 
 
 def _compute_ttm_performance_for_city(
@@ -192,8 +182,8 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Lodging
     """
     for property_id, property_df in all_properties_df.groupby(by="property_id"):
         try:
-            city = str(_get_first_non_null_value(property_df, "city"))
-            bedroom_count = int(_get_first_non_null_value(property_df, "bedroom_count"))
+            city = str(get_first_non_null_value(property_df, "city"))
+            bedroom_count = int(get_first_non_null_value(property_df, "bedroom_count"))
         except ValueError as exc:
             logger.warn("Skipping property (ID=%s): %s", property_id, str(exc))
         else:
@@ -201,16 +191,6 @@ def iterate_over_properties(all_properties_df: pd.DataFrame) -> Iterable[Lodging
                 id=str(property_id), city=city, bedroom_count=bedroom_count, performance=property_df
             )
             yield airbnb_property
-
-
-def _get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
-    non_null_values = df[column_name].dropna()
-    if non_null_values.empty:
-        raise ValueError(
-            f"Could not get first non-null value from dataframe for column '{column_name}'! "
-            f"No non-null values."
-        )
-    return non_null_values.iloc[0]
 
 
 def compute_airbnb_performance_for_city(
