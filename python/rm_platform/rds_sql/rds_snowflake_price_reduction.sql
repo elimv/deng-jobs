@@ -51,7 +51,7 @@ aggregation_table as (
     JOIN flatbook.buildings b ON u.building_id = b.id
         and b.load_date = (select max_load_date from flatbook_buildings)
     WHERE 1=1
-    GROUP BY 6, 2, 3, 5, 4, 7, 1
+    GROUP BY 6, 2, 3, 5, 4, 7, 1, 8
 ),
 
 occ_pickup as (
