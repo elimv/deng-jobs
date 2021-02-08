@@ -16,7 +16,7 @@ dag:
       - kristin.sapelak@sonder.com
   tasks:
     - task_name: onyx_reports
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} '' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: audit_track_pm_updates
       command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_update_tracker.py"'
     - task_name: snapshot_pm

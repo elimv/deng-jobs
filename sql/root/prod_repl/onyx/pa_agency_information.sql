@@ -22,8 +22,7 @@ SELECT DISTINCT
    regexp_replace(CHANNEL_BOOKING_DETAILS:travel_agency.phone, '\D') AS Agency_Phone_Number,
    Coalesce(pr.transaction_currency_code, 'USD') AS Agency_Payment_Currency,
    '||' AS Record_End,
-   CHANNEL_BOOKING_DETAILS:travel_agency.address,
-   pr.snapshot_date to_date('{{ var("run_date") }}', 'YYYYMMDD') AS SNAPSHOT_DATE 
+   to_date('{{ var("run_date") }}', 'YYYYMMDD') AS SNAPSHOT_DATE 
 FROM
    {{ref('pr_payment_record')}} pr 
    JOIN
