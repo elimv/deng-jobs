@@ -29,7 +29,7 @@ WHERE 1=1
   and uoc.data_freshness = (SELECT freshness FROM uoc_freshness)
   and uoc.data_freshness >= current_date - 1
   and uoc.br_count in (0,1,2,3,4,5)
-  and uoc.target_date <= '2020-12-31'
+  and uoc.target_date <= (current_date + interval '90 day')::date
 ),
 
 aggregation_table as (
@@ -41,6 +41,7 @@ aggregation_table as (
         u.city_id,
         b.internal_ref as internal_ref,
         u.br_count,
+        concat(b.id, u.br_count) as segment_code,
         count(u.unit_id) as unit_count,
         sum(u.occupancy_t_0) as total_occupancy_t_0,
         sum(u.availability_t_0) as total_availability_t_0,
@@ -50,7 +51,7 @@ aggregation_table as (
     JOIN flatbook.buildings b ON u.building_id = b.id
         and b.load_date = (select max_load_date from flatbook_buildings)
     WHERE 1=1
-    GROUP BY 6, 2, 3, 5, 4, 7, 1
+    GROUP BY 6, 2, 3, 5, 4, 7, 1, 8
 ),
 
 occ_pickup as (
@@ -68,8 +69,14 @@ occ_pickup as (
         round((case when total_availability_t_1 > 0 then total_occupancy_t_1 / total_availability_t_1 else 0 end),2) as t_1
     FROM aggregation_table
     WHERE 1=1
-        and target_date <= '2020-12-31'
+        and target_date <= (current_date + interval '90 day')::date
         and br_count in (0,1,2,3,4,5)
+        and segment_code not in
+    (
+    SELECT item_id
+    FROM rm_platform.rmp_item_list
+    WHERE notes like '%price_reduction%' and item_grain = 'SEGMENT'
+    ) -- segments removed from automation https://app.asana.com/0/1194747733560740/1199077746987565/f
 ),
 
 pickup_overview as (
@@ -169,7 +176,7 @@ available_units as (
       and c.load_date = (SELECT max_load_date FROM flatbook_cities)
       and o.occupancy_t_0 = 0
       and o.availability_t_0 = 1
-      and o.target_date <= '2020-12-31'
+      and o.target_date <= (current_date + interval '90 day')::date
       and o.target_date < u.availability_end_dt
       and u.life_status in ('complete','on_boarding')
       and u.bookable_at is not null
