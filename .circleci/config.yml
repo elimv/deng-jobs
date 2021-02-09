@@ -111,12 +111,7 @@ jobs:
           working_directory: /
           command: |
             sudo pip install awscli
-            # START DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
-            sudo pip install azure-common==1.1.23
-            sudo pip install azure-storage-blob==2.1.0
-            sudo pip install snowflake-connector-python==2.0.2
-            # END DBT failing with error. Had to pin as a work around. https://github.com/snowflakedb/snowflake-connector-python/issues/225
-            sudo pip install dbt==0.14.3
+            sudo pip install 'dbt>=0.19.0,<1.0'
 
       - run:
           name: Push dbt docs to s3
@@ -200,4 +195,5 @@ workflows:
             - Deploy to S3 - Production
           filters:
             branches:
-              only: master
+              only:
+                - master
