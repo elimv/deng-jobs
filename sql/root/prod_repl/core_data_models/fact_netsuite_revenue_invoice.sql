@@ -26,11 +26,13 @@ SELECT
         else 17 end as ben_item_id,
     lower(trim(tl.memo)) as memo,
     sum(-1*tl.amount_foreign) as ns_total,
-    cur.symbol as currency_code
+    cur.symbol as currency_code,
+    tl.date_created::date as create_dt,
+    tl.date_last_modified_gmt::date as update_dt
 FROM {{source('netsuite','transactions')}} t
 JOIN {{source('netsuite','transaction_lines')}} tl ON t.transaction_id = tl.transaction_id
 LEFT JOIN {{source('netsuite','currencies')}} cur ON cur.currency_id = t.currency_id
 WHERE t.transaction_type in ('Credit Memo', 'Invoice')
   and tl.item_id is not null
   and inquiry_id is not null
-GROUP BY 1,2,3,4,5,7
+GROUP BY 1,2,3,4,5,7,8,9

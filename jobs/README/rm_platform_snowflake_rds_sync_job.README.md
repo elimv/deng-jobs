@@ -10,6 +10,7 @@ Broadly this job does following
 
 ## Source
 Snowflake datasets that are synced to RMP RDS
+* unit-level-revenue-dataset from Core Data Models  `CDM: PROD_REPL.CORE_DATA_MODELS.AGG_UNIT_ECONOMICS_*`
 * hotel-rates from Expedia `Rategain: DWH.RATEGAIN.<tables>`
 * unit-availability-calendars from Airbnb `AirDNA: DWH.AIRDNA.<tables>`
 * unit-properties from Airbnb `AirDNA: DWH.AIRDNA.<tables>`
@@ -31,6 +32,10 @@ Snowflake datasets that are synced to RMP RDS
     * Bucket: sonder-datalake-prod
 * task `snowflake-archive-extracts-to-rds-sync-schema` 
     * archives all the Snowflake datasets to Snowflake `RM_PLATFORM.RDS_SYNC.<tables>`
+* task `snowflake-cdm-agg-daily-unit-economics`
+    * syncs Snowflake CDM Revenue datasets to RDS `rm_platform.cdm_agg_ue_daily`
+    * task `dq-null-check-cdm-agg-ue-daily` data quality check (using Great Expectations) on the CDM Snowflake dataset
+    * for the dataset to be synced into Snowflake, it is mandatory that the dq check passes
 * All other tasks sync tables from Snowflake to RMP RDS (with S3 as intermediate landing zone)     
 
 
