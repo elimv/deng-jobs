@@ -205,12 +205,6 @@ dag:
             column: payment_record_number
             mostly: 1
             result_format: COMPLETE
-        - expectation_type: expect_column_values_to_be_unique
-          priority: HIGH
-          kwargs:
-            column: payment_record_number
-            mostly: 1
-            result_format: SUMMARY
         - expectation_type: expect_column_unique_value_count_to_be_between
           priority: HIGH
           kwargs:
