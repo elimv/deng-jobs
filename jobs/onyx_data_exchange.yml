@@ -187,10 +187,11 @@ dag:
         SELECT
         brand_code,
         payment_record_number,
+        property_id,
         count(*) as payment_record_count
         FROM prod_repl_dev.onyx.pr_payment_record
         where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pr_payment_record)
-        GROUP BY 1, 2;
+        GROUP BY 1, 2, 3;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH

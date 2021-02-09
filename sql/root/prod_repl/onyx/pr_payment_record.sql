@@ -115,7 +115,8 @@ SELECT DISTINCT
 ,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000000000000.00'),'.',''),'+',0),'000000000000000') as gross_commission_due --get commission percentage
 ,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000000000000.00'),'.',''),'+',0),'000000000000000')  as adjustment_amount --only not equal to 0 for updates in case wrong amount was send
 ,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000000000000.00'),'.',''),'+',0),'000000000000000') as net_commission_due --logic based on adjustment amount else same as gross amount
-,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000.00'),'.',''),'+',0),'000000') as commission_percentage
+,'000000' as commission_percentage
+--,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000.00'),'.',''),'+',0),'000000') as commission_percentage
 ,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000000000000.00'),'.',''),'+',0),'000000000000000') as commission_flat_amount
 ,COALESCE(f.currency_code,'USD') as transaction_currency_code
 ,000 as total_tax_records
