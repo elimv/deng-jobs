@@ -55,7 +55,7 @@ dag:
           kwargs:
             column: property_id
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
           priority: HIGH
           kwargs:
@@ -127,7 +127,7 @@ dag:
             min_value: 1
             max_value: 3
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pm_required_postal_code
       task_type: great_expectations_task
       soft_fail: false
@@ -171,7 +171,7 @@ dag:
             min_value: 1
             max_value: 15
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pr_unique_payment_record_number
       task_type: great_expectations_task
       soft_fail: false
@@ -210,7 +210,7 @@ dag:
             column: payment_record_count
             min_value: 1
             max_value: 1.01
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
@@ -352,42 +352,42 @@ dag:
           kwargs:
             column: payment_record_number
             value: 10
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_name
             min_value: 1
             max_value: 50
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_address_1
             min_value: 1
             max_value: 50
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_city
             min_value: 1
             max_value: 50
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_country_code
             min_value: 1
             max_value: 2
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_payment_currency
             min_value: 1
             max_value: 3
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pa_required_agency_state_code
       task_type: great_expectations_task
       soft_fail: false
@@ -434,7 +434,7 @@ dag:
             min_value: 1
             max_value: 3
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pa_required_agency_postal_code
       task_type: great_expectations_task
       soft_fail: false
@@ -465,7 +465,7 @@ dag:
             min_value: 1
             max_value: 15
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pa_unique_payment_record_number
       task_type: great_expectations_task
       soft_fail: false
@@ -496,14 +496,14 @@ dag:
           kwargs:
             column: payment_record_number
             mostly: 1
-            result_format: SUMMARY
+            result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
           priority: HIGH
           kwargs:
             column: payment_record_count
             min_value: 1
             max_value: 1.01
-            result_format: SUMMARY
+            result_format: COMPLETE
     - task_name: dq_onyx_pa_required_agency_county_code
       task_type: great_expectations_task
       soft_fail: false
