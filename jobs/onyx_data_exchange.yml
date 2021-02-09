@@ -20,7 +20,7 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_update_tracker.py"'
     - task_name: snapshot_pm
       command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_create_snapshot.py"'
-    - task_name: dq_onyx_pm_unique_property_id
+    - task_name: dq_pm_unique_property_id
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -68,7 +68,7 @@ dag:
             column: property_id
             value: 10
             result_format: COMPLETE
-    - task_name: dq_onyx_pm_required_state_code
+    - task_name: dq_pm_required_state_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -128,7 +128,7 @@ dag:
             max_value: 3
             mostly: 1
             result_format: COMPLETE
-    - task_name: dq_onyx_pm_required_postal_code
+    - task_name: dq_pm_required_postal_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -172,7 +172,7 @@ dag:
             max_value: 15
             mostly: 1
             result_format: COMPLETE
-    - task_name: dq_onyx_pr_unique_payment_record_number
+    - task_name: dq_pr_unique_payment_record_number
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -217,7 +217,7 @@ dag:
             column: payment_record_number
             value: 12
             result_format: COMPLETE
-    - task_name: dq_onyx_pr_pm_property_id_match
+    - task_name: dq_pr_pm_property_id_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -254,7 +254,7 @@ dag:
             column: property_id
             value: 10
             result_format: COMPLETE
-    - task_name: dq_onyx_pr_pp_payment_record_number_match
+    - task_name: dq_pr_pp_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -294,7 +294,7 @@ dag:
             column: payment_record_number
             value: 12
             result_format: COMPLETE
-    - task_name: dq_onyx_pa_required_field_check
+    - task_name: dq_pa_required_field_check
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -389,7 +389,7 @@ dag:
             min_value: 1
             max_value: 3
             result_format: COMPLETE
-    - task_name: dq_onyx_pa_required_agency_state_code
+    - task_name: dq_pa_required_agency_state_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -437,7 +437,7 @@ dag:
             max_value: 3
             mostly: 1
             result_format: COMPLETE
-    - task_name: dq_onyx_pa_required_agency_postal_code
+    - task_name: dq_pa_required_agency_postal_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -469,7 +469,7 @@ dag:
             max_value: 15
             mostly: 1
             result_format: COMPLETE
-    - task_name: dq_onyx_pa_unique_payment_record_number
+    - task_name: dq_pa_unique_payment_record_number
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -507,7 +507,7 @@ dag:
             min_value: 1
             max_value: 1.01
             result_format: COMPLETE
-    - task_name: dq_onyx_pa_required_agency_county_code
+    - task_name: dq_pa_required_agency_county_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -538,7 +538,7 @@ dag:
               $PARAMETER: country_code_list
             mostly: 1
             result_format: SUMMARY
-    - task_name: dq_onyx_pa_pr_payment_record_number_match
+    - task_name: dq_pa_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -573,17 +573,17 @@ dag:
             mostly: 1
             result_format: SUMMARY
   execution_order:
-    - onyx_reports >> dq_onyx_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_onyx_pr_pm_property_id_match
-    - onyx_reports >> dq_onyx_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_onyx_pr_pm_property_id_match
-    - onyx_reports >> dq_onyx_pm_required_postal_code >> audit_track_pm_updates >> snapshot_pm >> dq_onyx_pr_pm_property_id_match
-    - onyx_reports >> dq_onyx_pr_unique_payment_record_number
-    - onyx_reports >> dq_onyx_pr_pp_payment_record_number_match
-    - onyx_reports >> dq_onyx_pa_required_field_check 
-    - onyx_reports >> dq_onyx_pa_required_agency_state_code
-    - onyx_reports >> dq_onyx_pa_required_agency_postal_code
-    - onyx_reports >> dq_onyx_pa_unique_payment_record_number
-    - onyx_reports >> dq_onyx_pa_required_agency_county_code 
-    - onyx_reports >> dq_onyx_pa_pp_payment_record_number_match
+    - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
+    - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
+    - onyx_reports >> dq_pm_required_postal_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
+    - onyx_reports >> dq_pr_unique_payment_record_number
+    - onyx_reports >> dq_pr_pp_payment_record_number_match
+    - onyx_reports >> dq_pa_required_field_check 
+    - onyx_reports >> dq_pa_required_agency_state_code
+    - onyx_reports >> dq_pa_required_agency_postal_code
+    - onyx_reports >> dq_pa_unique_payment_record_number
+    - onyx_reports >> dq_pa_required_agency_county_code 
+    - onyx_reports >> dq_pa_pr_payment_record_number_match
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
