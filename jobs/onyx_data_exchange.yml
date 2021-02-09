@@ -309,50 +309,51 @@ dag:
         payment_record_number,agency_name
         ,agency_address_1,agency_city
         ,agency_country_code,agency_payment_currency
-        FROM prod_repl_dev.onyx.pa_agency_information;
+        FROM prod_repl_dev.onyx.pa_agency_information
+        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: payment_record_number
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_name
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_address_1
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_city
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_country_code
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_payment_currency
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
             column: payment_record_number
-            value: 10
-            result_format: COMPLETE
+            value: 12
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
@@ -403,7 +404,8 @@ dag:
         payment_record_number,
         agency_state_code
         FROM prod_repl_dev.onyx.pa_agency_information
-        WHERE agency_country_code in ('US','CA','AU');
+        WHERE agency_country_code in ('US','CA','AU')
+        and snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);;
       sql_stores:
         us_ca_au_state_code:
           return_type: list
@@ -418,7 +420,7 @@ dag:
           kwargs:
             column: agency_state_code
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
           kwargs:
@@ -426,7 +428,7 @@ dag:
             value_set:
               $PARAMETER: us_ca_au_state_code
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
@@ -450,14 +452,15 @@ dag:
         payment_record_number,
         agency_postal_code
         FROM prod_repl_dev.onyx.pa_agency_information
-        WHERE agency_country_code in ('US','CA');
+        WHERE agency_country_code in ('US','CA')
+        and snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: agency_postal_code
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
@@ -490,7 +493,7 @@ dag:
           kwargs:
             column: brand_code
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_be_unique
           priority: HIGH
           kwargs:
@@ -515,10 +518,10 @@ dag:
           warehouse: data
           role: data
       custom_sql: |
-        SELECT
-        payment_record_number,
+        SELECT distinct
         agency_country_code
-        FROM prod_repl_dev.onyx.pa_agency_information;
+        FROM {{ env.target }}.onyx.pa_agency_information
+        where snapshot_date = (select max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
       sql_stores:
         country_code_list:
           return_type: list
@@ -534,8 +537,8 @@ dag:
             value_set:
               $PARAMETER: country_code_list
             mostly: 1
-            result_format: COMPLETE
-    - task_name: dq_onyx_pa_pp_payment_record_number_match
+            result_format: SUMMARY
+    - task_name: dq_onyx_pa_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -568,7 +571,7 @@ dag:
             value_set:
               $PARAMETER: pr_distinct_payment_record_number
             mostly: 1
-            result_format: COMPLETE
+            result_format: SUMMARY
   execution_order:
     - onyx_reports >> dq_onyx_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_onyx_pr_pm_property_id_match
     - onyx_reports >> dq_onyx_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_onyx_pr_pm_property_id_match
