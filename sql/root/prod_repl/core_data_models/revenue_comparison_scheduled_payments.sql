@@ -24,9 +24,11 @@ scheduled_payments as
   JOIN prod_repl.flatbook_public.revenue_payment_invoices rpi ON rri.ID = rpi.invoice_id AND rpi.invoice_type = 'Revenue::ReceivableInvoice'
   JOIN prod_repl.flatbook_public.revenue_payments rp ON rpi.payment_id = rp.ID AND rp.payment_type_id = 14 -- Scheduled (Not paid yet)
   WHERE i.booked_at IS NOT NULL
-  GROUP BY 1,2,3
 )
 
-SELECT inquiry_id, currency_code, sum(amount) 
+SELECT
+    inquiry_id,
+    currency_code,
+    sum(amount) as amount
 FROM scheduled_payments
 GROUP BY 1,2
