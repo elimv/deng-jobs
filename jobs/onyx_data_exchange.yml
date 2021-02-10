@@ -35,7 +35,7 @@ dag:
         brand_code,
         property_id,
         count(*) as prop_id_count
-        FROM prod_repl_dev.onyx.pm_property_maintenance
+        FROM {{ env.target }}.onyx.pm_property_maintenance
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -82,7 +82,7 @@ dag:
         SELECT
         property_id,
         state_code
-        FROM prod_repl_dev.onyx.pm_property_maintenance
+        FROM {{ env.target }}.onyx.pm_property_maintenance
         WHERE country_code in ('US','CA','AU');
       sql_stores:
         us_ca_au_state_code:
@@ -142,7 +142,7 @@ dag:
         SELECT
         property_id,
         postal_code
-        FROM prod_repl_dev.onyx.pm_property_maintenance
+        FROM {{ env.target }}.onyx.pm_property_maintenance
         WHERE country_code in ('US','CA');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -188,8 +188,8 @@ dag:
         payment_record_number,
         property_id,
         count(*) as payment_record_count
-        FROM prod_repl_dev.onyx.pr_payment_record
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pr_payment_record)
+        FROM {{ env.target }}.onyx.pr_payment_record
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record)
         GROUP BY 1, 2, 3;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -230,15 +230,15 @@ dag:
       custom_sql: |
         SELECT DISTINCT
         property_id
-        FROM prod_repl_dev.onyx.pr_payment_record
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pr_payment_record);
+        FROM {{ env.target }}.onyx.pr_payment_record
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
       sql_stores:
         pm_distinct_property_id: 
           return_type: list
           query: |
             SELECT DISTINCT
             property_id
-            FROM PROD_REPL_DEV.ONYX_SNAPSHOTS.PM_PROPERTY_MAINTENANCE_SNAPSHOTS;
+            FROM {{ env.target }}.onyx_snapshots.pm_property_maintenance_snapshots;
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
@@ -268,8 +268,8 @@ dag:
         SELECT
         payment_record_number,
         count(*) as pp_record_count
-        FROM prod_repl_dev.onyx.pp_payment_processing
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pp_payment_processing)
+        FROM {{ env.target }}.onyx.pp_payment_processing
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pp_payment_processing)
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number: 
@@ -277,8 +277,8 @@ dag:
           query: |
             SELECT DISTINCT
             payment_record_number
-            FROM prod_repl_dev.onyx.pr_payment_record
-            where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pr_payment_record);
+            FROM {{ env.target }}.onyx.pr_payment_record
+            WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
@@ -309,8 +309,8 @@ dag:
         payment_record_number,agency_name
         ,agency_address_1,agency_city
         ,agency_country_code,agency_payment_currency
-        FROM prod_repl_dev.onyx.pa_agency_information
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);
+        FROM {{ env.target }}.onyx.pa_agency_information
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
@@ -403,9 +403,9 @@ dag:
         SELECT
         payment_record_number,
         agency_state_code
-        FROM prod_repl_dev.onyx.pa_agency_information
+        FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA','AU')
-        and snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);;
+        and snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
       sql_stores:
         us_ca_au_state_code:
           return_type: list
@@ -451,9 +451,9 @@ dag:
         SELECT
         payment_record_number,
         agency_postal_code
-        FROM prod_repl_dev.onyx.pa_agency_information
+        FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA')
-        and snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information);;
+        and snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
@@ -484,8 +484,8 @@ dag:
         brand_code,
         payment_record_number,
         count(*) as payment_record_count
-        FROM prod_repl_dev.onyx.pa_agency_information
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information)
+        FROM {{ env.target }}.onyx.pa_agency_information
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information)
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -521,7 +521,7 @@ dag:
         SELECT distinct
         agency_country_code
         FROM {{ env.target }}.onyx.pa_agency_information
-        where snapshot_date = (select max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
       sql_stores:
         country_code_list:
           return_type: list
@@ -552,8 +552,8 @@ dag:
         SELECT
         payment_record_number,
         count(*) as pa_record_count
-        FROM prod_repl_dev.onyx.pa_agency_information
-        where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pa_agency_information)
+        FROM {{ env.target }}.onyx.pa_agency_information
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information)
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number: 
@@ -561,8 +561,8 @@ dag:
           query: |
             SELECT DISTINCT
             payment_record_number
-            FROM prod_repl_dev.onyx.pr_payment_record
-            where snapshot_date = (select max(snapshot_date) FROM prod_repl_dev.onyx.pr_payment_record);
+            FROM {{ env.target }}.onyx.pr_payment_record
+            WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
