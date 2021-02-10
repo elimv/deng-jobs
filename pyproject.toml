@@ -11,7 +11,7 @@ url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
 [tool.poetry.dependencies]
 python = ">=3.7.1,<4.0"
 jsonschema = "3.0.2"
-pandas = "^1.2.1"
+pandas = "<1.2.0"
 numpy = "^1.20.0"
 scipy = "^1.6.0"
 xlrd = "^2.0.1"
@@ -24,7 +24,7 @@ requests = "<2.23.0"
 pyOpenSSL = "<20.0.0"
 dbt-postgres = "^0.19.0"
 dbt-snowflake = "^0.19.0"
-deng-base = "^0.0.1"
+deng-base = "^0.0.2"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
