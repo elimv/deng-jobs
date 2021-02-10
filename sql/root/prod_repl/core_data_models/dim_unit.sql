@@ -84,9 +84,6 @@ SELECT
        co.contract_start_date,
        co.contract_end_date,
        CASE WHEN life_status = 'dead' THEN d.max_created_at ELSE '3000-01-01' END as approx_dead_date,
-       GREATEST(datediff('day',availability_start_dt,bookable_at),0) AS burn_days,
-       CASE WHEN bookable_at IS NULL AND life_status <> 'dead' THEN 1
-            ELSE 0 END as onboarding_unit,
        current_timestamp::timestamp_ntz as last_updated_at,
        u.created_at::timestamp_ntz as created_at,
        u.updated_at::timestamp_ntz as updated_at,
