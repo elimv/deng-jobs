@@ -130,8 +130,8 @@ MERGE as (
   WHERE i.created_at >= '2021-01-01' -- WIP
 ),
 
-// TEST: Expect 5 rows
-// select * from MERGE where inquiry_id = 1355387 order by inquiry_id desc;
+-- TEST: Expect 5 rows
+-- select * from MERGE where inquiry_id = 1355387 order by inquiry_id desc;
 
 --- sql/root/dwh/core_data_models/revenue_comparison_scheduled_payments.sql
 /*
@@ -155,7 +155,7 @@ scheduled_payments as
   GROUP BY 1,2,3
 ),
 
-//select * from scheduled_payments;
+--select * from scheduled_payments;
 
 total_scheduled_payments as
 (
@@ -164,7 +164,7 @@ total_scheduled_payments as
   GROUP BY 1,2
 ),
 
-//select * from total_scheduled_payments order by inquiry_id desc;
+--select * from total_scheduled_payments order by inquiry_id desc;
 
 --- metabase
 
@@ -201,7 +201,8 @@ select
     city, --4
     channel, --5
     coalesce(tsp.total, 0.0) as ben_scheduled_total,--6
-    sum(rc.ben_total) as ben_total, sum(rc.ns_total), --7,8
+    sum(rc.ben_total) as ben_total,
+    sum(rc.ns_total) as ns_total, --7,8
     rc.currency_code, --9
     coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd, --10
     CASE
