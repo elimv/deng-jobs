@@ -9,7 +9,7 @@ ARG POETRY_HTTP_BASIC_SONDER_USERNAME
 ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
 
 RUN groupadd --gid $GROUPID $GROUP \
-    && useradd --create-home --gid $GROUPID --uid $USERID $USERNAME
+    && useradd --create-home --no-user-group --gid $GROUPID --uid $USERID $USERNAME
 
 ENV HOME=/home/$USERNAME
 
