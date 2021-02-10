@@ -53,10 +53,9 @@ else null end as Actual_Burn_days
       end as predicted_guest_bookable_date_stage
 ,Case when Override_MOVE_IN_DATE is not null and MOVE_IN_ACTIVE_STARTED_AT is null then Override_MOVE_IN_DATE
       else COALESCE(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT) end as predicted_move_in_date
--- ,case when Override_MOVE_IN_ACCESS_DATE is not null 
 ,datediff(days,Coalesce(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT),COALESCE(Override_GUEST_READY_DATE,u.final_guest_ready_date) ) as PREDICTED_GUEST_READY_TIME
       from {{ref('dim_onboarding')}} u
-      join  dashboards.onboarding_assumptions a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
+      join  {{source('dashboards', 'onboarding_assumptions')}} a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
       left join stage_actual_calculation s on s.flatbook_id = u.flatbook_id and s.FLATBOOK_TABLE = u.FLATBOOK_TABLE
 )
 
@@ -66,7 +65,6 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
 ,Move_In_active_started_at,Triage_idle_started_at,availability_start_date
 ---Predicted dates
 ,Coalesce(Override_availability_start_date,availability_start_date) as Predicted_availability_start_date
-,coalesce(Override_MOVE_IN_DATE,predicted_move_in_date_stage) as ADJUSTMENT_MOVE_IN
 , case when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
     when Actual_Burn_days is null and  greatest(Predicted_availability_start_date,Override_guest_bookable_date) is not null then greatest(Predicted_availability_start_date,Override_guest_bookable_date)
     when  Override_availability_start_date is not null and Override_guest_bookable_date < Override_availability_start_date then Predicted_availability_start_date 
@@ -75,7 +73,6 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
     when predicted_guest_bookable_date_stage < Predicted_availability_start_date then Predicted_availability_start_date 
     else predicted_guest_bookable_date_stage END as PREDICTED_GUEST_BOOKABLE_DATE
     ,predicted_move_in_date
-
 ---metrics
 ,Actual_Burn_days
 ,(availability_start_date - sign_date::date) as Actual_Signed_Lead_Time

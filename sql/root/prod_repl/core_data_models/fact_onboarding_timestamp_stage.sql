@@ -5,14 +5,14 @@
     )
 }}
   
-  with state_durations AS (
+with state_durations AS (
            SELECT sih.step_instance_id
               ,sih.state,
               sih.hold_id,
               sih.user_id,
-     building_id,
-              sih.created_at AS started_at
-              ,lead(sih.created_at, 1) OVER (PARTITION BY sih.step_instance_id ORDER BY sih.created_at) AS finished_at
+              building_id,
+              sih.created_at AS started_at,
+              lead(sih.created_at, 1) OVER (PARTITION BY sih.step_instance_id ORDER BY sih.created_at) AS finished_at
              FROM {{source('panorama_public', 'step_instance_histories')}} sih
           )
 
@@ -22,11 +22,11 @@
       sd.state,
       sd.started_at as started_at,
       sd.finished_at as finished_at, 'Panorama' as DATA_SOURCE
-     FROM (((( {{source('panorama_public', 'spaces')}} s
-       JOIN {{source('panorama_public', 'pipeline_instances')}} pi ON ((s.id = pi.space_id)))
-       JOIN {{source('panorama_public', 'step_instances')}} si ON ((pi.id = si.pipeline_instance_id)))
-       JOIN state_durations sd ON ((sd.step_instance_id = si.id)))
-       JOIN {{source('panorama_public', 'steps')}} st ON ((st.id = si.step_id)))
+       FROM {{source('panorama_public', 'spaces')}} s
+       JOIN {{source('panorama_public', 'pipeline_instances')}} pi ON s.id = pi.space_id
+       JOIN {{source('panorama_public', 'step_instances')}} si ON pi.id = si.pipeline_instance_id
+       JOIN state_durations sd ON sd.step_instance_id = si.id
+       JOIN {{source('panorama_public', 'steps')}} st ON st.id = si.step_id
        )
 
 select distinct * from PANORAMA_DATA_STEP_DURATIONS 

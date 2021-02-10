@@ -10,7 +10,7 @@ Select distinct
 ds.id,ds.internal_ref,dg2.name,ds.type,dpi.project_id, db.INTERNAL_REF as BUILDING_REF,
 concat(db.internal_ref,' ',(case when dg2.name = 'Unassigned' then 'P' when dg2.type = 'Project' then Concat(left(dg2.name,1), right(dg2.name, length(dg2.name)-8)) else null end)) as project_name
 from {{source('panorama_public', 'spaces')}} ds
-left join flatbook.buildings db on db.id = ds.flatbook_building_id
+left join {{source('flatbook', 'buildings')}}  db on db.id = ds.flatbook_building_id
 left join {{source('panorama_public', 'pipeline_instances')}} dpi on dpi.space_id = ds.id
 left join {{source('panorama_public', 'GROUPINGS')}} dg2 on dg2.id = dpi.project_id and dg2.type = 'Project'
  ) 
@@ -41,7 +41,8 @@ left join (select distinct project_name ,count(project_name) as project_size fro
 
   Select  distinct s.id as Onboarding_id,s.INTERNAL_REF as ONBOARDING_REF, s.flatbook_id ,s.FLATBOOK_TABLE,s.type, ps.BUILDING_REF,
   Coalesce(u.building_id, cuf.building_id) as building_id,building_size,BUILDING_COMMON_SPACES ,Coalesce(u.city,c.name) as City, REGION
-  , ps.project_id,ps.PROJECT_NAME,ps.PROJECT_size, ps.project_size_group,u.DEAL_ID --, dv.status as deal_status, dv.stage as DEAL_STAGE 
+  , ps.project_id,ps.PROJECT_NAME,ps.PROJECT_size, ps.project_size_group,u.DEAL_ID,dv.PROPERTY_TYPE  
+  --, dv.status as deal_status, dv.stage as DEAL_STAGE 
   , u.availability_start_date, u.bookable_at,u.final_guest_ready_date
 ,u.sign_date as sign_date
 ,Coalesce(u.life_status, s.life_status) as life_status
