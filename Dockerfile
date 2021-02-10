@@ -60,3 +60,14 @@ COPY --chown=$USERNAME . /app
 RUN chown $USERNAME /app
 
 USER $USERNAME
+
+
+FROM base as test
+
+# Install development dependencies
+RUN poetry install
+
+# Verify code
+RUN black .
+RUN isort .
+RUN pytest

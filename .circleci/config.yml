@@ -163,7 +163,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
+          extra-build-args: --target=base
           repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
@@ -181,7 +181,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
+          extra-build-args: --target=base
           repo: production/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
