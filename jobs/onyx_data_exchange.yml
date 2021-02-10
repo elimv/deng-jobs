@@ -507,7 +507,7 @@ dag:
             min_value: 1
             max_value: 1.01
             result_format: COMPLETE
-    - task_name: dq_pa_required_agency_county_code
+    - task_name: dq_pa_required_agency_country_code
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -582,7 +582,7 @@ dag:
     - onyx_reports >> dq_pa_required_agency_state_code
     - onyx_reports >> dq_pa_required_agency_postal_code
     - onyx_reports >> dq_pa_unique_payment_record_number
-    - onyx_reports >> dq_pa_required_agency_county_code 
+    - onyx_reports >> dq_pa_required_agency_country_code 
     - onyx_reports >> dq_pa_pr_payment_record_number_match
   env:
     - SNOWFLAKE_USER
