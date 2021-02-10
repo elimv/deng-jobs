@@ -1,13 +1,17 @@
-FROM python:3.7-slim
+FROM python:3.7-slim AS base
+
+ARG USERNAME="sonder"
+ARG GROUP="sonder"
+ARG USERID="10001"
+ARG GROUPID="10001"
 
 ARG POETRY_HTTP_BASIC_SONDER_USERNAME
 ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
 
-RUN addgroup --gid 10001 sonder \
-    && adduser --disabled-password --home "/home/sonder" --ingroup sonder --uid 10001 sonder
+RUN groupadd --gid $GROUPID $GROUP \
+    && useradd --create-home --gid $GROUPID --uid $USERID $USERNAME
 
-RUN mkdir -p /home/sonder
-ENV HOME=/home/sonder
+ENV HOME=/home/$USERNAME
 
 WORKDIR /app
 COPY pyproject.toml poetry.lock /app/
@@ -27,16 +31,18 @@ RUN apt-get update -yqq \
     netcat \
     locales
 
-
 # Install poetry
 RUN curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
-ENV PATH $PATH:$HOME/.poetry/bin
+ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
+ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
 
 # Configure poetry to not use virtual environments
 RUN poetry config virtualenvs.create false
 
 # Install python dependencies
 RUN poetry install --no-dev
+
+RUN chown --recursive $USERNAME $HOME
 
 # Clean up
 RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
@@ -50,5 +56,7 @@ RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
     /usr/share/doc \
     /usr/share/doc-base
 
-COPY --chown=sonder . /app
-USER sonder
+COPY --chown=$USERNAME . /app
+RUN chown $USERNAME /app
+
+USER $USERNAME
