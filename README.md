@@ -17,12 +17,12 @@ Below are the important parts of project you need to know to get familiar with t
 ## Getting Set Up
 Install dependencies:
 ```bash
-pip install -r requirements.txt
+poetry install --no-dev
 ```
 
-To run tests install development dependencies:
+To run tests you will also need to install development dependencies:
 ```bash
-pip install -r requirements-dev.txt
+poetry install
 ```
 
 To set up pre-commit hooks (for checking type hints, and formatting):

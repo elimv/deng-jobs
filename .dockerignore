@@ -1,2 +1,10 @@
 jobs/
 jobs_v2/
+jobs_rendered/
+credentials.json
+sql/target/*
+sql/dbt_modules/*
+sql/logs/*
+*.env
+.git
+.mypy_cache

@@ -17,8 +17,11 @@ jobs:
           name: Install Dependencies
           working_directory: ~/project/deng-jobs
           command: |
-            pip install -r requirements.txt
-            pip install -r requirements-dev.txt
+            export POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER}
+            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
+
+            poetry config virtualenvs.create false
+            poetry install
       - run:
           name: Run code validation
           working_directory: ~/project/deng-jobs
@@ -129,7 +132,8 @@ workflows:
   version: 2
   build_test_push:
     jobs:
-      - build_and_test
+      - build_and_test:
+          context: dockerization
       - deploy_to_s3_staging:
           context: dockerization
           name: "Deploy to S3 - Staging"
@@ -159,7 +163,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
+          extra-build-args: --target=base
           repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
@@ -177,7 +181,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --build-arg GIT_SHA_VAL=${CIRCLE_SHA1} --build-arg GITHUB_TOKEN=${GITHUB_TOKEN}
+          extra-build-args: --target=base
           repo: production/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
