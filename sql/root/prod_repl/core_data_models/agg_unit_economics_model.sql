@@ -8,7 +8,7 @@
 WITH raw_derived_me AS ( 
   SELECT
    me.*,
-   CASE WHEN me.unit_id = nvl(t1.unit_id,0) THEN (rent*0.8525) ELSE rent END AS rent_tax_adj,
+   CASE WHEN me.unit_id = nvl(t1.unit_id,0) THEN (me.expected_rent_pam_amount*0.8525) ELSE me.expected_rent_pam_amount END AS rent_tax_adj,
    min(month_date) over (partition by me.unit_id) AS first_month,
    datediff('month', first_month, month_date) AS months_live,
    count(CASE WHEN COALESCE(non_lease_total, 0) = 0 THEN me.unit_id END) over (partition by me.unit_id ORDER BY month_date rows BETWEEN unbounded preceding AND current row) AS no_revenue,
@@ -59,7 +59,8 @@ SELECT
     me.total_discounts,
     me.non_lease_total,
     me.lease_total,
-    me.rent,
+    --me.rent,
+    me.expected_rent_pam_amount as rent,
     me.cohort,
     me.months_live,
     me.adj_months_live,
