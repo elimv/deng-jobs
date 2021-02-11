@@ -26,6 +26,10 @@ clean-targets:         # directories to be removed by `dbt clean`
     - "target"
     - "dbt_modules"
 
+vars:
+  # The `run_date` variable will be accessible in all resources
+  run_date: '20200210'   
+
 on-run-start:
     - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_database text, event_schema text, event_table text)"
 
