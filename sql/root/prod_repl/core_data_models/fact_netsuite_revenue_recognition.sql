@@ -1,29 +1,64 @@
-{{config(materialized="table",schema = "staging")}}
+{{
+    config(
+        materialized="table",
+        schema = "staging"
+    )
+}}
 
-select 
+
+WITH accounting_period AS 
+(
+ SELECT DISTINCT acp.accounting_period_id
+ ,acp.starting
+ ,acp.ending
+ ,acp.name as accounting_period
+ FROM {{source('netsuite','accounting_periods')}} acp
+    WHERE acp._fivetran_deleted = FALSE
+    AND acp.quarter = 'No'
+    AND acp.year_0 = 'No'
+    AND acp.is_adjustment = 'No'
+),
+currency_exchange_rate AS
+(
+SELECT DISTINCT 
+cer.average_rate
+,cer.current_rate
+,cer.from_subsidiary_id
+,cer.accounting_period_id 
+FROM {{source('netsuite','consolidated_exchange_rates')}} cer
+WHERE cer.to_subsidiary_id = 1
+)
+
+SELECT 
   t.transaction_id
-  ,t.tranid as journal_id
+  ,t.tranid AS journal_id
   ,t.created_by_id
   ,t.je_name
   ,tl.memo
   ,tl.account_id
   ,a.full_name
-  ,t.accounting_period_id
-  ,t.memo as JE_Description
+  ,acp.accounting_period
+  ,t.memo AS JE_Description
   ,t.status
-  ,tl.amount * -1 as amount
-  , split_part(tl.memo,'|',1) as inquiry_id
-  ,case when t.memo ilike '%metabase%' then null else split_part(tl.memo,'|',3) end as tranid
-  ,case when t.memo ilike '%metabase%' then split_part(tl.memo,'|',3) else split_part(tl.memo,'|',4) end as line_item_type
-  ,case when t.memo ilike '%metabase%' then split_part(tl.memo,'|',4) else split_part(tl.memo,'|',5) end as internal_ref
-  ,case when t.memo ilike '%metabase%' then split_part(tl.memo,'|',5) else split_part(tl.memo,'|',6) end as  month_date
+  ,cur.symbol AS currency_code
+  ,tl.amount_foreign * -1 AS amount_local
+  ,(tl.amount_foreign * -1) * (COALESCE(cer.current_rate,1)) AS amount
+  ,split_part(tl.memo,'|',1) AS inquiry_id
+  ,CASE WHEN t.memo ilike '%metabase%' THEN NULL ELSE split_part(tl.memo,'|',3) END AS tranid
+  ,CASE WHEN t.memo ilike '%metabase%' THEN split_part(tl.memo,'|',3) ELSE split_part(tl.memo,'|',4) END AS line_item_type
+  ,CASE WHEN t.memo ilike '%metabase%' THEN split_part(tl.memo,'|',4) ELSE split_part(tl.memo,'|',5) END AS internal_ref
+  ,CASE WHEN t.memo ilike '%metabase%' THEN split_part(tl.memo,'|',5) ELSE split_part(tl.memo,'|',6) END AS month_date
   
- from {{source('netsuite','transactions')}} t
-  join {{source('netsuite','transaction_lines')}} tl on t.transaction_id = tl.transaction_id
-     left join {{source('netsuite','items')}} i on tl.item_id = i.item_id
-     join {{source('netsuite','accounts')}} a on tl.account_id = a.account_id
-  where t.transaction_type ilike 'journal%'
-  and t.status = 'Approved for Posting'
-  and (t.je_name ilike 'rv-dfr%' or t.je_name ilike 'rv-otr%')
-  and try_to_number(split_part(tl.memo,'|',1)) is not null
-And JE_Description like '%Inquiry Revenue Recognition' or JE_Description like '%Metabase Revenue Recognition'
+  FROM {{source('netsuite','transactions')}} t
+  JOIN {{source('netsuite','transaction_lines')}} tl ON t.transaction_id = tl.transaction_id
+  LEFT JOIN {{source('netsuite','items')}} i ON tl.item_id = i.item_id
+  JOIN {{source('netsuite','accounts')}} a ON tl.account_id = a.account_id
+  LEFT JOIN accounting_period acp ON acp.accounting_period_id = t.accounting_period_id
+  LEFT JOIN {{source('netsuite','currencies')}} cur ON t.currency_id = cur.currency_id 
+  JOIN currency_exchange_rate cer ON cer.accounting_period_id = acp.accounting_period_id
+                                  AND tl.subsidiary_id = cer.from_subsidiary_id
+  WHERE t.transaction_type ilike 'journal%'
+  AND t.status = 'Approved for Posting'
+  AND (t.je_name ilike 'rv-dfr%' OR t.je_name ilike 'rv-otr%')
+  AND try_to_number(split_part(tl.memo,'|',1)) IS NOT NULL
+  AND (LOWER(JE_Description) LIKE '%inquiry revenue recognition' OR LOWER(JE_Description) LIKE '%metabase revenue recognition')
