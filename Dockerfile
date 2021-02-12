@@ -37,12 +37,10 @@ ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
 
 # Configure poetry to not use virtual environments
-RUN poetry config virtualenvs.create false
+RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
 
 # Install python dependencies
 RUN poetry install --no-dev
-
-RUN chown --recursive $USERNAME $HOME
 
 # Clean up
 RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
@@ -57,7 +55,7 @@ RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
     /usr/share/doc-base
 
 COPY . /app
-RUN chown -R $USERNAME /app
+RUN chown -R $USERNAME $HOME /app
 
 USER $USERNAME
 
