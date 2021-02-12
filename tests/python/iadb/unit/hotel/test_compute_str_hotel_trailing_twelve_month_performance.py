@@ -1,6 +1,8 @@
+import io
+import os
 import pandas as pd
 import pytest
-from typing import List, Optional
+from typing import IO, List, Optional
 
 from python.iadb.hotel import (
     compute_str_hotel_trailing_twelve_month_performance as str_hotel_performance,
@@ -15,17 +17,25 @@ def put_hotel_data(s3_connection, test_bucket_name):
         report_date: str,
         headers: List[str],
         data: List[List[str]],
-        file_name: Optional[str] = None,
-    ):
-        if file_name is None:
-            file_name = str_hotel_performance.SmithTravelResearchHotelDataStore.file_name
-
+        file_name: str,
+    ) -> None:
         base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
         performance_key = f"{base_s3_key}/{report_date}/{file_name}"
 
-        rows = [headers] + data
-        content = "\n".join(["\t".join(row) for row in rows])
-        s3_connection.put_string_to_s3(content, bucket=test_bucket_name, key=performance_key)
+        df = pd.DataFrame(columns=headers, data=data)
+
+        extension = os.path.splitext(file_name)[-1]
+        buffer: IO
+        if extension == ".csv":
+            buffer = io.StringIO()
+            df.to_csv(buffer, sep="\t", index=False)
+        elif extension == ".xlsx":
+            buffer = io.BytesIO()
+            df.to_excel(buffer, engine="openpyxl")
+        else:
+            raise ValueError(f"Unrecognized file extension: '{extension}")
+        buffer.seek(0)
+        s3_connection.put_file_to_s3(buffer, bucket=test_bucket_name, key=performance_key)
 
     return put_hotel_data
 
@@ -40,26 +50,41 @@ def test_read_latest_str_hotel_data_from_s3_returns_compset_performance_datafram
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
             ["Atlanta_001_STR", "202010", "310", "245", "1055"],
         ],
+        file_name="str_hotel_compset_performance.csv",
+    )
+    put_hotel_data(
+        report_date="2020-10",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
     )
 
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
-    hotel_data = data_store.pull_latest_raw_data()
+    hotel_data = str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
-    assert isinstance(hotel_data, str_hotel_performance.SmithTravelResearchHotelData)
-    assert len(list(hotel_data.compsets())) == 1
+    assert len(list(hotel_data.hotels())) == 2
 
 
 def test_read_latest_str_hotel_data_from_s3_returns_most_recent_report(
     put_hotel_data,
 ):
+    # September 2020 upload
     put_hotel_data(
         report_date="2020-09",
         headers=["SegmentName", "Date", "Supply", "Demand", "Revenue"],
         data=[
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
         ],
+        file_name="str_hotel_compset_performance.csv",
+    )
+    put_hotel_data(
+        report_date="2020-09",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
     )
 
+    # October 2020 upload
     put_hotel_data(
         report_date="2020-10",
         headers=["SegmentName", "Date", "Supply", "Demand", "Revenue"],
@@ -67,23 +92,32 @@ def test_read_latest_str_hotel_data_from_s3_returns_most_recent_report(
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
             ["Atlanta_001_STR", "202010", "310", "245", "1055"],
         ],
+        file_name="str_hotel_compset_performance.csv",
+    )
+    put_hotel_data(
+        report_date="2020-10",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
     )
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
-    hotel_data = data_store.pull_latest_raw_data()
+    hotel_data = str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
-    compset = next(hotel_data.compsets())
-    assert len(compset.performance) == 2
-    assert max(compset.performance["reporting_month"]) == pd.to_datetime("2020-10-01")
+    hotel = next(hotel_data.hotels())
+    assert len(hotel.performance) == 2
+    assert max(hotel.performance["reporting_month"]) == pd.to_datetime("2020-10-01")
 
 
 def test_read_latest_str_hotel_data_raises_if_no_reports_found(s3_connection):
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
     with pytest.raises(FileNotFoundError, match="Could not find any STR hotel data reports!"):
-        data_store.pull_latest_raw_data()
+        str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 
-def test_read_latest_str_hotel_data_only_considers_folders_containing_correctly_named_object(
+def test_read_latest_str_hotel_data_considers_all_folders_named_like_report_dates(
     put_hotel_data,
+    s3_connection,
+    test_bucket_name,
 ):
     put_hotel_data(
         report_date="2020-09",
@@ -91,23 +125,24 @@ def test_read_latest_str_hotel_data_only_considers_folders_containing_correctly_
         data=[
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
         ],
+        file_name="str_hotel_compset_performance.csv",
     )
-
     put_hotel_data(
-        report_date="2020-10",
-        headers=["SegmentName", "Date", "Supply", "Demand", "Revenue"],
-        data=[
-            ["Atlanta_001_STR", "202009", "300", "287", "1234"],
-            ["Atlanta_001_STR", "202010", "310", "245", "1055"],
-        ],
-        file_name="bad-file-name.csv",
+        report_date="2020-09",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
     )
-    data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
-    hotel_data = data_store.pull_latest_raw_data()
 
-    compset = next(hotel_data.compsets())
-    assert len(compset.performance) == 1
-    assert max(compset.performance["reporting_month"]) == pd.to_datetime("2020-09-01")
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    s3_key = f"{base_s3_key}/2020-10/memo.txt"
+    s3_connection.put_string_to_s3("Just a file", bucket=test_bucket_name, key=s3_key)
+
+    data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
+    with pytest.raises(
+        FileNotFoundError, match="^Most recent data upload '2020-10' is missing file"
+    ):
+        str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 
 def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
@@ -119,6 +154,13 @@ def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
         data=[
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
         ],
+        file_name="str_hotel_compset_performance.csv",
+    )
+    put_hotel_data(
+        report_date="2020-09",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
     )
 
     put_hotel_data(
@@ -128,13 +170,21 @@ def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
             ["Atlanta_001_STR", "202009", "300", "287", "1234"],
             ["Atlanta_001_STR", "202010", "310", "245", "1055"],
         ],
+        file_name="str_hotel_compset_performance.csv",
     )
-    data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
-    hotel_data = data_store.pull_latest_raw_data()
+    put_hotel_data(
+        report_date="october-2020",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
+    )
 
-    compset = next(hotel_data.compsets())
-    assert len(compset.performance) == 1
-    assert max(compset.performance["reporting_month"]) == pd.to_datetime("2020-09-01")
+    data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
+    hotel_data = str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
+
+    hotel = next(hotel_data.hotels())
+    assert len(hotel.performance) == 1
+    assert max(hotel.performance["reporting_month"]) == pd.to_datetime("2020-09-01")
 
 
 @pytest.mark.parametrize(
@@ -147,16 +197,21 @@ def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
     ],
 )
 def test_read_latest_str_hotel_data_raises_if_file_incorrectly_formatted(
-    s3_connection, test_bucket_name, content
+    s3_connection, test_bucket_name, content, put_hotel_data
 ):
+    put_hotel_data(
+        report_date="2020-10",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
+        file_name="str_compset_hotel_listing.xlsx",
+    )
     base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
-    file_name = str_hotel_performance.SmithTravelResearchHotelDataStore.file_name
-    key = f"{base_s3_key}/2020-10/{file_name}"
+    key = f"{base_s3_key}/2020-10/str_hotel_compset_performance.csv"
 
     s3_connection.put_string_to_s3(content=content, bucket=test_bucket_name, key=key)
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
     with pytest.raises(ValueError, match="Could not parse STR hotel performance CSV data!"):
-        data_store.pull_latest_raw_data()
+        str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 
 def test_iterate_over_compsets_returns_one_lodging_object_for_each_compset(put_hotel_data):
@@ -170,14 +225,26 @@ def test_iterate_over_compsets_returns_one_lodging_object_for_each_compset(put_h
             ["Montreal_001_STR", "202009", "300", "260", "1050"],
             ["Montreal_001_STR", "202010", "310", "190", "850"],
         ],
+        file_name="str_hotel_compset_performance.csv",
     )
+    put_hotel_data(
+        report_date="2020-10",
+        headers=["Group Name", "CensusID", "PropCity"],
+        data=[
+            ["Atlanta_001_STR", "1", "Atlanta"],
+            ["Atlanta_001_STR", "2", "Atlanta"],
+            ["Montreal_001_STR", "3", "Montreal"],
+        ],
+        file_name="str_compset_hotel_listing.xlsx",
+    )
+
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
-    hotel_data = data_store.pull_latest_raw_data()
+    hotel_data = str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
-    compsets = hotel_data.compsets()
+    hotels = hotel_data.hotels()
 
-    expected = [("Atlanta_001_STR", 2), ("Montreal_001_STR", 3)]
-    for compset, (expected_name, expected_length) in zip(compsets, expected):
-        assert isinstance(compset, Lodging)
-        assert compset.id == expected_name
-        assert len(compset.performance) == expected_length
+    expected = [("1", 2), ("2", 2), ("3", 3)]
+    for hotel, (expected_hotel_id, expected_length) in zip(hotels, expected):
+        assert isinstance(hotel, Lodging)
+        assert hotel.id == expected_hotel_id
+        assert len(hotel.performance) == expected_length
