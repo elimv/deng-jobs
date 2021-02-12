@@ -328,6 +328,12 @@ table_to_sync = [
         "ref_folder": "rm_platform_rmp_item_list",
         "extract_sql": "snowflake_sql/rm_platform_rmp_item_list.sql",
         "rds_target": "rm_platform.rmp_item_list",
+    },
+    {
+        "dwh_table": "rm_platform.price_guardrails",
+        "ref_folder": "rm_platform_price_guardrails",
+        "extract_sql": "snowflake_sql/rm_platform_price_guardrails.sql",
+        "rds_target": "rm_platform.price_guardrails",
     }
     # --- run only when new markets are launched - change sql  per requirement
     #    {

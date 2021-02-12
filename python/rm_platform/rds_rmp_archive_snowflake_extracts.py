@@ -90,6 +90,7 @@ table = [
         "table": "covid_booking_progress_by_stay",
     },
     {"sql_query": "snowflake_sql/flatbook_rmp_rate_metadata.sql", "table": "rmp_rate_metadata"},
+    {"sql_query": "snowflake_sql/rm_platform_price_guardrails.sql", "table": "price_guardrails"},
     {"sql_query": "snowflake_sql/rm_platform_rmp_item_list.sql", "table": "rmp_item_list"},
     {
         "sql_query": "snowflake_sql/rm_platform_yesterday_elasticity_changes.sql",

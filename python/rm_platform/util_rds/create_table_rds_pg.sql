@@ -1153,3 +1153,16 @@ create table rm_platform.cdm_agg_ue_daily
     cash_payment	                numeric(38,4),
     credit_payment	                numeric(38,4)
 );
+
+create table rm_platform.price_guardrails
+(
+    city_id         numeric(38,0),
+    city            text,
+    building_id     numeric(38,0),
+    building_ref    text,
+    bedroom_count   numeric(38,0),
+    dba_lower       numeric(38,0),
+    dba_upper       numeric(38,0),
+    price_min       numeric(38,0),
+    price_max       numeric(38,0)
+);
