@@ -56,8 +56,8 @@ RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
     /usr/share/doc \
     /usr/share/doc-base
 
-COPY --chown=$USERNAME . /app
-RUN chown $USERNAME /app
+COPY . /app
+RUN chown -R $USERNAME /app
 
 USER $USERNAME
 
