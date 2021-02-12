@@ -70,7 +70,7 @@ SELECT
     flag
 FROM fact_revenue_booking_activity
 GROUP BY 1,2,3,4,5,6,8,9,10,11,12,13
-),
+)
 /*
 final as (
 SELECT
