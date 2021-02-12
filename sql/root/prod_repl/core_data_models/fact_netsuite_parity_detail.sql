@@ -5,6 +5,8 @@
     )
 }}
 
+-- get inquiry attributes
+-- unique inquiries
 with fact_booking_activity as (
 SELECT
     parent_inquiry_id,
@@ -23,6 +25,7 @@ SELECT
 FROM prod_repl.core_data_models.fact_booking_activity
 ),
 
+-- get fact_revenue columns for above inquiries
 fact_revenue_booking_activity as (
 SELECT
     r.date,
