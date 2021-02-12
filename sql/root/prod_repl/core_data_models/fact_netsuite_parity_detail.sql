@@ -71,29 +71,5 @@ SELECT
 FROM fact_revenue_booking_activity
 GROUP BY 1,2,3,4,5,6,8,9,10,11,12,13
 )
-/*
-final as (
-SELECT
-    date,
-    parent_inquiry_id,
-    table_source,
-    inquiry_id,
-    unit_id,
-    currency_code,
-    charge_local,
-    checkin_dt,
-    checkout_dt,
-    booked_days,
-    length_of_stay,
-    days_before_arrival,
-    flag,
-    row_number() over (partition by date, parent_inquiry_id, table_source, inquiry_id, unit_id, currency_code order by flag) as rn2
-FROM revenue_by_activity
-)
 
-select * from final
-where rn2 > 1
---inquiry_id in (1064721,1066014)
-order by parent_inquiry_id, inquiry_id
-*/
 select * from revenue_by_activity
