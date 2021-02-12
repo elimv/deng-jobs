@@ -1,6 +1,6 @@
 version: 2.1
 orbs:
-  aws-ecr: circleci/aws-ecr@6.2.0
+  aws-ecr: circleci/aws-ecr@6.15.3
 jobs:
   build_and_test:
     docker:
@@ -21,6 +21,7 @@ jobs:
             export POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
 
             poetry config virtualenvs.create false
+            poetry config experimental.new-installer false
             poetry install
       - run:
           name: Run code validation
@@ -163,7 +164,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
           repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
@@ -181,7 +182,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
           repo: production/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
