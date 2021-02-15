@@ -127,24 +127,18 @@ MERGE as (
   LEFT JOIN prod_repl.flatbook_public.booking_modifications bm on bm.source_inquiry_id = i.id
   LEFT JOIN prod_repl.flatbook_public.booking_refunds br on br.inquiry_id = i.id
   LEFT JOIN ADDITIONAL_CHARGES add_ch on i.id = add_ch.id
-  WHERE i.created_at >= '2021-01-01' -- WIP
+  WHERE i.created_at >= '2020-01-01' -- WIP
 ),
 
 -- TEST: Expect 5 rows
 -- select * from MERGE where inquiry_id = 1355387 order by inquiry_id desc;
 
---- sql/root/dwh/core_data_models/revenue_comparison_scheduled_payments.sql
-/*
-  Retrieves scheduled payments for inquiries with receivable invoices 
-  flagged with payment_plan_present flag.
-*/
 scheduled_payments as
 (
   SELECT
   i.id as inquiry_id
   ,rp.currency as currency_code
   ,rp.amount as amount
-
   FROM prod_repl.flatbook_public.inquiries i
   JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON i.id = rri.subject_id AND rri.subject_type = 'Inquiry' AND rri.payment_plan_present = 1
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
@@ -166,17 +160,6 @@ total_scheduled_payments as
 
 --select * from total_scheduled_payments order by inquiry_id desc;
 
---- metabase
-
--- 1) Check potential cause looking at "Engineerig Tracker" sheet: https://bit.ly/3pJS1b3
--- 2) If not there, use our BEN<>NS Debugging document to find root cause: https://sonder.help/en/Engineering/money/ben-netsuite-debugging
--- 3) Enter root cause in query right below associating an inquiry to a cause and save query.
-
--- References:
----- Revenue Controls: Cross Functional Roadmap: https://app.asana.com/0/1199518235943255/list
-
--- List of possible scenarios/causes => https://docs.google.com/spreadsheets/d/1GpNa5GiYvGywH47gPXVwwsfJHrzlQAksXMDYMU2Wx18/edit#gid=0
-
 inquiry_to_scenarios AS (
     SELECT * FROM (VALUES 
     -- Causes
@@ -190,48 +173,33 @@ inquiry_to_scenarios AS (
     ('1354156', 'LTS: including scheduled payment still has a diff'),
     ('1351041', 'LTS: including scheduled payment still has a diff'),
     ('1353060', 'LTS: including scheduled payment still has a diff'),
-    ('1357169', 'LTS: including scheduled payment still has a diff')
+    ('1357169', 'LTS: including scheduled payment still has a diff'),
+    ('1154304', 'Missing Booking.Created: Booked prior to pay RI with quote'),
+    ('1093390', 'Missing Booking.Created: Booked Prior to pay RI with quote'),
+    ('1353054', 'Missing Booking.Created: No paid RI w/ quote followed by relocation 1358914'),
+    ('1358914', 'Missing Booking.Created: Relocation from 1353054')
     ) t (inquiryid, cause)
 )
 
 select 
-    concat('https://admin.sonder.com/inquiries/',rc.inquiry_id::integer) as BEN_URL, --1
+    rc.inquiry_id, --1
     inquiry_to_scenarios.cause, --2
     booked_at, --3
-    city, --4
-    channel, --5
-    coalesce(tsp.total, 0.0) as ben_scheduled_total,--6
-    sum(rc.ben_total) as ben_total,
-    sum(rc.ns_total) as ns_total, --7,8
-    rc.currency_code, --9
-    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd, --10
-    CASE
-        WHEN trim(relocated) = 'true' THEN '✅'
-        ELSE '-' 
-    END as relocated, --11
-    CASE
-        WHEN trim(extended) = 'true' THEN '✅'
-        ELSE '-' 
-    END as extended, --12
-    CASE
-        WHEN trim(cancelled) = 'true' THEN '✅'
-        ELSE '-' 
-    END as cancelled, --13
-    CASE
-        WHEN trim(charges) = 'true' THEN '✅'
-        ELSE '-' 
-    END as charges, --14
-    CASE
-        WHEN trim(refunds) = 'true' THEN '✅'
-        ELSE '-' 
-    END as refunds --15
-    
+    updated_at, --4
+    city, --5
+    channel, --6
+    coalesce(tsp.total, 0.0) as ben_scheduled_total,--7
+    sum(rc.ben_total) as ben_total, sum(rc.ns_total), --8,9
+    rc.currency_code, --10
+    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd, --11
+    relocated, --12
+    extended --13
 from MERGE rc
-left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
+left join flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
 left join inquiry_to_scenarios on rc.inquiry_id = inquiry_to_scenarios.inquiryid
 left join total_scheduled_payments tsp on tsp.inquiry_id = inquiry_to_scenarios.inquiryid
 where rc.booked_at >= current_timestamp - interval '1 week'
-and rc.booked_at < current_timestamp - interval '24 hours' -- Buffer for data to sync to Snowflake
-group by 1, 2, 3, 4, 5, 6, 9, fx.rate, 11, 12, 13, 14, 15
+and rc.booked_at < current_timestamp - interval '24 hours' 
+group by 1, 2, 3, 4, 5, 6, 7, 10, fx.rate, 12, 13
 having abs_diff_usd > 0.02
-order by 10 desc
+order by 11 desc
