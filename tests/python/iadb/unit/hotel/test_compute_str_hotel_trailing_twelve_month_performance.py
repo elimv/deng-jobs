@@ -40,7 +40,7 @@ def put_hotel_data(s3_connection, test_bucket_name):
     return put_hotel_data
 
 
-def test_read_latest_str_hotel_data_from_s3_returns_compset_performance_dataframe(
+def test_str_hotel_data_from_data_store_provides_access_to_hotels_iterator(
     put_hotel_data,
 ):
     put_hotel_data(
@@ -65,7 +65,7 @@ def test_read_latest_str_hotel_data_from_s3_returns_compset_performance_datafram
     assert len(list(hotel_data.hotels())) == 2
 
 
-def test_read_latest_str_hotel_data_from_s3_returns_most_recent_report(
+def test_str_hotel_data_from_data_store_returns_most_recent_report(
     put_hotel_data,
 ):
     # September 2020 upload
@@ -108,13 +108,13 @@ def test_read_latest_str_hotel_data_from_s3_returns_most_recent_report(
     assert max(hotel.performance["reporting_month"]) == pd.to_datetime("2020-10-01")
 
 
-def test_read_latest_str_hotel_data_raises_if_no_reports_found(s3_connection):
+def test_str_hotel_data_from_data_store_raises_if_no_reports_found(s3_connection):
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
     with pytest.raises(FileNotFoundError, match="Could not find any STR hotel data reports!"):
         str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 
-def test_read_latest_str_hotel_data_considers_all_folders_named_like_report_dates(
+def test_str_hotel_data_from_data_store_considers_all_folders_named_like_report_dates(
     put_hotel_data,
     s3_connection,
     test_bucket_name,
@@ -145,7 +145,7 @@ def test_read_latest_str_hotel_data_considers_all_folders_named_like_report_date
         str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 
-def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
+def test_str_hotel_data_from_data_store_only_considers_correctly_named_folders(
     put_hotel_data,
 ):
     put_hotel_data(
@@ -196,7 +196,7 @@ def test_read_latest_str_hotel_data_only_considers_correctly_named_folders(
         "SegmentName\tDate\tSupply\tDemand\tRevenue\nAtlanta_001_STR\tOct2020\t100\t90\t1334",
     ],
 )
-def test_read_latest_str_hotel_data_raises_if_file_incorrectly_formatted(
+def test_str_hotel_data_from_data_store_raises_if_file_incorrectly_formatted(
     s3_connection, test_bucket_name, content, put_hotel_data
 ):
     put_hotel_data(
