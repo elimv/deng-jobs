@@ -51,7 +51,7 @@ This job can be safely re-run:
 * New runs will create a new folder in S3 for the intermediate data files
 * A "manifest" file in S3 will point to the last successful job, so this may be updated
 * The job will overwrite the Snowflake table with a "swap" operation,
-  so this will only happen if the table is successfully create
+  so this will only happen if the table is successfully created
 * The view will be re-created, but this is low-risk
 
 ## SLA times
@@ -70,6 +70,9 @@ This job depends on the `airdna_raw_ingestion` job, which is responsible for pop
 the AirDNA tables:
 * `dwh.airdna.monthly_performance_new`
 * `dwh.airdna.daily_properties_new`
+
+## Common Issues (and Fixes)
+_There are no known common issues_
 
 ## Links
 * Documentation: https://sonder.help/en/Engineering/data/documentation/iadb
