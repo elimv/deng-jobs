@@ -20,7 +20,7 @@ Data come from several sources:
 * Sonder unit data and other data:
   * `prod_repl.core_data_models.dim_unit`
   * `prod_repl.core_data_models.dim_date`
-* Third-party (Walscore, Trulia) data come from the `thirdparty` database:
+* Third-party (Walkscore, Trulia) data come from the `thirdparty` database:
   * `thirdparty.trulia.sonder_trulia_neighborhoods_mapping_latest`
   * `thirdparty.walkscore.sonder_properties_walkscores_latest`
 * Airbnb reviews and property details come from AirDNA:
@@ -33,7 +33,7 @@ Data are loaded into the `sonder_forecasting` table of the IADB database:
 Investment Analysts typically access a sub-set of the data via the view:
 * `dwh.ia_forecasting.sonder_forecasting_latest`
 
-Investment Analysts query the view from the JypyterHub interface:
+Investment Analysts query the view from the JupyterHub interface:
 * https://jupyterhub-iadb.staging.sndr.to/
 
 ## Artifacts
@@ -77,9 +77,6 @@ This job depends on the `flatbook_load` job, which is responsible for populating
 the Core Data Model tables, several of which are used for this IADB Sonder performance job. 
 Most importantly:
 * `prod_repl.core_data_models.agg_unit_economics_monthly_local`
-
-## Common Issues (and Fixes)
-_There are no known common issues_
 
 ## Links
 * Documentation: https://sonder.help/en/Engineering/data/documentation/iadb
