@@ -364,8 +364,8 @@ def get_currency_for_city(city: str) -> str:
     city_to_currency = read_city_to_currency_mapping()
     try:
         currency = city_to_currency[city]
-    except IndexError:
-        raise ValueError(f"No currency for city '{city}'")
+    except KeyError as exc:
+        raise ValueError(f"No currency for city '{city}'") from exc
     return currency
 
 
