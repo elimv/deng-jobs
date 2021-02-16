@@ -1,25 +1,26 @@
-FROM python:3.7-slim
+FROM python:3.7-slim AS base
 
-ARG GITHUB_TOKEN
-ARG GIT_SHA_VAL
-ENV GIT_SHA=$GIT_SHA_VAL
+ARG USERNAME="sonder"
+ARG GROUP="sonder"
+ARG USERID="10001"
+ARG GROUPID="10001"
 
-COPY requirements.txt /tmp/
+ARG POETRY_HTTP_BASIC_SONDER_USERNAME
+ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
 
-RUN set -ex \
-    && buildDeps=' \
-    freetds-dev \
-    libkrb5-dev \
-    libsasl2-dev \
-    libssl-dev \
-    libffi-dev \
-    libpq-dev \
-    git \
-    ' \
-    && apt-get update -yqq \
+RUN groupadd --gid $GROUPID $GROUP \
+    && useradd --create-home --no-user-group --gid $GROUPID --uid $USERID $USERNAME
+
+ENV HOME=/home/$USERNAME
+
+WORKDIR /app
+COPY pyproject.toml poetry.lock /app/
+ENV BUILD_DEPS="freetds-dev libkrb5-dev libsasl2-dev libssl-dev libffi-dev libpq-dev git"
+
+RUN apt-get update -yqq \
     && apt-get upgrade -yqq \
     && apt-get install -yqq --no-install-recommends \
-    $buildDeps \
+    $BUILD_DEPS \
     freetds-bin \
     build-essential \
     default-libmysqlclient-dev \
@@ -28,11 +29,21 @@ RUN set -ex \
     curl \
     rsync \
     netcat \
-    locales \
-    && if [ -n "{$GITHUB_TOKEN}" ]; then git config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com/"; fi \
-    # && pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r /tmp/requirements.txt \
-    && apt-get purge --auto-remove -yqq $buildDeps \
+    locales
+
+# Install poetry
+RUN curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
+ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
+ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
+
+# Configure poetry to not use virtual environments
+RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
+
+# Install python dependencies
+RUN poetry install --no-dev
+
+# Clean up
+RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
     && apt-get autoremove -yqq --purge \
     && apt-get clean \
     && rm -rf \
@@ -44,4 +55,17 @@ RUN set -ex \
     /usr/share/doc-base
 
 COPY . /app
-WORKDIR /app
+RUN chown -R $USERNAME $HOME /app
+
+USER $USERNAME
+
+
+FROM base as test
+
+# Install development dependencies
+RUN poetry install
+
+# Verify code
+RUN black .
+RUN isort .
+RUN pytest

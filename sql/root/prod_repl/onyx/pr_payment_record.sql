@@ -78,7 +78,7 @@ booking_id as
  (SELECT DISTINCT 
   b.code_value
   ,b.code_desc
-  from dwh_dev.utils.onyx_codes b
+  from {{ source('utils','onyx_codes')}} b
   where code_type = 'BOOKINGSOURCE'
  )
 

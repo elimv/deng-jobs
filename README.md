@@ -15,14 +15,27 @@ Below are the important parts of project you need to know to get familiar with t
    - This folder contains DBT project. DBT project contains multiple sql files.
 
 ## Getting Set Up
+The `dengbase` package is installed from Sonder's internal Nexus PyPI repository.
+You will need to set two environment variables for this to work:
+```bash
+POETRY_HTTP_BASIC_SONDER_USERNAME=<username>
+POETRY_HTTP_BASIC_SONDER_PASSWORD=<password>
+```
+The values for these variables are stored in LastPass. Look for "Nexus PyPI Repository"
+in the "Data Engineering" folder. 
+
+You can find instructions to access to LastPass here:
+https://sonder.help/en/Engineering/DEng/GettingStarted/Accounts
+
+
 Install dependencies:
 ```bash
-pip install -r requirements.txt
+poetry install --no-dev
 ```
 
-To run tests install development dependencies:
+To run tests you will also need to install development dependencies:
 ```bash
-pip install -r requirements-dev.txt
+poetry install
 ```
 
 To set up pre-commit hooks (for checking type hints, and formatting):
