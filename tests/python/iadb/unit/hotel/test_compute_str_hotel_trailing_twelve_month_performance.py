@@ -2,6 +2,7 @@ import io
 import os
 import pandas as pd
 import pytest
+import zipfile
 from typing import IO, List, Optional
 
 from python.iadb.hotel import (
@@ -20,7 +21,7 @@ def put_hotel_data(s3_connection, test_bucket_name):
         file_name: str,
     ) -> None:
         base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
-        performance_key = f"{base_s3_key}/{report_date}/{file_name}"
+        performance_key = f"{base_s3_key}/raw_data/{report_date}/{file_name}"
 
         df = pd.DataFrame(columns=headers, data=data)
 
@@ -135,7 +136,7 @@ def test_str_hotel_data_from_data_store_considers_all_folders_named_like_report_
     )
 
     base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
-    s3_key = f"{base_s3_key}/2020-10/memo.txt"
+    s3_key = f"{base_s3_key}/raw_data/2020-10/memo.txt"
     s3_connection.put_string_to_s3("Just a file", bucket=test_bucket_name, key=s3_key)
 
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
@@ -206,11 +207,35 @@ def test_str_hotel_data_from_data_store_raises_if_file_incorrectly_formatted(
         file_name="str_compset_hotel_listing.xlsx",
     )
     base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
-    key = f"{base_s3_key}/2020-10/str_hotel_compset_performance.csv"
+    key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
 
     s3_connection.put_string_to_s3(content=content, bucket=test_bucket_name, key=key)
     data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
     with pytest.raises(ValueError, match="Could not parse STR hotel performance CSV data!"):
+        str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
+
+
+def test_str_hotel_data_from_data_store_raises_if_xlsx_file_incorrectly_formatted(
+    s3_connection,
+    test_bucket_name,
+    put_hotel_data,
+):
+    put_hotel_data(
+        report_date="2020-10",
+        headers=["SegmentName", "Date", "Supply", "Demand", "Revenue"],
+        data=[
+            ["Atlanta_001_STR", "202009", "300", "287", "1234"],
+            ["Atlanta_001_STR", "202010", "310", "245", "1055"],
+        ],
+        file_name="str_hotel_compset_performance.csv",
+    )
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
+
+    content = "This is not a valid XML file!"
+    s3_connection.put_string_to_s3(content=content, bucket=test_bucket_name, key=key)
+    data_store = str_hotel_performance.SmithTravelResearchHotelDataStore()
+    with pytest.raises(ValueError, match="Could not parse STR hotel listing Excel file!"):
         str_hotel_performance.SmithTravelResearchCompsetData.from_data_store(data_store)
 
 

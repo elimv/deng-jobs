@@ -2,6 +2,7 @@ import copy
 import pandas as pd
 import pathlib
 import pytest
+from click.testing import CliRunner
 
 import python.iadb.hotel.compute_str_hotel_trailing_twelve_month_performance as str_hotel_performance
 from python.iadb import seasonality
@@ -49,15 +50,8 @@ def two_hotel_listing_data():
 
 @pytest.fixture
 def atlanta_str_data(atlanta_001_str_hotel_data, hotel_listing_data):
-    atlanta_001_str_csv_file = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
-    str_hotel_data = pd.read_csv(
-        atlanta_001_str_csv_file,
-        sep="\t",
-        parse_dates=["Date"],
-        date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
-    )
     return str_hotel_performance.SmithTravelResearchCompsetData(
-        compset_performance_data=str_hotel_data, hotel_listing=hotel_listing_data
+        compset_performance_data=atlanta_001_str_hotel_data, hotel_listing=hotel_listing_data
     )
 
 
@@ -139,3 +133,42 @@ def test_compute_hotel_performance_raises_if_no_currency_listed_for_city(
 
     with pytest.raises(ValueError, match=f"No currency for city '{city}'"):
         str_hotel_performance.compute_hotel_performance(fake_city_data, all_seasonality_indices)
+
+
+def test_end_to_end_with_one_city(
+    s3_connection,
+    mocker,
+    atlanta_001_str_hotel_data,
+    prepared_str_hotel_compset_performance,
+    seasonality_data,
+    test_bucket_name,
+):
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    s3_connection.create_bucket(Bucket=test_bucket_name)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    runner = CliRunner()
+    result = runner.invoke(str_hotel_performance.main, catch_exceptions=False)
+    assert result.exit_code == 0
+
+    # Data file is present and contents are what we expect
+    retrieved_data = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key="investment_analyst_database/hotel_performance/smith_travel_research/"
+        "smith-travel-research-hotel-performance.csv",
+    )
+    retrieved_df = pd.read_csv(retrieved_data["Body"], parse_dates=["reporting_month"])
+    pd.testing.assert_frame_equal(retrieved_df, prepared_str_hotel_compset_performance)

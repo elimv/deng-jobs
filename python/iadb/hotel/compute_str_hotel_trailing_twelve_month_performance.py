@@ -1,3 +1,4 @@
+import click
 import io
 import json
 import os
@@ -10,6 +11,7 @@ from pathlib import Path
 from typing import IO, Dict, Iterator, List, Union
 
 from python.iadb import seasonality, utils
+from python.iadb.constants import Constants
 from python.iadb.utils import Lodging, S3Location, get_first_non_null_value
 
 HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting seasonality indices
@@ -53,8 +55,8 @@ OUTPUT_COLUMNS = [
 
 
 class SmithTravelResearchHotelDataStore:
-    base_s3_key = "investment_analyst_database/raw_hotel_data/smith_travel_research"
-    s3_folder_pattern = re.compile(re.escape(base_s3_key) + r"/\d{4}-\d{2}")
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
+    s3_raw_data_folder_pattern = re.compile(re.escape(base_s3_key) + r"/raw_data/\d{4}-\d{2}")
 
     def __init__(self):
         self.s3_bucket = os.environ["S3_BUCKET"]
@@ -70,7 +72,9 @@ class SmithTravelResearchHotelDataStore:
 
     def latest_s3_upload_keys(self, file_names: List[str]) -> List[S3Location]:
         s3_keys = self.s3.list_keys(bucket_name=self.s3_bucket, prefix=self.base_s3_key)
-        folder_keys = [os.path.dirname(key) for key in s3_keys if self.s3_folder_pattern.match(key)]
+        folder_keys = [
+            os.path.dirname(key) for key in s3_keys if self.s3_raw_data_folder_pattern.match(key)
+        ]
 
         if not len(folder_keys):
             raise FileNotFoundError("Could not find any STR hotel data reports!")
@@ -126,7 +130,7 @@ class SmithTravelResearchCompsetData:
 
         try:
             hotel_listing_data = pd.read_excel(hotel_listing_file, engine="openpyxl")
-        except ValueError as exc:
+        except Exception as exc:
             raise ValueError("Could not parse STR hotel listing Excel file!") from exc
 
         return cls(
@@ -398,6 +402,18 @@ def compute_hotel_performance(
     return finalized_ttm_performance
 
 
+def get_destination() -> S3Location:
+    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
+    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    """
+    dest = utils.S3Location(
+        bucket=os.environ["S3_BUCKET"],
+        key=Constants.str_hotel_performance_results_s3_key,
+    )
+    return dest
+
+
+@click.command()
 def main():
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
@@ -406,6 +422,14 @@ def main():
     raw_hotel_perforamnce = SmithTravelResearchCompsetData.from_data_store(data_store)
 
     hotel_performance = compute_hotel_performance(raw_hotel_perforamnce, all_seasonality_indices)
+
+    # Push prepared unit performance data to S3
+    destination = get_destination()
+    logger.info(
+        "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+    )
+
+    utils.push_to_s3(hotel_performance, destination)
 
 
 if __name__ == "__main__":
