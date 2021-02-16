@@ -3,7 +3,7 @@
 ## Overview
 This repo has all the python and sql jobs owned by the Data Engineering team.
 
-You'll need to have your AWS key env variables set up for the server to connect to redshift. 
+You'll need to have your AWS key env variables set up for the server to connect to redshift.
 
 ## Project Organization
 Below are the important parts of project you need to know to get familiar with this repo:
@@ -31,7 +31,7 @@ make init
 ```
 This will install production and development dependencies (if you haven't already done so),
 as well as set up `git` pre-commit and pre-push hooks using `pre-commit` (https://pre-commit.com/).
-The pre-commit hook will check code formatting (with `black` and `isort`) as well
+The pre-commit hook will check code formatting (with `black`, `flake8` and `isort`) as well
 as type hinting (with `mypy`). The pre-push hook will run tests (with `mypy`).
 
 **Note**, you can do a one-time skip of specific checks with the following:
@@ -53,7 +53,7 @@ and fill in the details related to your job.
 
 ### Here is a sample yaml to get you started:
 ```yaml
-dag: 
+dag:
   dag_args:
     dag_name: sample_dag_name
     scheduler_interval: '0 * * * *' # Dag runs on this cron schedule
@@ -66,10 +66,10 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog # This pager address will get paged when job fails
     email_on_failure: True # Default is False. This is send emails to below defined email list when the job fails**
     email: #  Below two email address will get paged when job fails
-      - your_email@sonder.com 
+      - your_email@sonder.com
       - another_email@sonder.com
   tasks: # Think of a dag as a group of tasks which may or may not dependant on each other. We define the tasks below
-    - task_name: sample_task1 
+    - task_name: sample_task1
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
     - task_name: sample_task2
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'
@@ -80,7 +80,7 @@ dag:
     - sample_task1 >> sample_task3 # This means sample_task3 depends on sample_task1
   env: # ENV variables in Ally can be a key value pair or a string
     - SECRET_ENV_1 # If env is a string, we will pull the value from AWS Secrets Manager and pass them to the dag . Work with someone of the deng team to setup the value in AWS Secrets Manager
-    - SECRET_ENV_2 
+    - SECRET_ENV_2
     - CONFIG_ENV: prod # If env is a dict, we pass them as is to the dag
 ```
 
