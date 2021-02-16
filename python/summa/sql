@@ -1,0 +1,40 @@
+USE SCHEMA PROD_REPL_DEV.SUMMA;
+
+CREATE STAGE snowflake_summa
+  URL = 's3://sonder-datalake-staging/summa'
+  STORAGE_INTEGRATION = snowflake_s3;
+
+
+
+CREATE OR REPLACE TABLE summa_landing (
+  s3_file_key string,
+  event_topic string,
+  payload VARIANT
+);
+
+
+create or replace pipe summa.summa_pipe
+    auto_ingest=true as
+    copy into summa.summa_landing(s3_file_key, event_topic, payload)
+    from
+        (
+        select
+            metadata$filename::string,
+            parse_json($1):topic::string,
+            parse_json($1)::variant
+        from @snowflake_summa
+    )
+    file_format = (type = 'JSON');
+
+    copy into summa.summa_landing(s3_file_key, event_topic, payload)
+    from
+        (
+        select
+            metadata$filename::string,
+            parse_json($1):topic::string,
+            parse_json($1)::variant
+        from @snowflake_summa
+    )
+    file_format = (type = 'JSON')
+
+;
