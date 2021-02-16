@@ -1,5 +1,5 @@
 # python pacakges #
-*.env
+*.envrc
 */__pycache__/
 *.pyc
 venv/
@@ -33,3 +33,6 @@ jobs_rendered
 *.csv
 # CSV files used as resources for tests should _not_ be ignored
 !tests/**/resources/**/*.csv
+.vscode/settings.json
+
+.python-version
