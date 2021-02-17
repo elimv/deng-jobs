@@ -8,7 +8,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from functools import lru_cache
 from pathlib import Path
-from typing import IO, Dict, Iterator, List, Union
+from typing import IO, Dict, Iterator, List, Optional, Union
 
 from python.iadb import seasonality, utils
 from python.iadb.constants import Constants
@@ -109,6 +109,11 @@ class SmithTravelResearchCompsetData:
         s3_keys = data_store.latest_s3_upload_keys(cls.file_names)
         buffers = [data_store.read_from_s3(key) for key in s3_keys]
         return cls._from_files(buffers)
+
+    @classmethod
+    def from_local_directory(cls, path: Union[str, Path]) -> "SmithTravelResearchCompsetData":
+        files = [Path(path) / filename for filename in cls.file_names]
+        return cls._from_files(files)
 
     @classmethod
     def _from_files(
@@ -414,22 +419,61 @@ def get_destination() -> S3Location:
 
 
 @click.command()
-def main():
+@click.option(
+    "--local-input-path",
+    default=None,
+    type=click.Path(readable=True, file_okay=False),
+    help="Read Smith Travel Research hotel performance files from a local directory at the provided path. "
+    "Note: Doing this will automatically set the `--no-s3` flag. (Default: read data from S3)",
+)
+@click.option(
+    "--save-filename",
+    default=None,
+    type=click.Path(writable=True, dir_okay=False),
+    help="Save resulting CSV file locally with the specified file name "
+    "(Default: don't save locally)",
+)
+@click.option(
+    "--no-s3",
+    "upload_csv_to_s3",
+    is_flag=True,
+    default=True,
+    help="Do not push the resulting CSV file to S3 (Default: push to S3)",
+)
+def main(local_input_path: Optional[Union[str, Path]], save_filename: str, upload_csv_to_s3: bool):
+    if local_input_path is not None:
+        local_input_path = Path(local_input_path)
+        if upload_csv_to_s3:
+            logger.warning("Disabling results upload to S3 because input file is local!")
+        upload_csv_to_s3 = False
+
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
 
-    data_store = SmithTravelResearchHotelDataStore()
-    raw_hotel_perforamnce = SmithTravelResearchCompsetData.from_data_store(data_store)
+    if local_input_path is None:
+        data_store = SmithTravelResearchHotelDataStore()
+        raw_hotel_performance = SmithTravelResearchCompsetData.from_data_store(data_store)
+    else:
+        raw_hotel_performance = SmithTravelResearchCompsetData.from_local_directory(
+            local_input_path
+        )
 
-    hotel_performance = compute_hotel_performance(raw_hotel_perforamnce, all_seasonality_indices)
+    hotel_performance = compute_hotel_performance(raw_hotel_performance, all_seasonality_indices)
 
     # Push prepared unit performance data to S3
     destination = get_destination()
-    logger.info(
-        "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
-    )
 
-    utils.push_to_s3(hotel_performance, destination)
+    if save_filename is not None:
+        logger.info("Writing output datafile locally: %s", save_filename)
+        hotel_performance.to_csv(save_filename, index=False)
+
+    if upload_csv_to_s3:
+        logger.info(
+            "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
+        )
+        utils.push_to_s3(hotel_performance, destination)
+    else:
+        logger.warning("Skipping writing results to S3!")
 
 
 if __name__ == "__main__":

@@ -2,10 +2,11 @@ import copy
 import pandas as pd
 import pathlib
 import pytest
+import shutil
 from click.testing import CliRunner
 
 import python.iadb.hotel.compute_str_hotel_trailing_twelve_month_performance as str_hotel_performance
-from python.iadb import seasonality
+from python.iadb import seasonality, utils
 from python.iadb.constants import Constants
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -135,7 +136,7 @@ def test_compute_hotel_performance_raises_if_no_currency_listed_for_city(
         str_hotel_performance.compute_hotel_performance(fake_city_data, all_seasonality_indices)
 
 
-def test_end_to_end_with_one_city(
+def test_end_to_end(
     s3_connection,
     mocker,
     atlanta_001_str_hotel_data,
@@ -161,7 +162,7 @@ def test_end_to_end_with_one_city(
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
     runner = CliRunner()
-    result = runner.invoke(str_hotel_performance.main, catch_exceptions=False)
+    result = runner.invoke(str_hotel_performance.main)
     assert result.exit_code == 0
 
     # Data file is present and contents are what we expect
@@ -172,3 +173,130 @@ def test_end_to_end_with_one_city(
     )
     retrieved_df = pd.read_csv(retrieved_data["Body"], parse_dates=["reporting_month"])
     pd.testing.assert_frame_equal(retrieved_df, prepared_str_hotel_compset_performance)
+
+
+def test_end_to_end_without_writing_to_s3(
+    s3_connection,
+    mocker,
+    atlanta_001_str_hotel_data,
+    prepared_str_hotel_compset_performance,
+    seasonality_data,
+    test_bucket_name,
+):
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    s3_connection.create_bucket(Bucket=test_bucket_name)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    mocker.patch.object(utils, "push_to_s3")
+
+    runner = CliRunner()
+    result = runner.invoke(str_hotel_performance.main, ["--no-s3"], catch_exceptions=False)
+    assert result.exit_code == 0
+
+    utils.push_to_s3.assert_not_called()
+
+
+def test_end_to_end_save_local(
+    s3_connection,
+    mocker,
+    atlanta_001_str_hotel_data,
+    prepared_str_hotel_compset_performance,
+    seasonality_data,
+    test_bucket_name,
+    tmp_path,
+):
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    output_file_path = output_dir / "performance.csv"
+
+    s3_connection.create_bucket(Bucket=test_bucket_name)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    base_s3_key = str_hotel_performance.SmithTravelResearchHotelDataStore.base_s3_key
+    key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
+    test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
+    s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        str_hotel_performance.main,
+        ["--save-filename", str(output_file_path)],
+        catch_exceptions=False,
+    )
+    assert result.exit_code == 0
+
+    assert output_file_path.is_file()
+
+    written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month"])
+    pd.testing.assert_frame_equal(written_df, prepared_str_hotel_compset_performance)
+
+
+def test_end_to_end_read_from_local_files(
+    mocker,
+    atlanta_001_str_hotel_data,
+    prepared_str_hotel_compset_performance,
+    seasonality_data,
+    test_bucket_name,
+    tmp_path,
+):
+    mocker.patch.object(
+        seasonality,
+        "query_seasonality_indices",
+        return_value=seasonality_data,
+    )
+    mocker.patch.object(utils, "push_to_s3")
+
+    input_path = tmp_path / "input"
+    input_path.mkdir()
+    shutil.copy(
+        RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv",
+        input_path / "str_hotel_compset_performance.csv",
+    )
+    shutil.copy(
+        RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx",
+        input_path / "str_compset_hotel_listing.xlsx",
+    )
+
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    output_file_path = output_dir / "performance.csv"
+
+    runner = CliRunner()
+    result = runner.invoke(
+        str_hotel_performance.main,
+        ["--local-input-path", str(input_path), "--save-filename", str(output_file_path)],
+        catch_exceptions=False,
+    )
+    assert result.exit_code == 0
+
+    # Upload results to S3 is disabled when reading local files
+    utils.push_to_s3.assert_not_called()
+
+    # Ensure results are correct
+    assert output_file_path.is_file()
+
+    written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month"])
+    pd.testing.assert_frame_equal(written_df, prepared_str_hotel_compset_performance)
