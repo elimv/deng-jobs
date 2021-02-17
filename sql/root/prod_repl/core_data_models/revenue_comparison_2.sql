@@ -182,24 +182,24 @@ inquiry_to_scenarios AS (
 )
 
 select 
-    rc.inquiry_id, --1
-    inquiry_to_scenarios.cause, --2
-    booked_at, --3
-    updated_at, --4
-    city, --5
-    channel, --6
-    coalesce(tsp.total, 0.0) as ben_scheduled_total,--7
-    sum(rc.ben_total) as ben_total, sum(rc.ns_total), --8,9
-    rc.currency_code, --10
-    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd, --11
-    relocated, --12
-    extended --13
+    rc.inquiry_id,
+    inquiry_to_scenarios.cause as cause,
+    booked_at,
+    updated_at,
+    city,
+    channel,
+    coalesce(tsp.total, 0.0) as ben_scheduled_total,
+    sum(rc.ben_total) as ben_total, sum(rc.ns_total),
+    rc.currency_code as currency,
+    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd,
+    relocated,
+    extended
 from MERGE rc
-left join flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
+left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
 left join inquiry_to_scenarios on rc.inquiry_id = inquiry_to_scenarios.inquiryid
 left join total_scheduled_payments tsp on tsp.inquiry_id = inquiry_to_scenarios.inquiryid
 where rc.booked_at >= current_timestamp - interval '1 week'
 and rc.booked_at < current_timestamp - interval '24 hours' 
-group by 1, 2, 3, 4, 5, 6, 7, 10, fx.rate, 12, 13
+group by rc.inquiry_id, cause, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate, relocated, extended, cancelled, charges, refunds
 having abs_diff_usd > 0.02
 order by 11 desc
