@@ -176,7 +176,7 @@ SELECT
     round(sum(r.amount_local),4) as amount_local
 FROM prod_repl.core_data_models.fact_netsuite_hospitality_discount_adj r
 LEFT JOIN prod_repl.core_data_models.dim_unit u ON trim(r.internal_ref) = trim(u.internal_ref)
-LEFT JOIN accounting_period_rev_recognition a ON lower(trim(r.accounting_period)) = lower(trim(a.accounting_period))
+LEFT JOIN accounting_period_hospitality_disc_adj a ON lower(trim(r.accounting_period)) = lower(trim(a.accounting_period))
 GROUP BY 1,2,3,4,5
 )
 
