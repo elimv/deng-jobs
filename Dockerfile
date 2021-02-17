@@ -40,7 +40,7 @@ ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
 RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
 
 # Install python dependencies
-RUN poetry install --no-dev
+RUN poetry install --no-dev --no-root
 
 # Clean up
 RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
@@ -55,12 +55,17 @@ RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
     /usr/share/doc-base
 
 COPY . /app
-RUN chown -R $USERNAME $HOME /app
+# Now that we've copied our project we can install it
+RUN poetry install --no-dev
+
+RUN chown -R $USERNAME.$GROUP $HOME /app
 
 USER $USERNAME
 
 
 FROM base as test
+
+USER $USERNAME
 
 # Install development dependencies
 RUN poetry install
