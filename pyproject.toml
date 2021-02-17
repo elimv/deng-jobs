@@ -3,6 +3,7 @@ name = "deng-jobs"
 version = "0.1.0"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
+packages = [{ include = "python" }]
 
 [[tool.poetry.source]]
 name = "sonder"
