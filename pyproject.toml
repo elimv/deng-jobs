@@ -3,6 +3,7 @@ name = "deng-jobs"
 version = "0.1.0"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
+packages = [{ include = "python" }]
 
 [[tool.poetry.source]]
 name = "sonder"
@@ -35,6 +36,7 @@ pre-commit = "^2.10.0"
 mypy = "^0.800"
 black = "^20.8b1"
 isort = "^5.7.0"
+flake8 = "^3.8.4"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

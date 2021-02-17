@@ -29,6 +29,7 @@ jobs:
           command: |
             isort --check .
             black --check .
+            flake8 --exit-zero --statistics
       - run:
           name: Run tests
           working_directory: ~/project/deng-jobs

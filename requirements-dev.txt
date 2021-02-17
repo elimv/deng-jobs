@@ -1,8 +1,0 @@
-pytest
-pytest-coverage
-pytest-mock
-moto
-pre-commit
-mypy
-black
-isort
