@@ -12,7 +12,7 @@ delete_images:
 clean: delete_images delete_stopped_containers
 
 env-up:
-	docker build --build-arg GITHUB_TOKEN=$(GITHUB_TOKEN) -t deng-jobs:local .
+	docker build --build-arg POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng-jobs:local .
 	docker run -it --rm -v ${HOME}/.aws:/root/.aws --env-file .env -w /app deng-jobs:local /bin/bash
 
 init:
