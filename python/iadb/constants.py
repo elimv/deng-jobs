@@ -12,14 +12,14 @@ class Constants:
     airbnb_performance_base_s3_key = "investment_analyst_database/airbnb_forecasting"
     airbnb_performance_results_manifest_file_name = "airbnb-performance-results-manifest.json"
     airbnb_monthly_performance_results_manifest_s3_key = (
-        f"{airbnb_performance_base_s3_key}/" f"{airbnb_performance_results_manifest_file_name}"
+        f"{airbnb_performance_base_s3_key}/{airbnb_performance_results_manifest_file_name}"
     )
     airbnb_augmented_data_manifest_file_name = "augmented-airbnb-results-manifest.json"
     airbnb_augmented_data_manifest_s3_key = (
-        f"{airbnb_performance_base_s3_key}/" f"{airbnb_augmented_data_manifest_file_name}"
+        f"{airbnb_performance_base_s3_key}/{airbnb_augmented_data_manifest_file_name}"
     )
     airbnb_performance_augmented_with_features_s3_key = (
-        f"{airbnb_performance_base_s3_key}" "airbnb-performance-with-additional-features.csv"
+        f"{airbnb_performance_base_s3_key}/airbnb-performance-with-additional-features.csv"
     )
     str_hotel_performance_base_s3_key = (
         "investment_analyst_database/hotel_forecasting/smith_travel_research"

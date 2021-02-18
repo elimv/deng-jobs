@@ -228,8 +228,8 @@ def upload_results_to_s3(hotel_performance):
 
 
 def get_destination() -> S3Location:
-    """Get the location of the destination file from S3 (i.e. the unit-level performance data)
-    The destination is a CSV file of Sonder unit-level trailing twelve month performance.
+    """Get the location of the destination file in S3
+    The source is a CSV file of trailing twelve month hotel performance.
     """
     dest = utils.S3Location(
         bucket=os.environ["S3_BUCKET"],
