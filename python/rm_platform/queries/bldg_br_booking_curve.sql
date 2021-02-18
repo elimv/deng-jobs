@@ -1,6 +1,6 @@
 SELECT
-  10 as city,
-  'Austin' as city_id,
+  'Austin' as city,
+  10 as city_id,
   'AUS - HOBB11900' as building_ref,
   current_date as target_date,
   current_date as snapshot_date,
