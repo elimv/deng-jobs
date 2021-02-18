@@ -8,14 +8,16 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from functools import lru_cache
 from pathlib import Path
+from pydantic import BaseModel
 from typing import IO, Dict, Iterator, List, Optional, Union
 
 from python.iadb import seasonality, utils
 from python.iadb.constants import Constants
+from python.iadb.seasonality import select_seasonality_indices
 from python.iadb.utils import Lodging, S3Location, get_first_non_null_value
 
 HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting seasonality indices
-CITY_TO_CURRENCY_CSV_FILE = Path(__file__).parent / "city_currency_codes.json"
+MARKET_INFORMATION_JSON_FILE = Path(__file__).parent / "market_information.json"
 OUTPUT_COLUMNS = [
     "hotel_id",
     "compset_id",
@@ -52,6 +54,16 @@ OUTPUT_COLUMNS = [
     "compset_number_of_rooms",
     "data_source",
 ]
+
+
+class MarketInformation(BaseModel):
+    smith_travel_research_name: str
+    city: str
+    currency_code: str
+
+
+class MarketCatalog(BaseModel):
+    markets: List[MarketInformation]
 
 
 class SmithTravelResearchHotelDataStore:
@@ -196,7 +208,7 @@ class SmithTravelResearchCompsetData:
                 "Sample Props": "compset_number_of_hotels",
                 "Date": "reporting_month",
                 "SegmentName": "compset_id",
-                "Currency Code": "local_currency",
+                "Currency Code": "currency_code",
                 "Group Revenue": "compset_group_revenue_local",
                 "Contract Revenue": "compset_contract_revenue_local",
                 "Transient Revenue": "compset_transient_revenue_local",
@@ -216,7 +228,7 @@ class SmithTravelResearchCompsetData:
         hotel_listing_data = hotel_listing_data.copy(deep=True)
 
         date_columns = list(hotel_listing_data.filter(regex="^[0-9]{6}$", axis="columns").columns)
-        columns_to_drop = date_columns + ["PropAffDate", "PropOpenDate", "PropRooms"]
+        columns_to_drop = date_columns + ["PropAffDate", "PropOpenDate", "PropRooms", "PropCity"]
 
         hotel_listing_data.drop(
             columns=columns_to_drop,
@@ -230,11 +242,17 @@ class SmithTravelResearchCompsetData:
                 "CensusID": "hotel_id",
                 "PropName": "hotel_name",
                 "PropClass": "chain_scale",
-                "PropCity": "city",
                 "PropState": "state",
                 "PropZip": "postal_code",
             },
             inplace=True,
+        )
+
+        hotel_listing_data["city"] = hotel_listing_data["compset_id"].apply(
+            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).city
+        )
+        hotel_listing_data["local_currency"] = hotel_listing_data["compset_id"].apply(
+            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).currency_code
         )
         return hotel_listing_data
 
@@ -362,25 +380,21 @@ def _compute_hotel_ttm_performance(
 
 
 @lru_cache()
-def read_city_to_currency_mapping() -> Dict[str, str]:
-    with open(CITY_TO_CURRENCY_CSV_FILE, "r") as ff:
+def read_market_catalog() -> MarketCatalog:
+    with open(MARKET_INFORMATION_JSON_FILE, "r") as ff:
         data = json.load(ff)
-    city_to_currency = data["currencies"]
-    return city_to_currency
+    catalog = MarketCatalog(**data)
+    return catalog
 
 
-def get_currency_for_city(city: str) -> str:
-    city_to_currency = read_city_to_currency_mapping()
-    try:
-        currency = city_to_currency[city]
-    except KeyError as exc:
-        raise ValueError(f"No currency for city '{city}'") from exc
-    return currency
-
-
-def _clean_hotel_performance(hotel: Lodging) -> None:
-    hotel.performance["city"] = hotel.city
-    hotel.performance["local_currency"] = get_currency_for_city(hotel.city)
+@lru_cache()
+def get_market_info_by_name(market_name: str) -> MarketInformation:
+    catalog = read_market_catalog()
+    for market in catalog.markets:
+        if market.smith_travel_research_name == market_name:
+            return market
+    else:
+        raise ValueError(f"No information for market '{market_name}'")
 
 
 def _finalize_hotel_performance(performance_df) -> pd.DataFrame:

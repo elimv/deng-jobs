@@ -123,17 +123,10 @@ def test_compute_hotel_performance_fills_currency_for_city(
     pd.testing.assert_frame_equal(prepared_df, prepared_str_hotel_compset_performance)
 
 
-def test_compute_hotel_performance_raises_if_no_currency_listed_for_city(
-    atlanta_str_data, seasonality_data
-):
-    city = "Not-A-City"
-    fake_city_data = copy.deepcopy(atlanta_str_data)
-    fake_city_data._performance_df["city"] = city
-
-    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
-
-    with pytest.raises(ValueError, match=f"No currency for city '{city}'"):
-        str_hotel_performance.compute_hotel_performance(fake_city_data, all_seasonality_indices)
+def test_get_market_info_by_name_raises_if_no_information_for_market(atlanta_str_data):
+    market = "Not-A-City"
+    with pytest.raises(ValueError, match=f"No information for market '{market}'"):
+        str_hotel_performance.get_market_info_by_name(market)
 
 
 def test_end_to_end(
