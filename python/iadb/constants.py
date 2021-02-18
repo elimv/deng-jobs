@@ -22,7 +22,7 @@ class Constants:
         f"{airbnb_performance_base_s3_key}" "airbnb-performance-with-additional-features.csv"
     )
     str_hotel_performance_base_s3_key = (
-        "investment_analyst_database/hotel_performance/smith_travel_research"
+        "investment_analyst_database/hotel_forecasting/smith_travel_research"
     )
     str_hotel_performance_results_s3_key = (
         f"{str_hotel_performance_base_s3_key}/smith-travel-research-hotel-performance.csv"

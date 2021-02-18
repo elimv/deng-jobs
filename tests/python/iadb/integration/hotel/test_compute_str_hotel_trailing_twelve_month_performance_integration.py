@@ -168,7 +168,7 @@ def test_end_to_end(
     # Data file is present and contents are what we expect
     retrieved_data = s3_connection.get_object(
         Bucket=test_bucket_name,
-        Key="investment_analyst_database/hotel_performance/smith_travel_research/"
+        Key="investment_analyst_database/hotel_forecasting/smith_travel_research/"
         "smith-travel-research-hotel-performance.csv",
     )
     retrieved_df = pd.read_csv(retrieved_data["Body"], parse_dates=["reporting_month"])
