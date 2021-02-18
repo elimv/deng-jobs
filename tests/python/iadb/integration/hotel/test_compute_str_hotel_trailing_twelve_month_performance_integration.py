@@ -18,7 +18,8 @@ def prepared_str_hotel_compset_performance():
         RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_ttm_performance.csv"
     )
     prepared_compset_performance = pd.read_csv(
-        prepared_compset_performance_csv_file, parse_dates=["reporting_month"]
+        prepared_compset_performance_csv_file,
+        parse_dates=["reporting_month"],
     )
     return prepared_compset_performance
 
@@ -31,6 +32,7 @@ def atlanta_001_str_hotel_data():
         sep="\t",
         parse_dates=["Date"],
         date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
+        dtype={"Supply": "float64", "Demand": "float64", "Revenue": "float64"},
     )
     return str_hotel_data
 

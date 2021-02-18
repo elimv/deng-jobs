@@ -193,7 +193,6 @@ def test_str_hotel_data_from_data_store_only_considers_correctly_named_folders(
     [
         "{'error': 'this is not csv data, it is json'}",
         "SegmentName\tDate\tthis is missing columns",
-        "SegmentName\tDate\tSupply\tDemand\tRevenue\nAtlanta_001_STR\t202010\t100.5\t90\t1334",
         "SegmentName\tDate\tSupply\tDemand\tRevenue\nAtlanta_001_STR\tOct2020\t100\t90\t1334",
     ],
 )

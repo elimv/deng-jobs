@@ -139,6 +139,7 @@ class SmithTravelResearchCompsetData:
                 encoding="utf-8",
                 sep="\t",
                 parse_dates=["Date"],
+                dtype={"Supply": "float64", "Demand": "float64", "Revenue": "float64"},
                 date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
             )
             cls._validate_hotel_performance_data(hotel_performance_data)
@@ -170,9 +171,9 @@ class SmithTravelResearchCompsetData:
         for column_name, dtype in [
             ("SegmentName", "object"),
             ("Date", "datetime64[ns]"),
-            ("Supply", "int64"),
-            ("Demand", "int64"),
-            ("Revenue", "int64"),
+            ("Supply", "float64"),
+            ("Demand", "float64"),
+            ("Revenue", "float64"),
         ]:
             if dtypes.get(column_name, None) != dtype:
                 raise ValueError(
