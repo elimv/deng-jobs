@@ -259,16 +259,13 @@ class SmithTravelResearchCompsetData:
 
 
 def _compute_hotel_ttm_performance(
-    hotel: Lodging, all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]]
+    hotel: Lodging, seasonality_indices: Dict[int, float]
 ) -> pd.DataFrame:
     performance_df = hotel.performance
     performance_df.set_index(["hotel_id", "reporting_month"], inplace=True)
 
-    seasonality_index_by_month = seasonality.select_seasonality_indices(
-        all_seasonality_indices, city=hotel.city, bedroom_count=HOTEL_BEDROOM_COUNT
-    )
     performance_df["seasonality_index"] = seasonality.get_seasonality_indices(
-        performance_df, seasonality_index_by_month, index_level_name="reporting_month"
+        performance_df, seasonality_indices, index_level_name="reporting_month"
     )
     performance_df["compset_fully_adjusted_revenue_local"] = (
         performance_df["compset_unadjusted_revenue_local"] / performance_df["seasonality_index"]
@@ -412,10 +409,25 @@ def compute_hotel_performance(
 
     all_hotels = []
     for hotel in hotel_data.hotels():
-        _clean_hotel_performance(hotel)
+        try:
+            seasonality_index_by_month = select_seasonality_indices(
+                all_seasonality_indices,
+                city=hotel.city,
+                bedroom_count=HOTEL_BEDROOM_COUNT,
+            )
+        except ValueError:
+            # Skip units for which there are no seasonality indices
+            logger.warning(
+                "Skipping hotel (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
+                hotel.id,
+                hotel.city,
+                HOTEL_BEDROOM_COUNT,
+            )
+            continue
         ttm_compset_performance = _compute_hotel_ttm_performance(
-            hotel, all_seasonality_indices=all_seasonality_indices
+            hotel, seasonality_indices=seasonality_index_by_month
         )
+
         all_hotels.append(ttm_compset_performance)
     ttm_performance = pd.concat(all_hotels).reset_index()
     finalized_ttm_performance = _finalize_hotel_performance(ttm_performance)
