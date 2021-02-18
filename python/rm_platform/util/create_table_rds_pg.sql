@@ -1166,3 +1166,14 @@ create table rm_platform.price_guardrails
     price_min       numeric(38,0),
     price_max       numeric(38,0)
 );
+
+create table rm_platform.bldg_br_booking_curve
+(
+    city	text,
+    city_id	numeric(38,0),
+    building_ref text,
+    target_date	date,
+    snapshot_date	date,
+    br_count	text,
+    booking_pct	numeric
+);
