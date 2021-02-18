@@ -6,7 +6,9 @@
 }}
 with stage_actual_calculation as 
 (
-select distinct dsd.onboarding_id,flatbook_id,flatbook_table,current_step
+select distinct dsd.onboarding_id,flatbook_id,flatbook_table,current_step,
+
+max(dsd.Confidence) as LC_DATE_STATUS
 --Triage Step
 , to_date(min(case when dsd.step = 'Triage' and dsd.state = 'idle' then dsd.started_at else null end)) as Triage_idle_started_at --Get triage request date
 --Design Step
@@ -36,10 +38,10 @@ Case when Triage_idle_started_at is not null then Triage_idle_started_at
       else DATEADD(DAY,-a.lead_time,u.availability_start_date::date)
       end as predicted_triage_request,
 Case when Triage_idle_started_at is not null then 'Triage Requested'
-else 'Triage not Requested'
-end as triage_request_status
+      else 'Triage not Requested'
+      end as triage_request_status
 ,Case when u.bookable_at <= current_date then  GREATEST(datediff('day',availability_start_date,bookable_at),0) 
-else null end as Actual_Burn_days
+      else null end as Actual_Burn_days
 ,Case  when Move_In_active_started_at::date is not null then Move_In_active_started_at::date
       when Ordering_idle_started_at::date is not null and Ordering_idle_started_at::date + a.shipping < current_date then current_date+7
       when Ordering_idle_started_at::date is not null and Ordering_idle_started_at::date + a.shipping >= current_date then Ordering_idle_started_at::date + a.shipping
@@ -53,6 +55,7 @@ else null end as Actual_Burn_days
       end as predicted_guest_bookable_date_stage
 ,Case when Override_MOVE_IN_DATE is not null and MOVE_IN_ACTIVE_STARTED_AT is null then Override_MOVE_IN_DATE
       else COALESCE(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT) end as predicted_move_in_date
+      ,COALESCE(Override_availability_start_date,availability_start_date ) as Override_availability_start_date_stage
 ,datediff(days,Coalesce(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT),COALESCE(Override_GUEST_READY_DATE,u.final_guest_ready_date) ) as PREDICTED_GUEST_READY_TIME
       from {{ref('dim_onboarding')}} u
       join  {{source('dashboards', 'onboarding_assumptions')}} a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
@@ -65,6 +68,16 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
 ,Move_In_active_started_at,Triage_idle_started_at,availability_start_date
 ---Predicted dates
 ,Coalesce(Override_availability_start_date,availability_start_date) as Predicted_availability_start_date
+,case when LC_DATE_STATUS = 'Final' or life_status= 'complete' or (bookable_at <= current_date and availability_start_date <=current_date ) then  Override_availability_start_date_stage 
+      when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) < 90 then dateadd(day,30,Override_availability_start_date_stage)
+      when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,60,Override_availability_start_date_stage)
+      when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,60,Override_availability_start_date_stage)
+      when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) < 90 then dateadd(day,90,Override_availability_start_date_stage)
+      when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,120,Override_availability_start_date_stage)
+      when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,160,Override_availability_start_date_stage)
+      else Override_availability_start_date_stage end as FPA_Predicted_availability_start_date
+,LC_DATE_STATUS,DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) as datedif,Override_availability_start_date,Override_availability_start_date_stage 
+-- ,coalesce(Override_MOVE_IN_DATE,predicted_move_in_date_stage) as ADJUSTMENT_MOVE_IN
 , case when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
     when Actual_Burn_days is null and  greatest(Predicted_availability_start_date,Override_guest_bookable_date) is not null then greatest(Predicted_availability_start_date,Override_guest_bookable_date)
     when  Override_availability_start_date is not null and Override_guest_bookable_date < Override_availability_start_date then Predicted_availability_start_date 
@@ -78,15 +91,16 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
 ,(availability_start_date - sign_date::date) as Actual_Signed_Lead_Time
 ,(availability_start_date - Triage_idle_started_at::date) as Actual_Onboarding_Lead_Time
 ,case when  Actual_Burn_days is not null and  (availability_start_date !=override_availability_start_date) and datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT) <0 then 0 
-when Actual_Burn_days is not null and (availability_start_date!=override_availability_start_date) then datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT)
-when Actual_Burn_days is not null then Actual_Burn_days
-when  Predicted_availability_start_date > PREDICTED_GUEST_BOOKABLE_DATE then 0
-else datediff(days , Predicted_availability_start_date,PREDICTED_GUEST_BOOKABLE_DATE) end as Predicted_BURN_DAYS
+      when Actual_Burn_days is not null and (availability_start_date!=override_availability_start_date) then datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT)
+      when Actual_Burn_days is not null then Actual_Burn_days
+      when  Predicted_availability_start_date > PREDICTED_GUEST_BOOKABLE_DATE then 0
+      else datediff(days , Predicted_availability_start_date,PREDICTED_GUEST_BOOKABLE_DATE) end as Predicted_BURN_DAYS
 ,PREDICTED_GUEST_READY_TIME
 ---status
 ,case when  PREDICTED_GUEST_BOOKABLE_DATE > CURRENT_DATE and Predicted_availability_start_date <= CURRENT_DATE THEN 'Behind' 
-when PREDICTED_GUEST_BOOKABLE_DATE  > Predicted_availability_start_date and Predicted_availability_start_date > CURRENT_DATE then 'At Risk' 
-when  PREDICTED_GUEST_BOOKABLE_DATE <= CURRENT_DATE then 'Complete' ELSE 'On Track' END as Progress_Status	
+      when PREDICTED_GUEST_BOOKABLE_DATE  > Predicted_availability_start_date and Predicted_availability_start_date > CURRENT_DATE then 'At Risk' 
+      when  PREDICTED_GUEST_BOOKABLE_DATE <= CURRENT_DATE then 'Complete' 
+      else 'On Track' END as Progress_Status	
 ,Case when Ordering_idle_started_at is null then 'Not Complete' else 'Complete' end as Design_status
 ,Case when bookable_at <= current_date and availability_start_date <=current_date then 'Live'
       when life_status = 'complete' then 'Guest Ready'
