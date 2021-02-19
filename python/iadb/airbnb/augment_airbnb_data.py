@@ -17,13 +17,13 @@ from python.iadb.airbnb import (
 )
 from python.iadb.augment import get_dataframe_from_database
 from python.iadb.constants import Constants
+from python.iadb.data_loader import load_dataframe_from_file, load_dataframe_from_s3
 from python.iadb.utils import (
     S3Location,
     extract_columns,
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
     load_configurations,
-    pull_from_s3,
 )
 
 CONFIGURATION_PATH = Path(__file__).parent / "augment_airbnb_data_configurations.yaml"
@@ -47,36 +47,12 @@ def read_city_performance_dataframe(
     if local_input_path:
         # Read from local file
         input_filename = Path(local_input_path) / city_info["job_run"] / city_info["file_name"]
-        properties_df = _get_dataframe_from_file(input_filename)
+        properties_df = load_dataframe_from_file(input_filename)
     else:
         # Read from S3
         source = get_city_performance_location(city_info["city"], city_info["job_run"])
-        properties_df = _get_dataframe_from_s3(source)
+        properties_df = load_dataframe_from_s3(source)
     return properties_df
-
-
-def _get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
-    """Read CSV data from file and convert columns appropriately.
-
-    :param input_filename: Path to the CSV file to read
-    :return: A pandas dataframe
-    """
-    logger.info("Reading local data file: %s", input_filename)
-    building_df = pd.read_csv(input_filename, parse_dates=["reporting_month"])
-    return building_df
-
-
-def _get_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
-    """Pull CSV data from S3 and convert columns appropriately.
-
-    :param source: S3 location (bucket and key) of the source file
-    :return: A pandas dataframe
-    """
-    logger.info("Reading remote data file from S3: bucket=%s; key=%s", source.bucket, source.key)
-    building_df = pull_from_s3(source)
-
-    building_df["report_date"] = pd.to_datetime(building_df["reporting_month"])
-    return building_df
 
 
 def augment_airbnb_data_for_city(
