@@ -1169,11 +1169,12 @@ create table rm_platform.price_guardrails
 
 create table rm_platform.bldg_br_booking_curve
 (
-    city	text,
-    city_id	numeric(38,0),
-    building_ref text,
-    target_date	date,
+    city	        text,
+    city_id	        numeric(38,0),
+    building_id     numeric(38,0),
+    building_ref    text,
+    target_date	    date,
     snapshot_date	date,
-    br_count	text,
-    booking_pct	numeric
+    br_count	    text,
+    booking_pct	    numeric
 );
