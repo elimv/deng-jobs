@@ -23,7 +23,8 @@ SELECT
     timezone,
     inquiry_level,
     row_number() over (partition by parent_inquiry_id, inquiry_id, table_source order by inquiry_level asc, updated_at asc) as rn
-FROM prod_repl.core_data_models.fact_booking_activity
+FROM {{ref('fact_booking_activity')}}
+--prod_repl.core_data_models.fact_booking_activity
 ),
 
 -- get fact_revenue columns for above inquiries
@@ -47,7 +48,8 @@ SELECT
     b.length_of_stay,
     b.days_before_arrival,
     r.flag
-FROM prod_repl.core_data_models.fact_revenue_booking_activity r
+FROM {{ref('fact_revenue_booking_activity')}} r
+--prod_repl.core_data_models.fact_revenue_booking_activity
 LEFT JOIN fact_booking_activity b
     ON r.inquiry_id = b.inquiry_id and
         r.parent_inquiry_id = b.parent_inquiry_id and
@@ -85,7 +87,8 @@ SELECT
     create_dt as invoice_dt,
     update_dt as update_dt,
     case when create_dt = update_dt then 'N' else 'Y' end invoice_updated
-FROM prod_repl.core_data_models.fact_netsuite_invoices i
+FROM {{source('netsuite_modeled','fact_invoice')}}
+--prod_repl.netsuite_modeled.fact_invoice
 GROUP BY 1,3,4,5,6
 ),
 
@@ -98,7 +101,8 @@ FROM (
         checkout_dt, create_dt, update_dt,
         row_number() over (partition by inquiry_id, checkin_dt,
                 checkout_dt, create_dt order by update_dt) as count_activity
-    FROM prod_repl.core_data_models.fact_netsuite_invoices
+    FROM {{source('netsuite_modeled','fact_invoice')}}
+    --prod_repl.netsuite_modeled.fact_invoice
      )
 WHERE count_activity = 1
 ),
@@ -130,7 +134,8 @@ SELECT distinct
     --, to_number(trim(split_part(trim(accounting_period), ' ',2))) as year
     , to_date(trim(split_part(trim(accounting_period), ' ',2))||'-'||
         case when length(m.month) = 1 then '0'||to_char(m.month) else to_char(m.month) end||'-01') as month_start_dt
-FROM prod_repl.core_data_models.fact_netsuite_revenue_recognition r
+FROM {{source('netsuite_modeled','fact_revenue_recognition')}} r
+--prod_repl.netsuite_modeled.fact_revenue_recognition
 LEFT JOIN (
            SELECT month, month_name
            FROM prod_repl.core_data_models.dim_date
@@ -146,7 +151,8 @@ SELECT
     r.currency_code,
     round(sum(r.amount),4) as amount,
     round(sum(r.amount_local),4) as amount_local
-FROM prod_repl.core_data_models.fact_netsuite_revenue_recognition r
+FROM {{source('netsuite_modeled','fact_revenue_recognition')}} r
+--prod_repl.netsuite_modeled.fact_revenue_recognition
 LEFT JOIN prod_repl.core_data_models.dim_unit u ON trim(r.internal_ref) = trim(u.internal_ref)
 LEFT JOIN accounting_period_rev_recognition a ON lower(trim(r.accounting_period)) = lower(trim(a.accounting_period))
 GROUP BY 1,2,3,4,5
@@ -158,7 +164,8 @@ SELECT distinct
     trim(h.accounting_period) as accounting_period,
     to_date(trim(split_part(trim(h.accounting_period), ' ',2))||'-'||
         case when length(m.month) = 1 then '0'||to_char(m.month) else to_char(m.month) end||'-01') as month_start_dt
-FROM prod_repl.core_data_models.fact_netsuite_hospitality_discount_adj h
+FROM {{source('netsuite_modeled','fact_hospitality_discount_adj')}} h
+--prod_repl.netsuite_modeled.fact_hospitality_discount_adj
 LEFT JOIN (
            SELECT month, month_name
            FROM prod_repl.core_data_models.dim_date
@@ -174,7 +181,8 @@ SELECT
     r.currency_code,
     round(sum(r.amount),4) as amount,
     round(sum(r.amount_local),4) as amount_local
-FROM prod_repl.core_data_models.fact_netsuite_hospitality_discount_adj r
+FROM {{source('netsuite_modeled','fact_hospitality_discount_adj')}} r
+--prod_repl.netsuite_modeled.fact_hospitality_discount_adj
 LEFT JOIN prod_repl.core_data_models.dim_unit u ON trim(r.internal_ref) = trim(u.internal_ref)
 LEFT JOIN accounting_period_hospitality_disc_adj a ON lower(trim(r.accounting_period)) = lower(trim(a.accounting_period))
 GROUP BY 1,2,3,4,5

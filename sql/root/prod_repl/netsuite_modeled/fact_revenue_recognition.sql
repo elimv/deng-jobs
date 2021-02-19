@@ -1,9 +1,4 @@
-{{
-    config(
-        materialized="table",
-        schema = "staging"
-    )
-}}
+{{config(materialized="table")}}
 
 
 WITH accounting_period AS 

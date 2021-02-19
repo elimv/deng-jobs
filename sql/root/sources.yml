@@ -120,6 +120,9 @@ sources:
       identifier: false
     tables:
       - name: fact_lease_inquiries
+      - name: fact_invoice
+      - name: fact_revenue_recognition
+      - name: fact_hospitality_discount_adj
 
   - name: flatbook
     database: "{{ var('db_name', 'prod_repl') }}"
