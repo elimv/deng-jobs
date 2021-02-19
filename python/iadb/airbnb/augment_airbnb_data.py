@@ -15,12 +15,11 @@ from python.iadb.airbnb import (
     get_city_performance_location,
     read_json_from_s3,
 )
-from python.iadb.augment import get_dataframe_from_database
+from python.iadb.augment import augment_dataframe
 from python.iadb.constants import Constants
 from python.iadb.data_loader import load_dataframe_from_file, load_dataframe_from_s3
 from python.iadb.utils import (
     S3Location,
-    extract_columns,
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
     load_configurations,
@@ -61,31 +60,18 @@ def augment_airbnb_data_for_city(
     """Given a pandas dataframe of Sonder building information, augment it with
         additional data, as specified in the configurations provided.
 
-    :param properties_df: A dataframe of airbnb property performance for a given city that should be augmented
+    :param properties_df: A dataframe of airbnb property performance for a given
+        city that should be augmented
     :param configurations: Configurations specifying what data should be used to
         augment the input data and how to present the output data
     :param city: Name of the city for which to augment airbnb data
     :return: An augmented, cleaned pandas dataframe
     """
     logger.info("Augmenting Airbnb Data for city: %s", city)
-    augmented_df = properties_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
-        for additional_data_source in configurations["additional_data_sources"]:
-            logger.info("Augmenting with '%s' data", additional_data_source["name"])
-            additional_data = get_dataframe_from_database(
-                sonder_snowflake=sonder_snowflake,
-                query_name=additional_data_source["query_name"],
-                city=city,
-            )
-            columns = extract_columns(
-                augmented_df,
-                additional_data,
-                columns_to_include=additional_data_source["columns_to_include"],
-                join_on=additional_data_source["join_on"],
-            )
-            augmented_df = augmented_df.join(columns)
+        augmented_df = augment_dataframe(properties_df, configurations, sonder_snowflake, city=city)
     finally:
         sonder_snowflake.close()
 
@@ -190,8 +176,9 @@ def _push_augmented_airbnb_city_performance_to_s3(
     "--local-input-path",
     default=None,
     type=click.Path(readable=True, file_okay=False),
-    help="Read airbnb property performance from CSV files locally from sub-directories of the provided path. "
-    "Note: Doing this will automatically set the `--no-s3` flag. (Default: read CSV files from S3)",
+    help="Read airbnb property performance from CSV files locally from sub-directories "
+    "of the provided path. Note: Doing this will automatically set the `--no-s3` flag. "
+    "(Default: read CSV files from S3)",
 )
 @click.option(
     "--base-output-path",
