@@ -15,7 +15,7 @@ def get_source_s3_uri() -> ParseResult:
     return urlparse(raw_uri)
 
 
-def get_s3_contents_diff(
+def get_new_s3_files_to_transfer(
     s3_hook: S3Hook, source_s3_uri: ParseResult, target_s3_uri: ParseResult
 ) -> List[str]:
 
@@ -23,7 +23,7 @@ def get_s3_contents_diff(
     # higher level directory but files sit in the target under a directory
     source_keys = s3_hook.list_keys(bucket_name=source_s3_uri.netloc, prefix=source_s3_uri.path)
     target_keys = s3_hook.list_keys(bucket_name=target_s3_uri.netloc, prefix=source_s3_uri.path)
-    target_keys = [target_key.split("/")[-1] for target_key in target_keys]
+    target_keys = [os.path.basename(target_key) for target_key in target_keys]
 
     source_keys_set = set(source_keys)
     target_keys_set = set(target_keys)
@@ -58,7 +58,7 @@ def main():
     source_uri = get_source_s3_uri()
     target_uri = get_target_s3_uri()
 
-    new_files = get_s3_contents_diff(
+    new_files = get_new_s3_files_to_transfer(
         s3_hook=s3_hook, source_s3_uri=source_uri, target_s3_uri=target_uri
     )
 

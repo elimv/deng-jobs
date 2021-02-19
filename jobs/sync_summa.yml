@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: sync_summa
+    dag_name: sync_summa_events_to_s3_datalake
     scheduler_interval: '*/15 * * * *' # run every 15 minutes
     description: "syncs our datalake with summa event dump"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
