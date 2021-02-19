@@ -152,7 +152,7 @@ SELECT DISTINCT
 ,NULL AS  promotion_code
 ,'||' AS  record_end
 ,to_date('{{ var("run_date") }}','YYYYMMDD') AS snapshot_date
-FROM inquiry_details 
+FROM inquiry_details f
 LEFT JOIN hotelnet_booking hnb ON hnb.inquiry_id = f.parent_inquiry_id --change this to inner join
 LEFT JOIN flatbook_inquiries i ON hnb.inquiry_id = i.id
 LEFT JOIN channel_commission_percentage c ON c.internal_id = i.internal_rate_id
