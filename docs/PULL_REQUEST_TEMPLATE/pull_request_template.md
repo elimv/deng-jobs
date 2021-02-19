@@ -9,10 +9,10 @@
 - [ ] README file is up-to-date
 - [ ] In-code documentation (comments, doctrings, etc)
 - [ ] Update [sonder.help](https://sonder.help/en/Engineering/data/documentation) wiki
-- [ ] Update the Data Engineering team's [On-Call runbook](https://sonder.help/en/concierge/oncall/runbook)
+- [ ] Update the Data Engineering team's [On-Call runbook](https://sonder.help/en/Engineering/Data/docs/oncall)
 
 **Code**
-- [ ] Nicely formatted
+- [ ] Readable and easy to follow
 - [ ] Descriptive variable names
 
 **Tests**
