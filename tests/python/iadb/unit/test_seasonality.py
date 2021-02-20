@@ -33,7 +33,7 @@ def test_select_seasonality_indices_will_raise_error_if_no_seasonality_indices_a
     all_seasonality_indices,
 ):
     with pytest.raises(
-        ValueError, match="^No seasonality indices found for city='boston', bedroom_count=5;"
+        ValueError, match="^No seasonality indices found for city='boston', bedroom_count=5"
     ):
         select_seasonality_indices(all_seasonality_indices, city="boston", bedroom_count=5)
 

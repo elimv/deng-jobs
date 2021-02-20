@@ -8,7 +8,7 @@ import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from textwrap import indent
-from typing import Any, Dict, List, NamedTuple, Optional, Tuple
+from typing import IO, Any, Dict, List, NamedTuple, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
@@ -202,9 +202,17 @@ def s3_connection(monkeypatch, test_bucket_name):
             csv_string = prepared_data.to_csv(index=False)
             _put_string_to_s3(csv_string, bucket=bucket, key=key)
 
+        def _put_file_to_s3(fileobj: IO, *, bucket: str, key: str) -> None:
+            s3.put_object(Body=fileobj.read(), Bucket=bucket, Key=key)
+
+        def _put_file_path_to_s3(path: str, *, bucket: str, key: str) -> None:
+            s3.upload_file(path, Bucket=bucket, Key=key)
+
         # Bind method to s3 as a convenience
         s3.put_dataframe_to_s3_as_csv = _put_dataframe_csv_to_s3
         s3.put_string_to_s3 = _put_string_to_s3
+        s3.put_file_to_s3 = _put_file_to_s3
+        s3.put_file_path_to_s3 = _put_file_path_to_s3
 
         yield s3
 

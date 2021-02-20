@@ -3,9 +3,9 @@ import pandas as pd
 import pytest
 
 from python.iadb.airbnb.compute_airbnb_trailing_twelve_month_performance import (
-    Property,
     iterate_over_properties,
 )
+from python.iadb.utils import Lodging
 
 
 @pytest.fixture
@@ -55,7 +55,7 @@ def test_iterate_over_properties_yields_property_objects(incomplete_bedroom_coun
         iterate_over_properties(incomplete_bedroom_count_airbnb_data), expected_bedroom_counts
     ):
         count += 1
-        assert isinstance(airbnb_property, Property)
+        assert isinstance(airbnb_property, Lodging)
         assert airbnb_property.bedroom_count == expected_bedroom_count
     assert count == 2
 
@@ -71,7 +71,7 @@ def test_iterate_over_properties_skips_properties_without_bedroom_count(
         expected_bedroom_counts,
     ):
         count += 1
-        assert isinstance(airbnb_property, Property)
+        assert isinstance(airbnb_property, Lodging)
         assert airbnb_property.bedroom_count == expected_bedroom_count
     assert count == 1
 

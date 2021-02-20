@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import datetime
 import io
 import os
@@ -15,14 +17,14 @@ class S3Location(NamedTuple):
     key: str
 
 
-def pull_from_s3(source: S3Location) -> pd.DataFrame:
+def pull_from_s3(source: S3Location, **kwargs) -> pd.DataFrame:
     buffer = io.BytesIO()
     s3 = S3Hook()
     s3.download_file(bucket_name=source.bucket, key=source.key, download_file=buffer)
 
     # Rewind the buffer and read the contents
     buffer.seek(0)
-    df = pd.read_csv(buffer, encoding="utf-8")
+    df = pd.read_csv(buffer, encoding="utf-8", **kwargs)
     return df
 
 
@@ -131,7 +133,6 @@ def trailing_twelve_month(
     output_dtype = series.dtype
     _resampled_ttm = _resampled.rolling(**window_params).sum()
     series_ttm = _resampled_ttm.reindex(series.index, level=index_level_name)
-    series_ttm[series.isna()] = None
     return series_ttm.astype(output_dtype)
 
 
@@ -181,3 +182,31 @@ def extract_columns(
     # Set index to be same as building_df, so rows can be correctly aligned by pandas
     extracted_columns_df.index = building_df.index
     return extracted_columns_df
+
+
+def get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
+    """Find and return the first non-null value in Pandas data frame column
+
+    :param df: A Pandas data frame
+    :param column_name: The name of the data frame to find a value from
+    :returns: The first non-null value from the specified data frame column
+    """
+    non_null_values = df[column_name].dropna()
+    if non_null_values.empty:
+        raise ValueError(
+            f"Could not get first non-null value from dataframe for column '{column_name}'! "
+            f"No non-null values."
+        )
+    return non_null_values.iloc[0]
+
+
+@dataclass
+class Lodging:
+    """A generic data class to represent a place where a guest can stay.
+    This can be be a Sonder unit, Airbnb property, or a hotel/hotel compset.
+    """
+
+    id: str
+    city: str
+    performance: pd.DataFrame
+    bedroom_count: Optional[int] = None
