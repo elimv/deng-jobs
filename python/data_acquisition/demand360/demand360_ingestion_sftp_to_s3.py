@@ -1,6 +1,4 @@
 import fnmatch
-import json
-from dengbase import table_schema
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sftp_hook import SFTPHook
 from dengbase.ssh_hook import SSHHook
@@ -13,7 +11,7 @@ remote_host = "sftp.travelclick.com"
 username = os.getenv("D360_SFTP_USER")
 password = os.getenv("D360_SFTP_PASSWORD")
 remote_dir = "/Demand/data/"
-local_dir = "/var/src/deng-jobs/"
+local_dir = "/home/sonder/deng-jobs/"
 archive_dir = "/Demand/data/archived/"
 
 s3_hook = S3Hook()
@@ -37,7 +35,7 @@ def derive_filename_category(file_name):
 
 def load_files_to_s3(dir):
     category = dir.split("/")[4]
-    if exists(dir) == True:
+    if exists(dir) is True:
         files = [f for f in listdir(dir) if isfile(join(dir, f))]
         unique_files = list(set(files))
         for file_name in unique_files:
@@ -78,7 +76,7 @@ def load_files_to_s3(dir):
         print("No new files to process...")
 
 
-##########################################--- get files from sftp host ---####################################
+# get files from sftp host
 ssh_hook = SSHHook(remote_host=remote_host, username=username, password=password)
 sftp_hook = SFTPHook(ssh_hook=ssh_hook)
 
@@ -101,23 +99,21 @@ print(
     + local_dir
 )
 
-##########################################--- get files from sftp host ---#####################################
-
-########################################-- load files to s3 --####################################
+# load files to s3
 file_category = [
-    {"category": "capacity", "local_dir": "/var/src/deng-jobs/capacity/"},
-    {"category": "compset", "local_dir": "/var/src/deng-jobs/compset/"},
-    {"category": "file_group", "local_dir": "/var/src/deng-jobs/file_group/"},
-    {"category": "file_group_h", "local_dir": "/var/src/deng-jobs/file_group_h/"},
-    {"category": "standard", "local_dir": "/var/src/deng-jobs/standard/"},
-    {"category": "standard_h", "local_dir": "/var/src/deng-jobs/standard_h/"},
+    {"category": "capacity", "local_dir": "/home/sonder/deng-jobs/capacity/"},
+    {"category": "compset", "local_dir": "/home/sonder/deng-jobs/compset/"},
+    {"category": "file_group", "local_dir": "/home/sonder/deng-jobs/file_group/"},
+    {"category": "file_group_h", "local_dir": "/home/sonder/deng-jobs/file_group_h/"},
+    {"category": "standard", "local_dir": "/home/sonder/deng-jobs/standard/"},
+    {"category": "standard_h", "local_dir": "/home/sonder/deng-jobs/standard_h/"},
 ]
 
 for entry in file_category:
     category = entry["category"]
     loc_dir = entry["local_dir"]
     load_files_to_s3(loc_dir)
-########################################-- load files to s3  --####################################
+
 
 print(
     "All Files in sftp host "
