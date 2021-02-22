@@ -168,16 +168,17 @@ group by 1),
   ,lag(fia.check_in_dt) over (partition by parent_inquiry_id order by unit_id) as relo_checkin
   ,lag(fia.check_out_dt) over (partition by parent_inquiry_id order by unit_id) as relo_checkout
    ,lag(unit_id) over (partition by parent_inquiry_id order by unit_id) as relo_unit
+   ,case 
+   when fia.check_in_dt = relo_checkin and fia.check_out_dt = relo_checkout then '(C8) Inter-Stay Relocation Errors - Split Party'
+   else '(C9) Inter-Stay Relocation Errors - Split Stay' end as ss_type
   from PROD_REPL.CORE_DATA_MODELS.FACT_INQUIRY_ADJUSTMENT fia
   join PROD_REPL.CORE_DATA_MODELS.FACT_INQUIRY i on fia.inquiry_id = i.inquiry_id and fia.table_source = i.table_source
   where fia.state = 'booked'
   and fia.table_source = 'inquiries'
   order by parent_inquiry_id desc)
   where relo_inquiry is not null
-  and check_in_dt = relo_checkin
-  and check_out_dt = relo_checkout
-  and parent_inquiry_id <> inquiry_id
-  and parent_inquiry_id <> relo_inquiry),
+  and parent_inquiry_id <> inquiry_id 
+   and parent_inquiry_id <> relo_inquiry),
 
     ns_date_errors as(
   select distinct try_to_numeric(coalesce(t.BEN_inquiry_number, t.sonder_id)) as inquiry_id, t.start_date, min(tl.start_date_line) as start_date_line from
@@ -204,10 +205,10 @@ join PROD_REPL.FLATBOOK_PUBLIC.REVENUE_RECEIVABLE_INVOICES rri on rri.subject_id
 join PROD_REPL.FLATBOOK_PUBLIC.REVENUE_LINE_ITEMS rli on rri.id = rli.invoice_id
 where
 --   i.booked_at > '2020-10-01'
---	and i.id in ('1257844','1258737', '1093390')
+--  and i.id in ('1257844','1258737', '1093390')
     rri.state = 'paid'
-	and rri.created_at = (
-	           select min(rri2.created_at)
+  and rri.created_at = (
+             select min(rri2.created_at)
                 from PROD_REPL.FLATBOOK_PUBLIC.REVENUE_RECEIVABLE_INVOICES rri2
                 where rri2.subject_id = i.id and rri2.state = 'paid')
 group by i.id, rri.id ) as res
@@ -321,13 +322,14 @@ select
     ,CASE WHEN
     abs(round(coalesce(NSI.ben_total_usd, BEN.BEN_Total_USD)-coalesce(NSI.NS_Total_USD,0),2)) < 3.1
   and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
-    WHEN ssr.inquiry_id is not null then '(C8) Inter-Stay Relocation Errors - Split Stay'
+    WHEN ssr.inquiry_id is not null then ssr.ss_type
     WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and rr.reason_details ilike '%double%' then '(C3) Pre-Stay Relocation Errors - Double Booking'
     WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt = fia.final_check_in_dt and rr.source_type = 'sonder' then '(C5) Pre-Stay Relocation Errors - Sonder Initiated'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt = fia.final_check_in_dt then '(C4) Pre-Stay Relocation Errors - Guest Initiated'
+    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt = fia.final_check_in_dt then '(C4) Pre-Stay Relocation Errors - Initiation UnKnown'
     WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt <> fia.final_check_in_dt and rr.source_type = 'sonder' then '(C7) Inter-Stay Relocation Errors - Sonder Initiated'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt <> fia.final_check_in_dt then '(C6) Inter-Stay Relocation Errors - Guest Initiated'
+    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt <> fia.final_check_in_dt then '(C6) Inter-Stay Relocation Errors - Initiation UnKnown'
     WHEN mr.inquiry_id is not null then '(C1) Manual Bookings: Manual relocation'
+    WHEN a.auditable_id is not null then '(B1) Booking Manually set to "booked" '
     WHEN nde.inquiry_id is not null then '(E2) Wrong Dates in NetSuite and Revenue Recognition for Incorrect Period'
     WHEN BM.source_inquiry_id is not null then '(E1) Date Alteration Not Processed Correctly'
     WHEN api.inquiry_id is not null then '(M2) NetSuite Integration Error'
@@ -335,7 +337,6 @@ select
     WHEN biq.inquiry_id is not null then '(A2) Manual charge other than original quote charge'
     WHEN NSI.inquiry_id is null then '(M1) Paid inquiry missing Invoice'
     WHEN p.inquiry_id is not null and i.state = 'dead' then '(F1) Payments in Stripe/NetSuite Against Dead Parent Inquiry'
-    WHEN a.auditable_id is not null then '(B1) Booking Manually set to "booked" '
     WHEN i.state = 'dead' then '(H1) Cancellation Not Processed Correctly'
     ELSE 'no errors'
     end as scenario
