@@ -33,8 +33,8 @@ bc_weights as (
 SELECT
   c.city,
   c.br_count,
-  round(avg(percentage_es),3) as percentage_es,
-  round(avg(percentage_str),3) as percentage_str
+  avg(percentage_es) as percentage_es,
+  avg(percentage_str) as percentage_str
 FROM city_overview c
 GROUP BY 1,2
 ),
@@ -150,16 +150,16 @@ SELECT
     b.city_id,
     b.target_date,
     b.snapshot_date,
-    case when dba = 80 and new_es_booking_pct = 0 then true else false end as criterion_3, --criterion for sonder segments that have very little interanl sonder data to use airbnb bpcs instead
+    case when dba = 0 and new_es_booking_pct = 0 then true else false end as criterion_3, --criterion for sonder segments that have very little interanl sonder data to use airbnb bpcs instead
     count(distinct criterion_3) over (partition by b.city, b.property_size) as criterion_4, --column where 2 = only use airbnb bpcs, 1 = weight both sonder and airbnb based on booked-nights trailing 14 days. this doesn't need to be partitioned by target-date because every target-date has the same bpc
     w.percentage_str,
     w.percentage_es,
     b.str_booking_pct,
     b.new_es_booking_pct,
-    round(case when criterion_4 = 2 then 1 when Criterion_4 = 1 then w.percentage_str else 'Error' end,3) as percentage_str_adj,--new: takes true STR weight if Criterion 4 =1, or sets it equal to 100% if Criterion 4 is = 2
-    round((1-percentage_str_adj),3) as percentage_es_adj, --new
-    round((b.str_booking_pct * w.percentage_str) + (b.new_es_booking_pct * w.percentage_es),3) as booking_pct,--use when Criterion_4 = 1
-    round((b.str_booking_pct * percentage_str_adj) + (b.new_es_booking_pct * percentage_es_adj),3) as booking_pct_new, --use when Criterion_4 = 2
+    case when criterion_4 = 2 then 1 when Criterion_4 = 1 then w.percentage_str else 'Error' end as percentage_str_adj,--new: takes true STR weight if Criterion 4 =1, or sets it equal to 100% if Criterion 4 is = 2
+    (1-percentage_str_adj) as percentage_es_adj, --new
+    round((b.str_booking_pct * w.percentage_str) + (b.new_es_booking_pct * w.percentage_es),5) as booking_pct,--use when Criterion_4 = 1
+    round((b.str_booking_pct * percentage_str_adj) + (b.new_es_booking_pct * percentage_es_adj),5) as booking_pct_new, --use when Criterion_4 = 2
     --CASE WHEN DBA = 0 AND booking_pct < 1 THEN 'Exclude' ELSE 'Include' END AS Criterion_1, --added: booking_pct will be less than 1 at 0 DBA if there is no Sonder internal BPC, in which case we should use booking_pct_new
     --COUNT(distinct Criterion_1) OVER(PARTITION BY b.city, b.property_size) AS Criterion_2, --added
     case when percentage_str_adj <> w.percentage_str then 1 else 0 end as ultimate_criterion --this is just a sanity-check
@@ -271,8 +271,9 @@ SELECT
  city_id,
  nvl(target_date, to_date('1999-12-31')) as target_date,
  nvl(snapshot_date, to_date('1999-12-31')) as snapshot_date,
- nvl(round(booking_pct_new,3),0) as booking_pct,
- nvl(case when property_size = '4' then '3+' else property_size end,'NULL') as property_size
+ nvl(booking_pct_new,0) as booking_pct,
+ nvl(case when property_size = '4' then '3+' else property_size end,'NULL') as property_size,
+ concat(city, nvl(case when property_size = '4' then '3+' else property_size end,'NULL')) as match_id
 FROM ultimate_subquery
 WHERE 1=1
    and city_id is not null
