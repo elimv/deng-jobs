@@ -38,6 +38,7 @@ def augment_hotel_data(hotels_df: pd.DataFrame, configurations: Dict[str, Any]) 
     augmented_df["createdon"] = get_current_utc_datetime()
 
     # Clean up dataframe
+
     augmented_df = augmented_df[configurations["output_columns"]]
     return augmented_df
 

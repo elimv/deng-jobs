@@ -16,7 +16,7 @@ configurations:
     - ttm_compset_occupancy
     - ttm_compset_unadjusted_revenue_local
     - seasonality_index
-    - ttm_number_of_months_reporting
+    - ttm_number_of_months_included
     - compset_fully_adjusted_revenue_local
     - ttm_compset_fully_adjusted_revenue_local
     - ttm_compset_official_revenue_local

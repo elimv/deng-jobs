@@ -29,8 +29,8 @@ def get_hotel_walkscores(**configurations: str) -> str:
 def get_hotel_bookingcom_reviews_and_ratings(**configurations: str) -> str:
     query = """
     SELECT DISTINCT hotelid AS hotel_id
-                , reviews AS bookingdotcom_reviews
-                , rating AS bookingdotcom_rating
+                , reviews AS bookingdotcom_number_of_reviews
+                , rating AS bookingdotcom_overall_rating
                 , location_rating AS bookingdotcom_location_rating
                 , facilities_rating AS bookingdotcom_facilities_rating
                 , cleanliness_rating AS bookingdotcom_cleanliness_rating
@@ -54,3 +54,55 @@ def get_smith_travel_research_hotel_locations(**configurations: str) -> str:
     FROM {configurations["database"]}.ia_forecasting.smith_travel_research_hotel_locations;
     """
     return query
+
+
+@register_query("create hotel forecasting table")
+def create_airbnb_forecasting_table(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE TABLE {configurations['database']}.ia_forecasting.{configurations['table']} (
+        hotel_id VARCHAR(50) NOT NULL,
+        compset_id VARCHAR(50),
+        hotel_name VARCHAR(256),
+        reporting_month
+        city VARCHAR(100),
+        address VARCHAR(300),
+        latitude NUMBER(9,6),
+        longitude NUMBER(9,6),
+        chain_scale VARCHAR(30),
+        rooms NUMBER(38,0),
+        ttm_compset_booked_days NUMBER(38, 0),
+        ttm_compset_bookable_days NUMBER(38, 0),
+        ttm_compset_occupancy FLOAT,
+        ttm_compset_unadjusted_revenue_local FLOAT,
+        ttm_number_of_months_included NUMBER(38, 0),
+        ttm_compset_fully_adjusted_revenue_local FLOAT,
+        ttm_compset_official_revenue_local FLOAT,
+        ttm_compset_unadjusted_revpar_local FLOAT,
+        ttm_compset_fully_adjusted_revpar_local FLOAT,
+        ttm_compset_official_revpar_local FLOAT,
+        ttm_compset_unadjusted_adr_local FLOAT,
+        ttm_compset_fully_adjusted_adr_local FLOAT,
+        ttm_compset_official_adr_local FLOAT,
+        local_currency VARCHAR(12),
+        compset_number_of_hotels NUMBER(38, 0),
+        compset_number_of_rooms NUMBER(38, 0),
+        data_source VARCHAR(32),
+        bookingdotcom_number_of_reviews NUMBER(38,0),
+        bookingdotcom_overall_rating FLOAT,
+        bookingdotcom_location_rating FLOAT,
+        bookingdotcom_facilities_rating FLOAT,
+        bookingdotcom_cleanliness_rating FLOAT,
+        bookingdotcom_value_for_money_rating FLOAT,
+        bookingdotcom_comfort_rating FLOAT,
+        bookingdotcom_listing_url VARCHAR(512),
+        pool BOOLEAN,
+        gym BOOLEAN,
+        trulia_neighborhood_id VARCHAR(56),
+        trulia_neighborhood VARCHAR(100),
+        walk_score FLOAT,
+        transit_score FLOAT,
+        bike_score FLOAT,
+        createdon TIMESTAMP_NTZ(9),
+        );
+    """
+    return sql
