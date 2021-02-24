@@ -63,7 +63,7 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         hotel_id VARCHAR(50) NOT NULL,
         compset_id VARCHAR(50),
         hotel_name VARCHAR(256),
-        reporting_month
+        reporting_month DATE NOT NULL,
         city VARCHAR(100),
         address VARCHAR(300),
         latitude NUMBER(9,6),
@@ -102,7 +102,58 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         walk_score FLOAT,
         transit_score FLOAT,
         bike_score FLOAT,
-        createdon TIMESTAMP_NTZ(9),
+        createdon TIMESTAMP_NTZ(9)
         );
+    """
+    return sql
+
+
+@register_query("create hotel performance view")
+def create_hotel_performance_view(**configurations: str) -> str:
+    sql = f"""CREATE OR REPLACE VIEW {configurations["database"]}.ia_forecasting.hotel_forecasting_latest
+    COMMENT ='HOTEL FORECASTING TABLE LATEST VIEW'
+    AS
+    SELECT hotel_id
+    , compset_id
+    , hotel_name
+    , reporting_month
+    , city
+    , address
+    , latitude
+    , longitude
+    , chain_scale
+    , rooms
+    , ttm_number_of_months_included
+    , ROUND(ttm_compset_occupancy, 4) as ttm_compset_occupancy
+    , ROUND(ttm_compset_unadjusted_revpar_local, 4) as ttm_compset_unadjusted_revpar_local
+    , ROUND(ttm_compset_fully_adjusted_revpar_local, 4) as ttm_compset_fully_adjusted_revpar_local
+    , ROUND(ttm_compset_official_revpar_local, 4) as ttm_compset_official_revpar_local
+    , ROUND(ttm_compset_unadjusted_revenue_local, 4) as ttm_compset_unadjusted_revenue_local
+    , ROUND(ttm_compset_fully_adjusted_revenue_local, 4) as ttm_compset_fully_adjusted_revenue_local
+    , ROUND(ttm_compset_official_revenue_local, 4) as ttm_compset_official_revenue_local
+    , ROUND(ttm_compset_unadjusted_adr_local, 4) as ttm_compset_unadjusted_adr_local
+    , ROUND(ttm_compset_fully_adjusted_adr_local, 4) as ttm_compset_fully_adjusted_adr_local
+    , ROUND(ttm_compset_official_adr_local, 4) as ttm_compset_official_adr_local
+    , local_currency
+    , bookingdotcom_number_of_reviews
+    , bookingdotcom_overall_rating
+    , bookingdotcom_location_rating
+    , bookingdotcom_facilities_rating
+    , bookingdotcom_cleanliness_rating
+    , bookingdotcom_comfort_rating
+    , bookingdotcom_value_for_money_rating
+    , pool
+    , gym
+    , trulia_neighborhood_id
+    , trulia_neighborhood
+    , walk_score
+    , transit_score
+    , bike_score
+    , data_source
+    from HOTEL_FORECASTING AS h
+    where createdon = (SELECT MAX(createdon)
+                       FROM HOTEL_FORECASTING
+                       WHERE hotel_id = h.hotel_id
+                            AND reporting_month = h.reporting_month);
     """
     return sql
