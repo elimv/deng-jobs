@@ -71,8 +71,16 @@ def set_environment_vars(monkeypatch):
     monkeypatch.setenv("CONFIG_ENV", "dev")
     monkeypatch.setenv("SFTP_SECRET_NAME", "SFTP/SECRET")
     monkeypatch.setenv("SNOWFLAKE_SECRET_NAME", "SNOWFLAKE/SECRET")
-    monkeypatch.setenv("S3_BACKUP_BUCKET_NAME", "S3/BUCKET/NAME")
+    monkeypatch.setenv("S3_BACKUP_BUCKET_NAME", "S3_BUCKET_NAME")
 
     monkeypatch.setenv("DWH_DB", "DWH_DB")
     monkeypatch.setenv("PROD_REPL_DB", "PROD_REPL_DB")
     monkeypatch.setenv("S3_BUCKET", "S3_BUCKET")
+
+
+@pytest.fixture(autouse=True)
+def set_aws_environment_variables(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
