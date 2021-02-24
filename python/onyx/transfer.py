@@ -142,5 +142,5 @@ class FileTransfer:
         self.push_to_s3(force=force)
         self.push_to_sftp(force=force)
 
-    def pull(self):
+    def pull(self, force: bool = False):
         raise NotImplementedError()

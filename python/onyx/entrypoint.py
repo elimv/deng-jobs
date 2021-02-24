@@ -1,25 +1,39 @@
 import click
 from dateutil import parser
 
-from python.onyx.queries.retrival_queries import PE_QUERY, PM_QUERY
-from python.onyx.snowflake_to_sftp import driver
+from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta
+from python.onyx.transfer import FileTransfer
+
+VALID_WORK_LOADS = ["push", "pull"]
+VALID_FILE_TYPES = ["PR", "PA", "PM", "PP"]
 
 
 @click.command()
+@click.option(
+    "--workload_type",
+    "-w",
+    required=True,
+    type=click.Choice(VALID_WORK_LOADS, case_sensitive=False),
+)
+@click.option(
+    "--file_type", "-f", required=True, type=click.Choice(VALID_FILE_TYPES, case_sensitive=True)
+)
 @click.option("--date", "-d", required=True, type=str)
-@click.option("workload_type", required=True, type=str)
-def cli_entrypoint(date: str, workload_type: str):
+@click.option("--force", "-f", required=True, default=False, type=bool)
+def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
     try:
         parsed_date = parser.parse(date)
     except parser.ParserError:
         raise ValueError(f"{date} is not a valid date")
 
-    if workload_type == "pe":
-        query = PE_QUERY
-    elif workload_type == "pm":
-        query = PM_QUERY
-
-    driver(query=query, date=parsed_date)
+    if workload_type == "push":
+        inbound_file_meta = InboundFileMeta(file_type=file_type, dt=parsed_date)
+        file_transfer = FileTransfer(file_meta=inbound_file_meta)
+        file_transfer.push(force=force)
+    else:
+        outbound_file_meta = OutboundFileMeta(file_type=file_type, dt=parsed_date)
+        file_transfer = FileTransfer(file_meta=outbound_file_meta)
+        file_transfer.pull(force=force)
 
 
 def main():
