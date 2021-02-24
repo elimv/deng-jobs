@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import pathlib
 import pytest
@@ -22,6 +23,7 @@ def mocked_database(
     hotel_walkscore_data,
     hotel_trulia_neighborhood_data,
     hotel_bookingcom_ratings,
+    str_hotel_locations,
 ):
     # Register queries
     mocked_sonder_snowflake.register(
@@ -34,6 +36,13 @@ def mocked_database(
     mocked_sonder_snowflake.register(
         query=queries.get_query("hotel booking.com reviews/ratings"),
         df=hotel_bookingcom_ratings,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query(
+            "smith travel research hotel locations",
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        ),
+        df=str_hotel_locations,
     )
     return mocked_sonder_snowflake
 

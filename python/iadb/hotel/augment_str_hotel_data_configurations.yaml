@@ -27,12 +27,22 @@ configurations:
         - bookingdotcom_listing_url
         - pool
         - gym
+    - name: str_hotel_locations
+      query_name: "smith travel research hotel locations"
+      join_on: hotel_id
+      columns_to_include:
+        - latitude
+        - longitude
+        - address
   output_columns:
     - hotel_id
     - compset_id
     - hotel_name
     - reporting_month
     - city
+    - address
+    - latitude
+    - longitude
     - compset_bookable_days
     - compset_booked_days
     - compset_unadjusted_revenue_local

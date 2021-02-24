@@ -40,6 +40,16 @@ def hotel_bookingcom_ratings() -> pd.DataFrame:
 
 
 @pytest.fixture
+def str_hotel_locations() -> pd.DataFrame:
+    csv_filename = "atlanta_001_str_hotel_locations.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    df = pd.read_csv(csv_file, dtype={"HOTEL_ID": "str"})
+    df.columns = [col.lower() for col in df.columns]
+    return df
+
+
+@pytest.fixture
 def augmented_atlanta_001_str_hotel_data() -> pd.DataFrame:
     csv_filename = "atlanta_001_str_hotel_compset_augmented_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename

@@ -42,3 +42,15 @@ def get_hotel_bookingcom_reviews_and_ratings(**configurations: str) -> str:
     FROM thirdparty.booking.hotel_reviews_ratings
     """
     return query
+
+
+@register_query("smith travel research hotel locations")
+def get_smith_travel_research_hotel_locations(**configurations: str) -> str:
+    query = f"""
+    SELECT hotel_id
+         , latitude
+         , longitude
+         , address
+    FROM {configurations["database"]}.ia_forecasting.smith_travel_research_hotel_locations;
+    """
+    return query
