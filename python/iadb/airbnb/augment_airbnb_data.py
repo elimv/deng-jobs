@@ -15,15 +15,14 @@ from python.iadb.airbnb import (
     get_city_performance_location,
     read_json_from_s3,
 )
-from python.iadb.augment import get_dataframe_from_database
+from python.iadb.augment import augment_dataframe
 from python.iadb.constants import Constants
+from python.iadb.data_loader import load_dataframe_from_file, load_dataframe_from_s3
 from python.iadb.utils import (
     S3Location,
-    extract_columns,
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
     load_configurations,
-    pull_from_s3,
 )
 
 CONFIGURATION_PATH = Path(__file__).parent / "augment_airbnb_data_configurations.yaml"
@@ -47,36 +46,12 @@ def read_city_performance_dataframe(
     if local_input_path:
         # Read from local file
         input_filename = Path(local_input_path) / city_info["job_run"] / city_info["file_name"]
-        properties_df = _get_dataframe_from_file(input_filename)
+        properties_df = load_dataframe_from_file(input_filename)
     else:
         # Read from S3
         source = get_city_performance_location(city_info["city"], city_info["job_run"])
-        properties_df = _get_dataframe_from_s3(source)
+        properties_df = load_dataframe_from_s3(source)
     return properties_df
-
-
-def _get_dataframe_from_file(input_filename: str) -> pd.DataFrame:
-    """Read CSV data from file and convert columns appropriately.
-
-    :param input_filename: Path to the CSV file to read
-    :return: A pandas dataframe
-    """
-    logger.info("Reading local data file: %s", input_filename)
-    building_df = pd.read_csv(input_filename, parse_dates=["reporting_month"])
-    return building_df
-
-
-def _get_dataframe_from_s3(source: S3Location) -> pd.DataFrame:
-    """Pull CSV data from S3 and convert columns appropriately.
-
-    :param source: S3 location (bucket and key) of the source file
-    :return: A pandas dataframe
-    """
-    logger.info("Reading remote data file from S3: bucket=%s; key=%s", source.bucket, source.key)
-    building_df = pull_from_s3(source)
-
-    building_df["report_date"] = pd.to_datetime(building_df["reporting_month"])
-    return building_df
 
 
 def augment_airbnb_data_for_city(
@@ -85,31 +60,18 @@ def augment_airbnb_data_for_city(
     """Given a pandas dataframe of Sonder building information, augment it with
         additional data, as specified in the configurations provided.
 
-    :param properties_df: A dataframe of airbnb property performance for a given city that should be augmented
+    :param properties_df: A dataframe of airbnb property performance for a given
+        city that should be augmented
     :param configurations: Configurations specifying what data should be used to
         augment the input data and how to present the output data
     :param city: Name of the city for which to augment airbnb data
     :return: An augmented, cleaned pandas dataframe
     """
     logger.info("Augmenting Airbnb Data for city: %s", city)
-    augmented_df = properties_df.copy()
 
     sonder_snowflake = get_sonder_snowflake_connection()
     try:
-        for additional_data_source in configurations["additional_data_sources"]:
-            logger.info("Augmenting with '%s' data", additional_data_source["name"])
-            additional_data = get_dataframe_from_database(
-                sonder_snowflake=sonder_snowflake,
-                query_name=additional_data_source["query_name"],
-                city=city,
-            )
-            columns = extract_columns(
-                augmented_df,
-                additional_data,
-                columns_to_include=additional_data_source["columns_to_include"],
-                join_on=additional_data_source["join_on"],
-            )
-            augmented_df = augmented_df.join(columns)
+        augmented_df = augment_dataframe(properties_df, configurations, sonder_snowflake, city=city)
     finally:
         sonder_snowflake.close()
 
@@ -214,8 +176,9 @@ def _push_augmented_airbnb_city_performance_to_s3(
     "--local-input-path",
     default=None,
     type=click.Path(readable=True, file_okay=False),
-    help="Read airbnb property performance from CSV files locally from sub-directories of the provided path. "
-    "Note: Doing this will automatically set the `--no-s3` flag. (Default: read CSV files from S3)",
+    help="Read airbnb property performance from CSV files locally from sub-directories "
+    "of the provided path. Note: Doing this will automatically set the `--no-s3` flag. "
+    "(Default: read CSV files from S3)",
 )
 @click.option(
     "--base-output-path",

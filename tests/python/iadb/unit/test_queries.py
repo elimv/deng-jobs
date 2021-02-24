@@ -1,14 +1,15 @@
 import pytest
 
 from python.iadb import queries
+from python.iadb.queries import registry
 
 
 @pytest.fixture
 def mocked_queries(monkeypatch):
     # Clear query registry for testing
-    monkeypatch.setattr(queries, "QUERIES", {})
+    monkeypatch.setattr(registry, "QUERIES", {})
 
-    @queries.register_query("sample query")
+    @registry.register_query("sample query")
     def sample_query_getter(**configurations):
         return f"This is a sample query. Database: {configurations['database']}"
 
