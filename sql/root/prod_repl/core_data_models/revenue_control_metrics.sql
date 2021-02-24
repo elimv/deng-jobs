@@ -343,9 +343,9 @@ select
    ,CASE WHEN
    abs(round(coalesce(NSI.ben_total_usd, BEN.BEN_Total_USD)-coalesce(NSI.NS_Total_USD,0),2)) < 3.1
   and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
-   WHEN (abs_diff_usd > 0.02 or NSI.inquiry_id is null) then '(1) BEN to NetSuite'
-   WHEN abs(BR.BEN_Total_USD - coalesce(NSJ.total_usd,0)) > 3.1 and i.check_in_dt < current_date - 38 then '(2) Revenue Recognition'
-   WHEN abs(round(BEN.BEN_Total_USD-round(coalesce(p.amount_usd - r.amount_usd,0)))) > 3.1 then '(3) Payment Accuracy'
+   WHEN (abs_diff_usd > 0.02 or NSI.inquiry_id is null) then '(2) BEN to NetSuite'
+   WHEN abs(BR.BEN_Total_USD - coalesce(NSJ.total_usd,0)) > 3.1 and i.check_in_dt < current_date - 38 then '(3) Revenue Recognition'
+   WHEN abs(round(BEN.BEN_Total_USD-round(coalesce(p.amount_usd - r.amount_usd,0)))) > 3.1 then '(4) Payment Accuracy'
    ELSE 'no errors'
    END as funnel_step
     from BEN
