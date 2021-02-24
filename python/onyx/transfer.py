@@ -1,0 +1,146 @@
+import shutil
+from dengbase.aws.s3_hook import S3Hook
+from tempfile import NamedTemporaryFile
+
+from python.onyx.batch import Batch
+from python.onyx.constants import DELIMITER
+from python.onyx.file_meta import FileMeta
+from python.onyx.utils import (
+    get_s3_backup_bucket_name,
+    get_sftp_secret_name,
+    get_snowflake_secret_name,
+)
+from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_hook_from_secret
+
+
+class FileTransfer:
+    def __init__(self, file_meta: FileMeta):
+        self.file_meta = file_meta
+
+    @property
+    def sftp_secret_name(self) -> str:
+        return get_sftp_secret_name()
+
+    @property
+    def snowflake_secret_name(self) -> str:
+        return get_snowflake_secret_name()
+
+    @property
+    def s3_backup_bucket_name(self) -> str:
+        return get_s3_backup_bucket_name()
+
+    def get_batch(self) -> Batch:
+        return Batch(file_meta=self.file_meta)
+
+    def prepare_local_batch_for_export(self, overwrite_header=False, overwrite_trailer=False):
+        batch = self.get_batch()
+
+        # this iterates through the file multiple timmes
+        # should this be moved over to Batch class?
+
+        # these are also used as flags to determine
+        # whether headers and trailers need to be added
+        file_header = None
+        file_trailer = None
+
+        if overwrite_header or not batch.file_has_header:
+            file_header = batch.generate_new_batch_header()
+        if overwrite_trailer or not batch.file_has_trailer:
+            file_trailer = batch.generate_new_batch_trailer()
+
+        batch_file_content_generator = batch.get_batch_file_content_generator()
+
+        with NamedTemporaryFile(mode="w+", delete=False) as f:
+            if file_header:
+                f.write(file_header.get_batch_header())
+                f.write("\n")
+
+            # we skip writing headers or trailers if we previously wrote them
+            for record in batch_file_content_generator:
+                _record = record.strip("\n")
+                if _record.startswith("BH") and file_header is None:
+                    f.write(_record)
+                    f.write("\n")
+                elif _record.startswith("BH") and file_header is not None:
+                    pass
+                elif _record.startswith("BT") and file_trailer is None:
+                    f.write(_record)
+                    f.write("\n")
+                elif _record.startswith("BT") and file_trailer is not None:
+                    pass
+                elif _record.endswith("||"):
+                    f.write(_record)
+                    f.write("\n")
+                else:
+                    f.write(f"{_record}||")
+                    f.write("\n")
+
+            if file_trailer:
+                f.write(file_trailer.get_batch_trailer())
+
+        shutil.move(src=f.name, dst=self.file_meta.local_file_name)
+
+    def retrieve_from_snowflake(self) -> None:
+        snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
+        query = self.file_meta.get_retrival_sql()
+        query_parameters = self.file_meta.get_retrival_sql_parameters()
+
+        df = snowflake_hook.query_to_df(query=query, params=query_parameters)
+        df.to_csv(
+            path_or_buf=self.file_meta.local_file_name,
+            na_rep="NULL",  # as per interface specs,
+            index=False,
+            header=False,
+            sep=DELIMITER,
+        )
+
+    def push_to_sftp(self, force: bool = False) -> None:
+        sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
+
+        with sftp_hook.ssh_hook.get_conn().open_sftp() as sftp:
+            try:
+                sftp.stat(self.file_meta.remote_file_name)
+            except IOError:
+                if not force:
+                    ValueError(
+                        f"the file: {self.file_meta.remote_file_name} already exists on sftp"
+                    )
+
+        sftp_hook.copy(
+            local_filepath=self.file_meta.local_file_name,
+            remote_filepath=self.file_meta.remote_file_name,
+            create_intermediate_dirs=True,
+            confirm=True,
+        )
+
+    def push_to_s3(self, force: bool = False) -> None:
+        s3_hook = S3Hook()
+
+        file_exists = s3_hook.check_for_key(
+            key=self.file_meta.remote_file_name, bucket_name=self.s3_backup_bucket_name
+        )
+
+        if file_exists and not force:
+            raise ValueError(f"the file: {self.file_meta.remote_file_name} already exists on s3")
+        else:
+            s3_hook.load_file(
+                filename=self.file_meta.local_file_name,
+                key=self.file_meta.remote_file_name,
+                bucket_name=self.s3_backup_bucket_name,
+                replace=True,
+            )
+
+    def push(self, force: bool = False) -> None:
+        """
+        meant to be idempotent and resumable
+        behavior changes based on internal state
+        """
+
+        self.retrieve_from_snowflake()
+        self.prepare_local_batch_for_export()
+
+        self.push_to_s3(force=force)
+        self.push_to_sftp(force=force)
+
+    def pull(self):
+        raise NotImplementedError()
