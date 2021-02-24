@@ -1,3 +1,18 @@
-select a, b, c
-from {{ database }}.{{ something }}.{{ something }}
-where snapshot_date = {{ snapshot_date }
+select
+    ,RECORD_TYPE
+    ,BRAND_CODE
+    ,PROPERTY_ID
+    ,ACTION_CODE
+    ,PROPERTY_NAME
+    ,ADDRESS_LINE_1
+    ,CITY_NAME
+    ,STATE_CODE
+    ,COUNTRY_CODE
+    ,POSTAL_CODE
+    ,TELEPHONE_NUMBER
+    ,EMAIL_ADDRESS
+    ,INVOICE_DELIVERY_METHOD
+    ,DIRECT_DEBIT
+-- LET SESSION SCOPE SET FULL IDENTIFIER PATH
+from identifier('PM_PROPERTY_MAINTENANCE')
+where SNAPSHOT_DATE = %(SNAPSHOT_DATE)s
