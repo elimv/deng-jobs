@@ -174,6 +174,8 @@ select
 from MERGE rc
 left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
 left join total_scheduled_payments tsp on tsp.inquiry_id = rc.inquiry_id
+-- where rc.booked_at >= current_timestamp - interval '1 week'	group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
+-- and rc.booked_at < current_timestamp - interval '24 hours' 
 group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
 having abs_diff_usd > 0.02
 order by abs_diff_usd desc
