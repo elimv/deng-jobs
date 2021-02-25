@@ -178,7 +178,7 @@ LEFT JOIN {{source('netsuite','consolidated_exchange_rates')}} cer ON acp.ACCOUN
 LEFT JOIN {{source('netsuite','subsidiaries')}} subFrom ON cer.FROM_SUBSIDIARY_ID = subFrom.SUBSIDIARY_ID
 LEFT JOIN {{source('netsuite','subsidiaries')}} subTo ON cer.To_SUBSIDIARY_ID = subTo.SUBSIDIARY_ID
 WHERE           cer.FROM_SUBSIDIARY_ID <> cer.To_SUBSIDIARY_ID
-AND             ac.accountnumber IN (51010,14020,76010,76005,71033)
+AND             ac.accountnumber IN (51010,14020,76010,76005,71033,21306,21098)
 AND             t.transaction_type IN ('Bill','Bill Credit','Manual','Deposit','Journal')
 AND             t.tranid  NOT LIKE '%TAX'
 AND             tl._fivetran_deleted=FALSE
