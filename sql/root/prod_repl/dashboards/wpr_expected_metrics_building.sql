@@ -315,6 +315,7 @@ SELECT
     --eb.unit_id,
     eb.building_id,
     eb.city,
+    case when upper(r.world_region) in ('EMEA','LATIN AMERICA') then r.region else concat(r.world_region,' - ',r.region) end region,
     eb.property_size,
     eb.snapshot_date,
     eb.target_date,
@@ -361,8 +362,8 @@ SELECT
     b.actual_total_available_nights_t28,
     b.final_actual_total_available_nights as actual_total_available_nights_total --final result at the target date
 FROM expected_bookings eb
-INNER JOIN booked_adr b
-USING (building_id,city,target_date,snapshot_date,property_size)
+INNER JOIN booked_adr b USING (building_id,city,target_date,snapshot_date,property_size)
+LEFT JOIN RM_PLATFORM.RM_PLATFORM.WPR_DASHBOARD_REGIONS r using (city)
 ),
 
 max_snapdate as
