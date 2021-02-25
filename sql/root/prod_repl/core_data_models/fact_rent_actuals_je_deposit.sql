@@ -58,6 +58,7 @@ r.netsuite_unit_id
 ,CASE WHEN (r.memo like '% AP %' OR r.memo like '%AP Reclass%' OR (r.memo is NULL and UPPER(r.description) like 'VEN%' ) OR ((lower(r.memo) like '%reclass%' AND NOT (r.memo like '%AP Reclass%')) and r.actual_amount_local > 0  )
             OR (r.memo is NULL and r.description like '% AP %' )	OR (r.memo is NULL AND lower(r.description) like '%reclass%' and r.actual_amount_local > 0 ))
       THEN 'Cash'
+      WHEN r.account_number in (21306,21098) THEN 'Cash'
       ELSE 'Non-Cash' END AS cash_effect
 ,r.due_date
 ,r.date_synced 

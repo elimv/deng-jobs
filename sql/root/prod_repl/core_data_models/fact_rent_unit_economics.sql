@@ -27,7 +27,7 @@ rent_actuals as
  /*   left join (select f.netsuite_unit_id,f.payment_period_name,sum(f.expected_amount) as expected_amount, sum(f.expected_amount_local) as expected_amount_local
                 from {{ref('fact_rent_expected')}} f
                 group by 1,2)  e on e.netsuite_unit_id = r.netsuite_unit_id and r.expense_recognition_period = e.payment_period_name*/
-  where r.account_number in ('51010','14020')
+  where r.account_number in ('51010','14020','21306','21098')
   and r.unit_type in ('Unit','Building','Floor','NA')
   AND r.document_number NOT IN ( 'DXB - ALFA - BLDG_Y2Q1',
                   'DXB - ALFA - BLDG_Y2Q1_CR',
@@ -78,7 +78,7 @@ journal_entry as
 ,0 as expected_amount_local
   from {{ref('fact_rent_actuals_je_deposit')}} r
        where  r.transaction_type IN ( 'Journal' )
-        and r.account_number in ('14020')
+        and r.account_number in ('14020','21306','21098')
         and r.unit_type in ('Unit','Building','Floor','NA')
         AND r.cash_effect = 'Cash'
         and r.document_number not in ('JOU16265')
