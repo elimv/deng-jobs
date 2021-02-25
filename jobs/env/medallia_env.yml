@@ -1,10 +1,10 @@
 ---
 staging:
     config_env: dev
-    snowflake_secret_name: prod/snowflake/dwh
-    sftp_guest_secret_name: prod/sftp/medallia_guest
-    sftp_airbnb_secret_name: prod/sftp/medallia_airbnb
-    sftp_sonder_secret_name: prod/sftp/medallia_sonder
+    snowflake_secret_name: staging/snowflake/medallia
+    sftp_guest_secret_name: staging/sftp/medallia_guest
+    sftp_airbnb_secret_name: staging/sftp/medallia_airbnb
+    sftp_sonder_secret_name: staging/sftp/medallia_sonder
     priority_level: P3
 
 production:

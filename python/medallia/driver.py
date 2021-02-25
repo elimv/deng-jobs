@@ -71,6 +71,10 @@ class GuestFileTransferMeta(FileTransferMeta):
     def get_sftp_secret_name(self) -> str:
         return get_sftp_guest_secret_name()
 
+    @property
+    def remote_file_name(self) -> str:
+        return f"medallia_guest/{self.file_name}"
+
 
 class AirbnbFileTransferMeta(FileTransferMeta):
     file_type = "airbnb"
@@ -78,12 +82,20 @@ class AirbnbFileTransferMeta(FileTransferMeta):
     def get_sftp_secret_name(self) -> str:
         return get_sftp_airbnb_secret_name()
 
+    @property
+    def remote_file_name(self) -> str:
+        return f"medallia_airbnb/{self.file_name}"
+
 
 class SonderFileTransferMeta(FileTransferMeta):
     file_type = "sonder"
 
     def get_sftp_secret_name(self) -> str:
         return get_sftp_sonder_secret_name()
+
+    @property
+    def remote_file_name(self) -> str:
+        return f"medallia_sonder/{self.file_name}"
 
 
 class FileTransfer:
@@ -146,3 +158,6 @@ class FileTransfer:
             self.push_to_sftp(local_path=temp_file.name)
         finally:
             temp_file.close()
+
+    def pull(self):
+        raise NotImplementedError()
