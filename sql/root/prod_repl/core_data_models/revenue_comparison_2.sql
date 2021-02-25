@@ -170,14 +170,10 @@ select
     sum(rc.ben_total) as ben_total, 
     sum(rc.ns_total) as ns_total,
     rc.currency_code as currency,
-    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd,
-    relocated,
-    extended
+    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd
 from MERGE rc
 left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
 left join total_scheduled_payments tsp on tsp.inquiry_id = rc.inquiry_id
--- where rc.booked_at >= current_timestamp - interval '1 week'
--- and rc.booked_at < current_timestamp - interval '24 hours' 
-group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate, relocated, extended, cancelled, charges, refunds
+group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
 having abs_diff_usd > 0.02
 order by abs_diff_usd desc
