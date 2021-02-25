@@ -52,7 +52,6 @@ with final_query as (
     WHERE stay_type = '<14'
       and load_date = (SELECT max(load_date) FROM rm_platform.rds_sync.covid_booking_progress_by_stay)
       and target_date = current_date() --added to remove duplicates (sanity check)
-    --and city = 'Mexico City'
     ),
 
     es_booking_curve as (
@@ -70,9 +69,8 @@ with final_query as (
         FROM prod_repl.core_data_models.agg_unit_economics_daily as cdm
         LEFT JOIN prod_repl.core_data_models.dim_unit as du ON du.id = cdm.unit_id
         LEFT JOIN prod_repl.core_data_models.fact_inquiry as fi ON cdm.date_status_id = fi.inquiry_id
-            and cdm.table_source = fi.table_source
-            and cdm.date_status_derived in ('st_booked', 'lt_booked')
-            where cdm.date_status_derived is not null
+            and cdm.table_source = fi.table_source and cdm.date_status_derived in ('st_booked', 'lt_booked')
+        WHERE cdm.date_status_derived is not null
             and cdm.date_status_derived != 'not available'
             --and cdm.days_on_str > 90 --removed
             and du.corporate_sales_booking != TRUE --added to remove LTR units
@@ -95,7 +93,6 @@ with final_query as (
         FROM segment_bookings
         WHERE stay_date between current_date() -45 and current_date()-1
             and dba between 0 and 120 --changed from 90 to 120 given AIRDna data is now available until 120 DBA
-            --and segment_size >= 2
             and los >= 14
         GROUP BY 1,2,3
         )
@@ -112,8 +109,6 @@ with final_query as (
     SELECT distinct city, property_size, city_id, target_date, snapshot_date, target_date-snapshot_date as dba
     FROM rm_platform.rds_sync.covid_booking_progress_by_stay
     WHERE load_date = (SELECT max(load_date) FROM rm_platform.rds_sync.covid_booking_progress_by_stay)
-    --and city = 'Denver'
-    --and property_size = '2'
     ),
 
     bc_segments_adjusted as (
@@ -248,10 +243,12 @@ SELECT
     booking_curve_0_1.snapshot_date,
     booking_curve_0_1.booking_pct_new
 FROM booking_curve_0_1
+
 UNION ALL
+
 SELECT
     final_query.city,
-    final_query.property_size AS property_size,
+    final_query.property_size as property_size,
     final_query.DBA,
     final_query.city_id,
     final_query.target_date,
@@ -274,7 +271,7 @@ FROM ultimate_subquery
 
 final_bpc_sub as (
 SELECT *,
-sum(booking_pct) over(partition by city, property_size, target_date) as old_sum
+    sum(booking_pct) over(partition by city, property_size, target_date) as old_sum
 FROM final_sub
 ),
 
@@ -288,7 +285,7 @@ otb_or_subquery as (
         ,case when count_holds > 2 and count_holds = count_inventory then 1 else 0 end as closure_flag //building is closed if holds count = unit count and unit count > 2
     FROM prod_repl.core_data_models.agg_unit_economics_daily as cdm
     LEFT JOIN prod_repl.core_data_models.dim_unit as du ON du.id = cdm.unit_id
-    where 1=1 and lower(cdm.date_status_derived) != 'not available'
+    WHERE lower(cdm.date_status_derived) != 'not available'
     ),
 
     query as (
