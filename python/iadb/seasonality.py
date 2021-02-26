@@ -93,7 +93,8 @@ def select_seasonality_indices(
             return all_seasonality_indices[city][br]
         except KeyError:
             pass
-    raise ValueError(
-        f"No seasonality indices found for city='{city}', bedroom_count={bedroom_count}; "
-        f"Also no alternatives found with bedroom_count >= {minimum_alternative_bedroom_count}"
-    )
+
+    error_message = f"No seasonality indices found for city='{city}', bedroom_count={bedroom_count}"
+    if minimum_alternative_bedroom_count < bedroom_count:
+        error_message += f"; Also no alternatives found with bedroom_count >= {minimum_alternative_bedroom_count}"
+    raise ValueError(error_message)

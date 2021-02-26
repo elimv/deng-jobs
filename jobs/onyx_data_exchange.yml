@@ -204,6 +204,12 @@ dag:
             column: payment_record_number
             mostly: 1
             result_format: COMPLETE
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: property_id
+            mostly: 1
+            result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
           priority: HIGH
           kwargs:
@@ -216,6 +222,18 @@ dag:
           kwargs:
             column: payment_record_number
             value: 12
+            result_format: COMPLETE
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: property_id
+            value: 10
+            result_format: COMPLETE            
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: brand_code
+            value: 2
             result_format: COMPLETE
     - task_name: dq_pr_pm_property_id_match
       task_type: great_expectations_task
@@ -572,6 +590,228 @@ dag:
               $PARAMETER: pr_distinct_payment_record_number
             mostly: 1
             result_format: SUMMARY
+    - task_name: dq_pr_required_field_check
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT distinct
+        booking_source,primary_confirmation_number
+        ,agency_id,guest_last_name,record_status_code,arrival_date,departure_date,booking_date
+        ,number_of_nights,number_of_rooms,total_revenue,gross_commission_due,adjustment_amount
+        ,net_commission_due,commission_percentage,commission_flat_amount,transaction_currency_code
+        ,total_tax_records,total_tax_amount
+        FROM {{ env.target }}.onyx.pr_payment_record
+        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: booking_source
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: primary_confirmation_number
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: agency_id
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: guest_last_name
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: record_status_code
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: arrival_date
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: departure_date
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: booking_date
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: number_of_nights
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: number_of_rooms
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: total_revenue
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: gross_commission_due
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: adjustment_amount
+            mostly: 1
+            result_format: SUMMARY
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: net_commission_due
+            mostly: 1
+            result_format: SUMMARY                                               
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: transaction_currency_code
+            mostly: 1
+            result_format: SUMMARY  
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: total_tax_records
+            mostly: 1
+            result_format: SUMMARY  
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: HIGH
+          kwargs:
+            column: total_tax_amount
+            mostly: 1
+            result_format: SUMMARY                                  
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: booking_source
+            value: 3
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: record_status_code
+            value: 2
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: arrival_date
+            value: 8
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: departure_date
+            value: 8
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: booking_date
+            value: 8
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: total_revenue
+            value: 15
+            result_format: SUMMARY 
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: gross_commission_due
+            value: 15
+            result_format: SUMMARY   
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: adjustment_amount
+            value: 15
+            result_format: SUMMARY   
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: net_commission_due
+            value: 15
+            result_format: SUMMARY     
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: transaction_currency_code
+            value: 3
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: total_tax_records
+            value: 3
+        - expectation_type: expect_column_value_lengths_to_equal
+          priority: HIGH
+          kwargs:
+            column: total_tax_amount
+            value: 15 
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: primary_confirmation_number
+            min_value: 1
+            max_value: 12                                                                                                                       
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: agency_id
+            min_value: 1
+            max_value: 8
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: number_of_nights
+            min_value: 1
+            max_value: 3
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: number_of_rooms
+            min_value: 1
+            max_value: 3
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: guest_last_name
+            min_value: 1
+            max_value: 50                                      
+            result_format: COMPLETE         
   execution_order:
     - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
@@ -584,6 +824,7 @@ dag:
     - onyx_reports >> dq_pa_unique_payment_record_number
     - onyx_reports >> dq_pa_required_agency_country_code 
     - onyx_reports >> dq_pa_pr_payment_record_number_match
+    - onyx_reports >> dq_pr_required_field_check
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

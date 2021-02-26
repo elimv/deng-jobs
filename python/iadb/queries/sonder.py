@@ -1,0 +1,276 @@
+from python.iadb.queries.registry import register_query
+
+
+@register_query("sonder unit monthly performance")
+def get_sonder_unit_monthly_performance_query(**configurations: str) -> str:
+    query = f"""
+    WITH month_dates AS (
+        SELECT DISTINCT
+            month_start_date
+        FROM {configurations["database"]}.core_data_models.dim_date
+        ORDER BY month_start_date
+    ),
+    unit_date_windows AS (
+        SELECT
+            units.id AS unit_id
+            , units.availability_start_date AS first_available_day
+            , LEAST(CURRENT_DATE(), DATEADD('day', -1, units.approx_dead_date)) AS most_recent_available_day
+        FROM {configurations["database"]}.core_data_models.dim_unit AS units
+    )
+    SELECT
+        units.id AS unit_id
+        , month_dates.month_start_date AS month_date
+        , units.building_id
+        , CONCAT_WS('_', units.building_id, units.bedroom_count, units.sleeps) AS building_bed_sleep_id
+        , units.city
+        , units.bedroom_count
+        , units.sleeps
+        , units.availability_start_date
+        , monthly_unit_economics.currency
+        -- Max date for pandas is 2262-04-11, but DB uses 3000-01-01 when dead date is not known
+        -- See https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.max.html
+        , LEAST(units.approx_dead_date, '2262-04-11') AS approx_dead_date
+        , IFNULL(monthly_unit_economics.st_booked_days, 0) AS booked_days
+        , IFNULL(monthly_unit_economics.st_available_days, 0) AS bookable_days
+        , COALESCE(monthly_unit_economics.str_total, 0) AS str_monthly_revenue_usd
+        , COALESCE(monthly_unit_economics.str_total_local, 0) AS str_monthly_revenue_local
+        , monthly_unit_economics.currency AS local_currency
+    FROM
+        {configurations["database"]}.core_data_models.dim_unit AS units
+        JOIN unit_date_windows
+            ON units.id = unit_date_windows.unit_id
+        JOIN month_dates
+            ON month_dates.month_start_date
+                BETWEEN DATE_TRUNC('month', unit_date_windows.first_available_day)
+                    AND DATE_TRUNC('month', unit_date_windows.most_recent_available_day)
+        JOIN {configurations["database"]}.core_data_models.agg_unit_economics_monthly_local AS monthly_unit_economics
+             ON monthly_unit_economics.unit_id = units.id
+                AND monthly_unit_economics.month_date = month_dates.month_start_date
+    WHERE units.min_length_of_stay < 30  -- Exclude long-term-rental-only units
+    ORDER BY
+        units.id, month_date ASC
+    """
+    return query
+
+
+@register_query("sonder airbnb reviews aggregated by building-bed-sleep")
+def get_aggregated_sonder_airbnb_reviews(**configurations: str) -> str:
+    query = f"""
+    WITH airbnb AS (
+        SELECT REGEXP_REPLACE(daily_properties.property_id, '^ab-') AS property_id
+           , daily_properties.number_of_reviews
+           , daily_properties.rating_overall
+           , daily_properties.rating_communication
+           , daily_properties.rating_accuracy
+           , daily_properties.rating_cleanliness
+           , daily_properties.rating_checkin
+           , daily_properties.rating_location
+        FROM dwh.{configurations["airdna_schema"]}.daily_properties_new_latest AS daily_properties
+        WHERE STARTSWITH(daily_properties.property_id, 'ab-')
+    ),
+    ratings AS (
+        SELECT concat_ws('_', units.building_id, units.br_count, units.sleeps) AS building_bed_sleep_id
+           , airbnb.number_of_reviews
+           , airbnb.rating_overall
+           , airbnb.rating_communication
+           , airbnb.rating_accuracy
+           , airbnb.rating_cleanliness
+           , airbnb.rating_checkin
+           , airbnb.rating_location
+        FROM {configurations["database"]}.flatbook.units
+          JOIN airbnb
+              ON units.airbnb_id::VARCHAR = airbnb.property_id
+        ORDER BY building_bed_sleep_id
+    )
+    SELECT ratings.building_bed_sleep_id
+         , SUM(ratings.number_of_reviews) AS number_of_reviews
+         , SUM(ratings.number_of_reviews * ratings.rating_overall) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_overall
+         , SUM(ratings.number_of_reviews * ratings.rating_communication) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_communication
+         , SUM(ratings.number_of_reviews * ratings.rating_accuracy) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_accuracy
+         , SUM(ratings.number_of_reviews * ratings.rating_cleanliness) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_cleanliness
+         , SUM(ratings.number_of_reviews * ratings.rating_checkin) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_checkin
+         , SUM(ratings.number_of_reviews * ratings.rating_location) / NULLIF(SUM(ratings.number_of_reviews), 0) AS rating_location
+    FROM ratings
+    GROUP BY
+        ratings.building_bed_sleep_id
+    ORDER BY
+        ratings.building_bed_sleep_id
+    """
+    return query
+
+
+@register_query("sonder trulia neighborhood")
+def get_sonder_trulia_neighborhoods(**configurations: str) -> str:
+    query = f"""
+    SELECT DISTINCT units.building_id
+              , trulia.neighborhood_id AS trulia_neighborhood_id
+              , trulia.neighborhood AS trulia_neighborhood
+    FROM {configurations["database"]}.core_data_models.dim_unit AS units
+        LEFT JOIN thirdparty.trulia.sonder_trulia_neighborhoods_mapping_latest AS trulia
+              ON trulia.unit_id = units.id
+    WHERE trulia.neighborhood_id IS NOT NULL
+    """
+    return query
+
+
+@register_query("sonder walkscores")
+def get_sonder_walkscores(**configurations: str) -> str:
+    query = """
+    SELECT DISTINCT building_id::INT AS building_id
+              , walk_score
+              , transit_score
+              , bike_score
+    FROM thirdparty.walkscore.sonder_walkscores_latest
+    """
+    return query
+
+
+@register_query("sonder building features")
+def get_buildings_and_features(**configurations: str) -> str:
+    query = f"""
+    WITH building_features AS (
+        SELECT concat_ws('_', units.building_id, units.bedroom_count, units.sleeps) AS building_bed_sleep_id
+             , units.building_id
+             , units.bedroom_count AS bedrooms
+             , units.sleeps
+             , MIN(units.availability_start_date) AS first_unit_live_date
+             , MAX(units.availability_start_date) AS latest_unit_live_date
+            -- Max date for pandas is 2262-04-11, but DB uses 3000-01-01 when dead date is not known
+            -- See https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.max.html
+             , LEAST(MIN(units.approx_dead_date), '2262-04-11') AS first_unit_approx_dead_date
+             , LEAST(MAX(units.approx_dead_date), '2262-04-11') AS latest_unit_approx_dead_date
+             , MAX(amenities.communal_pool OR amenities.private_pool) AS pool
+             , MAX(amenities.fitness_room_or_equipment) AS gym
+             , MAX(IFNULL(amenities.outdoor_space, 'none') NOT IN ('none', '')) AS outdoor_space
+        FROM {configurations["database"]}.core_data_models.dim_unit AS units
+        LEFT JOIN {configurations["database"]}.flatbook.units AS amenities
+            ON units.id = amenities.id
+        GROUP BY units.building_id, units.bedroom_count, units.sleeps
+    )
+
+    SELECT building_features.building_bed_sleep_id
+         , buildings.id AS building_id
+         , building_features.first_unit_live_date
+         , building_features.latest_unit_live_date
+         , building_features.first_unit_approx_dead_date
+         , building_features.latest_unit_approx_dead_date
+         , buildings.address
+         , buildings.town AS city
+         , buildings.latitude
+         , buildings.longitude
+         , building_features.pool
+         , building_features.gym
+         , building_features.outdoor_space
+         , building_features.bedrooms
+         , building_features.sleeps
+    FROM building_features
+    LEFT JOIN {configurations["database"]}.flatbook.buildings
+          ON buildings.id = building_features.building_id
+    WHERE building_features.building_bed_sleep_id IS NOT NULL
+    ORDER BY building_id, building_features.bedrooms, building_features.sleeps
+    """
+    return query
+
+
+@register_query("create sonder forecasting table")
+def create_sonder_forecasting_table(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE TABLE {configurations['database']}.ia_forecasting.{configurations['table']} (
+        building_bed_sleep_id VARCHAR(100) NOT NULL,
+        market VARCHAR(100),
+        address VARCHAR(500),
+        trulia_neighborhood VARCHAR(100),
+        trulia_neighborhood_id VARCHAR(100),
+        city VARCHAR(100),
+        latitude NUMBER(9,6),
+        longitude NUMBER(9,6),
+        number_of_units_included NUMBER(38,0),
+        number_of_unit_months_included NUMBER(38,0),
+        number_of_adjusted_unit_months_included NUMBER(38,0),
+        bedrooms NUMBER(38,0),
+        sleeps NUMBER(38,0),
+        first_unit_live_date TIMESTAMP_TZ(9),
+        latest_unit_live_date TIMESTAMP_TZ(9),
+        first_unit_approx_dead_date DATE,
+        latest_unit_approx_dead_date DATE,
+        pool BOOLEAN,
+        gym BOOLEAN,
+        outdoor_space BOOLEAN,
+        report_date DATE,
+        sum_of_ttm_unadjusted_str_revenue_local FLOAT,
+        sum_of_ttm_fully_adjusted_str_revenue_local FLOAT,
+        sum_of_ttm_official_str_revenue_local FLOAT,
+        sum_of_ttm_bookable_days NUMBER(38,0),
+        sum_of_ttm_booked_days NUMBER(38,0),
+        ttm_occupancy FLOAT,
+        ttm_unadjusted_str_revpar_local FLOAT,
+        ttm_fully_adjusted_str_revpar_local FLOAT,
+        ttm_official_str_revpar_local FLOAT,
+        local_currency VARCHAR(12),
+        number_of_reviews NUMBER(38,0),
+        rating_overall FLOAT,
+        rating_communication FLOAT,
+        rating_accuracy FLOAT,
+        rating_cleanliness FLOAT,
+        rating_checkin FLOAT,
+        rating_location FLOAT,
+        walk_score FLOAT,
+        transit_score FLOAT,
+        bike_score FLOAT,
+        createdon TIMESTAMP_TZ(9)
+    );
+    """
+    return sql
+
+
+@register_query("create sonder performance view")
+def create_sonder_performance_view(**configurations: str) -> str:
+    sql = f"""
+    CREATE OR REPLACE VIEW {configurations["database"]}.ia_forecasting.sonder_forecasting_latest
+    COMMENT = 'SONDER FORECASTING TABLE LATEST VIEW'
+        AS
+        SELECT building_bed_sleep_id
+             , market
+             , address
+             , trulia_neighborhood
+             , trulia_neighborhood_id
+             , city
+             , latitude
+             , longitude
+             , number_of_units_included
+             , number_of_unit_months_included
+             , number_of_adjusted_unit_months_included
+             , bedrooms
+             , sleeps
+             , first_unit_live_date
+             , latest_unit_live_date
+             , first_unit_approx_dead_date
+             , latest_unit_approx_dead_date
+             , report_date
+             , round(sum_of_ttm_unadjusted_str_revenue_local, 4) AS sum_of_ttm_unadjusted_str_revenue_local
+             , round(sum_of_ttm_fully_adjusted_str_revenue_local, 4) AS sum_of_ttm_fully_adjusted_str_revenue_local
+             , round(sum_of_ttm_official_str_revenue_local, 4) AS sum_of_ttm_official_str_revenue_local
+             , sum_of_ttm_bookable_days
+             , sum_of_ttm_booked_days
+             , round(ttm_occupancy, 4) AS ttm_occupancy
+             , round(ttm_unadjusted_str_revpar_local, 4) AS ttm_unadjusted_str_revpar_local
+             , round(ttm_fully_adjusted_str_revpar_local, 4) AS ttm_fully_adjusted_str_revpar_local
+             , round(ttm_official_str_revpar_local, 4) AS ttm_official_str_revpar_local
+             , local_currency AS local_currency
+             , pool
+             , gym
+             , outdoor_space
+             , number_of_reviews
+             , round(rating_overall, 1) AS rating_overall
+             , round(rating_communication, 1) AS rating_communication
+             , round(rating_accuracy, 1) AS rating_accuracy
+             , round(rating_cleanliness, 1) AS rating_cleanliness
+             , round(rating_checkin, 1) AS rating_checkin
+             , round(rating_location, 1) AS rating_location
+             , walk_score
+             , transit_score
+             , bike_score
+          FROM sonder_forecasting
+          WHERE (sum_of_ttm_bookable_days/number_of_units_included) > 60;
+    """
+    return sql

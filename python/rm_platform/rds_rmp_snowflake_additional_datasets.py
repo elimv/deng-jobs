@@ -6,7 +6,7 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.util import Util, os, sys
+from dengbase.util import Util, os
 
 from python.utils.get_file_path import get_relative_file_path
 
@@ -25,7 +25,9 @@ COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
-INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+INSERT_TABLE_LOAD_STAT_SQL = """INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT,
+                                LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}),
+                                 CURRENT_DATE, CURRENT_TIMESTAMP)"""
 execution_date = datetime.now().strftime("%Y-%m-%d")
 d_eng_monitor = str(os.getenv("D_ENG_MONITOR"))
 dwh_db = str(os.getenv("DWH_DB"))
@@ -124,7 +126,8 @@ def _unload_query_to_s3(
     unload_query = """
     COPY INTO 's3://{s3_key}'
     FROM ({query})
-    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    CREDENTIALS =
+    (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
     FILE_FORMAT =
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE
@@ -334,6 +337,12 @@ table_to_sync = [
         "ref_folder": "rm_platform_price_guardrails",
         "extract_sql": "snowflake_sql/rm_platform_price_guardrails.sql",
         "rds_target": "rm_platform.price_guardrails",
+    },
+    {
+        "dwh_table": "rm_platform.bldg_br_booking_curve",
+        "ref_folder": "rm_platform_building_bedroom_booking_curve",
+        "extract_sql": "queries/bldg_br_booking_curve.sql",
+        "rds_target": "rm_platform.bldg_br_booking_curve",
     }
     # --- run only when new markets are launched - change sql  per requirement
     #    {
@@ -366,8 +375,6 @@ def main():
         file_name = namespace + "_" + table + "_" + execution_date
         staging_tablespace = RMP_STAGING_SCHEMA + "." + table
         target_tablespace = entry["rds_target"]
-        dir_path = os.path.dirname(os.path.realpath(__file__))
-        file_path = dir_path + "/" + file_name
         s3_file_key = s3_path + "/" + file_name
 
         LOG.info("Working on schema: " + namespace)
@@ -380,7 +387,6 @@ def main():
             target_table=target_tablespace,
             d_eng_monitor_var=source_schema_tbl,
         )
-    dir_path = os.path.dirname(os.path.realpath(__file__))
     index_query_path = "snowflake_sql/rebuild_tables_index.sql"
     index_query = _read_file(index_query_path)
     LOG.info("Starting indexing of tables...")

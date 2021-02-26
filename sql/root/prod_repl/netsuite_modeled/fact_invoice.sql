@@ -1,4 +1,4 @@
-{{config(materialized="table",schema = "staging")}}
+{{config(materialized="table")}}
 
 SELECT
     try_to_numeric(coalesce(t.ben_inquiry_number, t.sonder_id)) as inquiry_id,

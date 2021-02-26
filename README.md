@@ -59,6 +59,13 @@ or
 SKIP=black,isort git commit
 ```
 
+
+*For running job in local machine through container `Makefile` is handy*
+```bash
+GITHUB_TOKEN=xxxxxxxx make env-up
+```
+*This setup provisions AWS through `.env` values authenticated through Okta*
+
 ## How to create an Ally Job
 Once you are finished coding and testing your python or sql project, you can schedule your
 project on Airflow using Ally. All you need to do is fill create a yml file in **jobs/** folder

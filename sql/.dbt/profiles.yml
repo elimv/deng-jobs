@@ -98,7 +98,7 @@ sonder-snowflake-db:
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
       role: DATA
-      database: prod_repl
+      database: prod_repl_dev
       warehouse: data
       schema: netsuite_modeled
       threads: 4

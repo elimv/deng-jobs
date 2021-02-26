@@ -80,6 +80,7 @@ table = [
         "table": "yoy_airdna_occupancy_change",
     },
     {"sql_query": "queries/covid_booking_progress.sql", "table": "covid_booking_progress"},
+    {"sql_query": "queries/bldg_br_booking_curve.sql", "table": "bldg_br_booking_curve"},
     {
         "sql_query": "snowflake_sql/rm_platform_availability_change_automation.sql",
         "table": "availability_change_automation",
