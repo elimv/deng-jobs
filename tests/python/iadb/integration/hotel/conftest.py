@@ -3,6 +3,7 @@ import pathlib
 import pytest
 
 import python.iadb
+import python.iadb.hotel.compset.smith_travel_research
 from python.iadb.hotel import compute_str_hotel_trailing_twelve_month_performance as str_performance
 from python.iadb.utils import load_configurations
 
@@ -101,7 +102,7 @@ def two_hotel_listing_data():
 
 @pytest.fixture
 def atlanta_str_data(atlanta_001_str_hotel_data, hotel_listing_data):
-    return python.iadb.hotel.data_store.SmithTravelResearchCompsetData(
+    return python.iadb.hotel.compset.smith_travel_research.SmithTravelResearchCompsetData(
         compset_performance_data=atlanta_001_str_hotel_data, hotel_listing=hotel_listing_data
     )
 
@@ -126,7 +127,7 @@ def two_compset_str_hotel_data(two_hotel_listing_data):
         parse_dates=["Date"],
         date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
     )
-    return python.iadb.hotel.data_store.SmithTravelResearchCompsetData(
+    return python.iadb.hotel.compset.smith_travel_research.SmithTravelResearchCompsetData(
         compset_performance_data=str_hotel_data, hotel_listing=two_hotel_listing_data
     )
 

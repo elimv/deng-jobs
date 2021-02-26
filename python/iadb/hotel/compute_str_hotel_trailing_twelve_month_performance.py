@@ -7,10 +7,9 @@ from typing import Any, Dict, Optional, Union
 
 from python.iadb import seasonality, utils
 from python.iadb.constants import Constants
-from python.iadb.hotel.data_store import (
-    SmithTravelResearchCompsetData,
-    SmithTravelResearchHotelDataStore,
-)
+from python.iadb.hotel.compset import HotelDataProvider, construct_compset_data
+from python.iadb.hotel.compset.base import HotelCompsetData
+from python.iadb.hotel.data_store import HotelDataStore
 from python.iadb.seasonality import select_seasonality_indices
 from python.iadb.utils import Lodging, S3Location
 
@@ -22,7 +21,7 @@ HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting 
 
 
 def compute_hotel_performance(
-    hotel_data: SmithTravelResearchCompsetData,
+    hotel_data: HotelCompsetData,
     all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
     configurations: Dict[str, Any],
 ) -> pd.DataFrame:
@@ -151,7 +150,7 @@ def _finalize_hotel_performance(performance_df, configurations: Dict[str, Any]) 
     "--local-input-path",
     default=None,
     type=click.Path(readable=True, file_okay=False),
-    help="Read Smith Travel Research hotel performance files from a local directory "
+    help="Read hotel performance files from a local directory "
     "at the provided path. Note: Doing this will automatically set the `--no-s3` flag. "
     "(Default: read data from S3)",
 )
@@ -169,7 +168,19 @@ def _finalize_hotel_performance(performance_df, configurations: Dict[str, Any]) 
     default=True,
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
-def main(local_input_path: Optional[Union[str, Path]], save_filename: str, upload_csv_to_s3: bool):
+@click.option(
+    "--provider",
+    "hotel_data_provider_name",
+    required=True,
+    type=click.Choice([member.name for member in HotelDataProvider]),
+    help="Name of the hotel data provided",
+)
+def main(
+    local_input_path: Optional[Union[str, Path]],
+    save_filename: str,
+    upload_csv_to_s3: bool,
+    hotel_data_provider_name: str,
+):
     if local_input_path is not None:
         local_input_path = Path(local_input_path)
 
@@ -182,7 +193,8 @@ def main(local_input_path: Optional[Union[str, Path]], save_filename: str, uploa
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
 
-    raw_hotel_performance = read_hotel_data(local_input_path)
+    provider = HotelDataProvider[hotel_data_provider_name]
+    raw_hotel_performance = read_hotel_data(provider=provider, local_input_path=local_input_path)
     hotel_performance = compute_hotel_performance(
         raw_hotel_performance, all_seasonality_indices, configurations
     )
@@ -190,14 +202,17 @@ def main(local_input_path: Optional[Union[str, Path]], save_filename: str, uploa
     output_results(hotel_performance, save_filename, upload_csv_to_s3)
 
 
-def read_hotel_data(local_input_path: Optional[Path]) -> SmithTravelResearchCompsetData:
+def read_hotel_data(
+    provider: HotelDataProvider, local_input_path: Optional[Path]
+) -> HotelCompsetData:
+
+    data_source: Union[Path, HotelDataStore]
+
     if local_input_path is None:
-        data_store = SmithTravelResearchHotelDataStore()
-        raw_hotel_performance = SmithTravelResearchCompsetData.from_data_store(data_store)
+        data_source = HotelDataStore(base_s3_key=Constants.str_hotel_performance_base_s3_key)
     else:
-        raw_hotel_performance = SmithTravelResearchCompsetData.from_local_directory(
-            local_input_path
-        )
+        data_source = local_input_path
+    raw_hotel_performance = construct_compset_data(provider=provider, data_source=data_source)
     return raw_hotel_performance
 
 

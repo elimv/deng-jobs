@@ -4,7 +4,10 @@ import pandas as pd
 import pytest
 from typing import IO, List
 
+import python.iadb.hotel.compset.smith_travel_research
 import python.iadb.hotel.data_store
+from python.iadb.constants import Constants
+from python.iadb.hotel.compset import HotelDataProvider, construct_compset_data
 from python.iadb.utils import Lodging
 
 
@@ -17,7 +20,7 @@ def put_hotel_data(s3_connection, test_bucket_name):
         data: List[List[str]],
         file_name: str,
     ) -> None:
-        base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+        base_s3_key = Constants.str_hotel_performance_base_s3_key
         performance_key = f"{base_s3_key}/raw_data/{report_date}/{file_name}"
 
         df = pd.DataFrame(columns=headers, data=data)
@@ -57,9 +60,11 @@ def test_str_hotel_data_from_data_store_provides_access_to_hotels_iterator(
         file_name="str_compset_hotel_listing.xlsx",
     )
 
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
-    hotel_data = python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(
-        data_store
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
+    hotel_data = construct_compset_data(
+        provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
     )
 
     assert len(list(hotel_data.hotels())) == 2
@@ -100,9 +105,11 @@ def test_str_hotel_data_from_data_store_returns_most_recent_report(
         data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
         file_name="str_compset_hotel_listing.xlsx",
     )
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
-    hotel_data = python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(
-        data_store
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
+    hotel_data = construct_compset_data(
+        provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
     )
 
     hotel = next(hotel_data.hotels())
@@ -111,9 +118,13 @@ def test_str_hotel_data_from_data_store_returns_most_recent_report(
 
 
 def test_str_hotel_data_from_data_store_raises_if_no_reports_found(s3_connection):
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
-    with pytest.raises(FileNotFoundError, match="Could not find any STR hotel data reports!"):
-        python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(data_store)
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
+    with pytest.raises(FileNotFoundError, match="Could not find any hotel data reports!"):
+        construct_compset_data(
+            provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
+        )
 
 
 def test_str_hotel_data_from_data_store_considers_all_folders_named_like_report_dates(
@@ -136,15 +147,19 @@ def test_str_hotel_data_from_data_store_considers_all_folders_named_like_report_
         file_name="str_compset_hotel_listing.xlsx",
     )
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
     s3_key = f"{base_s3_key}/raw_data/2020-10/memo.txt"
     s3_connection.put_string_to_s3("Just a file", bucket=test_bucket_name, key=s3_key)
 
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
     with pytest.raises(
         FileNotFoundError, match="^Most recent data upload '2020-10' is missing file"
     ):
-        python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(data_store)
+        construct_compset_data(
+            provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
+        )
 
 
 def test_str_hotel_data_from_data_store_only_considers_correctly_named_folders(
@@ -181,9 +196,11 @@ def test_str_hotel_data_from_data_store_only_considers_correctly_named_folders(
         file_name="str_compset_hotel_listing.xlsx",
     )
 
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
-    hotel_data = python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(
-        data_store
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
+    hotel_data = construct_compset_data(
+        provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
     )
 
     hotel = next(hotel_data.hotels())
@@ -208,13 +225,17 @@ def test_str_hotel_data_from_data_store_raises_if_file_incorrectly_formatted(
         data=[["Atlanta_001_STR", "1", "Atlanta"], ["Atlanta_001_STR", "2", "Atlanta"]],
         file_name="str_compset_hotel_listing.xlsx",
     )
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
     key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
 
     s3_connection.put_string_to_s3(content=content, bucket=test_bucket_name, key=key)
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
     with pytest.raises(ValueError, match="Could not parse STR hotel performance CSV data!"):
-        python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(data_store)
+        construct_compset_data(
+            provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
+        )
 
 
 def test_str_hotel_data_from_data_store_raises_if_xlsx_file_incorrectly_formatted(
@@ -231,14 +252,18 @@ def test_str_hotel_data_from_data_store_raises_if_xlsx_file_incorrectly_formatte
         ],
         file_name="str_hotel_compset_performance.csv",
     )
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
     key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
 
     content = "This is not a valid XML file!"
     s3_connection.put_string_to_s3(content=content, bucket=test_bucket_name, key=key)
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
     with pytest.raises(ValueError, match="Could not parse STR hotel listing Excel file!"):
-        python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(data_store)
+        construct_compset_data(
+            provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
+        )
 
 
 def test_iterate_over_compsets_returns_one_lodging_object_for_each_compset(put_hotel_data):
@@ -265,9 +290,11 @@ def test_iterate_over_compsets_returns_one_lodging_object_for_each_compset(put_h
         file_name="str_compset_hotel_listing.xlsx",
     )
 
-    data_store = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore()
-    hotel_data = python.iadb.hotel.data_store.SmithTravelResearchCompsetData.from_data_store(
-        data_store
+    data_store = python.iadb.hotel.data_store.HotelDataStore(
+        base_s3_key=Constants.str_hotel_performance_base_s3_key
+    )
+    hotel_data = construct_compset_data(
+        provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
     )
 
     hotels = hotel_data.hotels()
