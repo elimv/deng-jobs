@@ -13,7 +13,7 @@ SELECT distinct
     u.building_id
   , u.building_ref
   , bn.ad_name
-  , b.street_address as bldg_address
+  , u.STREET_ADDRESS||', '||u.city||', '||country_name||', '||u.postal_code as bldg_address
   , count(case when u.bookable_at <= current_date and approx_dead_date > current_date then 1 end) as live_units
   , 'live' as BUILDING_LIFE_STATUS
   , u.city as city
