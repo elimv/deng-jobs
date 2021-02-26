@@ -15,8 +15,10 @@ dag:
   tasks:
     - task_name: compute_str_hotel_trailing_twelve_month_performance
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/hotel/compute_str_hotel_trailing_twelve_month_performance.py"'
+    - task_name: augment_hotel_performance
+      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/hotel/augment_str_hotel_data.py"'
   execution_order:
-    - compute_str_hotel_trailing_twelve_month_performance
+    - compute_str_hotel_trailing_twelve_month_performance >> augment_hotel_performance
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

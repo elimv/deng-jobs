@@ -5,6 +5,8 @@ configurations:
     - hotel_name
     - reporting_month
     - city
+    - chain_scale
+    - rooms
     - compset_bookable_days
     - compset_booked_days
     - compset_unadjusted_revenue_local

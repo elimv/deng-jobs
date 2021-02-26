@@ -27,3 +27,7 @@ class Constants:
     str_hotel_performance_results_s3_key = (
         f"{str_hotel_performance_base_s3_key}/smith-travel-research-hotel-performance.csv"
     )
+    str_hotel_performance_augmented_with_features_s3_key = (
+        f"{str_hotel_performance_base_s3_key}/"
+        f"smith-travel-research-hotel-performance-with-additional-features.csv"
+    )
