@@ -21,6 +21,16 @@ Sonder will offload our files onto Medillia's sftp.  See the secret configs for 
 
 We store a copy of each file we send Medillia in our datalake under `medallia/` suffixed with the airflow run date.
 
+### S3 Backups for Auditing
+
+- On Staging: `sonder-datalake-staging (382627676829)`
+- On Prod: `sonder-datalakeprod (382627676829)`
+
+### SFTP
+
+- On Prod; we offload the files onto Medallia's SFTP
+- On Staging; we offload the files into our own S3 Backed SFTP.  The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  Credentials can be found under the secret `staging/sftp/medillia_*` on the prod data account `078794231609`
+
 ## Idempotency
 
 This job currently hardcodes the date with `current_date` in queries, but however uses the airflow execution date as file formatting.
