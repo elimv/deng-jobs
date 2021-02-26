@@ -69,7 +69,7 @@ def _compute_hotel_ttm_performance(
     )
 
     month_is_included = performance_df["compset_unadjusted_revenue_local"] > 0
-    performance_df["ttm_number_of_months_reporting"] = utils.trailing_twelve_month(
+    performance_df["ttm_number_of_months_included"] = utils.trailing_twelve_month(
         month_is_included.astype("int"), index_level_name="reporting_month"
     )
 
@@ -97,7 +97,7 @@ def _compute_hotel_ttm_performance(
         selector=month_is_included,
     )
 
-    should_use_fully_adjusted = performance_df["ttm_number_of_months_reporting"] < 10
+    should_use_fully_adjusted = performance_df["ttm_number_of_months_included"] < 10
     performance_df["ttm_compset_official_revenue_local"] = (
         performance_df["ttm_compset_fully_adjusted_revenue_local"]
         .where(

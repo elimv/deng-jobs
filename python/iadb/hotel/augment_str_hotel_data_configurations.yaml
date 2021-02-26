@@ -17,8 +17,8 @@ configurations:
       query_name: "hotel booking.com reviews/ratings"
       join_on: hotel_id
       columns_to_include:
-        - bookingdotcom_reviews
-        - bookingdotcom_rating
+        - bookingdotcom_number_of_reviews
+        - bookingdotcom_overall_rating
         - bookingdotcom_location_rating
         - bookingdotcom_facilities_rating
         - bookingdotcom_cleanliness_rating
@@ -45,17 +45,11 @@ configurations:
     - longitude
     - chain_scale
     - rooms
-    - compset_bookable_days
-    - compset_booked_days
-    - compset_unadjusted_revenue_local
-    - compset_month_occupancy
     - ttm_compset_booked_days
     - ttm_compset_bookable_days
     - ttm_compset_occupancy
     - ttm_compset_unadjusted_revenue_local
-    - seasonality_index
-    - ttm_number_of_months_reporting
-    - compset_fully_adjusted_revenue_local
+    - ttm_number_of_months_included
     - ttm_compset_fully_adjusted_revenue_local
     - ttm_compset_official_revenue_local
     - ttm_compset_unadjusted_revpar_local
@@ -64,18 +58,12 @@ configurations:
     - ttm_compset_unadjusted_adr_local
     - ttm_compset_fully_adjusted_adr_local
     - ttm_compset_official_adr_local
-    - compset_group_demand
-    - compset_transient_demand
-    - compset_contract_demand
-    - compset_group_revenue_local
-    - compset_transient_revenue_local
-    - compset_contract_revenue_local
     - local_currency
     - compset_number_of_hotels
     - compset_number_of_rooms
     - data_source
-    - bookingdotcom_reviews
-    - bookingdotcom_rating
+    - bookingdotcom_number_of_reviews
+    - bookingdotcom_overall_rating
     - bookingdotcom_location_rating
     - bookingdotcom_facilities_rating
     - bookingdotcom_cleanliness_rating
