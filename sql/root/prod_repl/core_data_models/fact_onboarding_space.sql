@@ -106,7 +106,7 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when life_status = 'complete' then 'Guest Ready'
       when life_status = 'on_boarding' then 'Onboarding'
       when life_status = 'signed' then 'Signed'
-      else life_status end as Onboarding_Status , LC_DATE_STATUS,life_status
+      else life_status end as Onboarding_Status , LC_DATE_STATUS
 ,current_step
 from   stage_prediction_calculation
 )
