@@ -174,7 +174,7 @@ class SmithTravelResearchCompsetData:
         hotel_listing_data = hotel_listing_data.copy(deep=True)
 
         date_columns = list(hotel_listing_data.filter(regex="^[0-9]{6}$", axis="columns").columns)
-        columns_to_drop = date_columns + ["PropAffDate", "PropOpenDate", "PropRooms", "PropCity"]
+        columns_to_drop = date_columns + ["PropAffDate", "PropOpenDate", "PropCity"]
 
         hotel_listing_data.drop(
             columns=columns_to_drop,
@@ -190,6 +190,7 @@ class SmithTravelResearchCompsetData:
                 "PropClass": "chain_scale",
                 "PropState": "state",
                 "PropZip": "postal_code",
+                "PropRooms": "rooms",
             },
             inplace=True,
         )

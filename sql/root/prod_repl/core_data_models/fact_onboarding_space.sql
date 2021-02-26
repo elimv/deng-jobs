@@ -60,15 +60,16 @@ Case when Triage_idle_started_at is not null then 'Triage Requested'
       from {{ref('dim_onboarding')}} u
       join  {{source('dashboards', 'onboarding_assumptions')}} a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
       left join stage_actual_calculation s on s.flatbook_id = u.flatbook_id and s.FLATBOOK_TABLE = u.FLATBOOK_TABLE
-)
+),
 
-
+onboaring_space as (
 select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building_id,deal_id
 --actual dates
-,Move_In_active_started_at,Triage_idle_started_at,availability_start_date
+,Move_In_active_started_at,Triage_idle_started_at,availability_start_date,bookable_at
 ---Predicted dates
 ,Coalesce(Override_availability_start_date,availability_start_date) as Predicted_availability_start_date
-,case when LC_DATE_STATUS = 'Final' or life_status= 'complete' or (bookable_at <= current_date and availability_start_date <=current_date ) then  Override_availability_start_date_stage 
+,case when (bookable_at <= current_date and availability_start_date <=current_date ) or life_status  ilike '%dead%' then  availability_start_date 
+      when LC_DATE_STATUS = 'Final'  then Override_availability_start_date_stage
       when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) < 90 then dateadd(day,30,Override_availability_start_date_stage)
       when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,60,Override_availability_start_date_stage)
       when LC_DATE_STATUS = 'High Confidence' and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,60,Override_availability_start_date_stage)
@@ -76,8 +77,6 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,120,Override_availability_start_date_stage)
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,160,Override_availability_start_date_stage)
       else Override_availability_start_date_stage end as FPA_Predicted_availability_start_date
-,LC_DATE_STATUS,DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) as datedif,Override_availability_start_date,Override_availability_start_date_stage 
--- ,coalesce(Override_MOVE_IN_DATE,predicted_move_in_date_stage) as ADJUSTMENT_MOVE_IN
 , case when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
     when Actual_Burn_days is null and  greatest(Predicted_availability_start_date,Override_guest_bookable_date) is not null then greatest(Predicted_availability_start_date,Override_guest_bookable_date)
     when  Override_availability_start_date is not null and Override_guest_bookable_date < Override_availability_start_date then Predicted_availability_start_date 
@@ -96,6 +95,7 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when  Predicted_availability_start_date > PREDICTED_GUEST_BOOKABLE_DATE then 0
       else datediff(days , Predicted_availability_start_date,PREDICTED_GUEST_BOOKABLE_DATE) end as Predicted_BURN_DAYS
 ,PREDICTED_GUEST_READY_TIME
+,DATEADD(DAY,Predicted_BURN_DAYS,FPA_Predicted_availability_start_date) as FPA_PREDICTED_GUEST_BOOKABLE_DATE
 ---status
 ,case when  PREDICTED_GUEST_BOOKABLE_DATE > CURRENT_DATE and Predicted_availability_start_date <= CURRENT_DATE THEN 'Behind' 
       when PREDICTED_GUEST_BOOKABLE_DATE  > Predicted_availability_start_date and Predicted_availability_start_date > CURRENT_DATE then 'At Risk' 
@@ -106,7 +106,34 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when life_status = 'complete' then 'Guest Ready'
       when life_status = 'on_boarding' then 'Onboarding'
       when life_status = 'signed' then 'Signed'
-      else life_status end as Onboarding_Status
+      else life_status end as Onboarding_Status , LC_DATE_STATUS
 ,current_step
 from   stage_prediction_calculation
+)
 
+SELECT ONBOARDING_ID,
+       ONBOARDING_REF,
+       FLATBOOK_ID,
+       FLATBOOK_TABLE,
+       BUILDING_ID,
+       DEAL_ID,
+       MOVE_IN_ACTIVE_STARTED_AT,
+       TRIAGE_IDLE_STARTED_AT,
+       AVAILABILITY_START_DATE,
+       BOOKABLE_AT,
+       PREDICTED_AVAILABILITY_START_DATE,
+       FPA_PREDICTED_AVAILABILITY_START_DATE,
+       PREDICTED_GUEST_BOOKABLE_DATE,
+       FPA_PREDICTED_GUEST_BOOKABLE_DATE,
+       PREDICTED_MOVE_IN_DATE,
+       ACTUAL_BURN_DAYS,
+       ACTUAL_SIGNED_LEAD_TIME,
+       ACTUAL_ONBOARDING_LEAD_TIME,
+       PREDICTED_BURN_DAYS,
+       PREDICTED_GUEST_READY_TIME,
+       PROGRESS_STATUS,
+       DESIGN_STATUS,
+       ONBOARDING_STATUS,
+       LC_DATE_STATUS,
+       CURRENT_STEP
+FROM   ONBOARING_SPACE 
