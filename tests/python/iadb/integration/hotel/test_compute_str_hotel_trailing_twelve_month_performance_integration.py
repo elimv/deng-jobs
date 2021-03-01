@@ -8,89 +8,8 @@ import python.iadb.hotel.compute_str_hotel_trailing_twelve_month_performance as 
 import python.iadb.hotel.data_store
 import python.iadb.hotel.market_info
 from python.iadb import seasonality, utils
-from python.iadb.utils import load_configurations
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
-
-
-@pytest.fixture
-def prepared_str_hotel_compset_performance():
-    prepared_compset_performance_csv_file = (
-        RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_ttm_performance.csv"
-    )
-    prepared_compset_performance = pd.read_csv(
-        prepared_compset_performance_csv_file,
-        parse_dates=["reporting_month"],
-    )
-    return prepared_compset_performance
-
-
-@pytest.fixture
-def atlanta_001_str_hotel_data():
-    atlanta_001_str_csv_file = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
-    str_hotel_data = pd.read_csv(
-        atlanta_001_str_csv_file,
-        sep="\t",
-        parse_dates=["Date"],
-        date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
-        dtype={"Supply": "float64", "Demand": "float64", "Revenue": "float64"},
-    )
-    return str_hotel_data
-
-
-@pytest.fixture
-def hotel_listing_data():
-    hotel_listing_xlsx_file = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
-    hotel_listing = pd.read_excel(hotel_listing_xlsx_file, engine="openpyxl")
-    return hotel_listing
-
-
-@pytest.fixture
-def two_hotel_listing_data():
-    hotel_listing_xlsx_file = RESOURCES_DIRECTORY / "str_two_hotel_listing_data.xlsx"
-    hotel_listing = pd.read_excel(hotel_listing_xlsx_file, engine="openpyxl")
-    return hotel_listing
-
-
-@pytest.fixture
-def atlanta_str_data(atlanta_001_str_hotel_data, hotel_listing_data):
-    return python.iadb.hotel.data_store.SmithTravelResearchCompsetData(
-        compset_performance_data=atlanta_001_str_hotel_data, hotel_listing=hotel_listing_data
-    )
-
-
-@pytest.fixture
-def prepared_two_hotel_compset_performance():
-    prepared_compset_performance_csv_file = (
-        RESOURCES_DIRECTORY / "str_two_hotel_compset_performance.csv"
-    )
-    prepared_compset_performance = pd.read_csv(
-        prepared_compset_performance_csv_file, parse_dates=["reporting_month"]
-    )
-    return prepared_compset_performance
-
-
-@pytest.fixture
-def two_compset_str_hotel_data(two_hotel_listing_data):
-    two_compset_data_csv_file = RESOURCES_DIRECTORY / "str_two_hotel_compset_raw_data.csv"
-    str_hotel_data = pd.read_csv(
-        two_compset_data_csv_file,
-        sep="\t",
-        parse_dates=["Date"],
-        date_parser=lambda x: pd.to_datetime(x, format="%Y%m"),
-    )
-    return python.iadb.hotel.data_store.SmithTravelResearchCompsetData(
-        compset_performance_data=str_hotel_data, hotel_listing=two_hotel_listing_data
-    )
-
-
-@pytest.fixture
-def str_configurations():
-    configuration_path = (
-        pathlib.Path(str_performance.__file__).parent
-        / "compute_str_hotel_trailing_twelve_month_performance_configurations.yaml"
-    )
-    return load_configurations(configuration_path)
 
 
 def test_compute_hotel_performance_for_single_compset(

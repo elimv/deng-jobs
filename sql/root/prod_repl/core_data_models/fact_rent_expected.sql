@@ -308,8 +308,10 @@ SELECT f.netsuite_unit_id
       ELSE c.full_name END AS internal_ref
 ,CASE WHEN (upper(internal_ref) LIKE '%SNDROFF%')  THEN 'Office' 
       WHEN (upper(internal_ref) LIKE '%SNDRWH%')  THEN 'Warehouse' 
-      WHEN (upper(internal_ref) LIKE '%BLDG%')  THEN 'Building' 
-      ELSE 'Unit' END AS unit_type
+      WHEN (upper(internal_ref) LIKE '%BLDG%')  THEN 'Building'
+      WHEN (upper(internal_ref) LIKE ANY ('%FLR%','%COMM%','%VALET%','NOL - ESPL427 - 100')) THEN 'Floor'  
+      WHEN (internal_ref IS  NULL)  THEN 'NA' 
+      ELSE 'Unit' END AS unit_type 
 ,CASE WHEN UPPER(unit_type) = 'UNIT' AND LOWER(internal_ref) not like '%flr%' THEN c.sonder_unit_id
       ELSE NULL END AS sonder_unit_id
 ,CASE when UPPER(unit_type) in ('BUILDING') AND LOWER(internal_ref) not like '%flr%' THEN c.sonder_unit_id

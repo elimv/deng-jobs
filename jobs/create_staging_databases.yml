@@ -14,19 +14,10 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: create_prod_repl_stage
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_prod_repl_stage.py"'
-    - task_name: create_dwh_stage
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_dwh_stage.py"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/clone_db_and_schema.py"'
   execution_order:
     - create_prod_repl_stage
-    - create_dwh_stage
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - SYSADMIN_ROLE: {{ env.sysadmin_role }}
-    - PROD_REPL_DB: {{ env.prod_repl_db }}
-    - PROD_REPL_STAGE_DB: {{ env.prod_repl_stage_db }}
     - CONFIG_ENV: {{ env.config_env }}
-    - FUTURE_GRANT_ROLE: {{ env.future_grant_role }}
-    - DWH_STAGE_DB: {{ env.dwh_stage_db }}
-    - DWH_PROD_DB: {{ env.dwh_prod_db }}
