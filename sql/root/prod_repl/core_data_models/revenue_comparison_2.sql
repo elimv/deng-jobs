@@ -156,51 +156,26 @@ total_scheduled_payments as
   SELECT inquiry_id, currency_code, sum(amount) as total
   FROM scheduled_payments
   GROUP BY 1,2
-),
+)
 
 --select * from total_scheduled_payments order by inquiry_id desc;
 
-inquiry_to_scenarios AS (
-    SELECT * FROM (VALUES 
-    -- Causes
-    -- https://app.asana.com/0/1199201231671941/1199897470927183/f
-    ('1350540', 'LTS: ok now'), 
-    ('1349465', 'LTS: ok now'),
-    ('1351566', 'LTS: ok now'),
-    ('1349593', 'LTS: ok now'),
-    ('1349533', 'LTS: ok now'),
-    ('1352920', 'LTS: ok now'),
-    ('1354156', 'LTS: including scheduled payment still has a diff'),
-    ('1351041', 'LTS: including scheduled payment still has a diff'),
-    ('1353060', 'LTS: including scheduled payment still has a diff'),
-    ('1357169', 'LTS: including scheduled payment still has a diff'),
-    ('1154304', 'Missing Booking.Created: Booked prior to pay RI with quote'),
-    ('1093390', 'Missing Booking.Created: Booked Prior to pay RI with quote'),
-    ('1353054', 'Missing Booking.Created: No paid RI w/ quote followed by relocation 1358914'),
-    ('1358914', 'Missing Booking.Created: Relocation from 1353054')
-    ) t (inquiryid, cause)
-)
-
-select 
+select
     rc.inquiry_id,
-    inquiry_to_scenarios.cause as cause,
     booked_at,
     updated_at,
     city,
     channel,
     coalesce(tsp.total, 0.0) as ben_scheduled_total,
-    sum(rc.ben_total) as ben_total,
+    sum(rc.ben_total) as ben_total, 
     sum(rc.ns_total) as ns_total,
     rc.currency_code as currency,
-    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd,
-    relocated,
-    extended
+    coalesce(fx.rate, 1.0) * abs(sum(rc.ns_total) - (sum(rc.ben_total) - ben_scheduled_total)) as abs_diff_usd
 from MERGE rc
 left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
-left join inquiry_to_scenarios on rc.inquiry_id = inquiry_to_scenarios.inquiryid
-left join total_scheduled_payments tsp on tsp.inquiry_id = inquiry_to_scenarios.inquiryid
-where rc.booked_at >= current_timestamp - interval '1 week'
-and rc.booked_at < current_timestamp - interval '24 hours' 
-group by rc.inquiry_id, cause, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate, relocated, extended, cancelled, charges, refunds
-having abs_diff_usd > 0.02
-order by 11 desc
+left join total_scheduled_payments tsp on tsp.inquiry_id = rc.inquiry_id
+-- where rc.booked_at >= current_timestamp - interval '1 week'	group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
+-- and rc.booked_at < current_timestamp - interval '24 hours' 
+group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
+-- having abs_diff_usd > 0.02
+order by abs_diff_usd desc

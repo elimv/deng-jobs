@@ -79,7 +79,7 @@ SELECT
           when coalesce(str.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(str.source,'manual')='manual') and sv.inquiry_id is not null then 'manual_inbound'
           when coalesce(str.rental_site_id,0) not in (1,2,13,12,3) and (coalesce(str.source,'manual')='manual') and cgs.inquiry_id is not null then  'manual_cgs' 
     else str.source end as booking_mode,
-    case when coalesce(str.type, 'GuestInquiry') = '' then 'GuestInquiry'
+    case when coalesce(str.type, 'GuestInquiry') in  ('' ,'RelocationInquiry')  then 'GuestInquiry'
          else coalesce(str.type, 'GuestInquiry') end as inquiry_type,
     'inquiries' as table_source,
     row_number() over (partition by unit_id,concat(check_in_dt, check_out_dt), str.state order by str.updated_at desc) as row_num

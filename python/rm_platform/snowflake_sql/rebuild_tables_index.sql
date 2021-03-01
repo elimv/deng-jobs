@@ -21,3 +21,8 @@ drop index rm_platform.idx_cbp_date_br;
 create index idx_cbp_city_date on rm_platform.covid_booking_progress (city_id, snapshot_date desc);
 create index idx_cbp_date_br on rm_platform.covid_booking_progress (target_date desc, property_size);
 commit;
+drop index rm_platform.idx_bbbc_bldg_city_target;
+drop index rm_platform.idx_bbbc_target_br;
+create index idx_bbbc_bldg_city_target on rm_platform.bldg_br_booking_curve (building_ref, city_id, target_date desc);
+create index idx_bbbc_target_br on rm_platform.bldg_br_booking_curve (target_date desc, property_size_true);
+commit;
