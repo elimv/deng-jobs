@@ -73,7 +73,7 @@ class GuestFileTransferMeta(FileTransferMeta):
 
     @property
     def remote_file_name(self) -> str:
-        return f"medallia_guest/{self.file_name}"
+        return f"{self.file_name}"
 
 
 class AirbnbFileTransferMeta(FileTransferMeta):
@@ -84,7 +84,7 @@ class AirbnbFileTransferMeta(FileTransferMeta):
 
     @property
     def remote_file_name(self) -> str:
-        return f"medallia_airbnb/{self.file_name}"
+        return f"{self.file_name}"
 
 
 class SonderFileTransferMeta(FileTransferMeta):
@@ -95,7 +95,7 @@ class SonderFileTransferMeta(FileTransferMeta):
 
     @property
     def remote_file_name(self) -> str:
-        return f"medallia_sonder/{self.file_name}"
+        return f"{self.file_name}"
 
 
 class FileTransfer:
