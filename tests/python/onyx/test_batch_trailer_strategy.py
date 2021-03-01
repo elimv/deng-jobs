@@ -1,17 +1,19 @@
 import pytest  # noqa
 
 from python.onyx.batch import BatchTrailer, DefaultBatchTrailerStrategy
+from python.onyx.exceptions import InvalidRecordException
 from python.onyx.utils import FileReaderContainer
 
 
 def test_if_line_is_valid_record_success():
-    line = "BH|....."
-    assert DefaultBatchTrailerStrategy.check_line_is_valid_record(record=line)
+    line = "BT|....."
+    DefaultBatchTrailerStrategy.check_line_is_valid_record(record=line)
 
 
 def test_if_line_is_valid_record_failure():
     line = "BADRECORD|....."
-    assert DefaultBatchTrailerStrategy.check_line_is_valid_record(record=line) is False
+    with pytest.raises(InvalidRecordException):
+        DefaultBatchTrailerStrategy.check_line_is_valid_record(record=line)
 
 
 def test_get_batch_trailer_calculate(tmp_path, batch_file_contents):

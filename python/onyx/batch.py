@@ -4,6 +4,7 @@ from datetime import datetime
 from enum import Enum
 
 from python.onyx.constants import DELIMITER
+from python.onyx.exceptions import InvalidRecordException, InvalidTrailerException
 from python.onyx.file_meta import FileMeta
 from python.onyx.utils import FileReaderContainer
 
@@ -42,7 +43,7 @@ class BatchHeader:
         return batch_header_text
 
     @classmethod
-    def from_raw_text(cls, header_string: str):
+    def from_raw_text(cls, header_string: str) -> "BatchHeader":
         header_string = header_string.strip(DELIMITER)
         header_args = header_string.split("|")
 
@@ -129,7 +130,7 @@ class BatchTrailer:
         return batch_trailer_text
 
     @classmethod
-    def from_raw_text(cls, trailer_string: str):
+    def from_raw_text(cls, trailer_string: str) -> "BatchTrailer":
         trailer_string = trailer_string.rstrip(DELIMITER)
         trailer_args = trailer_string.split(DELIMITER)
 
@@ -137,7 +138,7 @@ class BatchTrailer:
         annotations = cls.__annotations__
 
         if len(annotations) != len(trailer_args):
-            raise ValueError("trailer argument length does not match length of inputs")
+            raise InvalidTrailerException("trailer argument length does not match length of inputs")
 
         trailer_arg_dict = {}
 
@@ -156,16 +157,20 @@ class BatchTrailer:
 
 class DefaultBatchTrailerStrategy:
     @staticmethod
-    def check_line_is_valid_record(record: str) -> bool:
-        # currently only a rudomentry check is implemented
+    def check_line_is_valid_record(record: str) -> None:
+        # currently only a rudimentary check is implemented
         # we might want more complex validation in the future
-        code = record[:3]
+        code_with_delimiter = record[:3]
+        code = code_with_delimiter[:2]
 
-        if code.endswith(DELIMITER) and code[:2].isupper():
-            is_valid = True
-        else:
-            is_valid = False
-        return is_valid
+        if not code.isupper():
+            raise InvalidRecordException(
+                f"'{record}' is an invalid record, all codes must be uppercase"
+            )
+        if not code_with_delimiter.endswith(DELIMITER):
+            raise InvalidRecordException(
+                f"'{record}'' is an invalid record, all records must end with {DELIMITER}"
+            )
 
     @staticmethod
     def get_batch_trailer(file_content_generator: FileReaderContainer) -> BatchTrailer:
@@ -178,41 +183,43 @@ class DefaultBatchTrailerStrategy:
             if _record.endswith("||"):
                 _record = record.rstrip("||")
 
-            if not DefaultBatchTrailerStrategy.check_line_is_valid_record(record=_record):
-                raise ValueError(f"{_record} is an invalid record")
-
-            code = _record[:2]
-
-            if code in ("BH", "BT"):  # ignore if header or trailer
-                pass
+            try:
+                DefaultBatchTrailerStrategy.check_line_is_valid_record(record=_record)
+            except InvalidRecordException as e:
+                raise e
             else:
-                # TODO better way to do this
-                attr_name = f"total_{code.lower()}_records"
-                setattr(
-                    batch_trailer,
-                    attr_name,
-                    getattr(batch_trailer, attr_name) + 1,
-                )
+                code = _record[:2]
 
-            # special cases are handled here
-            # what each item in the resulting tuple corresponds to
-            # is hardcoded for now, in the future we can create object models
-            # for each record type
+                if code in ("BH", "BT"):  # ignore if header or trailer
+                    pass
+                else:
+                    # TODO better way to do this
+                    attr_name = f"total_{code.lower()}_records"
+                    setattr(
+                        batch_trailer,
+                        attr_name,
+                        getattr(batch_trailer, attr_name) + 1,
+                    )
 
-            if code == "PR":
-                record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[26])
-                batch_trailer.total_gross_commission_amount_for_pr_records += int(
-                    record_contents[27]
-                )
-                batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[28])
-                batch_trailer.total_net_comission_due_amount_for_pr_records = int(
-                    record_contents[29]
-                )
+                # special cases are handled here
+                # what each item in the resulting tuple corresponds to
+                # is hardcoded for now, in the future we can create object models
+                # for each record type
 
-            elif code == "TX":
-                record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                batch_trailer.total_tax_amount += int(record_contents[7])
+                if code == "PR":
+                    record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
+                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[26])
+                    batch_trailer.total_gross_commission_amount_for_pr_records += int(
+                        record_contents[27]
+                    )
+                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[28])
+                    batch_trailer.total_net_comission_due_amount_for_pr_records = int(
+                        record_contents[29]
+                    )
+
+                elif code == "TX":
+                    record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
+                    batch_trailer.total_tax_amount += int(record_contents[7])
 
         return batch_trailer
 

@@ -35,9 +35,5 @@ def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
         file_transfer.pull(force=force)
 
 
-def main():
-    cli_entrypoint()
-
-
 if __name__ == "__main__":
-    main()
+    cli_entrypoint()
