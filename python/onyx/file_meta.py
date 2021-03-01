@@ -1,13 +1,16 @@
+import os
+from abc import ABC
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict
 
 from python.onyx.constants import ONYX_CODE, SONDER_HOTEL_CHAIN_CODE
 from python.utils.get_file_path import get_relative_file_path
 
 
-class FileMeta:
-    internal_hotel_chain_code = ""
-    external_hotel_chain_code = ""
+class FileMeta(ABC):
+    internal_hotel_chain_code: str = NotImplemented
+    external_hotel_chain_code: str = NotImplemented
     date_format = "%y%m%d%H%M"
 
     def __init__(self, file_type: str, dt: datetime):
@@ -20,12 +23,12 @@ class FileMeta:
         file_path = get_relative_file_path(file_path=hard_file_path, caller_file_path=__file__)
         return file_path
 
-    def get_retrival_sql(self):
+    def get_retrival_sql(self) -> str:
         with self.retrival_query_path.open("r") as f:
             sql = f.read()
         return sql
 
-    def get_retrival_sql_parameters(self):
+    def get_retrival_sql_parameters(self) -> Dict[str, Any]:
         # TODO abstract this away into being config driven
         # would no longer require us to depeand on snowflake connection for scope
         # and allow for a wider range of variable options
@@ -36,29 +39,29 @@ class FileMeta:
         return query_parameters
 
     @property
-    def formatted_date(self):
+    def formatted_date(self) -> str:
         return self.dt.strftime(self.date_format)
 
     @property
-    def file_name(self):
+    def file_name(self) -> str:
         return f"{self.file_type}{self.internal_hotel_chain_code}{self.formatted_date}.in"
 
     @property
-    def local_file_name(self):
+    def local_file_name(self) -> str:
         return self.file_name
 
     @property
-    def remote_file_name(self):
+    def remote_file_name(self) -> str:
         return f"onyx/{self.file_name}"
 
     @classmethod
-    def infer_from_file_name(cls, file_name: str):
+    def infer_from_file_name(cls, file_name: str) -> "FileMeta":
 
-        file_name = file_name[:-3]  # strip out the extension
+        base_file_name = os.path.splitext(file_name)[0]  # strip out the extension
 
-        file_type = file_name[:2]
-        chain_code = file_name[2:-10]
-        dt_string = file_name[-10:]
+        file_type = base_file_name[:2]
+        chain_code = base_file_name[2:-10]
+        dt_string = base_file_name[-10:]
         dt = datetime.strptime(dt_string, cls.date_format)
 
         if chain_code == InboundFileMeta.internal_hotel_chain_code:

@@ -32,7 +32,7 @@ class BatchHeader:
     version_number: str = "9.5"
     record_id: str = "BH"
 
-    def get_batch_header(self):
+    def to_string(self):
         # python keeps track of the order of dictionary additions
         batch_header_text = ""
 
@@ -43,7 +43,7 @@ class BatchHeader:
         return batch_header_text
 
     @classmethod
-    def from_raw_text(cls, header_string: str) -> "BatchHeader":
+    def from_string(cls, header_string: str) -> "BatchHeader":
         header_string = header_string.strip(DELIMITER)
         header_args = header_string.split("|")
 
@@ -120,7 +120,7 @@ class BatchTrailer:
     total_en_records: int = 0
     total_mi_records: int = 0
 
-    def get_batch_trailer(self):
+    def to_string(self):
         batch_trailer_text = ""
 
         for batch_trailer_arg in BatchTrailerArgument:
@@ -130,7 +130,7 @@ class BatchTrailer:
         return batch_trailer_text
 
     @classmethod
-    def from_raw_text(cls, trailer_string: str) -> "BatchTrailer":
+    def from_string(cls, trailer_string: str) -> "BatchTrailer":
         trailer_string = trailer_string.rstrip(DELIMITER)
         trailer_args = trailer_string.split(DELIMITER)
 
@@ -181,7 +181,7 @@ class DefaultBatchTrailerStrategy:
             _record = record.strip("\n")
 
             if _record.endswith("||"):
-                _record = record.rstrip("||")
+                _record = _record[:-2]
 
             try:
                 DefaultBatchTrailerStrategy.check_line_is_valid_record(record=_record)
@@ -225,7 +225,9 @@ class DefaultBatchTrailerStrategy:
 
     @staticmethod
     def split_record(record: str):
-        return record.rstrip(DELIMITER).split(DELIMITER)
+        while record.endswith(DELIMITER):
+            record = record[:-1]
+        return record.split(DELIMITER)
 
 
 class Batch:

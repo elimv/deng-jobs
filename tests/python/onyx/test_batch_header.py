@@ -23,8 +23,8 @@ def batch_header_text():
 
 
 def test_get_batch_header(batch_header, batch_header_text):
-    assert batch_header.get_batch_header() == batch_header_text
+    assert batch_header.to_string() == batch_header_text
 
 
 def test_get_batch_header_from_raw_text(batch_header, batch_header_text):
-    assert BatchHeader.from_raw_text(header_string=batch_header_text) == batch_header
+    assert BatchHeader.from_string(header_string=batch_header_text) == batch_header

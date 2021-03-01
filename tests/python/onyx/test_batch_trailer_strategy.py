@@ -16,9 +16,9 @@ def test_if_line_is_valid_record_failure():
         DefaultBatchTrailerStrategy.check_line_is_valid_record(record=line)
 
 
-def test_get_batch_trailer_calculate(tmp_path, batch_file_contents):
+def test_get_batch_trailer_calculate(tmp_path, batch_contents_with_header_body_trailer):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     file_content_generator = FileReaderContainer(file_path=batch_file)
     batch_trailer = DefaultBatchTrailerStrategy.get_batch_trailer(

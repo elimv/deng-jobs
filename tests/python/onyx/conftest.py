@@ -46,7 +46,9 @@ def batch_trailer_contents():
 
 
 @pytest.fixture
-def batch_file_contents(batch_header_contents, batch_body_contents, batch_trailer_contents):
+def batch_contents_with_header_body_trailer(
+    batch_header_contents, batch_body_contents, batch_trailer_contents
+):
     return batch_header_contents + batch_body_contents + batch_trailer_contents
 
 
@@ -54,16 +56,16 @@ def batch_file_contents(batch_header_contents, batch_body_contents, batch_traile
 def batch_file_retrieved_from_snowflake_raw():
     raw_path = RESOURCES_DIRECTORY / "raw_pr_file.csv"
     with open(raw_path) as f:
-        batch_file_contents = f.read()
-    return batch_file_contents
+        batch_contents_with_header_body_trailer = f.read()
+    return batch_contents_with_header_body_trailer
 
 
 @pytest.fixture
 def batch_file_retrieved_from_snowflake_augmented():
     raw_path = RESOURCES_DIRECTORY / "augmented_pr_file.csv"
     with open(raw_path) as f:
-        batch_file_contents = f.read()
-    return batch_file_contents
+        batch_contents_with_header_body_trailer = f.read()
+    return batch_contents_with_header_body_trailer
 
 
 @pytest.fixture(autouse=True)

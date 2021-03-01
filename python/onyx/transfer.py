@@ -52,7 +52,7 @@ class FileTransfer:
 
         with NamedTemporaryFile(mode="w+", delete=False) as f:
             if file_header:
-                f.write(file_header.get_batch_header())
+                f.write(file_header.to_string())
                 f.write("\n")
 
             # we skip writing headers or trailers if we previously wrote them
@@ -76,11 +76,11 @@ class FileTransfer:
                     f.write("\n")
 
             if file_trailer:
-                f.write(file_trailer.get_batch_trailer())
+                f.write(file_trailer.to_string())
 
         shutil.move(src=f.name, dst=self.file_meta.local_file_name)
 
-    def retrieve_from_snowflake(self) -> None:
+    def write_csv_file_from_snowflake(self) -> None:
         snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
         query = self.file_meta.get_retrival_sql()
         query_parameters = self.file_meta.get_retrival_sql_parameters()
@@ -136,7 +136,7 @@ class FileTransfer:
         behavior changes based on internal state
         """
 
-        self.retrieve_from_snowflake()
+        self.write_csv_file_from_snowflake()
         self.prepare_local_batch_for_export()
 
         self.push_to_s3(force=force)

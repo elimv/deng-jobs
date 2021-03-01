@@ -45,8 +45,8 @@ def batch_trailer_text():
 
 
 def test_get_batch_trailer(batch_trailer, batch_trailer_text):
-    assert batch_trailer.get_batch_trailer() == batch_trailer_text
+    assert batch_trailer.to_string() == batch_trailer_text
 
 
 def test_get_batch_trailer_from_raw_text(batch_trailer, batch_trailer_text):
-    assert BatchTrailer.from_raw_text(trailer_string=batch_trailer_text) == batch_trailer
+    assert BatchTrailer.from_string(trailer_string=batch_trailer_text) == batch_trailer

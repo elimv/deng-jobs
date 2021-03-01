@@ -28,13 +28,13 @@ def test_prepare_local_batch_for_export_append_headers_and_trailer(
 def test_prepare_local_batch_for_export_avoid_overwriting_existing_header_and_footer(
     tmp_path,
     mocker,
-    batch_file_contents,
+    batch_contents_with_header_body_trailer,
     batch_header_contents,
     batch_trailer_contents,
     inbound_file_meta,
 ):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
@@ -53,11 +53,11 @@ def test_prepare_local_batch_for_export_avoid_overwriting_existing_header_and_fo
 def test_prepare_local_batch_for_export_check_file_unchanged(
     tmp_path,
     mocker,
-    batch_file_contents,
+    batch_contents_with_header_body_trailer,
     inbound_file_meta,
 ):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
@@ -66,7 +66,7 @@ def test_prepare_local_batch_for_export_check_file_unchanged(
     file_transfer = FileTransfer(file_meta=inbound_file_meta)
     file_transfer.prepare_local_batch_for_export(overwrite_header=False, overwrite_trailer=False)
 
-    assert batch_file.read_text() == batch_file_contents
+    assert batch_file.read_text() == batch_contents_with_header_body_trailer
 
     mocker.resetall()
 

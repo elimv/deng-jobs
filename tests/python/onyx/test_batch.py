@@ -5,9 +5,11 @@ from python.onyx.batch import Batch, BatchHeader
 from python.onyx.file_meta import InboundFileMeta
 
 
-def test_batch_has_headers(tmp_path, batch_file_contents, inbound_file_meta, mocker):
+def test_batch_has_headers(
+    tmp_path, batch_contents_with_header_body_trailer, inbound_file_meta, mocker
+):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "file_name", PropertyMock(return_value=batch_file.as_posix())
@@ -35,9 +37,11 @@ def test_batch_has_no_headers(tmp_path, batch_body_contents, inbound_file_meta, 
     mocker.resetall()
 
 
-def test_batch_has_trailer(tmp_path, batch_file_contents, inbound_file_meta, mocker):
+def test_batch_has_trailer(
+    tmp_path, batch_contents_with_header_body_trailer, inbound_file_meta, mocker
+):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "file_name", PropertyMock(return_value=batch_file.as_posix())
@@ -66,10 +70,14 @@ def test_batch_has_no_trailer(tmp_path, batch_body_contents, inbound_file_meta, 
 
 
 def test_get_first_line(
-    tmp_path, batch_file_contents, batch_header_contents, inbound_file_meta, mocker
+    tmp_path,
+    batch_contents_with_header_body_trailer,
+    batch_header_contents,
+    inbound_file_meta,
+    mocker,
 ):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "file_name", PropertyMock(return_value=batch_file.as_posix())
@@ -83,10 +91,14 @@ def test_get_first_line(
 
 
 def test_get_last_line(
-    tmp_path, batch_file_contents, batch_trailer_contents, inbound_file_meta, mocker
+    tmp_path,
+    batch_contents_with_header_body_trailer,
+    batch_trailer_contents,
+    inbound_file_meta,
+    mocker,
 ):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_contents)
+    batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
         InboundFileMeta, "file_name", PropertyMock(return_value=batch_file.as_posix())

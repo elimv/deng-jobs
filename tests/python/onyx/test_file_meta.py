@@ -23,6 +23,7 @@ def test_infer_from_file_name_outbound(outbound_file_meta):
     assert inferred_file_meta.local_file_name == outbound_file_meta.local_file_name
     assert inferred_file_meta.remote_file_name == outbound_file_meta.remote_file_name
     assert inferred_file_meta.dt == outbound_file_meta.dt
+    assert inferred_file_meta.file_type == "PR"
 
 
 def test_infer_from_file_name_inbound(inbound_file_meta):
@@ -32,6 +33,7 @@ def test_infer_from_file_name_inbound(inbound_file_meta):
     assert inferred_file_meta.local_file_name == inbound_file_meta.local_file_name
     assert inferred_file_meta.remote_file_name == inbound_file_meta.remote_file_name
     assert inferred_file_meta.dt == inbound_file_meta.dt
+    assert inferred_file_meta.file_type == "PR"
 
 
 def test_retrival_query_path(inbound_file_meta):

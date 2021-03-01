@@ -20,7 +20,7 @@ def get_conn_args(secret_name: str, **kwargs) -> Dict[str, str]:
     return conn_args
 
 
-def get_sftp_hook_from_secret(secret_name: str, **kwargs) -> SFTPHook:
+def get_sftp_hook_from_secret(secret_name: str, **kwargs: str) -> SFTPHook:
     conn_args = get_conn_args(secret_name=secret_name, **kwargs)
 
     ssh_hook = SSHHook(**conn_args)
@@ -29,7 +29,7 @@ def get_sftp_hook_from_secret(secret_name: str, **kwargs) -> SFTPHook:
     return sftp_hook
 
 
-def get_snowflake_hook_from_secret(secret_name: str, **kwargs):
+def get_snowflake_hook_from_secret(secret_name: str, **kwargs: str):
     conn_args = get_conn_args(secret_name=secret_name, **kwargs)
     snowflake_hook = SonderSnowflake(**conn_args)
     return snowflake_hook
