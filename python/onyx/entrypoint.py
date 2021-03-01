@@ -10,16 +10,15 @@ VALID_FILE_TYPES = ["PR", "PA", "PM", "PP"]
 
 @click.command()
 @click.option(
-    "--workload_type",
-    "-w",
+    "--workload-type",
     required=True,
     type=click.Choice(VALID_WORK_LOADS, case_sensitive=False),
 )
 @click.option(
-    "--file_type", "-f", required=True, type=click.Choice(VALID_FILE_TYPES, case_sensitive=True)
+    "--file-type", required=True, type=click.Choice(VALID_FILE_TYPES, case_sensitive=True)
 )
-@click.option("--date", "-d", required=True, type=str)
-@click.option("--force", "-f", required=True, default=False, type=bool)
+@click.option("--date", required=True, type=str)
+@click.option("--force", required=True, is_flag=True)
 def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
     try:
         parsed_date = parser.parse(date)

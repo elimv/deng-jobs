@@ -813,13 +813,13 @@ dag:
             max_value: 50
             result_format: COMPLETE
         - task_name: push_pr_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PR --date={{ ds }}"'
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }}"'
         - task_name: push_pa_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PA --date={{ ds }}"'
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PA --date={{ ds }}"'
         - task_name: push_pm_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PM --date={{ ds }}"'
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }}"'
         - task_name: push_pp_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PP --date={{ ds }}"'
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PP --date={{ ds }}"'
   execution_order:
     - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
