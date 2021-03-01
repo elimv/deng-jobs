@@ -177,7 +177,6 @@ def create_sonder_forecasting_table(**configurations: str) -> str:
     sql = f"""
     CREATE OR REPLACE TABLE {configurations['database']}.ia_forecasting.{configurations['table']} (
         building_bed_sleep_id VARCHAR(100) NOT NULL,
-        market VARCHAR(100),
         address VARCHAR(500),
         trulia_neighborhood VARCHAR(100),
         trulia_neighborhood_id VARCHAR(100),
@@ -230,7 +229,6 @@ def create_sonder_performance_view(**configurations: str) -> str:
     COMMENT = 'SONDER FORECASTING TABLE LATEST VIEW'
         AS
         SELECT building_bed_sleep_id
-             , market
              , address
              , trulia_neighborhood
              , trulia_neighborhood_id
