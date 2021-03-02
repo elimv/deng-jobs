@@ -1,8 +1,11 @@
+import logging
 import os
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from typing import List
 from urllib.parse import ParseResult, urlparse
+
+logger.setLevel(logging.INFO)
 
 
 def get_target_s3_uri() -> ParseResult:
@@ -22,7 +25,7 @@ def get_new_s3_files_to_transfer(
     # this makes the assumption that files just sit in the source without
     # higher level directory but files sit in the target under a directory
     source_keys = s3_hook.list_keys(bucket_name=source_s3_uri.netloc, prefix=source_s3_uri.path)
-    target_keys = s3_hook.list_keys(bucket_name=target_s3_uri.netloc, prefix=source_s3_uri.path)
+    target_keys = s3_hook.list_keys(bucket_name=target_s3_uri.netloc, prefix="summa/")
     target_keys = [os.path.basename(target_key) for target_key in target_keys]
 
     source_keys_set = set(source_keys)
