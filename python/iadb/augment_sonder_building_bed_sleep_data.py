@@ -151,9 +151,6 @@ def _augment_building_data(
     finally:
         sonder_snowflake.close()
 
-    # Create market column from city-to-market mapping
-    augmented_df["market"] = get_market_names(augmented_df, configurations["market_mapping"])
-
     # Create created-on column
     augmented_df["createdon"] = get_current_utc_datetime()
 
@@ -161,23 +158,6 @@ def _augment_building_data(
     augmented_df = augmented_df[configurations["output_columns"]]
 
     return augmented_df
-
-
-def get_market_names(augmented_df: pd.DataFrame, market_mapping: Dict[str, str]) -> pd.Series:
-    markets = augmented_df["city"].map(market_mapping)
-    is_missing = markets.isnull()
-    cities_missing_from_mapping = augmented_df.loc[is_missing, "city"].unique().tolist()
-
-    num_missing = is_missing.sum()
-    if num_missing:
-        raise ValueError(
-            f"Found {num_missing} rows with missing markets! "
-            f"(Missing markets: {cities_missing_from_mapping})\n"
-            f"Ensure `market_mapping` is complete. "
-            f"`market_mapping` should contain a mapping of all possible `city` names, each mapped "
-            f"to their corresponding `market` name."
-        )
-    return markets.rename("market")
 
 
 if __name__ == "__main__":
