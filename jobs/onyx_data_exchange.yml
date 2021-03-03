@@ -228,7 +228,7 @@ dag:
           kwargs:
             column: property_id
             value: 10
-            result_format: COMPLETE            
+            result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
@@ -251,7 +251,7 @@ dag:
         FROM {{ env.target }}.onyx.pr_payment_record
         WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
       sql_stores:
-        pm_distinct_property_id: 
+        pm_distinct_property_id:
           return_type: list
           query: |
             SELECT DISTINCT
@@ -290,7 +290,7 @@ dag:
         WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pp_payment_processing)
         GROUP BY 1;
       sql_stores:
-        pr_distinct_payment_record_number: 
+        pr_distinct_payment_record_number:
           return_type: list
           query: |
             SELECT DISTINCT
@@ -574,7 +574,7 @@ dag:
         WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information)
         GROUP BY 1;
       sql_stores:
-        pr_distinct_payment_record_number: 
+        pr_distinct_payment_record_number:
           return_type: list
           query: |
             SELECT DISTINCT
@@ -693,25 +693,25 @@ dag:
           kwargs:
             column: net_commission_due
             mostly: 1
-            result_format: SUMMARY                                               
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: transaction_currency_code
             mostly: 1
-            result_format: SUMMARY  
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: total_tax_records
             mostly: 1
-            result_format: SUMMARY  
+            result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
           kwargs:
             column: total_tax_amount
             mostly: 1
-            result_format: SUMMARY                                  
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
@@ -747,25 +747,25 @@ dag:
           kwargs:
             column: total_revenue
             value: 15
-            result_format: SUMMARY 
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
             column: gross_commission_due
             value: 15
-            result_format: SUMMARY   
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
             column: adjustment_amount
             value: 15
-            result_format: SUMMARY   
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
             column: net_commission_due
             value: 15
-            result_format: SUMMARY     
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
@@ -780,13 +780,13 @@ dag:
           priority: HIGH
           kwargs:
             column: total_tax_amount
-            value: 15 
+            value: 15
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: primary_confirmation_number
             min_value: 1
-            max_value: 12                                                                                                                       
+            max_value: 12
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
@@ -810,21 +810,42 @@ dag:
           kwargs:
             column: guest_last_name
             min_value: 1
-            max_value: 50                                      
-            result_format: COMPLETE         
+            max_value: 50
+            result_format: COMPLETE
+        - task_name: push_pr_records
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }}"'
+        - task_name: push_pa_records
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PA --date={{ ds }}"'
+        - task_name: push_pm_records
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }}"'
+        - task_name: push_pp_records
+          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PP --date={{ ds }}"'
   execution_order:
     - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pm_required_postal_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pr_unique_payment_record_number
     - onyx_reports >> dq_pr_pp_payment_record_number_match
-    - onyx_reports >> dq_pa_required_field_check 
+    - onyx_reports >> dq_pa_required_field_check
     - onyx_reports >> dq_pa_required_agency_state_code
     - onyx_reports >> dq_pa_required_agency_postal_code
     - onyx_reports >> dq_pa_unique_payment_record_number
-    - onyx_reports >> dq_pa_required_agency_country_code 
+    - onyx_reports >> dq_pa_required_agency_country_code
     - onyx_reports >> dq_pa_pr_payment_record_number_match
     - onyx_reports >> dq_pr_required_field_check
+    - dq_pr_pm_property_id_match >> push_pr_records
+    - dq_pr_unique_payment_record_number >> push_pr_records
+    - dq_pr_pp_payment_record_number_match >> push_pr_records
+    - dq_pr_required_field_check >> push_pr_records
+    - dq_pa_pr_payment_record_number_match >> push_pr_records
+    - dq_pr_pm_property_id_match >> push_pm_records
+    - dq_pa_required_field_check >> push_pa_records
+    - dq_pa_required_agency_state_code >> push_pa_records
+    - dq_pa_required_agency_postal_code >> push_pa_records
+    - dq_pa_unique_payment_record_number >> push_pa_records
+    - dq_pa_required_agency_country_code >> push_pa_records
+    - dq_pa_pr_payment_record_number_match >> push_pa_records
+    - dq_pr_pp_payment_record_number_match >> push_pp_records
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
@@ -832,3 +853,6 @@ dag:
     - PROD_REPL_DB : {{ env.prod_repl_db }}
     - DWH_DB: {{ env.dwh }}
     - S3_BUCKET: {{ env.s3_bucket }}
+    - SFTP_SECRET_NAME: {{ env.sftp_secret_name }}
+    - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
+    - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
