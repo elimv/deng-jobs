@@ -1,3 +1,4 @@
+
 dag:
   dag_args:
     dag_name: onyx_data_pipeline
@@ -14,6 +15,14 @@ dag:
       - data-eng-alerts-all@sonder.com
       - sharat.jenigiri@sonder.com
   tasks:
+    - task_name: push_pr_records
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PR --date={{ ds }}"'
+    - task_name: push_pa_records
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PA --date={{ ds }}"'
+    - task_name: push_pm_records
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PM --date={{ ds }}"'
+    - task_name: push_pp_records
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PP --date={{ ds }}"'
     - task_name: onyx_reports
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: audit_track_pm_updates
@@ -812,14 +821,6 @@ dag:
             min_value: 1
             max_value: 50
             result_format: COMPLETE
-        - task_name: push_pr_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }}"'
-        - task_name: push_pa_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PA --date={{ ds }}"'
-        - task_name: push_pm_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }}"'
-        - task_name: push_pp_records
-          command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PP --date={{ ds }}"'
   execution_order:
     - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
     - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
