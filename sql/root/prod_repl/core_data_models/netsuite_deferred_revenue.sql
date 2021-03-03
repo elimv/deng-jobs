@@ -1,6 +1,6 @@
 {{
     config(
-        materialized='view',
+        materialized='table',
         schema = "staging"
     )
 }}
@@ -9,7 +9,7 @@ WITH reporting_date_range as (
 SELECT ns_derived_month_start_dt as month_start_dt
 FROM {{ref('fact_netsuite_deferred_revenue')}}
 WHERE ns_derived_month_start_dt between to_date('2019-01-01') and to_date('2022-12-31') --01/2019 to 12/2022
-                            --dynamic date range not followed here since LoVs translates to column names
+--dynamic date range not followed here since LoVs translates to column names
 ),
 
 display_dates as (
@@ -48,7 +48,7 @@ SELECT
     transaction_type        as type,
     journal_id              as document_number,
     subsidiary,
-    null                    as company_name, --TO-DO: channel details
+    channel                 as company_name,
     account,
     location,
     memo,
@@ -59,7 +59,7 @@ SELECT
     internal_ref            as name,
     tr_ns_checkin_dt        as start_date,
     tr_ns_checkout_dt       as end_date,
-    null                    as revenue_recognition_rule, --TO-DO: rev recog rule
+    rev_rec_rule            as revenue_recognition_rule,
     ben_state               as state,
     ns_booked_days          as booked_days,
     prorate_booked_days     as booked_days_part,

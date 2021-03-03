@@ -4,7 +4,7 @@ sources:
   - name: utils
     database: prod_repl
     schema: utils
-    loader: emr # informational only (free text)
+    loader: manual-static-data # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -22,7 +22,7 @@ sources:
   - name: onyx
     database: prod_repl_dev
     schema: onyx
-    loader: emr # informational only (free text)
+    loader: ally-airflow-dbt # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -36,7 +36,7 @@ sources:
   - name: dashboards
     database: prod_repl
     schema: dashboards
-    loader: emr # informational only (free text)
+    loader: ally-airflow-dbt # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -56,7 +56,7 @@ sources:
   - name: DWH_DEV
     database: DWH_DEV
     schema: GSHEET_STAGING
-    loader: emr # informational only (free text)
+    loader: ally-airflow # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -68,7 +68,7 @@ sources:
   - name: panorama_public
     database: prod_repl
     schema: panorama_public
-    loader: emr # informational only (free text)
+    loader: fivetran # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -85,7 +85,7 @@ sources:
   - name: dragonfly_pipedrive
     database: prod_repl
     schema: dragonfly_pipedrive
-    loader: emr # informational only (free text)
+    loader: fivetran # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -97,7 +97,7 @@ sources:
   - name: salesforce
     database: prod_repl
     schema: salesforce
-    loader: emr # informational only (free text)
+    loader: fivetran # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -112,7 +112,7 @@ sources:
   - name: netsuite_modeled
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: netsuite_modeled
-    loader: emr # informational only (free text)
+    loader: ally-airflow-dbt # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -127,7 +127,7 @@ sources:
   - name: flatbook
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: flatbook
-    loader: emr # informational only (free text)
+    loader: ally-airflow # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
@@ -186,6 +186,7 @@ sources:
   - name: flatbook_public
     database: prod_repl
     schema: flatbook_public
+    loader: fivetran # informational only (free text)
     loaded_at_field: _loaded_at
     
     quoting:
@@ -269,6 +270,7 @@ sources:
   - name: netsuite
     database: prod_repl
     schema: netsuite_public
+    loader: fivetran # informational only (free text)
     loaded_at_field: -_loaded_at
     quoting:
       database: false
@@ -297,10 +299,13 @@ sources:
       - name: consolidated_exchange_rates
       - name: subsidiaries
       - name: currencyrates
+      - name: companies
+      - name: revenue_recognition_rules
       
   - name: airdna
     database: dwh
     schema: airdna
+    loader: ally-airflow # informational only (free text)
     loaded_at_field: report_date
     quoting:
       database: false

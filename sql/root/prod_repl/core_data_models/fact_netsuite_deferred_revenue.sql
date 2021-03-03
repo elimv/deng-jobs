@@ -60,6 +60,17 @@ WHERE 1=1
   and unit_id is not null and unit_line_id is not null
 ),
 
+--entity - company for channel companies
+entity_companies as (
+SELECT
+    e.entity_id,
+    e.full_name,
+    e.name,
+    c.companyname
+FROM {{source('netsuite','entity')}} e
+JOIN {{source('netsuite','companies')}} c on e.entity_id = c.company_id
+),
+
 --netsuite invoice transactions
 inquiry_invoice_transactions as (
 SELECT
@@ -68,9 +79,11 @@ SELECT
   ,t.confirmation_code
   ,t.transaction_type
   ,t.create_date::date as transaction_dt
+  ,c.companyname as channel
   ,acp.accounting_period
   ,acp.acp_start_dt
   ,acp.acp_end_dt
+  ,r.rev_rec_rule
   ,i.type_name
   ,try_to_numeric(coalesce(t.ben_inquiry_number,t.sonder_id,ltrim(rtrim(split_part(tl.memo,'|',1))))) as inquiry_id
   ,tl.start_date_line::date as ns_checkin_dt
@@ -101,6 +114,14 @@ LEFT JOIN {{source('netsuite','currencies')}} cur ON t.currency_id = cur.currenc
 LEFT JOIN units u ON tl.unit_line_id = u.unit_line_id
 JOIN currency_exchange_rate cer ON cer.accounting_period_id = acp.accounting_period_id
                                   and  tl.subsidiary_id = cer.from_subsidiary_id
+LEFT JOIN entity_companies c ON t.entity_id = c.entity_id
+LEFT JOIN (SELECT
+                i.item_id,
+                r.name as rev_rec_rule
+           FROM {{source('netsuite','items')}} i
+           LEFT JOIN {{source('netsuite','revenue_recognition_rules')}} r
+               ON i.rev_rec_rule_id = r.rev_rec_rule_id
+          ) r ON r.item_id = tl.item_id
 WHERE a.accountnumber in (23300,59040)
   --and t.tranid in ('INV350062')
 ),
@@ -206,9 +227,11 @@ SELECT
   ,inv_t.confirmation_code
   ,inv_t.transaction_type
   ,inv_t.transaction_dt
+  ,inv_t.channel
   ,inv_t.accounting_period
   ,inv_t.acp_start_dt
   ,inv_t.acp_end_dt
+  ,inv_t.rev_rec_rule
   ,inv_t.type_name
   ,inv_t.inquiry_id
   ,inv_t.ns_checkin_dt as tr_ns_checkin_dt
@@ -247,11 +270,6 @@ SELECT
   ,b.state             as ben_state
   ,b.currency_code     as ben_currency_code
 
---  ,b.month_start_dt    as ben_derived_month_start_dt
---  ,b.stay_month        as ben_derived_stay_month
---  ,ia.amount_local
---  ,ia.amount_usd
-
   ,case when datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkin_dt)) = 0 and datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkout_dt)) <> 0 then datediff('day', ns.ns_checkin_dt, last_day(ns.month_start_dt))+1 -- checkin date accounting period match then days until month_end
       when datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkin_dt)) <> 0 and datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkout_dt)) = 0 then datediff('day', ns.month_start_dt, ns.ns_checkout_dt)  -- checkout date accounting period match then days from month start
       when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 1 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,1))
@@ -270,32 +288,31 @@ SELECT
   ,case when nvl(b.length_of_stay,0) = 0 then 0
         when lower(inv_t.memo) like '%cleaning%' then 1
         else round(prorate_booked_days / b.length_of_stay,4) end as stay_split_ratio
+
   ,case when lower(inv_t.memo) like '%cleaning%' then inv_t.amount_local else ia.amount_local * stay_split_ratio end as final_amount_local
   ,case when lower(inv_t.memo) like '%cleaning%' then inv_t.amount_usd else ia.amount_usd * stay_split_ratio end as final_amount_usd
 
-/*
-  ,i.booked_days
-  ,case when datediff('day', md.month_date, date_trunc('month', inv_t.ns_checkin_dt)) = 0 then datediff('day', inv_t.ns_checkin_dt, last_day(md.month_date)) -- checkin date accounting period match then days until month_end
-        when datediff('day', md.month_date, date_trunc('month', inv_t.ns_checkin_dt)) <> 0 and datediff('day', md.month_date, date_trunc('month', inv_t.ns_checkout_dt)) = 0 then datediff('day', md.month_date, inv_t.ns_checkout_dt)+1  -- checkout date accounting period match then days from month start
-        else datediff('day', inv_t.acp_start_dt, inv_t.acp_end_dt)+1 end as booked_days_acp --mid periods count full month durations
-  ,(booked_days_acp/ i.booked_days) as booked_day_acp_ratio
-  ,(booked_day_acp_ratio*i.amount_local) as amount_local_tot
-  ,(booked_day_acp_ratio*i.amount_usd) as amount_usd_tot
-*/
 FROM inquiry_invoice_transactions inv_t
 
-LEFT JOIN NS_inquiries_split_to_multiple_stay_months ns ON inv_t.inquiry_id = ns.inquiry_id
+LEFT JOIN NS_inquiries_split_to_multiple_stay_months ns
+    ON inv_t.inquiry_id = ns.inquiry_id
      and inv_t.ns_checkin_month_start = ns.month_start_dt
      and inv_t.ns_checkin_month_end = ns.month_end_dt
      and inv_t.ns_checkout_month_start = ns.month_start_dt
      and inv_t.ns_checkout_month_end = ns.month_end_dt
 
-LEFT JOIN split_BEN_inquiries_to_multiple_stay_months b ON inv_t.inquiry_id = b.inquiry_id --and inv_t.tr_month = b.stay_month
-         and inv_t.ns_checkin_month_start = b.month_start_dt
+LEFT JOIN split_BEN_inquiries_to_multiple_stay_months b
+    ON inv_t.inquiry_id = b.inquiry_id --and inv_t.tr_month = b.stay_month
+     and inv_t.ns_checkin_month_start = b.month_start_dt
      and inv_t.ns_checkin_month_end = b.month_end_dt
      and inv_t.ns_checkout_month_start = b.month_start_dt
      and inv_t.ns_checkout_month_end = b.month_end_dt
 
-LEFT JOIN ns_inquiry_amounts_minus_cleaning_fee ia ON inv_t.inquiry_id = ia.inquiry_id and inv_t.currency_code = ia.currency_code and inv_t.memo = ia.memo and inv_t.item = ia.item
+LEFT JOIN ns_inquiry_amounts_minus_cleaning_fee ia
+    ON inv_t.inquiry_id = ia.inquiry_id
+     and inv_t.currency_code = ia.currency_code
+     and inv_t.memo = ia.memo
+     and inv_t.item = ia.item
+
 --WHERE inv_t.journal_id in ('INV350062')
 ORDER BY inquiry_id desc, item, ns_derived_month_start_dt
