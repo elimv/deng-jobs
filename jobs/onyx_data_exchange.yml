@@ -28,9 +28,9 @@ dag:
     - task_name: onyx_pr_report
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: audit_track_updates
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py {{ ds }}"'
     - task_name: onyx_snapshots
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py {{ ds }}"'
     - task_name: onyx_pa_report
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pp_report
