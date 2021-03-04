@@ -70,6 +70,11 @@ NOTE: The source data feed into RMP RDS is from the same Postgres-RDS-production
     * task `rds-transforms-archive-to-snowflake`
     * tables
         * `RM_PLATFORM.RDS_SYNC.<tables>`
+    * there are 2 types of datasets that are synced into Snowflake in this task
+        * transformed tables in RDS (like `rm_platform.unit_occupancy_calendar`)
+        * pricing app also generates datasets around automation, price rules, rates, etc (like `public.rates`)
+            * ex `public.flipper_rules` `public.rates` `public.rate_capabilities` `public.fplos_logs` _and more..._ 
+            * this task syncs these tables into `RM_PLATFORM.RDS_SYNC.<tables>` _( all of these tables get synced to this Snowflake schema )_ 
 
 
 ## Idempotency

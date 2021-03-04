@@ -1,0 +1,14 @@
+{
+  "database": "rm_platform_dev",
+  "schema": "rds_sync",
+  "tablename": "fplos_logs",
+  "columns": [
+    ["id", "number"],
+    ["city_id", "number"],
+    ["collection_id", "number"],
+    ["formula_inputs", "variant"],
+    ["los_multiplier", "number"],
+    ["created_at", "timestamp"],
+    ["load_date", "date"]
+  ]
+}

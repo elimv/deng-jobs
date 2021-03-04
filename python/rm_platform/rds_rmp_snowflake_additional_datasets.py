@@ -343,6 +343,12 @@ table_to_sync = [
         "ref_folder": "rm_platform_building_bedroom_booking_curve",
         "extract_sql": "queries/bldg_br_booking_curve.sql",
         "rds_target": "rm_platform.bldg_br_booking_curve",
+    },
+    {
+        "dwh_table": "flatbook.currency_exchange_rates",
+        "ref_folder": "rm_platform_flatbook_currency_exchange_rates",
+        "extract_sql": "snowflake_sql/flatbook_currency_rates.sql",
+        "rds_target": "rm_platform.currency_exchange_rates",
     }
     # --- run only when new markets are launched - change sql  per requirement
     #    {
