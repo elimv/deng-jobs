@@ -67,6 +67,7 @@ where i.table_source = 'inquiries'
             or a.trust_and_safety_state is null)
     and a.email not like '%sonder.com%'
     and i.guest_account_id is not null
+    and i.rental_site_name <> 'Airbnb'
     and i.state = 'booked'
     and pb.child_inquiry_order = 1
 
