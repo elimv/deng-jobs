@@ -27,8 +27,9 @@ DWH = SonderSnowflake(
     database="prod_repl",
     schema="core_data_models",
 )
-CREATE_TABLE_SQL = """CREATE TABLE IF NOT EXISTS {} AS"\
-"SELECT *, to_date('{}','YYYY-MM-DD') as SNAPSHOT_DATE FROM {} WHERE 1=0"""
+CREATE_TABLE_SQL = """CREATE TABLE IF NOT EXISTS {}
+        AS SELECT * , to_date('{}','YYYY-MM-DD') as SNAPSHOT_DATE
+        FROM {} WHERE 1=0"""
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, to_date('{}','YYYY-MM-DD') as SNAPSHOT_DATE FROM ({}) "
