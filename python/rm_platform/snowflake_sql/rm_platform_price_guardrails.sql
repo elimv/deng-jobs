@@ -4,10 +4,7 @@ SELECT
     building_id,
     building_ref,
     nvl(bedroom_count,0) as bedroom_count,
-    nvl(dba_lower,0) as dba_lower,
-    nvl(dba_upper,0) as dba_upper,
-    nvl(price_min,0) as price_min,
-    nvl(price_max,0) as price_max
+    nvl(price_min,0) as price_min
 FROM {{ rmp_db }}.rm_platform.price_guardrails
 WHERE 1=1
     and city_id is not null
