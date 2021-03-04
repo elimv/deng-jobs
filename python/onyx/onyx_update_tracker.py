@@ -7,6 +7,7 @@
 
 import jinja2
 import os
+import sys
 from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -17,6 +18,7 @@ from python.utils.get_file_path import get_relative_file_path
 dwh_db = str(os.getenv("DWH_DB"))
 prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 S3_BUCKET = str(os.getenv("S3_BUCKET"))
+snapshot_dt = sys.argv[1]
 
 LOG = Util.get_logger(__name__)
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
@@ -34,6 +36,7 @@ DWH = SonderSnowflake(
 dbt_schema = "ONYX"
 audit_schema = "ONYX_AUDIT"
 GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE READONLY_GENERAL"
+query_parameters = snapshot_dt
 
 
 def _read_file(file_path):
@@ -51,6 +54,7 @@ def _grant_role_on_schema(db_name, schema_name):
 
 table_list = [
     {"primary_table": "pm_property_maintenance"},
+    {"primary_table": "pr_payment_record"},
 ]
 
 
@@ -63,6 +67,8 @@ def main():
         + str(dwh_db)
         + " | "
         + str(execution_timestamp)
+        + " | "
+        + str(query_parameters)
     )
     for entry in table_list:
         primary_table = entry["primary_table"].upper()
@@ -73,10 +79,12 @@ def main():
         sql_file_path = "queries/" + sql_file
         query_template = _read_file(sql_file_path)
         sql_to_execute = jinja2.Template(query_template).render(
-            dwh_db=dwh_db, prod_repl_db=prod_repl_db
+            dwh_db=dwh_db, prod_repl_db=prod_repl_db, snapshot_date=query_parameters
         )
         LOG.info("Starting updates for tracker... " + tracker_tbl + " using table: " + primary_tbl)
         LOG.info("Executing UPSERT query... ")
+        # LOG.info(query_parameters)
+        # LOG.info(sql_to_execute)
         # LOG.info(" %s", sql_to_execute)
         DWH.execute(sql_to_execute)
         LOG.info("Updated ... " + tracker_tbl)

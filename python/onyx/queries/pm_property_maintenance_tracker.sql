@@ -17,8 +17,8 @@ USING
     coalesce(tpm.invoice_delivery_method, src.invoice_delivery_method) as invoice_delivery_method,
     coalesce(tpm.direct_debit, src.direct_debit) as direct_debit,
     coalesce(tpm.life_status, src.life_status) as life_status,
-    coalesce(tpm.dw_insert_dt, current_date) as dw_insert_dt,
-    coalesce(tpm.dw_update_dt,current_date) as dw_update_dt,
+    coalesce(tpm.dw_insert_dt, to_date('{{ snapshot_date }}','YYYY-MM-DD')) as dw_insert_dt,
+    coalesce(tpm.dw_update_dt, to_date('{{ snapshot_date }}','YYYY-MM-DD')) as dw_update_dt,
     case when src.property_id is null then 'D' else 'Y' end as dw_action_code -- D: deleted in src Y: present earlier
   FROM {{ dwh_db }}.ONYX_AUDIT.TRACKER_PM_PROPERTY_MAINTENANCE tpm
   FULL OUTER JOIN
@@ -97,7 +97,7 @@ VALUES
     s.invoice_delivery_method,
     s.direct_debit,
     s.life_status,
-    current_date,
-    current_date,
+    to_date('{{ snapshot_date }}','YYYY-MM-DD'),
+    to_date('{{ snapshot_date }}','YYYY-MM-DD'),
     'U'
     )

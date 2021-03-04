@@ -24,7 +24,7 @@ SELECT DISTINCT
    '||' AS Record_End,
    to_date('{{ var("run_date") }}', 'YYYYMMDD') AS SNAPSHOT_DATE 
 FROM
-   {{ref('pr_payment_record')}} pr 
+   {{ source('onyx_snapshots', 'pr_payment_record_snapshots')}} pr 
    JOIN
       {{ source('flatbook', 'ota_reservations')}} ota 
       ON pr.payment_record_number = Lpad(ota.inquiry_id, 12, 0) 

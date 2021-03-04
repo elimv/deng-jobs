@@ -33,6 +33,19 @@ sources:
       - name: pm_property_maintenance
       - name: pa_agency_information
 
+  - name: onyx_snapshots
+    database: prod_repl_dev
+    schema: onyx_snapshots
+    loader: emr # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: pr_payment_record_snapshots
+      - name: pm_property_maintenance_snapshots
+
   - name: dashboards
     database: prod_repl
     schema: dashboards

@@ -1,5 +1,6 @@
 import jinja2
 import os
+import sys
 from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -10,6 +11,8 @@ from python.utils.get_file_path import get_relative_file_path
 dwh_db = str(os.getenv("DWH_DB"))
 prod_repl_db = str(os.getenv("PROD_REPL_DB"))
 S3_BUCKET = str(os.getenv("S3_BUCKET"))
+snapshot_dt = sys.argv[1]
+
 
 LOG = Util.get_logger(__name__)
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
@@ -24,22 +27,23 @@ DWH = SonderSnowflake(
     database="prod_repl",
     schema="core_data_models",
 )
-CREATE_TABLE_SQL = (
-    "CREATE TABLE IF NOT EXISTS {} AS SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} WHERE 1=0"
-)
+CREATE_TABLE_SQL = """CREATE TABLE IF NOT EXISTS {} AS"\
+"SELECT *, to_date('{}','YYYY-MM-DD') as SNAPSHOT_DATE FROM {} WHERE 1=0"""
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
-INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM ({}) "
+INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, to_date('{}','YYYY-MM-DD') as SNAPSHOT_DATE FROM ({}) "
 INSERT_INTO_SQL = (
     "INSERT INTO {} VALUES (CURRENT_DATE, CURRENT_TIMESTAMP::TIMESTAMP_NTZ, '{}', {)::number,'{}')"
 )
-DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = CURRENT_DATE"
+DELETE_CURRENT_SQL = "DELETE FROM {} WHERE SNAPSHOT_DATE = to_date('{}','YYYY-MM-DD')"
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM ({})"
 GRANT_SQL_RO_GENERAL = "GRANT SELECT ON ALL TABLES IN SCHEMA {}.{} TO ROLE READONLY_GENERAL"
 
 dbt_schema = "ONYX"
 audit_schema = "ONYX_AUDIT"
 snapshot_schema = "ONYX_SNAPSHOTS"
+dt = datetime.strptime(snapshot_dt, "%Y-%m-%d")
+query_parameters = dt.date()
 
 
 def _read_file(file_path):
@@ -72,21 +76,27 @@ def _table_update_operations(table):
     primary_table = prod_repl_db + "." + dbt_schema + "." + primary_table_name
     staging_table = prod_repl_db + "." + staging_schema_name + "." + snapshot_table_name
     final_table = prod_repl_db + "." + snapshot_schema + "." + snapshot_table_name
+    snapshot_date = query_parameters
     LOG.info("Working on " + final_table)
+    LOG.info(snapshot_date)
 
     query_dir_path = "queries/" + snapshot_table_name.lower() + ".sql"
     query_template = _read_file(query_dir_path)
-    sql_to_execute = jinja2.Template(query_template).render(dwh_db=dwh_db)
+    sql_to_execute = jinja2.Template(query_template).render(
+        dwh_db=dwh_db, snapshot_date=query_parameters
+    )
 
-    DWH.execute(CREATE_TABLE_SQL.format(staging_table, primary_table))
-    DWH.execute(CREATE_TABLE_SQL.format(final_table, primary_table))
-
+    DWH.execute(CREATE_TABLE_SQL.format(staging_table, snapshot_date, primary_table))
+    DWH.execute(CREATE_TABLE_SQL.format(final_table, snapshot_date, primary_table))
+    LOG.info(snapshot_date)
     truncate_table_sql = TRUNCATE_TABLE_SQL.format(staging_table)
     LOG.info("Executing... %s", truncate_table_sql)
     DWH.execute(truncate_table_sql)
     LOG.info("Truncated... staging table")
 
-    insert_query_to_staging_sql = INSERT_TABLE_SQL.format(staging_table, sql_to_execute)
+    insert_query_to_staging_sql = INSERT_TABLE_SQL.format(
+        staging_table, snapshot_date, sql_to_execute
+    )
     LOG.info("Executing... %s", insert_query_to_staging_sql)
     DWH.execute(insert_query_to_staging_sql)
     LOG.info(
@@ -96,7 +106,7 @@ def _table_update_operations(table):
         + sql_to_execute
     )
 
-    delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table)
+    delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table, snapshot_date)
     LOG.info(
         "Deleting... CURRENT_DATE snapshot from " + final_table + "... %s", delete_current_date_sql
     )
@@ -123,7 +133,7 @@ def _table_update_operations(table):
     _grant_role_on_schema(db_name=prod_repl_db, schema_name=snapshot_schema)
 
 
-table_list = [{"table": "PM_PROPERTY_MAINTENANCE"}]
+table_list = [{"table": "PM_PROPERTY_MAINTENANCE"}, {"table": "PR_PAYMENT_RECORD"}]
 
 
 def main():
@@ -135,6 +145,8 @@ def main():
         + str(dwh_db)
         + " | "
         + str(execution_timestamp)
+        + " | "
+        + str(query_parameters)
     )
     for table in table_list:
         table_nm = table["table"]

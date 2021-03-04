@@ -23,12 +23,18 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PM --date={{ ds }}"'
     - task_name: push_pp_records
       command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PP --date={{ ds }}"'
-    - task_name: onyx_reports
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: audit_track_pm_updates
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_update_tracker.py"'
-    - task_name: snapshot_pm
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/pm_create_snapshot.py"'
+    - task_name: onyx_pm_report
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: onyx_pr_report
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: audit_track_updates
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py --date={{ ds }}"'
+    - task_name: onyx_snapshots
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py --date={{ ds }}"'
+    - task_name: onyx_pa_report
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: onyx_pp_report
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: dq_pm_unique_property_id
       task_type: great_expectations_task
       soft_fail: false
@@ -197,8 +203,8 @@ dag:
         payment_record_number,
         property_id,
         count(*) as payment_record_count
-        FROM {{ env.target }}.onyx.pr_payment_record
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record)
+        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'))
         GROUP BY 1, 2, 3;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -257,8 +263,8 @@ dag:
       custom_sql: |
         SELECT DISTINCT
         property_id
-        FROM {{ env.target }}.onyx.pr_payment_record
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
+        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       sql_stores:
         pm_distinct_property_id:
           return_type: list
@@ -296,7 +302,7 @@ dag:
         payment_record_number,
         count(*) as pp_record_count
         FROM {{ env.target }}.onyx.pp_payment_processing
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pp_payment_processing)
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'))
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number:
@@ -304,8 +310,8 @@ dag:
           query: |
             SELECT DISTINCT
             payment_record_number
-            FROM {{ env.target }}.onyx.pr_payment_record
-            WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
+            FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+            WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
@@ -337,7 +343,7 @@ dag:
         ,agency_address_1,agency_city
         ,agency_country_code,agency_payment_currency
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
@@ -432,7 +438,7 @@ dag:
         agency_state_code
         FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA','AU')
-        and snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
+        and snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       sql_stores:
         us_ca_au_state_code:
           return_type: list
@@ -480,7 +486,7 @@ dag:
         agency_postal_code
         FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA')
-        and snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
+        and snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
@@ -512,7 +518,7 @@ dag:
         payment_record_number,
         count(*) as payment_record_count
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information)
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'))
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -548,7 +554,7 @@ dag:
         SELECT distinct
         agency_country_code
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information);;
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       sql_stores:
         country_code_list:
           return_type: list
@@ -580,7 +586,7 @@ dag:
         payment_record_number,
         count(*) as pa_record_count
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pa_agency_information)
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'))
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number:
@@ -588,8 +594,8 @@ dag:
           query: |
             SELECT DISTINCT
             payment_record_number
-            FROM {{ env.target }}.onyx.pr_payment_record
-            WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
+            FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+            WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: HIGH
@@ -616,8 +622,8 @@ dag:
         ,number_of_nights,number_of_rooms,total_revenue,gross_commission_due,adjustment_amount
         ,net_commission_due,commission_percentage,commission_flat_amount,transaction_currency_code
         ,total_tax_records,total_tax_amount
-        FROM {{ env.target }}.onyx.pr_payment_record
-        WHERE snapshot_date = (SELECT max(snapshot_date) FROM {{ env.target }}.onyx.pr_payment_record);
+        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+        WHERE snapshot_date = to_date({{ ds_nodash }},'YYYYMMDD'));
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: HIGH
@@ -724,18 +730,6 @@ dag:
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
-            column: booking_source
-            value: 3
-            result_format: SUMMARY
-        - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
-          kwargs:
-            column: record_status_code
-            value: 2
-            result_format: SUMMARY
-        - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
-          kwargs:
             column: arrival_date
             value: 8
             result_format: SUMMARY
@@ -785,55 +779,76 @@ dag:
           kwargs:
             column: total_tax_records
             value: 3
+            result_format: SUMMARY 
         - expectation_type: expect_column_value_lengths_to_equal
           priority: HIGH
           kwargs:
             column: total_tax_amount
             value: 15
+            result_format: SUMMARY 
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: primary_confirmation_number
             min_value: 1
             max_value: 12
+            result_format: SUMMARY                                                                                                                                   
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: agency_id
             min_value: 1
             max_value: 8
+            result_format: SUMMARY             
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: number_of_nights
             min_value: 1
             max_value: 3
+            result_format: SUMMARY             
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: number_of_rooms
             min_value: 1
             max_value: 3
+            result_format: SUMMARY             
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: HIGH
           kwargs:
             column: guest_last_name
             min_value: 1
-            max_value: 50
-            result_format: COMPLETE
+            max_value: 50                                      
+            result_format: SUMMARY
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: booking_source
+            min_value: 1
+            max_value: 3 
+            result_format: SUMMARY 
+        - expectation_type: expect_column_value_lengths_to_be_between
+          priority: HIGH
+          kwargs:
+            column: record_status_code
+            min_value: 1
+            max_value: 2 
+            result_format: SUMMARY        
   execution_order:
-    - onyx_reports >> dq_pm_unique_property_id >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
-    - onyx_reports >> dq_pm_required_state_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
-    - onyx_reports >> dq_pm_required_postal_code >> audit_track_pm_updates >> snapshot_pm >> dq_pr_pm_property_id_match
-    - onyx_reports >> dq_pr_unique_payment_record_number
-    - onyx_reports >> dq_pr_pp_payment_record_number_match
-    - onyx_reports >> dq_pa_required_field_check
-    - onyx_reports >> dq_pa_required_agency_state_code
-    - onyx_reports >> dq_pa_required_agency_postal_code
-    - onyx_reports >> dq_pa_unique_payment_record_number
-    - onyx_reports >> dq_pa_required_agency_country_code
-    - onyx_reports >> dq_pa_pr_payment_record_number_match
-    - onyx_reports >> dq_pr_required_field_check
+    - onyx_pm_report >> dq_pm_unique_property_id >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
+    - onyx_pm_report >> dq_pm_required_state_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
+    - onyx_pm_report >> dq_pm_required_postal_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_unique_payment_record_number
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pr_pp_payment_record_number_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_field_check 
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_state_code
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_postal_code
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_unique_payment_record_number
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_country_code 
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_pr_payment_record_number_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_required_field_check
     - dq_pr_pm_property_id_match >> push_pr_records
     - dq_pr_unique_payment_record_number >> push_pr_records
     - dq_pr_pp_payment_record_number_match >> push_pr_records

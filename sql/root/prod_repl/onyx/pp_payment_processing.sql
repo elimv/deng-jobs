@@ -24,5 +24,5 @@ SELECT DISTINCT
 ,NULL as THIRDPARTY_FEE_INVOICE_AMOUNT
 ,NULL as CATEGORY_ID
 ,to_date('{{ var("run_date") }}','YYYYMMDD') as SNAPSHOT_DATE
-FROM {{ref('pr_payment_record')}}  pr
+FROM {{ source('onyx_snapshots', 'pr_payment_record_snapshots')}} pr
 WHERE pr.SNAPSHOT_DATE = to_date('{{ var("run_date") }}','YYYYMMDD')
