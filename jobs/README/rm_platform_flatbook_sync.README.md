@@ -55,7 +55,9 @@ NOTE: The source data feed into RMP RDS is from the same Postgres-RDS-production
         * `rm_platform.occupancy_snapshots`
         * `rm_platform.unit_occupancy_calendar`
         * `demand360.d360_occupancy`     
-    * task `ltr-price-changes-transform`
+    * task `occupancy-calendar-latest`
+    * tables 
+        * `rm_platform.uoc_latest`
     * tables
         * `rm_platform.small_segment_ltr_price_changes`
     * task `price-reduction-and-hold-adjustment-transform`
@@ -94,7 +96,7 @@ Job failure:
 
 
 ## Dependencies
-This job doesn't have any dependency with any job. However, some datasets used in the RMP RDS transformation are updated through `ally__rm_platform_rds_snowflake_sync` airflow job. Both these jobs should be running fine for RMP RDS datasets to be fresh/accurate
+This job doesn't have any dependency with any job. However, datasets used in the RMP RDS transformation are updated through `ally__rm_platform_rds_snowflake_sync` airflow job. Both these jobs should be running fine for RMP RDS datasets to be fresh/accurate
 
 
 ## Links
