@@ -2,7 +2,6 @@ import pandas as pd
 from itertools import takewhile, zip_longest
 
 from python.iadb import utils
-from python.iadb.utils import trailing_twelve_month
 
 RAMP_INDICES = [
     0.720,

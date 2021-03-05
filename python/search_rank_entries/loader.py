@@ -2,7 +2,6 @@ import json
 import os
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
-from os import path
 
 LOG = Util.get_logger(__name__)
 

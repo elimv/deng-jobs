@@ -1,16 +1,10 @@
 import boto3
-import csv
-import dateutil.parser
 import io
 import json
-import logging
 import os
 import pandas as pd
-import re
 import time
 import uuid
-from botocore.exceptions import ClientError
-from collections import defaultdict
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake

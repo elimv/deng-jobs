@@ -1,7 +1,5 @@
 import os
-import sys
 import yaml
-from os.path import isfile, join
 
 
 def validate_yaml(file_name):

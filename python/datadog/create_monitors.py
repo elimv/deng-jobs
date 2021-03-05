@@ -1,6 +1,3 @@
-import base64
-import boto3
-import json
 import os
 import yaml
 from collections import OrderedDict

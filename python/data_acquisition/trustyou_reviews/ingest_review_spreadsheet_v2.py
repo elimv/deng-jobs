@@ -2,17 +2,14 @@ import dateutil.parser
 import json
 import os
 import pandas as pd
-import re
 import sqlalchemy
 import time
 import uuid
-from collections import defaultdict
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from io import BytesIO
 from snowflake.sqlalchemy import URL
-from sqlalchemy import text
 
 from python.utils.get_file_path import get_relative_file_path
 
