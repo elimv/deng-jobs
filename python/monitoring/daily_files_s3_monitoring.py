@@ -1,9 +1,7 @@
 import boto3
 import json
 import os
-from botocore.exceptions import ClientError
 from datetime import datetime, timedelta
-from dengbase import table_schema
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 

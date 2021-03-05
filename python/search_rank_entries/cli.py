@@ -1,5 +1,4 @@
 import click
-import sys
 from dengbase.util import Util
 
 from . import transformer

@@ -1,6 +1,5 @@
 import os
 from datetime import datetime
-from dengbase.aws.aws_hook import AwsHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 

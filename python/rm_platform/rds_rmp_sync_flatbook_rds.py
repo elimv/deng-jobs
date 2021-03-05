@@ -2,7 +2,7 @@ import fnmatch
 from datetime import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.postgres_hook import PostgresHook
-from dengbase.util import Util, os, sys
+from dengbase.util import Util, os
 from os import listdir
 from os.path import exists, isfile, join
 

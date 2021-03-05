@@ -2,9 +2,7 @@ import json
 import numpy as np
 import os
 import pandas as pd
-import sys
 from datetime import datetime
-from dengbase import table_schema
 from dengbase.sonder_snowflake import SonderSnowflake
 from jinja2 import Template
 from scipy.stats import spearmanr

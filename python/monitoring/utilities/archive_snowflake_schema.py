@@ -2,7 +2,7 @@ from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.util import Util, os, sys
+from dengbase.util import Util, os
 
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 s3_hook = S3Hook()

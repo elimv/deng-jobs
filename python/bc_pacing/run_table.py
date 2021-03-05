@@ -1,7 +1,4 @@
-import numpy as np
 import os
-import pandas as pd
-import sys
 import traceback
 from dengbase.sonder_snowflake import SonderSnowflake
 

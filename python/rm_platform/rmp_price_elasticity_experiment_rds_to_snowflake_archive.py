@@ -8,7 +8,7 @@ from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from os import listdir
-from os.path import exists, isfile, join
+from os.path import isfile, join
 
 from python.utils.get_file_path import get_relative_file_path
 
