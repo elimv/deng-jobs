@@ -1,4 +1,9 @@
 configurations:
+  provider: SMITH_TRAVEL_RESEARCH
+  data_store:
+    base_s3_key: "investment_analyst_database/hotel_forecasting/smith_travel_research"
+    performance_filename: "smith-travel-research-hotel-performance.csv"
+    augmented_performance_filename: "smith-travel-research-hotel-performance-with-additional-features.csv"
   output_columns:
     - hotel_id
     - compset_id

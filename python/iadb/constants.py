@@ -21,6 +21,7 @@ class Constants:
     airbnb_performance_augmented_with_features_s3_key = (
         f"{airbnb_performance_base_s3_key}/airbnb-performance-with-additional-features.csv"
     )
+
     str_hotel_performance_base_s3_key = (
         "investment_analyst_database/hotel_forecasting/smith_travel_research"
     )
@@ -30,4 +31,13 @@ class Constants:
     str_hotel_performance_augmented_with_features_s3_key = (
         f"{str_hotel_performance_base_s3_key}/"
         f"smith-travel-research-hotel-performance-with-additional-features.csv"
+    )
+
+    kalibri_hotel_performance_base_s3_key = "investment_analyst_database/hotel_forecasting/kalibri"
+    kalibri_hotel_performance_results_s3_key = (
+        f"{kalibri_hotel_performance_base_s3_key}/kalibri-hotel-performance.csv"
+    )
+    kalibri_hotel_performance_augmented_with_features_s3_key = (
+        f"{kalibri_hotel_performance_base_s3_key}/"
+        f"kalibri-hotel-performance-with-additional-features.csv"
     )

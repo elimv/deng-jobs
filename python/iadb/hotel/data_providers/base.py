@@ -4,7 +4,7 @@ import pandas as pd
 from pathlib import Path
 from typing import Iterator, List, Union
 
-from python.iadb.hotel.data_store import HotelDataStore
+from python.iadb.hotel.data_providers.data_store import HotelDataStore
 from python.iadb.utils import Lodging, get_first_non_null_value
 
 

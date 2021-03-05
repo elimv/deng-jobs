@@ -6,10 +6,13 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
 from python.iadb import seasonality, utils
-from python.iadb.constants import Constants
-from python.iadb.hotel.compset import HotelDataProvider, construct_compset_data
-from python.iadb.hotel.compset.base import HotelCompsetData
-from python.iadb.hotel.data_store import HotelDataStore
+from python.iadb.hotel.data_providers import (
+    HotelDataProvider,
+    construct_compset_data,
+    construct_data_store,
+)
+from python.iadb.hotel.data_providers.base import HotelCompsetData
+from python.iadb.hotel.data_providers.data_store import HotelDataStore
 from python.iadb.seasonality import select_seasonality_indices
 from python.iadb.utils import Lodging, S3Location
 
@@ -169,17 +172,17 @@ def _finalize_hotel_performance(performance_df, configurations: Dict[str, Any]) 
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
 @click.option(
-    "--provider",
-    "hotel_data_provider_name",
+    "--config-file",
+    "confifguration_path",
     required=True,
-    type=click.Choice([member.name for member in HotelDataProvider]),
-    help="Name of the hotel data provided",
+    type=click.Path(readable=True, dir_okay=False, exists=True),
+    help="Path to the configuration file to use",
 )
 def main(
     local_input_path: Optional[Union[str, Path]],
     save_filename: str,
     upload_csv_to_s3: bool,
-    hotel_data_provider_name: str,
+    confifguration_path: str,
 ):
     if local_input_path is not None:
         local_input_path = Path(local_input_path)
@@ -188,7 +191,8 @@ def main(
         logger.warning("Disabling results upload to S3 because input file is local!")
         upload_csv_to_s3 = False
 
-    configurations = utils.load_configurations(CONFIGURATION_PATH)
+    configurations = utils.load_configurations(confifguration_path)
+    hotel_data_provider_name = configurations["provider"]
 
     seasonalities_query_results = seasonality.query_seasonality_indices()
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonalities_query_results)
@@ -199,7 +203,7 @@ def main(
         raw_hotel_performance, all_seasonality_indices, configurations
     )
 
-    output_results(hotel_performance, save_filename, upload_csv_to_s3)
+    output_results(hotel_performance, save_filename, upload_csv_to_s3, configurations["data_store"])
 
 
 def read_hotel_data(
@@ -209,7 +213,7 @@ def read_hotel_data(
     data_source: Union[Path, HotelDataStore]
 
     if local_input_path is None:
-        data_source = HotelDataStore(base_s3_key=Constants.str_hotel_performance_base_s3_key)
+        data_source = construct_data_store(provider=provider)
     else:
         data_source = local_input_path
     raw_hotel_performance = construct_compset_data(provider=provider, data_source=data_source)
@@ -217,13 +221,16 @@ def read_hotel_data(
 
 
 def output_results(
-    hotel_performance: pd.DataFrame, save_filename: str, upload_csv_to_s3: bool
+    hotel_performance: pd.DataFrame,
+    save_filename: str,
+    upload_csv_to_s3: bool,
+    data_store_configs: Dict[str, str],
 ) -> None:
     if save_filename is not None:
         save_results_to_disk(hotel_performance, save_filename)
 
     if upload_csv_to_s3:
-        upload_results_to_s3(hotel_performance)
+        upload_results_to_s3(hotel_performance, data_store_configs)
     else:
         logger.warning("Skipping writing results to S3!")
 
@@ -233,24 +240,15 @@ def save_results_to_disk(hotel_performance, save_filename):
     hotel_performance.to_csv(save_filename, index=False)
 
 
-def upload_results_to_s3(hotel_performance):
+def upload_results_to_s3(hotel_performance: pd.DataFrame, data_store_configs: Dict[str, str]):
     # Push prepared unit performance data to S3
-    destination = get_destination()
+    s3_key = f"{data_store_configs['base_s3_key']}/{data_store_configs['performance_filename']}"
+    destination = S3Location(bucket=os.environ["S3_BUCKET"], key=s3_key)
+
     logger.info(
         "Writing output datafile to S3: bucket=%s; key=%s", destination.bucket, destination.key
     )
     utils.push_to_s3(hotel_performance, destination)
-
-
-def get_destination() -> S3Location:
-    """Get the location of the destination file in S3
-    The source is a CSV file of trailing twelve month hotel performance.
-    """
-    dest = utils.S3Location(
-        bucket=os.environ["S3_BUCKET"],
-        key=Constants.str_hotel_performance_results_s3_key,
-    )
-    return dest
 
 
 if __name__ == "__main__":

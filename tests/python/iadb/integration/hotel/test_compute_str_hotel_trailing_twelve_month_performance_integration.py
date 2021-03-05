@@ -5,12 +5,21 @@ import shutil
 from click.testing import CliRunner
 
 import python.iadb.hotel.compute_str_hotel_trailing_twelve_month_performance as str_performance
-import python.iadb.hotel.data_store
+import python.iadb.hotel.data_providers.data_store
 import python.iadb.hotel.market_info
 from python.iadb import seasonality, utils
 from python.iadb.constants import Constants
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
+
+
+@pytest.fixture
+def configuration_path():
+    configuration_path = (
+        pathlib.Path(str_performance.__file__).parent
+        / "compute_str_hotel_trailing_twelve_month_performance_configurations.yaml"
+    )
+    return str(configuration_path)
 
 
 def test_compute_hotel_performance_for_single_compset(
@@ -69,6 +78,7 @@ def test_end_to_end(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
 ):
@@ -90,9 +100,7 @@ def test_end_to_end(
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
     runner = CliRunner()
-    result = runner.invoke(
-        str_performance.main, ["--provider", "SMITH_TRAVEL_RESEARCH"], catch_exceptions=False
-    )
+    result = runner.invoke(str_performance.main, ["--config-file", configuration_path])
     assert result.exit_code == 0
 
     # Data file is present and contents are what we expect
@@ -110,6 +118,7 @@ def test_end_to_end_without_writing_to_s3(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
 ):
@@ -135,7 +144,7 @@ def test_end_to_end_without_writing_to_s3(
     runner = CliRunner()
     result = runner.invoke(
         str_performance.main,
-        ["--no-s3", "--provider", "SMITH_TRAVEL_RESEARCH"],
+        ["--no-s3", "--config-file", configuration_path],
         catch_exceptions=False,
     )
     assert result.exit_code == 0
@@ -148,6 +157,7 @@ def test_end_to_end_save_local(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
     tmp_path,
@@ -177,7 +187,7 @@ def test_end_to_end_save_local(
     runner = CliRunner()
     result = runner.invoke(
         str_performance.main,
-        ["--save-filename", str(output_file_path), "--provider", "SMITH_TRAVEL_RESEARCH"],
+        ["--save-filename", str(output_file_path), "--config-file", configuration_path],
         catch_exceptions=False,
     )
     assert result.exit_code == 0
@@ -192,6 +202,7 @@ def test_end_to_end_read_from_local_files(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
     tmp_path,
@@ -226,8 +237,8 @@ def test_end_to_end_read_from_local_files(
             str(input_path),
             "--save-filename",
             str(output_file_path),
-            "--provider",
-            "SMITH_TRAVEL_RESEARCH",
+            "--config-file",
+            configuration_path,
         ],
         catch_exceptions=False,
     )

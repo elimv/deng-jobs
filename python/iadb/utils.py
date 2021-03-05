@@ -203,7 +203,7 @@ def get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
 @dataclass
 class Lodging:
     """A generic data class to represent a place where a guest can stay.
-    This can be be a Sonder unit, Airbnb property, or a hotel/hotel compset.
+    This can be be a Sonder unit, Airbnb property, or a hotel/hotel data_providers.
     """
 
     id: str

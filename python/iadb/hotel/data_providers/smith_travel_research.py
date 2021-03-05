@@ -3,7 +3,7 @@ import pandas as pd
 from pathlib import Path
 from typing import List, Union
 
-from python.iadb.hotel.compset.base import HotelCompsetData
+from python.iadb.hotel.data_providers.base import HotelCompsetData
 from python.iadb.hotel.market_info import get_market_info_by_name
 
 
