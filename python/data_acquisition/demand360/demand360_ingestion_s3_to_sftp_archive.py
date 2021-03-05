@@ -3,7 +3,7 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sftp_hook import SFTPHook
 from dengbase.ssh_hook import SSHHook
-from dengbase.util import Util, os, sys
+from dengbase.util import Util, os
 
 from python.utils.get_file_path import get_relative_file_path
 

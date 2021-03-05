@@ -1,4 +1,3 @@
-import fnmatch
 import json
 from dengbase import table_schema
 from dengbase.aws.aws_hook import AwsHook
@@ -7,8 +6,6 @@ from dengbase.sftp_hook import SFTPHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.ssh_hook import SSHHook
 from dengbase.util import os
-from os import listdir
-from os.path import isfile, join
 
 from python.utils.get_file_path import get_relative_file_path
 

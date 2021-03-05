@@ -5,7 +5,6 @@ import os
 import traceback
 from datetime import datetime, timezone
 from dengbase.aws.aws_hook import AwsHook
-from dengbase.aws.s3 import S3
 from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
