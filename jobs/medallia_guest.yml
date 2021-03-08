@@ -11,7 +11,7 @@ dag:
     - task_name: push_guest_file
       command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload-type=push --file-type=guest --date={{ ts }}"'
   execution_order:
-    - push_sonder_file
+    - push_guest_file
   env:
     - SNOWFLAKE_SECRET_NAME : {{ env.snowflake_secret_name }}
     - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
