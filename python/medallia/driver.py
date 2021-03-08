@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sftp_hook import SFTPHook
@@ -9,8 +10,11 @@ from python.medallia.utils import (
     get_query_contents,
     get_query_path_by_name,
     get_s3_backup_bucket_name,
+    get_sftp_airbnb_remote_host_path,
     get_sftp_airbnb_secret_name,
+    get_sftp_guest_remote_host_path,
     get_sftp_guest_secret_name,
+    get_sftp_sonder_remote_host_path,
     get_sftp_sonder_secret_name,
     get_snowflake_secret_name,
 )
@@ -19,13 +23,16 @@ from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_h
 
 class FileTransferMeta:
     date_format = "%Y%m%d%H%M"
-    file_type = ""
+    file_type: str = NotImplemented  # type: ignore
 
     def __init__(self, dt: datetime):
         self.dt = dt
 
     def get_sftp_secret_name(self) -> str:
         # pluggable secret function
+        raise NotImplementedError()
+
+    def get_sftp_remote_host_path(self) -> str:
         raise NotImplementedError()
 
     @property
@@ -42,7 +49,9 @@ class FileTransferMeta:
 
     @property
     def remote_file_name(self) -> str:
-        return self.file_name
+        remote_host_prefix = self.get_sftp_remote_host_path()
+        remote_host_path = os.path.join(remote_host_prefix, self.file_name)
+        return remote_host_path
 
     @property
     def resource_query_path(self) -> Path:
@@ -71,9 +80,8 @@ class GuestFileTransferMeta(FileTransferMeta):
     def get_sftp_secret_name(self) -> str:
         return get_sftp_guest_secret_name()
 
-    @property
-    def remote_file_name(self) -> str:
-        return f"{self.file_name}"
+    def get_sftp_remote_host_path(self) -> str:
+        return get_sftp_guest_remote_host_path()
 
 
 class AirbnbFileTransferMeta(FileTransferMeta):
@@ -82,9 +90,8 @@ class AirbnbFileTransferMeta(FileTransferMeta):
     def get_sftp_secret_name(self) -> str:
         return get_sftp_airbnb_secret_name()
 
-    @property
-    def remote_file_name(self) -> str:
-        return f"{self.file_name}"
+    def get_sftp_remote_host_path(self) -> str:
+        return get_sftp_airbnb_remote_host_path()
 
 
 class SonderFileTransferMeta(FileTransferMeta):
@@ -93,9 +100,8 @@ class SonderFileTransferMeta(FileTransferMeta):
     def get_sftp_secret_name(self) -> str:
         return get_sftp_sonder_secret_name()
 
-    @property
-    def remote_file_name(self) -> str:
-        return f"{self.file_name}"
+    def get_sftp_remote_host_path(self) -> str:
+        return get_sftp_sonder_remote_host_path()
 
 
 class FileTransfer:
