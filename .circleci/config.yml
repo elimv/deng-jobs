@@ -51,16 +51,15 @@ jobs:
           working_directory: ~/project/deng-jobs
           command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
       - run:
-          name: Validate YML files # This should ideally be just nosetests
+          name: Validate YAML files
           command: |
             if [ "${CIRCLE_BRANCH}" == "master" ];
             then
                python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env production --git_sha ${CIRCLE_SHA1}
-               python deng-jobs/validate_yml.py
             else
                python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
-               python deng-jobs/validate_yml.py
             fi
+            find deng-jobs/sql/root deng-jobs/jobs_rendered -name '*.yml' | xargs deng-jobs/validate_yml.py
       - persist_to_workspace:
           root: deng-jobs
           paths:
