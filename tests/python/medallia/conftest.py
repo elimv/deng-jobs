@@ -35,11 +35,6 @@ def dt():
 
 
 @pytest.fixture
-def file_transfer_meta(dt):
-    return FileTransferMeta(dt=dt)
-
-
-@pytest.fixture
 def mocked_sonder_snowflake(mocker):
     mocker.patch("snowflake.connector.connect")
     sonder_snowflake = SonderSnowflake()
