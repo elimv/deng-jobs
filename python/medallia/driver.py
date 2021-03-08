@@ -1,4 +1,5 @@
 import os
+from abc import ABC
 from datetime import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sftp_hook import SFTPHook
@@ -21,7 +22,7 @@ from python.medallia.utils import (
 from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_hook_from_secret
 
 
-class FileTransferMeta:
+class FileTransferMeta(ABC):
     date_format = "%Y%m%d%H%M"
     file_type: str = NotImplemented  # type: ignore
 
@@ -157,13 +158,10 @@ class FileTransfer:
         )
 
     def push(self):
-        try:
-            temp_file = NamedTemporaryFile(mode="w+")
+        with NamedTemporaryFile(mode="w+") as temp_file:
             self.retrieve_from_snowflake(local_path=temp_file.name)
             self.push_to_s3(local_path=temp_file.name)
             self.push_to_sftp(local_path=temp_file.name)
-        finally:
-            temp_file.close()
 
     def pull(self):
         raise NotImplementedError()

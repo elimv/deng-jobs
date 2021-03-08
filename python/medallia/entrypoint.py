@@ -9,13 +9,13 @@ VALID_FILE_TYPES = ["sonder", "guest", "airbnb"]
 
 @click.command()
 @click.option(
-    "--workload_type",
+    "--workload-type",
     "-w",
     required=True,
     type=click.Choice(VALID_WORK_LOADS, case_sensitive=False),
 )
 @click.option(
-    "--file_type", "-f", required=True, type=click.Choice(VALID_FILE_TYPES, case_sensitive=True)
+    "--file-type", "-f", required=True, type=click.Choice(VALID_FILE_TYPES, case_sensitive=True)
 )
 @click.option("--date", "-d", required=True, type=str)
 def cli_entrypoint(workload_type: str, file_type: str, date: str):

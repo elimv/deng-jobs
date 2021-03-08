@@ -15,11 +15,11 @@ In order to generate the files, we query against `prod_repl`
 
 ## Target
 
-Sonder will offload our files onto Medillia's sftp.  See the secret configs for credentials.  Each file has a separate user credential.
+Sonder will upload our files onto Medillia's sftp.  See the secret configs for credentials.  Each file has a separate user credential.
 
 ## Artifacts
 
-We store a copy of each file we send Medillia in our datalake under `medallia/` suffixed with the airflow run date.
+We store a copy of each file we send Medillia in our datalake under `medallia/` suffixed with the airflow run date in their respective bucket below.
 
 ### S3 Backups for Auditing
 
@@ -28,8 +28,8 @@ We store a copy of each file we send Medillia in our datalake under `medallia/` 
 
 ### SFTP
 
-- On Prod; we offload the files onto Medallia's SFTP
-- On Staging; we offload the files into our own S3 Backed SFTP.  The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  Credentials can be found under the secret `staging/sftp/medillia_*` on the prod data account `078794231609`
+- On Prod; we upload the files onto Medallia's SFTP
+- On Staging; we upload the files into our own S3 Backed SFTP.  The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  Credentials can be found under the secret `staging/sftp/medillia_*` on the prod data account `078794231609`
 
 ## Idempotency
 
