@@ -6,9 +6,9 @@ staging:
     sftp_guest_secret_name: staging/sftp/medallia_guest
     sftp_airbnb_secret_name: staging/sftp/medallia_airbnb
     sftp_sonder_secret_name: staging/sftp/medallia_sonder
-    sftp_guest_remote_host_path: medallia_guest
-    sftp_airbnb_remote_host_path: medallia_airbnb
-    sftp_sonder_remote_host_path: medallia_sonder
+    sftp_guest_remote_host_path: "/medallia_guest"
+    sftp_airbnb_remote_host_path: "/medallia_airbnb"
+    sftp_sonder_remote_host_path: "/medallia_sonder"
     priority_level: P3
 
 production:
@@ -18,7 +18,7 @@ production:
     sftp_guest_secret_name: prod/sftp/medallia_guest
     sftp_airbnb_secret_name: prod/sftp/medallia_airbnb
     sftp_sonder_secret_name: prod/sftp/medallia_sonder
-    sftp_guest_remote_host_path: ""
-    sftp_airbnb_remote_host_path: ""
-    sftp_sonder_remote_host_path: ""
+    sftp_guest_remote_host_path: "/"
+    sftp_airbnb_remote_host_path: "/"
+    sftp_sonder_remote_host_path: "/"
     priority_level: P0

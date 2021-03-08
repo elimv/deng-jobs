@@ -40,7 +40,10 @@ This job currently hardcodes the date with `current_date` in queries, but howeve
 
 ## SLA times
 
-This job runs at 4 AM PST every day.  There is no current strict SLA times.
+This must be sent ASAP as it powers prod workflows
+
+The guest file currently must be sent at 4AM PST / 12 UTC
+The sonder file currently must be sent at 3AM PST / 11 UTC
 
 ## Job failure
 

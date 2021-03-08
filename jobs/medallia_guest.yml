@@ -1,0 +1,26 @@
+dag:
+  dag_args:
+    dag_name: medallia_sftp_sync_guest
+    scheduler_interval: '0 12 * * *'
+    description: "Syncs Sonder with Medallia -- Guest File"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  tasks:
+    - task_name: push_guest_file
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload_type=push --file_type=guest --date={{ ts }}"'
+  execution_order:
+    - push_sonder_file
+  env:
+    - SNOWFLAKE_SECRET_NAME : {{ env.snowflake_secret_name }}
+    - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
+    - SFTP_GUEST_SECRET_NAME: {{ env.sftp_guest_secret_name }}
+    - SFTP_AIRBNB_SECRET_NAME: {{ env.sftp_airbnb_secret_name }}
+    - SFTP_SONDER_SECRET_NAME: {{ env.sftp_sonder_secret_name }}
+    - SFTP_GUEST_REMOTE_HOST_PATH: {{ env.sftp_guest_remote_host_path }}
+    - SFTP_AIRBNB_REMOTE_HOST_PATH: {{ env.sftp_airbnb_remote_host_path }}
+    - SFTP_SONDER_REMOTE_HOST_PATH: {{ env.sftp_sonder_remote_host_path }}
+  alerts:
+    priority_level: {{ env.priority_level }}
+    pagerduty_conn_id: pagerduty_default
