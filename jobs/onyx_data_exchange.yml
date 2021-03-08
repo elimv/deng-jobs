@@ -54,31 +54,31 @@ dag:
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: brand_code
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_be_unique
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: prop_id_count
             min_value: 1
             max_value: 1.01
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value: 10
@@ -109,26 +109,26 @@ dag:
             and code_desc_2 in ('US','CA','AU');
       expectations:
         - expectation_type: expect_column_values_to_be_unique
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value: 10
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: state_code
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: state_code
             value_set:
@@ -136,7 +136,7 @@ dag:
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: state_code
             min_value: 1
@@ -161,26 +161,26 @@ dag:
         WHERE country_code in ('US','CA');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value: 10
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: postal_code
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: postal_code
             min_value: 1
@@ -208,44 +208,44 @@ dag:
         GROUP BY 1, 2, 3;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: brand_code
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_count
             min_value: 1
             max_value: 1.01
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             value: 12
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value: 10
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: brand_code
             value: 2
@@ -274,7 +274,7 @@ dag:
             FROM {{ env.target }}.onyx_snapshots.pm_property_maintenance_snapshots;
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value_set:
@@ -282,7 +282,7 @@ dag:
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
             value: 10
@@ -314,7 +314,7 @@ dag:
             WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             value_set:
@@ -322,7 +322,7 @@ dag:
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             value: 12
@@ -346,77 +346,77 @@ dag:
         WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_name
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_address_1
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_city
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_country_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_payment_currency
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             value: 12
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_name
             min_value: 1
             max_value: 50
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_address_1
             min_value: 1
             max_value: 50
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_city
             min_value: 1
             max_value: 50
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_country_code
             min_value: 1
             max_value: 2
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_payment_currency
             min_value: 1
@@ -449,13 +449,13 @@ dag:
             and code_desc_2 in ('US','CA','AU');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_state_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_state_code
             value_set:
@@ -463,7 +463,7 @@ dag:
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_state_code
             min_value: 1
@@ -489,13 +489,13 @@ dag:
         and snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_postal_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_postal_code
             min_value: 1
@@ -522,19 +522,19 @@ dag:
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: brand_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_be_unique
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_unique_value_count_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_count
             min_value: 1
@@ -564,7 +564,7 @@ dag:
             where code_type = 'COUNTRY';
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_country_code
             value_set:
@@ -598,7 +598,7 @@ dag:
             WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: payment_record_number
             value_set:
@@ -626,215 +626,215 @@ dag:
         WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: booking_source
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: primary_confirmation_number
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_id
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: guest_last_name
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: record_status_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: arrival_date
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: departure_date
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: booking_date
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: number_of_nights
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: number_of_rooms
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_revenue
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: gross_commission_due
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: adjustment_amount
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: net_commission_due
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: transaction_currency_code
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_tax_records
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_values_to_not_be_null
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_tax_amount
             mostly: 1
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: arrival_date
             value: 8
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: departure_date
             value: 8
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: booking_date
             value: 8
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_revenue
             value: 15
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: gross_commission_due
             value: 15
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: adjustment_amount
             value: 15
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: net_commission_due
             value: 15
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: transaction_currency_code
             value: 3
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_tax_records
             value: 3
-            result_format: SUMMARY 
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_equal
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: total_tax_amount
             value: 15
-            result_format: SUMMARY 
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: primary_confirmation_number
             min_value: 1
             max_value: 12
-            result_format: SUMMARY                                                                                                                                   
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: agency_id
             min_value: 1
             max_value: 8
-            result_format: SUMMARY             
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: number_of_nights
             min_value: 1
             max_value: 3
-            result_format: SUMMARY             
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: number_of_rooms
             min_value: 1
             max_value: 3
-            result_format: SUMMARY             
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: guest_last_name
             min_value: 1
-            max_value: 50                                      
+            max_value: 50
             result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: booking_source
             min_value: 1
-            max_value: 3 
-            result_format: SUMMARY 
+            max_value: 3
+            result_format: SUMMARY
         - expectation_type: expect_column_value_lengths_to_be_between
-          priority: HIGH
+          priority: {{ env.expectation_priority }}
           kwargs:
             column: record_status_code
             min_value: 1
-            max_value: 2 
-            result_format: SUMMARY        
+            max_value: 2
+            result_format: SUMMARY
   execution_order:
     - onyx_pm_report >> dq_pm_unique_property_id >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> dq_pm_required_state_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
@@ -842,11 +842,11 @@ dag:
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_unique_payment_record_number
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pr_pp_payment_record_number_match
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_field_check 
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_field_check
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_state_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_postal_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_unique_payment_record_number
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_country_code 
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_country_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_required_field_check
     - dq_pr_pm_property_id_match >> push_pr_records
