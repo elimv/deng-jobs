@@ -1,5 +1,5 @@
 select
-    ,RECORD_TYPE
+    RECORD_TYPE
     ,BRAND_CODE
     ,PROPERTY_ID
     ,ACTION_CODE
