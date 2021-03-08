@@ -84,15 +84,18 @@ class FileTransfer:
         snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
         query = self.file_meta.get_retrival_sql()
         query_parameters = self.file_meta.get_retrival_sql_parameters()
-
         df = snowflake_hook.query_to_df(query=query, params=query_parameters)
-        df.to_csv(
-            path_or_buf=self.file_meta.local_file_name,
-            na_rep="NULL",  # as per interface specs,
-            index=False,
-            header=False,
-            sep=DELIMITER,
-        )
+
+        if len(df) > 0:
+            df.to_csv(
+                path_or_buf=self.file_meta.local_file_name,
+                na_rep="NULL",  # as per interface specs,
+                index=False,
+                header=False,
+                sep=DELIMITER,
+            )
+        else:
+            raise ValueError("The snowflake retrival query returned zero rows")
 
     def push_to_sftp(self, force: bool = False) -> None:
         sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
