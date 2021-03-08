@@ -16,13 +16,13 @@ dag:
       - sharat.jenigiri@sonder.com
   tasks:
     - task_name: push_pr_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PR --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }}"'
     - task_name: push_pa_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PA --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PA --date={{ ds }}"'
     - task_name: push_pm_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PM --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }}"'
     - task_name: push_pp_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload_type=push --file_type=PP --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PP --date={{ ds }}"'
     - task_name: onyx_pm_report
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pr_report
