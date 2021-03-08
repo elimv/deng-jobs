@@ -40,10 +40,10 @@ models:
           description: transaction detail from netsuite
 
         - name: invoice_state
-          description: state of invoice as 'paid', 'dead', etc
+          description: state of invoice as paid, dead, etc
 
         - name: invoice_type
-          description: 'payable', 'receivable'
+          description: payable, receivable
 
         - name: table_source
           description: inquiries or lease_inquires source flatbook table reference
