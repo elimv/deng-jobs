@@ -8,7 +8,7 @@ import pathlib
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from textwrap import indent
-from typing import IO, Any, Dict, List, NamedTuple, Optional, Tuple
+from typing import IO, Any, List, NamedTuple, Optional, Tuple
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 

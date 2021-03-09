@@ -1,0 +1,46 @@
+version: 2
+
+models:
+
+  - name: fact_price_availability
+    description: this table contains contains one row for every sonder unit for a target_date. the facts include unit's price, its availability status and related summary attributes. snapshots view of this table fact_price_availability_snapshots serves Data Science experiments with price elasticity done on RMP
+
+    columns:
+        - name: primary_key
+          description: concatenation of unit_id + target_date, and there will be one row per primary key.
+          tests:
+            - unique
+            - not_null
+        
+        - name: unit_id
+          description: BEN/CUF generated unique identifier for the unit
+
+        - name: target_date
+          description: UTC date, for which the unit's status and price value is effective
+        
+        - name: status_detail
+          description: unit level description prving details related STR LTR status, unit availability detail and when booked it indicates the inquiry type detail
+          tests:
+              - relationships:
+                  to: ref('fact_inquiry')
+                  field: state_derived, inquiry_type
+
+        - name: avail_status
+          description: derived from multiple flatbook source tables (eg - inquiries, lease_inquiries, booking_modifications, audits, internal_holds) identifying flag values for available, blocked, reserved, unavailable status.
+          tests:
+              - accepted_values:
+                  values: ['A','B','R','U']
+                  severity: warn
+        
+        - name: price
+          description: price value for the unit for the target_date i.e. unit price for the given target_date
+        
+        - name: date_pricing_id
+          description: unique identifier for the price point for a unit for a given target_date. This identifier remains constant while updates to the price values are captured through the timestamp updates
+        
+        - name: price_created_at
+          description: timestamp that captures the creation of the date_pricing_id
+        
+        - name: price_updated_at
+          description: timestamp that captures the updates to the date_pricing_id w.r.t price values for the unit
+        

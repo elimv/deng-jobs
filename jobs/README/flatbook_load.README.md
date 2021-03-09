@@ -3,28 +3,26 @@
 ## Description
 
 This job performs below tasks in sequence
-1. Create flatbook views in FLATBOOK schema in Snowflake with `_FIVETRAN_DELETED=FALSE`
-2. Load CORE_DATA_MODELS
-3. Create Snapshot for CORE_DATA_MODELS table in CDM_SNAPSHOTS. This loads a copy of CDM tables to snapshot tables with snapshot date. 
-
+1. transform tables in `PROD_REPL.FLATBOOK_PUBLIC.<tables>` schema (Fivetran ingestion schema) to views in `PROD_REPL.FLATBOOK_PUBLIC.<tables>` schema in Snowflake
+2. create modeled tables `PROD_REPL.CORE_DATA_MODELS.<tables>`
+3. create snapshots for modeled tables in `PROD_REPL.CORE_DATA_MODELS.<tables>` as snapshot tables in `PROD_REPL.CDM_SNAPSHOTS.<tables>`
+4. add clusters to _some_ tables for query latency improvements  
 
 ## Source
 
-1. Snowflake: Flatbook tables `PROD_REPL.FLATBOOK_PUBLIC.<tables>`
-2. For CDM load we have different sources:
-   * Netsuite Tables : `PROD_REPL.NETSUITE.<tables>`, `PROD_REPL.NETSUITE_PUBLIC.<tables>`, `PROD_REPL.netsuite_modeled.<tables>` 
-   * Flatbook tables : `PROD_REPL.FLATBOOK.<tables>`, `PROD_REPL.FLATBOOK_PUBLIC.<tables>`
-   * Panoram Tables : `PROD_REPL.panorama_public.<tables>` 
-   * Salesforce Tables : `PROD_REPL.salesforce.<tables>` 
-     We are adding new sources as we move more models to CDM
-
-3. For CDM Snapshot load source is CDM Tables `PROD_REPL.CORE_DATA_MODELS.<tables>`
+1. for creating **FLATBOOK** schema source is `PROD_REPL.FLATBOOK_PUBLIC.<tables>` _this schema is populated by Fivetran_
+2. for CDM load we have different sources:
+   * netsuite tables `PROD_REPL.NETSUITE_PUBLIC.<tables>`, `PROD_REPL.NETSUITE_MODELED.<tables>` 
+   * flatbook tables `PROD_REPL.FLATBOOK.<tables>`
+   * panorama tables `PROD_REPL.PANORAMA_PUBLIC.<tables>` 
+   * salesforce tables `PROD_REPL.SALESFORCE.<tables>`
+3. for snapshots load source is CDM Tables `PROD_REPL.CORE_DATA_MODELS.<tables>`
 
 
 ## Target
-1. Flatbook Views `PROD_REPL.FLATBOOK.<views>`
-2. CDM Tables `PROD_REPL.CORE_DATA_MODELS.<tables>`
-3. CDM Snapshot Tables `PROD_REPL.CDM_SNAPSHOTS.<tables>`
+1. FLATBOOK updated tables `PROD_REPL.FLATBOOK.<views>`
+2. CDM modeled datasets `PROD_REPL.CORE_DATA_MODELS.<tables>`
+3. CDM snapshot tables `PROD_REPL.CDM_SNAPSHOTS.<tables>`
 
 
 ## Artifacts
@@ -45,8 +43,9 @@ Job failure:
 
 
 ## Dependencies
-This job doesn't have any job level dependency. However, from a dataset point of view its dependent on external ingestion (STR, AirDNA `ally__raw_airdna_ingestion` ) and internal Flatbook data ingestion into Snowflake [ i.e. Fivetran `flatbook` sync ]
+This job doesn't have any job level dependency. However, accuracy of the target tables is dependent on Fivetran based ingestion into Snowflake. Internal Flatbook data ingestion into Snowflake happens every 2 hours (even numbered UTC hours) through Fivetran, this job runs every 2 hours (odd numbered UTC hours) to ensure 1 hour lag from Fivetran updates
 
 
 ## Links
--N/A-
+1. This job updates datasets that has SLT as one of the key audiences. FP&A, Revenue, Analytics are key stakeholders who need to be informed for delays with this job
+2. Fivetran `flatbook` connector https://fivetran.com/dashboard/connectors/postgres_rds/flatbook

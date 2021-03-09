@@ -36,3 +36,6 @@ jobs_rendered
 .vscode/settings.json
 
 .python-version
+
+*.in
+*.IN

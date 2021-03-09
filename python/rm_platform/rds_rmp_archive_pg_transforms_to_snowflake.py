@@ -8,7 +8,7 @@ from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from os import listdir
-from os.path import exists, isfile, join
+from os.path import isfile, join
 
 from python.utils.get_file_path import get_relative_file_path
 
@@ -70,7 +70,7 @@ def _delete_local_file(path_to_file):
 
 
 def _load_file_to_s3(dir, s3_loc):
-    if os.path.exists(dir) == True:
+    if os.path.exists(dir):
         files = [f for f in listdir(dir) if isfile(join(dir, f))]
         unique_files = list(set(files))
         for file_ in unique_files:
@@ -338,6 +338,13 @@ sql_extract = [
         "extract_sql": "rds_sql/rds_public_rule_flippers.sql",
         "schema": "rds_sql/schemas/rule_flippers.json",
         "rds_source": "public.rule_flippers",
+        "load_column": "load_date",
+    },
+    {
+        "ref_folder": "rds_snowflake_sync_fplos_logs",
+        "extract_sql": "rds_sql/rds_public_fplos_logs.sql",
+        "schema": "rds_sql/schemas/fplos_logs.json",
+        "rds_source": "public.fplos_logs",
         "load_column": "load_date",
     },
 ]

@@ -3,35 +3,35 @@ version: 2
 models:
 
   - name: fact_booking_activity
-    description: based on fact_inquiry inquiry_adjustments and fact_revenue, this table is the raw starting table that produces revenue metrics based on activity types
+    description: this is the raw initial dataset produced by blending fact_inquiry_adjustment and fact_revenue. this blending results in tracking netsuite charges at parent_inquiry - inquiry_id - line_item_id grain further flaked by bill_date granularity. aim is to capture all granular transactions that produces revenue metrics based on activity types (like extension, stay reduction, relocation, cancellation etc). this table serves traceability and deep dives with booking activity metrics; when querying off this table being cognizant of the right grain to the key to accuracy
 
     columns:
         - name: parent_inquiry_id
-          description: interaction or booking request identifier
+          description: mapped original BEN inquiry, this terminology is CDM driven source being fact_inquiry_adjustment
 
         - name: parent_inquiry_booked_at
-          description: booked timestamp for the parent inquiry
+          description: timestamp for mapped original BEN inquiry
 
         - name: parent_inquiry_checkin_dt
-          description: checkin date of parent iqnuiry
+          description: checkin date of mapped original BEN inquiry
 
         - name: parent_inquiry_checkout_dt
-          description: checkout date of parent inquiry
+          description: checkout date of mapped original BEN inquiry
 
         - name: inquiry_id
-          description: customer request or interaction identifier
+          description: customer request or interaction identifier from BEN
 
         - name: table_source
-          description: inquiries or lease inquires based on nature of inquiry
+          description: inquiries or lease_inquires source flatbook table reference
 
         - name: currency_code
-          description: currency code
+          description: currency of city_id of unit_id of inquiry_id
 
         - name: booked_at
-          description: booking timestamp of the inquiry
+          description: booking timestamp of inquiry
 
         - name: min_booked_at
-          description: minimum booking date timestamp of all inquiries of a parent inquiry
+          description: minimum booking timestamp amongst all inquiries of parent inquiry
 
         - name: checkin_dt
           description: inquiry checkin
@@ -40,16 +40,16 @@ models:
           description: inquiry checkout
 
         - name: final_checkin_dt
-          description: last checkin for parent inquiry (derived)
+          description: latest checkin for parent inquiry (derived)
 
         - name: final_checkout_dt
-          description: last checkout for parent inquiry (derived)
+          description: latest checkout for parent inquiry (derived)
 
         - name: final_booked_at
-          description: last booked at timestamp for parent inquiry (derived)
+          description: latest booked at timestamp for parent inquiry (derived)
 
         - name: inquiry_level
-          description: number indicating hierachy of inquiry w.r.t. initial intercation i.e. parent inquiry
+          description: number indicating hierachy of inquiry w.r.t. initial intercation i.e. parent inquiry parent inquiry is level 1 all children are > 1
 
         - name: total_local
           description: amount in local currency
@@ -73,34 +73,34 @@ models:
           description: cancelled date of inquiry
 
         - name: max_cancelled_dt
-          description: last cancelled date across all inquiries of a parent inquiry
+          description: latest cancelled date across all inquiries of a parent inquiry
 
         - name: inq_unit_id
-          description: unit id from inquiries
+          description: unit_id from BEN/CUF
 
         - name: inq_city_id
-          description: city id from inquiries
+          description: city_id from BEN/CUF
 
         - name: inq_city
-          description: city from inquiries
+          description: city from BEN/CUF
 
         - name: inq_payment_plan_present
-          description: payment_plan_present value from inquiries
+          description: payment_plan_present value from fact_inquiry indicates flexible payment option plans for the inquiry
 
         - name: length_of_stay
           description: stay length i.e. diff of checkin checkout dates
 
         - name: days_before_arrival
-          description: diff of booked at and checkin in days
+          description: diff of booked at and checkin in days for inquiry
 
         - name: lts_no_shuffling
           description: source attribute at unit grain
 
         - name: timezone
-          description: inquiry timezone
+          description: timezone of city of unit of inquiry
 
         - name: bill_date
-          description: transaction date from fact_revenue
+          description: transaction date from fact_revenue i.e. netsuite
 
         - name: line_item_id
           description: transaction grain from netsuite
@@ -109,52 +109,52 @@ models:
           description: transaction detail from netsuite
 
         - name: invoice_type
-          description: type of invoice
+          description: type of invoice from netsuite
 
         - name: refund_state
-          description: state of refund
+          description: state of refund from netsuite
 
         - name: charge_local
-          description: charges in local currency
+          description: charges in local currency from netsuite
 
         - name: payment_plan_present
-          description: flexible payment options
+          description: flexible payment options derived from BEN Netsuite sync
 
         - name: f_rev_booked_at
-          description: booking timestamp from revenue facts
+          description: booking timestamp from fact_revenue i.e. netsuite
 
         - name: f_rev_currency_code
-          description: currency code from revenue facts
+          description: currency code from fact_revenue i.e. netsuite
 
         - name: f_rev_entry
-          description: flag value if the record exists in revenue facts
+          description: flag value if the record exists in fact_revenue i.e. netsuite
 
         - name: f_rev_unit_id
-          description: unit id from revenue facts
+          description: unit_id from fact_revenue i.e. netsuite
 
         - name: booked_flag
-          description: indicates if booked
+          description: indicates if inquiry is booked
 
         - name: stay_flag
           description: indicates stay details
 
         - name: active_or_cancel
-          description: indicates if booking is active or cancelled
+          description: indicates inquiry is active or cancelled
 
         - name: is_cancelled
-          description: indicates cancelled state
+          description: indicates if inquiry in cancelled state
 
         - name: is_relocation
-          description: indicates if relocation
+          description: indicates if inquiry is a relocation activity
 
         - name: is_extension
-          description: indicates if there's an extension
+          description: indicates if there's an extension with inquiry dates
 
         - name: is_modified
-          description: indicates if there's a modification
+          description: indicates if there's a modification with inquiry w.r.t. dates, units or both, etc
 
         - name: event_flag
-          description: concat of other flag descriving the record grain
+          description: concat of other flag describing the record grain
 
         - name: inquiry_flag
           description: derived value providing inquiry details

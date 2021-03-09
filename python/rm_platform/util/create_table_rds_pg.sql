@@ -1182,3 +1182,12 @@ create table rm_platform.bldg_br_booking_curve
     new_sum             numeric(38,18),
     adjusted_bpc        numeric(38,18)
 );
+
+create table rm_platform.currency_exchange_rates
+(
+    id      numeric(38,0),
+    date    date,
+    base    text,
+    target  text,
+    rate    numeric(38,10)
+);

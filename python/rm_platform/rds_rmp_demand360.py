@@ -4,7 +4,7 @@ from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.postgres_hook import PostgresHook
-from dengbase.util import Util, os, sys
+from dengbase.util import Util, os
 
 from python.utils.get_file_path import get_relative_file_path
 

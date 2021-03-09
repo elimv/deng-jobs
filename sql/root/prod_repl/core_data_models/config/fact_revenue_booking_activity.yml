@@ -1,0 +1,97 @@
+version: 2
+
+models:
+
+  - name: fact_revenue_booking_activity
+    description: this table intends to provide an enriched view of fact_revenue by adding granular details around inquiry activities
+
+    columns:
+        - name: date
+          description: derived date field used for reporting in downstream agg* tables
+
+        - name: bill_date
+          description: transaction date from fact_revenue i.e. netsuite
+
+        - name: line_item_id
+          description: transaction grain from netsuite
+
+        - name: item_type
+          description: transaction detail from netsuite
+
+        - name: guest_account_id
+          description: BEN generated unique number that maps to a Sonder guest account
+
+        - name: unit_id
+          description: allocated unit for inquiry
+
+        - name: booked_at
+          description: inquiry booking timestamp
+
+        - name: currency_code
+          description: currency code transaction from netsuite
+
+        - name: inquiry_id
+          description: customer request or interaction identifier from BEN
+
+        - name: payment_plan_present
+          description: indicates flexible payment option plans for the inquiry
+
+        - name: invoice_id
+          description: transaction detail from netsuite
+
+        - name: invoice_state
+          description: state of invoice as paid, dead, etc
+
+        - name: invoice_type
+          description: payable, receivable
+
+        - name: table_source
+          description: inquiries or lease_inquires source flatbook table reference
+
+        - name: refund_state
+          description: transaction detail from netsuite
+
+        - name: charge_local
+          description: charge amount in local currency
+
+        - name: payment_local
+          description: payment amount in local currency
+
+        - name: created_at
+          description: transaction create timestamp from netsuite
+
+        - name: updated_at
+          description: transaction update timestamp from netsuite
+
+        - name: cancelled_date
+          description: cancellation activity for inquiry_id on this date
+
+        - name: booked_date
+          description: booking activity for inquiry on this date
+
+        - name: parent_inquiry_id
+          description: mapped original BEN inquiry, this terminology is CDM driven source being fact_inquiry_adjustment
+
+        - name: charge_local_sum
+          description: sum charge_local value at inquiry_id - table_source grain . not-intended-to-be-used for reporting, used for deep-dive/bug tracing
+
+        - name: cancelled_date_final
+          description: latest cancellation date for inquiry-parent inquiry grain
+
+        - name: booked_date_min
+          description: earliest booked date for inquiry-parent inquiry grain
+
+        - name: booked_days
+          description: lenght of stay of inquiry or no of days booked
+
+        - name: inq_level
+          description: number indicating hierachy of inquiry w.r.t. initial intercation i.e. parent inquiry parent inquiry is level 1 all children are > 1
+
+        - name: is_cancelled
+          description: indicates if inquiry is cancelled
+
+        - name: activity_dt
+          description: derived date indicating activity on inquiry
+
+        - name: flag
+          description: derived text value providing description for details with inquiry transaction activity/context

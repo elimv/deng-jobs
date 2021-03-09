@@ -27,8 +27,10 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_transform_price_reduction_hold_adjustment.py"'
     - task_name: rds_transforms_archive_to_snowflake
       command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_archive_pg_transforms_to_snowflake.py"'
+    - task_name: occupancy_calendar_latest
+      command: '/bin/bash -c "PYTHONPATH=. python python/rm_platform/rds_rmp_transform_occupancy_rates_uoc_latest.py"'
   execution_order:
-    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> ltr_price_changes_transform >> price_reduction_and_hold_adjustment_transform >> rds_transforms_archive_to_snowflake
+    - flatbook_rds_source_sync >> booking_curves_transform >> occupancy_rates_transform >> occupancy_calendar_latest >> ltr_price_changes_transform >> price_reduction_and_hold_adjustment_transform >> rds_transforms_archive_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

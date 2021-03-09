@@ -8,6 +8,10 @@ staging:
     prod_repl_db: prod_repl_dev
     dwh: dwh_dev
     s3_bucket: sonder-data-engg-dev
+    sftp_secret_name: staging/sftp/onyx
+    snowflake_secret_name: staging/snowflake/onyx
+    s3_backup_bucket_name: sonder-datalake-staging
+    expectation_priority: LOW
 
 production:
     config_env: prod
@@ -18,3 +22,7 @@ production:
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
     s3_bucket: sonder-datalake-prod
+    sftp_secret_name: prod/sftp/onyx
+    snowflake_secret_name: prod/snowflake/onyx
+    s3_backup_bucket_name: sonder-datalake-prod
+    expectation_priority: HIGH

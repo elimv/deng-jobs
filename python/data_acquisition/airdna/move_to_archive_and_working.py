@@ -1,5 +1,3 @@
-import os
-import requests
 from dengbase.aws.s3_hook import S3Hook
 
 
