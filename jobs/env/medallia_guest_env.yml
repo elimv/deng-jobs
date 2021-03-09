@@ -13,7 +13,7 @@ staging:
 
 production:
     config_env: prod
-    snowflake_secret_name: prod/snowflake/dwh
+    snowflake_secret_name: prod/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-prod
     sftp_guest_secret_name: prod/sftp/medallia_guest
     sftp_airbnb_secret_name: prod/sftp/medallia_airbnb
