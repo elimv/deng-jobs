@@ -1,3 +1,5 @@
+delete from rm_platform.unit_occupancy_calendar where data_freshness is null;
+commit;
 drop index rm_platform.idx_uoc_snapshot_bedroom;
 create index idx_uoc_snapshot_bedroom on rm_platform.unit_occupancy_calendar (data_freshness desc, br_count);
 commit;
