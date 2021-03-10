@@ -241,13 +241,10 @@ def s3_connection(set_aws_environment_variables, test_bucket_name):
 
 @pytest.fixture
 def aws_credentials(set_aws_environment_variables, monkeypatch):
-    access_id = os.environ["AWS_ACCESS_KEY_ID"]
-    secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
-    session_token = os.environ["AWS_SECURITY_TOKEN"]
     # Create a credentials file that boto will find and read mocked credentials from
     aws_credentials = AwsCredentials(
-        access_key_id=access_id,
-        secret_access_key=secret_access_key,
-        session_token=session_token,
+        access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+        secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+        session_token=os.environ["AWS_SECURITY_TOKEN"],
     )
     return aws_credentials
