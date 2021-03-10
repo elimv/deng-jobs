@@ -33,7 +33,9 @@ class HotelCompsetData(abc.ABC):
 
         :return: An iterable consisting of each individual hotel
         """
-        for hotel_id, hotel_df in self._performance_df.groupby(by="hotel_id"):
+        for (compset_id, hotel_id), hotel_df in self._performance_df.groupby(
+            by=["compset_id", "hotel_id"]
+        ):
             city = str(get_first_non_null_value(hotel_df, "city"))
             hotel = Lodging(id=str(hotel_id), city=city, performance=hotel_df)
             yield hotel

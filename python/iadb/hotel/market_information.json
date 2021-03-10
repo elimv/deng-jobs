@@ -1,139 +1,212 @@
 {
   "markets": [
     {
-      "smith_travel_research_name": "Atlanta",
-      "city": "Atlanta",
+      "market": "Atlanta",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Austin",
-      "city": "Austin",
+      "market": "Austin",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Barcelona",
-      "city": "Barcelona",
+      "market": "Barcelona",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "Boston",
-      "city": "Boston",
+      "market": "Boston",
+      "aliases": [
+        "Brookline"
+      ],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "DC",
-      "city": "Washington D.C.",
+      "market": "Charleston",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Dallas",
-      "city": "Dallas",
+      "market": "Chicago",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Denver",
-      "city": "Denver",
+      "market": "Dallas",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Dublin",
-      "city": "Dublin",
+      "market": "Denver",
+      "aliases": [],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Detroit",
+      "aliases": [],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Dublin",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "Edinburgh",
-      "city": "Edinburgh",
+      "market": "Edinburgh",
+      "aliases": [],
       "currency_code": "GBP"
     },
     {
-      "smith_travel_research_name": "London",
-      "city": "London",
-      "currency_code": "GBP"
-    },
-    {
-      "smith_travel_research_name": "LosAngeles",
-      "city": "Los Angeles",
+      "market": "Houston",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Madrid",
-      "city": "Madrid",
+      "market": "London",
+      "aliases": [],
+      "currency_code": "GBP"
+    },
+    {
+      "market": "Los Angeles",
+      "aliases": [
+        "Beverly Hills",
+        "Hollywood",
+        "LosAngeles",
+        "Marina Del Rey",
+        "Santa Monica"
+      ],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Madrid",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "MexicoCity",
-      "city": "Mexico City",
+      "market": "Mexico City",
+      "aliases": [
+        "MexicoCity"
+      ],
       "currency_code": "MXN"
     },
     {
-      "smith_travel_research_name": "Miami",
-      "city": "Miami",
+      "market": "Miami",
+      "aliases": [
+        "Aventura",
+        "Miami Beach",
+        "Hallandale Beach"
+      ],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Milan",
-      "city": "Milan",
+      "market": "Milan",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "Minneapolis",
-      "city": "Minneapolis",
+      "market": "Minneapolis",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Montreal",
-      "city": "Montreal",
+      "market": "Montreal",
+      "aliases": [],
       "currency_code": "CAD"
     },
     {
-      "smith_travel_research_name": "NewOrleans",
-      "city": "New Orleans",
+      "market": "Nashville",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "NewYorkCity",
-      "city": "New York City",
+      "market": "New Orleans",
+      "aliases": [
+        "NewOrleans"
+      ],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Paris",
-      "city": "Paris",
+      "market": "New York City",
+      "aliases": [
+        "NewYorkCity"
+      ],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Orlando",
+      "aliases": [],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Paris",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "Rome",
-      "city": "Rome",
+      "market": "Philadelphia",
+      "aliases": [],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Rome",
+      "aliases": [],
       "currency_code": "EUR"
     },
     {
-      "smith_travel_research_name": "SanFrancisco",
-      "city": "San Francisco",
+      "market": "San Antonio",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Savannah",
-      "city": "Savannah",
+      "market": "San Diego",
+      "aliases": [],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Seattle",
-      "city": "Seattle",
+      "market": "San Francisco",
+      "aliases": [
+        "SanFrancisco"
+      ],
       "currency_code": "USD"
     },
     {
-      "smith_travel_research_name": "Toronto",
-      "city": "Toronto",
+      "market": "Savannah",
+      "aliases": [],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Seattle",
+      "aliases": [
+        "Bellevue"
+      ],
+      "currency_code": "USD"
+    },
+    {
+      "market": "Toronto",
+      "aliases": [],
       "currency_code": "CAD"
     },
     {
-      "smith_travel_research_name": "Vancouver",
-      "city": "Vancouver",
+      "market": "Vancouver",
+      "aliases": [],
       "currency_code": "CAD"
     },
     {
-      "smith_travel_research_name": "Victoria",
-      "city": "Victoria",
+      "market": "Victoria",
+      "aliases": [],
       "currency_code": "CAD"
+    },
+    {
+      "market": "Washington D.C.",
+      "aliases": [
+        "Alexandria",
+        "Arlington",
+        "Falls Church",
+        "Washington",
+        "DC"
+      ],
+      "currency_code": "USD"
     }
   ]
 }

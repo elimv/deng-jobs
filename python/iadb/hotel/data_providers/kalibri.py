@@ -36,6 +36,7 @@ class KalibriCompsetData(HotelCompsetData):
             hotel_listing_data = pd.read_excel(
                 excel_data_file, engine="openpyxl", sheet_name="Comp Set List"
             )
+            hotel_listing_data.dropna(subset=["Comp Set"], inplace=True)
         except Exception as exc:
             raise ValueError("Could not parse STR hotel listing Excel file!") from exc
 
@@ -85,7 +86,10 @@ class KalibriCompsetData(HotelCompsetData):
             },
             inplace=True,
         )
-
+        # Normalize city names
+        hotel_listing_data["city"] = hotel_listing_data["city"].apply(
+            lambda city: get_market_info_by_name(city).market
+        )
         hotel_listing_data["local_currency"] = hotel_listing_data["city"].apply(
             lambda city: get_market_info_by_name(city).currency_code
         )

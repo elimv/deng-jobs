@@ -124,7 +124,7 @@ class SmithTravelResearchCompsetData(HotelCompsetData):
         )
 
         hotel_listing_data["city"] = hotel_listing_data["compset_id"].apply(
-            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).city
+            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).market
         )
         hotel_listing_data["local_currency"] = hotel_listing_data["compset_id"].apply(
             lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).currency_code

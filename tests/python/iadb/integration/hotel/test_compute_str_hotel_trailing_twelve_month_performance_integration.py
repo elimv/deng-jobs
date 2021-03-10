@@ -53,6 +53,25 @@ def test_compute_hotel_performance_for_multiple_compsets(
     )
 
 
+def test_compute_hotel_performance_when_hotel_is_in_multiple_compsets(
+    hotel_in_two_compsets_str_hotel_data,
+    prepared_hotel_in_two_compsets_performance,
+    seasonality_data,
+    str_configurations,
+):
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
+
+    prepared_df = str_performance.compute_hotel_performance(
+        hotel_in_two_compsets_str_hotel_data, all_seasonality_indices, str_configurations
+    )
+
+    # Don't require dtypes to be identical
+    # >> some columns include NAs, which cause the column's int data to be stored as a float
+    pd.testing.assert_frame_equal(
+        prepared_df, prepared_hotel_in_two_compsets_performance, check_dtype=False
+    )
+
+
 def test_compute_hotel_performance_fills_currency_for_city(
     atlanta_str_data, prepared_str_hotel_compset_performance, seasonality_data, str_configurations
 ):

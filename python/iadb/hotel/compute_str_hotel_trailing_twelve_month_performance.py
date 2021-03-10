@@ -1,4 +1,5 @@
 import click
+import logging
 import os
 import pandas as pd
 from dengbase.logger import logger
@@ -21,6 +22,8 @@ CONFIGURATION_PATH = (
     / "compute_str_hotel_trailing_twelve_month_performance_configurations.yaml"
 )
 HOTEL_BEDROOM_COUNT = 0  # Hotels are considered 0-bedroom units when selecting seasonality indices'
+
+logger.setLevel(logging.INFO)
 
 
 def compute_hotel_performance(
