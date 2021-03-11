@@ -1,5 +1,4 @@
 import boto3
-import configparser
 import datetime
 import moto
 import os
@@ -184,11 +183,34 @@ def mocked_sonder_snowflake(mocker, monkeypatch):
 
 
 @pytest.fixture
-def s3_connection(monkeypatch, test_bucket_name):
-    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
-    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
-    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
+def temporary_current_working_directory(tmp_path):
+    original_directory = os.getcwd()
+
+    current_working_directory = tmp_path / "test-cwd"
+    current_working_directory.mkdir()
+
+    os.chdir(current_working_directory)
+    yield
+    os.chdir(original_directory)
+
+
+class AwsCredentials(NamedTuple):
+    access_key_id: str
+    secret_access_key: str
+    session_token: str
+
+
+@pytest.fixture(autouse=True)
+def set_aws_environment_variables(monkeypatch):
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-id")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-key")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-session-token")
+    monkeypatch.setenv("AWS_SECURITY_TOKEN", "test-security-token")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+
+@pytest.fixture
+def s3_connection(set_aws_environment_variables, test_bucket_name):
 
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
@@ -218,51 +240,11 @@ def s3_connection(monkeypatch, test_bucket_name):
 
 
 @pytest.fixture
-def temporary_current_working_directory(tmp_path):
-    original_directory = os.getcwd()
-
-    current_working_directory = tmp_path / "test-cwd"
-    current_working_directory.mkdir()
-
-    os.chdir(current_working_directory)
-    yield
-    os.chdir(original_directory)
-
-
-class AwsCredentials(NamedTuple):
-    access_key_id: str
-    secret_access_key: str
-    session_token: str
-
-
-@pytest.fixture
-def aws_credentials(tmp_path, monkeypatch):
-    # Delete any AWS credential environment variables if they already exist
-    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
-    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
-    monkeypatch.delenv("AWS_SESSION_TOKEN", raising=False)
-    monkeypatch.delenv("AWS_SECURITY_TOKEN", raising=False)
-
+def aws_credentials(set_aws_environment_variables, monkeypatch):
     # Create a credentials file that boto will find and read mocked credentials from
     aws_credentials = AwsCredentials(
-        access_key_id="testing-access-key",
-        secret_access_key="testing-secret",
-        session_token="testing-token",
+        access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+        secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+        session_token=os.environ["AWS_SECURITY_TOKEN"],
     )
-
-    aws_profile_name = "testing-dev"
-    credentials = configparser.ConfigParser()
-    credentials[aws_profile_name] = {
-        "aws_access_key_id": aws_credentials.access_key_id,
-        "aws_secret_access_key": aws_credentials.secret_access_key,
-        "aws_session_token": aws_credentials.session_token,
-    }
-
-    credentials_file = tmp_path / "credentials"
-    with credentials_file.open("w") as ff:
-        credentials.write(ff)
-
-    monkeypatch.setenv("AWS_PROFILE", aws_profile_name)
-    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(credentials_file))
-
     return aws_credentials
