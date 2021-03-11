@@ -562,7 +562,7 @@ sources:
       - name: yoy_airdna_occupancy_change
 
   - name: str
-    database: dwh
+    database: "{{ var('str_db_name', 'dwh') }}"
     schema: smith_travel_research
     loader: ally-airflow # informational only (free text)
     loaded_at_field: snapshot_date
@@ -572,6 +572,7 @@ sources:
       identifier: false
     tables:
       - name: hotel_market_daily
+      - name: str_market_mapping
 
   - name: cdm_snapshots
     database: "{{ var('db_name', 'prod_repl') }}"

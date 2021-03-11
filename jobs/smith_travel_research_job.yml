@@ -1,0 +1,52 @@
+dag:
+  dag_args:
+    dag_name: smith_travel_research_market_to_city
+    scheduler_interval: '5 * * * 5'
+    description: "mapping city names across STR and Flatbook"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: str_market_mapping
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.smith_travel_research.str_market_mapping --target {{ env.dbt_profile_target }} --vars ''{ schema_name: {{ env.target_schema }}, str_db_name: {{ env.target }} }'' --profiles-dir .dbt"'
+    - task_name: dq_check_unmapped_city_in_str
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: smith_travel_research
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        str_market,
+        sonder_city_id,
+        sonder_city
+        FROM {{ env.target }}.smith_travel_research.str_market_mapping;
+      expectations:
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: {{ env.expectation_priority }}
+          kwargs:
+            column: sonder_city_id
+            mostly: 1
+            result_format: COMPLETE
+        - expectation_type: expect_column_values_to_not_be_null
+          priority: {{ env.expectation_priority }}
+          kwargs:
+            column: sonder_city
+            mostly: 1
+            result_format: COMPLETE
+  execution_order:
+    - str_market_mapping >> dq_check_unmapped_city_in_str
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}

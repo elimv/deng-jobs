@@ -1,0 +1,16 @@
+version: 2
+
+models:
+
+  - name: str_market_mapping
+    description: this dataset acts as a bridge between external hotel dataset from Smith Travel Research and internal Flatbook CUF
+
+    columns:
+        - name: str_market
+          description: city name from Smith Travel Research data provider
+
+        - name: sonder_city_id
+          description: unique identifier of city from Sonder CUF
+
+        - name: sonder_city
+          description: city name from Sonder CUF

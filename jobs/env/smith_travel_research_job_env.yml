@@ -1,0 +1,18 @@
+---
+staging:
+    config_env: dev
+    dbt_profile_target: dwh_stg
+    target_schema: smith_travel_research
+    target: dwh_stage
+    expectation_priority: HIGH
+    email_on_failure: False
+    page_on_failure: False
+
+production:
+    config_env: prod
+    dbt_profile_target: dwh
+    target_schema: smith_travel_research
+    target: dwh
+    expectation_priority: HIGH
+    email_on_failure: True
+    page_on_failure: True
