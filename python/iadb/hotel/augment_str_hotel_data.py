@@ -4,12 +4,12 @@ import os
 import pandas as pd
 from dengbase.logger import logger
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from python.iadb import utils
 from python.iadb.augment import augment_dataframe
 from python.iadb.constants import Constants
-from python.iadb.data_loader import load_dataframe_from_file, load_dataframe_from_s3
+from python.iadb.data_loader import load_dataframe
 from python.iadb.utils import (
     get_current_utc_datetime,
     get_sonder_snowflake_connection,
@@ -38,7 +38,6 @@ def augment_hotel_data(hotels_df: pd.DataFrame, configurations: Dict[str, Any]) 
     augmented_df["createdon"] = get_current_utc_datetime()
 
     # Clean up dataframe
-
     augmented_df = augmented_df[configurations["output_columns"]]
     return augmented_df
 
@@ -46,7 +45,9 @@ def augment_hotel_data(hotels_df: pd.DataFrame, configurations: Dict[str, Any]) 
 @click.command()
 @click.option(
     "--local-filename",
+    "local_filenames",
     default=None,
+    multiple=True,
     type=click.Path(readable=True, dir_okay=False),
     help="Read CSV file of trailing twelve month hotel performance from the provided path. "
     "Note: Doing this will automatically set the `--no-s3` flag. "
@@ -67,31 +68,34 @@ def augment_hotel_data(hotels_df: pd.DataFrame, configurations: Dict[str, Any]) 
     help="Do not push the resulting CSV file to S3 (Default: push to S3)",
 )
 def main(
-    local_filename: Optional[str],
+    local_filenames: Optional[List[str]],
     save_filename: str,
     upload_csv_to_s3: bool,
 ):
-    if local_filename and upload_csv_to_s3:
-        logger.warning("Disabling results upload to S3 because input file is local!")
+    if local_filenames and upload_csv_to_s3:
+        logger.warning("Disabling results upload to S3 because input files are local!")
         upload_csv_to_s3 = False
 
     configurations = load_configurations(CONFIGURATION_PATH)
 
-    hotels_df = read_hotel_performance_dataframe(local_filename)
+    hotels_df = read_hotel_performance_dataframe(local_filenames, configurations)
     augmented_df = augment_hotel_data(hotels_df, configurations)
 
     output_results(augmented_df, save_filename, upload_csv_to_s3)
 
 
-def read_hotel_performance_dataframe(local_input_path: Optional[str]) -> pd.DataFrame:
-    if local_input_path:
-        # Read from local file
-        properties_df = load_dataframe_from_file(local_input_path)
-    else:
-        # Read from S3
-        source = get_source()
-        properties_df = load_dataframe_from_s3(source)
+def read_hotel_performance_dataframe(
+    local_input_paths: Optional[List[str]], configurations: Dict[str, Any]
+) -> pd.DataFrame:
+    columns_to_use = configurations.get("input_columns", None)
 
+    locations = local_input_paths or get_sources()
+
+    dataframes = []
+    for location in locations:
+        dataframes.append(load_dataframe(location, columns_to_use=columns_to_use))
+
+    properties_df = pd.concat(dataframes, ignore_index=True)
     properties_df["hotel_id"] = properties_df["hotel_id"].astype("str")
 
     return properties_df
@@ -123,15 +127,19 @@ def upload_results_to_s3(hotel_performance):
     utils.push_to_s3(hotel_performance, destination)
 
 
-def get_source() -> utils.S3Location:
+def get_sources() -> List[utils.S3Location]:
     """Get the location of the source file in S3
     The source is a CSV file of trailing twelve month hotel performance.
     """
-    source = utils.S3Location(
+    smith_travel_research_source = utils.S3Location(
         bucket=os.environ["S3_BUCKET"],
         key=Constants.str_hotel_performance_results_s3_key,
     )
-    return source
+    kalibri_source = utils.S3Location(
+        bucket=os.environ["S3_BUCKET"],
+        key=Constants.kalibri_hotel_performance_results_s3_key,
+    )
+    return [smith_travel_research_source, kalibri_source]
 
 
 def get_destination() -> utils.S3Location:

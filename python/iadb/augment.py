@@ -44,5 +44,8 @@ def augment_dataframe(
             columns_to_include=additional_data_source["columns_to_include"],
             join_on=additional_data_source["join_on"],
         )
-        augmented_df = augmented_df.join(columns)
+        for (name, data) in columns.items():
+            series = augmented_df.get(name, pd.Series(index=augmented_df.index, name=name))
+            series.where(series.notnull(), other=data, inplace=True)
+            augmented_df[name] = series.astype(data.dtype)
     return augmented_df

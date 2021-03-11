@@ -27,7 +27,7 @@ dag:
         --config-file=python/iadb/hotel/compute_kalibri_hotel_trailing_twelve_month_performance_configurations.yaml"
   execution_order:
     - compute_str_hotel_trailing_twelve_month_performance >> augment_hotel_performance
-    - compute_kalibri_hotel_trailing_twelve_month_performance
+    - compute_kalibri_hotel_trailing_twelve_month_performance >> augment_hotel_performance
     - augment_hotel_performance >> load_hotel_performance_from_s3_to_snowflake
   env:
     - SNOWFLAKE_USER

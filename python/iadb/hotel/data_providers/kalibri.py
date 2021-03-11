@@ -93,4 +93,9 @@ class KalibriCompsetData(HotelCompsetData):
         hotel_listing_data["local_currency"] = hotel_listing_data["city"].apply(
             lambda city: get_market_info_by_name(city).currency_code
         )
+
+        # Assemble as much of the address as possible
+        hotel_listing_data["postal_code"] = hotel_listing_data["postal_code"].astype("str")
+        components = ["address", "city", "postal_code"]
+        hotel_listing_data["address"] = hotel_listing_data[components].agg(", ".join, axis=1)
         return hotel_listing_data

@@ -34,6 +34,38 @@ configurations:
         - latitude
         - longitude
         - address
+  input_columns:
+    - hotel_id
+    - compset_id
+    - hotel_name
+    - reporting_month
+    - city
+    - address
+    - longitude
+    - latitude
+    - chain_scale
+    - rooms
+    - compset_bookable_days
+    - compset_booked_days
+    - compset_unadjusted_revenue_local
+    - compset_month_occupancy
+    - ttm_compset_booked_days
+    - ttm_compset_bookable_days
+    - ttm_compset_occupancy
+    - ttm_compset_unadjusted_revenue_local
+    - seasonality_index
+    - ttm_number_of_months_included
+    - compset_fully_adjusted_revenue_local
+    - ttm_compset_fully_adjusted_revenue_local
+    - ttm_compset_official_revenue_local
+    - ttm_compset_unadjusted_revpar_local
+    - ttm_compset_fully_adjusted_revpar_local
+    - ttm_compset_official_revpar_local
+    - ttm_compset_unadjusted_adr_local
+    - ttm_compset_fully_adjusted_adr_local
+    - ttm_compset_official_adr_local
+    - local_currency
+    - data_source
   output_columns:
     - hotel_id
     - compset_id
@@ -59,8 +91,6 @@ configurations:
     - ttm_compset_fully_adjusted_adr_local
     - ttm_compset_official_adr_local
     - local_currency
-    - compset_number_of_hotels
-    - compset_number_of_rooms
     - data_source
     - bookingdotcom_number_of_reviews
     - bookingdotcom_overall_rating

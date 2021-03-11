@@ -183,3 +183,26 @@ def prepared_kalibri_hotel_compset_performance():
         parse_dates=["reporting_month"],
     )
     return prepared_compset_performance
+
+
+@pytest.fixture
+def augmented_atlga_425_kalibri_hotel_data() -> pd.DataFrame:
+    csv_filename = "kalibri_ATLGA_425_hotel_compset_augmented_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["CREATEDON", "REPORTING_MONTH"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    df.columns = [col.lower() for col in df.columns]
+    return df
+
+
+@pytest.fixture
+def combined_augmented_data(
+    augmented_atlanta_001_str_hotel_data, augmented_atlga_425_kalibri_hotel_data
+):
+    combined_df = pd.concat(
+        [augmented_atlanta_001_str_hotel_data, augmented_atlga_425_kalibri_hotel_data],
+        ignore_index=True,
+    )
+    combined_df["hotel_id"] = combined_df["hotel_id"].astype("str")
+    return combined_df
