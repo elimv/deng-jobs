@@ -25,7 +25,7 @@ Each run will materialize tables afresh and check for unmapped entries in the ma
 
 
 ## SLA times
-The job is scheduled to run 1x weekly i.e. same as upstream STR ingestion  
+The job is scheduled to run 1x daily  
 
 Job failure:
 * Fix within UTC EOD

@@ -16,6 +16,8 @@ SELECT
          when lower(trim(markets)) = 'glasgow'          then 'Glasgow'
          when lower(trim(markets)) = 'houston tx'       then 'Houston'
          when lower(trim(markets)) = 'london'           then 'London'
+         when lower(trim(markets)) = 'madrid'           then 'Madrid'
+         when lower(trim(markets)) = 'mexico city'      then 'Mexico City'
          when lower(trim(markets)) = 'miami fl'         then 'Miami'
          when lower(trim(markets)) = 'miami/hialeah fl' then 'Miami'
          when lower(trim(markets)) = 'minneapolis mn'   then 'Minneapolis'
@@ -25,6 +27,7 @@ SELECT
          when lower(trim(markets)) = 'new orleans la'   then 'New Orleans'
          when lower(trim(markets)) = 'new york ny'      then 'New York City'
          when lower(trim(markets)) = 'orlando fl'       then 'Orlando'
+         when lower(trim(markets)) = 'palm springs ca'  then 'Palm Springs'
          when lower(trim(markets)) = 'philadelphia pa'  then 'Philadelphia'
          when lower(trim(markets)) = 'philadelphia pa-nj' then 'Philadelphia'
          when lower(trim(markets)) = 'phoenix az'       then 'Phoenix'
@@ -35,6 +38,7 @@ SELECT
          when lower(trim(markets)) = 'savannah ga'      then 'Savannah'
          when lower(trim(markets)) = 'seattle wa'       then 'Seattle'
          when lower(trim(markets)) = 'toronto'          then 'Toronto'
+         when lower(trim(markets)) = 'vancouver'        then 'Vancouver'
          when lower(trim(markets)) = 'washington dc'    then 'Washington D.C.'
          when lower(trim(markets)) = 'washington dc-md-va' then 'Washington D.C.' else NULL end as sonder_city
 FROM {{source('str', 'hotel_market_daily')}}
