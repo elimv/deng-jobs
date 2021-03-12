@@ -176,7 +176,7 @@ def _finalize_hotel_performance(performance_df, configurations: Dict[str, Any]) 
 )
 @click.option(
     "--config-file",
-    "confifguration_path",
+    "configuration_path",
     required=True,
     type=click.Path(readable=True, dir_okay=False, exists=True),
     help="Path to the configuration file to use",
@@ -185,7 +185,7 @@ def main(
     local_input_path: Optional[Union[str, Path]],
     save_filename: str,
     upload_csv_to_s3: bool,
-    confifguration_path: str,
+    configuration_path: str,
 ):
     if local_input_path is not None:
         local_input_path = Path(local_input_path)
@@ -194,7 +194,7 @@ def main(
         logger.warning("Disabling results upload to S3 because input file is local!")
         upload_csv_to_s3 = False
 
-    configurations = utils.load_configurations(confifguration_path)
+    configurations = utils.load_configurations(configuration_path)
     hotel_data_provider_name = configurations["provider"]
 
     seasonalities_query_results = seasonality.query_seasonality_indices()
