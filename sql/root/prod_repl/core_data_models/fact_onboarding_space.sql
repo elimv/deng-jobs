@@ -80,7 +80,8 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,120,Override_availability_start_date_stage)
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,160,Override_availability_start_date_stage)
       else Override_availability_start_date_stage end as FPA_Predicted_availability_start_date
-, case when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
+, case when BOOKABLE_AT is not null then BOOKABLE_AT
+    when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
     when Actual_Burn_days is null and  greatest(Predicted_availability_start_date,Override_guest_bookable_date) is not null then greatest(Predicted_availability_start_date,Override_guest_bookable_date)
     when  Override_availability_start_date is not null and Override_guest_bookable_date < Override_availability_start_date then Predicted_availability_start_date 
     when  Override_guest_bookable_date is NOT null and Actual_Burn_days is null then Override_guest_bookable_date 
