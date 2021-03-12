@@ -18,7 +18,7 @@ DWH = SonderSnowflake(
 )
 
 CREATE_TABLE_SQL = (
-    "CREATE OR REPLACE TABLE {} AS SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} WHERE 1=0"
+    "CREATE TABLE IF NOT EXISTS {} AS SELECT *, CURRENT_DATE as SNAPSHOT_DATE FROM {} WHERE 1=0"
 )
 TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
@@ -73,8 +73,10 @@ def _table_update_operations(table):
     LOG.info("Working on " + final_table)
 
     # DWH.execute(DROP_TABLE_SQL.format(final_table))
-    # DWH.execute(CREATE_TABLE_SQL.format(staging_table, primary_table))
-    # DWH.execute(CREATE_TABLE_SQL.format(final_table, primary_table))
+    create_table_staging_sql = CREATE_TABLE_SQL.format(staging_table, primary_table)
+    LOG.info("Executing... %s", create_table_staging_sql)
+    DWH.execute(create_table_staging_sql)
+    LOG.info("Created.. staging table")
 
     truncate_table_sql = TRUNCATE_TABLE_SQL.format(staging_table)
     LOG.info("Executing... %s", truncate_table_sql)
@@ -87,6 +89,11 @@ def _table_update_operations(table):
     LOG.info(
         "Inserted records... into staging table... " + staging_table + " from " + primary_table
     )
+
+    create_table_final_sql = CREATE_TABLE_SQL.format(final_table, primary_table)
+    LOG.info("Executing... %s", create_table_final_sql)
+    DWH.execute(create_table_final_sql)
+    LOG.info("Created... final table")
 
     delete_current_date_sql = DELETE_CURRENT_SQL.format(final_table)
     LOG.info(
@@ -159,49 +166,49 @@ def _unload_query_to_s3(
     LOG.info("Unload to S3 complete: s3://" + s3_key)
 
 
-def _apply_retention_records(table):
-    table_name = db_name + "." + schema_name + "." + table + "_SNAPSHOTS"
-    s3_path = (
-        S3_BUCKET
-        + "/"
-        + S3_FOLDER_LVL1
-        + "/"
-        + S3_FOLDER_LVL2
-        + "/"
-        + table
-        + "_SNAPSHOTS"
-        + "/"
-        + execution_date
-    )
-    file_name = table_name + "_" + str(execution_timestamp) + "_"
-    s3_file_key = s3_path + "/" + file_name
-    retention_check_sql = RETENTION_CHECK_SQL.format(table_name)
-    retention_record_count = DWH.ret_query(retention_check_sql)
-    retention_record_check = retention_record_count[0]["RC_COUNT"]
-    LOG.info("Performing check... retention policy... ")
-    if retention_record_check > 0:
-        LOG.info("Archiving records in S3, before removal from table... ")
-        retention_select_query = RETENTION_SELECT_SQL.format(table_name)
-        _unload_query_to_s3(query=retention_select_query, s3_key=s3_file_key)
+# def _apply_retention_records(table):
+#     table_name = db_name + "." + schema_name + "." + table + "_SNAPSHOTS"
+#     s3_path = (
+#         S3_BUCKET
+#         + "/"
+#         + S3_FOLDER_LVL1
+#         + "/"
+#         + S3_FOLDER_LVL2
+#         + "/"
+#         + table
+#         + "_SNAPSHOTS"
+#         + "/"
+#         + execution_date
+#     )
+#     file_name = table_name + "_" + str(execution_timestamp) + "_"
+#     s3_file_key = s3_path + "/" + file_name
+#     retention_check_sql = RETENTION_CHECK_SQL.format(table_name)
+#     retention_record_count = DWH.ret_query(retention_check_sql)
+#     retention_record_check = retention_record_count[0]["RC_COUNT"]
+#     LOG.info("Performing check... retention policy... ")
+#     if retention_record_check > 0:
+#         LOG.info("Archiving records in S3, before removal from table... ")
+#         retention_select_query = RETENTION_SELECT_SQL.format(table_name)
+#         _unload_query_to_s3(query=retention_select_query, s3_key=s3_file_key)
 
-        retention_delete_sql = RETENTION_DELETE_SQL.format(table_name)
-        LOG.info("Deleting records... %s", retention_delete_sql)
-        DWH.execute(retention_delete_sql)
-        LOG.info("Done... Retention Policy applied on... " + table_name)
-        activity_type = "RECORDS_DELETE - RETENTION_POLICY"
-        DWH.execute(
-            JOB_TRACKING.format(
-                dwh_db, snapshots_table_nm, table_name, retention_record_check, activity_type
-            )
-        )
-        LOG.info(
-            "Table updates noted ...  "
-            + str(dwh_db)
-            + ".DATA_JOB_MONITORING."
-            + str(snapshots_table_nm)
-        )
-    else:
-        LOG.info("No records to archive... ")
+#         retention_delete_sql = RETENTION_DELETE_SQL.format(table_name)
+#         LOG.info("Deleting records... %s", retention_delete_sql)
+#         DWH.execute(retention_delete_sql)
+#         LOG.info("Done... Retention Policy applied on... " + table_name)
+#         activity_type = "RECORDS_DELETE - RETENTION_POLICY"
+#         DWH.execute(
+#             JOB_TRACKING.format(
+#                 dwh_db, snapshots_table_nm, table_name, retention_record_check, activity_type
+#             )
+#         )
+#         LOG.info(
+#             "Table updates noted ...  "
+#             + str(dwh_db)
+#             + ".DATA_JOB_MONITORING."
+#             + str(snapshots_table_nm)
+#         )
+#     else:
+#         LOG.info("No records to archive... ")
 
 
 def _log_cdm_table_stats():
@@ -254,19 +261,15 @@ table_names = [
         "clustering_key": "TARGET_DATE,SNAPSHOT_DATE,UNIT_ID",
     },
     {"primary_table": "FACT_PAYMENT", "clustering_key": "SNAPSHOT_DATE,INQUIRY_ID"},
+    {"primary_table": "FACT_ONBOARDING_SPACE", "clustering_key": "SNAPSHOT_DATE,ONBOARDING_ID"},
+    {"primary_table": "DIM_ONBOARDING", "clustering_key": "SNAPSHOT_DATE,ONBOARDING_ID"},
 ]
 
 
 def main():
     _log_cdm_table_stats()
     LOG.info(
-        "Starting... CORE_DATA_MODELS snapshot table creation... "
-        + "env : "
-        + str(db_name)
-        + " | "
-        + str(dwh_db)
-        + " | "
-        + str(execution_timestamp)
+        f"Starting... CORE_DATA_MODELS snapshot table creation... env : {db_name} | {dwh_db} | {execution_timestamp}"
     )
     for table in table_names:
         table_nm = table["primary_table"]
