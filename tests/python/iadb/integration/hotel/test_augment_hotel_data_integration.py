@@ -47,12 +47,35 @@ def mocked_database(
     return mocked_sonder_snowflake
 
 
+@pytest.fixture
+def prepared_hotel_performance_in_s3(
+    s3_connection,
+    prepared_str_hotel_compset_performance,
+    prepared_kalibri_hotel_compset_performance,
+    test_bucket_name,
+):
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_str_hotel_compset_performance,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/"
+        "smith_travel_research/smith-travel-research-hotel-performance.csv",
+    )
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_kalibri_hotel_compset_performance,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/"
+        "kalibri/kalibri-hotel-performance.csv",
+    )
+
+
 def test_end_to_end(
     mocked_database,
     s3_connection,
     test_bucket_name,
     prepared_str_hotel_compset_performance,
-    augmented_atlanta_001_str_hotel_data,
+    prepared_kalibri_hotel_compset_performance,
+    combined_augmented_data,
 ):
 
     # Put data to S3
@@ -62,9 +85,16 @@ def test_end_to_end(
         key="investment_analyst_database/hotel_forecasting/"
         "smith_travel_research/smith-travel-research-hotel-performance.csv",
     )
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_kalibri_hotel_compset_performance,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/kalibri/"
+        "kalibri-hotel-performance.csv",
+    )
 
     runner = CliRunner()
-    result = runner.invoke(augment_str_hotel.main)
+    result = runner.invoke(augment_str_hotel.main, catch_exceptions=False)
     assert result.exit_code == 0
 
     # Get data from S3
@@ -82,28 +112,18 @@ def test_end_to_end(
     )
 
     # Verify data is as expected
-    pd.testing.assert_frame_equal(retrieved_df, augmented_atlanta_001_str_hotel_data)
+    pd.testing.assert_frame_equal(retrieved_df, combined_augmented_data)
 
 
 def test_end_to_end_without_writing_to_s3(
     mocked_database,
-    s3_connection,
     mocker,
-    prepared_str_hotel_compset_performance,
-    test_bucket_name,
+    prepared_hotel_performance_in_s3,
 ):
-    # Put data to S3
-    s3_connection.put_dataframe_to_s3_as_csv(
-        prepared_str_hotel_compset_performance,
-        bucket=test_bucket_name,
-        key="investment_analyst_database/hotel_forecasting/"
-        "smith_travel_research/smith-travel-research-hotel-performance.csv",
-    )
-
     mocker.patch.object(utils, "push_to_s3")
 
     runner = CliRunner()
-    result = runner.invoke(augment_str_hotel.main, ["--no-s3"])
+    result = runner.invoke(augment_str_hotel.main, ["--no-s3"], catch_exceptions=False)
     assert result.exit_code == 0
 
     utils.push_to_s3.assert_not_called()
@@ -112,22 +132,14 @@ def test_end_to_end_without_writing_to_s3(
 def test_end_to_end_save_local(
     mocked_database,
     s3_connection,
-    prepared_str_hotel_compset_performance,
-    augmented_atlanta_001_str_hotel_data,
-    test_bucket_name,
+    prepared_hotel_performance_in_s3,
+    combined_augmented_data,
     tmp_path,
 ):
     output_dir = tmp_path / "output"
     output_dir.mkdir()
     output_file_path = output_dir / "augmented.csv"
 
-    # Put data to S3
-    s3_connection.put_dataframe_to_s3_as_csv(
-        prepared_str_hotel_compset_performance,
-        bucket=test_bucket_name,
-        key="investment_analyst_database/hotel_forecasting/"
-        "smith_travel_research/smith-travel-research-hotel-performance.csv",
-    )
     runner = CliRunner()
     result = runner.invoke(
         augment_str_hotel.main,
@@ -138,7 +150,7 @@ def test_end_to_end_save_local(
     assert output_file_path.is_file()
 
     written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month", "createdon"])
-    pd.testing.assert_frame_equal(written_df, augmented_atlanta_001_str_hotel_data)
+    pd.testing.assert_frame_equal(written_df, combined_augmented_data)
 
 
 def test_end_to_end_read_from_local_files(
@@ -171,3 +183,44 @@ def test_end_to_end_read_from_local_files(
 
     written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month", "createdon"])
     pd.testing.assert_frame_equal(written_df, augmented_atlanta_001_str_hotel_data)
+
+
+def test_end_to_end_read_from_multiple_local_files(
+    mocked_database,
+    s3_connection,
+    prepared_str_hotel_compset_performance,
+    prepared_kalibri_hotel_compset_performance,
+    combined_augmented_data,
+    test_bucket_name,
+    tmp_path,
+    mocker,
+):
+    input_filenames = [
+        "atlanta_001_str_hotel_compset_ttm_performance.csv",
+        "kalibri_ATLGA_425_hotel_compset_performance.csv",
+    ]
+    input_args = []
+    for filename in input_filenames:
+        path = RESOURCES_DIRECTORY / filename
+        input_args.extend(["--local-filename", str(path)])
+
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    output_file_path = output_dir / "augmented.csv"
+
+    mocker.patch.object(utils, "push_to_s3")
+
+    runner = CliRunner()
+    result = runner.invoke(
+        augment_str_hotel.main,
+        ["--save-filename", str(output_file_path)] + input_args,
+        catch_exceptions=False,
+    )
+    assert result.exit_code == 0
+
+    assert output_file_path.is_file()
+
+    mocker.patch.object(utils, "push_to_s3")
+
+    written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month", "createdon"])
+    pd.testing.assert_frame_equal(written_df, combined_augmented_data)

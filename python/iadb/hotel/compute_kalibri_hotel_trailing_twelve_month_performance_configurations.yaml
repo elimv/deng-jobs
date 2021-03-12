@@ -1,0 +1,45 @@
+configurations:
+  provider: KALIBRI
+  data_store:
+    base_s3_key: "investment_analyst_database/hotel_forecasting/kalibri"
+    performance_filename: "kalibri-hotel-performance.csv"
+    augmented_performance_filename: "kalibri-hotel-performance-with-additional-features.csv"
+  output_columns:
+    - hotel_id
+    - compset_id
+    - hotel_name
+    - reporting_month
+    - city
+    - address
+    - latitude
+    - longitude
+    - chain_scale
+    - rooms
+    - compset_bookable_days
+    - compset_booked_days
+    - compset_unadjusted_revenue_local
+    - compset_month_occupancy
+    - ttm_compset_booked_days
+    - ttm_compset_bookable_days
+    - ttm_compset_occupancy
+    - ttm_compset_unadjusted_revenue_local
+    - seasonality_index
+    - ttm_number_of_months_included
+    - compset_fully_adjusted_revenue_local
+    - ttm_compset_fully_adjusted_revenue_local
+    - ttm_compset_official_revenue_local
+    - ttm_compset_unadjusted_revpar_local
+    - ttm_compset_fully_adjusted_revpar_local
+    - ttm_compset_official_revpar_local
+    - ttm_compset_unadjusted_adr_local
+    - ttm_compset_fully_adjusted_adr_local
+    - ttm_compset_official_adr_local
+    - hotel_collected_revenue
+    - cope_revenue
+    - wholesale_commissions
+    - retail_commissions
+    - loyalty_investment
+    - channel_transaction_costs
+    - ta_amenity_costs
+    - local_currency
+    - data_source

@@ -18,14 +18,30 @@ class S3Location(NamedTuple):
 
 
 def pull_from_s3(source: S3Location, **kwargs) -> pd.DataFrame:
+    buffer = buffer_from_s3(source)
+    df = pd.read_csv(buffer, encoding="utf-8", **kwargs)
+    return df
+
+
+def buffer_from_s3(source: S3Location) -> io.BytesIO:
     buffer = io.BytesIO()
     s3 = S3Hook()
     s3.download_file(bucket_name=source.bucket, key=source.key, download_file=buffer)
 
     # Rewind the buffer and read the contents
     buffer.seek(0)
-    df = pd.read_csv(buffer, encoding="utf-8", **kwargs)
-    return df
+    return buffer
+
+
+def buffer_from_local_file(path: Union[str, Path]) -> io.BytesIO:
+    buffer = io.BytesIO()
+
+    with open(path, "rb") as ff:
+        buffer.write(ff.read())
+
+    # Rewind the buffer and read the contents
+    buffer.seek(0)
+    return buffer
 
 
 def pull_string_from_s3(source: S3Location) -> str:
@@ -203,7 +219,7 @@ def get_first_non_null_value(df: pd.DataFrame, column_name: str) -> Any:
 @dataclass
 class Lodging:
     """A generic data class to represent a place where a guest can stay.
-    This can be be a Sonder unit, Airbnb property, or a hotel/hotel compset.
+    This can be be a Sonder unit, Airbnb property, or a hotel/hotel data_providers.
     """
 
     id: str
