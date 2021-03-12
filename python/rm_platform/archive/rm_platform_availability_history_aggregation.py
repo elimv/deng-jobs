@@ -14,7 +14,7 @@ FLATBOOK_RO_DB = PostgresHook(
 PRICING_DB = PostgresHook(
     login=os.environ["PRICING_DB_USER"],
     password=os.environ["PRICING_DB_PASSWORD"],
-    host="sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com",
+    host="pricing-master-db.prod.sndr.to",
     schema="sonder_pricing_production",
     port="5432",
 )

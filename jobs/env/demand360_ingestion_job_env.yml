@@ -15,7 +15,7 @@ production:
     page_on_failure: True
     config_env: prod
     email_on_failure: True
-    rmp_rds_host: sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
+    rmp_rds_host: pricing-master-db.prod.sndr.to
     rmp_rds_db: sonder_pricing_production
     s3_bucket: sonder-datalake-prod
     dwh_db: dwh
