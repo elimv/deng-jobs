@@ -11,7 +11,7 @@ from python.utils.get_file_path import get_relative_file_path
 aws_creds = AwsHook().get_credentials(region_name="us-east-1")
 s3_hook = S3Hook()
 LOG = Util.get_logger(__name__)
-RMP_RDS_HOST_PROD = "sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com"
+RMP_RDS_HOST_PROD = "pricing-master-db.prod.sndr.to"
 RMP_RDS_PORT = "5432"
 RMP_RDS_USER = os.environ["PRICING_DB_USER"]
 RMP_RDS_PASSWORD = os.environ["PRICING_DB_PASSWORD"]

@@ -16,7 +16,7 @@ staging:
 
 production:
     config_env: prod
-    rmp_rds_host: sonder-pricing-production.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
+    rmp_rds_host: pricing-master-db.prod.sndr.to
     rmp_rds_db: sonder_pricing_production
     flatbook_rds_host: flatbook-master.db.eng.sonder.com
     flatbook_rds_db: ***REMOVED***
