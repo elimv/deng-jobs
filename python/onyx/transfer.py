@@ -78,7 +78,7 @@ class FileTransfer:
             if file_trailer:
                 f.write(file_trailer.to_string())
 
-        shutil.move(src=f.name, dst=self.file_meta.local_file_name)
+        shutil.move(src=f.name, dst=self.file_meta.local_file_path)
 
     def write_csv_file_from_snowflake(self) -> None:
         snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
@@ -88,7 +88,7 @@ class FileTransfer:
 
         if len(df) > 0:
             df.to_csv(
-                path_or_buf=self.file_meta.local_file_name,
+                path_or_buf=self.file_meta.local_file_path,
                 na_rep="NULL",  # as per interface specs,
                 index=False,
                 header=False,
@@ -102,16 +102,14 @@ class FileTransfer:
 
         with sftp_hook.ssh_hook.get_conn().open_sftp() as sftp:
             try:
-                sftp.stat(self.file_meta.remote_file_name)
+                sftp.stat(self.file_meta.sftp_file_path)
             except IOError:
                 if not force:
-                    ValueError(
-                        f"the file: {self.file_meta.remote_file_name} already exists on sftp"
-                    )
+                    ValueError(f"the file: {self.file_meta.sftp_file_path} already exists on sftp")
 
         sftp_hook.copy(
-            local_filepath=self.file_meta.local_file_name,
-            remote_filepath=self.file_meta.remote_file_name,
+            local_filepath=self.file_meta.local_file_path,
+            remote_filepath=self.file_meta.sftp_file_path,
             create_intermediate_dirs=True,
             confirm=True,
         )
@@ -120,15 +118,15 @@ class FileTransfer:
         s3_hook = S3Hook()
 
         file_exists = s3_hook.check_for_key(
-            key=self.file_meta.remote_file_name, bucket_name=self.s3_backup_bucket_name
+            key=self.file_meta.sftp_file_path, bucket_name=self.s3_backup_bucket_name
         )
 
         if file_exists and not force:
-            raise ValueError(f"the file: {self.file_meta.remote_file_name} already exists on s3")
+            raise ValueError(f"the file: {self.file_meta.sftp_file_path} already exists on s3")
         else:
             s3_hook.load_file(
-                filename=self.file_meta.local_file_name,
-                key=self.file_meta.remote_file_name,
+                filename=self.file_meta.local_file_path,
+                key=self.file_meta.sftp_file_path,
                 bucket_name=self.s3_backup_bucket_name,
                 replace=True,
             )

@@ -71,7 +71,8 @@ def batch_file_retrieved_from_snowflake_augmented():
 @pytest.fixture(autouse=True)
 def set_environment_vars(monkeypatch):
     monkeypatch.setenv("CONFIG_ENV", "dev")
-    monkeypatch.setenv("SFTP_SECRET_NAME", "SFTP/SECRET")
+    monkeypatch.setenv("SFTP_ONYX_SECRET_NAME", "SFTP/SECRET")
+    monkeypatch.setenv("SFTP_ONYX_PATH", "/SFTP_PATH")
     monkeypatch.setenv("SNOWFLAKE_SECRET_NAME", "SNOWFLAKE/SECRET")
     monkeypatch.setenv("S3_BACKUP_BUCKET_NAME", "S3_BUCKET_NAME")
 
