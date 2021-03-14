@@ -58,7 +58,7 @@ Case when Triage_idle_started_at is not null then 'Triage Requested'
       ,COALESCE(Override_availability_start_date,availability_start_date ) as Override_availability_start_date_stage
 ,datediff(days,Coalesce(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT),COALESCE(Override_GUEST_READY_DATE,u.final_guest_ready_date) ) as PREDICTED_GUEST_READY_TIME
 , case when u.PROPERTY_TYPE ilike '%Hospitality%' then 15
-      when u.PROPERTY_TYPE ilike '%Multi-Family%' then 20
+      when u.PROPERTY_TYPE ilike '%Multi-Family%' then 25
       else 0 end delay_burn_days
       from {{ref('dim_onboarding')}} u
       join  {{source('dashboards', 'onboarding_assumptions')}} a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
