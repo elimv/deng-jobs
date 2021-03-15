@@ -30,11 +30,11 @@ class IncrementalSync:
         self.is_dry_run = True  # is_dry_run
         self.last_synced_time = "1970-01-01 00:00:00"  # last_synced_time
         self.id = id
-
         self.Postgres = pg
 
     def cleanup(self):
         self.snowflake.close()
+        self.Postgres.dispose()
 
     def __create_target_table(self):
         pass
