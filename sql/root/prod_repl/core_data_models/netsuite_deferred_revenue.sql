@@ -66,8 +66,8 @@ SELECT
     n.ns_derived_month_start_dt as month_start_dt,
     month_year_txt          as month_year,
     stay_split_ratio,
-    final_amount_local,
-    final_amount_usd
+    amount_local            as final_amount_local,
+    amount_usd              as final_amount_usd
 FROM {{ref('fact_netsuite_deferred_revenue')}} n
 LEFT JOIN display_dates dd ON n.ns_derived_month_start_dt = dd.ns_derived_month_start_dt
 WHERE n.ns_derived_month_start_dt in (SELECT month_start_dt
