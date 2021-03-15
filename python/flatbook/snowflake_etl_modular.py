@@ -58,8 +58,15 @@ def finish_up(start_time, sync_results):
 
     # insert data into prod_2_flatbook_sync
     end_time = datetime.utcnow()
-    insert_sql = """insert into {DB}.{SCHEMA}.prod_2_flatbook_sync select '{job_start_time}', '{job_end_time}',
-                    '{SOURCE_DATABASE}.{SOURCE_SCHEMA}', '{TARGET_DATABASE}.{TARGET_SCHEMA}', 'complete', parse_json('{MESSAGE}') """.format(
+    insert_sql = """
+        insert into {DB}.{SCHEMA}.prod_2_flatbook_sync
+        select '{job_start_time}'
+            , '{job_end_time}'
+            , '{SOURCE_DATABASE}.{SOURCE_SCHEMA}'
+            , '{TARGET_DATABASE}.{TARGET_SCHEMA}'
+            , 'complete'
+            , parse_json('{MESSAGE}')
+        """.format(
         DB=DWH_DATABASE,
         SCHEMA="DATA_JOB_MONITORING",
         job_start_time=start_time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -83,7 +90,8 @@ def grant_permissions():
     LOG.info("Granting Permissions")
     [
         SNOWFLAKE.execute(
-            "grant select on all views in schema {TARGET_DATABASE}.{TARGET_SCHEMA} to role {ROLE};".format(
+            "grant select on all views in schema {TARGET_DATABASE}.{TARGET_SCHEMA} "
+            "to role {ROLE};".format(
                 TARGET_DATABASE=TARGET_DATABASE, TARGET_SCHEMA=TARGET_SCHEMA, ROLE=role
             )
         )
@@ -91,7 +99,8 @@ def grant_permissions():
     ]
     [
         SNOWFLAKE.execute(
-            "grant all on all views in schema {TARGET_DATABASE}.{TARGET_SCHEMA} to role {ROLE};".format(
+            "grant all on all views in schema {TARGET_DATABASE}.{TARGET_SCHEMA} "
+            "to role {ROLE};".format(
                 TARGET_DATABASE=TARGET_DATABASE, TARGET_SCHEMA=TARGET_SCHEMA, ROLE=role
             )
         )
@@ -194,8 +203,15 @@ def main(tables=None, worker_threads="5"):
         end_time = datetime.utcnow()
         LOG.exception(e)
 
-        insert_sql = """insert into {DB}.{SCHEMA}.prod_2_flatbook_sync select '{job_start_time}', '{job_end_time}',
-                            '{SOURCE_SCHEMA}', '{TARGET_SCHEMA}', 'failed', parse_json($${MESSAGE}$$) """.format(
+        insert_sql = """
+            insert into {DB}.{SCHEMA}.prod_2_flatbook_sync
+            select '{job_start_time}'
+                , '{job_end_time}'
+                , '{SOURCE_SCHEMA}'
+                , '{TARGET_SCHEMA}'
+                , 'failed'
+                , parse_json($${MESSAGE}$$)
+            """.format(
             DB=DWH_DATABASE,
             SCHEMA="DATA_JOB_MONITORING",
             job_start_time=start_time.strftime("%Y-%m-%d %H:%M:%S"),
