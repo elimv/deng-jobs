@@ -18,6 +18,7 @@ sources:
       - name: fact_ramp_index
       - name: fact_seasonality_index
       - name: onyx_codes
+      - name: onyx_hotelnet_comm
 
   - name: onyx
     database: prod_repl_dev

@@ -35,6 +35,8 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pp_report
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: onyx_gds_comm_load
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.fact_gds_booking_comm --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: dq_pm_unique_property_id
       task_type: great_expectations_task
       soft_fail: false
@@ -862,6 +864,11 @@ dag:
     - dq_pa_required_agency_country_code >> push_pa_records
     - dq_pa_pr_payment_record_number_match >> push_pa_records
     - dq_pr_pp_payment_record_number_match >> push_pp_records
+    - dq_pr_pm_property_id_match >> onyx_gds_comm_load
+    - dq_pr_unique_payment_record_number >> onyx_gds_comm_load
+    - dq_pr_pp_payment_record_number_match >> onyx_gds_comm_load
+    - dq_pr_required_field_check >> onyx_gds_comm_load
+    - dq_pa_pr_payment_record_number_match >> onyx_gds_comm_load
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

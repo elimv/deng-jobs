@@ -17,7 +17,7 @@ from python.iadb.airbnb import (
 )
 from python.iadb.augment import augment_dataframe
 from python.iadb.constants import Constants
-from python.iadb.data_loader import load_dataframe_from_file, load_dataframe_from_s3
+from python.iadb.data_loader import load_dataframe
 from python.iadb.utils import (
     S3Location,
     get_current_utc_datetime,
@@ -43,14 +43,15 @@ def get_destination() -> S3Location:
 def read_city_performance_dataframe(
     city_info: Dict[str, Any], local_input_path: Optional[Path]
 ) -> pd.DataFrame:
+
+    location: Union[str, Path, S3Location]
     if local_input_path:
         # Read from local file
-        input_filename = Path(local_input_path) / city_info["job_run"] / city_info["file_name"]
-        properties_df = load_dataframe_from_file(input_filename)
+        location = Path(local_input_path) / city_info["job_run"] / city_info["file_name"]
     else:
         # Read from S3
-        source = get_city_performance_location(city_info["city"], city_info["job_run"])
-        properties_df = load_dataframe_from_s3(source)
+        location = get_city_performance_location(city_info["city"], city_info["job_run"])
+    properties_df = load_dataframe(location)
     return properties_df
 
 

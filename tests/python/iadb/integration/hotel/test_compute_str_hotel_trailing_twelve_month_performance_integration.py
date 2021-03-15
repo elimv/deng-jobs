@@ -5,11 +5,21 @@ import shutil
 from click.testing import CliRunner
 
 import python.iadb.hotel.compute_str_hotel_trailing_twelve_month_performance as str_performance
-import python.iadb.hotel.data_store
+import python.iadb.hotel.data_providers.data_store
 import python.iadb.hotel.market_info
 from python.iadb import seasonality, utils
+from python.iadb.constants import Constants
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
+
+
+@pytest.fixture
+def configuration_path():
+    configuration_path = (
+        pathlib.Path(str_performance.__file__).parent
+        / "compute_str_hotel_trailing_twelve_month_performance_configurations.yaml"
+    )
+    return str(configuration_path)
 
 
 def test_compute_hotel_performance_for_single_compset(
@@ -43,6 +53,25 @@ def test_compute_hotel_performance_for_multiple_compsets(
     )
 
 
+def test_compute_hotel_performance_when_hotel_is_in_multiple_compsets(
+    hotel_in_two_compsets_str_hotel_data,
+    prepared_hotel_in_two_compsets_performance,
+    seasonality_data,
+    str_configurations,
+):
+    all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
+
+    prepared_df = str_performance.compute_hotel_performance(
+        hotel_in_two_compsets_str_hotel_data, all_seasonality_indices, str_configurations
+    )
+
+    # Don't require dtypes to be identical
+    # >> some columns include NAs, which cause the column's int data to be stored as a float
+    pd.testing.assert_frame_equal(
+        prepared_df, prepared_hotel_in_two_compsets_performance, check_dtype=False
+    )
+
+
 def test_compute_hotel_performance_fills_currency_for_city(
     atlanta_str_data, prepared_str_hotel_compset_performance, seasonality_data, str_configurations
 ):
@@ -68,6 +97,7 @@ def test_end_to_end(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
 ):
@@ -78,18 +108,18 @@ def test_end_to_end(
     )
     s3_connection.create_bucket(Bucket=test_bucket_name)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
+
     key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
     key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
     runner = CliRunner()
-    result = runner.invoke(str_performance.main)
+    result = runner.invoke(str_performance.main, ["--config-file", configuration_path])
     assert result.exit_code == 0
 
     # Data file is present and contents are what we expect
@@ -107,6 +137,7 @@ def test_end_to_end_without_writing_to_s3(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
 ):
@@ -117,12 +148,12 @@ def test_end_to_end_without_writing_to_s3(
     )
     s3_connection.create_bucket(Bucket=test_bucket_name)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
+
     key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
     key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
@@ -130,7 +161,11 @@ def test_end_to_end_without_writing_to_s3(
     mocker.patch.object(utils, "push_to_s3")
 
     runner = CliRunner()
-    result = runner.invoke(str_performance.main, ["--no-s3"], catch_exceptions=False)
+    result = runner.invoke(
+        str_performance.main,
+        ["--no-s3", "--config-file", configuration_path],
+        catch_exceptions=False,
+    )
     assert result.exit_code == 0
 
     utils.push_to_s3.assert_not_called()
@@ -141,6 +176,7 @@ def test_end_to_end_save_local(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
     tmp_path,
@@ -157,12 +193,12 @@ def test_end_to_end_save_local(
 
     s3_connection.create_bucket(Bucket=test_bucket_name)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
+    base_s3_key = Constants.str_hotel_performance_base_s3_key
+
     key = f"{base_s3_key}/raw_data/2020-10/str_hotel_compset_performance.csv"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_raw_data.csv"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
 
-    base_s3_key = python.iadb.hotel.data_store.SmithTravelResearchHotelDataStore.base_s3_key
     key = f"{base_s3_key}/raw_data/2020-10/str_compset_hotel_listing.xlsx"
     test_file_path = RESOURCES_DIRECTORY / "atlanta_001_hotel_listing_data.xlsx"
     s3_connection.put_file_path_to_s3(str(test_file_path), bucket=test_bucket_name, key=key)
@@ -170,7 +206,7 @@ def test_end_to_end_save_local(
     runner = CliRunner()
     result = runner.invoke(
         str_performance.main,
-        ["--save-filename", str(output_file_path)],
+        ["--save-filename", str(output_file_path), "--config-file", configuration_path],
         catch_exceptions=False,
     )
     assert result.exit_code == 0
@@ -185,6 +221,7 @@ def test_end_to_end_read_from_local_files(
     mocker,
     atlanta_001_str_hotel_data,
     prepared_str_hotel_compset_performance,
+    configuration_path,
     seasonality_data,
     test_bucket_name,
     tmp_path,
@@ -214,7 +251,14 @@ def test_end_to_end_read_from_local_files(
     runner = CliRunner()
     result = runner.invoke(
         str_performance.main,
-        ["--local-input-path", str(input_path), "--save-filename", str(output_file_path)],
+        [
+            "--local-input-path",
+            str(input_path),
+            "--save-filename",
+            str(output_file_path),
+            "--config-file",
+            configuration_path,
+        ],
         catch_exceptions=False,
     )
     assert result.exit_code == 0

@@ -14,13 +14,20 @@ dag:
       - patrick.lazarus@sonder.com
   tasks:
     - task_name: compute_str_hotel_trailing_twelve_month_performance
-      command: '/bin/bash -c "PYTHONPATH=. python python/iadb/hotel/compute_str_hotel_trailing_twelve_month_performance.py"'
+      command: >
+        /bin/bash -c "PYTHONPATH=. python python/iadb/hotel/compute_str_hotel_trailing_twelve_month_performance.py
+        --config-file=python/iadb/hotel/compute_str_hotel_trailing_twelve_month_performance_configurations.yaml"
     - task_name: augment_hotel_performance
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/hotel/augment_str_hotel_data.py"'
     - task_name: load_hotel_performance_from_s3_to_snowflake
       command: '/bin/bash -c "PYTHONPATH=. python python/iadb/hotel/load_str_hotel_performance_from_s3_to_snowflake.py"'
+    - task_name: compute_kalibri_hotel_trailing_twelve_month_performance
+      command: >
+        /bin/bash -c "PYTHONPATH=. python python/iadb/hotel/compute_str_hotel_trailing_twelve_month_performance.py
+        --config-file=python/iadb/hotel/compute_kalibri_hotel_trailing_twelve_month_performance_configurations.yaml"
   execution_order:
     - compute_str_hotel_trailing_twelve_month_performance >> augment_hotel_performance
+    - compute_kalibri_hotel_trailing_twelve_month_performance >> augment_hotel_performance
     - augment_hotel_performance >> load_hotel_performance_from_s3_to_snowflake
   env:
     - SNOWFLAKE_USER

@@ -1,0 +1,210 @@
+version: 2
+
+models:
+
+  - name: fact_gds_booking_comm
+    description: This table contains the commission related details for GDS bookings. It have both TMC commission and hotelnet commission related information. It contains expected/predicted and actual/paid commission.
+
+    columns:
+        - name: RECORD_TYPE
+          description: This column is used by Onyx to determine the record type. This always will have 'PR' as constant value
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: PAYMENT_RECORD_TYPE
+          description: This column is used by Onyx to determine the payment record type. This is always '01' which represents "Reported Commission"
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: ACTION_CODE
+          description: This is used by Onyx to determine the action taken on the booking (A -  Add, U - Update D - Delete)
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: PAYMENT_RECORD_NUMBER
+          description: This is parent inquiry id for the GDS Booking, This must be unique at brand code level
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: BRAND_CODE
+          description: This is like a company code and it is always 'S0' for SONDER
+          tests:
+              - not_null:
+                  severity: warn                  
+
+        - name: PROPERTY_ID
+          description: This is Sonder Unit ID for the booking
+          tests:
+              - not_null:
+                  severity: warn                           
+
+        - name: BOOKING_SOURCE
+          description: This define the source of the booking, We only store the code for the specific booking source. Details of each booking source code is present in utils.onyx_codes
+          tests:
+              - not_null:
+                  severity: warn   
+
+        - name: PRIMARY_CONFIRMATION_NUMBER
+          description: Booking confirmation number coming from OTA reservation table
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: SECONDARY_CONFIRMATION_NUMBER
+          description: We don't have any SECONDARY_CONFIRMATION_NUMBER for Sonder booking so NULL will be populating
+
+        - name: CANCELLATION_NUMBER
+          description: We don't have any CANCELLATION_NUMBER for Sonder booking so NULL will be populating
+
+        - name: CANCELLATION_ORIGINATION_CODE
+          description: We don't have any CANCELLATION_ORIGINATION_CODE for Sonder booking so NULL will be populating
+
+        - name: CORPORATE_ID_NUMBER
+          description: We don't have any CORPORATE_ID_NUMBER for Sonder booking so NULL will be populating
+
+        - name: AGENCY_ID
+          description: IATA Number
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: GUEST_LAST_NAME
+          description: Last name of the guest from the booking
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: GUEST_FIRST_NAME
+          description: First name of the guest from the booking, we are not sending it to Onyx
+
+        - name: PNR_NUMBER
+          description: We don't have any PNR_NUMBER for Sonder booking so NULL will be populating
+
+        - name: GNR_NUMBER
+          description: We don't have any GNR_NUMBER for Sonder booking so NULL will be populating
+
+        - name: GNR_SEQUENCE
+          description: We don't have any GNR_SEQUENCE for Sonder booking so NULL will be populating          
+
+        - name: RECORD_STATUS_CODE
+          description: This is the status code of the record and set based on the booking status and commissionable and non commissionable inquiries
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: RECORD_REASON_CODE
+          description: We don't have any RECORD_REASON_CODE for Sonder booking so NULL will be populating                         
+
+        - name: ARRIVAL_DATE
+          description: This is the check in date for the booking
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: DEPARTURE_DATE
+          description: This is the check out date for the booking
+          tests:
+              - not_null:
+                  severity: warn                  
+
+        - name: BOOKING_DATE
+          description: This is the date when the booking was made
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: ROOM_TYPE
+          description: We don't have any ROOM_TYPE for Sonder booking so NULL will be populating 
+
+        - name: NUMBER_OF_NIGHTS
+          description: This is the length of the stay for the booking
+          tests:
+              - not_null:
+                  severity: warn                  
+
+        - name: NUMBER_OF_ROOMS
+          description: This is the number of rooms booked, for now we are just sending 1
+          tests:
+              - not_null:
+                  severity: warn    
+
+        - name: TOTAL_REVENUE
+          description: Total revenue generate from the room
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: GROSS_COMMISSION_DUE
+          description: commission percentage for the TMC (total revenue * by commission percentage for the TMC)
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: ADJUSTMENT_AMOUNT
+          description: This amount is 0 for the booking unless there is any adjustment made as TMCs request after check out date (New total revenue - old total revenue)
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: NET_COMMISSION_DUE
+          description: This is samee as GROSS_COMMISSION_DUE if the adjustment is 0 else it is calculated based on the adjustmeent amount
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: COMMISSION_PERCENTAGE
+          description: Commission percentage coming from rate plan for TMC
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: COMMISSION_FLAT_AMOUNT
+          description: Not applicable for Sonder
+
+        - name: TRANSACTION_CURRENCY_CODE
+          description: This is currency code in which booking was paid
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: TOTAL_TAX_RECORDS
+          description: Not applicable for Sonder now, sending 0
+
+        - name: TOTAL_TAX_AMOUNT
+          description: Not applicable for Sonder now, sending 0
+          tests:
+              - not_null:
+                  severity: warn 
+
+        - name: RATE_PLAN_CODE
+          description: Not applicable for Sonder now, sending NULL
+
+        - name: PROMOTION_CODE
+          description: Not applicable for Sonder now, sending NULL
+
+        - name: HOTELNET_COMMiSSION_PERCENTAGE
+          description: For each GDS booking hotelnet geet certain percentage of commission based on monthly revenue. This value is static based on different revenue bin, commissionable/non commissionable rates etc
+          tests:
+              - not_null:
+                  severity: warn                                                                                                                                                                                     
+
+        - name: EXPECTED_HOTELNET_COMMISSION
+          description: This is the expected commission amount for hotelnet based on feed sent by Sonder to Onyx
+          tests:
+              - not_null:
+                  severity: warn                   
+
+        - name: ACTUAL_HOTELNET_COMMISSION
+          description: This is the actual commission amount paid to hotelnet by Onyx. We populate this field using detailed payment record file from Onyx
+          tests:
+
+        - name: TMC_PAID_COMMISSION
+          description: This is the actual commission amount paid to TMC by Onyx
+
+        - name: PAYMENT_CURRENCY_CODE
+          description: This is the currency in which payment was made to TMC.
+                  

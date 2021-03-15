@@ -84,8 +84,6 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         ttm_compset_fully_adjusted_adr_local FLOAT,
         ttm_compset_official_adr_local FLOAT,
         local_currency VARCHAR(12),
-        compset_number_of_hotels NUMBER(38, 0),
-        compset_number_of_rooms NUMBER(38, 0),
         data_source VARCHAR(32),
         bookingdotcom_number_of_reviews NUMBER(38,0),
         bookingdotcom_overall_rating FLOAT,

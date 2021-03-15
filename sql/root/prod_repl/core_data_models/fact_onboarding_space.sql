@@ -57,6 +57,9 @@ Case when Triage_idle_started_at is not null then 'Triage Requested'
       else COALESCE(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT) end as predicted_move_in_date
       ,COALESCE(Override_availability_start_date,availability_start_date ) as Override_availability_start_date_stage
 ,datediff(days,Coalesce(Override_MOVE_IN_ACCESS_DATE,MOVE_IN_ACTIVE_STARTED_AT),COALESCE(Override_GUEST_READY_DATE,u.final_guest_ready_date) ) as PREDICTED_GUEST_READY_TIME
+, case when u.PROPERTY_TYPE ilike '%Hospitality%' then 15
+      when u.PROPERTY_TYPE ilike '%Multi-Family%' then 25
+      else 0 end delay_burn_days
       from {{ref('dim_onboarding')}} u
       join  {{source('dashboards', 'onboarding_assumptions')}} a on (a.project_size = u.project_size_group) and date_trunc('quarter', a.quarter)= '2020-04-01'
       left join stage_actual_calculation s on s.flatbook_id = u.flatbook_id and s.FLATBOOK_TABLE = u.FLATBOOK_TABLE
@@ -77,7 +80,8 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) between 91 and 180 then dateadd(day,120,Override_availability_start_date_stage)
       when (LC_DATE_STATUS = 'Low Confidence' or LC_DATE_STATUS is null) and DATEDIFF('days',date_trunc('month', current_date()),Override_availability_start_date_stage) > 180 then dateadd(day,160,Override_availability_start_date_stage)
       else Override_availability_start_date_stage end as FPA_Predicted_availability_start_date
-, case when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
+, case when BOOKABLE_AT is not null then BOOKABLE_AT
+    when  Actual_Burn_days is null and  Override_guest_bookable_date < CURRENT_DATE then CURRENT_DATE + 3 
     when Actual_Burn_days is null and  greatest(Predicted_availability_start_date,Override_guest_bookable_date) is not null then greatest(Predicted_availability_start_date,Override_guest_bookable_date)
     when  Override_availability_start_date is not null and Override_guest_bookable_date < Override_availability_start_date then Predicted_availability_start_date 
     when  Override_guest_bookable_date is NOT null and Actual_Burn_days is null then Override_guest_bookable_date 
@@ -89,10 +93,10 @@ select distinct onboarding_id,ONBOARDING_REF,FLATBOOK_ID,FLATBOOK_TABLE,building
 ,Actual_Burn_days
 ,(availability_start_date - sign_date::date) as Actual_Signed_Lead_Time
 ,(availability_start_date - Triage_idle_started_at::date) as Actual_Onboarding_Lead_Time
-,case when  Actual_Burn_days is not null and  (availability_start_date !=override_availability_start_date) and datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT) <0 then 0 
+,case when Actual_Burn_days is not null and  (availability_start_date !=override_availability_start_date) and datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT) <= 0 then delay_burn_days 
       when Actual_Burn_days is not null and (availability_start_date!=override_availability_start_date) then datediff(days, to_date(Predicted_availability_start_date),BOOKABLE_AT)
-      when Actual_Burn_days is not null then Actual_Burn_days
-      when  Predicted_availability_start_date > PREDICTED_GUEST_BOOKABLE_DATE then 0
+      when Actual_Burn_days is not null then  Actual_Burn_days
+      when  datediff(days , Predicted_availability_start_date,PREDICTED_GUEST_BOOKABLE_DATE) <= 0 then delay_burn_days
       else datediff(days , Predicted_availability_start_date,PREDICTED_GUEST_BOOKABLE_DATE) end as Predicted_BURN_DAYS
 ,PREDICTED_GUEST_READY_TIME
 ,DATEADD(DAY,Predicted_BURN_DAYS,FPA_Predicted_availability_start_date) as FPA_PREDICTED_GUEST_BOOKABLE_DATE
