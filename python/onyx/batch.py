@@ -270,7 +270,7 @@ class Batch:
         return batch_trailer
 
     def get_batch_file_content_generator(self) -> FileReaderContainer:
-        return FileReaderContainer(file_path=self.file_meta.local_file_name)
+        return FileReaderContainer(file_path=self.file_meta.local_file_path)
 
     def get_batch_file_first_line(self):
         file_content_generator = iter(self.get_batch_file_content_generator())

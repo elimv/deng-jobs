@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from python.onyx.constants import ONYX_CODE, SONDER_HOTEL_CHAIN_CODE
+from python.onyx.utils import get_sftp_path
 from python.utils.get_file_path import get_relative_file_path
 
 
@@ -47,12 +48,16 @@ class FileMeta(ABC):
         return f"{self.file_type}{self.internal_hotel_chain_code}{self.formatted_date}.in"
 
     @property
-    def local_file_name(self) -> str:
+    def local_file_path(self) -> str:
         return self.file_name
 
     @property
-    def remote_file_name(self) -> str:
-        return f"onyx/{self.file_name}"
+    def sftp_file_directory(self) -> str:
+        return get_sftp_path()
+
+    @property
+    def sftp_file_path(self) -> str:
+        return os.path.join(self.sftp_file_directory, self.file_name)
 
     @classmethod
     def infer_from_file_name(cls, file_name: str) -> "FileMeta":

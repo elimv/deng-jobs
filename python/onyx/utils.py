@@ -4,7 +4,11 @@ from typing import Union
 
 
 def get_sftp_secret_name():
-    return os.environ["SFTP_SECRET_NAME"]
+    return os.environ["SFTP_ONYX_SECRET_NAME"]
+
+
+def get_sftp_path():
+    return os.environ["SFTP_ONYX_PATH"]
 
 
 def get_snowflake_secret_name():

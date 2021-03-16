@@ -876,6 +876,7 @@ dag:
     - PROD_REPL_DB : {{ env.prod_repl_db }}
     - DWH_DB: {{ env.dwh }}
     - S3_BUCKET: {{ env.s3_bucket }}
-    - SFTP_SECRET_NAME: {{ env.sftp_secret_name }}
+    - SFTP_ONYX_SECRET_NAME: {{ env.sftp_secret_name }}
+    - SFTP_ONYX_PATH: {{ env.sftp_path }}
     - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
     - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}

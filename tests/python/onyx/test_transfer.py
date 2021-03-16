@@ -12,7 +12,7 @@ def test_prepare_local_batch_for_export_append_headers_and_trailer(
     batch_file.write_text(batch_body_contents)
 
     mocker.patch.object(
-        InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
+        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
     )
 
     file_transfer = FileTransfer(file_meta=inbound_file_meta)
@@ -37,7 +37,7 @@ def test_prepare_local_batch_for_export_avoid_overwriting_existing_header_and_fo
     batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
-        InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
+        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
     )
 
     file_transfer = FileTransfer(file_meta=inbound_file_meta)
@@ -60,7 +60,7 @@ def test_prepare_local_batch_for_export_check_file_unchanged(
     batch_file.write_text(batch_contents_with_header_body_trailer)
 
     mocker.patch.object(
-        InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
+        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
     )
 
     file_transfer = FileTransfer(file_meta=inbound_file_meta)
@@ -83,7 +83,7 @@ def test_prepare_local_batch_for_export_retrieved_and_exported_from_snowflake(
     batch_file.write_text(batch_file_retrieved_from_snowflake_raw)
 
     mocker.patch.object(
-        InboundFileMeta, "local_file_name", PropertyMock(return_value=batch_file.as_posix())
+        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
     )
 
     file_transfer = FileTransfer(file_meta=inbound_file_meta)
