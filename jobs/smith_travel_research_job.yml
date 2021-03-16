@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: smith_travel_research_market_to_city
-    scheduler_interval: '5 * * * *'
+    scheduler_interval: '5 0 * * *'
     description: "mapping city names across STR and Flatbook"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:

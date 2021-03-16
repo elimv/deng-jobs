@@ -18,8 +18,8 @@ select
     channel, --4
     coalesce(fx.us_exchange_rate, 1.0) * sum(rc.ben_total) as ben_total_usd,
     coalesce(fx.us_exchange_rate, 1.0) * sum(rc.ns_total) as ns_total_usd,
-    coalesce(fx.us_exchange_rate, 1.0) * abs(sum(rc.ns_total) - sum(rc.ben_total)) as abs_diff_usd,
-    CASE
+    coalesce(fx.us_exchange_rate, 1.0) * abs(sum(rc.ns_total) - sum(rc.ben_total)) as abs_diff_usd
+   /* CASE
         WHEN trim(relocated) = 'true' THEN true
         ELSE false
     END as relocated, --8
@@ -38,13 +38,13 @@ select
     CASE
         WHEN trim(refunds) = 'true' THEN '✅'
         ELSE '-'
-    END as refunds --12
+    END as refunds --12*/
 
 
-from PROD_REPL.CORE_DATA_MODELS.REVENUE_COMPARISON rc
+from  PROD_REPL.CORE_DATA_MODELS.REVENUE_COMPARISON rc
 left join PROD_REPL.CORE_DATA_MODELS.DIM_CURRENCY fx on rc.booked_at::date = fx.date and rc.currency_code = fx.currency_code
-  --where inquiry_id = 1354739
-group by 1, 2, 3, 4,5, fx.us_exchange_rate,9,10, 11, 12,13
+--  where inquiry_id = 1064721
+group by 1, 2, 3, 4,5, fx.us_exchange_rate
 order by 2 desc),
 
 BEN as
@@ -117,7 +117,7 @@ SELECT
 payments as (
 select
 i.inquiry_id
-    ,tk.link_type
+--    ,tk.link_type
 ,sum(tl.amount*c.us_exchange_rate) as amount_usd
 from PROD_REPL.NETSUITE_PUBLIC.TRANSACTIONS t
 join PROD_REPL.NETSUITE_PUBLIC.TRANSACTION_LINES tl on t.transaction_id = tl.transaction_id
@@ -126,7 +126,7 @@ join PROD_REPL.NETSUITE_PUBLIC.TRANSACTION_LINES tl on t.transaction_id = tl.tra
     join PROD_REPL.CORE_DATA_MODELS.DIM_CURRENCY c on i.currency_code = c.currency_code and to_date(i.check_in_dt) = to_date(c.date)
 where transaction_type = 'Payment'
 and amount > 0
-group by 1,2),
+group by 1),
 
 refunds as (
 select
@@ -285,9 +285,9 @@ select
     , mr.relo_unit
     , coalesce(try_to_number(mr.orig_unit), try_to_number(i.unit_id)) as original_unit
     , fia.state
-    , i.booked_at
+    , to_date(i.booked_at) as booked_at
     ,date_trunc('month', fia.final_booked_at) as booked_month
-    ,api.message as netsuite_error_message
+  --  ,api.message as netsuite_error_message
     --,concat(u.first_name, ' ', u.last_name) as cgs_agent
     , i.check_in_dt
     , fia.final_check_in_dt
@@ -302,32 +302,29 @@ select
     , coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0) as recognition_difference
     ,lower(i.rental_site_name) as channel
     , CASE WHEN
-       NSI.relocated = true then true
-       WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) then true
+       fia.inquiry_id <> fia.parent_inquiry_id then true
        else false
        end as relocated
     , rr.source_type as relocation_initiated_by
     , concat(rr.reason, '-',rr.reason_details) as relocation_reason
     , rr.source_tool as relocation_tool
     , CASE WHEN
-       NSI.extended = true then true
-       WHEN bm.source_inquiry_id is not null then true
+        bm.source_inquiry_id is not null then true
        else false
        end as date_alteration
     , CASE WHEN
-       NSI.cancelled = true then true
-       WHEN i.state = 'dead' then true
+      i.state = 'dead' then true
        else false
        end as cancelled
     ,CASE WHEN
     abs(round(coalesce(NSI.ben_total_usd, BEN.BEN_Total_USD)-coalesce(NSI.NS_Total_USD,0),2)) < 3.1
-  and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
+    and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
     WHEN ssr.inquiry_id is not null then ssr.ss_type
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and rr.reason_details ilike '%double%' then '(C3) Pre-Stay Relocation Errors - Double Booking'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt = fia.final_check_in_dt and rr.source_type = 'sonder' then '(C5) Pre-Stay Relocation Errors - Sonder Initiated'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt = fia.final_check_in_dt then '(C4) Pre-Stay Relocation Errors - Initiation UnKnown'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt <> fia.final_check_in_dt and rr.source_type = 'sonder' then '(C7) Inter-Stay Relocation Errors - Sonder Initiated'
-    WHEN (lead(fia.inquiry_level) over (partition by fia.parent_inquiry_id order by inquiry_level) > 1 or fia.inquiry_id <> fia.parent_inquiry_id) and fia.check_in_dt <> fia.final_check_in_dt then '(C6) Inter-Stay Relocation Errors - Initiation UnKnown'
+    WHEN fia.inquiry_id <> fia.parent_inquiry_id and rr.reason_details ilike '%double%' then '(C3) Pre-Stay Relocation Errors - Double Booking'
+    WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt = fia.final_check_in_dt and rr.source_type = 'sonder' then '(C5) Pre-Stay Relocation Errors - Sonder Initiated'
+    WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt = fia.final_check_in_dt then '(C4) Pre-Stay Relocation Errors - Initiation UnKnown'
+    WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt <> fia.final_check_in_dt and rr.source_type = 'sonder' then '(C7) Inter-Stay Relocation Errors - Sonder Initiated'
+    WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt <> fia.final_check_in_dt then '(C6) Inter-Stay Relocation Errors - Initiation UnKnown'
     WHEN mr.inquiry_id is not null then '(C1) Manual Bookings: Manual relocation'
     WHEN a.auditable_id is not null then '(B1) Booking Manually set to "booked" '
     WHEN nde.inquiry_id is not null then '(E2) Wrong Dates in NetSuite and Revenue Recognition for Incorrect Period'
@@ -338,11 +335,11 @@ select
     WHEN NSI.inquiry_id is null then '(M1) Paid inquiry missing Invoice'
     WHEN p.inquiry_id is not null and i.state = 'dead' then '(F1) Payments in Stripe/NetSuite Against Dead Parent Inquiry'
     WHEN i.state = 'dead' then '(H1) Cancellation Not Processed Correctly'
-    ELSE 'no errors'
+    ELSE 'unknown'
     end as scenario
-   ,CASE WHEN
+  ,CASE WHEN
    abs(round(coalesce(NSI.ben_total_usd, BEN.BEN_Total_USD)-coalesce(NSI.NS_Total_USD,0),2)) < 3.1
-  and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
+   and (abs(coalesce(BR.BEN_Total_USD,0) - coalesce(NSJ.total_usd,0)) < 3.1) then 'no errors'
    WHEN (abs_diff_usd > 0.02 or NSI.inquiry_id is null) then '(2) BEN to NetSuite'
    WHEN abs(BR.BEN_Total_USD - coalesce(NSJ.total_usd,0)) > 3.1 and i.check_in_dt < current_date - 38 then '(3) Revenue Recognition'
    WHEN abs(round(BEN.BEN_Total_USD-round(coalesce(p.amount_usd - r.amount_usd,0)))) > 3.1 then '(4) Payment Accuracy'
@@ -370,4 +367,3 @@ select
       and i.booked_at is not null
       and i.booked_at < current_date - 1
       and i.booked_at > '2020-01-01'
-      order by booked_at desc
