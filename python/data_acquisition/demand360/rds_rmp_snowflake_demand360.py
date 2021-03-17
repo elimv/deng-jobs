@@ -25,7 +25,9 @@ COPY_FROM_SQL = "COPY {} FROM STDIN DELIMITER '|' CSV HEADER"
 TRUNCATE_SQL = "truncate table only {} cascade"
 INSERT_SQL = "insert into {} select * from {}"
 VACUUM_ANALYZE_SQL = "VACUUM ANALYZE {}"
-INSERT_TABLE_LOAD_STAT_SQL = "INSERT INTO {} (SOURCE_DATASET, TARGET_TABLE, ROW_COUNT, LOAD_DATE, LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}), CURRENT_DATE, CURRENT_TIMESTAMP)"
+INSERT_TABLE_LOAD_STAT_SQL = """INSERT INTO {} (SOURCE_DATASET,TARGET_TABLE,ROW_COUNT,LOAD_DATE,
+                        LOADED_AT) VALUES ('{}','{}',(SELECT COUNT(*) FROM {}),
+                                CURRENT_DATE, CURRENT_TIMESTAMP)"""
 execution_date = datetime.now().strftime("%Y-%m-%d")
 d_eng_monitor = str(os.getenv("D_ENG_MONITOR"))
 dwh_db = str(os.getenv("DWH_DB"))
@@ -123,7 +125,8 @@ def _unload_query_to_s3(
     unload_query = """
     COPY INTO 's3://{s3_key}'
     FROM ({query})
-    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}'
+    aws_token='{aws_session_token}')
     FILE_FORMAT =
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE
@@ -259,37 +262,37 @@ table_to_sync = [
     {
         "dwh_table": "demand360.capacity",
         "ref_folder": "demand360_capacity",
-        "extract_sql": "snowflake_sql/demand360_capacity.sql",
+        "extract_sql": "sql/demand360_capacity.sql",
         "rds_target": "demand360.capacity",
     },
     {
         "dwh_table": "demand360.compset",
         "ref_folder": "demand360_compset",
-        "extract_sql": "snowflake_sql/demand360_compset.sql",
+        "extract_sql": "sql/demand360_compset.sql",
         "rds_target": "demand360.compset",
     },
     {
         "dwh_table": "demand360.file_group",
         "ref_folder": "demand360_file_group",
-        "extract_sql": "snowflake_sql/demand360_file_group.sql",
+        "extract_sql": "sql/demand360_file_group.sql",
         "rds_target": "demand360.file_group",
     },
     {
         "dwh_table": "demand360.file_group_h",
         "ref_folder": "file_group_h_demand360",
-        "extract_sql": "snowflake_sql/demand360_file_group_h.sql",
+        "extract_sql": "sql/demand360_file_group_h.sql",
         "rds_target": "demand360.file_group_h",
     },
     {
         "dwh_table": "demand360.standard",
         "ref_folder": "demand360_standard",
-        "extract_sql": "snowflake_sql/demand360_standard.sql",
+        "extract_sql": "sql/demand360_standard.sql",
         "rds_target": "demand360.standard",
     },
     {
         "dwh_table": "demand360.standard_h",
         "ref_folder": "standard_h_demand360",
-        "extract_sql": "snowflake_sql/demand360_standard_h.sql",
+        "extract_sql": "sql/demand360_standard_h.sql",
         "rds_target": "demand360.standard_h",
     },
 ]
@@ -322,7 +325,7 @@ for entry in table_to_sync:
     )
 
 dir_path = os.path.dirname(os.path.realpath(__file__))
-index_query_path = "snowflake_sql/rebuild_demand360_index.sql"
+index_query_path = "sql/rebuild_demand360_index.sql"
 index_query = _read_file(index_query_path)
 LOG.info("Starting indexing of tables...")
 RMP_RDS.execute(index_query)
