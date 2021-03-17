@@ -51,8 +51,29 @@ def str_hotel_locations() -> pd.DataFrame:
 
 
 @pytest.fixture
+def str_hotel_room_counts() -> pd.DataFrame:
+    csv_filename = "str_hotel_room_counts.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    df = pd.read_csv(csv_file, dtype={"HOTEL_ID": "str"})
+    df.columns = [col.lower() for col in df.columns]
+    return df
+
+
+@pytest.fixture
 def augmented_atlanta_001_str_hotel_data() -> pd.DataFrame:
     csv_filename = "atlanta_001_str_hotel_compset_augmented_data.csv"
+    csv_file = RESOURCES_DIRECTORY / csv_filename
+
+    datetime_columns = ["CREATEDON", "REPORTING_MONTH"]
+    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    df.columns = [col.lower() for col in df.columns]
+    return df
+
+
+@pytest.fixture
+def augmented_atlanta_001_str_hotel_data_with_zero_room_count_not_in_database() -> pd.DataFrame:
+    csv_filename = "atlanta_001_str_hotel_compset_augmented_data_zero_room_count.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     datetime_columns = ["CREATEDON", "REPORTING_MONTH"]
@@ -65,6 +86,31 @@ def augmented_atlanta_001_str_hotel_data() -> pd.DataFrame:
 def prepared_str_hotel_compset_performance():
     prepared_compset_performance_csv_file = (
         RESOURCES_DIRECTORY / "atlanta_001_str_hotel_compset_ttm_performance.csv"
+    )
+    prepared_compset_performance = pd.read_csv(
+        prepared_compset_performance_csv_file,
+        parse_dates=["reporting_month"],
+    )
+    return prepared_compset_performance
+
+
+@pytest.fixture
+def prepared_str_hotel_compset_performance_with_zero_room_count():
+    prepared_compset_performance_csv_file = (
+        RESOURCES_DIRECTORY / "str_hotel_compset_ttm_performance_with_zero_room_count.csv"
+    )
+    prepared_compset_performance = pd.read_csv(
+        prepared_compset_performance_csv_file,
+        parse_dates=["reporting_month"],
+    )
+    return prepared_compset_performance
+
+
+@pytest.fixture
+def prepared_str_hotel_compset_performance_with_zero_room_count_not_in_database() -> pd.DataFrame:
+    prepared_compset_performance_csv_file = (
+        RESOURCES_DIRECTORY
+        / "str_hotel_compset_ttm_performance_with_zero_room_count_not_in_database.csv"
     )
     prepared_compset_performance = pd.read_csv(
         prepared_compset_performance_csv_file,
@@ -202,6 +248,22 @@ def combined_augmented_data(
 ):
     combined_df = pd.concat(
         [augmented_atlanta_001_str_hotel_data, augmented_atlga_425_kalibri_hotel_data],
+        ignore_index=True,
+    )
+    combined_df["hotel_id"] = combined_df["hotel_id"].astype("str")
+    return combined_df
+
+
+@pytest.fixture
+def combined_augmented_data_with_zero_room_count(
+    augmented_atlanta_001_str_hotel_data_with_zero_room_count_not_in_database,
+    augmented_atlga_425_kalibri_hotel_data,
+):
+    combined_df = pd.concat(
+        [
+            augmented_atlanta_001_str_hotel_data_with_zero_room_count_not_in_database,
+            augmented_atlga_425_kalibri_hotel_data,
+        ],
         ignore_index=True,
     )
     combined_df["hotel_id"] = combined_df["hotel_id"].astype("str")
