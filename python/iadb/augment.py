@@ -44,8 +44,16 @@ def augment_dataframe(
             columns_to_include=additional_data_source["columns_to_include"],
             join_on=additional_data_source["join_on"],
         )
-        for (name, data) in columns.items():
+        values_to_replace = additional_data_source.get("values_to_replace", {})
+        for (name, replacement_values) in columns.items():
+            bad_values = values_to_replace.get(name, [])
             series = augmented_df.get(name, pd.Series(index=augmented_df.index, name=name))
-            series.where(series.notnull(), other=data, inplace=True)
-            augmented_df[name] = series.astype(data.dtype)
+
+            has_replacement_value = replacement_values.notnull()
+            is_missing_or_bad_value = series.isnull() | series.isin(bad_values)
+            should_replace = has_replacement_value & is_missing_or_bad_value
+            should_keep_value = ~should_replace
+
+            series.where(should_keep_value, other=replacement_values, inplace=True)
+            augmented_df[name] = series.astype(additional_data[name].dtype)
     return augmented_df

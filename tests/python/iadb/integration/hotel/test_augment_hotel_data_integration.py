@@ -24,6 +24,7 @@ def mocked_database(
     hotel_trulia_neighborhood_data,
     hotel_bookingcom_ratings,
     str_hotel_locations,
+    str_hotel_room_counts,
 ):
     # Register queries
     mocked_sonder_snowflake.register(
@@ -43,6 +44,51 @@ def mocked_database(
             database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         ),
         df=str_hotel_locations,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query(
+            "smith travel research hotel room counts",
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        ),
+        df=str_hotel_room_counts,
+    )
+    return mocked_sonder_snowflake
+
+
+@pytest.fixture
+def mocked_database_with_missing_room_count(
+    mocked_sonder_snowflake,
+    hotel_walkscore_data,
+    hotel_trulia_neighborhood_data,
+    hotel_bookingcom_ratings,
+    str_hotel_locations,
+    str_hotel_room_counts,
+):
+    # Register queries
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("hotel walkscores"), df=hotel_walkscore_data
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("hotel trulia neighborhood"),
+        df=hotel_trulia_neighborhood_data,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query("hotel booking.com reviews/ratings"),
+        df=hotel_bookingcom_ratings,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query(
+            "smith travel research hotel locations",
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        ),
+        df=str_hotel_locations,
+    )
+    mocked_sonder_snowflake.register(
+        query=queries.get_query(
+            "smith travel research hotel room counts",
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        ),
+        df=str_hotel_room_counts[str_hotel_room_counts["hotel_id"] != "14320"],
     )
     return mocked_sonder_snowflake
 
@@ -224,3 +270,95 @@ def test_end_to_end_read_from_multiple_local_files(
 
     written_df = pd.read_csv(output_file_path, parse_dates=["reporting_month", "createdon"])
     pd.testing.assert_frame_equal(written_df, combined_augmented_data)
+
+
+def test_end_to_end_replaces_zero_room_counts(
+    mocked_database,
+    s3_connection,
+    test_bucket_name,
+    prepared_str_hotel_compset_performance_with_zero_room_count,
+    prepared_kalibri_hotel_compset_performance,
+    combined_augmented_data,
+):
+
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_str_hotel_compset_performance_with_zero_room_count,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/"
+        "smith_travel_research/smith-travel-research-hotel-performance.csv",
+    )
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_kalibri_hotel_compset_performance,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/kalibri/"
+        "kalibri-hotel-performance.csv",
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(augment_str_hotel.main, catch_exceptions=False)
+    assert result.exit_code == 0
+
+    # Get data from S3
+    retrieved = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key="investment_analyst_database/hotel_forecasting/smith_travel_research/"
+        "smith-travel-research-hotel-performance-with-additional-features.csv",
+    )
+    retrieved_df = pd.read_csv(
+        retrieved["Body"],
+        parse_dates=[
+            "reporting_month",
+            "createdon",
+        ],
+    )
+
+    # Verify data is as expected
+    pd.testing.assert_frame_equal(retrieved_df, combined_augmented_data)
+
+
+def test_end_to_end_keeps_zero_room_counts_if_no_alternative_in_database(
+    mocked_database_with_missing_room_count,
+    s3_connection,
+    test_bucket_name,
+    prepared_str_hotel_compset_performance_with_zero_room_count,
+    prepared_kalibri_hotel_compset_performance,
+    combined_augmented_data_with_zero_room_count,
+):
+
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_str_hotel_compset_performance_with_zero_room_count,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/"
+        "smith_travel_research/smith-travel-research-hotel-performance.csv",
+    )
+    # Put data to S3
+    s3_connection.put_dataframe_to_s3_as_csv(
+        prepared_kalibri_hotel_compset_performance,
+        bucket=test_bucket_name,
+        key="investment_analyst_database/hotel_forecasting/kalibri/"
+        "kalibri-hotel-performance.csv",
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(augment_str_hotel.main, catch_exceptions=False)
+    assert result.exit_code == 0
+
+    # Get data from S3
+    retrieved = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key="investment_analyst_database/hotel_forecasting/smith_travel_research/"
+        "smith-travel-research-hotel-performance-with-additional-features.csv",
+    )
+    retrieved_df = pd.read_csv(
+        retrieved["Body"],
+        parse_dates=[
+            "reporting_month",
+            "createdon",
+        ],
+    )
+
+    # Verify data is as expected
+    pd.testing.assert_frame_equal(retrieved_df, combined_augmented_data_with_zero_room_count)
