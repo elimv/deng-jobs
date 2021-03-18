@@ -1,0 +1,22 @@
+source:
+  name: Webapi
+  connector: stella
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  response:
+    source:
+      url: https://api.stellaconnect.net/v2/data
+    target:
+        bucket: sonder-datalake-prod
+        prefix: stella/working/response
+        suffix: json
+  qa:
+    source:
+      url: https://api.stellaconnect.net/v2/qa
+    target:
+        bucket: sonder-datalake-prod
+        prefix: stella/working/qa
+        suffix: json

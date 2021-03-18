@@ -1,0 +1,21 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  Onboarding_SSOT_Time:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Onboarding_SSOT_Time
+      archive: gsheet/archive/Onboarding_SSOT_Time
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: Onboarding_SSOT_Time
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
