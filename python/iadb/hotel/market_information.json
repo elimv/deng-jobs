@@ -2,209 +2,271 @@
   "markets": [
     {
       "market": "Atlanta",
-      "aliases": [],
+      "compset_patterns": [
+        "Atlanta_[0-9]{3}_STR",
+        "ATL_[0-9]_(Low|Medium|High)_[0-9]",
+        "ATLGA_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Austin",
-      "aliases": [],
+      "compset_patterns": [
+        "Austin_[0-9]{3}_STR",
+        "AUS_[0-9]_(Low|Medium|High)_[0-9]",
+        "AUSTX_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Barcelona",
-      "aliases": [],
+      "compset_patterns": [
+        "Barcelona_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "Boston",
-      "aliases": [
-        "Brookline"
+      "compset_patterns": [
+        "Boston_[0-9]{3}_STR",
+        "BOS_[0-9]_(Low|Medium|High)_[0-9]",
+        "BOSMA_[0-9]{3}"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Charleston",
-      "aliases": [],
+      "compset_patterns": [
+        "CHASC_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Chicago",
-      "aliases": [],
+      "compset_patterns": [
+        "CHIIL_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Dallas",
-      "aliases": [],
+      "compset_patterns": [
+        "Dallas_[0-9]{3}_STR",
+        "DALTX_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Denver",
-      "aliases": [],
+      "compset_patterns": [
+        "Denver_[0-9]{3}_STR",
+        "DENCO_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Detroit",
-      "aliases": [],
+      "compset_patterns": [
+        "DETMI_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Dublin",
-      "aliases": [],
+      "compset_patterns": [
+        "Dublin_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "Edinburgh",
-      "aliases": [],
+      "compset_patterns": [
+        "Edinburgh_[0-9]{3}_STR"
+      ],
       "currency_code": "GBP"
     },
     {
       "market": "Houston",
-      "aliases": [],
+      "compset_patterns": [
+        "HOUTX_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "London",
-      "aliases": [],
+      "compset_patterns": [
+        "London_[0-9]{3}_STR"
+      ],
       "currency_code": "GBP"
     },
     {
       "market": "Los Angeles",
-      "aliases": [
-        "Beverly Hills",
-        "Hollywood",
-        "LosAngeles",
-        "Marina Del Rey",
-        "Santa Monica"
+      "compset_patterns": [
+        "LosAngeles_[0-9]{3}_STR",
+        "LACAL_[0-9]{3}"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Madrid",
-      "aliases": [],
+      "compset_patterns": [
+        "Madrid_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "Mexico City",
-      "aliases": [
-        "MexicoCity"
+      "compset_patterns": [
+        "MexicoCity_[0-9]{3}_STR"
       ],
       "currency_code": "MXN"
     },
     {
       "market": "Miami",
-      "aliases": [
-        "Aventura",
-        "Miami Beach",
-        "Hallandale Beach"
+      "compset_patterns": [
+        "Miami_[0-9]{3}_STR",
+        "MIA_[0-9]_(Low|Medium|High)_[0-9]",
+        "MIAFL_[0-9]{3}"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Milan",
-      "aliases": [],
+      "compset_patterns": [
+        "Milan_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "Minneapolis",
-      "aliases": [],
+      "compset_patterns": [
+        "Minneapolis_[0-9]{3}_STR",
+        "MINMN_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Montreal",
-      "aliases": [],
+      "compset_patterns": [
+        "Montreal_[0-9]{3}_STR"
+      ],
       "currency_code": "CAD"
     },
     {
       "market": "Nashville",
-      "aliases": [],
+      "compset_patterns": [
+        "NSH_[0-9]_(Low|Medium|High)_[0-9]",
+        "NASTN_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "New Orleans",
-      "aliases": [
-        "NewOrleans"
+      "compset_patterns": [
+        "NewOrleans_[0-9]{3}_STR",
+        "NWOLA_[0-9]{3}"
       ],
       "currency_code": "USD"
     },
     {
       "market": "New York City",
-      "aliases": [
-        "NewYorkCity"
+      "compset_patterns": [
+        "NewYorkCity_[0-9]{3}_STR"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Orlando",
-      "aliases": [],
+      "compset_patterns": [
+        "ORL_[0-9]_(Low|Medium|High)_[0-9]"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Paris",
-      "aliases": [],
+      "compset_patterns": [
+        "Paris_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "Philadelphia",
-      "aliases": [],
+      "compset_patterns": [
+        "PHIPA_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Rome",
-      "aliases": [],
+      "compset_patterns": [
+        "Rome_[0-9]{3}_STR"
+      ],
       "currency_code": "EUR"
     },
     {
       "market": "San Antonio",
-      "aliases": [],
+      "compset_patterns": [
+        "SNATX_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "San Diego",
-      "aliases": [],
+      "compset_patterns": [
+        "SNDCA_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "San Francisco",
-      "aliases": [
-        "SanFrancisco"
+      "compset_patterns": [
+        "SanFrancisco_[0-9]{3}_STR"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Savannah",
-      "aliases": [],
+      "compset_patterns": [
+        "Savannah_[0-9]{3}_STR",
+        "SAVGA_[0-9]{3}"
+      ],
       "currency_code": "USD"
     },
     {
       "market": "Seattle",
-      "aliases": [
-        "Bellevue"
+      "compset_patterns": [
+        "Seattle_[0-9]{3}_STR",
+        "SEAWA_[0-9]{3}"
       ],
       "currency_code": "USD"
     },
     {
       "market": "Toronto",
-      "aliases": [],
+      "compset_patterns": [
+        "Toronto_[0-9]{3}_STR"
+      ],
       "currency_code": "CAD"
     },
     {
       "market": "Vancouver",
-      "aliases": [],
+      "compset_patterns": [
+        "Vancouver_[0-9]{3}_STR"
+      ],
       "currency_code": "CAD"
     },
     {
       "market": "Victoria",
-      "aliases": [],
+      "compset_patterns": [
+        "Victoria_[0-9]{3}_STR"
+      ],
       "currency_code": "CAD"
     },
     {
       "market": "Washington D.C.",
-      "aliases": [
-        "Alexandria",
-        "Arlington",
-        "Falls Church",
-        "Washington",
-        "DC"
+      "compset_patterns": [
+        "DC_[0-9]{3}_STR",
+        "WDC_[0-9]_(Low|Medium|High)_[0-9]",
+        "WASDC_[0-9]{3}"
       ],
       "currency_code": "USD"
     }

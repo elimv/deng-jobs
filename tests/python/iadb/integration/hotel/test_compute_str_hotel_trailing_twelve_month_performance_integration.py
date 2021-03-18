@@ -86,10 +86,12 @@ def test_compute_hotel_performance_fills_currency_for_city(
     pd.testing.assert_frame_equal(prepared_df, prepared_str_hotel_compset_performance)
 
 
-def test_get_market_info_by_name_raises_if_no_information_for_market(atlanta_str_data):
-    market = "Not-A-City"
-    with pytest.raises(ValueError, match=f"No information for market '{market}'"):
-        python.iadb.hotel.market_info.get_market_info_by_name(market)
+def test_get_market_info_for_compset_raises_if_no_information_if_compset_matches_no_markets(
+    atlanta_str_data,
+):
+    compset_name = "Not-A-City"
+    with pytest.raises(ValueError, match=f"No information for compset '{compset_name}'"):
+        python.iadb.hotel.market_info.get_market_info_for_compset(compset_name)
 
 
 def test_end_to_end(
