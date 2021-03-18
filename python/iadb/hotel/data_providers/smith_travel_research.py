@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List, Union
 
 from python.iadb.hotel.data_providers.base import HotelCompsetData
-from python.iadb.hotel.market_info import get_market_info_by_name
+from python.iadb.hotel.market_info import get_market_info_for_compset
 
 
 class SmithTravelResearchCompsetData(HotelCompsetData):
@@ -124,9 +124,9 @@ class SmithTravelResearchCompsetData(HotelCompsetData):
         )
 
         hotel_listing_data["city"] = hotel_listing_data["compset_id"].apply(
-            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).market
+            lambda compset_id: get_market_info_for_compset(compset_id).market
         )
         hotel_listing_data["local_currency"] = hotel_listing_data["compset_id"].apply(
-            lambda compset_id: get_market_info_by_name(compset_id.split("_")[0]).currency_code
+            lambda compset_id: get_market_info_for_compset(compset_id).currency_code
         )
         return hotel_listing_data
