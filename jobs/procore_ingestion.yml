@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: Procore data ingestion
+    dag_name: Procore_data_ingestion
     scheduler_interval: '0 8 * * *'  # At 8:00:00am UTC every day
     description: "Procore Ingestion Job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
