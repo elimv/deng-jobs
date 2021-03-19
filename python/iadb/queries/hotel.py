@@ -59,7 +59,7 @@ def get_smith_travel_research_hotel_locations(**configurations: str) -> str:
 @register_query("smith travel research hotel room counts")
 def get_smith_travel_research_hotel_room_counts(**configurations: str) -> str:
     query = f"""
-    SELECT hotel_id
+    SELECT DISTINCT hotel_id
          , FIRST_VALUE(rooms) OVER (PARTITION BY hotel_id ORDER BY report_date DESC) as rooms
     FROM {configurations["database"]}.ia_forecasting.smith_travel_research_hotel_room_counts;
     """
