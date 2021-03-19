@@ -1,0 +1,128 @@
+configurations:
+  columns:
+    - name: STR Number
+      output_name: hotel_id
+      data_type: int
+    - name: Hotel Name
+      output_name: hotel_name
+    - name: Address 1
+      output_name: address_1
+    - name: Address 2
+      output_name: address_2
+    - name: City
+      output_name: city
+    - name: State
+      output_name: state
+    - name: Country
+      output_name: country
+    - name: Postal Code
+      output_name: postal_code
+    - name: Market
+      output_name: market
+    - name: Tract
+      output_name: tract
+    - name: Open Date
+      output_name: open_date
+      data_type: { type: datetime, format: "%Y%m" }
+    - name: Original Affiliation
+      output_name: original_affiliation
+    - name: Rooms
+      output_name: rooms
+      data_type: int
+    - name: Chain Scale
+      output_name: chain_scale
+    - name: Class
+      output_name: class
+    - name: Affiliation
+      output_name: affiliation
+    - name: Floors
+      output_name: floors
+      data_type: int
+    - name: Indoor Corridors (Y/N)
+      output_name: has_indoor_corridors
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: MSA
+      output_name: msa
+    - name: Location
+      output_name: location
+    - name: Restaurant (Y/N)
+      output_name: has_restaurant
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Convention (Y/N)
+      output_name: has_convention
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Conference (Y/N)
+      output_name: has_conference
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Largest Meeting Space
+      output_name: largest_meeting_space
+      data_type: int
+    - name: Total Meeting Space
+      output_name: total_meeting_space
+      data_type: int
+    - name: Resort (Y/N)
+      output_name: is_resort
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Ski (Y/N)
+      output_name: has_skiing
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Spa (Y/N)
+      output_name: has_spa
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Golf (Y/N)
+      output_name: has_golf
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Boutique (Y/N)
+      output_name: is_boutique
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: All Suites (Y/N)
+      output_name: is_all_suites
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Casino (Y/N)
+      output_name: has_casino
+      data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+    - name: Price
+      output_name: price
+    - name: Single Low Rate
+      output_name: single_low_rate
+      data_type: float
+    - name: Single High Rate
+      output_name: single_high_rate
+      data_type: float
+    - name: Double Low Rate
+      output_name: double_low_rate
+      data_type: float
+    - name: Double High Rate
+      output_name: double_high_rate
+      data_type: float
+    - name: Suite Low Rate
+      output_name: suite_low_rate
+      data_type: float
+    - name: Suite High Rate
+      output_name: suite_high_rate
+      data_type: float
+    - name: Operation
+      output_name: operation
+    - name: Parent Company
+      output_name: parent_company
+    - name: Chain ID
+      output_name: chain_id
+    - name: Year Affiliated
+      output_name: year_affiliated
+      data_type: { type: datetime, format: "%Y%m" }
+    - name: Ex-Affiliation
+      output_name: ex_affiliation_1
+    - name: Ex-Affiliation 2
+      output_name: ex_affiliation_2
+    - name: Ex-Affiliation 3
+      output_name: ex_affiliation_3
+    - name: Management Company
+      output_name: management_company
+    - name: Owner Company
+      output_name: owner_company
+    - name: Latitude
+      output_name: latitude
+      data_type: float
+    - name: Longitude
+      output_name: longitude
+      data_type: float
