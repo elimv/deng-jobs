@@ -10,7 +10,7 @@ from dengbase.postgres_hook import PostgresHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from functools import wraps
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from python.flatbook.incsync import IncrementalSync
 from python.snowflake_default_config import get_snowflake_default_config
@@ -65,7 +65,10 @@ def _get_postgres_connection():
 
 
 def split_comma_separated_tables(context, param, value) -> List[str]:
-    tables = value.split(",")
+    if value is not None:
+        tables = value.split(",")
+    else:
+        tables = list_tables()
     return tables
 
 
@@ -84,15 +87,12 @@ def split_comma_separated_tables(context, param, value) -> List[str]:
     type=int,
     default=5,
 )
-@click.command(help="Launch a new jupyter notebook container")
-def main(tables: Optional[List[str]], number_of_worker_threads: int):
+@click.command(help="Sync flatbook tables from Postgres RDS to Snowflake")
+def main(tables: List[str], number_of_worker_threads: int):
 
     logger.info("==============================================================")
     logger.info("Current build: {}".format(os.getenv("GIT_SHA", "unset")))
     logger.info("==============================================================")
-
-    if tables is None:
-        tables = list_tables()
 
     with suppress(ValueError):
         tables.remove("FIVETRAN_AUDIT")
