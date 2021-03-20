@@ -1,7 +1,0 @@
----
-staging:
-    config_env: dev
-
-production:
-    config_env: prod
-

@@ -1,1 +1,0 @@
-create or replace table {{ dwh_db  }}.staging.yoy_airdna_occupancy_change like {{  rmp_db  }}.rm_platform.yoy_airdna_occupancy_change ;

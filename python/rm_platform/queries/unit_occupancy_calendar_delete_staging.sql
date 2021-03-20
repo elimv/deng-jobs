@@ -1,1 +1,0 @@
-truncate table {{ dwh_db  }}.staging.unit_occupancy_calendar ;

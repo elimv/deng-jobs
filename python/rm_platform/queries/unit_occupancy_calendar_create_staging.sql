@@ -1,1 +1,0 @@
-create or replace table {{ dwh_db  }}.staging.unit_occupancy_calendar like {{  rmp_db  }}.rm_platform.unit_occupancy_calendar ;

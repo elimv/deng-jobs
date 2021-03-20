@@ -1,1 +1,0 @@
-create or replace table {{ dwh_db  }}.staging.aggregated_comp_set_per_unit_3 like {{  rmp_db  }}.rm_platform.aggregated_comp_set_per_unit ;
