@@ -16,11 +16,23 @@ def s3_content_keys(output_folder, s3_connection, test_bucket_name):
 
 @pytest.fixture
 def extracted_census_data(createdon_datetime):
-    csv_file = (
+    extracted = {}
+
+    existing_hotels_csv_file = (
         RESOURCES_DIRECTORY
-        / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_extracted.csv"
+        / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_existing.csv"
     )
-    extracted = pd.read_csv(csv_file, parse_dates=["report_date", "createdon"])
+    extracted["Existing"] = pd.read_csv(
+        existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
+    )
+
+    # existing_hotels_csv_file = (
+    #     RESOURCES_DIRECTORY
+    #     / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_pipeline.csv"
+    # )
+    # extracted["Pipeline"] = pd.read_csv(
+    #     existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
+    # )
 
     return extracted
 
@@ -30,8 +42,8 @@ def test_end_to_end(
 ):
     freezer.move_to(createdon_datetime)
 
-    raw_data_filename = "Pipeline_Existing_UnderRenovation_Database_US_August_2020.xlsx"
-    csv_data_filename = "Pipeline_Existing_UnderRenovation_Database_US_August_2020.csv"
+    base_filename = "Pipeline_Existing_UnderRenovation_Database_US_August_2020"
+    raw_data_filename = f"{base_filename}.xlsx"
 
     census_file_path = RESOURCES_DIRECTORY / raw_data_filename
     s3_key = f"{census_loader.NEW_FILE_S3_KEY_PREFIX}/{raw_data_filename}"
@@ -41,16 +53,29 @@ def test_end_to_end(
     result = runner.invoke(census_loader.main, catch_exceptions=False)
     assert result.exit_code == 0
 
+    for extracted_tab_name, expected_data in extracted_census_data.items():
+        output_filename = f"{base_filename}_{extracted_tab_name}.csv"
+
+        assert_s3_data_file_has_expected_data(
+            s3_connection, test_bucket_name, output_filename, expected_data
+        )
+        assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_filename)
+
+
+def assert_s3_data_file_has_expected_data(
+    s3_connection, test_bucket_name, output_filename, expected_data
+):
     # Data have been loaded to CSV
     retrieved = s3_connection.get_object(
         Bucket=test_bucket_name,
-        Key=f"{census_loader.EXTRACTED_FILE_S3_KEY_PREFIX}/{csv_data_filename}",
+        Key=f"{census_loader.EXTRACTED_FILE_S3_KEY_PREFIX}/{output_filename}",
     )
     retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["report_date", "createdon"])
-
     # Verify data is as expected
-    pd.testing.assert_frame_equal(retrieved_df, extracted_census_data)
+    pd.testing.assert_frame_equal(retrieved_df, expected_data)
 
+
+def assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_filename):
     # Verify raw data file was moved from "new" folder to "done" folder
     new_keys = s3_content_keys(
         census_loader.NEW_FILE_S3_KEY_PREFIX, s3_connection, test_bucket_name
