@@ -26,13 +26,13 @@ def extracted_census_data(createdon_datetime):
         existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
     )
 
-    # existing_hotels_csv_file = (
-    #     RESOURCES_DIRECTORY
-    #     / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_pipeline.csv"
-    # )
-    # extracted["Pipeline"] = pd.read_csv(
-    #     existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
-    # )
+    existing_hotels_csv_file = (
+        RESOURCES_DIRECTORY
+        / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_pipeline.csv"
+    )
+    extracted["Pipeline"] = pd.read_csv(
+        existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
+    )
 
     return extracted
 

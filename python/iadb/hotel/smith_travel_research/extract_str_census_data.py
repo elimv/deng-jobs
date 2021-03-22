@@ -74,14 +74,33 @@ class BoolType(ConvertibleColumnDataType):
         return converted
 
 
+class DefaultIntType(ConvertibleColumnDataType):
+    type = "default_int"
+    default_value: int
+
+    @property
+    def dtype(self):
+        return "str"
+
+    def convert_column(self, series: pd.Series) -> pd.Series:
+        converted = series.astype(float)
+        converted.fillna(self.default_value, inplace=True)
+        return converted.astype(int)
+
+
 class Column(BaseModel):
     name: str
     output_name: str
-    data_type: Union[DataTypeEnum, DatetimeType, BoolType] = DataTypeEnum.str
+    data_type: Union[DataTypeEnum, DatetimeType, BoolType, DefaultIntType] = DataTypeEnum.str
+
+
+class Tab(BaseModel):
+    name: str
+    columns: List[Column]
 
 
 class Configurations(BaseModel):
-    columns: List[Column]
+    tabs: List[Tab]
 
 
 class CensusData:
@@ -95,7 +114,7 @@ class CensusData:
         usecols = [col.name for col in self.columns]
         dtypes = {col.name: col.data_type.dtype for col in self.columns}
         dataframe = pd.read_excel(
-            buffer, sheet_name="Existing", engine="openpyxl", dtype=dtypes, usecols=usecols
+            buffer, sheet_name=self.tab_name, engine="openpyxl", dtype=dtypes, usecols=usecols
         )
 
         for col in self.columns:
@@ -111,7 +130,7 @@ class CensusData:
         name_mapping = {col.name: col.output_name for col in self.columns}
         extracted_data = extracted_data.rename(columns=name_mapping)
 
-        extracted_data["status"] = "Existing"
+        extracted_data["status"] = self.tab_name
         extracted_data["report_date"] = datetime(year=2020, month=8, day=1)
         extracted_data["createdon"] = datetime.utcnow()
         self._data = extracted_data
@@ -195,10 +214,9 @@ def main():
         done_prefix=DONE_FILE_S3_KEY_PREFIX,
         output_prefix=EXTRACTED_FILE_S3_KEY_PREFIX,
     )
-    census_data = CensusData(
-        file_name=filename, tab_name="Existing", columns=configurations.columns
-    )
-    manager.read_from_s3(census_data)
-    census_data.format_data()
-    manager.write_to_s3(census_data)
-    manager.mark_file_as_done(census_data.file_name)
+    for tab in configurations.tabs:
+        census_data = CensusData(file_name=filename, tab_name=tab.name, columns=tab.columns)
+        manager.read_from_s3(census_data)
+        census_data.format_data()
+        manager.write_to_s3(census_data)
+    manager.mark_file_as_done(filename)
