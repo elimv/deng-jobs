@@ -37,11 +37,13 @@ inquiry_details AS
  , f.length_of_stay
  , f.room_local
  , f.currency_code
- , f.state
+ , case when f.state = 'booked' then f.state
+        when f.cancelled_date is not NULL then 'cancelled'
+        else f.state end as state
  , f.cancelled_date
  FROM hotelnet_booking h 
  JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} fa ON h.inquiry_id = fa.parent_inquiry_id
- JOIN {{ source('core_data_models','fact_inquiry')}} f ON fa.inquiry_id = f.inquiry_id
+ JOIN {{ source('core_data_models','fact_inquiry')}} f ON fa.parent_inquiry_id = f.inquiry_id
  --CROSS JOIN  max_departure_date dt
  WHERE fa.check_out_dt < to_date('{{ var("run_date") }}','YYYYMMDD') 
  --fa.parent_inquiry_id IS NOT NULL AND 
@@ -118,30 +120,30 @@ SELECT DISTINCT
 ,'A' AS action_code
 ,LPAD(f.parent_inquiry_id,12,0) AS payment_record_number 
 ,'SO' AS brand_code
-,lpad(f.unit_id,10,0) AS property_id
+--,lpad(f.unit_id,10,0) AS property_id
+,to_varchar(f.unit_id) AS property_id
 ,b.code_value AS booking_source 
 ,left(bi.booking_id,12) AS primary_confirmation_number --need to check for GDS booking_ids
-,NULL AS secondary_confirmation_number 
-,NULL AS cancellation_number 
-,NULL AS cancellation_origination_code
-,NULL AS corporate_id_number
+,'' AS secondary_confirmation_number 
+,'' AS cancellation_number 
+,'' AS cancellation_origination_code
+,'' AS corporate_id_number
 ,left(ota.agency_id,8) AS agency_id 
-,COALESCE(split_part(i.name,' ',-1),' ') AS guest_last_name
---,split_part(i.name,' ',1) as guest_first_name
-,NULL AS guest_first_name
-,NULL AS PNR_number
-,NULL AS GNR_number
-,NULL AS GNR_sequence
-,CASE WHEN f.cancelled_date IS NOT NULL 
+,COALESCE(split_part(i.name,' ',-1),'') AS guest_last_name
+,split_part(i.name,' ',1) as guest_first_name
+,'' AS PNR_number
+,'' AS GNR_number
+,'' AS GNR_sequence
+,CASE WHEN f.state = 'cancelled' 
       THEN '4' 
       WHEN (c.commission_percentage = '000000' OR c.commission_percentage IS NULL )
       THEN '3'
       ELSE '1' END as record_status_code
-,NULL AS record_reason_code
+,'' AS record_reason_code
 ,f.check_in_dt AS arrival_date
 ,f.check_out_dt AS departure_date
 ,f.booked_at AS booking_date
-,NULL AS room_type
+,'' AS room_type
 ,COALESCE(f.length_of_stay,1) AS number_of_nights
 ,1 AS number_of_rooms
 ,COALESCE(REPLACE(REPLACE(to_varchar(f.room_local,'S000000000000.00'),'.',''),'+','0'),'000000000000000') AS total_revenue
@@ -156,8 +158,8 @@ SELECT DISTINCT
 ,COALESCE(f.currency_code,'USD') AS transaction_currency_code
 ,'000' AS total_tax_records
 ,'000000000000000' AS total_tax_amount
-,NULL AS  rate_plan_code
-,NULL AS  promotion_code
+,'' AS  rate_plan_code
+,'' AS  promotion_code
 ,'||' AS  record_end
 --,to_date('{{ var("run_date") }}','YYYYMMDD') AS snapshot_date
 FROM inquiry_details f
@@ -167,4 +169,5 @@ LEFT JOIN channel_commission_percentage c ON c.internal_id = i.internal_rate_id
 LEFT JOIN iata_number ota ON f.parent_inquiry_id = ota.inquiry_id 
 LEFT JOIN booking_id bi ON f.parent_inquiry_id = bi.inquiry_id
 LEFT JOIN booking_source b ON hnb.booking_source = b.code_desc
+where f.state in ('cancelled','booked')
 

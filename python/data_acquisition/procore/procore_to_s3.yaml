@@ -1,0 +1,43 @@
+source:
+  name: Webapi
+  connector: procore
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  project_list:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects
+      params:
+        company_id: 562949953425320
+    target:
+        bucket: sonder-datalake-prod
+        prefix: procore/working/project_list
+        suffix: json
+  project_dates:
+    source:
+      url: https://api.procore.com/rest/v1.0/project_dates
+      dependency: project_list
+      field_name:
+        - id
+      params:
+        project_id: "{{field_name.id}}"
+    target:
+        bucket: sonder-datalake-prod
+        prefix: procore/working/project_dates
+        suffix: json
+  project_details:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects/{{field_name.id}}
+      dependency: project_list
+      field_name:
+        - id
+      params:
+        company_id: 562949953425320
+        with_custom_fields: true
+    target:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_details
+      suffix: json
+

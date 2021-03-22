@@ -1,1 +1,0 @@
-truncate table {{ dwh_db  }}.staging.yoy_airdna_occupancy_change ;

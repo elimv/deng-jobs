@@ -34,6 +34,13 @@ configurations:
         - latitude
         - longitude
         - address
+    - name: str_hotel_room_counts
+      query_name: "smith travel research hotel room counts"
+      join_on: hotel_id
+      columns_to_include:
+        - rooms
+      values_to_replace:
+        rooms: [0]
   input_columns:
     - hotel_id
     - compset_id

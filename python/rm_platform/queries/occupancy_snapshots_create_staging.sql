@@ -1,1 +1,0 @@
-create or replace table {{ dwh_db  }}.staging.occupancy_snapshots like {{  rmp_db  }}.rm_platform.occupancy_snapshots ;

@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List, Union
 
 from python.iadb.hotel.data_providers import HotelCompsetData
-from python.iadb.hotel.market_info import get_market_info_by_name
+from python.iadb.hotel.market_info import get_market_info_for_compset
 
 
 class KalibriCompsetData(HotelCompsetData):
@@ -87,11 +87,11 @@ class KalibriCompsetData(HotelCompsetData):
             inplace=True,
         )
         # Normalize city names
-        hotel_listing_data["city"] = hotel_listing_data["city"].apply(
-            lambda city: get_market_info_by_name(city).market
+        hotel_listing_data["city"] = hotel_listing_data["compset_id"].apply(
+            lambda compset_id: get_market_info_for_compset(compset_id).market
         )
-        hotel_listing_data["local_currency"] = hotel_listing_data["city"].apply(
-            lambda city: get_market_info_by_name(city).currency_code
+        hotel_listing_data["local_currency"] = hotel_listing_data["compset_id"].apply(
+            lambda compset_id: get_market_info_for_compset(compset_id).currency_code
         )
 
         # Assemble as much of the address as possible

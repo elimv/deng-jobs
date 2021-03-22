@@ -1,1 +1,0 @@
-truncate table {{ dwh_db  }}.staging.occupancy_snapshots ;

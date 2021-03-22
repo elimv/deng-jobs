@@ -30,11 +30,11 @@ class IncrementalSync:
         self.is_dry_run = True  # is_dry_run
         self.last_synced_time = "1970-01-01 00:00:00"  # last_synced_time
         self.id = id
-
         self.Postgres = pg
 
     def cleanup(self):
         self.snowflake.close()
+        self.Postgres.dispose()
 
     def __create_target_table(self):
         pass
@@ -77,12 +77,13 @@ class IncrementalSync:
 
             target_columns = self.snowflake.query_to_df(target_table_sql)
 
-            # If the source cols are different from target, then drop the the target and recreate the target table
-            # like source, and set the last_synced_time to epoch. This has the effect of selecting a large
-            # set from the source when merging
+            # If the source cols are different from target, then drop the the target and
+            # recreate the target table like source, and set the last_synced_time to epoch.
+            # This has the effect of selecting a large set from the source when merging
             if not source_columns.equals(target_columns):
                 self.LOG.info(
-                    "{TABLE} schema doesn't match between source [{SOURCE_DATABASE}.{SOURCE_SCHEMA}] "
+                    "{TABLE} schema doesn't match between "
+                    "source [{SOURCE_DATABASE}.{SOURCE_SCHEMA}] "
                     "and target [{TARGET_DATABASE}.{TARGET_SCHEMA}]".format(
                         TABLE=table.upper(),
                         SOURCE_DATABASE=self.source_database,
@@ -117,7 +118,8 @@ class IncrementalSync:
                     self.LOG.info("Recreate table: [{sql}]".format(sql=create_table_sql))
                 else:
                     self.LOG.info(
-                        "Skipping recreating table {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}. [{sql}]".format(
+                        "Skipping recreating table {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}. "
+                        "[{sql}]".format(
                             TARGET_DATABASE=self.target_database,
                             TARGET_SCHEMA=self.target_schema,
                             TABLE=table.upper(),
@@ -137,16 +139,15 @@ class IncrementalSync:
                 merged_res = source_columns.merge(target_columns, indicator=True, how="outer")
                 dict = {"left_only": "source", "right_only": "target", "both": "both"}
                 merged_res["merge"] = merged_res["_merge"].apply(set_value, args=(dict,))
-                res = merged_res.loc[:, merged_res.columns != "_merge"]
-                diff = res[res["merge"] != "both"]
-                # TABLE_UPGRADE[self.table] = diff.T.to_dict()
-                # self.LOG.info('table upgrade = {}'.format(json.dumps(TABLE_UPGRADE)))
             else:
                 # check number of rows in the table. If # of rows = 0, set last_synced_time = epoch
-                sql = "select count(*) as rowcount from {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}".format(
-                    TARGET_DATABASE=self.target_database,
-                    TARGET_SCHEMA=self.target_schema,
-                    TABLE=table.upper(),
+                sql = (
+                    "SELECT COUNT(*) AS rowcount "
+                    "FROM {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}".format(
+                        TARGET_DATABASE=self.target_database,
+                        TARGET_SCHEMA=self.target_schema,
+                        TABLE=table.upper(),
+                    )
                 )
 
                 res = self.snowflake.ret_query(sql)
@@ -507,8 +508,8 @@ class IncrementalSync:
                     self.LOG.info(
                         "In prod flatbook but not in snowflake = {list}".format(list=diff1)
                     )
-                    # If in source, but not target. This could be because the _fivetran_synced time is
-                    # later than the max_sync_time
+                    # If in source, but not target
+                    # Could be because the _fivetran_synced time is later than the max_sync_time
                     check_diff_sql = (
                         "select id, _FIVETRAN_SYNCED, _FIVETRAN_DELETED, created_at "
                         "from {SOURCE_DATABASE}.{SOURCE_SCHEMA}.{TABLE} "

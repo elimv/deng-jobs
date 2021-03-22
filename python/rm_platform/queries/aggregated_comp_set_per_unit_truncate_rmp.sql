@@ -1,1 +1,0 @@
-truncate table {{  rmp_db  }}.rm_platform.aggregated_comp_set_per_unit ;
