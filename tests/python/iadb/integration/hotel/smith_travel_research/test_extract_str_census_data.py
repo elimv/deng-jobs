@@ -3,7 +3,7 @@ import pathlib
 import pytest
 from click.testing import CliRunner
 
-import python.iadb.hotel.smith_travel_research.extract_str_census_data as census_loader
+import python.iadb.hotel.smith_travel_research.census.extract_str_census_data as census_loader
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
