@@ -58,24 +58,10 @@ class BoolType(ConvertibleColumnDataType):
         return converted
 
 
-class DefaultIntType(ConvertibleColumnDataType):
-    type = "default_int"
-    default_value: int
-
-    @property
-    def dtype(self):
-        return "str"
-
-    def convert_column(self, series: pd.Series) -> pd.Series:
-        converted = series.astype(float)
-        converted.fillna(self.default_value, inplace=True)
-        return converted.astype(int)
-
-
 class Column(BaseModel):
     name: str
     output_name: str
-    data_type: Union[DataTypeEnum, DatetimeType, BoolType, DefaultIntType] = DataTypeEnum.str
+    data_type: Union[DataTypeEnum, DatetimeType, BoolType] = DataTypeEnum.str
 
 
 class Tab(BaseModel):

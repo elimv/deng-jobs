@@ -2,6 +2,7 @@ import pandas as pd
 import pathlib
 import pytest
 from click.testing import CliRunner
+from collections import namedtuple
 
 import python.iadb.hotel.smith_travel_research.census.extract_str_census_data as census_loader
 
@@ -14,52 +15,68 @@ def s3_content_keys(output_folder, s3_connection, test_bucket_name):
     return done_keys
 
 
+ExpectedCensusData = namedtuple("ExpectedCensusData", ["base_file_name", "tab_name", "data"])
+
+
 @pytest.fixture
-def extracted_census_data(createdon_datetime):
-    extracted = {}
+def base_file_names():
+    base_file_names = [
+        "Pipeline_Existing_UnderRenovation_Database_US_August_2020",
+        "Pipeline_Existing_UnderRenovation_Database_CAN_September_2020",
+    ]
+    return base_file_names
 
-    existing_hotels_csv_file = (
-        RESOURCES_DIRECTORY
-        / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_existing.csv"
-    )
-    extracted["Existing"] = pd.read_csv(
-        existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
-    )
 
-    existing_hotels_csv_file = (
-        RESOURCES_DIRECTORY
-        / "Pipeline_Existing_UnderRenovation_Database_US_August_2020_pipeline.csv"
-    )
-    extracted["Pipeline"] = pd.read_csv(
-        existing_hotels_csv_file, parse_dates=["report_date", "createdon"]
-    )
+@pytest.fixture
+def extracted_census_data(createdon_datetime, base_file_names):
+    expected_census_data = []
 
-    return extracted
+    for base_file_name in base_file_names:
+        for tab_name in ["Existing", "Pipeline"]:
+            existing_hotels_csv_file = (
+                RESOURCES_DIRECTORY / f"{base_file_name}_{tab_name.lower()}.csv"
+            )
+            data = pd.read_csv(
+                existing_hotels_csv_file,
+                parse_dates=["report_date", "createdon"],
+            )
+            expected = ExpectedCensusData(base_file_name, tab_name, data)
+            expected_census_data.append(expected)
+
+    return expected_census_data
 
 
 def test_end_to_end(
-    s3_connection, test_bucket_name, extracted_census_data, freezer, createdon_datetime
+    s3_connection,
+    test_bucket_name,
+    extracted_census_data,
+    freezer,
+    createdon_datetime,
+    base_file_names,
 ):
     freezer.move_to(createdon_datetime)
 
-    base_filename = "Pipeline_Existing_UnderRenovation_Database_US_August_2020"
-    raw_data_filename = f"{base_filename}.xlsx"
+    for base_file_name in base_file_names:
+        raw_data_file_name = f"{base_file_name}.xlsx"
 
-    census_file_path = RESOURCES_DIRECTORY / raw_data_filename
-    s3_key = f"{census_loader.NEW_FILE_S3_KEY_PREFIX}/{raw_data_filename}"
-    s3_connection.put_file_path_to_s3(str(census_file_path), bucket=test_bucket_name, key=s3_key)
+        census_file_path = RESOURCES_DIRECTORY / raw_data_file_name
+        s3_key = f"{census_loader.NEW_FILE_S3_KEY_PREFIX}/{raw_data_file_name}"
+        s3_connection.put_file_path_to_s3(
+            str(census_file_path), bucket=test_bucket_name, key=s3_key
+        )
 
     runner = CliRunner()
     result = runner.invoke(census_loader.main, catch_exceptions=False)
     assert result.exit_code == 0
 
-    for extracted_tab_name, expected_data in extracted_census_data.items():
-        output_filename = f"{base_filename}_{extracted_tab_name}.csv"
+    for expected_output in extracted_census_data:
+        raw_data_file_name = f"{expected_output.base_file_name}.xlsx"
+        output_file_name = f"{expected_output.base_file_name}_{expected_output.tab_name}.csv"
 
         assert_s3_data_file_has_expected_data(
-            s3_connection, test_bucket_name, output_filename, expected_data
+            s3_connection, test_bucket_name, output_file_name, expected_output.data
         )
-        assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_filename)
+        assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_file_name)
 
 
 def assert_s3_data_file_has_expected_data(

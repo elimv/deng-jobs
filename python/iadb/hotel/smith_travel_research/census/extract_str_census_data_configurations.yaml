@@ -208,7 +208,7 @@ configurations:
           data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
         - name: Number of Meeting Rooms
           output_name: number_of_meeting_rooms
-          data_type: { type: default_int, default_value: 0 }
+          data_type: float
         - name: Largest Meeting Room Sq Ft
           output_name: largest_meeting_room_sq_ft
           data_type: float

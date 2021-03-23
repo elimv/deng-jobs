@@ -8,7 +8,7 @@ from datetime import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from pathlib import Path
-from typing import List, Optional
+from typing import Iterable, List, Optional
 
 from python.iadb.hotel.smith_travel_research.census.configurations import (
     Column,
@@ -27,8 +27,6 @@ CONFIGURATION_PATH = Path(__file__).parent / "extract_str_census_data_configurat
 
 @click.command()
 def main():
-    filename = "Pipeline_Existing_UnderRenovation_Database_US_August_2020.xlsx"
-
     configuration_dict = load_configurations(configuration_path=CONFIGURATION_PATH)
     configurations = Configurations(**configuration_dict)
 
@@ -38,12 +36,17 @@ def main():
         done_prefix=DONE_FILE_S3_KEY_PREFIX,
         output_prefix=EXTRACTED_FILE_S3_KEY_PREFIX,
     )
+    for filename in manager.discover_new_files():
+        _extract_file(filename, manager, configurations)
+        manager.mark_file_as_done(filename)
+
+
+def _extract_file(file_name: str, manager: CensusManager, configurations: Configurations) -> None:
     for tab in configurations.tabs:
-        census_data = CensusData(file_name=filename, tab_name=tab.name, columns=tab.columns)
+        census_data = CensusData(file_name=file_name, tab_name=tab.name, columns=tab.columns)
         manager.read_from_s3(census_data)
         census_data.format_data()
         manager.write_to_s3(census_data)
-    manager.mark_file_as_done(filename)
 
 
 class CensusManager:
@@ -64,6 +67,12 @@ class CensusManager:
         self.output_prefix = output_prefix
 
         self._s3_hook = S3Hook()
+
+    def discover_new_files(self) -> Iterable[str]:
+        keys = self._s3_hook.list_keys(bucket_name=self.bucket_name, prefix=self.discovery_prefix)
+        for key in keys:
+            file_name = key.split("/")[-1]
+            yield file_name
 
     def read_from_s3(self, census_data: CensusData) -> None:
         buffer = io.BytesIO()
@@ -96,15 +105,26 @@ class CensusData:
         self._data: Optional[pd.DataFrame] = None
 
     def load_data_from_buffer(self, buffer: io.BytesIO):
-        usecols = [col.name for col in self.columns]
-        dtypes = {col.name: col.data_type.dtype for col in self.columns}
+        column_datatypes = {col.name: col.data_type.dtype for col in self.columns}
         dataframe = pd.read_excel(
-            buffer, sheet_name=self.tab_name, engine="openpyxl", dtype=dtypes, usecols=usecols
+            buffer, sheet_name=self.tab_name, engine="openpyxl", dtype=column_datatypes
         )
 
         for col in self.columns:
+            # Ensure all columns are present
+            if col.name not in dataframe.columns:
+                dataframe[col.name] = None
+            # Set data type if additional conversion is required
             if isinstance(col.data_type, ConvertibleColumnDataType):
                 dataframe[col.name] = col.data_type.convert_column(dataframe[col.name])
+
+        # Drop extra columns
+        column_names = [col.name for col in self.columns]
+        columns_to_drop = set(dataframe.columns).difference(column_names)
+        dataframe.drop(columns=columns_to_drop, inplace=True)
+
+        # Reorder columns
+        dataframe = dataframe[column_names]
 
         self._data = dataframe
 
@@ -116,7 +136,7 @@ class CensusData:
         extracted_data = extracted_data.rename(columns=name_mapping)
 
         extracted_data["status"] = self.tab_name
-        extracted_data["report_date"] = datetime(year=2020, month=8, day=1)
+        extracted_data["report_date"] = self.report_date
         extracted_data["createdon"] = datetime.utcnow()
         self._data = extracted_data
 
@@ -136,7 +156,7 @@ class CensusData:
     @property
     def report_date(self) -> datetime:
         month, year = self.base_file_name.split("_")[-2:]
-        report_date = datetime.strptime(f"{month}_{year}", "%Y_%m")
+        report_date = datetime.strptime(f"{month}_{year}", "%B_%Y")
         return report_date
 
     @property
