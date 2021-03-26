@@ -1,0 +1,261 @@
+from __future__ import annotations
+
+import io
+import logging
+import os
+import pandas as pd
+from botocore.credentials import ReadOnlyCredentials
+from datetime import datetime
+from dengbase.aws.aws_hook import AwsHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Iterable
+
+from python.iadb import utils
+from python.underwriting.forecasted_monthly_cashflows.google_sheets import (
+    GoogleSheets,
+    serial_number_format_to_datetime,
+)
+
+CASHFLOW_EXPORT_TAB = "Export | Monthly Cash Flows By Floor Plan"
+BASE_S3_KEY = "underwriting_models/results"
+
+UNDERWRITING_DEALS_SQL = """
+SELECT id AS pipedrive_deal_id
+     , city
+     , add_time
+     , building_address
+     , link_to_underwriting
+     , stage
+     , status
+     , num_units
+     , property_type
+     , latitude
+     , longitude
+FROM prod_repl.dragonfly_pipedrive.deals_view
+WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%'
+  AND add_time IS NOT NULL
+  AND status = 'won'
+ORDER BY add_time DESC
+"""
+
+CREATE_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
+(
+  pipedrive_deal_id NUMBER(38, 0),
+  floorplan NUMBER(38, 0),
+  bedroom_count NUMBER(38, 0),
+  kitchen_type VARCHAR(32),
+  sleep_count NUMBER(38, 0),
+  total_units NUMBER(38, 0),
+  surface_area_sqft FLOAT,
+  month_number NUMBER(38, 0),
+  month_start_date DATE,
+  building_stabilized_2019_revpar_static FLOAT,
+  covid_seasonalized_recovery_revpar_index FLOAT,
+  scenario_revpar_index FLOAT,
+  inflation_index FLOAT,
+  ramp_revpar_index FLOAT,
+  building_seasonalized_revpar FLOAT,
+  seasonalized_occupancy FLOAT,
+  seasonalized_adr FLOAT,
+  bookable_days NUMBER(38, 0),
+  length_of_stay NUMBER(38, 0),
+  booked_days NUMBER(38, 0),
+  total_checkouts NUMBER(38, 0),
+  revenue FLOAT,
+  currency_symbol VARCHAR(8),
+  currency_code VARCHAR(8),
+  extracted_datetime DATETIME
+)
+"""
+
+logger.setLevel(logging.INFO)
+
+
+def get_aws_credentials() -> ReadOnlyCredentials:
+    aws_hook = AwsHook()
+    aws_credentials = aws_hook.get_credentials(region_name="us-east-1")
+    return aws_credentials
+
+
+class HasNoCashflowsExportTab(Exception):
+    pass
+
+
+class MonthlyCashflows:
+    def __init__(self, pipedrive_deal_id: int, cashflow_df: pd.DataFrame):
+        self.pipedrive_deal_id = pipedrive_deal_id
+        self.extracted_datetime = datetime.now()
+
+        self._cashflow_df = self._add_metadata_columns_to_dataframe(cashflow_df)
+
+    @classmethod
+    def from_google_sheet(cls, pipedrive_deal_id: int, url: str) -> MonthlyCashflows:
+        google_sheets = GoogleSheets()
+        df = google_sheets.read_sheet_as_dataframe(
+            spreadsheet_url=url, worksheet_tab_name=CASHFLOW_EXPORT_TAB
+        )
+
+        df = cls._clean_google_sheets_dataframe(df)
+
+        return MonthlyCashflows(pipedrive_deal_id=pipedrive_deal_id, cashflow_df=df)
+
+    @staticmethod
+    def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+        cleaned_df = df.copy(deep=True)
+        clean_column_name_mapping = {
+            col: col.strip().replace("\n", " ") for col in cleaned_df.columns
+        }
+        cleaned_df.rename(columns=clean_column_name_mapping, inplace=True)
+
+        cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
+        cleaned_df.dropna(axis="index", subset=["Date"], inplace=True)
+
+        cleaned_df["Date"] = serial_number_format_to_datetime(cleaned_df["Date"].astype("float"))
+        return cleaned_df
+
+    def to_csv(self) -> str:
+        csv = self._cashflow_df.to_csv(index=False)
+        return csv
+
+    def _add_metadata_columns_to_dataframe(self, df: pd.DataFrame) -> pd.DataFrame:
+        updated_df = df.copy(deep=True)
+
+        # Add extra columns
+        updated_df["pipedrive_deal_id"] = self.pipedrive_deal_id
+        updated_df["extracted_datetime"] = self.extracted_datetime
+
+        # Place new columns in expected places
+        updated_df = updated_df[
+            ["pipedrive_deal_id"] + df.columns.tolist() + ["extracted_datetime"]
+        ]
+        return updated_df
+
+
+class Deal:
+    def __init__(self, pipedrive_deal_id: int, url: str):
+        self.pipedrive_deal_id = pipedrive_deal_id
+        self.url = url
+        self._monthly_cashflows = MonthlyCashflows.from_google_sheet(
+            pipedrive_deal_id=self.pipedrive_deal_id, url=url
+        )
+
+    def __repr__(self):
+        return f"Deal(pipedrive_deal_id={self.pipedrive_deal_id}, url={self.url})"
+
+    @property
+    def s3_bucket(self) -> str:
+        return os.environ["S3_BUCKET"]
+
+    @property
+    def s3_key(self) -> str:
+        extracted_datetime = self.extracted_datetime.isoformat()
+        base_key = f"{BASE_S3_KEY}/pipedrive-deal-id_{self.pipedrive_deal_id}"
+        file_name = (
+            f"monthly_cashflows_by_floorplan_{self.pipedrive_deal_id}_{extracted_datetime}.csv"
+        )
+        s3_key = f"{base_key}/{file_name}"
+        return s3_key
+
+    def to_buffer(self) -> io.BytesIO:
+        logger.info("Writing monthly cashflows by floorplan to CSV")
+        buffer = io.BytesIO()
+
+        comment = "\n".join(self.comment_lines) + "\n"
+        buffer.write(comment.encode("utf-8"))
+        buffer.write(self._monthly_cashflows.to_csv().encode("utf-8"))
+
+        buffer.seek(0)
+        return buffer
+
+    @property
+    def extracted_datetime(self) -> datetime:
+        return self._monthly_cashflows.extracted_datetime
+
+    @property
+    def comment_lines(self):
+        comment_lines = [
+            "# Extracted monthly cashflows by floor plan from Underwriting model",
+            f"# Google Sheets URL: {self.url}",
+            f"# Pipedrive Deal ID: {self.pipedrive_deal_id}",
+            f"# Extracted datetime: {self.extracted_datetime.isoformat()}",
+        ]
+        return comment_lines
+
+    def save_cashflows_csv_to_s3(self):
+        buffer = self.to_buffer()
+
+        s3_hook = S3Hook()
+        logger.info(f"Loading CSV to S3 (bucket={self.s3_bucket}, key={self.s3_key})")
+        s3_hook.load_file_obj(buffer, bucket_name=self.s3_bucket, key=self.s3_key)
+
+    def load_cashflows_to_snowflake(self, sonder_snowflake: SonderSnowflake, table_schema):
+        logger.info(f"Loading monthly cashflow data from S3 to Snowflake ({table_schema}")
+
+        additional_file_format = (
+            f"SKIP_HEADER={len(self.comment_lines)+1} "
+            "TRIM_SPACE=TRUE "
+            "FIELD_OPTIONALLY_ENCLOSED_BY='\\042'"
+        )
+
+        aws_credentials = get_aws_credentials()
+        sonder_snowflake.load_csv_from_s3(
+            table_schema=table_schema,
+            s3_bucket=self.s3_bucket,
+            s3_key=self.s3_key,
+            aws_key_id=aws_credentials.access_key,
+            aws_secret_key=aws_credentials.secret_key,
+            aws_session_token=aws_credentials.token,
+            addl_file_format=additional_file_format,
+        )
+
+
+def create_table(sonder_snowflake: SonderSnowflake, table_schema):
+    full_table_name = (
+        f"{table_schema['database']}.{table_schema['schema']}.{table_schema['tablename']}"
+    )
+    sonder_snowflake.execute(CREATE_TABLE_SQL, full_table_name)
+
+
+def main():
+    sonder_snowflake = utils.get_sonder_snowflake_connection()
+
+    table_schema = {
+        "database": os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        "schema": "IA_FORECASTING",
+        "tablename": "FORECASTED_MONTHLY_CASHFLOWS_BY_FLOORPLAN",
+    }
+
+    create_table(sonder_snowflake, table_schema=table_schema)
+    underwriting_deals = get_underwriting_urls_from_snowflake(sonder_snowflake)
+    for deal in underwriting_deals:
+        deal.save_cashflows_csv_to_s3()
+        deal.load_cashflows_to_snowflake(sonder_snowflake, table_schema=table_schema)
+
+
+def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> Iterable[Deal]:
+    rows = sonder_snowflake.ret_query(UNDERWRITING_DEALS_SQL)
+
+    for row in rows:
+        # Convert keys to lowercase
+        deal_info = {key.lower(): value for key, value in row.items()}
+
+        logger.info(f"Working on Pipedrive deal: ID={deal_info['pipedrive_deal_id']}")
+        try:
+            deal = Deal(
+                pipedrive_deal_id=deal_info["pipedrive_deal_id"],
+                url=deal_info["link_to_underwriting"],
+            )
+        except HasNoCashflowsExportTab:
+            logger.warning(
+                f"The Underwriting model {deal_info['url']} doesn't have a tab named "
+                f"{CASHFLOW_EXPORT_TAB}. Skipping..."
+            )
+        else:
+            yield deal
+
+
+if __name__ == "__main__":
+    main()
