@@ -37,12 +37,14 @@ def main():
         output_prefix=EXTRACTED_FILE_S3_KEY_PREFIX,
     )
     for filename in manager.discover_new_files():
+        logger.info(f"Working on {filename}")
         _extract_file(filename, manager, configurations)
         manager.mark_file_as_done(filename)
 
 
 def _extract_file(file_name: str, manager: CensusManager, configurations: Configurations) -> None:
     for tab in configurations.tabs:
+        logger.info(f"Extracting tab '{tab.name}'")
         census_data = CensusData(file_name=file_name, tab_name=tab.name, columns=tab.columns)
         manager.read_from_s3(census_data)
         census_data.format_data()
@@ -69,6 +71,10 @@ class CensusManager:
         self._s3_hook = S3Hook()
 
     def discover_new_files(self) -> Iterable[str]:
+        logger.info(
+            f"Searching for new census file to load "
+            f"(s3://{self.bucket_name}/{self.discovery_prefix})"
+        )
         keys = self._s3_hook.list_keys(bucket_name=self.bucket_name, prefix=self.discovery_prefix)
         for key in keys:
             file_name = key.split("/")[-1]
@@ -162,3 +168,7 @@ class CensusData:
     @property
     def output_file_name(self) -> str:
         return f"{self.base_file_name}_{self.tab_name}.csv"
+
+
+if __name__ == "__main__":
+    main()
