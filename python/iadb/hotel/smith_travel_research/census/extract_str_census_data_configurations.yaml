@@ -4,7 +4,7 @@ configurations:
       columns:
         - name: STR Number
           output_name: hotel_id
-          data_type: int
+          data_type: identifier
         - name: Hotel Name
           output_name: hotel_name
         - name: Address 1
@@ -30,7 +30,7 @@ configurations:
           output_name: original_affiliation
         - name: Rooms
           output_name: rooms
-          data_type: int
+          data_type: number
         - name: Chain Scale
           output_name: chain_scale
         - name: Class
@@ -39,7 +39,7 @@ configurations:
           output_name: affiliation
         - name: Floors
           output_name: floors
-          data_type: int
+          data_type: number
         - name: Indoor Corridors (Y/N)
           output_name: has_indoor_corridors
           data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
@@ -58,10 +58,10 @@ configurations:
           data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
         - name: Largest Meeting Space
           output_name: largest_meeting_space
-          data_type: float
+          data_type: number
         - name: Total Meeting Space
           output_name: total_meeting_space
-          data_type: float
+          data_type: number
         - name: Resort (Y/N)
           output_name: is_resort
           data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
@@ -87,22 +87,22 @@ configurations:
           output_name: price
         - name: Single Low Rate
           output_name: single_low_rate
-          data_type: float
+          data_type: number
         - name: Single High Rate
           output_name: single_high_rate
-          data_type: float
+          data_type: number
         - name: Double Low Rate
           output_name: double_low_rate
-          data_type: float
+          data_type: number
         - name: Double High Rate
           output_name: double_high_rate
-          data_type: float
+          data_type: number
         - name: Suite Low Rate
           output_name: suite_low_rate
-          data_type: float
+          data_type: number
         - name: Suite High Rate
           output_name: suite_high_rate
-          data_type: float
+          data_type: number
         - name: Operation
           output_name: operation
         - name: Parent Company
@@ -124,15 +124,15 @@ configurations:
           output_name: owner_company_name
         - name: Latitude
           output_name: latitude
-          data_type: float
+          data_type: number
         - name: Longitude
           output_name: longitude
-          data_type: float
+          data_type: number
     - name: Pipeline
       columns:
         - name: Project ID
           output_name: project_id
-          data_type: int
+          data_type: identifier
         - name: Project Name
           output_name: project_name
         - name: Address
@@ -151,7 +151,7 @@ configurations:
           output_name: tract
         - name: Room Count
           output_name: rooms
-          data_type: int
+          data_type: number
         - name: Projected Opening Date
           output_name: projected_opening_date
           data_type: { type: datetime, format: "%m/%d/%Y" }
@@ -208,19 +208,19 @@ configurations:
           data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
         - name: Number of Meeting Rooms
           output_name: number_of_meeting_rooms
-          data_type: float
+          data_type: number
         - name: Largest Meeting Room Sq Ft
           output_name: largest_meeting_room_sq_ft
-          data_type: float
+          data_type: number
         - name: Total Meeting Space Sq Ft
           output_name: total_meeting_space_sq_ft
-          data_type: float
+          data_type: number
         - name: Project Area (1000 sq. ft)
           output_name: project_area_in_1000sq_ft
-          data_type: float
+          data_type: number
         - name: Project Value (millions$)
           output_name: project_value_in_million_dollars
-          data_type: float
+          data_type: number
         - name: MSA Name
           output_name: metropolitan_statistical_area
         - name: Data Source
@@ -230,7 +230,7 @@ configurations:
           data_type: { type: datetime, format: "%m/%d/%Y" }
         - name: Latitude
           output_name: latitude
-          data_type: float
+          data_type: number
         - name: Longitude
           output_name: longitude
-          data_type: float
+          data_type: number

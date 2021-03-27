@@ -4,15 +4,17 @@ import pandas as pd
 from pydantic.main import BaseModel
 from typing import List, Union
 
+DTYPES = {"identifier": "int", "number": "float", "str": "str"}
+
 
 class DataTypeEnum(enum.Enum):
-    float = "float"
+    number = "number"
     str = "str"
-    int = "int"
+    identifier = "identifier"
 
     @property
     def dtype(self):
-        return self.value
+        return DTYPES[self.value]
 
 
 class ConvertibleColumnDataType(BaseModel, abc.ABC):
