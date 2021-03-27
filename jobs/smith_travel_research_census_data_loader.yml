@@ -1,0 +1,29 @@
+dag:
+  dag_args:
+    dag_name: smith_travel_research_census_data_loader
+    scheduler_interval: '0 12 * * 2' # run at noon UTC every Tuesday
+    description: "Load Smith Travel Research census data to Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - patrick.lazarus@sonder.com
+  tasks:
+    - task_name: extract_str_census_data
+      command: >
+        /bin/bash -c "python python/iadb/hotel/smith_travel_research/census/extract_str_census_data.py"
+  execution_order:
+    - extract_str_census_data
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
+    - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
+    - CONFIG_ENV: {{ env.config_env }}
+    - S3_BUCKET: {{ env.s3_bucket }}
