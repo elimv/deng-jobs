@@ -39,7 +39,6 @@ USING
     coalesce(tpr.TOTAL_TAX_AMOUNT,pr.TOTAL_TAX_AMOUNT) as TOTAL_TAX_AMOUNT,
     coalesce(tpr.RATE_PLAN_CODE,pr.RATE_PLAN_CODE) as RATE_PLAN_CODE,
     coalesce(tpr.PROMOTION_CODE,pr.PROMOTION_CODE) as PROMOTION_CODE,
-    coalesce(tpr.RECORD_END,pr.RECORD_END) as RECORD_END,
     coalesce(tpr.DW_INSERT_DT,to_date('{{ snapshot_date }}','YYYY-MM-DD')) as DW_INSERT_DT,
     coalesce(tpr.DW_UPDATE_DT,to_date('{{ snapshot_date }}','YYYY-MM-DD')) as DW_UPDATE_DT,
     case when tpr.PRIMARY_CONFIRMATION_NUMBER is null then 'A' else 'U' end as dw_action_code -- A: if the inquiry is new U: present earlier
@@ -110,7 +109,6 @@ WHEN NOT MATCHED THEN INSERT
       TOTAL_TAX_AMOUNT,
       RATE_PLAN_CODE,
       PROMOTION_CODE,
-      RECORD_END,
       DW_INSERT_DT,
       DW_UPDATE_DT,
       DW_ACTION_CODE
@@ -154,7 +152,6 @@ VALUES
       S.TOTAL_TAX_AMOUNT,
       S.RATE_PLAN_CODE,
       S.PROMOTION_CODE,
-      S.RECORD_END,
       to_date('{{ snapshot_date }}','YYYY-MM-DD'),
       to_date('{{ snapshot_date }}','YYYY-MM-DD'),
       S.DW_ACTION_CODE

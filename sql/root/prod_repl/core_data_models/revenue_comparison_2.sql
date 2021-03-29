@@ -55,7 +55,6 @@ receivable_line_items as
   JOIN prod_repl.flatbook_public.revenue_receivable_invoices rri ON i.id = rri.subject_id AND rri.subject_type = 'Inquiry'
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rri.ID = li.invoice_id AND li.invoice_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
-  WHERE i.booked_at IS NOT NULL
 ),
 
 receivable_credit_line_items as
@@ -71,7 +70,6 @@ receivable_credit_line_items as
   JOIN prod_repl.flatbook_public.revenue_credit_invoices rci ON rci.invoice_id = rri.id AND invoice_type = 'Revenue::ReceivableInvoice' AND (rri.state = 'paid' OR rri.state = 'scheduled')
   JOIN prod_repl.flatbook_public.revenue_line_items li ON rci.id = li.invoice_id AND li.invoice_type = 'Revenue::CreditInvoice'
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
-  WHERE i.booked_at IS NOT NULL
 ),
 
 all_line_items as
@@ -87,6 +85,8 @@ BEN as
   from all_line_items ali
   group by 1, 2, 3
 ),
+
+-- select * from BEN;
 
 ADDITIONAL_CHARGES as
 (
@@ -145,11 +145,8 @@ scheduled_payments as
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
   JOIN prod_repl.flatbook_public.revenue_payment_invoices rpi ON rri.ID = rpi.invoice_id AND rpi.invoice_type = 'Revenue::ReceivableInvoice'
   JOIN prod_repl.flatbook_public.revenue_payments rp ON rpi.payment_id = rp.ID AND rp.payment_type_id = 14 -- Scheduled (Not paid yet)
-  WHERE i.booked_at IS NOT NULL
   GROUP BY 1,2,3
 ),
-
---select * from scheduled_payments;
 
 total_scheduled_payments as
 (
@@ -157,8 +154,6 @@ total_scheduled_payments as
   FROM scheduled_payments
   GROUP BY 1,2
 )
-
---select * from total_scheduled_payments order by inquiry_id desc;
 
 select
     rc.inquiry_id,
@@ -174,8 +169,9 @@ select
 from MERGE rc
 left join prod_repl.flatbook_public.currency_exchange_rates fx on rc.booked_at::date = fx.date and rc.currency_code = fx.target and fx.base = 'USD'
 left join total_scheduled_payments tsp on tsp.inquiry_id = rc.inquiry_id
--- where rc.booked_at >= current_timestamp - interval '1 week'	group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
--- and rc.booked_at < current_timestamp - interval '24 hours' 
+-- where booked_at >= current_timestamp - interval '1 week'
+-- and booked_at < current_timestamp - interval '24 hours'
+-- and updated_at < current_timestamp - interval '24 hours'
 group by rc.inquiry_id, booked_at, updated_at, city, channel, ben_scheduled_total, currency, fx.rate
 -- having abs_diff_usd > 0.02
 order by abs_diff_usd desc

@@ -9,7 +9,7 @@ dag:
     retries: 1
   tasks:
     - task_name: sync
-      command: '/bin/bash -c "python -m python.summa.s3_sync"'
+      command: '/bin/bash -c "python -m python.eventing.s3_sync"'
   execution_order:
     - sync
   env:

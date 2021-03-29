@@ -160,7 +160,6 @@ SELECT DISTINCT
 ,'000000000000000' AS total_tax_amount
 ,'' AS  rate_plan_code
 ,'' AS  promotion_code
-,'||' AS  record_end
 --,to_date('{{ var("run_date") }}','YYYYMMDD') AS snapshot_date
 FROM inquiry_details f
 JOIN hotelnet_booking hnb ON hnb.inquiry_id = f.parent_inquiry_id

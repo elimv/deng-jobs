@@ -12,10 +12,25 @@ SELECT
     'ãáàâéèêíóõôçú','aaaaeeeiooocu')                                    as address_line_1,
     ''                                                                  as address_line_2,
     du.city                                                             as city_name,
-    case when lower(trim(city_name)) = 'london' then 'England'
+    case when lower(trim(city_name)) = 'boston' then 'MA'
+         when lower(trim(city_name)) = 'brussels' then 'Brussels'
+         when lower(trim(city_name)) = 'dublin' then 'Dublin'
+         when lower(trim(city_name)) = 'edinburgh' then 'Scotland'
+         when lower(trim(city_name)) = 'london' then 'England'
+         when lower(trim(city_name)) = 'los angeles' then 'CA'
+         when lower(trim(city_name)) = 'madrid' then 'Madrid'
          when lower(trim(city_name)) = 'montreal' then 'QC'
+         when lower(trim(city_name)) = 'new york city' then 'NY'
          when lower(trim(city_name)) = 'ottawa' then 'ON'
+         when lower(trim(city_name)) = 'paris' then 'IDF'
          when lower(trim(city_name)) = 'philadelphia' then 'PA'
+         when lower(trim(city_name)) = 'prague' then 'Prague'
+         when lower(trim(city_name)) = 'quebec city' then 'QC'
+         when lower(trim(city_name)) = 'reykjavik' then 'Capital Region'
+         when lower(trim(city_name)) = 'rome' then 'Lazio'
+         when lower(trim(city_name)) = 'strasbourg' then 'Alsace'
+         when lower(trim(city_name)) = 'tel aviv' then 'Tel Aviv District'
+         when lower(trim(city_name)) = 'vancouver' then 'BC'
          when lower(trim(city_name)) = 'washington d.c.' then 'DC'
          else u.state_code end                                          as state_code,
     case when lower(trim(city_name)) = 'london' then 'GB'
@@ -43,8 +58,7 @@ SELECT
     to_date('1999-12-31')                                               as exception_start_date,
     to_date('1999-12-31')                                               as exception_end_date,
     ''                                                                  as vat_invoice_flag,
-    ''                                                                  as funding_flag,
-    '||'                                                                as record_end
+    ''                                                                  as funding_flag
 FROM {{source('core_data_models', 'dim_unit')}} du
 LEFT JOIN {{ source('flatbook', 'units') }} u
     ON du.id = u.id and du.internal_ref = u.internal_ref and du.city_id = u.city_id

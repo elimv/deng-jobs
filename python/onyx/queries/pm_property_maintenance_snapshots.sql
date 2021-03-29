@@ -30,7 +30,6 @@ SELECT
   case when exception_start_date = to_date('1999-12-31') then null else exception_start_date end as exception_start_date,
   case when exception_end_date = to_date('1999-12-31') then null else exception_end_date end as exception_end_date,
   vat_invoice_flag,
-  funding_flag,
-  record_end
+  funding_flag
 FROM {{ dwh_db }}.ONYX_AUDIT.TRACKER_PM_PROPERTY_MAINTENANCE
 WHERE life_status <> 'dead'

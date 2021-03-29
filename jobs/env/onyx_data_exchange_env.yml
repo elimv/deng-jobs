@@ -13,6 +13,7 @@ staging:
     snowflake_secret_name: staging/snowflake/onyx
     s3_backup_bucket_name: sonder-datalake-staging
     expectation_priority: LOW
+    force: "--force"
 
 production:
     config_env: prod
@@ -28,3 +29,4 @@ production:
     snowflake_secret_name: prod/snowflake/onyx
     s3_backup_bucket_name: sonder-datalake-prod
     expectation_priority: HIGH
+    force: ""

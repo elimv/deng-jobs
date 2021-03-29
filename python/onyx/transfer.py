@@ -4,7 +4,7 @@ from tempfile import NamedTemporaryFile
 
 from python.onyx.batch import Batch
 from python.onyx.constants import DELIMITER
-from python.onyx.file_meta import FileMeta
+from python.onyx.file_meta import FileMeta, RecordType
 from python.onyx.utils import (
     get_s3_backup_bucket_name,
     get_sftp_secret_name,
@@ -80,22 +80,31 @@ class FileTransfer:
 
         shutil.move(src=f.name, dst=self.file_meta.local_file_path)
 
-    def write_csv_file_from_snowflake(self) -> None:
+    def write_record_type_from_snowflake(self, record_type: RecordType) -> None:
         snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
-        query = self.file_meta.get_retrival_sql()
-        query_parameters = self.file_meta.get_retrival_sql_parameters()
-        df = snowflake_hook.query_to_df(query=query, params=query_parameters)
 
+        query = record_type.retrival_query
+        query_parameters = self.file_meta.get_retrival_sql_parameters()
+
+        df = snowflake_hook.query_to_df(query=query, params=query_parameters)
         if len(df) > 0:
             df.to_csv(
                 path_or_buf=self.file_meta.local_file_path,
-                na_rep="NULL",  # as per interface specs,
+                mode="a",
+                na_rep="",  # as per interface specs,
                 index=False,
                 header=False,
                 sep=DELIMITER,
             )
         else:
-            raise ValueError("The snowflake retrival query returned zero rows")
+            raise ValueError(
+                "The snowflake retrival query returned zero rows"
+                f"for the record type {record_type.record_type}"
+            )
+
+    def write_csv_file_from_snowflake(self):
+        for record_type in self.file_meta.file_type.RECORD_TYPES:
+            self.write_record_type_from_snowflake(record_type=record_type)
 
     def push_to_sftp(self, force: bool = False) -> None:
         sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)

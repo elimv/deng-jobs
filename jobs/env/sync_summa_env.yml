@@ -1,10 +1,10 @@
 ---
 staging:
     config_env: dev
-    s3_target_uri: s3://sonder-datalake-staging/summa
+    s3_target_uri: s3://sonder-datalake-staging/summa/
     s3_source_uri: s3://summa-production-events-collect
 
 production:
     config_env: prod
-    s3_target_uri: s3://sonder-datalake-prod/summa
+    s3_target_uri: s3://sonder-datalake-prod/summa/
     s3_source_uri: s3://summa-production-events-collect

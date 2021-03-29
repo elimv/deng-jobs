@@ -1,6 +1,6 @@
 from dengbase.aws.s3_hook import S3Hook
 
-from python.summa.s3_sync import (
+from python.eventing.s3_sync import (
     get_new_s3_files_to_transfer,
     get_source_s3_uri,
     get_target_s3_uri,
@@ -28,7 +28,7 @@ def test_get_new_s3_files_to_transfer_only_returns_files_not_already_in_target(
     target_uri = get_target_s3_uri()
     source_uri = get_source_s3_uri()
     diff = get_new_s3_files_to_transfer(
-        s3_hook=s3_hook, source_s3_uri=source_uri, target_s3_uri=target_uri
+        s3_hook=s3_hook, source_parse_result=source_uri, target_parse_result=target_uri
     )
 
     assert sorted(diff) == ["C", "D", "E"]
@@ -55,7 +55,10 @@ def test_transfer_files(source_bucket, target_bucket, s3_client, tmp_path):
     new_files = ["A", "B"]
 
     transfer_files(
-        s3_hook=s3_hook, source_s3_uri=source_uri, target_s3_uri=target_uri, new_files=new_files
+        s3_hook=s3_hook,
+        source_parse_result=source_uri,
+        target_parse_result=target_uri,
+        new_files=new_files,
     )
 
     post_sync_target_contents = s3_client.list_objects_v2(Bucket="target-bucket")

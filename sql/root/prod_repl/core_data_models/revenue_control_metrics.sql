@@ -6,20 +6,38 @@
 }}
 
 
-WITH
+WITH scheduled_payments as
+  (select distinct
+   coalesce(fx.us_exchange_rate, 1.0) * rp.amount as amount_usd
+   ,rri.subject_id as inquiry_id
+   from prod_repl.flatbook_public.revenue_receivable_invoices rri
+ JOIN (select distinct invoice_id, payment_id from prod_repl.flatbook_public.revenue_payment_invoices where invoice_type = 'Revenue::ReceivableInvoice') rpi ON rri.ID = rpi.invoice_id
+ JOIN prod_repl.flatbook_public.revenue_payments rp ON rpi.payment_id = rp.ID AND rp.payment_type_id = 14
+ join PROD_REPL.CORE_DATA_MODELS.DIM_CURRENCY fx on rp.updated_at::date = fx.date and rp.currency= fx.currency_code
+  where rri.subject_type = 'Inquiry' AND rri.payment_plan_present = 1)
+  
 --Step 1: Identify Mismatches between BEN and NetSuite Invoices
-NS_Invoice as
+,NS_Invoice as (
+  select
+  rc.inquiry_id
+  ,booked_at
+  ,city
+  ,channel
+  ,sum(ben_total_usd-sp.amount_usd) as ben_total_usd
+  ,sum(ns_total_usd) as ns_total_usd
+  ,abs(sum(ben_total_usd-sp.amount_usd)-sum(ns_total_usd)) as abs_diff_usd
+  from
 (
-select
-    concat('https://admin.sonder.com/inquiries/',inquiry_id::integer) as BEN_URL, --1
-    inquiry_id,
+select 
+    concat('https://admin.sonder.com/inquiries/',rc.inquiry_id::integer) as BEN_URL, --1
+    rc.inquiry_id,
     booked_at, --2
     city, --3
     channel, --4
     coalesce(fx.us_exchange_rate, 1.0) * sum(rc.ben_total) as ben_total_usd,
     coalesce(fx.us_exchange_rate, 1.0) * sum(rc.ns_total) as ns_total_usd,
-    coalesce(fx.us_exchange_rate, 1.0) * abs(sum(rc.ns_total) - sum(rc.ben_total)) as abs_diff_usd
-   /* CASE
+    coalesce(fx.us_exchange_rate, 1.0) * abs(sum(rc.ns_total)) as abs_diff_usd
+  /*  CASE
         WHEN trim(relocated) = 'true' THEN true
         ELSE false
     END as relocated, --8
@@ -43,9 +61,11 @@ select
 
 from  PROD_REPL.CORE_DATA_MODELS.REVENUE_COMPARISON rc
 left join PROD_REPL.CORE_DATA_MODELS.DIM_CURRENCY fx on rc.booked_at::date = fx.date and rc.currency_code = fx.currency_code
---  where inquiry_id = 1064721
 group by 1, 2, 3, 4,5, fx.us_exchange_rate
-order by 2 desc),
+order by 2 desc) rc
+  left join scheduled_payments sp on rc.inquiry_id = sp.inquiry_id
+ -- where rc.inquiry_id =  1415449
+   group by 1,2,3,4),
 
 BEN as
 (SELECT
@@ -72,6 +92,17 @@ BEN_recognition as
  and item_type not ilike '%negative%'
  and i.check_in_dt < current_date -38
  group by 1
+),
+
+-- inquiries with no base fee
+paid_invoices_with_no_base_fee as
+(
+SELECT
+    inquiry_id,
+    sum(case when lower(trim(item_type)) = 'base fee' then 1 else 0 end) as base_fee_count
+FROM prod_repl.core_data_models.fact_revenue
+WHERE invoice_state = 'paid'
+GROUP BY 1
 ),
 
 -- Step 2: Identify Mismatches betwween NetSuite Invoices and NetSuite Journals for Revenue Recognition
@@ -326,7 +357,8 @@ select
     WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt <> fia.final_check_in_dt and rr.source_type = 'sonder' then '(C7) Inter-Stay Relocation Errors - Sonder Initiated'
     WHEN fia.inquiry_id <> fia.parent_inquiry_id and fia.check_in_dt <> fia.final_check_in_dt then '(C6) Inter-Stay Relocation Errors - Initiation UnKnown'
     WHEN mr.inquiry_id is not null then '(C1) Manual Bookings: Manual relocation'
-    WHEN a.auditable_id is not null then '(B1) Booking Manually set to "booked" '
+    WHEN a.auditable_id is not null and pibf.base_fee_count = 0 then '(B1a) No BaseFee Manually set to "booked" '
+    WHEN a.auditable_id is not null and pibf.base_fee_count <> 0 then '(B1) Booking Manually set to "booked" '
     WHEN nde.inquiry_id is not null then '(E2) Wrong Dates in NetSuite and Revenue Recognition for Incorrect Period'
     WHEN BM.source_inquiry_id is not null then '(E1) Date Alteration Not Processed Correctly'
     WHEN api.inquiry_id is not null then '(M2) NetSuite Integration Error'
@@ -362,6 +394,7 @@ select
     left join ns_date_errors nde on nde.inquiry_id = BEN.inquiry_id
     left join booking_without_initial_quote biq on biq.inquiry_id = BEN.inquiry_id
     left join manual_relos mr on mr.inquiry_id = BEN.inquiry_id
+    left join paid_invoices_with_no_base_fee pibf on pibf.inquiry_id = BEN.inquiry_id
       where FIA.table_source = 'inquiries'
       and abs(round(coalesce(NSI.ben_total_usd, BEN.BEN_Total_USD))) > .5
       and i.booked_at is not null

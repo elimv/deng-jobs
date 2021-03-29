@@ -2,6 +2,7 @@ import io
 import os
 import re
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.logger import logger
 from typing import List
 
 from python.iadb.utils import S3Location
@@ -32,9 +33,14 @@ class HotelDataStore:
         ]
 
         if not len(folder_keys):
-            raise FileNotFoundError("Could not find any hotel data reports!")
+            raise FileNotFoundError(
+                f"Could not find any hotel data reports with names in "
+                f"'{self.base_s3_key}/raw_data/'! Looked for date-specific "
+                f"sub-folders (format YYYY-MM) with files in {file_names!r}"
+            )
 
         most_recent_upload_folder = max(folder_keys)
+        locations = []
         for file_name in file_names:
             key = os.path.join(most_recent_upload_folder, file_name)
             if key not in s3_keys:
@@ -42,7 +48,8 @@ class HotelDataStore:
                 raise FileNotFoundError(
                     f"Most recent data upload '{folder_name}' is missing file '{file_name}'!"
                 )
-        return [
-            S3Location(bucket=self.s3_bucket, key=os.path.join(most_recent_upload_folder, fn))
-            for fn in file_names
-        ]
+            location = S3Location(bucket=self.s3_bucket, key=key)
+            locations.append(location)
+
+        logger.info(f"Found latest s3 upload {[str(loc) for loc in locations]}")
+        return locations

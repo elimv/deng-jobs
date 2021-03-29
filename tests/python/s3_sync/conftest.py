@@ -3,7 +3,7 @@ import os
 import pytest
 from moto import mock_s3
 
-TARGET_S3_URI = "s3://target-bucket/summa"
+TARGET_S3_URI = "s3://target-bucket/summa/"
 SOURCE_S3_URI = "s3://source-bucket"
 
 

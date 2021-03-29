@@ -1,11 +1,11 @@
 import click
 from dateutil import parser
 
-from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta
+from python.onyx.file_meta import FileType, InboundFileMeta, OutboundFileMeta
 from python.onyx.transfer import FileTransfer
 
 VALID_WORK_LOADS = ["push", "pull"]
-VALID_FILE_TYPES = ["PR", "PA", "PM", "PP"]
+VALID_FILE_TYPES = ["PR", "PM"]
 
 
 @click.command()
@@ -25,12 +25,14 @@ def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
     except parser.ParserError:
         raise ValueError(f"{date} is not a valid date")
 
+    file_type_kls = FileType.from_file_type(file_type=file_type)
+
     if workload_type == "push":
-        inbound_file_meta = InboundFileMeta(file_type=file_type, dt=parsed_date)
+        inbound_file_meta = InboundFileMeta(file_type=file_type_kls, dt=parsed_date)
         file_transfer = FileTransfer(file_meta=inbound_file_meta)
         file_transfer.push(force=force)
     else:
-        outbound_file_meta = OutboundFileMeta(file_type=file_type, dt=parsed_date)
+        outbound_file_meta = OutboundFileMeta(file_type=file_type_kls, dt=parsed_date)
         file_transfer = FileTransfer(file_meta=outbound_file_meta)
         file_transfer.pull(force=force)
 

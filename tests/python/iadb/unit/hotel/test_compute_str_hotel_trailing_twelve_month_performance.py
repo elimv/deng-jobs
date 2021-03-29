@@ -121,7 +121,7 @@ def test_str_hotel_data_from_data_store_raises_if_no_reports_found(s3_connection
     data_store = python.iadb.hotel.data_providers.data_store.HotelDataStore(
         base_s3_key=Constants.str_hotel_performance_base_s3_key
     )
-    with pytest.raises(FileNotFoundError, match="Could not find any hotel data reports!"):
+    with pytest.raises(FileNotFoundError, match="^Could not find any hotel data reports.*"):
         construct_compset_data(
             provider=HotelDataProvider.SMITH_TRAVEL_RESEARCH, data_source=data_store
         )

@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from textwrap import dedent
 
-from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta
+from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta, PRFileType, RecordType
 
 RESOURCES_DIRECTORY = Path(__file__).parent / "resources"
 
@@ -14,13 +14,23 @@ def dt():
 
 
 @pytest.fixture
-def inbound_file_meta(dt):
-    return InboundFileMeta(file_type="PR", dt=dt)
+def pr_file_type():
+    return PRFileType()
 
 
 @pytest.fixture
-def outbound_file_meta(dt):
-    return OutboundFileMeta(file_type="PR", dt=dt)
+def pm_record_type():
+    return RecordType("PM")
+
+
+@pytest.fixture
+def inbound_file_meta(dt, pr_file_type):
+    return InboundFileMeta(file_type=pr_file_type, dt=dt)
+
+
+@pytest.fixture
+def outbound_file_meta(dt, pr_file_type):
+    return OutboundFileMeta(file_type=pr_file_type, dt=dt)
 
 
 @pytest.fixture

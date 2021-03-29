@@ -18,13 +18,9 @@ dag:
       - sharat.jenigiri@sonder.com
   tasks:
     - task_name: push_pr_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }}"'
-    - task_name: push_pa_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PA --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }} {{ env.force }}"'
     - task_name: push_pm_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }}"'
-    - task_name: push_pp_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PP --date={{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }} {{ env.force }}"'
     - task_name: onyx_pm_report
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pr_report
@@ -859,13 +855,13 @@ dag:
     - dq_pr_required_field_check >> push_pr_records
     - dq_pa_pr_payment_record_number_match >> push_pr_records
     - dq_pr_pm_property_id_match >> push_pm_records
-    - dq_pa_required_field_check >> push_pa_records
-    - dq_pa_required_agency_state_code >> push_pa_records
-    - dq_pa_required_agency_postal_code >> push_pa_records
-    - dq_pa_unique_payment_record_number >> push_pa_records
-    - dq_pa_required_agency_country_code >> push_pa_records
-    - dq_pa_pr_payment_record_number_match >> push_pa_records
-    - dq_pr_pp_payment_record_number_match >> push_pp_records
+    - dq_pa_required_field_check >> push_pr_records
+    - dq_pa_required_agency_state_code >> push_pr_records
+    - dq_pa_required_agency_postal_code >> push_pr_records
+    - dq_pa_unique_payment_record_number >> push_pr_records
+    - dq_pa_required_agency_country_code >> push_pr_records
+    - dq_pa_pr_payment_record_number_match >> push_pr_records
+    - dq_pr_pp_payment_record_number_match >> push_pr_records
     - dq_pr_pm_property_id_match >> onyx_gds_comm_load
     - dq_pr_unique_payment_record_number >> onyx_gds_comm_load
     - dq_pr_pp_payment_record_number_match >> onyx_gds_comm_load

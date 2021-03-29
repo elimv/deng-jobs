@@ -16,6 +16,9 @@ class S3Location(NamedTuple):
     bucket: str
     key: str
 
+    def __str__(self):
+        return f"s3://{self.bucket}/{self.key}"
+
 
 def pull_from_s3(source: S3Location, **kwargs) -> pd.DataFrame:
     buffer = buffer_from_s3(source)

@@ -35,6 +35,7 @@ def compute_hotel_performance(
 
     all_hotels = []
     for hotel in hotel_data.hotels():
+        logger.info(f"Computing performance for hotel {hotel.id} in {hotel.city}")
         try:
             seasonality_index_by_month = select_seasonality_indices(
                 all_seasonality_indices,

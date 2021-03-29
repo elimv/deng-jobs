@@ -1,6 +1,7 @@
 import abc
 import io
 import pandas as pd
+from dengbase.logger import logger
 from pathlib import Path
 from typing import Iterator, List, Union
 
@@ -20,12 +21,14 @@ class HotelCompsetData(abc.ABC):
     @classmethod
     def from_data_store(cls, data_store: HotelDataStore) -> "HotelCompsetData":
         s3_keys = data_store.latest_s3_upload_keys(cls.file_names)
+        logger.info(f"Reading hotel compset data from S3: {[str(loc) for loc in s3_keys]}")
         buffers = [data_store.read_from_s3(key) for key in s3_keys]
         return cls._from_files(buffers)
 
     @classmethod
     def from_local_directory(cls, path: Union[str, Path]) -> "HotelCompsetData":
         files = [Path(path) / filename for filename in cls.file_names]
+        logger.info(f"Reading hotel compset data from local files: {files!r}")
         return cls._from_files(files)
 
     def hotels(self) -> Iterator[Lodging]:
@@ -37,6 +40,7 @@ class HotelCompsetData(abc.ABC):
             by=["compset_id", "hotel_id"]
         ):
             city = str(get_first_non_null_value(hotel_df, "city"))
+
             hotel = Lodging(id=str(hotel_id), city=city, performance=hotel_df)
             yield hotel
 

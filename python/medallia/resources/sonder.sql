@@ -1,46 +1,65 @@
-with building_name AS (
-  SELECT
-  u.building_id
-    , booking_com_ad_name as ad_name
-    FROM core_data_models.dim_unit u
-      left join flatbook.units u2 on u2.id = u.id
-      WHERE (booking_com_ad_name is not null and booking_com_ad_name <> '')
-      AND u.bookable_at <= current_date
-      and approx_dead_date > current_date
+WITH building_ad_name AS (
+  WITH title_listing AS (
+    SELECT regexp_replace(NAME, '\\D') AS listing_id, 
+      content AS title_name, 
+      NAME 
+    FROM otautomate_public.templates
+    WHERE NAME like '%title%'
+  ) 
+
+  SELECT 
+    DISTINCT building_id, 
+    max( CASE WHEN TYPE ilike '%booking%' THEN tl.title_name END) AS ad_name 
+  FROM 
+    otautomate_public.listings 
+    LEFT JOIN otautomate_public.collections_listings cl ON cl.listing_id = listings.id 
+    LEFT JOIN otautomate_public.collections ON collections.id = cl.collection_id 
+    LEFT JOIN otautomate_public.representations r ON r.collection_id = collections.id 
+    LEFT JOIN otautomate_public.listables ON listables.id = r.listable_id 
+    LEFT JOIN title_listing tl ON tl.listing_id = listings.id 
+  WHERE 
+    listings.active = 'TRUE' 
+    AND collections.active = 'TRUE' 
+    AND listables.active = 'TRUE'
+    AND listings._FIVETRAN_DELETED is null 
+    AND cl._FIVETRAN_DELETED is null 
+    AND collections._FIVETRAN_DELETED is null 
+    AND listables._FIVETRAN_DELETED is null 
+  GROUP BY 1
 )
 
-SELECT distinct
-    u.building_id
-  , u.building_ref
-  , bn.ad_name
-  , u.STREET_ADDRESS||', '||u.city||', '||country_name||', '||u.postal_code as bldg_address
-  , count(case when u.bookable_at <= current_date and approx_dead_date > current_date then 1 end) as live_units
-  , 'live' as BUILDING_LIFE_STATUS
-  , u.city as city
-  , m.region as region
-  , m.territory as territory
-  , m.general_manager as general_manager
-  , case when u.hotel_product then 'hotel' else 'mf' end as product_type
-  , date_trunc('quarter',min(u.bookable_at))::date as launch_quarter
-  , null as trip_advisor_link
-FROM core_data_models.dim_unit u
-  left join flatbook.units u2 on u2.id = u.id
-  left join building_name bn on bn.building_id = u.building_id
-  left join dwh.gsheet.city_region_gm_mapping m on m.city_id = u.city_id
-  left join flatbook.buildings b on b.id = u.building_id
-WHERE true
-    AND approx_dead_date > current_date
-    and u.bookable_at <= current_date
-GROUP BY
-  u.building_ref,
-  u.building_id,
-  bn.ad_name,
-  bldg_address,
-  region,
-  u.city,
-  territory,
-  general_manager,
-  product_type,
-  b.street_address
-ORDER BY 1 asc
-
+  SELECT 
+    DISTINCT u.building_id, 
+    u.building_ref, 
+    ba.ad_name, 
+    concat(u.STREET_ADDRESS, ', ', u.city, ', ', u.country_name, ', ', u.postal_code) AS bldg_address, 
+    count(DISTINCT internal_ref) AS live_units, 
+    'live' AS BUILDING_LIFE_STATUS, 
+    u.city AS city, 
+    m.region AS region, 
+    m.territory AS territory, 
+    m.general_manager AS general_manager, 
+    CASE WHEN u.hotel_product THEN 'hotel' ELSE 'mf' END AS product_type, 
+    date_trunc('quarter', min(u.bookable_at))::date AS launch_quarter, 
+    REVIEWS_URL AS trip_advisor_link 
+  FROM 
+    core_data_models.dim_unit u 
+    LEFT JOIN dwh.gsheet.city_region_gm_mapping m ON m.city_id = u.city_id 
+    LEFT JOIN dwh.gsheet.TRIPADVISOR_LISTING tal ON tal.building_id = u.building_id 
+    LEFT JOIN building_ad_name ba ON ba.building_id = u.building_id 
+  WHERE 
+    TRUE 
+    AND approx_dead_date > CURRENT_DATE 
+    AND u.bookable_at <= CURRENT_DATE 
+  GROUP BY 
+    u.building_ref, 
+    u.building_id, 
+    ba.ad_name, 
+    bldg_address, 
+    region, 
+    u.city, 
+    territory, 
+    general_manager, 
+    product_type, 
+    trip_advisor_link 
+  ORDER BY 1 ASC

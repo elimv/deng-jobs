@@ -32,7 +32,6 @@ USING
     coalesce(tpm.exception_end_date, src.exception_end_date)            as exception_end_date,
     coalesce(tpm.vat_invoice_flag, src.vat_invoice_flag)                as vat_invoice_flag,
     coalesce(tpm.funding_flag, src.funding_flag)                        as funding_flag,
-    coalesce(tpm.record_end, src.record_end)                            as record_end,
     coalesce(tpm.life_status, src.life_status)                          as life_status,
     coalesce(tpm.dw_insert_dt, to_date('{{ snapshot_date }}','YYYY-MM-DD')) as dw_insert_dt,
     coalesce(tpm.dw_update_dt, to_date('{{ snapshot_date }}','YYYY-MM-DD')) as dw_update_dt,
@@ -74,7 +73,6 @@ USING
       and tpm.exception_end_date = src.exception_end_date
       and tpm.vat_invoice_flag = src.vat_invoice_flag
       and tpm.funding_flag = src.funding_flag
-      and tpm.record_end = src.record_end
 ) s ON t.record_type = s.record_type
     and t.brand_code = s.brand_code
     and t.property_id = s.property_id
@@ -104,7 +102,6 @@ USING
     and t.exception_end_date = s.exception_end_date
     and t.vat_invoice_flag = s.vat_invoice_flag
     and t.funding_flag = s.funding_flag
-    and t.record_end = s.record_end
 WHEN MATCHED THEN UPDATE
 SET t.life_status = s.life_status,
     t.dw_insert_dt = s.dw_insert_dt,
@@ -142,7 +139,6 @@ WHEN NOT MATCHED THEN INSERT
     exception_end_date,
     vat_invoice_flag,
     funding_flag,
-    record_end,
     life_status,
     dw_insert_dt,
     dw_update_dt,
@@ -180,7 +176,6 @@ VALUES
     s.exception_end_date,
     s.vat_invoice_flag,
     s.funding_flag,
-    s.record_end,
     s.life_status,
     to_date('{{ snapshot_date }}','YYYY-MM-DD'),
     to_date('{{ snapshot_date }}','YYYY-MM-DD'),
