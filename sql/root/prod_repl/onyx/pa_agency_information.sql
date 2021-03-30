@@ -20,7 +20,7 @@ SELECT DISTINCT
    Coalesce(replace(CHANNEL_BOOKING_DETAILS:travel_agency.country, '"'), 'FR') AS Agency_Country_Code,
    Coalesce(replace(CHANNEL_BOOKING_DETAILS:travel_agency.postcode, '"'), '') AS Agency_Postal_Code,
    Coalesce(regexp_replace(CHANNEL_BOOKING_DETAILS:travel_agency.phone, '\\D'),'') AS Agency_Phone_Number,
-   'USD' as Agency_Payment_Currency
+   'USD' as Agency_Payment_Currency,
    --Coalesce(pr.transaction_currency_code, 'USD') AS Agency_Payment_Currency,
    to_date('{{ var("run_date") }}', 'YYYYMMDD') AS SNAPSHOT_DATE 
 FROM
