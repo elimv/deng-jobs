@@ -16,8 +16,11 @@ dag:
     - task_name: extract_str_census_data
       command: >
         /bin/bash -c "python python/iadb/hotel/smith_travel_research/census/extract_str_census_data.py"
+    - task_name: load_str_census_data
+      command: >
+        /bin/bash -c "python python/iadb/hotel/smith_travel_research/census/load_str_census_data.py"
   execution_order:
-    - extract_str_census_data
+    - extract_str_census_data >> load_str_census_data
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
