@@ -68,9 +68,9 @@ class FileTransfer:
                     f.write("\n")
                 elif _record.startswith("BT") and file_trailer is not None:
                     pass
-                elif _record.endswith("||"):
-                    f.write(_record)
-                    f.write("\n")
+                #                elif _record.endswith("||"):
+                #                    f.write(_record)
+                #                   f.write("\n")
                 else:
                     f.write(f"{_record}||")
                     f.write("\n")
@@ -103,6 +103,9 @@ class FileTransfer:
             )
 
     def write_csv_file_from_snowflake(self):
+        # as pandas writes to the file in append mode, we remove the file if it exists
+        self.file_meta.local_file_path.unlink(missing_ok=True)
+
         for record_type in self.file_meta.file_type.RECORD_TYPES:
             self.write_record_type_from_snowflake(record_type=record_type)
 
