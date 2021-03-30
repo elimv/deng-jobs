@@ -1,5 +1,6 @@
 import shutil
 from dengbase.aws.s3_hook import S3Hook
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from python.onyx.batch import Batch
@@ -104,7 +105,7 @@ class FileTransfer:
 
     def write_csv_file_from_snowflake(self):
         # as pandas writes to the file in append mode, we remove the file if it exists
-        self.file_meta.local_file_path.unlink(missing_ok=True)
+        Path(self.file_meta.local_file_path).unlink(missing_ok=True)
 
         for record_type in self.file_meta.file_type.RECORD_TYPES:
             self.write_record_type_from_snowflake(record_type=record_type)
