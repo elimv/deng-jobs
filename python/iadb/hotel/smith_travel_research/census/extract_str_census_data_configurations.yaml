@@ -1,4 +1,9 @@
 configurations:
+  s3:
+    base_s3_prefix: investment_analyst_database/hotel_forecasting/smith_travel_research/census
+    discovery_folder: raw_data/new
+    done_folder: raw_data/done
+    output_folder: csv_extract
   tabs:
     - name: Existing
       columns:

@@ -71,5 +71,13 @@ class Tab(BaseModel):
     columns: List[Column]
 
 
+class S3DataConfigurations(BaseModel):
+    base_s3_prefix: str
+    discovery_folder: str
+    done_folder: str
+    output_folder: str
+
+
 class Configurations(BaseModel):
+    s3: S3DataConfigurations
     tabs: List[Tab]
