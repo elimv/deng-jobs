@@ -60,7 +60,10 @@ def test_end_to_end(
         raw_data_file_name = f"{base_file_name}.xlsx"
 
         census_file_path = RESOURCES_DIRECTORY / raw_data_file_name
-        s3_key = f"{census_loader.NEW_FILE_S3_KEY_PREFIX}/{raw_data_file_name}"
+        s3_key = (
+            f"investment_analyst_database/hotel_forecasting/smith_travel_research/census/"
+            f"raw_data/new/{raw_data_file_name}"
+        )
         s3_connection.put_file_path_to_s3(
             str(census_file_path), bucket=test_bucket_name, key=s3_key
         )
@@ -72,20 +75,24 @@ def test_end_to_end(
     for expected_output in extracted_census_data:
         raw_data_file_name = f"{expected_output.base_file_name}.xlsx"
         output_file_name = f"{expected_output.base_file_name}_{expected_output.tab_name}.csv"
+        output_folder = (
+            f"investment_analyst_database/hotel_forecasting/smith_travel_research/census/"
+            f"csv_extract/{expected_output.tab_name}"
+        )
 
         assert_s3_data_file_has_expected_data(
-            s3_connection, test_bucket_name, output_file_name, expected_output.data
+            s3_connection, test_bucket_name, output_folder, output_file_name, expected_output.data
         )
         assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_file_name)
 
 
 def assert_s3_data_file_has_expected_data(
-    s3_connection, test_bucket_name, output_filename, expected_data
+    s3_connection, test_bucket_name, output_folder, output_filename, expected_data
 ):
     # Data have been loaded to CSV
     retrieved = s3_connection.get_object(
         Bucket=test_bucket_name,
-        Key=f"{census_loader.EXTRACTED_FILE_S3_KEY_PREFIX}/{output_filename}",
+        Key=f"{output_folder}/{output_filename}",
     )
     retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["report_date", "createdon"])
     # Verify data is as expected
@@ -94,12 +101,14 @@ def assert_s3_data_file_has_expected_data(
 
 def assert_data_file_moved_to_done_folder(s3_connection, test_bucket_name, raw_data_filename):
     # Verify raw data file was moved from "new" folder to "done" folder
-    new_keys = s3_content_keys(
-        census_loader.NEW_FILE_S3_KEY_PREFIX, s3_connection, test_bucket_name
+    new_file_s3_key_prefix = (
+        "investment_analyst_database/hotel_forecasting/smith_travel_research/census/raw_data/new"
     )
+    new_keys = s3_content_keys(new_file_s3_key_prefix, s3_connection, test_bucket_name)
     assert raw_data_filename not in new_keys
 
-    done_keys = s3_content_keys(
-        census_loader.DONE_FILE_S3_KEY_PREFIX, s3_connection, test_bucket_name
+    done_file_s3_key_prefix = (
+        "investment_analyst_database/hotel_forecasting/smith_travel_research/census/raw_data/done"
     )
+    done_keys = s3_content_keys(done_file_s3_key_prefix, s3_connection, test_bucket_name)
     assert raw_data_filename in done_keys
