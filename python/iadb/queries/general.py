@@ -44,6 +44,15 @@ def swap_sonder_performance_tables(**configurations: str) -> str:
     return sql
 
 
+@register_query("rename table")
+def rename_table(**configurations: str) -> str:
+    sql = f"""
+    ALTER TABLE {configurations["database"]}.ia_forecasting.{configurations["old_table_name"]}
+    RENAME TO {configurations["database"]}.ia_forecasting.{configurations["new_table_name"]};
+    """
+    return sql
+
+
 @register_query("drop table")
 def drop_table(**configurations: str) -> str:
     sql = f"""
