@@ -88,7 +88,9 @@ def push_file_to_s3(file_path: str, destination: S3Location):
     )
 
 
-def get_sonder_snowflake_connection(schema: str = "IA_FORECASTING") -> SonderSnowflake:
+def get_sonder_snowflake_connection(
+    schema: str = "IA_FORECASTING", **kwargs: str
+) -> SonderSnowflake:
     """Return an active connection to the Sonder Snowflake database. The details of the connection
     are read from environment variables:
     - SNOWFLAKE_USER
@@ -101,11 +103,13 @@ def get_sonder_snowflake_connection(schema: str = "IA_FORECASTING") -> SonderSno
     :param schema: The schema to connect to. This is required for creating views
         in a specific schema (Default: IA_FORECASTING)
     """
+    database = kwargs.get("database") or os.environ["SNOWFLAKE_DATABASE"]
+
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
-        database=os.environ["SNOWFLAKE_DATABASE"],
+        database=database,
         warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
         role=os.environ["SNOWFLAKE_ROLE"],
         schema=schema,

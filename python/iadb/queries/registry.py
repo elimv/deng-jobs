@@ -18,10 +18,11 @@ def get_query(query_name: str, **override_configurations: str) -> str:
 
 
 def _get_configurations() -> Dict[str, str]:
-    configurations = {
-        "database": os.environ["SNOWFLAKE_DATABASE"],
-        "airdna_schema": os.environ["AIRDNA_SCHEMA"],
-    }
+    configurations = {}
+    if "SNOWFLAKE_DATABASE" in os.environ:
+        configurations["database"] = os.environ["SNOWFLAKE_DATABASE"]
+    if "AIRDNA_SCHEMA" in os.environ:
+        configurations["airdna_schema"] = os.environ["AIRDNA_SCHEMA"]
     return configurations
 
 
