@@ -31,7 +31,7 @@ def main():
 def _extract_file(file_name: str, manager: CensusManager, configurations: Configurations) -> None:
     for tab in configurations.tabs:
         logger.info(f"Extracting tab '{tab.name}'")
-        census_data = CensusData(file_name=file_name, tab_name=tab.name, columns=tab.columns)
+        census_data = CensusData(file_name=file_name, tab=tab)
         manager.read_from_s3(census_data)
         census_data.format_data()
         manager.write_to_s3(census_data)

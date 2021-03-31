@@ -68,6 +68,7 @@ class Column(BaseModel):
 
 class Tab(BaseModel):
     name: str
+    census_group: str
     columns: List[Column]
 
 

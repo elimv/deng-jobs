@@ -9,7 +9,7 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
 class ExtractedCensusFile(NamedTuple):
-    group: str
+    census_group: str
     name: str
 
 
@@ -25,25 +25,25 @@ def test_end_to_end(
     )
     data_files = [
         ExtractedCensusFile(
-            group="Existing",
+            census_group="existing",
             name="Pipeline_Existing_UnderRenovation_Database_CAN_September_2020_existing.csv",
         ),
         ExtractedCensusFile(
-            group="Existing",
+            census_group="existing",
             name="Pipeline_Existing_UnderRenovation_Database_US_August_2020_existing.csv",
         ),
         ExtractedCensusFile(
-            group="Pipeline",
+            census_group="pipeline",
             name="Pipeline_Existing_UnderRenovation_Database_CAN_September_2020_pipeline.csv",
         ),
         ExtractedCensusFile(
-            group="Pipeline",
+            census_group="pipeline",
             name="Pipeline_Existing_UnderRenovation_Database_US_August_2020_pipeline.csv",
         ),
     ]
     for data_file in data_files:
         path = RESOURCES_DIRECTORY / data_file.name
-        s3_key = f"{base_s3_folder}/{data_file.group.title()}/{data_file.name}"
+        s3_key = f"{base_s3_folder}/{data_file.census_group}/{data_file.name}"
         s3_connection.put_file_path_to_s3(
             path=str(path),
             bucket=test_bucket_name,
@@ -74,7 +74,7 @@ def test_end_to_end(
         assert pattern.match(sql)
 
         assert params["s3_path"] == (
-            f"s3://{test_bucket_name}/{base_s3_folder}/{data_file.group.title()}/{data_file.name}"
+            f"s3://{test_bucket_name}/{base_s3_folder}/{data_file.census_group}/{data_file.name}"
         )
         assert params["aws_key_id"] == aws_credentials.access_key_id
         assert params["aws_secret_key"] == aws_credentials.secret_access_key

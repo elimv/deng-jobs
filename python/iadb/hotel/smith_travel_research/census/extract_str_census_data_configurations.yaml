@@ -6,6 +6,7 @@ configurations:
     output_folder: csv_extract
   tabs:
     - name: Existing
+      census_group: existing
       columns:
         - name: STR Number
           output_name: hotel_id
@@ -134,6 +135,7 @@ configurations:
           output_name: longitude
           data_type: number
     - name: Pipeline
+      census_group: pipeline
       columns:
         - name: Project ID
           output_name: project_id

@@ -32,15 +32,13 @@ def extracted_census_data(createdon_datetime, base_file_names):
     expected_census_data = []
 
     for base_file_name in base_file_names:
-        for tab_name in ["Existing", "Pipeline"]:
-            existing_hotels_csv_file = (
-                RESOURCES_DIRECTORY / f"{base_file_name}_{tab_name.lower()}.csv"
-            )
+        for hotel_state in ["existing", "pipeline"]:
+            existing_hotels_csv_file = RESOURCES_DIRECTORY / f"{base_file_name}_{hotel_state}.csv"
             data = pd.read_csv(
                 existing_hotels_csv_file,
                 parse_dates=["report_date", "createdon"],
             )
-            expected = ExpectedCensusData(base_file_name, tab_name, data)
+            expected = ExpectedCensusData(base_file_name, hotel_state, data)
             expected_census_data.append(expected)
 
     return expected_census_data

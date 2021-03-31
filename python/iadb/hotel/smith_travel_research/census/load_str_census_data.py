@@ -29,26 +29,26 @@ def main():
     sonder_snowflake = get_sonder_snowflake_connection(
         database=os.environ["INVESTMENT_ANALYSIS_DATABASE"]
     )
-    tab_names = [tab.name for tab in configurations.tabs]
+    census_groups = [tab.census_group for tab in configurations.tabs]
     try:
-        for tab in tab_names:
-            _create_and_load_census_table(manager, sonder_snowflake, tab_name=tab)
+        for census_group in census_groups:
+            _create_and_load_census_table(manager, sonder_snowflake, census_group=census_group)
     finally:
         sonder_snowflake.close()
 
 
 def _create_and_load_census_table(
-    manager: CensusManager, sonder_snowflake: SonderSnowflake, *, tab_name: str
+    manager: CensusManager, sonder_snowflake: SonderSnowflake, *, census_group: str
 ) -> None:
-    working_table_name = f"updated_smith_travel_research_census_{tab_name.lower()}"
-    final_table_name = f"smith_travel_research_census_{tab_name.lower()}"
+    working_table_name = f"updated_smith_travel_research_census_{census_group}"
+    final_table_name = f"smith_travel_research_census_{census_group}"
     create_and_set_up_new_table(
         sonder_snowflake,
         table_name=working_table_name,
-        create_table_query_name=f"create smith travel research census {tab_name.lower()} table",
+        create_table_query_name=f"create smith travel research census {census_group} table",
     )
     try:
-        for s3_key in manager.discover_extracted_files(tab_name):
+        for s3_key in manager.discover_extracted_files(census_group):
             location = S3Location(bucket=os.environ["S3_BUCKET"], key=s3_key)
             upload_s3_csv_to_snowflake(sonder_snowflake, location, table_name=working_table_name)
         swap_tables(
@@ -58,7 +58,7 @@ def _create_and_load_census_table(
         )
         create_view(
             sonder_snowflake,
-            create_view_query_name=f"create smith travel research census {tab_name.lower()} view",
+            create_view_query_name=f"create smith travel research census {census_group} view",
         )
     finally:
         drop_old_table(sonder_snowflake, table_name=working_table_name)
