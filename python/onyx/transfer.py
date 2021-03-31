@@ -105,7 +105,12 @@ class FileTransfer:
 
     def write_csv_file_from_snowflake(self):
         # as pandas writes to the file in append mode, we remove the file if it exists
-        Path(self.file_meta.local_file_path).unlink(missing_ok=True)
+        # we explictly wrap this in a try block as the missing_ok parameter does not exist
+        # https://bugs.python.org/issue33123
+        try:
+            Path(self.file_meta.local_file_path).unlink()
+        except FileNotFoundError:
+            pass
 
         for record_type in self.file_meta.file_type.RECORD_TYPES:
             self.write_record_type_from_snowflake(record_type=record_type)
