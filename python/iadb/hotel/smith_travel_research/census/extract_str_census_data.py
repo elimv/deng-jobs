@@ -1,3 +1,5 @@
+"""Extract and format Smith Travel Research hotel Census data."""
+
 import click
 import os
 from dengbase.logger import logger
@@ -12,6 +14,15 @@ CONFIGURATION_PATH = Path(__file__).parent / "extract_str_census_data_configurat
 
 @click.command()
 def main():
+    """Extract and format Smith Travel Research hotel Census data.
+
+    Excel (.xlsx) data files provided by STR should be loaded into S3. They are read
+    from S3, data are extracted according to the configurations file, and the formatted
+    data are loaded as CSV files back to S3.
+
+    The data in the CSV files are eventually loaded into Snowflake with the
+    `load_str_census_data.py` script.
+    """
     configuration_dict = load_configurations(configuration_path=CONFIGURATION_PATH)
     configurations = Configurations(**configuration_dict)
 

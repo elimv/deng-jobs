@@ -1,3 +1,5 @@
+"""Load Smith Travel Research hotel Census data into Snowflake."""
+
 import click
 import os
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -19,6 +21,13 @@ CONFIGURATION_PATH = Path(__file__).parent / "extract_str_census_data_configurat
 
 @click.command()
 def main():
+    """Load Smith Travel Research hotel Census data into Snowflake.
+
+    The Census data is read from CSV files on S3 and will be loaded into the IA_FORECASTING
+    schema.
+
+    The Census data CSV file should be created by the `extract_str_census_data.py` script.
+    """
     configuration_dict = load_configurations(configuration_path=CONFIGURATION_PATH)
     configurations = Configurations(**configuration_dict)
 

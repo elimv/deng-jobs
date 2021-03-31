@@ -1,6 +1,4 @@
-"""
-Objects to work with Smith Travel Research hotel Census data.
-"""
+"""Objects to work with Smith Travel Research hotel Census data."""
 
 from __future__ import annotations
 
