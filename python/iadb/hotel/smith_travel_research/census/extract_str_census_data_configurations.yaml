@@ -1,0 +1,243 @@
+configurations:
+  s3:
+    base_s3_prefix: investment_analyst_database/hotel_forecasting/smith_travel_research/census
+    discovery_folder: raw_data/new
+    done_folder: raw_data/done
+    output_folder: csv_extract
+  tabs:
+    - name: Existing
+      census_group: existing
+      columns:
+        - name: STR Number
+          output_name: hotel_id
+          data_type: identifier
+        - name: Hotel Name
+          output_name: hotel_name
+        - name: Address 1
+          output_name: address_1
+        - name: Address 2
+          output_name: address_2
+        - name: City
+          output_name: city
+        - name: State
+          output_name: state
+        - name: Country
+          output_name: country
+        - name: Postal Code
+          output_name: postal_code
+        - name: Market
+          output_name: market
+        - name: Tract
+          output_name: tract
+        - name: Open Date
+          output_name: open_date
+          data_type: { type: datetime, format: "%Y%m" }
+        - name: Original Affiliation
+          output_name: original_affiliation
+        - name: Rooms
+          output_name: rooms
+          data_type: number
+        - name: Chain Scale
+          output_name: chain_scale
+        - name: Class
+          output_name: class
+        - name: Affiliation
+          output_name: affiliation
+        - name: Floors
+          output_name: floors
+          data_type: number
+        - name: Indoor Corridors (Y/N)
+          output_name: has_indoor_corridors
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: MSA
+          output_name: metropolitan_statistical_area
+        - name: Location
+          output_name: location
+        - name: Restaurant (Y/N)
+          output_name: has_restaurant
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Convention (Y/N)
+          output_name: has_convention
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Conference (Y/N)
+          output_name: has_conference
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Largest Meeting Space
+          output_name: largest_meeting_space
+          data_type: number
+        - name: Total Meeting Space
+          output_name: total_meeting_space
+          data_type: number
+        - name: Resort (Y/N)
+          output_name: is_resort
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Ski (Y/N)
+          output_name: has_skiing
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Spa (Y/N)
+          output_name: has_spa
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Golf (Y/N)
+          output_name: has_golf
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Boutique (Y/N)
+          output_name: is_boutique
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: All Suites (Y/N)
+          output_name: is_all_suites
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Casino (Y/N)
+          output_name: has_casino
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Price
+          output_name: price
+        - name: Single Low Rate
+          output_name: single_low_rate
+          data_type: number
+        - name: Single High Rate
+          output_name: single_high_rate
+          data_type: number
+        - name: Double Low Rate
+          output_name: double_low_rate
+          data_type: number
+        - name: Double High Rate
+          output_name: double_high_rate
+          data_type: number
+        - name: Suite Low Rate
+          output_name: suite_low_rate
+          data_type: number
+        - name: Suite High Rate
+          output_name: suite_high_rate
+          data_type: number
+        - name: Operation
+          output_name: operation
+        - name: Parent Company
+          output_name: parent_company_name
+        - name: Chain ID
+          output_name: chain_id
+        - name: Year Affiliated
+          output_name: year_affiliated
+          data_type: { type: datetime, format: "%Y%m" }
+        - name: Ex-Affiliation
+          output_name: ex_affiliation_1
+        - name: Ex-Affiliation 2
+          output_name: ex_affiliation_2
+        - name: Ex-Affiliation 3
+          output_name: ex_affiliation_3
+        - name: Management Company
+          output_name: management_company_name
+        - name: Owner Company
+          output_name: owner_company_name
+        - name: Latitude
+          output_name: latitude
+          data_type: number
+        - name: Longitude
+          output_name: longitude
+          data_type: number
+    - name: Pipeline
+      census_group: pipeline
+      columns:
+        - name: Project ID
+          output_name: project_id
+          data_type: identifier
+        - name: Project Name
+          output_name: project_name
+        - name: Address
+          output_name: address
+        - name: City
+          output_name: city
+        - name: State
+          output_name: state
+        - name: Country
+          output_name: country
+        - name: Postal Code
+          output_name: postal_code
+        - name: Market
+          output_name: market
+        - name: Tract
+          output_name: tract
+        - name: Room Count
+          output_name: rooms
+          data_type: number
+        - name: Projected Opening Date
+          output_name: projected_opening_date
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Project Phase
+          output_name: project_phase
+        - name: Affiliation Name
+          output_name: affiliation
+        - name: Chain Scale
+          output_name: chain_scale
+        - name: Project Overview
+          output_name: project_overview
+        - name: Date Entered Pre-Planning
+          output_name: date_entered_pre_planning
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Date Entered Planning
+          output_name: date_entered_planning
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Date Entered Final Planning
+          output_name: date_entered_final_planning
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Date Entered Construction
+          output_name: date_entered_construction
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Date Entered Deferred
+          output_name: date_entered_deferred
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Date Entered Abandoned
+          output_name: date_entered_abandoned
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Management Company Name
+          output_name: management_company_name
+        - name: Owner Company Name
+          output_name: owner_company_name
+        - name: Developer Company Name
+          output_name: developer_company_name
+        - name: Architect Company Name
+          output_name: architect_company_name
+        - name: Parent Company Name
+          output_name: parent_company_name
+        - name: Condotel (Y/N)
+          output_name: is_condotel
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Pool (Y/N)
+          output_name: has_pool
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Restaurant (Y/N)
+          output_name: has_restaurant
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Business Center (Y/N)
+          output_name: has_business_center
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Meeting Space (Y/N)
+          output_name: has_meeting_space
+          data_type: { type: bool, truthy: [ "Y" ] , falsey: [ "N" ] }
+        - name: Number of Meeting Rooms
+          output_name: number_of_meeting_rooms
+          data_type: number
+        - name: Largest Meeting Room Sq Ft
+          output_name: largest_meeting_room_sq_ft
+          data_type: number
+        - name: Total Meeting Space Sq Ft
+          output_name: total_meeting_space_sq_ft
+          data_type: number
+        - name: Project Area (1000 sq. ft)
+          output_name: project_area_in_1000sq_ft
+          data_type: number
+        - name: Project Value (millions$)
+          output_name: project_value_in_million_dollars
+          data_type: number
+        - name: MSA Name
+          output_name: metropolitan_statistical_area
+        - name: Data Source
+          output_name: data_source
+        - name: Date Created
+          output_name: date_created
+          data_type: { type: datetime, format: "%m/%d/%Y" }
+        - name: Latitude
+          output_name: latitude
+          data_type: number
+        - name: Longitude
+          output_name: longitude
+          data_type: number
