@@ -172,32 +172,52 @@ class CensusData:
             raise RuntimeError(
                 "No data are present! Read data with `load_data_from_buffer` before formatting it"
             )
-        formatted_data = self._raw_data.copy(deep=True)
 
+        formatted_data = self._raw_data.copy(deep=True)
+        formatted_data = self._add_missing_columns(formatted_data)
+        formatted_data = self._convert_column_data_types(formatted_data)
+        formatted_data = self._drop_unnecessary_columns(formatted_data)
+        formatted_data = self._reorder_columns(formatted_data)
+        formatted_data = self._rename_columns(formatted_data)
+        formatted_data = self._add_metadata_columns(formatted_data)
+
+        self._formatted_data = formatted_data
+
+    def _add_missing_columns(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
         for col in self._tab.columns:
             # Ensure all columns are present
             if col.name not in formatted_data.columns:
                 formatted_data[col.name] = None
+        return formatted_data
+
+    def _convert_column_data_types(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
+        for col in self._tab.columns:
             # Set data type if additional conversion is required
             if isinstance(col.data_type, ConvertibleColumnDataType):
                 formatted_data[col.name] = col.data_type.convert_column(formatted_data[col.name])
+        return formatted_data
 
-        # Drop extra columns
+    def _drop_unnecessary_columns(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
         column_names = [col.name for col in self._tab.columns]
         columns_to_drop = set(formatted_data.columns).difference(column_names)
         formatted_data.drop(columns=columns_to_drop, inplace=True)
+        return formatted_data
 
-        # Reorder columns
+    def _reorder_columns(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
+        column_names = [col.name for col in self._tab.columns]
         formatted_data = formatted_data[column_names]
+        return formatted_data
 
-        # Rename columns
+    def _rename_columns(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
         name_mapping = {col.name: col.output_name for col in self._tab.columns}
         formatted_data = formatted_data.rename(columns=name_mapping)
+        return formatted_data
 
+    def _add_metadata_columns(self, formatted_data: pd.DataFrame) -> pd.DataFrame:
         formatted_data["census_group"] = self._tab.census_group
         formatted_data["report_date"] = self.report_date
         formatted_data["createdon"] = datetime.utcnow()
-        self._formatted_data = formatted_data
+        return formatted_data
 
     def csv_to_buffer(self) -> io.BytesIO:
         """Format the data to CSV and write it to a BytesIO buffer.
