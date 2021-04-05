@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  
+  - name: fact_onboarding_space
+    description: This table contains the phases and timestamps associated with the onboardings from walkthrough to lease commencement to going live. Transactions and timestamps are pulled from Panaroma which will be depricated soon and data will be populated from Procore.
+
+    columns:
+        - name: onboarding_id
+          description: This the panaroma generated ID for each onboarding.  This is also the primary key of this table which means each ID will be unique and only appear in the table once.
+
+        - name: onboarding_ref
+          description: The name of a onboarding (unit/space) is stored in CUF.
+
+        - name: flatbook_id
+          description: This the flatbook generated ID for each unit/space.
+
+        - name: flatbook_table
+          description: This column contains the flatbook table(unit/common space) where the flatbook id is being pulled from.
+          
+        - name: building_id
+          description: This column contains the building identifier from the table flatbook buildings.
+
+        - name: deal_id
+          description: This column contains the deal id which is associated with the onboarding.
+
+        - name: move_in_active_started_at
+          description: This column contains the UTC date when onboarding has started the move-in step.
+        
+        - name: triage_idle_started_at
+          description: This column contains the UTC date when onboarding is started at.
+
+        - name: availability_start_dt
+          description: This column contains the lease commencement date of the onboarding space.
+
+        - name: bookable_at
+          description: This column contains the date when the unit is bookable.
+
+        - name: predicted_availbility_start_date
+          description: This column contains the RED predicted lease commencement date based on override, assumptions and actual dates.
+
+        - name: fpa_predicted_availbility_start_date
+          description: This column contains the FP&A predicted lease commencement date based on override, delay factor in Self serve tool and actual dates.
+
+        - name: predicted_guest_bookable_date
+          description: This column contains the predicted guest bookable date based on override, assumptions and actual dates
+          
+        - name: fpa_predicted_guest_bookable_date
+          description: This column contains the FP&A predicted guest bookable date based on fpa_predicted_availbility_start_date and predicted burn days.
+
+        - name: predicted_move_in_date
+          description: This column contains the Predicted move in date based on override, assumptions and actual dates.
+        
+        - name: actual_burn_days
+          description: This column contains the days between actual availability date and live date.
+
+        - name: actual_signed_lead_time
+          description: This column contains the signed lead time based on actual dates. It is the difference between the lease commencement date and sign date.
+
+        - name: actual_onboarding_lead_time
+          description: This column contains the lead time based on actual dates. It is the days between lease commencement date and triage start date.
+
+        - name: predicted_burn_days
+          description: This column contains the predicted days between availability date and live date based on override, assumptions and actual dates.
+
+        - name: predicted_guest_ready_time
+          description: This column contains the predicted guest ready time based on override, assumptions and actual dates.
+
+        - name: progress_status
+          description: This column contains the progress status of the unit. The unit can be behind, at risk or on track based on the predicted dates.
+          
+        - name: design_status
+          description: This column indiactes the design status of the unit. The unit can be complete or not complete.
+
+        - name: onboarding_status
+          description: This column indiactes the onboarding status of the unit. The unit can be Live, Guest Ready, Signed or Onboarding.
+
+        - name: lc_date_status
+          description: This column contains the confidence level which the city team adds in the self serve tool which is used to derieve the delay factor for FPA predicted days.
+
+        - name: current_step
+          description: This column contains the current step in which the unit is in onbarding lifecycle.

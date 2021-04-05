@@ -19,6 +19,9 @@ models:
         - name: month_start_date
           description: The date in "YYYY-MM-DD" format that represents the first day of the month
 
+        - name: month_end_date
+          description: The date in "YYYY-MM-DD" format that represents the last day of the month
+
         - name: year
           description: The year number
 
@@ -42,6 +45,9 @@ models:
 
         - name: day_of_year
           description: number 1-365 for day number
+
+        - name: days_in_month
+          description: number of days in respective month.
 
         - name: weekday_ind
           description: Will say "Weekday" for day_names mon - fri, and "Weekend" for Sun and Sat
