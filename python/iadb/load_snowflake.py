@@ -1,8 +1,10 @@
 import os
+import re
 from botocore.credentials import ReadOnlyCredentials
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
+from snowflake.connector import ProgrammingError
 
 from python.iadb.queries import get_query
 from python.iadb.utils import S3Location
@@ -96,13 +98,24 @@ def drop_old_table(sonder_snowflake: SonderSnowflake, table_name: str) -> None:
 def swap_tables(
     sonder_snowflake: SonderSnowflake, source_table_name: str, destination_table_name: str
 ) -> None:
-    swap_tables_sql = get_query(
-        "swap tables",
-        destination_table=destination_table_name,
-        source_table=source_table_name,
-        database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
-    )
-    sonder_snowflake.execute(swap_tables_sql)
+    try:
+        swap_tables_sql = get_query(
+            "swap tables",
+            destination_table=destination_table_name,
+            source_table=source_table_name,
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        )
+        sonder_snowflake.execute(swap_tables_sql)
+    except ProgrammingError as exc:
+        if not re.search(r"Table '.*' does not exist or not authorized\.", exc.msg):
+            raise
+        rename_table_sql = get_query(
+            "rename table",
+            new_table_name=destination_table_name,
+            old_table_name=source_table_name,
+            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
+        )
+        sonder_snowflake.execute(rename_table_sql)
 
 
 def create_view(sonder_snowflake: SonderSnowflake, create_view_query_name: str):

@@ -1,0 +1,112 @@
+version: 2
+
+models:
+  
+  - name: fact_inquiry_stage
+    description: This is a staging table for fact_inquiry and contains important dates, attributes and revenue in locacl currency associated with lease and non-lease inquiries. It is at an inquiry - source grain.
+
+    columns:
+        - name: inquiry_id
+          description: The BEN Generated unique number that maps to inquiries table and id alaong with the table source represents a unique inquiry.
+
+        - name: inquiry_dt
+          description: This is the date of inquiry. Note that inquiry_dt is signed_dt for lease inquires.
+
+        - name: created_at
+          description: This is the date the inquiry was created in our internal systems
+
+        - name: guest_account_id
+          description: This column has BEN generated unique number that maps to a Sonder guest account.
+
+        - name: unit_id
+          description: This is a unique identifier for the unit
+
+        - name: city_id
+          description: The BEN generated unique ID associated with a city. This ID can be used to map back to dim_city.
+
+        - name: city
+          description: The city of unit associated with the inquiry
+
+        - name: country
+          description: The country of unit associated with the inquiry
+
+        - name: timezone
+          description: The timezone of unit associated with the inquiry
+
+        - name: currency_code
+          description: This represents the currency of inquiry. It is same as the currency of the country.
+
+        - name: check_in_dt
+          description: The check-in date of the inquiry. Note that it is the start_dt for lease inquiries.
+
+        - name: check_out_dt
+          description: The check-out date of the inquiry. Note that it is the end_dt for lease inquiries.
+
+        - name: length_of_stay
+          description: It is number of booked days for a given inquiry.
+
+        - name: days_before_arrival
+          description: It is number of days before check-in date that the booking was made.
+
+        - name: booking_id
+          description: It is an id that is generated if a booking is generated from the initial inquiry or lease agreement. Booking ids are not always linked to bookings that have been completed by a guest.
+
+        - name: booked_at
+          description: It is the timestamp of when a booking was created. Note for lease inquiries, it is derived from start_dt, signed_dt and created_at date.
+
+        - name: updated_at
+          description: The last updated date
+
+        - name: cancelled_date
+          description: Date when the inquiry was cancelled, if it is cancelled
+
+        - name: state
+          description: The most recent state of the inquiry. The value of state should match the source tables
+
+        - name: state_derived
+          description: The adjusted most recent state of the inquiry. It is altered to standardize across the source tables
+
+        - name: lts_no_shuffling
+          description: This is a boolean column, when this field is TRUE then the guest has specified that they will only stay in the exact unit number shown to them at time of booking.
+
+        - name: rental_site_id
+          description: Id of the OTA site through which the inquiry was made
+
+        - name: rental_site_name
+          description: Name of OTA site through which the inquiry was made
+
+        - name: booking_mode
+          description: The column to identify the method of booking.
+
+        - name: inquiry_type
+          description: The type of inquiry and can be one of theses values (GuestInquiry, EmployeeInquiry, CorporateInquiry, PartnerInquiry, student, residence, corporate or Not applicable)
+
+        - name: table_source
+          description: Source of inquiry. The STR bookings have the source as 'inquiries' and LTR bookings have source as 'lease_inquiries'.
+
+        - name: payment_plan_present
+          description: This is a boolean column when this field is TRUE then the booking is a Long Term Booking with a payment plan enabled.
+
+        - name: total_local
+          description: This is the sum of all line items on all invoices for the inquiry_id, minus taxes and cleaning fee in local currency.
+
+        - name: taxes_local
+          description: This is the sum of all tax line items on all invoices for the inquiry_id in local currency
+
+        - name: cleaning_local
+          description: This is the sum of all cleaning fee line items on all invoices for the inquiry_id in local currency
+
+        - name: channel_commission_local
+          description: This is the sum of all channel commission line items on all invoices for the inquiry_id in local currency.
+
+        - name: discounts_local
+          description: This is the sum of all discounts line items on all invoices for the inquiry_id in local currency
+
+        - name: incidentals_local
+          description: This is sum of all line items for things like parking, shipping, pet fees, etc. by stay date in local currency.
+
+        - name: base_local
+          description: This is base revenue and includes only the base fee in local currency.
+
+        - name: hospitality_discount_local
+          description: This is the sum of all hospitality discounts line items on all invoices for the inquiry_id in local currency

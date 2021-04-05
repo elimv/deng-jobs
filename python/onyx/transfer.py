@@ -1,5 +1,6 @@
 import shutil
 from dengbase.aws.s3_hook import S3Hook
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from python.onyx.batch import Batch
@@ -68,9 +69,9 @@ class FileTransfer:
                     f.write("\n")
                 elif _record.startswith("BT") and file_trailer is not None:
                     pass
-                elif _record.endswith("||"):
-                    f.write(_record)
-                    f.write("\n")
+                #                elif _record.endswith("||"):
+                #                    f.write(_record)
+                #                   f.write("\n")
                 else:
                     f.write(f"{_record}||")
                     f.write("\n")
@@ -103,6 +104,14 @@ class FileTransfer:
             )
 
     def write_csv_file_from_snowflake(self):
+        # as pandas writes to the file in append mode, we remove the file if it exists
+        # we explictly wrap this in a try block as the missing_ok parameter does not exist
+        # https://bugs.python.org/issue33123
+        try:
+            Path(self.file_meta.local_file_path).unlink()
+        except FileNotFoundError:
+            pass
+
         for record_type in self.file_meta.file_type.RECORD_TYPES:
             self.write_record_type_from_snowflake(record_type=record_type)
 

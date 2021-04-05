@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fact_revenue
+    description: This table provides line-level revenues for LTR and STR inquiries.
+
+    columns:
+      - name: line_item_id
+        description: The unique identifier for each line item
+
+      - name: item_category
+        description: It is the line item category. It can have values from the following (Tax, Discount, cancellation voucher, Payment, Charge, lease payment) 
+
+      - name: item_type
+        description: It contains the line item type. 
+
+      - name: item_sub_type
+        description: It contains the line item sub type.
+
+      - name: item_key
+        description: It contains the line item key.
+
+      - name: guest_account_id
+        description: account tied to the inquiry.
+
+      - name: unit_id
+        description: It is the sonder unit id.
+
+      - name: booked_at
+        description: It is the timestamp of when a booking was created.
+
+      - name: bill_date
+        description: This date represents the transaction date when transaction was done. Data source is Netsuite.
+
+      - name: currency_code
+        description: This represents the currency of bill.
+
+      - name: booking_id
+        description: It is an id that is generated if a booking is generated from the initial inquiry or lease agreement. Booking ids are not always linked to bookings that have been completed by a guest.
+
+      - name: payment_plan_present
+        description: This is a boolean column when this field is TRUE then the booking is a Long Term Booking with a payment plan enabled.
+
+      - name: inquiry_id
+        description: BEN Generated unique number that maps to inquiries table and id alaong with the table source represents a unique inquiry.
+
+      - name: invoice_id
+        description: Invoice for given line item. It can be used with invoice_type to map back to the original invoice.
+
+      - name: charge_local
+        description: The value of the charge in local currency
+
+      - name: payment_local
+        description: The value of the payment in local currency
+
+      - name: table_source
+        description: Source of inquiry. The STR bookings have the source as 'inquiries' and LTR bookings have source as 'lease_inquiries'.
+
+      - name: invoice_state
+        description: State of invoice. It can be failed/cancelled/complete/scheduled/paid
+
+      - name: refund_state
+        description: State of refund. It can be closed/none/approved/complete
+
+      - name: invoice_type
+        description: Type of invoice. It can be payable/receivable/credit_voucher/credit/payable_credit/lease sales order
+
+      - name: created_at
+        description: Timestamp when the line item was created.
+
+      - name: updated_at
+        description: Timestamp when the line item was updated.
