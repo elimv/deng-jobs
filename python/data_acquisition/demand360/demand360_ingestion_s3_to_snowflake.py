@@ -1,7 +1,9 @@
+import botocore
 import json
 from dengbase import table_schema
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.logger import logger
 from dengbase.sftp_hook import SFTPHook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.ssh_hook import SSHHook
@@ -24,7 +26,7 @@ ssh_hook = SSHHook(remote_host=remote_host, username=username, password=password
 sftp_hook = SFTPHook(ssh_hook=ssh_hook)
 
 
-##################################################-- S3 to Snowflake: csv.gzip --################################################
+# S3 to Snowflake: csv.gzip
 
 DWH = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
@@ -107,12 +109,17 @@ def move_file_to_archive_s3(
                 destination_bucket_key,
             )
         )
-        response = s3_hook.copy_object(
-            source_bucket_key, destination_bucket_key, source_bucket_name, destination_bucket_name
-        )
-
-        if response["ResponseMetadata"]["HTTPStatusCode"] != 200:
-            raise e
+        try:
+            s3_hook.copy_object(
+                source_bucket_key,
+                destination_bucket_key,
+                source_bucket_name,
+                destination_bucket_name,
+            )
+        except botocore.exceptions.ClientError as exc:
+            error = exc["response"]["Error"]
+            logger.error(f"S3 Copy Object resulted in an error: {error}")
+            raise exc
         else:
             print(
                 "Copied s3://{}/{} to s3://{}/{}".format(
@@ -188,7 +195,8 @@ for entry in d360_tables:
                 + s3_folder_ref.split("/")[1]
             )
 
-            # skip '_h' matches group_h or standard_h in group or standard file key matches(respectively)
+            # skip '_h'
+            # It matches group_h or standard_h in group or standard file key matches (respectively)
             if s3_key.split("/")[1] != s3_folder_ref.split("/")[1]:
                 print(
                     "S3 file path literal : "
@@ -217,8 +225,8 @@ for entry in d360_tables:
             DWH.truncate_table(staging_schema.to_dict())
             print("staging table truncated...")
 
-            # upload the files into relevant staging table w/ out the file_ref_datetime_str & dw_load_date column
-            # i.e. source file columns AS-IS
+            # upload the files into relevant staging table without
+            # the file_ref_datetime_str & dw_load_date column (i.e. source file columns AS-IS)
             DWH.load_csv_from_s3(
                 staging_schema.to_dict(),
                 s3_bucket=demand360_bucket,
@@ -244,7 +252,8 @@ for entry in d360_tables:
                 + "  -- DONE"
             )
 
-            # insert records from file only if not present, file is identified from the date-timestamp
+            # insert records from file only if not present,
+            # file is identified from the date-timestamp
             DWH.execute(
                 """
                 insert into {namespace}.{table} (
@@ -325,7 +334,5 @@ for entry in d360_tables:
         + "."
         + table
     )
-
-#################################################-- S3 to Snowflake: csv.gzip --############################################################
 
 print("D360 - Files ingestion to Snowflake, All Done :-) Good day !!!")
