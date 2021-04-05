@@ -10,6 +10,8 @@ import requests
 import time
 import xml.etree.ElementTree as ET
 from botocore.exceptions import ClientError
+from textwrap import dedent
+from typing import List
 
 # logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -55,21 +57,17 @@ parser.add_argument(
 )
 
 BOOKINGCOM_AUTH_USER_NAME = "flatbook-otautomate"
-BOOKINGCOM_AUTH_PASSWORD = os.getenv("BOOKINGCOM_AUTH_PASSWORD")
+BOOKINGCOM_AUTH_PASSWORD = os.environ["BOOKINGCOM_AUTH_PASSWORD"]
 
+PROXY_USER = os.environ["BOOKINGCOM_PROXY_USER"]
+PROXY_PASSWORD = os.environ["BOOKINGCOM_PROXY_PASSWORD"]
 PROXY = {
-    "https": os.getenv("BOOKINGCOM_PROXY_USER")
-    + ":"
-    + os.getenv("BOOKINGCOM_PROXY_PASSWORD")
-    + "@54.91.182.132:55577",
-    "http": os.getenv("BOOKINGCOM_PROXY_USER")
-    + ":"
-    + os.getenv("BOOKINGCOM_PROXY_PASSWORD")
-    + "@54.91.182.132:55577",
+    "https": f"{PROXY_USER}:{PROXY_PASSWORD}@54.91.182.132:55577",
+    "http": f"{PROXY_USER}:{PROXY_PASSWORD}@54.91.182.132:55577",
 }
 
 # it's bad to have global variables, but it is a quick solution
-global_headers = []
+global_headers: List[str] = []
 pickle_file_name = ".bookingcom_api_data.pkl"
 
 # start date defaults to last week
@@ -117,18 +115,13 @@ def printProgressBar(
 
 def parse_date(date_str):
     logger.debug("Parsing date")
-    errors = False
-    values = date_str.split("/")
     try:
-        if int(values[2]) < 100:
-            raise ValueError
-        return_value = datetime.datetime(int(values[2]), int(values[0]), int(values[1]))
-    except:
-        errors = True
-    if errors:
-        raise ValueError("Start date must be in the format MM/DD/YYYY.")
-    logger.debug("Date: {}".format(return_value))
-    return return_value
+        dt = datetime.datetime.strptime(date_str, "%m/%d/%Y")
+    except ValueError as exc:
+        raise ValueError("Start date must be in the format MM/DD/YYYY.") from exc
+    date = dt.date()
+    logger.debug(f"Date: {date}")
+    return date
 
 
 # get list of properties
@@ -138,13 +131,23 @@ def get_property_list():
     authorization = requests.auth.HTTPBasicAuth(BOOKINGCOM_AUTH_USER_NAME, BOOKINGCOM_AUTH_PASSWORD)
 
     try:
-        request_body = '<OTA_HotelSearchRQ xmlns="http://www.opentravel.org/OTA/2003/05" Version="2.001"></OTA_HotelSearchRQ>'
-        response = requests.post(uri, auth=authorization, proxies=PROXY, data=request_body)
-    except:
-        logger.critical(
-            "Failed to gather list of properties from Booking.com. Check network connectivity and retry."
+        request_body = dedent(
+            """
+        <OTA_HotelSearchRQ
+            xmlns="http://www.opentravel.org/OTA/2003/05"
+            Version="2.001">
+        </OTA_HotelSearchRQ>
+        """
         )
-        raise SystemExit
+        request_body = request_body.strip()
+        response = requests.post(uri, auth=authorization, proxies=PROXY, data=request_body)
+        response.raise_for_status()
+    except requests.HTTPError:
+        logger.critical(
+            "Failed to gather list of properties from Booking.com. "
+            "Check network connectivity and retry."
+        )
+        raise
     property_list = []
 
     root = ET.fromstring(response.text)
@@ -179,15 +182,14 @@ def fetch_data(property):
         logger.debug("Calling {}".format(next_page))
         try:
             response = requests.get(next_page, auth=authorization, proxies=PROXY)
+            response.raise_for_status()
             response_data = response.json()
-        except:
+        except requests.HTTPError:
             logger.error(
-                "Error connecting to Booking.com. Property {} data not retrieved.".format(
-                    property.property_id
-                )
+                f"Error connecting to Booking.com. "
+                f"Property {property.property_id} data not retrieved."
             )
-            property_queue.put(property)
-            break
+            raise
 
         if len(response_data["errors"]) > 0:
             for error in response_data["errors"]:
@@ -298,9 +300,9 @@ def upload_file(file_name, bucket, object_name=None):
     # Upload the file
     s3_client = boto3.client("s3")
     try:
-        response = s3_client.upload_file(file_name, bucket, object_name)
-    except ClientError as e:
-        logging.error(e)
+        s3_client.upload_file(file_name, bucket, object_name)
+    except ClientError as exc:
+        logging.error(exc)
         return False
     return True
 
