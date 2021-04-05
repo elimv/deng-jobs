@@ -13,21 +13,24 @@ snowflake_default_config = get_snowflake_default_config()
 LOG = Util.get_logger(__name__)
 
 
-def process_file(file_name, output_file_name):
+def process_file(file_name: str, output_file_name: str) -> int:
     """
-    At this point, the file format is still being worked on by the upstream team. The test file, however has this
-    format:
+    At this point, the file format is still being worked on by the upstream team.
+
+    The test file, however has this format:
     {"reviews": {[],[]}}
     {"reviews": {[],[]}}
     {"reviews": {[],[]}}
 
-    Upstream may put each line of json struct in its own file, at which time we need to change how the file is read
-    here. That should be a simple change of reading the entire file using json.load.
+    Upstream may put each line of json struct in its own file,
+    at which time we need to change how the file is read here.
+    That should be a simple change of reading the entire file using json.load.
 
     This should strip the "reviews" key and only write the top level arrays.
     :param file_name: Input file name that's already downloaded.
     :param output_file_name: Output file name
-    :return:
+
+    :return: The number of reviews that were written to the output file
     """
 
     all_reviews = []
@@ -35,14 +38,14 @@ def process_file(file_name, output_file_name):
     with open(file_name, "r") as f:
         lines = f.readlines()
 
-    for l in lines:
-        s = json.loads(l)
-        all_reviews.extend(s.get("reviews", []))
+    for line in lines:
+        data = json.loads(line)
+        all_reviews.extend(data.get("reviews", []))
 
     with open(output_file_name, "w") as f:
         json.dump(all_reviews, f)
 
-    return output_file_name, len(all_reviews)
+    return len(all_reviews)
 
 
 def download_and_process_files(s3, raw_file_bucket, keys):
@@ -60,9 +63,9 @@ def download_and_process_files(s3, raw_file_bucket, keys):
         s3.download_file(bucket_name=raw_file_bucket, key=key, download_file=downloaded_file)
         LOG.info(f"downloaded file at {downloaded_file}")
 
-        output_file_name, size = process_file(
-            downloaded_file, os.path.join("/tmp/reviews/processed", file_name)
-        )
+        output_file_name = os.path.join("/tmp/reviews/processed", file_name)
+        size = process_file(downloaded_file, output_file_name)
+
         ret.append((output_file_name, size))
 
     return ret
@@ -144,7 +147,12 @@ def ingest_file(
     sf.execute(sql_create)
 
     sql_temp = f"""
-        create or replace table {database}.{schema}.temp (id number, category varchar(256), rating number)
+        create or replace table {database}.{schema}.temp
+        (
+            id number
+            , category varchar(256)
+            , rating number
+        )
         as
         select id,
                vm.value:category,
@@ -155,20 +163,29 @@ def ingest_file(
 
     sf.execute(sql_temp)
 
-    sql_pivot = f"""update {database}.{schema}.{staging_table_name} s
-        set s.location_rating = t.location_rating,
-            s.cleanliness_rating = t.cleanliness_rating,
-            s.checkin_rating = t.checkin_rating,
-            s.communication_rating = t.communication_rating,
-            s.accuracy_rating = t.accuracy_rating
-        from
-        (
-          select *
-          from {database}.{schema}.temp
-            pivot(sum(rating) for category in ('location', 'cleanliness', 'checkin', 'communication', 'accuracy'))
-              as p (ID, location_rating, cleanliness_rating, checkin_rating, communication_rating, accuracy_rating)
-          ) t
-        where s.id = t.id"""
+    sql_pivot = f"""
+        update {database}.{schema}.{staging_table_name} s
+        set s.location_rating = t.location_rating
+          , s.cleanliness_rating = t.cleanliness_rating
+          , s.checkin_rating = t.checkin_rating
+          , s.communication_rating = t.communication_rating
+          , s.accuracy_rating = t.accuracy_rating
+          from (
+            select *
+              from {database}.{schema}.temp
+                pivot (sum(rating) for category in
+                  ('location', 'cleanliness', 'checkin', 'communication', 'accuracy'))
+                as p (
+                      ID
+                      , location_rating
+                      , cleanliness_rating
+                      , checkin_rating
+                      , communication_rating
+                      , accuracy_rating
+                  )
+          ) AS t
+          where s.id = t.id
+    """
 
     sf.execute(sql_pivot)
 
@@ -229,9 +246,20 @@ def main():
 
     job_id = str(uuid.uuid4())
 
-    sql_log = f"""insert into {database}.monitoring.data_job_history
-                  (job_date, job_id, start_time, end_time, job_name, record_count, job_data, status)
-                  values( '{start_time}', '{job_id}', '{start_time}', NULL, 'airbnb_review_ingestion', 0, NULL, 'incomplete')"""
+    sql_log = f"""
+        insert into {database}.monitoring.data_job_history
+            (job_date, job_id, start_time, end_time, job_name, record_count, job_data, status)
+              values (
+                       '{start_time}'
+                       , '{job_id}'
+                       , '{start_time}'
+                       , NULL
+                       , 'airbnb_review_ingestion'
+                       , 0
+                       , NULL
+                       , 'incomplete'
+                      )
+        """
 
     sf.execute(sql_log)
 
