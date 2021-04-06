@@ -203,6 +203,7 @@ def _ingest_data(
 
             except Exception as exc:
                 # copy the file to the failed directory
+                LOG.warning(f"Ignoring exception: {str(exc)}")
                 pass
 
         try:
@@ -254,7 +255,9 @@ def get_aws_credentials() -> ReadOnlyCredentials:
     aws_creds: ReadOnlyCredentials = AwsHook().get_credentials(region_name="us-east-1")
     # print out to double check in staging
     LOG.info(
-        f"Aws key {aws_creds.access_key}, secret key {aws_creds.secret_key}, token {aws_creds.token}"
+        f"Aws key {aws_creds.access_key}, "
+        f"secret key {aws_creds.secret_key}, "
+        f"token {aws_creds.token}"
     )
     return aws_creds
 
@@ -288,12 +291,24 @@ def _deduplicate_data(snowflake_connection, staging_schema, schema_json, final_t
     LOG.info("create dedup table: \n===>%s", sql_create_dedup)
     snowflake_connection.execute(sql_create_dedup)
 
-    sql_insert = """insert into {database}.{schema}.historic_bookings_dedup
-                 (select property_id, target_date, status, booked_date, price_usd, price_native,
-                        currency_native, reservation_id, report_date
-                 from
-                    (select *, row_number() over(partition by property_id, target_date order by report_date desc)
-                    as rn from {database}.{staging_schema}.{tablename}) where rn = 1)""".format(
+    sql_insert = """
+        insert into TABLE('{database}.{schema}.historic_bookings_dedup')
+          (select property_id
+                , target_date
+                , status
+                , booked_date
+                , price_usd
+                , price_native
+                , currency_native
+                , reservation_id
+                , report_date
+             from (select *
+                        , row_number() over (
+                            partition by property_id, target_date order by report_date desc
+                          )
+                 as rn
+                     from TABLE('{database}.{staging_schema}.{tablename}'))
+             where rn = 1)""".format(
         database=final_table_clone["database"],
         schema=schema_json["schema"],
         tablename=final_table_clone["tablename"],
