@@ -48,7 +48,6 @@ def main():
     ns_total_sum = 0
     ben_total_sum = 0
     for index, row in data_pull.iterrows():
-        booked_date = row[0]
         city = row[1]
         ben_total = row[2]
         ns_total = row[3]
