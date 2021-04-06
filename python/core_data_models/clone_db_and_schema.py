@@ -13,10 +13,14 @@ LOG = Util.get_logger(__name__)
 CLONE_SCHEMA_SQL = "CREATE OR REPLACE SCHEMA {} CLONE {} "
 SCHEMA_SHOW_GRANT_SQL = "SHOW GRANTS ON SCHEMA {}.{}"
 SCHEMA_SHOW_FUTURE_GRANT_SQL = "SHOW FUTURE GRANTS IN SCHEMA {}.{}"
-LOAD_GRANT_SQL = """SELECT "privilege", "granted_on", "name", "granted_to", "grant_option", "grantee_name" 
-FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))"""
-LOAD_FUTURE_GRANT_SQL = """SELECT "privilege", "grant_on", "name", "grant_to", "grant_option", "grantee_name" 
-FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))"""
+LOAD_GRANT_SQL = """
+    SELECT "privilege", "granted_on", "name", "granted_to", "grant_option", "grantee_name"
+    FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+    """
+LOAD_FUTURE_GRANT_SQL = """
+    SELECT "privilege", "grant_on", "name", "grant_to", "grant_option", "grantee_name"
+    FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+    """
 
 EXECUTION_TIMESTAMP = datetime.now()
 
@@ -63,10 +67,10 @@ def grant_revoke_operations(
     # This section will revoke all privileges on schema from different roles
     for grant in grants:
         if grant["privilege"].upper() != "OWNERSHIP":
-            revoke_sql = (
-                f"REVOKE {grant['privilege']} ON {grant['granted_on']} "
-                f"{target_database_name}.{schema_name} from {grant['granted_to']} {grant['grantee_name']}"
-            )
+            revoke_sql = f"""REVOKE {grant['privilege']} ON {grant['granted_on']}
+                        {target_database_name}.{schema_name}
+                    FROM {grant['granted_to']} {grant['grantee_name']}
+                """
             LOG.info("Executing... %s", dedent(revoke_sql))
             snowflake.execute(revoke_sql)
 
@@ -81,9 +85,17 @@ def grant_operations(
     for grant in grants:
         if grant["privilege"].upper() != "OWNERSHIP":
             if grant["granted_on"] == "SCHEMA":
-                grant_sql = f"GRANT {grant['privilege']} on {grant['granted_on']} {target_database_name}.{schema_name} to {grant['granted_to']} {grant['grantee_name']}"
+                grant_sql = f"""
+                    GRANT {grant['privilege']} ON {grant['granted_on']}
+                        {target_database_name}.{schema_name}
+                    TO {grant['granted_to']} {grant['grantee_name']}
+                """
             elif grant["granted_on"] == "DATABASE":
-                grant_sql = f"GRANT {grant['privilege']} on {grant['granted_on']} {target_database_name} to {grant['granted_to']} {grant['grantee_name']}"
+                grant_sql = f"""
+                    GRANT {grant['privilege']} ON {grant['granted_on']}
+                        {target_database_name}
+                    TO {grant['granted_to']} {grant['grantee_name']}
+                """
             else:
                 raise ValueError(f"grant privileges on {grant['granted_on']} is not supported")
             LOG.info("Executing... %s", grant_sql)
@@ -100,9 +112,17 @@ def grant_future_operations(
     for grant in grants:
         if grant["privilege"].upper() != "OWNERSHIP":
             if grant["grant_on"] == "SCHEMA":
-                grant_sql = f"GRANT {grant['privilege']} on future {grant['grant_on']}S in database {target_database_name} to {grant['grant_to']} {grant['grantee_name']}"
+                grant_sql = f"""
+                    GRANT {grant['privilege']} ON FUTURE {grant['grant_on']}S
+                    IN DATABASE {target_database_name}
+                    TO {grant['grant_to']} {grant['grantee_name']}
+                """
             else:
-                grant_sql = f"GRANT {grant['privilege']} on future {grant['grant_on']}S in schema {target_database_name}.{schema_name} to {grant['grant_to']} {grant['grantee_name']}"
+                grant_sql = f"""
+                    GRANT {grant['privilege']} ON FUTURE {grant['grant_on']}S
+                    IN SCHEMA {target_database_name}.{schema_name}
+                    TO {grant['grant_to']} {grant['grantee_name']}
+                """
 
             LOG.info("Executing... %s", grant_sql)
             snowflake.execute(grant_sql)
@@ -112,7 +132,11 @@ def grant_ownership(
     snowflake: SonderSnowflake, source_db_name: str, cloned_db_name: str, schema_name: str
 ) -> None:
 
-    sql = f"select schema_owner from {source_db_name}.information_schema.schemata where schema_name = '{schema_name.upper()}' "
+    sql = f"""
+        SELECT schema_owner
+        FROM {source_db_name}.information_schema.schemata
+        WHERE schema_name = '{schema_name.upper()}'
+    """
     rs = snowflake.ret_query(sql)
     schema_owner = rs[0]["SCHEMA_OWNER"]
 
@@ -172,7 +196,9 @@ def main():
     for schema in schema_names:
         clone_operations(
             snowflake,
-            f"CREATE OR REPLACE SCHEMA {schema['cloned_db']}.{schema['schema_name']} CLONE {schema['source_db']}.{schema['schema_name']}",
+            f"""
+                CREATE OR REPLACE SCHEMA {schema['cloned_db']}.{schema['schema_name']}
+                CLONE {schema['source_db']}.{schema['schema_name']}""",
         )
         # schema_grant_revoke_operations(snowflake, "PROD_REPL_DEV", schema_name=schema_nm)
         grant_ownership(snowflake, schema["source_db"], schema["cloned_db"], schema["schema_name"])
