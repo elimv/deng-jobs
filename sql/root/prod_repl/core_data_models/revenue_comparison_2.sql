@@ -130,13 +130,11 @@ MERGE as (
   WHERE i.created_at >= '2020-01-01' -- WIP
 ),
 
--- TEST: Expect 5 rows
--- select * from MERGE where inquiry_id = 1355387 order by inquiry_id desc;
-
 scheduled_payments as
 (
   SELECT
   i.id as inquiry_id
+  ,rp.ID
   ,rp.currency as currency_code
   ,rp.amount as amount
   FROM prod_repl.flatbook_public.inquiries i
@@ -145,7 +143,7 @@ scheduled_payments as
   JOIN prod_repl.flatbook_public.revenue_line_item_types lit ON li.line_item_type_id = lit.id
   JOIN prod_repl.flatbook_public.revenue_payment_invoices rpi ON rri.ID = rpi.invoice_id AND rpi.invoice_type = 'Revenue::ReceivableInvoice'
   JOIN prod_repl.flatbook_public.revenue_payments rp ON rpi.payment_id = rp.ID AND rp.payment_type_id = 14 -- Scheduled (Not paid yet)
-  GROUP BY 1,2,3
+  GROUP BY 1,2,3,4
 ),
 
 total_scheduled_payments as
