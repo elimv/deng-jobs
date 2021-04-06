@@ -44,8 +44,8 @@ KEY_NAME = {
 # for extended properties: Canada-victoria_Property_Extended_Match_2020-09-24.csv
 # for monthly_performance: Canada-victoria_Monthly_Match_2020-09-24.csv
 
-# TODO: USE NAMED GROUPS (https://docs.python.org/3/library/re.html) AFTER FINALIZING THE FORMAT WITH
-# AIRDNA
+# TODO: USE NAMED GROUPS (https://docs.python.org/3/library/re.html) AFTER FINALIZING THE FORMAT
+#       WITH AIRDNA
 FILE_PATTERN = {
     "calendar_snapshots": [("(.*)_(.*)_forward_(.*).csv", 2, 3)],
     "daily_properties": [("(.*)_(.*)_property_extended_(.*).csv", 2, 3)],
@@ -84,7 +84,8 @@ class FileChecker(ABC):
         file_list = s3.list_keys(bucket_name=S3_BUCKET, prefix=self.working_prefix)
 
         LOG.info(
-            f"Number of {self.file_type} files to be ingested in {self.working_prefix} = {len(file_list) - 1}"
+            f"Number of {self.file_type} files to be ingested in {self.working_prefix}: "
+            f"{len(file_list) - 1}"
         )
 
         all_errors = []
@@ -96,7 +97,8 @@ class FileChecker(ABC):
                     market, report_date = self.get_market_and_report_date(file_name.split("/")[-1])
                     if market not in self.market_set:
                         raise ValueError(
-                            f"{market} not in airdna_monitoring.markets but files have been received."
+                            f"{market} not in airdna_monitoring.markets "
+                            f"but files have been received."
                         )
                 except Exception as e:
                     all_errors.append(str(e))
@@ -119,7 +121,8 @@ class FileChecker(ABC):
             except KeyError:
                 if market not in self.market_set:
                     raise ValueError(
-                        f"{market} for {file_name} not in airdna_monitoring.markets but files have been received."
+                        f"{market} for {file_name} not in airdna_monitoring.markets "
+                        f"but files have been received."
                     )
 
         # if file is missing in archive, it may be in "failed"
@@ -148,7 +151,12 @@ class FileChecker(ABC):
             LOG.info(f"No missing markets for {self.file_type}")
 
     def get_marketset(self):
-        sql_markets = f"select file_type, name from airdna_monitoring.markets where file_type = '{self.file_type}'"
+        sql_markets = f"""
+            SELECT file_type
+                , name
+            FROM airdna_monitoring.markets
+            WHERE file_type = '{self.file_type}'
+        """
         ret = SNOWFLAKE.ret_query(sql_markets)
         return {e["NAME"] for e in ret}
 
@@ -169,7 +177,8 @@ class FileChecker(ABC):
             res = re.search(match_pattern, file_name)
             if not res:
                 raise ValueError(
-                    f"Unable to match {file_name} against pattern of {self.pattern}. {file_name} is not properly formed. Inform AirDNA"
+                    f"Unable to match {file_name} against pattern of {self.pattern}. "
+                    f"{file_name} is not properly formed. Inform AirDNA"
                 )
 
             market = res.group(group_number_market).replace("-", "")
@@ -181,7 +190,8 @@ class FileChecker(ABC):
                 datetime.strptime(report_date, "%Y-%m-%d")
             except ValueError:
                 raise ValueError(
-                    f"{report_date} doesn't appear to be correctly formatted in file name {file_name}"
+                    f"{report_date} doesn't appear to be correctly formatted "
+                    f"in file name {file_name}"
                 )
 
             return market, report_date
@@ -268,7 +278,10 @@ def main(check_type):
     # We are not checking missing markets for monthly files for now
     # until we can get airdna to commit to file format
     # TODO: communicate with airdna to finalize the file format
-    # monthly_check = [MonthlyFileCheck('monthly_extended_properties', now), MonthlyFileCheck('monthly_performance', now)]
+    # monthly_check = [
+    #     MonthlyFileCheck('monthly_extended_properties', now),
+    #     MonthlyFileCheck('monthly_performance', now),
+    # ]
     # for c in monthly_check:
     #     try:
     #         # c.check_file_name()
