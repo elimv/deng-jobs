@@ -69,7 +69,8 @@ def _compute_ttm_performance_for_city(
         except ValueError:
             # Skip properties for which there are no seasonality indices
             logger.warning(
-                "Skipping property (ID: %s)! No seasonality indices for city='%s'; bedroom count=%d",
+                "Skipping property (ID: %s)! "
+                "No seasonality indices for city='%s'; bedroom count=%d",
                 airbnb_property.id,
                 airbnb_property.city,
                 airbnb_property.bedroom_count,
@@ -204,8 +205,8 @@ def compute_airbnb_performance_for_city(
     :param city: The name of the city for which to compute data
     :param configurations: The dict of configurations for this script.
     :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city
-    :return: A pandas DataFrame containing prepared monthly performance for all catalogued airbnb properties
-        in the city
+    :return: A pandas DataFrame containing prepared monthly performance for all catalogued
+        airbnb properties in the city
     """
     logger.info("Computing airbnb performance for city: %s", city)
 
