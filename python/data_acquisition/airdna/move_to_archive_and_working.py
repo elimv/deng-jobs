@@ -1,4 +1,8 @@
+import logging
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.logger import logger
+
+logger.setLevel(logging.INFO)
 
 
 class AirdnaDispatcher:
@@ -13,7 +17,9 @@ class AirdnaDispatcher:
             "airdna_property_export_sonder": "daily_properties",
             "_forward_": "daily_calendars_new",
             "_property_extended_": "daily_properties_new",
-            # Temporary file map below till Airdna fix below error. Remove fixes file name error from sonder_rosemarybeach_property to sonder_rosemarybeach_property_extended
+            # Temporary file map below till Airdna fix below error.
+            # Remove fixes file name error from sonder_rosemarybeach_property
+            # to sonder_rosemarybeach_property_extended
             "sonder_rosemarybeach_property": "daily_properties_new",
             "_Property_": "monthly_extended_properties",
             "_Daily_": "monthly_historic_bookings",
@@ -32,29 +38,25 @@ class AirdnaDispatcher:
         if not isinstance(destination_bucket_keys, list):
             destination_bucket_keys = [destination_bucket_keys]
         for destination_bucket_key in destination_bucket_keys:
-            print(
-                "Working on source: {}/{} and destination_key: {}/{}".format(
-                    source_bucket_name,
-                    source_bucket_key,
-                    destination_bucket_name,
-                    destination_bucket_key,
-                )
+            logger.info(
+                f"Working on source: {source_bucket_name}/{source_bucket_key} "
+                f"and destination_key: {destination_bucket_name}/{destination_bucket_key}"
             )
-            response = self.s3_hook.copy(
+            self.s3_hook.copy(
                 source_bucket_key,
                 destination_bucket_key,
                 source_bucket_name,
                 destination_bucket_name,
             )
 
-            print(
+            logger.info(
                 "Copied {}/{} to {}".format(
                     source_bucket_name, source_bucket_key, destination_bucket_key
                 )
             )
 
         response = self.s3_hook.delete_objects(source_bucket_name, source_bucket_key)
-        print("Deleted {}/{}".format(source_bucket_name, source_bucket_key))
+        logger.info("Deleted {}/{}".format(source_bucket_name, source_bucket_key))
         return response
 
     def _generate_destination_keys(self, source_key):
@@ -65,37 +67,32 @@ class AirdnaDispatcher:
         destination_key_old_working = None
         destination_key_new_working = None
         for expected_file_prefix in self.file_prefix_map:
-            if expected_file_prefix in actual_file_name:
-                destination_key_prefix = self.file_prefix_map[expected_file_prefix]
-                destination_old_key = f"s3://sonder-ds-datalake/datalake-dev/{self.destination_key_type}/{destination_key_prefix}/report_date={report_date}/{actual_file_name}"
-                destination_key_old_working = f"s3://sonder-ds-datalake/datalake-dev/{self.destination_key_type}/{destination_key_prefix}/working/{actual_file_name}"
-                destination_key_archive = (
-                    "s3://{}".format(self.source_bucket_name)
-                    + "/"
-                    + source_key.replace(self.source_prefix, "archive_dc")
-                )
-                destination_key_new_working = f"s3://sonder-datalake-prod/{self.destination_key_type}/working/{destination_key_prefix}/{actual_file_name}"
-        if (
-            destination_old_key is None
-            or destination_key_new_working is None
-            or destination_key_old_working is None
-            or destination_key_archive is None
-        ):
-            print("Send datadog alert to pagerduty")
-
-        if (
-            destination_old_key is None
-            or destination_key_new_working is None
-            or destination_key_old_working is None
-            or destination_key_archive is None
-        ):
-            print("####################ERROR#################")
-            print(
-                "Source key: {} has a file name which doesn't map to any of our expected prefixes".format(
-                    source_key
-                )
+            if expected_file_prefix not in actual_file_name:
+                continue
+            destination_key_prefix = self.file_prefix_map[expected_file_prefix]
+            bucket = "sonder-ds-datalake"
+            base_s3_key = f"datalake-dev/{self.destination_key_type}/{destination_key_prefix}"
+            destination_old_key = (
+                f"s3://{bucket}/{base_s3_key}/report_date={report_date}/{actual_file_name}"
             )
-            print("####################ERROR#################")
+            destination_key_old_working = f"s3://{bucket}/{base_s3_key }/working/{actual_file_name}"
+            archive_path = source_key.replace(self.source_prefix, "archive_dc")
+            destination_key_archive = f"s3://{self.source_bucket_name}/{archive_path}"
+            destination_key_new_working = (
+                f"s3://sonder-datalake-prod/"
+                f"{self.destination_key_type}/working/{destination_key_prefix}/"
+                f"{actual_file_name}"
+            )
+        if (
+            destination_old_key is None
+            or destination_key_new_working is None
+            or destination_key_old_working is None
+            or destination_key_archive is None
+        ):
+            logger.error(
+                f"Source key: {source_key} has a file name which doesn't "
+                f"map to any of our expected prefixes"
+            )
             return None
 
         return [
@@ -112,22 +109,20 @@ class AirdnaDispatcher:
         files_with_unexpected_names = False
         for source_key in s3_keys:
             if self.file_type not in source_key:
-                print("Skipping {} as it is not a {} file".format(source_key, self.file_type))
+                logger.info(f"Skipping {source_key} as it is not a {self.file_type} file")
                 continue
             destination_bucket_keys = self._generate_destination_keys(source_key)
 
             if destination_bucket_keys is not None:
-                try:
-                    self._move_object_to_destinations(
-                        source_key, destination_bucket_keys, self.source_bucket_name
-                    )
-                except Exception as e:
-                    raise e
+                self._move_object_to_destinations(
+                    source_key, destination_bucket_keys, self.source_bucket_name
+                )
             else:
                 files_with_unexpected_names = True
         if files_with_unexpected_names is True:
             raise Exception(
-                "There are files in s3://airdna-data-feed/archive_dc whose files names don't match our expected prefixes. Please check above logs for the file name"
+                "There are files in s3://airdna-data-feed/archive_dc whose files names "
+                "don't match our expected prefixes. Please check above logs for the file name"
             )
 
 
