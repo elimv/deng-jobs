@@ -15,7 +15,9 @@ DWH = SonderSnowflake(
 CLONE_DATABASE_SQL = "CREATE OR REPLACE DATABASE {} CLONE {}"
 DATABASE_SHOW_GRANT_SQL = "SHOW GRANTS ON DATABASE {} "
 GRANT_FUTURE_TABLE_SQL = "GRANT SELECT ON FUTURE TABLES IN SCHEMA {}.{} TO ROLE {};"
-LOAD_GRANT_SQL = """SELECT "privilege", "granted_on", "name", "granted_to", "grant_option", "grantee_name" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+LOAD_GRANT_SQL = """
+    SELECT "privilege", "granted_on", "name", "granted_to", "grant_option", "grantee_name"
+    FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
     """
 REVOKE_GRANT_SQL = "REVOKE ALL PRIVILEGES ON WAREHOUSE {} FROM ROLE {}"
 

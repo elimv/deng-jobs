@@ -1,16 +1,11 @@
-import os
-
-try:
-    from urllib.request import urlopen
-except ImportError:
-    from urllib2 import urlopen
-
 import json
+import os
 import pandas as pd
 from datetime import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.postgres_hook import PostgresHook
 from pandas.io.json import json_normalize
+from urllib.request import urlopen
 
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "deals_change_log.json")
 
@@ -167,7 +162,6 @@ def main():
     print("Loaded %s deal change logs", len(deals_change_logs))
     print(deals_change_logs)
 
-    dir_path = os.path.dirname(os.path.realpath(__file__))
     schema_json = json.loads(_read_file(SCHEMA_PATH))
 
     if len(deals_change_logs) > 0:

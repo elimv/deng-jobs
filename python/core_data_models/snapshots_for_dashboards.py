@@ -23,7 +23,10 @@ TRUNCATE_TABLE_SQL = "TRUNCATE TABLE {} "
 INSERT_QUERY_SQL = "INSERT INTO {} (SELECT * FROM {})"
 INSERT_TABLE_SQL = "INSERT INTO {} SELECT *, CURRENT_DATE as DW_LOAD_DATE FROM {} "
 DELETE_CURRENT_SQL = "DELETE FROM {} WHERE DW_LOAD_DATE = CURRENT_DATE"
-JOB_TRACKING = "INSERT INTO {}.DATA_JOB_MONITORING.DASHBOARDS VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')"
+JOB_TRACKING = """
+    INSERT INTO {}.DATA_JOB_MONITORING.DASHBOARDS
+    VALUES ('{}',{}, CURRENT_TIMESTAMP::timestamp_ntz, '{}')
+"""
 COUNT_RECORDS_SQL = "SELECT COUNT(*) as RC_COUNT FROM {}"
 DROP_CLUSTER_SQL = "ALTER TABLE {} DROP CLUSTERING KEY"
 ADD_CLUSTER_SQL = "ALTER TABLE {} CLUSTER BY ({})"
@@ -122,7 +125,11 @@ def _unload_query_to_s3(
     unload_query = """
     COPY INTO 's3://{s3_key}'
     FROM ({query})
-    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    CREDENTIALS = (
+        aws_key_id='{aws_key_id}'
+        aws_secret_key='{aws_secret_key}'
+        aws_token='{aws_session_token}'
+    )
     FILE_FORMAT =
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE

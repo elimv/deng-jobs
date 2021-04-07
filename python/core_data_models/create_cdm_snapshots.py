@@ -141,29 +141,28 @@ def _unload_query_to_s3(
     aws_secret_key=aws_creds[1],
     aws_session_token=aws_creds[2],
 ):
-    unload_query = """
+    unload_query = f"""
     COPY INTO 's3://{s3_key}'
     FROM ({query})
-    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-    FILE_FORMAT =
-            (TYPE = CSV
-             ESCAPE_UNENCLOSED_FIELD = NONE
-             FIELD_OPTIONALLY_ENCLOSED_BY = '\\042'
-             FIELD_DELIMITER = '|')
+    CREDENTIALS = (
+        aws_key_id='{aws_key_id}'
+        aws_secret_key='{aws_secret_key}'
+        aws_token='{aws_session_token}'
+    )
+    FILE_FORMAT = (
+        TYPE = CSV
+        ESCAPE_UNENCLOSED_FIELD = NONE
+        FIELD_OPTIONALLY_ENCLOSED_BY = '\\042'
+        FIELD_DELIMITER = '|'
+    )
     OVERWRITE = TRUE
     MAX_FILE_SIZE = 10000000
     HEADER = TRUE;
-    """.format(
-        s3_key=s3_key,
-        query=query,
-        aws_key_id=aws_key_id,
-        aws_secret_key=aws_secret_key,
-        aws_session_token=aws_session_token,
-    )
+    """
     LOG.info("Executing Snowflake query unload to s3...")
     LOG.info(unload_query)
     DWH.execute(unload_query)
-    LOG.info("Unload to S3 complete: s3://" + s3_key)
+    LOG.info(f"Unload to S3 complete: s3://{s3_key}")
 
 
 # def _apply_retention_records(table):
@@ -269,7 +268,8 @@ table_names = [
 def main():
     _log_cdm_table_stats()
     LOG.info(
-        f"Starting... CORE_DATA_MODELS snapshot table creation... env : {db_name} | {dwh_db} | {execution_timestamp}"
+        f"Starting... CORE_DATA_MODELS snapshot table creation... "
+        f"env : {db_name} | {dwh_db} | {execution_timestamp}"
     )
     for table in table_names:
         table_nm = table["primary_table"]

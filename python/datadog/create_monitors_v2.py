@@ -1,8 +1,10 @@
+import logging
 import os
 import yaml
 from collections import OrderedDict
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.datadog_hook import DatadogHook
+from dengbase.logger import logger
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 S3_BUCKET_NAME = "sonder-airflow-job-scheduler"
@@ -12,6 +14,9 @@ ALLY_MONITOR_QUERY = "type: metric {}"
 
 DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
 DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
+
+
+logger.setLevel(logging.INFO)
 
 
 def check_if_monitor_exists(query, monitor_name, datadog_hook: DatadogHook):
@@ -37,17 +42,12 @@ def check_if_monitor_exists(query, monitor_name, datadog_hook: DatadogHook):
 
 
 def create_monitor(query, monitor_name, message, datadog_hook: DatadogHook):
-    query = query.format(monitor_name)
-    print("*****************************")
-    print("avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0".format(monitor_name=monitor_name))
-    print(monitor_name)
-    print("*****************************")
+    logger.info(f"avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0")
+    logger.info(monitor_name)
     response = datadog_hook.create_monitor(
         monitor_type="metric alert",
-        query="avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0".format(
-            monitor_name=monitor_name
-        ),
-        name="Ally Job failed: {} ".format(monitor_name),
+        query=f"avg(last_5m):avg:ally.jobs.{monitor_name}{{*}} > 0",
+        name=f"Ally Job failed: {monitor_name} ",
         message=message,
         tags=[],
         options={
@@ -64,7 +64,7 @@ def create_monitor(query, monitor_name, message, datadog_hook: DatadogHook):
             "thresholds": {"critical": 0},
         },
     )
-    print(response)
+    logger.info(response)
 
 
 def ordered_load(stream, Loader=yaml.Loader, object_pairs_hook=OrderedDict):
@@ -88,23 +88,23 @@ def parse_config(job_config):
 
 def validate_config(job):
     if "dag_args" not in job:
-        print("DAG args missing. Skipping creating a monitor")
+        logger.warning("DAG args missing. Skipping creating a monitor")
         return False
     else:
         if "dag_name" not in job["dag_args"]:
-            print("dag_name missing. Skipping creating a monitor")
+            logger.warning("dag_name missing. Skipping creating a monitor")
             return False
 
     if "default_args" not in job:
-        print("default_args MISSING")
+        logger.warning("default_args MISSING")
         return False
 
     default_args = job["default_args"]
 
     if "email" not in default_args:
-        print("email is missing")
+        logger.warning("email is missing")
         if "page_on_failure" not in default_args:
-            print("pager info is missing")
+            logger.warning("pager info is missing")
             return False
     return True
 
@@ -134,7 +134,6 @@ def update_message(monitor_id, new_message, datadog_hook: DatadogHook):
 
 
 def generate_monitor_message(job):
-    dag_id = ALLY_MONITOR_NAME_TEMPLATE.format(job["dag_args"]["dag_name"])
     default_args = job["default_args"]
     email_list = []
     if "email" in default_args:
@@ -149,7 +148,7 @@ def generate_monitor_message(job):
 
 def is_yaml_file(s3_key):
     if ".yml" not in s3_key:
-        print("Skipping s3_key: {}".format(s3_key))
+        logger.info(f"Skipping s3_key: {s3_key}")
         return False
     return True
 
@@ -174,31 +173,30 @@ def delete_orphan_monitors(valid_datadog_monitors, datadog_hook: DatadogHook):
         monitor_name = monitor_name.split(":")[1].strip()
         actual_datadog_monitors.append(monitor_name.strip())
         if monitor_name not in valid_datadog_monitors:
-            print(
-                "Uh oh ! monitor name: {} monitor id: {} is not present in any of the Ally YAMLs. Deleting it.".format(
-                    monitor_name, monitor_id
-                )
+            logger.warning(
+                f"Uh oh! monitor name: {monitor_name} monitor id: {monitor_id} is not present "
+                f"in any of the Ally YAMLs. Deleting it."
             )
             datadog_hook.delete_monitor(monitor_id)
         else:
-            print("Monitor: {} is present".format(monitor_name))
+            logger.info("Monitor: {} is present".format(monitor_name))
 
 
 def delete_all(datadog_hook: DatadogHook):
     monitors = get_monitor("Ally Job failed", datadog_hook)
-    print(monitors)
-    print(len(monitors["monitors"]))
+    logger.info(monitors)
+    logger.info(f"Number of monitors: {len(monitors['monitors'])}")
     for monitor in monitors["monitors"]:
         monitor_name = monitor["name"]
         monitor_id = monitor["id"]
         monitor_name = monitor_name.split(":")[1].strip()
         datadog_hook.delete_monitor(monitor_id)
-        print("Deleted monitor_name: {} monitor_id: {}".format(monitor_name, monitor_id))
+        logger.info(f"Deleted monitor_name: {monitor_name} monitor_id: {monitor_id}")
 
 
 def create_monitors_for_ally(datadog_hook: DatadogHook, s3_hook: S3Hook):
     s3_keys = s3_hook.list_keys(bucket_name=S3_BUCKET_NAME, prefix=S3_PREFIX)
-    print("List of monitors to create: {}".format(s3_keys))
+    logger.info(f"List of monitors to create: {s3_keys}")
     valid_datadog_monitors = []
     for s3_key in s3_keys:
         if is_yaml_file(s3_key) is False:
@@ -217,7 +215,7 @@ def create_monitors_for_ally(datadog_hook: DatadogHook, s3_hook: S3Hook):
 
         if monitor_id is None:
             create_monitor(ALLY_MONITOR_QUERY, monitor_name, new_message, datadog_hook)
-            print("Created monitor: {}".format(monitor_name))
+            logger.info(f"Created monitor: {monitor_name}")
 
         else:
             # check and update if the monitor message has changed
@@ -225,9 +223,9 @@ def create_monitors_for_ally(datadog_hook: DatadogHook, s3_hook: S3Hook):
             current_message = current_message.strip()
             if current_message != new_message:
                 update_message(monitor_id, new_message, datadog_hook)
-                print("successfully updated monitor")
+                logger.info("successfully updated monitor")
             else:
-                print("Monitor message didn't change. No need to update")
+                logger.info("Monitor message didn't change. No need to update")
     return valid_datadog_monitors
 
 

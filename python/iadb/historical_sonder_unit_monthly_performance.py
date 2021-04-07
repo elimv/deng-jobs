@@ -83,13 +83,15 @@ def prepare_data(
     all_units_df: pd.DataFrame,
     all_seasonality_indices: Dict[str, Dict[int, Dict[int, float]]],
 ) -> pd.DataFrame:
-    """Given data for units and seasonality indices, compute adjusted revenues, bookable days, booked days
-        for trailing twelve month windows for every unit/month combination.
+    """Compute trailing twelve month performance for units.
+
+    Given data for units and seasonality indices, compute adjusted revenues,
+    bookable days, booked days for trailing twelve month windows for every unit/month combination.
 
     :param all_units_df: A pandas DataFrame of basic unit information (in local currency)
     :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city
-    :return: A pandas DataFrame of prepared data (adjusted and unadjusted trailing twelve month performance)
-        for all units.
+    :return: A pandas DataFrame of prepared data (adjusted and unadjusted trailing twelve month
+        performance) for all units.
     """
     all_units = []
     for unit_df in iterate_over_units(all_units_df):

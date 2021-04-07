@@ -1,8 +1,10 @@
+import logging
 import os
 import yaml
 from collections import OrderedDict
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.datadog_hook import DatadogHook
+from dengbase.logger import logger
 
 S3_BUCKET_NAME = "sonder-airflow-job-scheduler"
 S3_PREFIX = "ally/jobs"
@@ -10,9 +12,11 @@ DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
 DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
 
 
+logger.setLevel(logging.INFO)
+
+
 class UpdateMonitor:
     def __init__(self, monitor_query):
-        configs = []
         self.s3_hook = S3Hook()
         self.monitor_query = monitor_query
         self.datadog = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
@@ -37,12 +41,12 @@ class UpdateMonitor:
         message = self.get_current_monitor_message(monitor_id)
         new_message = self.parse_config_and_generate_monitor_message(s3_keys)
         if new_message != message:
-            response = self.update_message(monitor_id, message, new_message)
+            self.update_message(monitor_id, message, new_message)
 
             print(new_message)
-            print("successfully updated monitor")
+            logger.info("successfully updated monitor")
         else:
-            print("Monitor message didn't change. No need to update")
+            logger.info("Monitor message didn't change. No need to update")
 
     def ordered_load(self, stream, Loader=yaml.Loader, object_pairs_hook=OrderedDict):
         class OrderedLoader(Loader):
@@ -66,17 +70,17 @@ class UpdateMonitor:
 
     def validate_config(self, job):
         if "job_name" not in job:
-            print("JOB NAME MISSING")
+            logger.warning("JOB NAME MISSING")
             return False
 
         if "scheduler_args" not in job:
-            print("Schdueler args MISSING")
+            logger.warning("Scheduler args MISSING")
             return False
 
         if "email" not in job["scheduler_args"]:
-            print("EMAIL is MISSING")
-            if "page_on_failure" not in scheduler_args:
-                print("Pager info also MISSING")
+            logger.warning("EMAIL is MISSING")
+            if "page_on_failure" not in job["scheduler_args"]:
+                logger.warning("Pager info also MISSING")
                 return False
         return True
 
@@ -98,6 +102,7 @@ class UpdateMonitor:
             job_config = self.s3_hook.read_key(key=s3_key, bucket_name=S3_BUCKET_NAME)
             job = self.parse_config(job_config)
             if self.validate_config(job) is False:
+                logger.warning("Config is not valid. Skipping...")
                 continue
             new_message = new_message + self.generate_monitor_message(job)
         return new_message
@@ -109,8 +114,11 @@ class UpdateMonitor:
         email_list = ["@" + email for email in email_list]
         email_list = self.add_pager_duty_to_monitor(email_list, scheduler_args)
         email_list_str = " ".join(email_list)
-        new_message = '{{{{#is_match "event.title" "{}"}}}} {{{{event.title}}}} {{{{event.text}}}}   {} {{{{/is_match}}}} \n'.format(
-            "airflow.jobs." + dag_id, email_list_str
+        new_message = (
+            '{{{{#is_match "event.title" "{}"}}}} '
+            "{{{{event.title}}}} "
+            "{{{{event.text}}}}   "
+            "{} {{{{/is_match}}}} \n".format("airflow.jobs." + dag_id, email_list_str)
         )
         return new_message
 
@@ -121,19 +129,14 @@ class UpdateMonitor:
 
     def get_current_monitor_id(self, query):
         response = self.datadog.search_monitor(query=query)
-        print(
-            "******************************************************************************************************************************************************************************************************************"
-        )
-        print(response["monitors"])
-        print(len(response["monitors"]))
-        print(
-            "******************************************************************************************************************************************************************************************************************"
-        )
+        logger.info(response["monitors"])
+        logger.info(f"Number of monitors: {len(response['monitors'])}")
+
         if len(response["monitors"]) > 1:
-            raise Exception("Too many monitors with the same name")
+            raise ValueError("Too many monitors with the same name")
 
         if len(response["monitors"]) == 0:
-            raise Exception("Monitor currently missing")
+            raise ValueError("Monitor currently missing")
 
         monitor_id = response["monitors"][0]["id"]
         return monitor_id

@@ -30,7 +30,12 @@ with open(schema_path) as f:
 s3_hook = S3Hook()
 CHANNELS = ["TripAdvisor", "Expedia", "Homeaway", "Airbnb", "Bookingcom"]
 NEWRELIC_ENDPOINT = "https://insights-api.newrelic.com/v1/accounts/2070358/query"
-QUERY = "SELECT%20filter(count(*)%2C%20WHERE%20result%20%3D%20'SUCCESS')%20AS%20'Success%20Rate'%2C%20count(*)%20AS%20'Count'%20FROM%20SyntheticCheck%20"
+QUERY = (
+    "SELECT%20filter(count(*)%2C%20"
+    "WHERE%20result%20%3D%20'SUCCESS')%20AS%20'Success%20Rate'%2C%20"
+    "count(*)%20AS%20'Count'%20"
+    "FROM%20SyntheticCheck%20"
+)
 TS_NOW = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
