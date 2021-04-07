@@ -28,11 +28,11 @@ class IncrementalSync:
         self.is_dry_run = True  # is_dry_run
         self.last_synced_time = "1970-01-01 00:00:00"  # last_synced_time
         self.id = id
-
         self.Postgres = pg
 
     def cleanup(self):
         self.snowflake.close()
+        self.Postgres.dispose()
 
     def __create_target_table(self):
         pass
@@ -53,7 +53,8 @@ class IncrementalSync:
         # check if this table exists in the target db
 
         check_table_sql = (
-            "select table_name from {TARGET_DATABASE}.information_schema.columns "
+            "select table_name "
+            "from {TARGET_DATABASE}.information_schema.columns "
             "where table_schema='{TARGET_SCHEMA}' AND table_name = '{TABLE}'".format(
                 TARGET_DATABASE=self.target_database,
                 TARGET_SCHEMA=self.target_schema,
@@ -74,13 +75,14 @@ class IncrementalSync:
 
             target_columns = self.snowflake.query_to_df(target_table_sql)
 
-            # If the source cols are different from target, then drop the the target and recreate the target table
-            # like source, and set the last_synced_time to epoch. This has the effect of selecting a large
-            # set from the source when merging
+            # If the source cols are different from target, then drop the the target and
+            # recreate the target table like source, and set the last_synced_time to epoch.
+            # This has the effect of selecting a large set from the source when merging
             if not source_columns.equals(target_columns):
                 self.LOG.info(
-                    "{TABLE} schema doesn't match between source [{SOURCE_DATABASE}.{SOURCE_SCHEMA}] and "
-                    "target [{TARGET_DATABASE}.{TARGET_SCHEMA}]".format(
+                    "{TABLE} schema doesn't match between "
+                    "source [{SOURCE_DATABASE}.{SOURCE_SCHEMA}] "
+                    "and target [{TARGET_DATABASE}.{TARGET_SCHEMA}]".format(
                         TABLE=table.upper(),
                         SOURCE_DATABASE=self.source_database,
                         SOURCE_SCHEMA=self.source_schema,
@@ -114,7 +116,8 @@ class IncrementalSync:
                     self.LOG.info("Recreate table: [{sql}]".format(sql=create_table_sql))
                 else:
                     self.LOG.info(
-                        "Skipping recreating table {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}. [{sql}]".format(
+                        "Skipping recreating table {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}. "
+                        "[{sql}]".format(
                             TARGET_DATABASE=self.target_database,
                             TARGET_SCHEMA=self.target_schema,
                             TABLE=table.upper(),
@@ -134,16 +137,15 @@ class IncrementalSync:
                 merged_res = source_columns.merge(target_columns, indicator=True, how="outer")
                 dict = {"left_only": "source", "right_only": "target", "both": "both"}
                 merged_res["merge"] = merged_res["_merge"].apply(set_value, args=(dict,))
-                res = merged_res.loc[:, merged_res.columns != "_merge"]
-                diff = res[res["merge"] != "both"]
-                # TABLE_UPGRADE[self.table] = diff.T.to_dict()
-                # self.LOG.info('table upgrade = {}'.format(json.dumps(TABLE_UPGRADE)))
             else:
                 # check number of rows in the table. If # of rows = 0, set last_synced_time = epoch
-                sql = "select count(*) as rowcount from {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}".format(
-                    TARGET_DATABASE=self.target_database,
-                    TARGET_SCHEMA=self.target_schema,
-                    TABLE=table.upper(),
+                sql = (
+                    "SELECT COUNT(*) AS rowcount "
+                    "FROM {TARGET_DATABASE}.{TARGET_SCHEMA}.{TABLE}".format(
+                        TARGET_DATABASE=self.target_database,
+                        TARGET_SCHEMA=self.target_schema,
+                        TABLE=table.upper(),
+                    )
                 )
 
                 res = self.snowflake.ret_query(sql)
@@ -234,9 +236,11 @@ class IncrementalSync:
     def _create_view(self, table):
 
         source_col_query = (
-            "select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, "
-            "NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX FROM {SOURCE_DATABASE}.information_schema.columns "
-            "where table_schema='{SOURCE_SCHEMA}' AND table_name = '{TABLE}' order by ORDINAL_POSITION".format(
+            "select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, "
+            "CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX "
+            "FROM {SOURCE_DATABASE}.information_schema.columns "
+            "where table_schema='{SOURCE_SCHEMA}' AND table_name = '{TABLE}' "
+            "order by ORDINAL_POSITION".format(
                 SOURCE_DATABASE=self.source_database.upper(),
                 SOURCE_SCHEMA=self.source_schema.upper(),
                 TABLE=table.upper(),
@@ -246,9 +250,11 @@ class IncrementalSync:
         source_schema = self.snowflake.query_to_df(source_col_query)
 
         target_col_query = (
-            "select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH, "
-            "NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX FROM {TARGET_DATABASE}.information_schema.columns "
-            "where table_schema='{TARGET_SCHEMA}' AND table_name = '{TABLE}' order by ORDINAL_POSITION".format(
+            "select COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, "
+            "CHARACTER_OCTET_LENGTH, NUMERIC_PRECISION, NUMERIC_PRECISION_RADIX "
+            "FROM {TARGET_DATABASE}.information_schema.columns "
+            "where table_schema='{TARGET_SCHEMA}' AND table_name = '{TABLE}' "
+            "order by ORDINAL_POSITION".format(
                 TARGET_DATABASE=self.target_database.upper(),
                 TARGET_SCHEMA=self.target_schema.upper(),
                 TABLE=table.upper(),
@@ -386,10 +392,9 @@ class IncrementalSync:
                     SOURCE_DATABASE=self.source_database,
                     SOURCE_SCHEMA=self.source_schema,
                     table=table,
-                    timestamp=max_sync_time,
                 )
                 if max_sync_time is not None
-                else "select count(*) from {table} ".format(table=table, timestamp=max_sync_time)
+                else f"select count(*) from {table}"
             )
 
             res = self.snowflake.ret_query(source_rc_query)
@@ -423,36 +428,6 @@ class IncrementalSync:
             ans["MAX_SYNC"] = max_sync_time.strftime("%Y-%m-%d %H:%M:%S.%f")
             ans["SOURCE_COUNT"] = source_rc
             ans["TARGET_COUNT"] = target_rc
-
-            # if target_rc != source_rc and abs(target_rc - source_rc) < 10000 and target_rc < 10000000:
-            #    self.LOG.info('target count not equal to source count')
-
-            #    details = {}
-            #    timestamp_query = 'select current_timestamp as MAX_CREATE, max(date_last_modified) as MAX_UPDATE from ' \
-            #                      '{SOURCE_DATABASE}.{SOURCE_SCHEMA}.{TABLE} where _FIVETRAN_SYNCED <= \'{timestamp}\''. \
-            #        format(SOURCE_DATABASE=self.source_database,
-            #               SOURCE_SCHEMA=self.source_schema,
-            #               timestamp=max_sync_time,
-            #               TABLE=table.upper())
-
-            #    ret = self.snowflake.ret_query(timestamp_query)
-
-            #    max_create = ret[0]['MAX_CREATE']
-            #    max_update = ret[0]['MAX_UPDATE']
-
-            #    self.LOG.info(
-            #        'Max create = {MAX_CREATE}, max update = {MAX_UPDATE}, max fivetran_sync = {MAX_SYNC}, diff={diff}'.format(
-            #            MAX_CREATE=max_create, MAX_UPDATE=max_update, MAX_SYNC=max_sync_time,
-            #            diff=abs(target_rc - source_rc)
-            #        ))
-
-            #    details['MAX_CREATE'] = max_create.strftime('%Y-%m-%d %H:%M:%S.%f')
-            #    details['MAX_UPDATE'] = max_update.strftime('%Y-%m-%d %H:%M:%S.%f')
-            #    ans['details'] = details
-
-            # else:
-            #    self.LOG.info('Source and Target the same, diff too large to display, or rowcount > 10000000')
-            #    ans['details'] = {}
 
         return ans
 

@@ -63,7 +63,12 @@ def table_prep():
 
 def insert_data(file_type, file_count, missing):
     insert_query = """
-    insert into airdna_monitoring.daily_s3_file_counts(file_name, file_count, missing_market, report_date)
+    insert into airdna_monitoring.daily_s3_file_counts (
+        file_name
+        , file_count
+        , missing_market
+        , report_date
+    )
     select $1, $2, parse_json($3), $4 from
     values ('{file_name}', {file_count}, $${missing_market}$$, '{report_date}')
     """.format(

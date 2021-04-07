@@ -10,7 +10,10 @@ LOG = Util.get_logger(__name__)
 execution_date = datetime.now().strftime("%Y-%m-%d")
 execution_timestamp = datetime.now()
 
-TABLE_QUERY = " select table_name from {}.information_schema.tables where table_catalog = '{}' and table_schema = '{}' "
+TABLE_QUERY = (
+    "select table_name from {}.information_schema.tables "
+    "where table_catalog = '{}' and table_schema = '{}' "
+)
 VIEW_QUERY = (
     " select table_catalog, table_schema, table_name from prod_repl_dev.information_schema.views "
 )
@@ -39,7 +42,11 @@ def _unload_query_to_s3(
     unload_query = """
     COPY INTO 's3://{s3_key}'
     FROM ({query})
-    CREDENTIALS = (aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
+    CREDENTIALS = (
+        aws_key_id='{aws_key_id}'
+        aws_secret_key='{aws_secret_key}'
+        aws_token='{aws_session_token}'
+    )
     FILE_FORMAT =
             (TYPE = CSV
              ESCAPE_UNENCLOSED_FIELD = NONE
