@@ -155,9 +155,11 @@ def building_ref_parser(trustyou_hotels):
     return building_ref_list
 
 
-def split_data_frame_into_smaller(
-    df, chunk_size=15000
-):  # breaks data to be inserted into the final table into chunks that the Snowflake python connector can handle
+def split_data_frame_into_smaller(df, chunk_size=15000):
+    """Break data to be inserted into the final table into chunks
+
+    The data are broken into chunks so that the Snowflake python connector can handle them
+    """
     list_of_df = list()
     number_chunks = len(df) // chunk_size + 1
     for i in range(number_chunks):
@@ -166,19 +168,6 @@ def split_data_frame_into_smaller(
 
 
 def main():
-
-    EXPECTED_COLUMN_NAMES = [
-        "date",
-        "hotel name",
-        "source",
-        "language",
-        "score",
-        "url",
-        "author",
-        "title",
-        "text",
-        "response text",
-    ]
     BUCKET_NAME = "sonder-zapier-stage-1"
     DEDUPE_COLUMNS = [
         "unit_id",
@@ -205,7 +194,6 @@ def main():
         "Response Text",
     ]
 
-    datestr = time.strftime("%Y%m%d")
     current_date = time.strftime("%Y-%m-%d")
     units_query = os.path.join(os.path.dirname(__file__), "units_query.sql")
 
@@ -218,7 +206,7 @@ def main():
             LOG.info("skipping non file in done folder: {}".format(s3_key))
             continue
         if ".xlsx" not in s3_key:
-            LOG.info("skipping non .xlsx".format(s3_key))
+            LOG.info("skipping non .xlsx")
             continue
         LOG.info("working on file: {}".format(s3_key))
         report = BytesIO()
@@ -342,7 +330,8 @@ def main():
         LOG.info("Existing data")
         LOG.info(len(existing_data))
 
-        # Append the new data (reversed, date-asc) to the existing data. Drop duplicates, keeping the newest record.
+        # Append the new data (reversed, date-asc) to the existing data.
+        # Drop duplicates, keeping the newest record.
 
         LOG.info(
             "Merged data prepared for writing with shape %s and head:\n%s",

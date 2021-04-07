@@ -31,10 +31,10 @@ assert demand360_s3_bucket is not None, "S3 bucket cannot be none"
 try:
     sftp_username = os.environ["D360_SFTP_USER_UPLOAD"]
     sftp_password = os.environ["D360_SFTP_PASSWORD_UPLOAD"]
-except KeyError as e:
+except KeyError:
     raise ValueError(
-        "Both the 'D360_SFTP_USER_UPLOAD' and 'D360_SFTP_PASSWORD_UPLOAD' \
-environment variables must be set with the credentials to access the Demand360 SFTP server."
+        "Both the 'D360_SFTP_USER_UPLOAD' and 'D360_SFTP_PASSWORD_UPLOAD' environment variables "
+        "must be set with the credentials to access the Demand360 SFTP server."
     )
 
 
@@ -63,9 +63,10 @@ def save_sql_result_to_csv(abs_path, config):
 
     try:
         quoting = QUOTING_MODES[quoting_mode]
-    except KeyError as exc:
+    except KeyError:
         raise ValueError(
-            f"Unrecognized quoting mode: '{quoting_mode}'. Acceptable values are {sorted(QUOTING_MODES.keys())}"
+            f"Unrecognized quoting mode: '{quoting_mode}'. "
+            f"Acceptable values are {sorted(QUOTING_MODES.keys())}"
         )
 
     df.to_csv(

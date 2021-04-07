@@ -79,8 +79,6 @@ def read_file(file_name):
 
 
 def main():
-    current_timestamp = time.strftime("%Y-%m-%d:%H:%M:%S")
-
     bookingcom_data = load_booking_dfs()
     bookingcom_data[["reservation_id"]] = bookingcom_data[["reservation_id"]].fillna(
         value=0

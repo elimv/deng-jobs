@@ -19,7 +19,7 @@ def main():
         databricks_token=DATABRICKS_TOKEN,
     )
     json_blob = json.loads('{ "job_id": 2888 }')
-    run_id = dbh.run_now(json_blob)
+    dbh.run_now(json_blob)
 
 
 if __name__ == "__main__":

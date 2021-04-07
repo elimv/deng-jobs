@@ -20,39 +20,50 @@ DWH.execute(
         """
 )
 DWH.execute(
-    """
-    insert into dwh.staging.capacity_temp
-    (   select
-            property_id,
-            start_date,
-            end_date,
-            capacity,
-            file_ref_datetime_str,
-            dw_load_date
-        from
-        (
-        select
-         property_id,
-         start_date,
-         end_date,
-         capacity,
-         file_ref_datetime_str,
-         dw_load_date,
-         row_number() over (partition by property_id,start_date,end_date,capacity,file_ref_datetime_str,dw_load_date order by dw_load_date desc) as rn
-        from
-        (
-        select
-         property_id,
-         case when left(to_char(start_date),2) = '00' then to_date('20'||right(to_char(start_date),8)) else to_date(to_char(start_date)) end as start_date,
-         case when left(to_char(end_date),2) = '00' then to_date('20'||right(to_char(end_date),8)) else to_date(to_char(end_date)) end as end_date,
-         capacity,
-         file_ref_datetime_str,
-         dw_load_date
-        from dwh.demand360.capacity
-
-        ) )
-        where rn =1
-    );"""
+    """INSERT INTO dwh.staging.capacity_temp
+  (
+    SELECT property_id
+         , start_date
+         , end_date
+         , capacity
+         , file_ref_datetime_str
+         , dw_load_date
+      FROM (
+        SELECT property_id
+             , start_date
+             , end_date
+             , capacity
+             , file_ref_datetime_str
+             , dw_load_date
+             , ROW_NUMBER() OVER (
+          PARTITION BY property_id
+            , start_date
+            , end_date
+            , capacity
+            , file_ref_datetime_str
+            , dw_load_date
+          ORDER BY dw_load_date DESC
+          ) AS rn
+          FROM (
+            SELECT property_id
+                 , CASE
+                     WHEN LEFT(TO_CHAR(start_date), 2) = '00'
+                       THEN TO_DATE('20' || RIGHT(TO_CHAR(start_date), 8))
+                     ELSE TO_DATE(TO_CHAR(start_date))
+                   END AS start_date
+                 , CASE
+                     WHEN LEFT(TO_CHAR(end_date), 2) = '00'
+                       THEN TO_DATE('20' || RIGHT(TO_CHAR(end_date), 8))
+                     ELSE TO_DATE(TO_CHAR(end_date))
+                   END AS end_date
+                 , capacity
+                 , file_ref_datetime_str
+                 , dw_load_date
+              FROM dwh.demand360.capacity
+          )
+      )
+      WHERE rn = 1
+  );"""
 )
 
 print("deleting records from DWH.DEMAND360.CAPACITY")
