@@ -48,7 +48,10 @@ def test_end_to_end(
     s3_connection.put_dataframe_to_s3_as_csv(
         aggregated_building_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+        key=(
+            "investment_analyst_database/sonder_forecasting/"
+            "sonder-building-bed-sleep-aggregation.csv"
+        ),
     )
 
     runner = CliRunner()
@@ -88,7 +91,10 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     s3_connection.put_dataframe_to_s3_as_csv(
         aggregated_building_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+        key=(
+            "investment_analyst_database/sonder_forecasting/"
+            "sonder-building-bed-sleep-aggregation.csv"
+        ),
     )
 
     destination = augment_buildings.get_destination()
@@ -106,8 +112,10 @@ def test_end_to_end_succeeds_when_output_file_already_exists(
     # Get data from S3
     retrieved = s3_connection.get_object(
         Bucket=test_bucket_name,
-        Key="investment_analyst_database/sonder_forecasting/"
-        "sonder-building-bed-sleep-aggregation-with-additional-features.csv",
+        Key=(
+            "investment_analyst_database/sonder_forecasting/"
+            "sonder-building-bed-sleep-aggregation-with-additional-features.csv"
+        ),
     )
     retrieved_df = pd.read_csv(
         retrieved["Body"],
@@ -132,7 +140,10 @@ def test_end_to_end_without_writing_to_s3(
     s3_connection.put_dataframe_to_s3_as_csv(
         aggregated_building_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+        key=(
+            "investment_analyst_database/sonder_forecasting/"
+            "sonder-building-bed-sleep-aggregation.csv"
+        ),
     )
 
     mocker.patch.object(utils, "push_to_s3")
@@ -155,7 +166,10 @@ def test_end_to_end_save_local(
     s3_connection.put_dataframe_to_s3_as_csv(
         aggregated_building_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv",
+        key=(
+            "investment_analyst_database/sonder_forecasting/"
+            "sonder-building-bed-sleep-aggregation.csv"
+        ),
     )
 
     # Create temporary directory for output file
