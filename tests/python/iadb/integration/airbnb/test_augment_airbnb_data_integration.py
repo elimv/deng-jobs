@@ -98,15 +98,20 @@ def test_end_to_end_with_one_city(
     s3_connection.put_string_to_s3(
         json.dumps(manifest, indent=2),
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/airbnb-performance-results-manifest.json",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "airbnb-performance-results-manifest.json"
+        ),
     )
 
     # Put data to S3
     s3_connection.put_dataframe_to_s3_as_csv(
         prepared_neworleans_airbnb_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/"
-        "job-run_2021-01-07T03:34:42/new_orleans-airbnb-performance.csv",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "job-run_2021-01-07T03:34:42/new_orleans-airbnb-performance.csv"
+        ),
     )
 
     runner = CliRunner()
@@ -116,8 +121,10 @@ def test_end_to_end_with_one_city(
     # Get data from S3
     retrieved = s3_connection.get_object(
         Bucket=test_bucket_name,
-        Key="investment_analyst_database/airbnb_forecasting/"
-        "job-run_2021-01-07T03:34:42/new_orleans-augmented-airbnb-data.csv",
+        Key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "job-run_2021-01-07T03:34:42/new_orleans-augmented-airbnb-data.csv"
+        ),
     )
     retrieved_df = pd.read_csv(
         retrieved["Body"],
@@ -167,21 +174,28 @@ def test_end_to_end_with_multiple_cities(
     s3_connection.put_string_to_s3(
         json.dumps(manifest, indent=2),
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/airbnb-performance-results-manifest.json",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "airbnb-performance-results-manifest.json"
+        ),
     )
 
     # Put data to S3
     s3_connection.put_dataframe_to_s3_as_csv(
         prepared_neworleans_airbnb_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/"
-        "job-run_2021-01-07T03:34:42/new_orleans-airbnb-performance.csv",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "job-run_2021-01-07T03:34:42/new_orleans-airbnb-performance.csv"
+        ),
     )
     s3_connection.put_dataframe_to_s3_as_csv(
         prepared_montreal_airbnb_data,
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/"
-        "job-run_2021-01-07T03:34:42/montreal-airbnb-performance.csv",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "job-run_2021-01-07T03:34:42/montreal-airbnb-performance.csv"
+        ),
     )
 
     runner = CliRunner()
@@ -195,8 +209,10 @@ def test_end_to_end_with_multiple_cities(
         # Get data from S3
         retrieved = s3_connection.get_object(
             Bucket=test_bucket_name,
-            Key="investment_analyst_database/airbnb_forecasting/"
-            f"job-run_2021-01-07T03:34:42/{city}-augmented-airbnb-data.csv",
+            Key=(
+                "investment_analyst_database/airbnb_forecasting/"
+                f"job-run_2021-01-07T03:34:42/{city}-augmented-airbnb-data.csv"
+            ),
         )
         retrieved_df = pd.read_csv(
             retrieved["Body"],
