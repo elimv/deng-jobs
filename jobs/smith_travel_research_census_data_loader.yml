@@ -16,6 +16,11 @@ dag:
     - task_name: extract_str_census_data
       command: >
         /bin/bash -c "python python/iadb/hotel/smith_travel_research/census/extract_str_census_data.py"
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '16Gi'
+        limit_cpu: '2000m'
     - task_name: load_str_census_data
       command: >
         /bin/bash -c "python python/iadb/hotel/smith_travel_research/census/load_str_census_data.py"
