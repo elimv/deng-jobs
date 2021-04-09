@@ -33,6 +33,13 @@ with countries as (
     where check_out_dt = max_check_out
 )
 
+, ts_check as  (
+    select id,inquiry_id,result as ts_check_result
+    from flatbook.tas_risk_reports
+    where _fivetran_deleted = FALSE
+    qualify row_number() over (partition by inquiry_id order by updated_at::date desc) = 1
+)
+
 select i.inquiry_id
     , a.first_name
     , a.last_name
@@ -53,6 +60,7 @@ select i.inquiry_id
     , i.inquiry_type
     , case when pb.booking_order > 1 then true else false end as repeat_guest
     , pb.booking_order - 1 as previous_bookings
+    , ts_check_result
 from core_data_models.fact_inquiry i
     left join flatbook.accounts a on a.id = i.guest_account_id
     left join core_data_models.dim_unit u on u.id = i.unit_id
@@ -60,6 +68,7 @@ from core_data_models.fact_inquiry i
     left join countries c on c.account_id = a.id
     left join core_data_models.fact_inquiry_adjustment adj on adj.inquiry_id = i.inquiry_id
     left join previous_bookings pb on pb.inquiry_id = adj.inquiry_id
+    left join ts_check ts on ts.inquiry_id = i.inquiry_id
 where i.table_source = 'inquiries'
     and i.check_out_dt = dateadd('day', -1, current_date)
     and i.inquiry_type in ('GuestInquiry')
