@@ -1,0 +1,63 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  shipwell_invoice:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/shipwell_invoice
+      archive: gsheet/archive/shipwell_invoice
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: shipwell_invoice
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  flexport_invoice:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/flexport_invoice
+      archive: gsheet/archive/flexport_invoice
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: flexport_invoice
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER: 1
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+  flexport_products_report:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/flexport_products_report
+      archive: gsheet/archive/flexport_products_report
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: flexport_products_report
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER: 1
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+  primo_invoice_report:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/primo_invoice_report
+      archive: gsheet/archive/primo_invoice_report
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: primo_invoice_report
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER: 1
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''

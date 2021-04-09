@@ -2,7 +2,23 @@
 step 1: save to s3 as csv
 step 2: change date (Line 131,132) in this file per #step-1
 step 3: run command in local - populates STR_*_raw table
-(export $(aws-vault exec sonder_common -- env | grep 'AWS'| xargs) && docker run -it -e CONFIG_ENV=dev -e SNOWFLAKE_USER={} -e 'SNOWFLAKE_PASSWORD={}' -e AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN -e S3_BUCKET={} -e DWH_DB={} -e RMP_DB={} -e PROD_REPL_DB={} -e DWH_DB={} deng-jobs:local /bin/bash -c "cd python/data_acquisition/str/ && python str_data_uploads_s3_to_snowflake.py && ls")
+    (export $(aws-vault exec sonder_common -- env | grep 'AWS'| xargs) && \
+    docker run -it \
+        -e CONFIG_ENV=dev \
+        -e SNOWFLAKE_USER={} \
+        -e 'SNOWFLAKE_PASSWORD={}' \
+        -e AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID \
+        -e AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY \
+        -e AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN \
+        -e S3_BUCKET={} \
+        -e DWH_DB={} \
+        -e RMP_DB={} \
+        -e PROD_REPL_DB={} \
+        -e DWH_DB={} \
+        deng-jobs:local \
+        /bin/bash -c "cd python/data_acquisition/str/ && \
+                      python str_data_uploads_s3_to_snowflake.py && \
+                      ls")
 step 4: RAW to final - manually (< 5 mins)... ref doc
 step 5: inform user.. it's done
 Total steps: ~20-30 mins
@@ -92,55 +108,45 @@ def _mark_file_as_processed_in_s3(
     return response
 
 
-def _validate_csv_raw_data(input_tbl):
-    LOG.info("raw table check for row counts")
-    LOG.info("raw table check formats snapshot date, commas in city names")
-    LOG.info("check query if records to transform i.e. compare snapshot dates in raw vs final")
-    return True
-
-
 def _raw_str_table_to_final_str_table(input_tbl):
     input_tbl_nm = DB_NAME + "." + SCHEMA_NAME + "." + str(input_tbl).upper()
     final_tbl = str(input_tbl_nm)
     raw_tbl = final_tbl + "_raw"
     backup_tbl = final_tbl + "_backup"
     staging_tbl = final_tbl + "_staging"
-    check_raw_data_table = _validate_csv_raw_data(input_tbl)
-    if check_raw_data_table == True:
-        truncate_backup_table_sql = TRUNCATE_TABLE_SQL.format(backup_tbl)
-        LOG.info("taking... backup...")
-        LOG.info("executing...  %s", truncate_backup_table_sql)
-        # DWH.execute(truncate_backup_table_sql)
-        LOG.info("backup table truncated... " + backup_tbl)
-        insert_backup_from_final_sql = INSERT_TABLE_SQL.format(backup_tbl, final_tbl)
-        LOG.info("inserting... into backup table from..." + final_tbl)
-        LOG.info("executing... %s", insert_backup_from_final_sql)
-        # DWH.execute(insert_backup_from_final_sql)
-        LOG.info("backup taken... ")
 
-        truncate_staging_table_sql = TRUNCATE_TABLE_SQL.format(staging_tbl)
-        LOG.info("truncating... staging table")
-        LOG.info("executing...  %s", truncate_staging_table_sql)
-        # DWH.execute(truncate_staging_table_sql)
-        LOG.info("staging table truncated... " + staging_tbl)
+    truncate_backup_table_sql = TRUNCATE_TABLE_SQL.format(backup_tbl)
+    LOG.info("taking... backup...")
+    LOG.info("executing...  %s", truncate_backup_table_sql)
+    # DWH.execute(truncate_backup_table_sql)
+    LOG.info("backup table truncated... " + backup_tbl)
+    insert_backup_from_final_sql = INSERT_TABLE_SQL.format(backup_tbl, final_tbl)
+    LOG.info("inserting... into backup table from..." + final_tbl)
+    LOG.info("executing... %s", insert_backup_from_final_sql)
+    # DWH.execute(insert_backup_from_final_sql)
+    LOG.info("backup taken... ")
 
-        LOG.info(
-            "insert from raw to staging i.e. transform and cleanup... i.e. "
-            + raw_tbl
-            + " to staging ... "
-            + staging_tbl
-        )
-        LOG.info("load transform to staging")  # TO-DO
+    truncate_staging_table_sql = TRUNCATE_TABLE_SQL.format(staging_tbl)
+    LOG.info("truncating... staging table")
+    LOG.info("executing...  %s", truncate_staging_table_sql)
+    # DWH.execute(truncate_staging_table_sql)
+    LOG.info("staging table truncated... " + staging_tbl)
 
-        insert_final_from_staging = INSERT_TABLE_SQL.format(final_tbl, staging_tbl)
-        LOG.info("loading... staging to final... ")
-        LOG.info("executing... %s", insert_final_from_staging)
-        # DWH.execute(insert_final_from_staging)
-        LOG.info("final table updated... " + final_tbl + "date: " + execution_date)
+    LOG.info(
+        "insert from raw to staging i.e. transform and cleanup... i.e. "
+        + raw_tbl
+        + " to staging ... "
+        + staging_tbl
+    )
+    LOG.info("load transform to staging")  # TO-DO
 
-        LOG.info("D-Eng Tracker Updated")  # TO-DO
-    else:
-        LOG.info("Raw Data upload isn't valid for update... " + execution_date)
+    insert_final_from_staging = INSERT_TABLE_SQL.format(final_tbl, staging_tbl)
+    LOG.info("loading... staging to final... ")
+    LOG.info("executing... %s", insert_final_from_staging)
+    # DWH.execute(insert_final_from_staging)
+    LOG.info("final table updated... " + final_tbl + "date: " + execution_date)
+
+    LOG.info("D-Eng Tracker Updated")  # TO-DO
 
 
 def _csv_from_s3_to_snowflake(input_tbl):
@@ -207,7 +213,6 @@ table_name = [{"table_nm": "hotel_market_daily", "load_col": "snapshot_date"}]
 def main():
     for entry in table_name:
         input_table_name = entry["table_nm"].upper()
-        dates_loaded = entry["load_col"].upper()
         _csv_from_s3_to_snowflake(input_tbl=input_table_name.lower())
         LOG.info(
             "csv uploaded to raw table... "

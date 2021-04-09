@@ -382,7 +382,7 @@ def test_end_to_end_gracefully_handles_city_without_seasonality_indices(
     assert result.exit_code == 0
 
     retrieved = s3_connection.get_object(
-        Bucket="test-bucket", Key=f"path/to/results/job-run/new_orleans_datafile.csv"
+        Bucket="test-bucket", Key="path/to/results/job-run/new_orleans_datafile.csv"
     )
     retrieved_df = pd.read_csv(retrieved["Body"], parse_dates=["reporting_month"])
 

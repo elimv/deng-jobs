@@ -22,7 +22,7 @@ def run_job(job_id):
     )
     job_str = '{ "job_id": %s }' % str(job_id)
     json_blob = json.loads(job_str)
-    run_id = dbh.run_now(json_blob)
+    dbh.run_now(json_blob)
 
 
 if __name__ == "__main__":

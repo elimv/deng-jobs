@@ -29,7 +29,7 @@ def test_select_seasonality_indices(all_seasonality_indices):
     assert seasonality_indices == {1: 0.5, 2: 0.6, 3: 0.7}
 
 
-def test_select_seasonality_indices_will_raise_error_if_no_seasonality_indices_and_no_alternative_allowed(
+def test_error_is_raisead_if_no_seasonality_indices_and_no_alternative_allowed(
     all_seasonality_indices,
 ):
     with pytest.raises(
@@ -62,7 +62,7 @@ def test_select_seasonality_indices_will_raise_error_if_no_seasonality_indices_o
         )
 
 
-def test_select_seasonality_indices_selects_requested_bedroom_count_if_less_than_minimum_alternative_bedroom_count(
+def test_requested_bedroom_count_is_selected_if_less_than_minimum_alternative_bedroom_count(
     all_seasonality_indices,
 ):
     seasonality_indices = select_seasonality_indices(

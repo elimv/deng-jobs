@@ -1,0 +1,47 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  shipwell_invoice:
+    source:
+      spreadsheet_document: 1zi2VQy6pWz60OVJp7DbSX44L3d_3RTJ_xB00t0pip1I
+      worksheet_tab: 'Shipwell Invoice Report'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/shipwell_invoice
+      archive: gsheet/archive/shipwell_invoice
+      suffix: csv
+  flexport_invoice:
+    source:
+      spreadsheet_document: 1zi2VQy6pWz60OVJp7DbSX44L3d_3RTJ_xB00t0pip1I
+      worksheet_tab: 'Flexport Invoice Report'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/flexport_invoice
+      archive: gsheet/archive/flexport_invoice
+      suffix: csv
+  flexport_products_report:
+    source:
+      spreadsheet_document: 1zi2VQy6pWz60OVJp7DbSX44L3d_3RTJ_xB00t0pip1I
+      worksheet_tab: 'Flexport Products Report'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/flexport_products_report
+      archive: gsheet/archive/flexport_products_report
+      suffix: csv
+  primo_invoice_report:
+    source:
+      spreadsheet_document: 1zi2VQy6pWz60OVJp7DbSX44L3d_3RTJ_xB00t0pip1I
+      worksheet_tab: 'Primo Invoice Report'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/primo_invoice_report
+      archive: gsheet/archive/primo_invoice_report
+      suffix: csv

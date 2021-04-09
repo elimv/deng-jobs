@@ -53,12 +53,17 @@ as type hinting (with `mypy`). The pre-push hook will run tests (with `mypy`).
 SKIP=pytest git push
 ```
 
-or
+You can also skip multiple checks with:
 
 ```bash
 SKIP=black,isort git commit
 ```
 
+You can skip all checking with:
+
+```bash
+git commit --no-verify
+```
 
 *For running job in local machine through container `Makefile` is handy*
 ```bash
@@ -301,4 +306,3 @@ models:
 
 * When using Jinja delimiters, use spaces on the inside of your delimiter, like `{{ this }}` instead of `{{this}}`
 * Use newlines to visually indicate logical blocks of Jinja
-

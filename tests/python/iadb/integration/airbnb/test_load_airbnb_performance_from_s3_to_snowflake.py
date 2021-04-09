@@ -37,7 +37,10 @@ def test_end_to_end(
     s3_connection.put_string_to_s3(
         json.dumps(manifest, indent=2),
         bucket=test_bucket_name,
-        key="investment_analyst_database/airbnb_forecasting/airbnb-performance-results-manifest.json",
+        key=(
+            "investment_analyst_database/airbnb_forecasting/"
+            "airbnb-performance-results-manifest.json"
+        ),
     )
 
     runner = CliRunner()

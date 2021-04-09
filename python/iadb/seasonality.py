@@ -28,7 +28,8 @@ def get_all_seasonality_indices(
 def query_seasonality_indices() -> List[Dict[str, Any]]:
     """Query Snowflake for seasonality indices for all cities
 
-    :return: A list of rows for seasonality indices - one row for each city-bedroom_count-month combination
+    :return: A list of rows for seasonality indices - one row for each
+        city-bedroom_count-month combination
     """
     snowflake_default_config = get_snowflake_default_config()
 
@@ -57,8 +58,9 @@ def get_seasonality_indices(
 ) -> pd.Series:
     """Get seasonality indices providing the relative RevPARs of different months of the year.
 
-    :param df: A pandas dataframe of the monthly performance of a single location (e.g. airbnb property, sonder unit)
-    :param seasonality_index_by_month: A dictionary mapping month to seasonality indices for the unit
+    :param df: A pandas dataframe of the monthly performance of a single location
+        (e.g. airbnb property, sonder unit)
+    :param seasonality_index_by_month: A dict mapping month to seasonality indices for the unit
     :param index_level_name: Name of the index level to use (Default: 'month_date')
     :return: Seasonality indices aligned to the input dataframe
     """
@@ -78,10 +80,12 @@ def select_seasonality_indices(
 ) -> Dict[int, float]:
     """Select the appropriate seasonality indices for the specified city and bedroom count
 
-    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each city and bedroom count
+    :param all_seasonality_indices: A dictionary of monthly seasonality indices for each
+        city and bedroom count
     :param city: Name of city to get seasonality indices for
     :param bedroom_count: Number of bedrooms to get seasonality indices for
-    :param minimum_alternative_bedroom_count: If no seasonality indices exist (Default: don't consider alternatives)
+    :param minimum_alternative_bedroom_count: If no seasonality indices exist
+        (Default: don't consider alternatives)
     :return: Dictionary mapping each month to seasonality index
     """
     if minimum_alternative_bedroom_count is None:
@@ -96,5 +100,8 @@ def select_seasonality_indices(
 
     error_message = f"No seasonality indices found for city='{city}', bedroom_count={bedroom_count}"
     if minimum_alternative_bedroom_count < bedroom_count:
-        error_message += f"; Also no alternatives found with bedroom_count >= {minimum_alternative_bedroom_count}"
+        error_message += (
+            f"; Also no alternatives found with bedroom_count >= "
+            f"{minimum_alternative_bedroom_count}"
+        )
     raise ValueError(error_message)
