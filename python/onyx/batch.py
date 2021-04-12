@@ -243,10 +243,9 @@ class Batch:
         file_creation_time = now.strftime("%H%M")
 
         # currently we assume we only send one batch per day
-        # and hardcode the batch sequence
         # we also assume that the batch date can be different from the date in the file name
         batch_datetime = self.file_meta.dt.strftime("%y%m%d")
-        batch_sequence = "001"
+        batch_sequence = self.file_meta.file_type.SEQUENCE_NUM
         batch_id = f"{batch_datetime}{batch_sequence}"
 
         batch_header = BatchHeader(

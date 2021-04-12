@@ -26,6 +26,7 @@ class RecordType:
 class FileType(ABC):
     FILE_TYPE: str = NotImplemented
     RECORD_TYPES: List[RecordType] = NotImplemented
+    SEQUENCE_NUM: str = NotImplemented
 
     @classmethod
     def from_file_type(cls, file_type: str) -> "FileType":
@@ -44,11 +45,13 @@ class FileType(ABC):
 class PRFileType(FileType):
     FILE_TYPE = "PR"
     RECORD_TYPES = [RecordType("PR"), RecordType("PA"), RecordType("PP")]
+    SEQUENCE_NUM = "001"
 
 
 class PMFileType(FileType):
     FILE_TYPE = "PM"
     RECORD_TYPES = [RecordType("PM")]
+    SEQUENCE_NUM = "002"
 
 
 class FileMeta(ABC):
