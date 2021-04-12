@@ -56,12 +56,17 @@ def get_smith_travel_research_hotel_locations(**configurations: str) -> str:
     return query
 
 
-@register_query("smith travel research hotel room counts")
-def get_smith_travel_research_hotel_room_counts(**configurations: str) -> str:
+@register_query("smith travel research census data for existing hotels")
+def get_smith_travel_research_census_data_for_existing_hotels(**configurations: str) -> str:
     query = f"""
-    SELECT DISTINCT hotel_id
-         , FIRST_VALUE(rooms) OVER (PARTITION BY hotel_id ORDER BY report_date DESC) as rooms
-    FROM {configurations["database"]}.ia_forecasting.smith_travel_research_hotel_room_counts;
+    SELECT hotel_id
+     , rooms
+     , longitude
+     , latitude
+     , affiliation AS hotel_brand
+     , parent_company_name AS hotel_parent_company
+     , CONCAT_WS(', ', address_1, city, state, country, postal_code) AS address
+    FROM {configurations["database"]}.ia_forecasting.smith_travel_research_census_existing_latest
     """
     return query
 

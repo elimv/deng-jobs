@@ -23,8 +23,7 @@ def mocked_database(
     hotel_walkscore_data,
     hotel_trulia_neighborhood_data,
     hotel_bookingcom_ratings,
-    str_hotel_locations,
-    str_hotel_room_counts,
+    str_hotel_census_data,
 ):
     # Register queries
     mocked_sonder_snowflake.register(
@@ -40,29 +39,21 @@ def mocked_database(
     )
     mocked_sonder_snowflake.register(
         query=queries.get_query(
-            "smith travel research hotel locations",
+            "smith travel research census data for existing hotels",
             database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         ),
-        df=str_hotel_locations,
-    )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query(
-            "smith travel research hotel room counts",
-            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
-        ),
-        df=str_hotel_room_counts,
+        df=str_hotel_census_data,
     )
     return mocked_sonder_snowflake
 
 
 @pytest.fixture
-def mocked_database_with_missing_room_count(
+def mocked_database_with_missing_row(
     mocked_sonder_snowflake,
     hotel_walkscore_data,
     hotel_trulia_neighborhood_data,
     hotel_bookingcom_ratings,
-    str_hotel_locations,
-    str_hotel_room_counts,
+    str_hotel_census_data,
 ):
     # Register queries
     mocked_sonder_snowflake.register(
@@ -78,17 +69,10 @@ def mocked_database_with_missing_room_count(
     )
     mocked_sonder_snowflake.register(
         query=queries.get_query(
-            "smith travel research hotel locations",
+            "smith travel research census data for existing hotels",
             database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         ),
-        df=str_hotel_locations,
-    )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query(
-            "smith travel research hotel room counts",
-            database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
-        ),
-        df=str_hotel_room_counts[str_hotel_room_counts["hotel_id"] != "14320"],
+        df=str_hotel_census_data[str_hotel_census_data["hotel_id"] != "14320"],
     )
     return mocked_sonder_snowflake
 
@@ -319,7 +303,7 @@ def test_end_to_end_replaces_zero_room_counts(
 
 
 def test_end_to_end_keeps_zero_room_counts_if_no_alternative_in_database(
-    mocked_database_with_missing_room_count,
+    mocked_database_with_missing_row,
     s3_connection,
     test_bucket_name,
     prepared_str_hotel_compset_performance_with_zero_room_count,
