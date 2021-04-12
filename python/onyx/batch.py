@@ -208,13 +208,13 @@ class DefaultBatchTrailerStrategy:
 
                 if code == "PR":
                     record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[26])
+                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[25])
                     batch_trailer.total_gross_commission_amount_for_pr_records += int(
-                        record_contents[27]
+                        record_contents[26]
                     )
-                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[28])
+                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[27])
                     batch_trailer.total_net_comission_due_amount_for_pr_records = int(
-                        record_contents[29]
+                        record_contents[28]
                     )
 
                 elif code == "TX":
