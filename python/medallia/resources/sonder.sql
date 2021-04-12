@@ -1,4 +1,4 @@
-WITH building_ad_name AS (
+WITH listing_ad_name AS (
   WITH title_listing AS (
     SELECT regexp_replace(NAME, '\\D') AS listing_id, 
       content AS title_name, 
@@ -8,8 +8,8 @@ WITH building_ad_name AS (
   ) 
 
   SELECT 
-    DISTINCT building_id, 
-    max( CASE WHEN TYPE ilike '%booking%' THEN tl.title_name END) AS ad_name 
+    DISTINCT listables.building_id,
+    max(CASE WHEN TYPE ilike '%booking%' THEN tl.title_name END) AS building_ad_name 
   FROM 
     otautomate_public.listings 
     LEFT JOIN otautomate_public.collections_listings cl ON cl.listing_id = listings.id 
@@ -28,12 +28,19 @@ WITH building_ad_name AS (
   GROUP BY 1
 )
 
+, flatbook_ad_name as 
+
+(
+select  building_id , max(BOOKING_COM_AD_NAME) as building_ad_name from flatbook.units
+group by 1 
+)
+
   SELECT 
     DISTINCT u.building_id, 
     u.building_ref, 
-    ba.ad_name, 
+    coalesce(ba.building_ad_name, fa.building_ad_name) as ad_name, 
     concat(u.STREET_ADDRESS, ', ', u.city, ', ', u.country_name, ', ', u.postal_code) AS bldg_address, 
-    count(DISTINCT internal_ref) AS live_units, 
+    count(DISTINCT u.internal_ref) AS live_units, 
     'live' AS BUILDING_LIFE_STATUS, 
     u.city AS city, 
     m.region AS region, 
@@ -46,20 +53,22 @@ WITH building_ad_name AS (
     core_data_models.dim_unit u 
     LEFT JOIN dwh.gsheet.city_region_gm_mapping m ON m.city_id = u.city_id 
     LEFT JOIN dwh.gsheet.TRIPADVISOR_LISTING tal ON tal.building_id = u.building_id 
-    LEFT JOIN building_ad_name ba ON ba.building_id = u.building_id 
+    LEFT JOIN listing_ad_name ba ON ba.building_id = u.building_id 
+    left join flatbook_ad_name fa on fa.building_id = u.building_id 
   WHERE 
     TRUE 
     AND approx_dead_date > CURRENT_DATE 
-    AND u.bookable_at <= CURRENT_DATE 
+    AND u.bookable_at <= CURRENT_DATE
   GROUP BY 
     u.building_ref, 
     u.building_id, 
-    ba.ad_name, 
+    ba.building_ad_name, 
+    fa.building_ad_name,
     bldg_address, 
     region, 
     u.city, 
     territory, 
     general_manager, 
     product_type, 
-    trip_advisor_link 
+    trip_advisor_link
   ORDER BY 1 ASC
