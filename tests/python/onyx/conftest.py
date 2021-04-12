@@ -34,10 +34,93 @@ def outbound_file_meta(dt, pr_file_type):
 
 
 @pytest.fixture
-def batch_body_contents():
+def pr_record():
+    record_type = "PR"
+    payment_record_type = "01"
+    action_code = "A"
+    payment_record_number = "12680010"
+    brand_code = "XX"
+    property_id = "ABC"
+    booking_source = "OTH"
+    primary_confirmation_number = "06671355"
+    secondary_confirmation_number = ""
+    cancelation_number = ""
+    cancelation_origination_code = ""
+    corporate_id_number = ""
+    agency_id = "11617270"
+    guest_last_name = "HOLZHAMMER"
+    guest_first_name = "BRAIN"
+    pnr_number = ""
+    gnr_number = ""
+    record_status_code = "1"
+    record_reason_code = ""
+    arrival_date = "20090424"
+    departure_date = "20090426"
+    booking_date = "20090413"
+    room_type = ""
+    number_of_nights = "2"
+    number_of_rooms = "1"
+    total_revenue = "592"
+    gross_commission_due = "994"
+    adjustment_amount = "255"
+    net_commision_due = "91"
+    commission_percentage = "100000"
+    commission_flat_amount = ""
+    transaction_currency_code = "USD"
+    total_tax_records = "0"
+    total_tax_amount = "0"
+    rate_plan_code = ""
+    promotion_code = ""
+
+    raw_record_tuple = (
+        record_type,
+        payment_record_type,
+        action_code,
+        payment_record_number,
+        brand_code,
+        property_id,
+        booking_source,
+        primary_confirmation_number,
+        secondary_confirmation_number,
+        cancelation_number,
+        cancelation_origination_code,
+        corporate_id_number,
+        agency_id,
+        guest_last_name,
+        guest_first_name,
+        pnr_number,
+        gnr_number,
+        record_status_code,
+        record_reason_code,
+        arrival_date,
+        departure_date,
+        booking_date,
+        room_type,
+        number_of_nights,
+        number_of_rooms,
+        total_revenue,
+        gross_commission_due,
+        adjustment_amount,
+        net_commision_due,
+        commission_percentage,
+        commission_flat_amount,
+        transaction_currency_code,
+        total_tax_records,
+        total_tax_amount,
+        rate_plan_code,
+        promotion_code,
+    )
+
+    raw_record = "|".join(raw_record_tuple)
+
+    return f"{raw_record}||"
+
+
+@pytest.fixture
+def batch_body_contents(pr_record):
+
     contents = (
-        "PR|01|A|12680010|XX|ABC|OTH|06671355|||||11617270|HOLZHAMMER|BRIAN"
-        "||||1||20090424|20090426|20090413||2|1|15998|1599|0|15992|100000||USD|0|0||||\n"
+        f"{pr_record}\n"
         "PA|12680010|XX|Agent Travel|123 Front Street|||Columbus|OH|US|12345|6141232000|USD||\n"
         "PP|12680010|XX|||||||N|Y|||||\n"
     )

@@ -69,9 +69,6 @@ class FileTransfer:
                     f.write("\n")
                 elif _record.startswith("BT") and file_trailer is not None:
                     pass
-                #                elif _record.endswith("||"):
-                #                    f.write(_record)
-                #                   f.write("\n")
                 else:
                     f.write(f"{_record}||")
                     f.write("\n")

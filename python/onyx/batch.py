@@ -208,13 +208,13 @@ class DefaultBatchTrailerStrategy:
 
                 if code == "PR":
                     record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[26])
+                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[25])
                     batch_trailer.total_gross_commission_amount_for_pr_records += int(
-                        record_contents[27]
+                        record_contents[26]
                     )
-                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[28])
+                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[27])
                     batch_trailer.total_net_comission_due_amount_for_pr_records = int(
-                        record_contents[29]
+                        record_contents[28]
                     )
 
                 elif code == "TX":
@@ -243,10 +243,9 @@ class Batch:
         file_creation_time = now.strftime("%H%M")
 
         # currently we assume we only send one batch per day
-        # and hardcode the batch sequence
         # we also assume that the batch date can be different from the date in the file name
         batch_datetime = self.file_meta.dt.strftime("%y%m%d")
-        batch_sequence = "001"
+        batch_sequence = self.file_meta.file_type.SEQUENCE_NUM
         batch_id = f"{batch_datetime}{batch_sequence}"
 
         batch_header = BatchHeader(
