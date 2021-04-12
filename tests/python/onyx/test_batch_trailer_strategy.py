@@ -29,10 +29,10 @@ def test_get_batch_trailer_calculate(tmp_path, batch_contents_with_header_body_t
         total_pr_records=1,
         total_pa_records=1,
         total_pp_records=1,
-        total_revenue_amount_for_pr_records=15998,
-        total_gross_commission_amount_for_pr_records=1599,
-        total_adjustment_amount_for_pr_records=0,
-        total_net_comission_due_amount_for_pr_records=15992,
+        total_revenue_amount_for_pr_records=592,
+        total_gross_commission_amount_for_pr_records=994,
+        total_adjustment_amount_for_pr_records=255,
+        total_net_comission_due_amount_for_pr_records=91,
     )
 
     assert batch_trailer == expected_batch_trailer

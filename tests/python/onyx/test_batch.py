@@ -119,7 +119,7 @@ def test_generate_new_batch_header(inbound_file_meta):
         batch_id="110203001",
         batch_creation_date="20170521",
         file_creation_time="2045",
-        origination_id="SD",
+        origination_id="SO",
         destination_id="HCC",
         version_number="9.5",
     )
