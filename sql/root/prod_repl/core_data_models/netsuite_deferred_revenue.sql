@@ -59,13 +59,13 @@ SELECT
     amount_local            as foreign_amount,
     amount_usd              as amount,
     internal_ref            as name,
-    tr_ns_checkin_dt        as start_date,
-    tr_ns_checkout_dt       as end_date,
+    coalesce(tr_ns_checkin_dt, ns_checkin_dt) as start_date,
+    coalesce(tr_ns_checkout_dt, ns_checkout_dt) as end_date,
     rev_rec_rule            as revenue_recognition_rule,
     ben_state               as state,
     ns_booked_days          as booked_days,
 
-    case when datediff('day', tr_ns_checkin_dt, tr_ns_checkout_dt) = 0 then 0
+    case when datediff('day', nvl(tr_ns_checkin_dt,current_date), nvl(tr_ns_checkout_dt,current_date)) = 0 then 0
             else prorate_booked_days end as booked_days_part,
             
     n.ns_derived_month_start_dt as month_start_dt,
