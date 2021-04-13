@@ -63,8 +63,8 @@ def get_smith_travel_research_census_data_for_existing_hotels(**configurations: 
      , rooms
      , longitude
      , latitude
-     , affiliation AS hotel_brand
-     , parent_company_name AS hotel_parent_company
+     , affiliation AS brand
+     , parent_company_name AS parent_company
      , CONCAT_WS(', ', address_1, city, state, country, postal_code) AS address
     FROM {configurations["database"]}.ia_forecasting.smith_travel_research_census_existing_latest
     """

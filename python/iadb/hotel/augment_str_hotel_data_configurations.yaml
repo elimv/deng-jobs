@@ -35,8 +35,8 @@ configurations:
         - longitude
         - latitude
         - address
-        - hotel_brand
-        - hotel_parent_company
+        - brand
+        - parent_company
       values_to_replace:
         rooms: [0]
   input_columns:
@@ -48,8 +48,8 @@ configurations:
     - address
     - longitude
     - latitude
-    - hotel_brand
-    - hotel_parent_company
+    - brand
+    - parent_company
     - chain_scale
     - rooms
     - compset_bookable_days
@@ -82,8 +82,8 @@ configurations:
     - address
     - latitude
     - longitude
-    - hotel_brand
-    - hotel_parent_company
+    - brand
+    - parent_company
     - chain_scale
     - rooms
     - ttm_compset_booked_days
