@@ -42,6 +42,8 @@ SELECT
     transaction_dt          as date,
     inquiry_id              as sonder_id,
     ben_inquiry_id          as ben_inquiry_number,
+    ben_checkin_dt          as ben_checkin_dt,
+    ben_checkout_dt         as ben_checkout_dt,
     cdm_parent_inquiry_id   as ben_parent_inquiry_derived,
     confirmation_code,
     accounting_period,
@@ -68,16 +70,17 @@ SELECT
     stay_split_ratio,
     amount_local            as final_amount_local,
     amount_usd              as final_amount_usd,
-    amount_usd
+    amount_local
 FROM {{ref('fact_netsuite_deferred_revenue')}} n
 LEFT JOIN display_dates dd ON n.ns_derived_month_start_dt = dd.ns_derived_month_start_dt
 WHERE n.ns_derived_month_start_dt in (SELECT month_start_dt
                                     FROM reporting_date_range)
+      and lower(n.item) not like 'tax%'
 )
 
 SELECT *
 FROM columns_to_report
- PIVOT( avg(amount_usd) FOR month_year in (
+ PIVOT( avg(amount_local) FOR month_year in (
    'JAN_2020','FEB_2020','MAR_2020','APR_2020','MAY_2020','JUN_2020','JUL_2020','AUG_2020','SEP_2020','OCT_2020','NOV_2020','DEC_2020',
    'JAN_2021','FEB_2021','MAR_2021','APR_2021','MAY_2021','JUN_2021','JUL_2021','AUG_2021','SEP_2021','OCT_2021','NOV_2021','DEC_2021',
    'JAN_2022','FEB_2022','MAR_2022','APR_2022','MAY_2022','JUN_2022','JUL_2022','AUG_2022','SEP_2022','OCT_2022','NOV_2022','DEC_2022',
@@ -87,6 +90,8 @@ FROM columns_to_report
         date,
         sonder_id,
         ben_inquiry_number,
+        ben_checkin_dt,
+        ben_checkout_dt,
         ben_parent_inquiry_derived,
         confirmation_code,
         accounting_period,

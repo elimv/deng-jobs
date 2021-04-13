@@ -123,7 +123,7 @@ LEFT JOIN (SELECT
                ON i.rev_rec_rule_id = r.rev_rec_rule_id
           ) r ON r.item_id = tl.item_id
 WHERE a.accountnumber in (23300,59040)
-  --and t.tranid in ('INV350062')
+--and t.tran_id in ('INV368742','INV362441','INV399238','CREMEM206978')
 ),
 
 --netsuite min-checkin max-checkout dates
@@ -136,12 +136,11 @@ SELECT
     min(ns_checkin_dt) as ns_checkin_dt,
     max(ns_checkout_dt) as ns_checkout_dt
 FROM inquiry_invoice_transactions
---  WHERE journal_id = 'INV350062'
 GROUP BY 1,2,3,4
 ),
 
--- for checkin-checkout split over months split to multiple stay_months (Netsuite)
-NS_inquiries_split_to_multiple_stay_months as (
+-- unique checkin-checkout inquiries from Netsuite
+NS_inquiries_stay_months as (
 SELECT
     transaction_id,
     journal_id,
@@ -149,27 +148,10 @@ SELECT
     inquiry_id,
     ns_checkin_dt,
     ns_checkout_dt,
-    month_start_dt,
-    last_day(month_start_dt) as month_end_dt,
-    datediff('day', ns_checkin_dt, ns_checkout_dt) as ns_booked_days,
-    row_number() over (partition by transaction_id, journal_id, confirmation_code, inquiry_id order by month_start_dt asc) as stay_month
+    date_trunc('month',ns_checkin_dt) as month_start_dt,
+    last_day(ns_checkout_dt) as month_end_dt,
+    datediff('day', ns_checkin_dt, ns_checkout_dt) as ns_booked_days
 FROM minmax_ns_inquiry_dates n
-JOIN (SELECT distinct month_start_date as month_start_dt FROM {{ref('dim_date')}}) md ON md.month_start_dt >= date_trunc('month',n.ns_checkin_dt) and md.month_start_dt < n.ns_checkout_dt
---  where journal_id in ('INV350062')
-),
-
---remove cleaning fee
-ns_inquiry_amounts_minus_cleaning_fee as (
-SELECT
-    inquiry_id,
-    memo,
-    item,
-    currency_code,
-    sum(amount_local) as amount_local,
-    sum(amount_usd) as amount_usd
-FROM inquiry_invoice_transactions
-WHERE lower(memo) not like '%cleaning%'
-GROUP BY 1,2,3,4
 ),
 
 -- BEN inquiry fields
@@ -195,8 +177,8 @@ SELECT
 FROM {{ref('fact_booking_activity')}}
 ),
 
--- for checkin-checkout split over months split to multiple stay_months (BEN)
-split_BEN_inquiries_to_multiple_stay_months as (
+-- unique checkin-checkout inquiries from BEN
+BEN_inquiries_stay_months as (
 SELECT
     parent_inquiry_id,
     inquiry_id,
@@ -212,16 +194,14 @@ SELECT
     days_before_arrival,
     state,
     currency_code,
-    month_start_dt,
-    last_day(month_start_dt) as month_end_dt,
-    row_number() over (partition by parent_inquiry_id, inquiry_id, table_source order by month_start_dt asc) as stay_month
+    date_trunc('month',i.checkin_dt) as month_start_dt,
+    last_day(month_start_dt) as month_end_dt
 FROM inquiry_dates_from_BEN i
-JOIN (SELECT distinct month_start_date as month_start_dt FROM {{ref('dim_date')}}) md ON md.month_start_dt >= date_trunc('month',i.checkin_dt) and md.month_start_dt < i.checkout_dt
 WHERE rn = 1
 )
 
 
-SELECT
+SELECT distinct
    inv_t.transaction_id
   ,inv_t.journal_id
   ,inv_t.confirmation_code
@@ -252,7 +232,7 @@ SELECT
 
   ,ns.ns_checkin_dt
   ,ns.ns_checkout_dt
-  ,ns.month_start_dt as ns_derived_month_start_dt
+  ,date_trunc('month', inv_t.ns_checkin_dt) as ns_derived_month_start_dt
   ,ns.ns_booked_days
 
   ,b.parent_inquiry_id as cdm_parent_inquiry_id
@@ -270,49 +250,28 @@ SELECT
   ,b.state             as ben_state
   ,b.currency_code     as ben_currency_code
 
-  ,case when datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkin_dt)) = 0 and datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkout_dt)) <> 0 then datediff('day', ns.ns_checkin_dt, last_day(ns.month_start_dt))+1 -- checkin date accounting period match then days until month_end
-      when datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkin_dt)) <> 0 and datediff('day', ns.month_start_dt, date_trunc('month', ns.ns_checkout_dt)) = 0 then datediff('day', ns.month_start_dt, ns.ns_checkout_dt)  -- checkout date accounting period match then days from month start
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 1 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,1))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 2 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,2))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 3 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,3))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 4 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,4))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 5 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,5))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 6 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,6))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 7 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,7))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 8 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,8))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 9 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,9))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 10 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,10))
-      when datediff('month', date_trunc('month', ns.ns_checkin_dt),ns.month_start_dt) = 11 then datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,11))
-      else datediff('day',ns.month_start_dt,add_months(ns.month_start_dt,12)) end as prorate_booked_days
+  ,case when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) = 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) = 0 then datediff('day', inv_t.ns_checkin_dt, inv_t.ns_checkout_dt)+1 -- checkin checkout in same month i.e. not split across months
+        when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) = 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) <> 0 then datediff('day', inv_t.ns_checkin_dt, last_day(inv_t.ns_checkin_dt))+1 -- checkin date accounting period match, checkout no match then days until month_end
+        when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) <> 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) = 0 then datediff('day', date_trunc('month',inv_t.ns_checkout_dt), inv_t.ns_checkout_dt)  -- checkout date accounting period match, checkin no match then days from month start
+        when datediff('month', ns.ns_checkin_dt, date_trunc('month', inv_t.ns_checkin_dt)) between 1 and 12 then datediff('day',inv_t.ns_checkin_dt,last_day(inv_t.ns_checkin_dt))+1
+        else 0 end as prorate_booked_days
 
-  ,case when nvl(b.length_of_stay,0) = 0 then 0
-        when lower(inv_t.memo) like '%cleaning%' then 1
-        else round(prorate_booked_days / b.length_of_stay,4) end as stay_split_ratio
+  ,case when nvl(ns.ns_booked_days,0) = 0 then 0
+        else round(prorate_booked_days / ns.ns_booked_days,4) end as stay_split_ratio
 
-  ,case when lower(inv_t.memo) like '%cleaning%' then inv_t.amount_local else ia.amount_local * stay_split_ratio end as final_amount_local
-  ,case when lower(inv_t.memo) like '%cleaning%' then inv_t.amount_usd else ia.amount_usd * stay_split_ratio end as final_amount_usd
+  ,inv_t.amount_local * stay_split_ratio as split_amount_local
+  ,inv_t.amount_usd * stay_split_ratio as split_amount_usd
 
 FROM inquiry_invoice_transactions inv_t
 
-LEFT JOIN NS_inquiries_split_to_multiple_stay_months ns
+LEFT JOIN NS_inquiries_stay_months ns
     ON inv_t.inquiry_id = ns.inquiry_id
-     and inv_t.ns_checkin_month_start = ns.month_start_dt
-     and inv_t.ns_checkin_month_end = ns.month_end_dt
-     and inv_t.ns_checkout_month_start = ns.month_start_dt
-     and inv_t.ns_checkout_month_end = ns.month_end_dt
+     and inv_t.transaction_id = ns.transaction_id
+     and inv_t.journal_id = ns.journal_id
+     and nvl(inv_t.confirmation_code,'NULL') = nvl(ns.confirmation_code,'NULL')
 
-LEFT JOIN split_BEN_inquiries_to_multiple_stay_months b
-    ON inv_t.inquiry_id = b.inquiry_id --and inv_t.tr_month = b.stay_month
-     and inv_t.ns_checkin_month_start = b.month_start_dt
-     and inv_t.ns_checkin_month_end = b.month_end_dt
-     and inv_t.ns_checkout_month_start = b.month_start_dt
-     and inv_t.ns_checkout_month_end = b.month_end_dt
+LEFT JOIN BEN_inquiries_stay_months b
+    ON inv_t.inquiry_id = b.inquiry_id
 
-LEFT JOIN ns_inquiry_amounts_minus_cleaning_fee ia
-    ON inv_t.inquiry_id = ia.inquiry_id
-     and inv_t.currency_code = ia.currency_code
-     and inv_t.memo = ia.memo
-     and inv_t.item = ia.item
-
---WHERE inv_t.journal_id in ('INV350062')
+--WHERE inv_t.journal_id in ('INV368742','INV362441','INV399238','CREMEM206978')
 ORDER BY inquiry_id desc, item, ns_derived_month_start_dt
