@@ -64,7 +64,10 @@ SELECT
     rev_rec_rule            as revenue_recognition_rule,
     ben_state               as state,
     ns_booked_days          as booked_days,
-    prorate_booked_days     as booked_days_part,
+
+    case when datediff('day', tr_ns_checkin_dt, tr_ns_checkout_dt) = 0 then 0
+            else prorate_booked_days end as booked_days_part,
+            
     n.ns_derived_month_start_dt as month_start_dt,
     month_year_txt          as month_year,
     stay_split_ratio,
