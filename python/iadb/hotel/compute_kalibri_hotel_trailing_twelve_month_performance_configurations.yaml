@@ -13,6 +13,8 @@ configurations:
     - address
     - latitude
     - longitude
+    - brand
+    - parent_company
     - chain_scale
     - rooms
     - compset_bookable_days
