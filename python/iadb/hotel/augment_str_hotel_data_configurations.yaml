@@ -48,6 +48,8 @@ configurations:
     - address
     - longitude
     - latitude
+    - hotel_brand
+    - hotel_parent_company
     - chain_scale
     - rooms
     - compset_bookable_days
