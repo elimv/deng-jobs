@@ -69,6 +69,11 @@ class FileTransfer:
                     f.write("\n")
                 elif _record.startswith("BT") and file_trailer is not None:
                     pass
+                elif _record.startswith("PP"):
+                    # PP Record type is the only record type that
+                    # does not end with a || as defined by onyx
+                    f.write(_record)
+                    f.write("\n")
                 else:
                     f.write(f"{_record}||")
                     f.write("\n")
