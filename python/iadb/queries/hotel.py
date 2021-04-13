@@ -83,6 +83,8 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         address VARCHAR(300),
         latitude NUMBER(9,6),
         longitude NUMBER(9,6),
+        brand VARCHAR(128),
+        parent_company VARCHAR(512),
         chain_scale VARCHAR(30),
         rooms NUMBER(38,0),
         ttm_compset_booked_days NUMBER(38, 0),
@@ -134,6 +136,8 @@ def create_hotel_performance_view(**configurations: str) -> str:
     , address
     , latitude
     , longitude
+    , brand
+    , parent_company
     , chain_scale
     , rooms
     , ttm_number_of_months_included
