@@ -23,15 +23,11 @@ tabulate = "^0.8.7"
 tenacity = "^6.3.1"
 requests = "<2.23.0"
 pyOpenSSL = "<20.0.0"
-dbt-postgres = "^0.19.0"
-dbt-snowflake = "^0.19.0"
+dbt-postgres = "^0.19.1"
+dbt-snowflake = "^0.19.1"
 deng-base = "^0.2.1"
 openpyxl = "^3.0.6"
 pydantic = "^1.7.3"
-# `agate` is a dependency of dbt
-# We pin the version to avoid an error installing PyICU which is a new dependency of agate=1.6.2
-# This should be re-evaluated when we upgrade dbt
-agate = "1.6.1"  
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
