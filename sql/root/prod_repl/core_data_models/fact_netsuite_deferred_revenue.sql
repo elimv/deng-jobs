@@ -233,7 +233,7 @@ SELECT distinct
   ,coalesce(ns.ns_checkin_dt, b.checkin_dt) as ns_checkin_dt
   ,coalesce(ns.ns_checkout_dt, b.checkout_dt) as ns_checkout_dt
   ,date_trunc('month', coalesce(inv_t.ns_checkin_dt, b.checkin_dt)) as ns_derived_month_start_dt
-  ,nvl(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)) as ns_booked_days
+  ,coalesce(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)+1) as ns_booked_days
 
   ,b.parent_inquiry_id as cdm_parent_inquiry_id
   ,b.inquiry_id        as ben_inquiry_id
