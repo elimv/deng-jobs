@@ -233,7 +233,7 @@ SELECT distinct
   ,coalesce(ns.ns_checkin_dt, b.checkin_dt) as ns_checkin_dt
   ,coalesce(ns.ns_checkout_dt, b.checkout_dt) as ns_checkout_dt
   ,date_trunc('month', coalesce(inv_t.ns_checkin_dt, b.checkin_dt)) as ns_derived_month_start_dt
-  ,coalesce(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)+1) as ns_booked_days
+  ,coalesce(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)+1) as ns_booked_days --use BEN values when missing from Netsuite
 
   ,b.parent_inquiry_id as cdm_parent_inquiry_id
   ,b.inquiry_id        as ben_inquiry_id
@@ -256,8 +256,8 @@ SELECT distinct
         when datediff('month', ns.ns_checkin_dt, date_trunc('month', inv_t.ns_checkin_dt)) between 1 and 12 then datediff('day',inv_t.ns_checkin_dt,last_day(inv_t.ns_checkin_dt))+1
         else 0 end as prorate_booked_days
 
-  ,case when nvl(ns.ns_booked_days,0) = 0 then 0
-        else round(prorate_booked_days / ns.ns_booked_days,4) end as stay_split_ratio
+  ,case when coalesce(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)+1, 0) = 0 then 0
+        else round(prorate_booked_days / coalesce(ns.ns_booked_days, datediff('day',b.checkin_dt, b.checkout_dt)+1),4) end as stay_split_ratio
 
   ,inv_t.amount_local * stay_split_ratio as split_amount_local
   ,inv_t.amount_usd * stay_split_ratio as split_amount_usd
