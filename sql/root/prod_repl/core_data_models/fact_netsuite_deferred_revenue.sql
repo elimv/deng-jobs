@@ -252,7 +252,7 @@ SELECT distinct
 
   ,case when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) = 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) = 0 then datediff('day', inv_t.ns_checkin_dt, inv_t.ns_checkout_dt)+1 -- checkin checkout in same month i.e. not split across months
         when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) = 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) <> 0 then datediff('day', inv_t.ns_checkin_dt, last_day(inv_t.ns_checkin_dt))+1 -- checkin date accounting period match, checkout no match then days until month_end
-        when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) <> 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) = 0 then datediff('day', date_trunc('month',inv_t.ns_checkout_dt), inv_t.ns_checkout_dt)  -- checkout date accounting period match, checkin no match then days from month start
+        when datediff('day', ns.ns_checkin_dt, inv_t.ns_checkin_dt) <> 0 and datediff('day', ns.ns_checkout_dt, inv_t.ns_checkout_dt) = 0 then datediff('day', date_trunc('month',inv_t.ns_checkout_dt), inv_t.ns_checkout_dt)+1 -- checkout date accounting period match, checkin no match then days from month start
         when datediff('month', ns.ns_checkin_dt, date_trunc('month', inv_t.ns_checkin_dt)) between 1 and 12 then datediff('day',inv_t.ns_checkin_dt,last_day(inv_t.ns_checkin_dt))+1
         else 0 end as prorate_booked_days
 
