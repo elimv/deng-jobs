@@ -18,8 +18,9 @@ from python.underwriting.forecasted_monthly_cashflows.google_sheets import (
     serial_number_format_to_datetime,
 )
 
-CASHFLOW_EXPORT_TAB = "Export | Monthly Cash Flows By Floor Plan"
 BASE_S3_KEY = "underwriting_models/results"
+CASHFLOW_EXPORT_TAB = "Export | Monthly Cash Flows By Floor Plan"
+SQUARE_METRES_TO_SQUARE_FEET = 10.7639
 
 UNDERWRITING_DEALS_SQL = """
 SELECT id AS pipedrive_deal_id
@@ -89,7 +90,8 @@ class MonthlyCashflows:
         self.pipedrive_deal_id = pipedrive_deal_id
         self.extracted_datetime = datetime.now()
 
-        self._cashflow_df = self._add_metadata_columns_to_dataframe(cashflow_df)
+        standardized_cashflow_df = self._standardize_cashflows(cashflow_df)
+        self._cashflow_df = self._add_metadata_columns_to_dataframe(standardized_cashflow_df)
 
     @classmethod
     def from_google_sheet(cls, pipedrive_deal_id: int, url: str) -> MonthlyCashflows:
@@ -132,6 +134,13 @@ class MonthlyCashflows:
             ["pipedrive_deal_id"] + df.columns.tolist() + ["extracted_datetime"]
         ]
         return updated_df
+
+    @staticmethod
+    def _standardize_cashflows(cashflows: pd.DataFrame) -> pd.DataFrame:
+        if "Sqm" in cashflows.columns:
+            cashflows = cashflows.rename(columns={"Sqm": "Sqft"})
+            cashflows["Sqft"] *= SQUARE_METRES_TO_SQUARE_FEET
+        return cashflows
 
 
 class Deal:
