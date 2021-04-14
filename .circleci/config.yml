@@ -112,33 +112,6 @@ jobs:
 
             aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
 
-  deploy_dbt_docs_to_s3:
-    docker:
-      - image: circleci/python:3.7
-    environment:
-      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
-      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
-    steps:
-      - checkout
-      - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            sudo pip install awscli
-            sudo pip install 'dbt>=0.19.0,<1.0'
-
-      - run:
-          name: Push dbt docs to s3
-          command: |
-            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
-            export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
-            export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
-
-            cd sql
-            dbt docs generate --profiles-dir .dbt --target circleci
-            aws s3 sync target s3://sonder-data-dictionary/ --delete --acl bucket-owner-read
-
-
 workflows:
   version: 2
   build_test_push:
@@ -197,17 +170,6 @@ workflows:
           tag: ${CIRCLE_SHA1}
           requires:
             - build_and_test
-          filters:
-            branches:
-              only:
-                - master
-      - deploy_dbt_docs_to_s3:
-          context: dockerization
-          name: "Deploy dbt docs to s3"
-          requires:
-            - build_and_test
-            - ecr_push_prod
-            - Deploy to S3 - Production
           filters:
             branches:
               only:
