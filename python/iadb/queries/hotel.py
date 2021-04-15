@@ -56,12 +56,17 @@ def get_smith_travel_research_hotel_locations(**configurations: str) -> str:
     return query
 
 
-@register_query("smith travel research hotel room counts")
-def get_smith_travel_research_hotel_room_counts(**configurations: str) -> str:
+@register_query("smith travel research census data for existing hotels")
+def get_smith_travel_research_census_data_for_existing_hotels(**configurations: str) -> str:
     query = f"""
-    SELECT DISTINCT hotel_id
-         , FIRST_VALUE(rooms) OVER (PARTITION BY hotel_id ORDER BY report_date DESC) as rooms
-    FROM {configurations["database"]}.ia_forecasting.smith_travel_research_hotel_room_counts;
+    SELECT hotel_id
+     , rooms
+     , longitude
+     , latitude
+     , affiliation AS brand
+     , parent_company_name AS parent_company
+     , CONCAT_WS(', ', address_1, city, state, country, postal_code) AS address
+    FROM {configurations["database"]}.ia_forecasting.smith_travel_research_census_existing_latest
     """
     return query
 
@@ -78,6 +83,8 @@ def create_airbnb_forecasting_table(**configurations: str) -> str:
         address VARCHAR(300),
         latitude NUMBER(9,6),
         longitude NUMBER(9,6),
+        brand VARCHAR(128),
+        parent_company VARCHAR(512),
         chain_scale VARCHAR(30),
         rooms NUMBER(38,0),
         ttm_compset_booked_days NUMBER(38, 0),
@@ -129,6 +136,8 @@ def create_hotel_performance_view(**configurations: str) -> str:
     , address
     , latitude
     , longitude
+    , brand
+    , parent_company
     , chain_scale
     , rooms
     , ttm_number_of_months_included

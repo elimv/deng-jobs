@@ -122,7 +122,7 @@ def batch_body_contents(pr_record):
     contents = (
         f"{pr_record}\n"
         "PA|12680010|XX|Agent Travel|123 Front Street|||Columbus|OH|US|12345|6141232000|USD||\n"
-        "PP|12680010|XX|||||||N|Y|||||\n"
+        "PP|12680010|XX|||||||N|Y|||\n"
     )
     contents = dedent(contents)
     return contents

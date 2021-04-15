@@ -41,18 +41,8 @@ def hotel_bookingcom_ratings() -> pd.DataFrame:
 
 
 @pytest.fixture
-def str_hotel_locations() -> pd.DataFrame:
-    csv_filename = "atlanta_001_str_hotel_locations.csv"
-    csv_file = RESOURCES_DIRECTORY / csv_filename
-
-    df = pd.read_csv(csv_file, dtype={"HOTEL_ID": "str"})
-    df.columns = [col.lower() for col in df.columns]
-    return df
-
-
-@pytest.fixture
-def str_hotel_room_counts() -> pd.DataFrame:
-    csv_filename = "str_hotel_room_counts.csv"
+def str_hotel_census_data() -> pd.DataFrame:
+    csv_filename = "atlanta_001_str_census_existing_table_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
     df = pd.read_csv(csv_file, dtype={"HOTEL_ID": "str"})

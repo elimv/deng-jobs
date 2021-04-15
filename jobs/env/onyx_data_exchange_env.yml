@@ -1,12 +1,12 @@
 ---
 staging:
     config_env: dev
-    target: prod_repl_dev
+    target: prod_repl_stage
     target_schema_name: onyx
     email_on_failure: False
     page_on_failure: False
-    prod_repl_db: prod_repl_dev
-    dwh: dwh_dev
+    prod_repl_db: prod_repl_stage
+    dwh: dwh_stage
     s3_bucket: sonder-data-engg-dev
     sftp_secret_name: staging/sftp/onyx
     sftp_path: "/test"
@@ -17,15 +17,15 @@ staging:
 
 production:
     config_env: prod
-    target: prod_repl_stage
+    target: prod_repl
     target_schema_name: onyx
     email_on_failure: True
     page_on_failure: True
-    prod_repl_db: prod_repl_stage
-    dwh: dwh_stage
+    prod_repl_db: prod_repl
+    dwh: dwh
     s3_bucket: sonder-datalake-prod
     sftp_secret_name: prod/sftp/onyx
-    sftp_path: "/onyx"
+    sftp_path: "/incoming"
     snowflake_secret_name: prod/snowflake/onyx
     s3_backup_bucket_name: sonder-datalake-prod
     expectation_priority: HIGH

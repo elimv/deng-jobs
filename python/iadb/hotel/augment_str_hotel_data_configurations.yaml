@@ -27,18 +27,16 @@ configurations:
         - bookingdotcom_listing_url
         - pool
         - gym
-    - name: str_hotel_locations
-      query_name: "smith travel research hotel locations"
-      join_on: hotel_id
-      columns_to_include:
-        - latitude
-        - longitude
-        - address
-    - name: str_hotel_room_counts
-      query_name: "smith travel research hotel room counts"
+    - name: additional_str_hotel_information_from_census
+      query_name: "smith travel research census data for existing hotels"
       join_on: hotel_id
       columns_to_include:
         - rooms
+        - longitude
+        - latitude
+        - address
+        - brand
+        - parent_company
       values_to_replace:
         rooms: [0]
   input_columns:
@@ -50,6 +48,8 @@ configurations:
     - address
     - longitude
     - latitude
+    - brand
+    - parent_company
     - chain_scale
     - rooms
     - compset_bookable_days
@@ -82,6 +82,8 @@ configurations:
     - address
     - latitude
     - longitude
+    - brand
+    - parent_company
     - chain_scale
     - rooms
     - ttm_compset_booked_days
