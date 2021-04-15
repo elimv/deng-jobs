@@ -19,6 +19,10 @@ def get_s3_backup_bucket_name():
     return os.environ["S3_BACKUP_BUCKET_NAME"]
 
 
+def get_slack_secret_name():
+    return os.environ["SLACK_SECRET_NAME"]
+
+
 class FileReaderContainer:
     def __init__(self, file_path=Union[Path, str]):
         file_path = Path(file_path)
