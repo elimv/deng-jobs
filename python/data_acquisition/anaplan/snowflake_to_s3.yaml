@@ -1,0 +1,16 @@
+source:
+  name: snowflake
+target:
+  name: s3
+skip: false
+type: ingestion
+data_items:
+  net_suite_actuals:
+    source:
+      query:  select * from "PROD_REPL"."DASHBOARDS"."NETSUITE_ACTUALS_FOR ANAPLAN"
+      delimiter: ","
+    target:
+      bucket: anaplan-integration
+      prefix: anaplan/working/net_suite_actuals
+      suffix: csv
+
