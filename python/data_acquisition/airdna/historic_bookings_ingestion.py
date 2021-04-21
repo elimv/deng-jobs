@@ -292,7 +292,7 @@ def _deduplicate_data(snowflake_connection, staging_schema, schema_json, final_t
     snowflake_connection.execute(sql_create_dedup)
 
     sql_insert = """
-        insert into TABLE('{database}.{schema}.historic_bookings_dedup')
+        insert into IDENTIFIER('{database}.{schema}.historic_bookings_dedup')
           (select property_id
                 , target_date
                 , status
