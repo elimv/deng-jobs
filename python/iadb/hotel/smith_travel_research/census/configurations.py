@@ -4,7 +4,7 @@ import abc
 import enum
 import pandas as pd
 from pydantic.main import BaseModel
-from typing import List, Union
+from typing import Dict, List, Union
 
 DTYPES = {"identifier": "int", "number": "float", "str": "str"}
 
@@ -99,12 +99,57 @@ class BoolType(ConvertibleColumnDataType):
         return converted
 
 
+class CategoricalType(ConvertibleColumnDataType):
+    """Data type to convert categorical strings to a normalized value."""
+
+    type = "categorical"
+    categories: Dict[str, List[str]]
+
+    @property
+    def dtype(self):
+        """Raw data type to use when reading a file.
+
+        :return: Pandas-appropriate dtype string.
+        """
+        return "str"
+
+    @property
+    def mapping(self) -> Dict[str, str]:
+        mapping = {}
+        for category, aliases in self.categories.items():
+            mapping[category] = category
+            for alias in aliases:
+                mapping[alias] = category
+        return mapping
+
+    @property
+    def valid_values(self) -> List[str]:
+        """All valid values for the data."""
+        return list(self.mapping.keys())
+
+    def convert_column(self, series: pd.Series) -> pd.Series:
+        """Convert column data to boolean values.
+
+        :param series: A pandas Series of strings to be converted to boolean values.
+        :return: A pandas Series of boolean values.
+        """
+        if not series.isin(self.valid_values).all():
+            invalid_values = pd.unique(series[~series.isin(self.valid_values)])
+            raise ValueError(
+                f"Invalid values found in column '{series.name}': {invalid_values}. "
+                f"Could not normalize the categorical value. "
+                f"Valid values: {self.valid_values}"
+            )
+        converted = series.replace(self.mapping)
+        return converted
+
+
 class Column(BaseModel):
     """Specification of a column to extract from a tab of a hotel Census data Excel file."""
 
     name: str
     output_name: str
-    data_type: Union[DataTypeEnum, DatetimeType, BoolType] = DataTypeEnum.str
+    data_type: Union[DataTypeEnum, DatetimeType, BoolType, CategoricalType] = DataTypeEnum.str
 
 
 class Tab(BaseModel):
