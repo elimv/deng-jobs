@@ -61,7 +61,9 @@ Daily calendar files should be named with the followig pattern:
 2. followed by market name, without space and an underscore 
 3. followed by the word "forward" and an underscore. 
 4. followed by date YYYY-MM-DD, and ".csv"
+
 For example: `sonder_neworleans_forward_2019-11-01.csv`
+
 After the files are copied to the sonder-datalake-prod bucket, the ingestion job starts a databricks
 job associated with the notebook in Workspace/production_jobs/airdna_job/daily_calendars_import. 
 The calendar data import job has an ID of 3143. 
@@ -80,6 +82,7 @@ these notebooks work, please visit the documentation
 
 As of this writing, the property data is ingestion is idempotent, but the calendar data 
 is not. This should be fixed in Q2-2021. 
+
 
 ## Monthly files
 We currently have 3 types of monthly files. The setup of the ingestion mechanism is 
@@ -123,10 +126,10 @@ Current there are 2 data quality checks:
 ## Idempotency:
 * Daily Calendar data ingestion is _not_ idempotent
 * All other ingestion tasks (monthly data, daily property data) are idempotent
+
 ## Most common errors: 
 * So far the most common errors occur when airdna ships us files with bad naming or garbled columns. This 
 happens most often to the monthly files. 
   
 ## AirDNA contact: 
 Tim Parker is our contact at AirDNA. His email is tim.parker@airdna.co
-  

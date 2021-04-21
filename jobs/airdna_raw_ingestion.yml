@@ -66,7 +66,7 @@ dag:
             min_value: 0
             max_value: 1000
             mostly: 0.9
-    - task_name: row_count_check
+    - task_name: calendar_row_count_check
       task_type: great_expectations_task
       connection_secret_key: prod/snowflake/dwh
       failed_expectation_tolerence: 2
@@ -87,23 +87,110 @@ dag:
             with city_dates (
                 city,
                 end_date,
-                start_date
+                start_date,
+                file_type
             ) as
-            ( select city, max(report_date) as end_date, dateadd(week, -1, max(report_date)) as start_date
+            ( select city, max(report_date) as end_date, dateadd(week, -1, max(report_date)) as start_date, file_type
             from dwh.airdna_monitoring.data_job_history where file_type = 'calendar_snapshots'
             group by city
             )
             select c.city, cast(avg(c.record_count) as int) as mean
             from dwh.airdna_monitoring.data_job_history c
             join city_dates cd on cd.city = c.city and c.report_date < cd.end_date and c.report_date > cd.start_date
+            and cd.file_type = c.file_type
             group by c.city
       expectations:
         - expectation_type: expect_column_val_in_range
           kwargs:
             key_column: city
             column: record_count
-            lb_margin: 20
-            ub_margin: 20
+            lb_margin: 10
+            ub_margin: 10
+            value_set:
+              $PARAMETER: historical_mean
+    - task_name: property_row_count_check
+      task_type: great_expectations_task
+      connection_secret_key: prod/snowflake/dwh
+      failed_expectation_tolerence: 2
+      additional_connection_args:
+        query:
+          schema: airdna_monitoring
+          warehouse: data
+          role: data
+      custom_sql: |
+        select city,
+               record_count
+        from data_job_history
+        where file_type = 'daily_properties' and report_date = '{{ ds }}';
+      sql_stores:
+        historical_mean:
+          return_type: list
+          query: |
+            with city_dates (
+                city,
+                end_date,
+                start_date,
+                file_type
+            ) as
+            ( select city, max(report_date) as end_date, dateadd(week, -1, max(report_date)) as start_date, file_type
+            from dwh.airdna_monitoring.data_job_history where file_type = 'daily_properties'
+            group by city
+            )
+            select c.city, cast(avg(c.record_count) as int) as mean
+            from dwh.airdna_monitoring.data_job_history c
+            join city_dates cd on cd.city = c.city and c.report_date < cd.end_date and c.report_date > cd.start_date
+            and cd.file_type = c.file_type
+            group by c.city
+      expectations:
+        - expectation_type: expect_column_val_in_range
+          kwargs:
+            key_column: city
+            column: record_count
+            lb_margin: 10
+            ub_margin: 10
+            value_set:
+              $PARAMETER: historical_mean
+    - task_name: monthly_property_row_count_check
+      task_type: great_expectations_task
+      connection_secret_key: prod/snowflake/dwh
+      failed_expectation_tolerence: 2
+      additional_connection_args:
+        query:
+          schema: airdna_monitoring
+          warehouse: data
+          role: data
+      custom_sql: |
+        select city,
+               record_count
+        from dwh.airdna_monitoring.data_job_history
+        where file_type = 'monthly_extended_properties'
+        and report_date = (select max(report_date) from dwh.airdna_monitoring.data_job_history where file_type = 'monthly_extended_properties' )
+      sql_stores:
+        historical_mean:
+          return_type: list
+          query: |
+            with city_dates (
+                city,
+                end_date,
+                start_date,
+                file_type
+            ) as
+            ( select city, max(report_date) as end_date, dateadd(month, -3, max(report_date)) as start_date, file_type
+            from dwh.airdna_monitoring.data_job_history where file_type = 'monthly_extended_properties'
+            group by city
+            )
+            select c.city, cast(avg(c.record_count) as int) as mean
+            from dwh.airdna_monitoring.data_job_history c
+            join city_dates cd on cd.city = c.city and c.report_date < cd.end_date and c.report_date > cd.start_date
+            and cd.file_type = c.file_type
+            group by c.city
+      expectations:
+        - expectation_type: expect_column_val_in_range
+          kwargs:
+            key_column: city
+            column: record_count
+            lb_margin: 10
+            ub_margin: 10
             value_set:
               $PARAMETER: historical_mean
   execution_order:
