@@ -10,11 +10,8 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from typing import Iterator, Optional
 
-from python.iadb.hotel.smith_travel_research.census.configurations import (
-    Configurations,
-    ConvertibleColumnDataType,
-    Tab,
-)
+from python.iadb.hotel.smith_travel_research.census.configurations import Configurations, Tab
+from python.iadb.hotel.smith_travel_research.census.data_types import ConvertibleColumnDataType
 
 
 class CensusManager:
