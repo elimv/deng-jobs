@@ -62,10 +62,10 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   building_seasonalized_revpar FLOAT,
   seasonalized_occupancy FLOAT,
   seasonalized_adr FLOAT,
-  bookable_days NUMBER(38, 0),
-  length_of_stay NUMBER(38, 0),
-  booked_days NUMBER(38, 0),
-  total_checkouts NUMBER(38, 0),
+  bookable_days FLOAT,
+  length_of_stay FLOAT,
+  booked_days FLOAT,
+  total_checkouts FLOAT,
   revenue FLOAT,
   currency_symbol VARCHAR(8),
   currency_code VARCHAR(8),
@@ -102,7 +102,6 @@ class MonthlyCashflows:
         )
 
         df = cls._clean_google_sheets_dataframe(df)
-
         return MonthlyCashflows(pipedrive_deal_id=pipedrive_deal_id, cashflow_df=df)
 
     @staticmethod

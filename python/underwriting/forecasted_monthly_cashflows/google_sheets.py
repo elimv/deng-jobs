@@ -22,6 +22,10 @@ class GoogleSheets:
         )
         sheet = self.client.open_by_url(spreadsheet_url)
         worksheet = sheet.worksheet_by_title(worksheet_tab_name)
+
+        # We must set numerize=False because the Google Sheets API already returns unformatted
+        # values (i.e. numbers) instead of formatted strings and if we re-numerize, pygsheets
+        # will inadvertently convert floats to integers!
         df = worksheet.get_as_df(
             value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
         )
