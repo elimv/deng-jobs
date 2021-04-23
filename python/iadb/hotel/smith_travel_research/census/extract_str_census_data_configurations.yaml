@@ -39,8 +39,27 @@ configurations:
           data_type: number
         - name: Chain Scale
           output_name: chain_scale
+          data_type:
+            type: categorical
+            categories:
+              Luxury: [ "Luxury Chains" ]
+              Upper Upscale: [ "Upper Upscale Chains" ]
+              Upscale: [ "Upscale Chains" ]
+              Upper Midscale: [ "Upper Midscale Chains" ]
+              Midscale: [ "Midscale Chains" ]
+              Economy: [ "Economy Chains" ]
+              Independent: [ "Independents" ]
         - name: Class
           output_name: class
+          data_type:
+            type: categorical
+            categories:
+              Luxury: [ "Luxury Class" ]
+              Upper Upscale: [ "Upper Upscale Class" ]
+              Upscale: [ "Upscale Class" ]
+              Upper Midscale: [ "Upper Midscale Class" ]
+              Midscale: [ "Midscale Class" ]
+              Economy: [ "Economy Class" ]
         - name: Affiliation
           output_name: affiliation
         - name: Floors
@@ -168,6 +187,16 @@ configurations:
           output_name: affiliation
         - name: Chain Scale
           output_name: chain_scale
+          data_type:
+            type: categorical
+            categories:
+              Luxury: [ "Luxury Chains" ]
+              Upper Upscale: [ "Upper Upscale Chains" ]
+              Upscale: [ "Upscale Chains" ]
+              Upper Midscale: [ "Upper Midscale Chains" ]
+              Midscale: [ "Midscale Chains" ]
+              Economy: [ "Economy Chains" ]
+              Independent: [ "Independents" ]
         - name: Project Overview
           output_name: project_overview
         - name: Date Entered Pre-Planning
