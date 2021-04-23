@@ -22,7 +22,9 @@ class GoogleSheets:
         )
         sheet = self.client.open_by_url(spreadsheet_url)
         worksheet = sheet.worksheet_by_title(worksheet_tab_name)
-        df = worksheet.get_as_df(value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"])
+        df = worksheet.get_as_df(
+            value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
+        )
         return df
 
 

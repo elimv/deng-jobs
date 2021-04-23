@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import click
 import io
 import logging
 import os
@@ -107,14 +108,19 @@ class MonthlyCashflows:
     @staticmethod
     def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         cleaned_df = df.copy(deep=True)
+
         clean_column_name_mapping = {
             col: col.strip().replace("\n", " ") for col in cleaned_df.columns
         }
+        clean_column_name_mapping["Month #"] = "Month Number"
         cleaned_df.rename(columns=clean_column_name_mapping, inplace=True)
 
         cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
         cleaned_df.dropna(axis="index", subset=["Date"], inplace=True)
 
+        cleaned_df["Bedroom Count"] = cleaned_df["Bedroom Count"].astype("int")
+        cleaned_df["Sleep Count"] = cleaned_df["Sleep Count"].astype("int")
+        cleaned_df["Quantity"] = cleaned_df["Quantity"].astype("int")
         cleaned_df["Date"] = serial_number_format_to_datetime(cleaned_df["Date"].astype("float"))
         return cleaned_df
 
@@ -221,13 +227,7 @@ class Deal:
         )
 
 
-def create_table(sonder_snowflake: SonderSnowflake, table_schema):
-    full_table_name = (
-        f"{table_schema['database']}.{table_schema['schema']}.{table_schema['tablename']}"
-    )
-    sonder_snowflake.execute(CREATE_TABLE_SQL, full_table_name)
-
-
+@click.command()
 def main():
     sonder_snowflake = utils.get_sonder_snowflake_connection()
 
@@ -242,6 +242,13 @@ def main():
     for deal in underwriting_deals:
         deal.save_cashflows_csv_to_s3()
         deal.load_cashflows_to_snowflake(sonder_snowflake, table_schema=table_schema)
+
+
+def create_table(sonder_snowflake: SonderSnowflake, table_schema):
+    full_table_name = (
+        f"{table_schema['database']}.{table_schema['schema']}.{table_schema['tablename']}"
+    )
+    sonder_snowflake.execute(CREATE_TABLE_SQL, full_table_name)
 
 
 def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> Iterable[Deal]:

@@ -1,0 +1,93 @@
+import pandas as pd
+import pathlib
+import pytest
+from click.testing import CliRunner
+from typing import Dict, Tuple
+
+from python.underwriting.forecasted_monthly_cashflows import (
+    load_forecasted_monthly_cashflows as load_cashflows,
+)
+
+RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
+
+
+@pytest.fixture
+def mock_google_sheets(mocker):
+    responses: Dict[Tuple[str, str], pd.DataFrame] = {}
+
+    def register(*, spreadsheet_url: str, worksheet_tab_name: str, data: pd.DataFrame):
+        responses[(spreadsheet_url, worksheet_tab_name)] = data
+
+    class MockedGoogleSheets:
+        def read_sheet_as_dataframe(self, spreadsheet_url: str, worksheet_tab_name: str):
+            return responses[(spreadsheet_url, worksheet_tab_name)]
+
+    mocker.patch.object(load_cashflows, "GoogleSheets", MockedGoogleSheets)
+
+    return register
+
+
+@pytest.fixture
+def raw_monthly_cashflows_by_floorplan():
+    cashflows_csv = (
+        RESOURCES_DIRECTORY / "raw_monthly_cashflows_by_floorplan_from_google_sheets.csv"
+    )
+    df = pd.read_csv(cashflows_csv)
+    return df
+
+
+@pytest.fixture
+def prepared_monthly_cashflow_by_floorplan():
+    cashflows_csv = RESOURCES_DIRECTORY / "monthly_cashflows_by_floorplan.csv"
+    data = pd.read_csv(cashflows_csv, comment="#")
+    return data
+
+
+@pytest.fixture
+def pipedrive_deals():
+    pipedrive_deals_csv = RESOURCES_DIRECTORY / "pipedrive_deals.csv"
+    df = pd.read_csv(pipedrive_deals_csv)
+    return df
+
+
+def test_end_to_end(
+    s3_connection,
+    mocked_sonder_snowflake,
+    mock_google_sheets,
+    mocker,
+    freezer,
+    pipedrive_deals,
+    raw_monthly_cashflows_by_floorplan,
+    prepared_monthly_cashflow_by_floorplan,
+    test_bucket_name,
+):
+    timestamp = "2021-04-23T14:00:00"
+    freezer.move_to(timestamp)
+
+    mocked_sonder_snowflake.register(
+        query=load_cashflows.UNDERWRITING_DEALS_SQL, df=pipedrive_deals
+    )
+    mocked_sonder_snowflake.register(query=load_cashflows.CREATE_TABLE_SQL)
+
+    mock_google_sheets(
+        spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
+        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        data=raw_monthly_cashflows_by_floorplan,
+    )
+    mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3")
+
+    runner = CliRunner()
+    result = runner.invoke(load_cashflows.main, catch_exceptions=False)
+
+    assert result.exit_code == 0
+
+    # Check S3 bucket
+    retrieved_data = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key="underwriting_models/results/pipedrive-deal-id_10885/"
+        f"monthly_cashflows_by_floorplan_10885_{timestamp}.csv",
+    )
+    retrieved_df = pd.read_csv(retrieved_data["Body"], comment="#")
+    pd.testing.assert_frame_equal(retrieved_df, prepared_monthly_cashflow_by_floorplan)
+
+    # Verify Snowflake
