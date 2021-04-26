@@ -194,9 +194,9 @@ dag:
             value_set:
               $PARAMETER: historical_mean
   execution_order:
-    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_properties_job
-    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_calendars_job >> null_value_count >> row_count_check
-    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_extended_properties
+    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_properties_job >> property_row_count_check
+    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_daily_calendars_job >> null_value_count >> calendar_row_count_check
+    - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_extended_properties >> monthly_property_row_count_check
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_performance
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_historic_booking
     - run_missing_markets
