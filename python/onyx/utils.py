@@ -7,8 +7,12 @@ def get_sftp_secret_name():
     return os.environ["SFTP_ONYX_SECRET_NAME"]
 
 
-def get_sftp_path():
-    return os.environ["SFTP_ONYX_PATH"]
+def get_sftp_inbound_path():
+    return os.environ["SFTP_ONYX_INBOUND_PATH"]
+
+
+def get_sftp_outbound_path():
+    return os.environ["SFTP_ONYX_OUTBOUND_PATH"]
 
 
 def get_snowflake_secret_name():

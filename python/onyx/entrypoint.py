@@ -1,6 +1,7 @@
 import click
 from dateutil import parser
 
+from python.onyx.db import initialize
 from python.onyx.file_meta import FileType, InboundFileMeta, OutboundFileMeta
 from python.onyx.transfer import FileTransfer
 
@@ -26,6 +27,8 @@ def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
         raise ValueError(f"{date} is not a valid date")
 
     file_type_kls = FileType.from_file_type(file_type=file_type)
+
+    initialize()
 
     if workload_type == "push":
         inbound_file_meta = InboundFileMeta(file_type=file_type_kls, dt=parsed_date)

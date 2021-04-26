@@ -1,32 +1,31 @@
 import os
 from abc import ABC
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import List
 
 from python.onyx.constants import ONYX_CODE, SONDER_HOTEL_CHAIN_CODE
-from python.onyx.utils import get_sftp_path
-from python.utils.get_file_path import get_relative_file_path
-
-
-class RecordType:
-    def __init__(self, record_type: str):
-        self.record_type = record_type
-
-    @property
-    def retrival_query_path(self):
-        hard_file_path = f"queries/{self.record_type}_retrival_query.sql"
-        file_path = get_relative_file_path(file_path=hard_file_path, caller_file_path=__file__)
-        return file_path
-
-    @property
-    def retrival_query(self):
-        return self.retrival_query_path.read_text()
+from python.onyx.record_type import (
+    AgencyInformationRecordType,
+    PaymentProcessingRecordType,
+    PaymentRecordRecordType,
+    PropertyMaintenanceRecordType,
+    RecordTypeMixin,
+)
+from python.onyx.utils import get_sftp_inbound_path, get_sftp_outbound_path
 
 
 class FileType(ABC):
     FILE_TYPE: str = NotImplemented
-    RECORD_TYPES: List[RecordType] = NotImplemented
-    SEQUENCE_NUM: str = NotImplemented
+    RECORD_TYPES: List[RecordTypeMixin] = NotImplemented
+    SEQUENCE_NUM: str = (
+        NotImplemented  # we use this so we don't have to keep track of past files sent
+    )
+
+    def __init__(self):
+        self._record_types = {}
+
+        for record_type in self.RECORD_TYPES:
+            self._record_types[record_type.RECORD_PREFIX] = record_type
 
     @classmethod
     def from_file_type(cls, file_type: str) -> "FileType":
@@ -37,6 +36,8 @@ class FileType(ABC):
             kls = PRFileType
         elif file_type == "PM":
             kls = PMFileType  # type: ignore
+        elif file_type == "RJ":
+            kls = RejectFileType  # type: ignore
         else:
             raise ValueError("FileType not supported")
         return kls()
@@ -44,14 +45,23 @@ class FileType(ABC):
 
 class PRFileType(FileType):
     FILE_TYPE = "PR"
-    RECORD_TYPES = [RecordType("PR"), RecordType("PA"), RecordType("PP")]
     SEQUENCE_NUM = "001"
+    RECORD_TYPES = [
+        AgencyInformationRecordType,  # type: ignore
+        PaymentProcessingRecordType,  # type: ignore
+        PaymentRecordRecordType,  # type: ignore
+    ]
 
 
 class PMFileType(FileType):
     FILE_TYPE = "PM"
-    RECORD_TYPES = [RecordType("PM")]
+    RECORD_TYPES = [PropertyMaintenanceRecordType]  # type: ignore
     SEQUENCE_NUM = "002"
+
+
+class RejectFileType(FileType):
+    FILE_TYPE = "SOJ"
+    SEQUENCE_NUM = "003"
 
 
 class FileMeta(ABC):
@@ -62,17 +72,6 @@ class FileMeta(ABC):
     def __init__(self, dt: datetime, file_type: FileType):
         self.dt = dt
         self.file_type = file_type
-
-    def get_retrival_sql_parameters(self) -> Dict[str, Any]:
-        # TODO abstract this away into being config driven
-        # would no longer require us to depeand on snowflake connection for scope
-        # and allow for a wider range of variable options
-        # currently staying here, might make sense to move to file types
-        query_parameters = {
-            "SNAPSHOT_DATE": self.dt.strftime("%Y-%m-%d"),
-        }
-
-        return query_parameters
 
     @property
     def formatted_date(self) -> str:
@@ -88,7 +87,7 @@ class FileMeta(ABC):
 
     @property
     def sftp_file_directory(self) -> str:
-        return get_sftp_path()
+        return get_sftp_inbound_path()
 
     @property
     def sftp_file_path(self) -> str:
@@ -120,7 +119,15 @@ class InboundFileMeta(FileMeta):
     internal_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
     external_hotel_chain_code = ONYX_CODE
 
+    @property
+    def sftp_file_directory(self) -> str:
+        return get_sftp_inbound_path()
+
 
 class OutboundFileMeta(FileMeta):
     internal_hotel_chain_code = ONYX_CODE
     external_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
+
+    @property
+    def sftp_file_directory(self) -> str:
+        return get_sftp_outbound_path()
