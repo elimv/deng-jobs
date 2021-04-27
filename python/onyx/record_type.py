@@ -14,6 +14,9 @@ Base = declarative_base()  # type: Any
 class RecordTypeMixin:
     RECORD_PREFIX: str = NotImplemented
     HAS_RECORD_END: bool = True
+    HAS_RECORD_FINAL_DELIMITER = (
+        False  # some records such as RJ/BH/BT/BS has a single delimiter at the end
+    )
     NON_EXPORTABLE_COLUMN_NAMES: List[str] = ["snapshot_date"]
 
     @declared_attr
@@ -56,6 +59,12 @@ class RecordTypeMixin:
         elif cls.HAS_RECORD_END and not record_string.endswith(RECORD_END):
             raise ValueError("f{record_string} does not end with a || record end")
 
+        if cls.HAS_RECORD_FINAL_DELIMITER and record_string.endswith(DELIMITER):
+            record_end_length = len(DELIMITER)
+            record_string = record_string[:-record_end_length]
+        elif cls.HAS_RECORD_FINAL_DELIMITER and not record_string.endswith(DELIMITER):
+            raise ValueError("f{record_string} does not end with a delimiter")
+
         record_string_tuple = record_string.split(DELIMITER)
 
         # replace all '' to None
@@ -89,6 +98,8 @@ class RecordTypeMixin:
 
         if self.HAS_RECORD_END:
             string_representation += RECORD_END
+        if self.HAS_RECORD_FINAL_DELIMITER:
+            string_representation += DELIMITER
 
         return string_representation
 
@@ -244,3 +255,20 @@ class PaymentProcessingRecordType(RecordTypeMixin, Base):
     def increment_batch_trailer(self, batch_trailer):
         batch_trailer.total_pp_records += 1
         return batch_trailer
+
+
+class RejectRecordType(RecordTypeMixin, Base):
+    RECORD_PREFIX = "RJ"
+    HAS_RECORD_END = False
+    HAS_RECORD_FINAL_DELIMITER = True
+
+    __tablename__ = "RJ_REJECTS"
+    __table_args__ = {"schema": "ONYX"}
+
+    record_type = Column(String(2))
+    brand_code = Column(String(2))
+    payment_record_number = Column(String(12), primary_key=True)
+    property_id = Column(String(10))
+    record_type_flag = Column(String(2))
+    error_code = Column(String(16))
+    snapshot_date = Column(Date, primary_key=True)

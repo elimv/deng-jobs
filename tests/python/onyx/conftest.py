@@ -115,6 +115,8 @@ def set_environment_vars(monkeypatch):
     monkeypatch.setenv("SFTP_ONYX_OUTBOUND_PATH", "/SFTP_PATH")
     monkeypatch.setenv("SNOWFLAKE_SECRET_NAME", "SNOWFLAKE/SECRET")
     monkeypatch.setenv("S3_BACKUP_BUCKET_NAME", "S3_BUCKET_NAME")
+    monkeypatch.setenv("SLACK_CHANNEL_NAME", "#slack-channel-name")
+    monkeypatch.setenv("SLACK_SECRET_NAME", "SLACK/SECRET")
 
     monkeypatch.setenv("DWH_DB", "DWH_DB")
     monkeypatch.setenv("PROD_REPL_DB", "PROD_REPL_DB")
