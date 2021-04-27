@@ -1,0 +1,39 @@
+
+dag:
+  dag_args:
+    dag_name: onyx_check_for_rejects
+    scheduler_interval: '00 10 1 * *'
+    description: "check for reject files daily"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    catchup: false
+  default_args:
+    owner: Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: pull_reject_file
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=pull --file-type=RJ --date={{ ds }} {{ env.force }}"'
+    - task_name: alert
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=alert --file-type=RJ --date={{ ds }}"'
+  execution_order:
+    - pull_reject_file >> alert
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - SFTP_ONYX_SECRET_NAME: {{ env.sftp_secret_name }}
+    - SFTP_ONYX_INBOUND_PATH: {{ env.inbound_sftp_path }}
+    - SFTP_ONYX_OUTBOUND_PATH: {{ env.outbound_sftp_path }}
+    - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
+    - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
+    - SLACK_SECRET_NAME: {{ env.slack_secret_name }}
+    - SLACK_CHANNEL_NAME: {{ env.slack_channel_name }}
+alerts:
+  priority_level: P3
+  pagerduty_conn_id: pagerduty_default

@@ -27,6 +27,10 @@ def get_slack_secret_name():
     return os.environ["SLACK_SECRET_NAME"]
 
 
+def get_slack_channel_name():
+    return os.environ["SLACK_CHANNEL_NAME"]
+
+
 class FileReaderContainer:
     def __init__(self, file_path=Union[Path, str]):
         file_path = Path(file_path)
