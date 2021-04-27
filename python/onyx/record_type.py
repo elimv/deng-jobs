@@ -244,3 +244,19 @@ class PaymentProcessingRecordType(RecordTypeMixin, Base):
     def increment_batch_trailer(self, batch_trailer):
         batch_trailer.total_pp_records += 1
         return batch_trailer
+
+
+class RejectRecordType(RecordTypeMixin, Base):
+    RECORD_PREFIX = "RJ"
+    HAS_RECORD_END = False
+
+    __tablename__ = "RJ_REJECTS"
+    __table_args__ = {"schema": "ONYX"}
+
+    record_type = Column(String(2))
+    brand_code = Column(String(2))
+    payment_record_number = Column(String(12), primary_key=True)
+    property_id = Column(String(10))
+    record_type_flag = Column(String(2))
+    error_code = Column(String(16))
+    snapshot_date = Column(Date, primary_key=True)

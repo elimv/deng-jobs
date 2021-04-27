@@ -1,6 +1,8 @@
 from dengbase.aws.s3_hook import S3Hook
 from pathlib import Path
 
+from dengbase.sftp_hook import SFTPOperation
+
 from python.onyx.batch import Batch
 from python.onyx.db import provide_session
 from python.onyx.file_meta import FileMeta
@@ -57,6 +59,23 @@ class FileTransfer:
 
             f.write(batch_trailer.to_string())
 
+    @provide_session
+    def write_snowflake_table_from_csv_file(self, session=None) -> None:
+
+        batch = self.get_batch()
+        batch.retrieve_records_from_file()
+
+        # todo; refactor to bulk sync
+        # fine for now as its only reject files we are processing
+        records = list(batch.iter_records())
+        dt = self.file_meta.dt.date()
+
+        for record in records:
+            record.snapshot_date = dt
+
+        session.add_all(records)
+        session.commit()
+
     def push_to_sftp(self, force: bool = False) -> None:
         sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
 
@@ -71,6 +90,24 @@ class FileTransfer:
             local_filepath=self.file_meta.local_file_path,
             remote_filepath=self.file_meta.sftp_file_path,
             create_intermediate_dirs=True,
+            confirm=True,
+        )
+
+    def pull_from_sftp(self) -> None:
+        file_path = Path(self.file_meta.local_file_path)
+
+        try:
+            file_path.unlink()
+        except FileNotFoundError:
+            pass
+
+        sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
+
+        sftp_hook.copy(
+            operation=SFTPOperation.GET,
+            local_filepath=self.file_meta.local_file_path,
+            remote_filepath=self.file_meta.sftp_file_path,
+            create_intermediate_dirs=False,
             confirm=True,
         )
 
@@ -102,5 +139,9 @@ class FileTransfer:
         self.push_to_s3(force=force)
         self.push_to_sftp(force=force)
 
-    def pull(self, force: bool = False):
-        raise NotImplementedError()
+    def pull(self, force: bool = False) -> None:
+
+        self.pull_from_sftp()
+        self.push_to_s3(force=True)
+
+        self.write_snowflake_table_from_csv_file()

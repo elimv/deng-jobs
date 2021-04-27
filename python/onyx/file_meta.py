@@ -10,6 +10,7 @@ from python.onyx.record_type import (
     PaymentRecordRecordType,
     PropertyMaintenanceRecordType,
     RecordTypeMixin,
+    RejectRecordType,
 )
 from python.onyx.utils import get_sftp_inbound_path, get_sftp_outbound_path
 
@@ -60,14 +61,16 @@ class PMFileType(FileType):
 
 
 class RejectFileType(FileType):
-    FILE_TYPE = "SOJ"
-    SEQUENCE_NUM = "003"
+    FILE_TYPE = "SOC"
+    SEQUENCE_NUM = "000"
+    RECORD_TYPES = [RejectRecordType]  # type: ignore
 
 
 class FileMeta(ABC):
     internal_hotel_chain_code: str = NotImplemented
     external_hotel_chain_code: str = NotImplemented
     date_format = "%y%m%d%H%M"
+    file_extension = "in"
 
     def __init__(self, dt: datetime, file_type: FileType):
         self.dt = dt
@@ -79,7 +82,10 @@ class FileMeta(ABC):
 
     @property
     def file_name(self) -> str:
-        return f"{self.file_type.FILE_TYPE}{self.internal_hotel_chain_code}{self.formatted_date}.in"
+        return (
+            f"{self.file_type.FILE_TYPE}{self.internal_hotel_chain_code}"
+            f"{self.formatted_date}.{self.file_extension}"
+        )
 
     @property
     def local_file_path(self) -> str:
@@ -93,31 +99,11 @@ class FileMeta(ABC):
     def sftp_file_path(self) -> str:
         return os.path.join(self.sftp_file_directory, self.file_name)
 
-    @classmethod
-    def infer_from_file_name(cls, file_name: str) -> "FileMeta":
-
-        base_file_name = os.path.splitext(file_name)[0]  # strip out the extension
-
-        file_type = base_file_name[:2]
-        chain_code = base_file_name[2:-10]
-        dt_string = base_file_name[-10:]
-        dt = datetime.strptime(dt_string, cls.date_format)
-
-        if chain_code == InboundFileMeta.internal_hotel_chain_code:
-            kls = InboundFileMeta
-        elif chain_code == OutboundFileMeta.internal_hotel_chain_code:
-            kls = OutboundFileMeta  # type: ignore
-        else:
-            raise ValueError(f"Unrecognized Hotel Chain Code: {chain_code}")
-
-        inferred_file_type = FileType.from_file_type(file_type=file_type)
-
-        return kls(file_type=inferred_file_type, dt=dt)
-
 
 class InboundFileMeta(FileMeta):
     internal_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
     external_hotel_chain_code = ONYX_CODE
+    file_extension = "in"
 
     @property
     def sftp_file_directory(self) -> str:
@@ -127,6 +113,12 @@ class InboundFileMeta(FileMeta):
 class OutboundFileMeta(FileMeta):
     internal_hotel_chain_code = ONYX_CODE
     external_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
+    file_extension = "out"
+    date_format = "%Y%m%d"
+
+    @property
+    def file_name(self) -> str:
+        return f"{self.file_type.FILE_TYPE}" f"{self.formatted_date}000.{self.file_extension}"
 
     @property
     def sftp_file_directory(self) -> str:
