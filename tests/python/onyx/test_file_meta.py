@@ -1,7 +1,5 @@
 import pytest  # noqa
 
-from python.onyx.file_meta import FileMeta
-
 
 def test_inbound_file_name(inbound_file_meta):
     assert inbound_file_meta.file_name == "PRSO1102030405.in"

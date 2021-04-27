@@ -1,7 +1,6 @@
 from dengbase.aws.s3_hook import S3Hook
-from pathlib import Path
-
 from dengbase.sftp_hook import SFTPOperation
+from pathlib import Path
 
 from python.onyx.batch import Batch
 from python.onyx.db import provide_session
