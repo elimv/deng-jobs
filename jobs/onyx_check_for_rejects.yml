@@ -2,7 +2,7 @@
 dag:
   dag_args:
     dag_name: onyx_check_for_rejects
-    scheduler_interval: '00 10 1 * *'
+    scheduler_interval: '00 23 * * *'
     description: "check for reject files daily"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     catchup: false
