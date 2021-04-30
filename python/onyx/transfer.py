@@ -1,17 +1,16 @@
-import shutil
 from dengbase.aws.s3_hook import S3Hook
+from dengbase.sftp_hook import SFTPOperation
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from python.onyx.batch import Batch
-from python.onyx.constants import DELIMITER
-from python.onyx.file_meta import FileMeta, RecordType
+from python.onyx.db import provide_session
+from python.onyx.file_meta import FileMeta
 from python.onyx.utils import (
     get_s3_backup_bucket_name,
     get_sftp_secret_name,
     get_snowflake_secret_name,
 )
-from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_hook_from_secret
+from python.utils.hook_adapter import get_sftp_hook_from_secret
 
 
 class FileTransfer:
@@ -33,89 +32,48 @@ class FileTransfer:
     def get_batch(self) -> Batch:
         return Batch(file_meta=self.file_meta)
 
-    def prepare_local_batch_for_export(self, overwrite_header=False, overwrite_trailer=False):
-        batch = self.get_batch()
-
-        # this iterates through the file multiple timmes
-        # should this be moved over to Batch class?
-
-        # these are also used as flags to determine
-        # whether headers and trailers need to be added
-        file_header = None
-        file_trailer = None
-
-        if overwrite_header or not batch.file_has_header:
-            file_header = batch.generate_new_batch_header()
-        if overwrite_trailer or not batch.file_has_trailer:
-            file_trailer = batch.generate_new_batch_trailer()
-
-        batch_file_content_generator = batch.get_batch_file_content_generator()
-
-        with NamedTemporaryFile(mode="w+", delete=False) as f:
-            if file_header:
-                f.write(file_header.to_string())
-                f.write("\n")
-
-            # we skip writing headers or trailers if we previously wrote them
-            for record in batch_file_content_generator:
-                _record = record.strip("\n")
-                if _record.startswith("BH") and file_header is None:
-                    f.write(_record)
-                    f.write("\n")
-                elif _record.startswith("BH") and file_header is not None:
-                    pass
-                elif _record.startswith("BT") and file_trailer is None:
-                    f.write(_record)
-                    f.write("\n")
-                elif _record.startswith("BT") and file_trailer is not None:
-                    pass
-                elif _record.startswith("PP"):
-                    # PP Record type is the only record type that
-                    # does not end with a || as defined by onyx
-                    f.write(_record)
-                    f.write("\n")
-                else:
-                    f.write(f"{_record}||")
-                    f.write("\n")
-
-            if file_trailer:
-                f.write(file_trailer.to_string())
-
-        shutil.move(src=f.name, dst=self.file_meta.local_file_path)
-
-    def write_record_type_from_snowflake(self, record_type: RecordType) -> None:
-        snowflake_hook = get_snowflake_hook_from_secret(secret_name=self.snowflake_secret_name)
-
-        query = record_type.retrival_query
-        query_parameters = self.file_meta.get_retrival_sql_parameters()
-
-        df = snowflake_hook.query_to_df(query=query, params=query_parameters)
-        if len(df) > 0:
-            df.to_csv(
-                path_or_buf=self.file_meta.local_file_path,
-                mode="a",
-                na_rep="",  # as per interface specs,
-                index=False,
-                header=False,
-                sep=DELIMITER,
-            )
-        else:
-            raise ValueError(
-                "The snowflake retrival query returned zero rows"
-                f"for the record type {record_type.record_type}"
-            )
-
-    def write_csv_file_from_snowflake(self):
-        # as pandas writes to the file in append mode, we remove the file if it exists
-        # we explictly wrap this in a try block as the missing_ok parameter does not exist
+    @provide_session
+    def write_csv_file_from_snowflake(self, session=None):
         # https://bugs.python.org/issue33123
+        file_path = Path(self.file_meta.local_file_path)
+
         try:
-            Path(self.file_meta.local_file_path).unlink()
+            file_path.unlink()
         except FileNotFoundError:
             pass
 
-        for record_type in self.file_meta.file_type.RECORD_TYPES:
-            self.write_record_type_from_snowflake(record_type=record_type)
+        batch = self.get_batch()
+        batch.retrieve_records_from_snowflake(session=session)
+
+        batch_header = batch.generate_new_batch_header()
+        batch_trailer = batch.generate_new_batch_trailer()
+
+        with file_path.open(mode="w+") as f:
+            f.write(batch_header.to_string())
+            f.write("\n")
+
+            for record in batch.iter_records():
+                f.write(record.to_string())
+                f.write("\n")
+
+            f.write(batch_trailer.to_string())
+
+    @provide_session
+    def write_snowflake_table_from_csv_file(self, session=None) -> None:
+
+        batch = self.get_batch()
+        batch.retrieve_records_from_file()
+
+        # todo; refactor to bulk sync
+        # fine for now as its only reject files we are processing
+        records = list(batch.iter_records())
+        dt = self.file_meta.dt.date()
+
+        for record in records:
+            record.snapshot_date = dt
+
+        session.add_all(records)
+        session.commit()
 
     def push_to_sftp(self, force: bool = False) -> None:
         sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
@@ -131,6 +89,24 @@ class FileTransfer:
             local_filepath=self.file_meta.local_file_path,
             remote_filepath=self.file_meta.sftp_file_path,
             create_intermediate_dirs=True,
+            confirm=True,
+        )
+
+    def pull_from_sftp(self) -> None:
+        file_path = Path(self.file_meta.local_file_path)
+
+        try:
+            file_path.unlink()
+        except FileNotFoundError:
+            pass
+
+        sftp_hook = get_sftp_hook_from_secret(secret_name=self.sftp_secret_name)
+
+        sftp_hook.copy(
+            operation=SFTPOperation.GET,
+            local_filepath=self.file_meta.local_file_path,
+            remote_filepath=self.file_meta.sftp_file_path,
+            create_intermediate_dirs=False,
             confirm=True,
         )
 
@@ -158,10 +134,13 @@ class FileTransfer:
         """
 
         self.write_csv_file_from_snowflake()
-        self.prepare_local_batch_for_export()
 
         self.push_to_s3(force=force)
         self.push_to_sftp(force=force)
 
-    def pull(self, force: bool = False):
-        raise NotImplementedError()
+    def pull(self, force: bool = False) -> None:
+
+        self.pull_from_sftp()
+        self.push_to_s3(force=True)
+
+        self.write_snowflake_table_from_csv_file()

@@ -1,11 +1,15 @@
 from dataclasses import dataclass
 
 from datetime import datetime
+from dengbase.logger import logger
 from enum import Enum
+from typing import DefaultDict, Dict, List
 
 from python.onyx.constants import DELIMITER
-from python.onyx.exceptions import InvalidRecordException, InvalidTrailerException
+from python.onyx.db import provide_session
+from python.onyx.exceptions import InvalidTrailerException
 from python.onyx.file_meta import FileMeta
+from python.onyx.record_type import RecordTypeMixin
 from python.onyx.utils import FileReaderContainer
 
 
@@ -155,87 +159,13 @@ class BatchTrailer:
         return cls(**trailer_arg_dict)  # type: ignore
 
 
-class DefaultBatchTrailerStrategy:
-    @staticmethod
-    def check_line_is_valid_record(record: str) -> None:
-        # currently only a rudimentary check is implemented
-        # we might want more complex validation in the future
-        code_with_delimiter = record[:3]
-        code = code_with_delimiter[:2]
-
-        if not code.isupper():
-            raise InvalidRecordException(
-                f"'{record}' is an invalid record, all codes must be uppercase"
-            )
-        if not code_with_delimiter.endswith(DELIMITER):
-            raise InvalidRecordException(
-                f"'{record}'' is an invalid record, all records must end with {DELIMITER}"
-            )
-
-    @staticmethod
-    def get_batch_trailer(file_content_generator: FileReaderContainer) -> BatchTrailer:
-
-        batch_trailer = BatchTrailer()
-
-        for record in file_content_generator:
-            _record = record.strip("\n")
-
-            if _record.endswith("||"):
-                _record = _record[:-2]
-
-            try:
-                DefaultBatchTrailerStrategy.check_line_is_valid_record(record=_record)
-            except InvalidRecordException as e:
-                raise e
-            else:
-                code = _record[:2]
-
-                if code in ("BH", "BT"):  # ignore if header or trailer
-                    pass
-                else:
-                    # TODO better way to do this
-                    attr_name = f"total_{code.lower()}_records"
-                    setattr(
-                        batch_trailer,
-                        attr_name,
-                        getattr(batch_trailer, attr_name) + 1,
-                    )
-
-                # special cases are handled here
-                # what each item in the resulting tuple corresponds to
-                # is hardcoded for now, in the future we can create object models
-                # for each record type
-
-                if code == "PR":
-                    record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                    batch_trailer.total_revenue_amount_for_pr_records += int(record_contents[25])
-                    batch_trailer.total_gross_commission_amount_for_pr_records += int(
-                        record_contents[26]
-                    )
-                    batch_trailer.total_adjustment_amount_for_pr_records = int(record_contents[27])
-                    batch_trailer.total_net_comission_due_amount_for_pr_records = int(
-                        record_contents[28]
-                    )
-
-                elif code == "TX":
-                    record_contents = DefaultBatchTrailerStrategy.split_record(record=_record)
-                    batch_trailer.total_tax_amount += int(record_contents[7])
-
-        return batch_trailer
-
-    @staticmethod
-    def split_record(record: str):
-        while record.endswith(DELIMITER):
-            record = record[:-1]
-        return record.split(DELIMITER)
-
-
 class Batch:
     def __init__(
         self,
         file_meta: FileMeta,
     ):
         self.file_meta = file_meta
+        self.records: Dict[str, List[RecordTypeMixin]] = {}
 
     def generate_new_batch_header(self) -> BatchHeader:
         now = datetime.now()
@@ -258,37 +188,48 @@ class Batch:
 
         return batch_header
 
-    def generate_new_batch_trailer(self) -> BatchTrailer:
-        # in the future batch trailer strategy might be pluggable
-        batch_trailer_strategy = DefaultBatchTrailerStrategy
-        file_content_generator = self.get_batch_file_content_generator()
+    def iter_records(self):
+        for record_type in self.records.values():
+            for record in record_type:
+                yield record
 
-        batch_trailer = batch_trailer_strategy.get_batch_trailer(
-            file_content_generator=file_content_generator
-        )
+    @provide_session
+    def retrieve_records_from_snowflake(self, session=None):
+        for record_type in self.file_meta.file_type.RECORD_TYPES:
+            records = record_type.get_records_for_snapshot_date(
+                session=session, snapshot_date=self.file_meta.dt
+            )
+
+            self.records[record_type.RECORD_PREFIX] = records
+
+    def retrieve_records_from_file(self):
+        batch_file_generator = self.get_batch_file_content_generator()
+
+        _records = DefaultDict(list)
+
+        for record in batch_file_generator:
+            record_prefix = record[:2]
+
+            try:
+                record_type = self.file_meta.file_type._record_types[record_prefix]
+            except KeyError:
+                logger.info(f"Ignoring record={record} because of an invalid record_type")
+            else:
+                _record = record.strip("\n")
+                _record = record_type.from_string(_record)
+                _records[record_prefix].append(_record)
+
+        self.records = _records
+
+    def generate_new_batch_trailer(self) -> BatchTrailer:
+
+        batch_trailer = BatchTrailer()
+
+        for _, records in self.records.items():
+            for record in records:
+                record.increment_batch_trailer(batch_trailer=batch_trailer)
+
         return batch_trailer
 
     def get_batch_file_content_generator(self) -> FileReaderContainer:
         return FileReaderContainer(file_path=self.file_meta.local_file_path)
-
-    def get_batch_file_first_line(self):
-        file_content_generator = iter(self.get_batch_file_content_generator())
-        first_line = next(file_content_generator)
-        return first_line
-
-    def get_batch_file_last_line(self):
-        file_content_generator = self.get_batch_file_content_generator()
-        for line in file_content_generator:
-            last_line = line
-
-        return last_line
-
-    @property
-    def file_has_header(self) -> bool:
-        first_line = self.get_batch_file_first_line()
-        return first_line.startswith("BH")
-
-    @property
-    def file_has_trailer(self):
-        last_line = self.get_batch_file_last_line()
-        return last_line.startswith("BT")

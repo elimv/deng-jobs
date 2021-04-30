@@ -7,8 +7,12 @@ def get_sftp_secret_name():
     return os.environ["SFTP_ONYX_SECRET_NAME"]
 
 
-def get_sftp_path():
-    return os.environ["SFTP_ONYX_PATH"]
+def get_sftp_inbound_path():
+    return os.environ["SFTP_ONYX_INBOUND_PATH"]
+
+
+def get_sftp_outbound_path():
+    return os.environ["SFTP_ONYX_OUTBOUND_PATH"]
 
 
 def get_snowflake_secret_name():
@@ -17,6 +21,14 @@ def get_snowflake_secret_name():
 
 def get_s3_backup_bucket_name():
     return os.environ["S3_BACKUP_BUCKET_NAME"]
+
+
+def get_slack_secret_name():
+    return os.environ["SLACK_SECRET_NAME"]
+
+
+def get_slack_channel_name():
+    return os.environ["SLACK_CHANNEL_NAME"]
 
 
 class FileReaderContainer:

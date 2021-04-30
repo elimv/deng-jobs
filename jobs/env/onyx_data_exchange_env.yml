@@ -7,12 +7,14 @@ staging:
     page_on_failure: False
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
-    s3_bucket: sonder-data-engg-dev
     sftp_secret_name: staging/sftp/onyx
-    sftp_path: "/test"
+    inbound_sftp_path: "/test"
+    outbound_sftp_path: "/outgoing"
     snowflake_secret_name: staging/snowflake/onyx
     s3_backup_bucket_name: sonder-datalake-staging
     expectation_priority: LOW
+    slack_secret_name: "staging/onyx/slack"
+    slack_channel_name: "onyx-alert-staging"
     force: "--force"
 
 production:
@@ -23,10 +25,12 @@ production:
     page_on_failure: True
     prod_repl_db: prod_repl
     dwh: dwh
-    s3_bucket: sonder-datalake-prod
     sftp_secret_name: prod/sftp/onyx
-    sftp_path: "/incoming"
+    inbound_sftp_path: "/incoming"
+    outbound_sftp_path: "/outgoing"
     snowflake_secret_name: prod/snowflake/onyx
     s3_backup_bucket_name: sonder-datalake-prod
     expectation_priority: HIGH
+    slack_secret_name: "prod/onyx/slack"
+    slack_channel_name: "onyx-alert-prod"
     force: ""
