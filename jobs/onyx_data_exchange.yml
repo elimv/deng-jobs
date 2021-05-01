@@ -77,11 +77,13 @@ dag:
             column: prop_id_count
             min_value: 1
             max_value: 1.01
-        - expectation_type: expect_column_value_lengths_to_equal
+        - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
-            value: 10
+            min_value: 1
+            max_value: 10
+            mostly: 1
             result_format: COMPLETE
     - task_name: dq_pm_required_state_code
       task_type: great_expectations_task
@@ -114,11 +116,12 @@ dag:
             column: property_id
             mostly: 1
             result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_equal
+        - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
-            value: 10
+            min_value: 1
+            max_value: 10
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
@@ -166,11 +169,12 @@ dag:
             column: property_id
             mostly: 1
             result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_equal
+        - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
-            value: 10
+            min_value: 1
+            max_value: 10
             mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_values_to_not_be_null
@@ -238,11 +242,13 @@ dag:
             column: payment_record_number
             value: 12
             result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_equal
+        - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
-            value: 10
+            min_value: 1
+            max_value: 10
+            mostly: 1
             result_format: COMPLETE
         - expectation_type: expect_column_value_lengths_to_equal
           priority: {{ env.expectation_priority }}
@@ -281,11 +287,13 @@ dag:
               $PARAMETER: pm_distinct_property_id
             mostly: 1
             result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_equal
+        - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
             column: property_id
-            value: 10
+            min_value: 1
+            max_value: 10
+            mostly: 1
             result_format: COMPLETE
     - task_name: dq_pr_pp_payment_record_number_match
       task_type: great_expectations_task
