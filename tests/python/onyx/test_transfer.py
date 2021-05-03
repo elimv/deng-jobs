@@ -1,73 +1,45 @@
 import pytest  # noqa
 from unittest.mock import PropertyMock
 
+from python.onyx.batch import Batch
 from python.onyx.file_meta import InboundFileMeta
 from python.onyx.transfer import FileTransfer
 
 
-def test_prepare_local_batch_for_export_append_headers_and_trailer(
-    tmp_path, mocker, batch_body_contents, inbound_file_meta
-):
-    batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_body_contents)
-
-    mocker.patch.object(
-        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
-    )
-
-    file_transfer = FileTransfer(file_meta=inbound_file_meta)
-    file_transfer.prepare_local_batch_for_export(overwrite_header=False, overwrite_trailer=False)
-    batch = file_transfer.get_batch()
-
-    assert batch.file_has_header
-    assert batch.file_has_trailer
-
-    mocker.resetall()
-
-
-def test_prepare_local_batch_for_export_avoid_overwriting_existing_header_and_footer(
-    tmp_path,
-    mocker,
-    batch_contents_with_header_body_trailer,
-    batch_header_contents,
-    batch_trailer_contents,
-    inbound_file_meta,
-):
-    batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_contents_with_header_body_trailer)
-
-    mocker.patch.object(
-        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
-    )
-
-    file_transfer = FileTransfer(file_meta=inbound_file_meta)
-    file_transfer.prepare_local_batch_for_export(overwrite_header=False, overwrite_trailer=False)
-    batch = file_transfer.get_batch()
-
-    assert batch.get_batch_file_first_line() == batch_header_contents
-    assert batch.get_batch_file_last_line() == batch_trailer_contents
-
-    mocker.resetall()
-
-
 @pytest.mark.freeze_time("2017-05-21 20:45:32")
-def test_prepare_local_batch_for_export_retrieved_and_exported_from_snowflake(
-    tmp_path,
+def test_write_csv_from_snowflake(
     mocker,
+    monkeypatch,
+    tmp_path,
     inbound_file_meta,
-    batch_file_retrieved_from_snowflake_raw,
-    batch_file_retrieved_from_snowflake_augmented,
+    pr_record,
 ):
     batch_file = tmp_path / "batch_file.txt"
-    batch_file.write_text(batch_file_retrieved_from_snowflake_raw)
-
     mocker.patch.object(
-        InboundFileMeta, "local_file_path", PropertyMock(return_value=batch_file.as_posix())
+        InboundFileMeta, "file_name", PropertyMock(return_value=batch_file.as_posix())
     )
 
-    file_transfer = FileTransfer(file_meta=inbound_file_meta)
-    file_transfer.prepare_local_batch_for_export(overwrite_header=False, overwrite_trailer=False)
+    batch = Batch(file_meta=inbound_file_meta)
 
-    assert batch_file.read_text() == batch_file_retrieved_from_snowflake_augmented.strip("\n")
+    def mock_get_batch(self=None):
+        return batch
 
-    mocker.resetall()
+    def mock_retrieve_records_from_snowflake(self=None, session=None):
+        batch.records["PR"] = [pr_record]
+
+    monkeypatch.setattr(FileTransfer, "get_batch", mock_get_batch)
+    monkeypatch.setattr(
+        batch, "retrieve_records_from_snowflake", mock_retrieve_records_from_snowflake
+    )
+
+    transfer = FileTransfer(file_meta=inbound_file_meta)
+    transfer.write_csv_file_from_snowflake()
+
+    expected_file_contents = (
+        "BH|SO|HCC|110203001|20170521|2045|9.5|\n"
+        "PR|01|A|12680010|XX|ABC|OTH|06671355"
+        "|||||11617270|HOLZHAMMER|BRAIN||||1||20090424|20090426|20090413||2|1"
+        "|592|994|255|91|100000||USD|0|0||||\n"
+        "BT|1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|592|994|255|91|0|0|0|0|0|0|0|"
+    )
+    assert batch_file.read_text() == expected_file_contents

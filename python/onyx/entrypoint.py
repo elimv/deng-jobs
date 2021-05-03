@@ -1,11 +1,13 @@
 import click
 from dateutil import parser
 
+from python.onyx.alert import alert
+from python.onyx.db import initialize
 from python.onyx.file_meta import FileType, InboundFileMeta, OutboundFileMeta
 from python.onyx.transfer import FileTransfer
 
-VALID_WORK_LOADS = ["push", "pull"]
-VALID_FILE_TYPES = ["PR", "PM"]
+VALID_WORK_LOADS = ["push", "pull", "alert"]
+VALID_FILE_TYPES = ["PR", "PM", "RJ"]
 
 
 @click.command()
@@ -27,14 +29,19 @@ def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
 
     file_type_kls = FileType.from_file_type(file_type=file_type)
 
+    initialize()
+
     if workload_type == "push":
         inbound_file_meta = InboundFileMeta(file_type=file_type_kls, dt=parsed_date)
         file_transfer = FileTransfer(file_meta=inbound_file_meta)
         file_transfer.push(force=force)
-    else:
+    elif workload_type == "pull":
         outbound_file_meta = OutboundFileMeta(file_type=file_type_kls, dt=parsed_date)
         file_transfer = FileTransfer(file_meta=outbound_file_meta)
         file_transfer.pull(force=force)
+    else:
+        outbound_file_meta = OutboundFileMeta(file_type=file_type_kls, dt=parsed_date)
+        alert(file_meta=outbound_file_meta)
 
 
 if __name__ == "__main__":
