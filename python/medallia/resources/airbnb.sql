@@ -81,12 +81,12 @@ WITH collections AS (
     , _FIVETRAN_DELETED
     , OVERALL_SCORE
     , BOOKING_ID
-    , "'accuracy'" AS accuracy_rating
-    , "'checkin'" AS checkin_rating
-    , "'cleanliness'" AS cleanliness_rating
-    , "'communication'" AS communication_rating
-    , "'location'" AS location_rating
-    , "'value'" AS value_rating
+    , ("'accuracy'" * 2) AS accuracy_rating
+    , ("'checkin'"  * 2) AS checkin_rating
+    , ("'cleanliness'"  * 2) AS cleanliness_rating
+    , ("'communication'" * 2) AS communication_rating
+    , ("'location'" * 2) AS location_rating
+    , ("'value'" * 2) AS value_rating
   FROM ota_reviews
   PIVOT(
     MAX(
