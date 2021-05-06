@@ -5,6 +5,7 @@ SELECT
     markets as str_market,
     case when lower(trim(markets)) = 'atlanta ga'       then 'Atlanta'
          when lower(trim(markets)) = 'austin tx'        then 'Austin'
+         when lower(trim(markets)) = 'barcelona'        then 'Barcelona'                        
          when lower(trim(markets)) = 'boston ma'        then 'Boston'
          when lower(trim(markets)) = 'chicago il'       then 'Chicago'
          when lower(trim(markets)) = 'dallas tx'        then 'Dallas'
@@ -16,6 +17,7 @@ SELECT
          when lower(trim(markets)) = 'glasgow'          then 'Glasgow'
          when lower(trim(markets)) = 'houston tx'       then 'Houston'
          when lower(trim(markets)) = 'london'           then 'London'
+         when lower(trim(markets)) = 'los angeles ca'   then 'Los Angeles'                         
          when lower(trim(markets)) = 'madrid'           then 'Madrid'
          when lower(trim(markets)) = 'mexico city'      then 'Mexico City'
          when lower(trim(markets)) = 'miami fl'         then 'Miami'
