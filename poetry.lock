@@ -1531,6 +1531,25 @@ pytest = ">=5.0"
 dev = ["pre-commit", "tox", "pytest-asyncio"]
 
 [[package]]
+name = "pytest-snowflake"
+version = "0.1.5"
+description = "Python pytest plugin to mock Snowflake connections"
+category = "dev"
+optional = false
+python-versions = ">=3.7,<4.0"
+
+[package.dependencies]
+pandas = ">=1.1.3,<2.0.0"
+pytest = ">=6.1.1,<7.0.0"
+pytest-mock = ">=3.3.1,<4.0.0"
+snowflake-connector-python = ">=2.3.2,<3.0.0"
+
+[package.source]
+type = "legacy"
+url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
+reference = "sonder"
+
+[[package]]
 name = "python-dateutil"
 version = "2.8.1"
 description = "Extensions to the standard Python datetime module"
@@ -2026,7 +2045,7 @@ testing = ["pytest (>=4.6)", "pytest-checkdocs (>=1.2.3)", "pytest-flake8", "pyt
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "b0a20d3616e66ff6fdd1ebc1f7d30e43936cbc99a42af694ba409e328ffd7fff"
+content-hash = "e3253ce03d52aaad4353d39f2f09ddbd436f2a373d7263dde36f6c14d26cd9b8"
 
 [metadata.files]
 agate = [
@@ -2916,6 +2935,10 @@ pytest-freezegun = [
 pytest-mock = [
     {file = "pytest-mock-3.5.1.tar.gz", hash = "sha256:a1e2aba6af9560d313c642dae7e00a2a12b022b80301d9d7fc8ec6858e1dd9fc"},
     {file = "pytest_mock-3.5.1-py3-none-any.whl", hash = "sha256:379b391cfad22422ea2e252bdfc008edd08509029bcde3c25b2c0bd741e0424e"},
+]
+pytest-snowflake = [
+    {file = "pytest-snowflake-0.1.5.tar.gz", hash = "md5:3d7a31436bcbe9930197321b7891989c"},
+    {file = "pytest_snowflake-0.1.5-py3-none-any.whl", hash = "md5:3d2a3e169a989c4b901805f122fe8ced"},
 ]
 python-dateutil = [
     {file = "python-dateutil-2.8.1.tar.gz", hash = "sha256:73ebfe9dbf22e832286dafa60473e4cd239f8592f699aa5adaf10050e6e1823c"},
