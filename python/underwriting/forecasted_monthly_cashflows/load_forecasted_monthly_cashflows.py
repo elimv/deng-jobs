@@ -5,6 +5,7 @@ import io
 import logging
 import os
 import pandas as pd
+import snowflake
 from botocore.credentials import ReadOnlyCredentials
 from datetime import datetime
 from dengbase.aws.aws_hook import AwsHook
@@ -16,6 +17,7 @@ from typing import Iterable
 from python.iadb import utils
 from python.underwriting.forecasted_monthly_cashflows.google_sheets import (
     GoogleSheets,
+    GoogleSheetsError,
     serial_number_format_to_datetime,
 )
 
@@ -97,9 +99,14 @@ class MonthlyCashflows:
     @classmethod
     def from_google_sheet(cls, pipedrive_deal_id: int, url: str) -> MonthlyCashflows:
         google_sheets = GoogleSheets()
-        df = google_sheets.read_sheet_as_dataframe(
-            spreadsheet_url=url, worksheet_tab_name=CASHFLOW_EXPORT_TAB
-        )
+        try:
+            df = google_sheets.read_sheet_as_dataframe(
+                spreadsheet_url=url, worksheet_tab_name=CASHFLOW_EXPORT_TAB
+            )
+        except GoogleSheetsError as exc:
+            raise HasNoCashflowsExportTab(
+                f"Could not read monthly cash flows data from spreadsheet ({url})"
+            ) from exc
 
         df = cls._clean_google_sheets_dataframe(df)
         return MonthlyCashflows(pipedrive_deal_id=pipedrive_deal_id, cashflow_df=df)
@@ -240,7 +247,10 @@ def main():
     underwriting_deals = get_underwriting_urls_from_snowflake(sonder_snowflake)
     for deal in underwriting_deals:
         deal.save_cashflows_csv_to_s3()
-        deal.load_cashflows_to_snowflake(sonder_snowflake, table_schema=table_schema)
+        try:
+            deal.load_cashflows_to_snowflake(sonder_snowflake, table_schema=table_schema)
+        except snowflake.connector.ProgrammingError:
+            logger.warning(f"Could not load deal data to Snowflake ({deal})")
 
 
 def create_table(sonder_snowflake: SonderSnowflake, table_schema):
@@ -265,8 +275,8 @@ def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> I
             )
         except HasNoCashflowsExportTab:
             logger.warning(
-                f"The Underwriting model {deal_info['url']} doesn't have a tab named "
-                f"{CASHFLOW_EXPORT_TAB}. Skipping..."
+                f"The Underwriting model {deal_info['link_to_underwriting']} "
+                f"doesn't have a tab named {CASHFLOW_EXPORT_TAB}. Skipping..."
             )
         else:
             yield deal

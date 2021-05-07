@@ -1,3 +1,4 @@
+import googleapiclient.errors
 import pandas as pd
 import pygsheets
 from dengbase.logger import logger
@@ -6,6 +7,10 @@ REQUIRED_SCOPES = [
     "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/spreadsheets",
 ]
+
+
+class GoogleSheetsError(Exception):
+    pass
 
 
 class GoogleSheets:
@@ -20,8 +25,15 @@ class GoogleSheets:
         logger.info(
             f"Reading Google Sheet (URL={spreadsheet_url}, worksheet_tab_name={worksheet_tab_name}"
         )
-        sheet = self.client.open_by_url(spreadsheet_url)
-        worksheet = sheet.worksheet_by_title(worksheet_tab_name)
+        try:
+            sheet = self.client.open_by_url(spreadsheet_url)
+            worksheet = sheet.worksheet_by_title(worksheet_tab_name)
+        except pygsheets.exceptions.WorksheetNotFound:
+            logger.warning(f"Could not find worksheet called '{worksheet_tab_name}'!")
+            raise GoogleSheetsError(f"Could not find worksheet called '{worksheet_tab_name}'!")
+        except googleapiclient.errors.HttpError:
+            logger.warning(f"Could not access Google sheet ({spreadsheet_url})")
+            raise GoogleSheetsError(f"Could not access Google sheet ({spreadsheet_url})")
 
         # We must set numerize=False because the Google Sheets API already returns unformatted
         # values (i.e. numbers) instead of formatted strings and if we re-numerize, pygsheets
