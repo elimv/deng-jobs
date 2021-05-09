@@ -5,17 +5,19 @@ import python.iadb.load_sonder_performance_from_s3_to_snowflake as load_to_snowf
 
 
 def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+
     runner = CliRunner()
     result = runner.invoke(
         load_to_snowflake.main,
     )
     assert result.exit_code == 0
-    calls = mocked_sonder_snowflake.cs.execute.call_args_list
-    copy_into_calls = [call for call in calls if "copy into" in call[0][0]]
-    assert len(copy_into_calls) == 1
-    args, kwargs = copy_into_calls[0]
-    sql = args[0]
-    params = args[1]
+    executed_queries = mocked_sonder_snowflake.queries_executed
+    copy_into_queries_and_params = [
+        (query, params) for query, params in executed_queries if "copy into" in query
+    ]
+    assert len(copy_into_queries_and_params) == 1
+    query, params = copy_into_queries_and_params[0]
 
     pattern = re.compile(
         r"^\s*copy into identifier\(%\(database_schema_path\)s\)\s+"
@@ -24,7 +26,7 @@ def test_end_to_end(mocked_sonder_snowflake, aws_credentials, test_bucket_name):
         r"aws_secret_key=%\(aws_secret_key\)s\s+"
         r"aws_token=%\(aws_session_token\)s\s*\)"
     )
-    assert pattern.match(sql)
+    assert pattern.match(query)
 
     assert (
         params["s3_path"] == "s3://test-bucket/investment_analyst_database/sonder_forecasting/"
