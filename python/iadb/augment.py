@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -55,5 +56,16 @@ def augment_dataframe(
             should_keep_value = ~should_replace
 
             series.where(should_keep_value, other=replacement_values, inplace=True)
-            augmented_df[name] = series.astype(additional_data[name].dtype)
+
+            output_type = additional_data[name].dtype
+            augmented_df[name] = _convert_series_dtype(output_type, series)
+
     return augmented_df
+
+
+def _convert_series_dtype(output_type: np.dtype, series: pd.Series) -> pd.Series:
+    # In pandas there NaN values are not allowed in integer series/columns so we need to use floats
+    if output_type == np.dtype("int64") and series.isnull().all():
+        output_type = np.dtype("float64")
+    converted_series = series.astype(output_type)
+    return converted_series
