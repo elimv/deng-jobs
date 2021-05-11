@@ -49,7 +49,10 @@ def test_data_preparation_for_one_city(
     configurations_customizer.patch(airbnb_performance)
 
     query = queries.get_query("airbnb monthly performance", city=city)
-    mocked_sonder_snowflake.register(query=query, df=sample_neworleans_airbnb_data)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=query, dataframe=sample_neworleans_airbnb_data
+    )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
@@ -88,7 +91,10 @@ def test_data_preparation_skips_properties_without_seasonality_indices(
     configurations_customizer.patch(airbnb_performance)
 
     query = queries.get_query("airbnb monthly performance", city=city)
-    mocked_sonder_snowflake.register(query=query, df=airbnb_query_response_data)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=query, dataframe=airbnb_query_response_data
+    )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
@@ -128,7 +134,9 @@ def test_data_preparation_fails_gracefully_if_all_properties_in_city_are_skipped
     configurations_customizer.patch(airbnb_performance)
 
     query = queries.get_query("airbnb monthly performance", city=city)
-    mocked_sonder_snowflake.register(query=query, df=bad_bedroom_count_airbnb_data)
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=query, dataframe=bad_bedroom_count_airbnb_data
+    )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
     prepared_df = airbnb_performance.compute_airbnb_performance_for_city(
@@ -152,7 +160,9 @@ def test_data_preparation_raises_exception_if_monthly_performance_data_contains_
     configurations_customizer.patch(airbnb_performance)
 
     query = queries.get_query("airbnb monthly performance", city=city)
-    mocked_sonder_snowflake.register(query=query, df=airbnb_data_with_duplicates)
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=query, dataframe=airbnb_data_with_duplicates
+    )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
     with pytest.raises(
@@ -200,9 +210,9 @@ def test_end_to_end_with_one_city(
         return_value=results_manifest_destination,
     )
 
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city=city),
-        df=sample_neworleans_airbnb_data,
+        dataframe=sample_neworleans_airbnb_data,
     )
     s3_connection.create_bucket(Bucket="test-bucket")
 
@@ -249,9 +259,9 @@ def test_end_to_end_without_writing_to_s3(
     )
     mocker.patch.object(utils, "push_to_s3")
 
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city=city),
-        df=sample_neworleans_airbnb_data,
+        dataframe=sample_neworleans_airbnb_data,
     )
 
     runner = CliRunner()
@@ -281,9 +291,9 @@ def test_end_to_end_write_to_current_working_directory(
         return_value=seasonality_data,
     )
 
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city=city),
-        df=sample_neworleans_airbnb_data,
+        dataframe=sample_neworleans_airbnb_data,
     )
 
     runner = CliRunner()
@@ -322,13 +332,13 @@ def test_end_to_end_with_multiple_cities(
         "query_seasonality_indices",
         return_value=seasonality_data,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city="New Orleans"),
-        df=sample_neworleans_airbnb_data,
+        dataframe=sample_neworleans_airbnb_data,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city="Montreal"),
-        df=sample_montreal_airbnb_data,
+        dataframe=sample_montreal_airbnb_data,
     )
     s3_connection.create_bucket(Bucket="test-bucket")
 
@@ -371,9 +381,9 @@ def test_end_to_end_gracefully_handles_city_without_seasonality_indices(
         return_value=seasonality_data,
     )
     # No query is required for city="non-existent" because it will be skipped
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb monthly performance", city="New Orleans"),
-        df=sample_neworleans_airbnb_data,
+        dataframe=sample_neworleans_airbnb_data,
     )
     s3_connection.create_bucket(Bucket="test-bucket")
 
