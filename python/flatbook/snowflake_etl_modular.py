@@ -14,6 +14,7 @@ from typing import Any, Dict, List
 
 from python.flatbook.incsync import IncrementalSync
 from python.snowflake_default_config import get_snowflake_default_config
+from python.utils.hook_adapter import get_postgres_hook_from_secret
 
 snowflake_default_config = get_snowflake_default_config()
 
@@ -25,6 +26,8 @@ SOURCE_SCHEMA = os.environ["SOURCE_SCHEMA"]
 TARGET_DATABASE = os.environ["DEST_DATABASE"]
 TARGET_SCHEMA = os.environ["DEST_SCHEMA"]
 DWH_DATABASE = os.environ["DWH"]
+
+PROD_RDS_FLATBOOK_SECRET_NAME = "prod/postgres/flatbookro"
 
 
 def with_sonder_snowflake(func):
@@ -55,13 +58,7 @@ def _get_sonder_snowflake_connection():
 
 
 def _get_postgres_connection():
-    return PostgresHook(
-        host="flatbook-master.db.eng.sonder.com",
-        schema="***REMOVED***",
-        port=5432,
-        login="read_only_user",
-        password="***REMOVED***",
-    )
+    return get_postgres_hook_from_secret(secret_name=PROD_RDS_FLATBOOK_SECRET_NAME)
 
 
 def split_comma_separated_tables(context, param, value) -> List[str]:

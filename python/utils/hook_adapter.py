@@ -1,6 +1,7 @@
 import json
 from copy import deepcopy
 from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.postgres_hook import PostgresHook
 from dengbase.sftp_hook import SFTPHook
 from dengbase.slack_hook import SlackHook
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -28,6 +29,12 @@ def get_sftp_hook_from_secret(secret_name: str, **kwargs: str) -> SFTPHook:
     sftp_hook = SFTPHook(ssh_hook=ssh_hook)
 
     return sftp_hook
+
+
+def get_postgres_hook_from_secret(secret_name: str, **kwargs: str):
+    conn_args = get_conn_args(secret_name=secret_name, **kwargs)
+    snowflake_hook = PostgresHook(**conn_args)
+    return snowflake_hook
 
 
 def get_snowflake_hook_from_secret(secret_name: str, **kwargs: str):
