@@ -1,6 +1,7 @@
 import datetime
 import pandas as pd
 import pytest
+from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.iadb import queries
 from python.iadb.historical_sonder_unit_monthly_performance import (
@@ -32,13 +33,14 @@ def test_get_sonder_historical_monthly_performance_returns_sorted_indices(
         (1, datetime.datetime(2020, 3, 1), 1.0),
         (1, datetime.datetime(2020, 2, 1), 4.3),
     ]
+    dataframe = pd.DataFrame(data=unsorted_data, columns=columns)
 
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unsorted_data,
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     assert df.columns == ["data"]
     assert len(df) == len(unsorted_data)
@@ -53,12 +55,13 @@ def test_get_sonder_historical_monthly_performance_returns_dataframe_with_lowerc
         (1, datetime.datetime(2020, 1, 1), 5.5),
         (1, datetime.datetime(2020, 2, 1), 4.3),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=data,
+    dataframe = pd.DataFrame(data=data, columns=columns)
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     assert df.columns == ["data"]
     assert df.index.names == ["unit_id", "month_date"]
@@ -67,13 +70,13 @@ def test_get_sonder_historical_monthly_performance_returns_dataframe_with_lowerc
 def test_get_sonder_historical_monthly_performance_raises_exception_when_query_results_is_empty(
     mocked_sonder_snowflake,
 ):
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=[],
-        row_data=[],
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=pd.DataFrame()
     )
+
+    sonder_snowflake = SonderSnowflake()
     with pytest.raises(ValueError, match=r"^Dataframe is empty! No data returned by query"):
-        get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+        get_sonder_historical_monthly_performance(sonder_snowflake)
 
 
 def test_create_dataframe_raises_exception_if_index_column_is_missing(
@@ -84,16 +87,18 @@ def test_create_dataframe_raises_exception_if_index_column_is_missing(
         (datetime.datetime(2020, 1, 1), 5.5),
         (datetime.datetime(2020, 1, 1), 2.1),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=data,
+    dataframe = pd.DataFrame(data=data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
+
+    sonder_snowflake = SonderSnowflake()
     with pytest.raises(
         ValueError,
         match=r"^Could not set dataframe index! Excepted to find columns named",
     ):
-        get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+        get_sonder_historical_monthly_performance(sonder_snowflake)
 
 
 def test_iterate_over_units_returns_dataframe_for_each_unit(mocked_sonder_snowflake):
@@ -109,12 +114,14 @@ def test_iterate_over_units_returns_dataframe_for_each_unit(mocked_sonder_snowfl
     ]
     # Construct full dataframe
     all_units_data = unit_1_data + unit_2_data
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=all_units_data,
+    dataframe = pd.DataFrame(data=all_units_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    all_units_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    all_units_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     # Construct expected dataframes
     expected_dfs = [
@@ -145,12 +152,14 @@ def test_ramp_indices_added_to_dataframe_starting_at_first_month_non_zero_str(
         (1, datetime.datetime(2020, 2, 1), 4.3),
         (1, datetime.datetime(2020, 3, 1), 1.0),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5]
@@ -172,12 +181,14 @@ def test_ramp_indices_after_ramp_up_are_set_to_one(monkeypatch, mocked_sonder_sn
         (1, datetime.datetime(2020, 5, 1), 5.3),
         (1, datetime.datetime(2020, 6, 1), 2.0),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0]
@@ -198,12 +209,14 @@ def test_ramp_indices_are_all_zero_if_no_month_has_str_revenue(
         (1, datetime.datetime(2020, 2, 1), 0.0),
         (1, datetime.datetime(2020, 3, 1), 0.0),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.0, 0.0, 0.0]
@@ -224,12 +237,14 @@ def test_ramp_indices_start_at_first_month_if_it_has_nonzero_str_revenue(
         (1, datetime.datetime(2020, 2, 1), 4.3),
         (1, datetime.datetime(2020, 3, 1), 1.0),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     ramp_indices = get_ramp_indices(df, revenue_column_name="unadjusted_str")
     assert ramp_indices.to_list() == [0.25, 0.5, 0.75]
@@ -247,12 +262,14 @@ def test_deramped_revenue(mocked_sonder_snowflake):
         (1, datetime.datetime(2020, 2, 1), 900, 0.85),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.9),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     expected_deramped_str = [
         1000 / 0.8,
@@ -276,12 +293,14 @@ def test_deseasonalized_revenue(mocked_sonder_snowflake):
         (1, datetime.datetime(2020, 2, 1), 900, 0.75),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.65),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     deseasonalized_str = get_deseasonalized_str_revenue(
         unit_df, revenue_column_name="unadjusted_str"
@@ -308,12 +327,14 @@ def test_fully_adjusted_revenue(mocked_sonder_snowflake):
         (1, datetime.datetime(2020, 2, 1), 900, 0.75, 0.85),
         (1, datetime.datetime(2020, 3, 1), 1200, 0.65, 0.9),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     fully_adjusted_str = get_fully_adjusted_str_revenue(
         unit_df, revenue_column_name="unadjusted_str"
@@ -336,12 +357,14 @@ def test_trailing_twelve_month_calculator_works_with_less_than_twelve_months_of_
         (1, datetime.datetime(2020, 2, 1), 3225),
         (1, datetime.datetime(2020, 3, 1), 4300),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [
@@ -374,12 +397,14 @@ def test_trailing_twelve_month_calculator_works_with_more_than_twelve_months_of_
         (1, datetime.datetime(2021, 2, 1), 14),
         (1, datetime.datetime(2021, 3, 1), 15),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 90, 102, 114]
@@ -408,12 +433,14 @@ def test_trailing_twelve_month_calculator_works_with_gaps_in_the_data(
         (1, datetime.datetime(2021, 2, 1), 14),
         (1, datetime.datetime(2021, 3, 1), 15),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [1, 4, 8, 13, 19, 26, 34, 43, 53, 64, 76, 88, 102, 114]
@@ -430,12 +457,14 @@ def test_trailing_twelve_month_calculator_skips_over_gaps_in_the_data(
         # The entry for 2020-02-01 is deliberately missing (i.e. there is a gap)
         (1, datetime.datetime(2020, 3, 1), 4300),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     trailing_twelve_month_data = trailing_twelve_month(unit_df["data"])
     expected_data_ttm = [
@@ -455,12 +484,14 @@ def test_trailing_twelve_month_calculator_selector_excludes_data_appropriately(
         (1, datetime.datetime(2020, 2, 1), 100),
         (1, datetime.datetime(2020, 3, 1), 4300),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     selector = unit_df["data"] > 100
 
