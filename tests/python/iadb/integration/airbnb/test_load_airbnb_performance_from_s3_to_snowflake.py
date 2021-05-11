@@ -31,6 +31,8 @@ def test_end_to_end(
     test_bucket_name,
     cities,
 ):
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+
     manifest = create_manifest(cities)
 
     # Put manifest to S3
@@ -46,13 +48,13 @@ def test_end_to_end(
     runner = CliRunner()
     result = runner.invoke(load_to_snowflake.main)
     assert result.exit_code == 0
-    calls = mocked_sonder_snowflake.cs.execute.call_args_list
-    copy_into_calls = [call for call in calls if "copy into" in call[0][0]]
-    assert len(copy_into_calls) == len(cities)
-    for city_info, (call_args, call_kwargs) in zip(manifest["city_results"], copy_into_calls):
-        sql = call_args[0]
-        params = call_args[1]
-
+    executed_query_and_params = [
+        (query, params)
+        for query, params in mocked_sonder_snowflake.queries_executed
+        if "copy into" in query
+    ]
+    assert len(executed_query_and_params) == len(cities)
+    for city_info, (query, params) in zip(manifest["city_results"], executed_query_and_params):
         pattern = re.compile(
             r"^\s*copy into identifier\(%\(database_schema_path\)s\)\s+"
             r"from %\(s3_path\)s\s+"
@@ -60,7 +62,7 @@ def test_end_to_end(
             r"aws_secret_key=%\(aws_secret_key\)s\s+"
             r"aws_token=%\(aws_session_token\)s\s*\)"
         )
-        assert pattern.match(sql)
+        assert pattern.match(query)
 
         assert params["s3_path"] == (
             "s3://test-bucket/investment_analyst_database/airbnb_forecasting/"
