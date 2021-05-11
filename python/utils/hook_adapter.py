@@ -33,8 +33,8 @@ def get_sftp_hook_from_secret(secret_name: str, **kwargs: str) -> SFTPHook:
 
 def get_postgres_hook_from_secret(secret_name: str, **kwargs: str):
     conn_args = get_conn_args(secret_name=secret_name, **kwargs)
-    snowflake_hook = PostgresHook(**conn_args)
-    return snowflake_hook
+    postgres_hook = PostgresHook(**conn_args)
+    return postgres_hook
 
 
 def get_snowflake_hook_from_secret(secret_name: str, **kwargs: str):
