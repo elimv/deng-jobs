@@ -26,23 +26,23 @@ def mocked_database(
     str_hotel_census_data,
 ):
     # Register queries
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("hotel walkscores"), df=hotel_walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("hotel walkscores"), dataframe=hotel_walkscore_data
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("hotel trulia neighborhood"),
-        df=hotel_trulia_neighborhood_data,
+        dataframe=hotel_trulia_neighborhood_data,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("hotel booking.com reviews/ratings"),
-        df=hotel_bookingcom_ratings,
+        dataframe=hotel_bookingcom_ratings,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query(
             "smith travel research census data for existing hotels",
             database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         ),
-        df=str_hotel_census_data,
+        dataframe=str_hotel_census_data,
     )
     return mocked_sonder_snowflake
 
@@ -56,23 +56,23 @@ def mocked_database_with_missing_row(
     str_hotel_census_data,
 ):
     # Register queries
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("hotel walkscores"), df=hotel_walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("hotel walkscores"), dataframe=hotel_walkscore_data
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("hotel trulia neighborhood"),
-        df=hotel_trulia_neighborhood_data,
+        dataframe=hotel_trulia_neighborhood_data,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("hotel booking.com reviews/ratings"),
-        df=hotel_bookingcom_ratings,
+        dataframe=hotel_bookingcom_ratings,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query(
             "smith travel research census data for existing hotels",
             database=os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         ),
-        df=str_hotel_census_data[str_hotel_census_data["hotel_id"] != "14320"],
+        dataframe=str_hotel_census_data[str_hotel_census_data["hotel_id"] != "14320"],
     )
     return mocked_sonder_snowflake
 

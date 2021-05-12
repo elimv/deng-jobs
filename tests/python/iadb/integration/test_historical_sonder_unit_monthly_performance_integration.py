@@ -1,6 +1,7 @@
 import pandas as pd
 import re
 from click.testing import CliRunner
+from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.iadb import historical_sonder_unit_monthly_performance as unit_performance
 from python.iadb import queries, seasonality, utils
@@ -8,19 +9,21 @@ from python.iadb import queries, seasonality, utils
 
 def test_data_preparation(mocked_sonder_snowflake, seasonality_data, sample_data, prepared_data):
     expected_prepared_data = prepared_data
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"), df=sample_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=sample_data
     )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
-    all_units_df = unit_performance.get_sonder_historical_monthly_performance(
-        mocked_sonder_snowflake
-    )
+
+    sonder_snowflake = SonderSnowflake()
+    all_units_df = unit_performance.get_sonder_historical_monthly_performance(sonder_snowflake)
+
     prepared_units_df = unit_performance.prepare_data(all_units_df, all_seasonality_indices)
 
     assert isinstance(prepared_units_df, pd.DataFrame)
 
-    for unit_id in sample_data["unit_id"].unique():
+    all_unit_ids = sample_data["UNIT_ID"].unique()
+    for unit_id in all_unit_ids:
         prepped = prepared_units_df[prepared_units_df["unit_id"] == unit_id]
         expected = expected_prepared_data[expected_prepared_data["unit_id"] == unit_id]
         pd.testing.assert_frame_equal(
@@ -39,14 +42,15 @@ def test_unit_is_skipped_if_no_seasonality_indices_are_available(
     caplog,
 ):
     expected_prepared_data = prepared_data
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"), df=data_with_some_bad_city
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"),
+        dataframe=data_with_some_bad_city,
     )
 
     all_seasonality_indices = seasonality.get_all_seasonality_indices(seasonality_data)
-    all_units_df = unit_performance.get_sonder_historical_monthly_performance(
-        mocked_sonder_snowflake
-    )
+
+    sonder_snowflake = SonderSnowflake()
+    all_units_df = unit_performance.get_sonder_historical_monthly_performance(sonder_snowflake)
     prepared_units_df = unit_performance.prepare_data(all_units_df, all_seasonality_indices)
 
     message_pattern = re.compile("^Skipping unit .* No seasonality indices")
@@ -78,8 +82,8 @@ def test_end_to_end(
         "get_destination",
         return_value=destination,
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"), df=sample_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=sample_data
     )
     s3_connection.create_bucket(Bucket=destination.bucket)
 
@@ -106,8 +110,8 @@ def test_end_to_end_without_writing_to_s3(
     )
     mocker.patch.object(utils, "push_to_s3")
 
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"), df=sample_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=sample_data
     )
 
     runner = CliRunner()
@@ -133,8 +137,8 @@ def test_end_to_end_save_local(
     output_dir.mkdir()
     output_file_path = output_dir / "performance.csv"
 
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"), df=sample_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=sample_data
     )
 
     runner = CliRunner()

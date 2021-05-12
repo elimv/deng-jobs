@@ -19,6 +19,8 @@ def test_end_to_end(
     test_bucket_name,
     augmented_atlanta_001_str_hotel_data,
 ):
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+
     data_files = [
         HotelDataFile(
             data_frame=augmented_atlanta_001_str_hotel_data,
@@ -39,14 +41,14 @@ def test_end_to_end(
 
     # Get all calls to `execute` and make sure we called with a "COPY INTO" query
     # for each data file
-    calls = mocked_sonder_snowflake.cs.execute.call_args_list
-    copy_into_calls = [call for call in calls if "copy into" in call[0][0]]
+    executed_query_and_params = [
+        (query, params)
+        for query, params in mocked_sonder_snowflake.queries_executed
+        if "copy into" in query
+    ]
 
-    assert len(copy_into_calls) == len(data_files)
-    for data_file, (call_args, call_kwargs) in zip(data_files, copy_into_calls):
-        sql = call_args[0]
-        params = call_args[1]
-
+    assert len(executed_query_and_params) == len(data_files)
+    for data_file, (query, params) in zip(data_files, executed_query_and_params):
         pattern = re.compile(
             r"^\s*copy into identifier\(%\(database_schema_path\)s\)\s+"
             r"from %\(s3_path\)s\s+"
@@ -54,7 +56,7 @@ def test_end_to_end(
             r"aws_secret_key=%\(aws_secret_key\)s\s+"
             r"aws_token=%\(aws_session_token\)s\s*\)"
         )
-        assert pattern.match(sql)
+        assert pattern.match(query)
 
         assert params["s3_path"] == (f"s3://{test_bucket_name}/{data_file.s3_key}")
         assert params["aws_key_id"] == aws_credentials.access_key_id

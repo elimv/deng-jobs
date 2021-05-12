@@ -22,18 +22,18 @@ def mocked_database(
     sonder_building_feature_data,
 ):
     # Register queries
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder walkscores"), df=walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder walkscores"), dataframe=walkscore_data
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder trulia neighborhood"), df=trulia_neighborhood_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder trulia neighborhood"), dataframe=trulia_neighborhood_data
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("sonder airbnb reviews aggregated by building-bed-sleep"),
-        df=sonder_airbnb_review_data,
+        dataframe=sonder_airbnb_review_data,
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder building features"), df=sonder_building_feature_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder building features"), dataframe=sonder_building_feature_data
     )
 
 
