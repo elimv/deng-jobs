@@ -40,7 +40,7 @@ isort = "^5.7.0"
 flake8 = "^3.8.4"
 pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
-pytest-snowflake = "^0.1.5"
+pytest-snowflake = "^0.1.7"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

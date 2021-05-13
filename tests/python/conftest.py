@@ -3,9 +3,7 @@ import moto
 import os
 import pandas as pd
 import pytest
-from dengbase.sonder_snowflake import SonderSnowflake
-from textwrap import indent
-from typing import IO, Any, Dict, List, NamedTuple, Optional, Tuple
+from typing import IO, NamedTuple
 
 
 @pytest.fixture
@@ -25,58 +23,11 @@ def config_environment(monkeypatch, test_bucket_name):
 
 
 @pytest.fixture
-def mocked_sonder_snowflake(mocker, monkeypatch):
+def mocked_sonder_snowflake(snowfake, monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
-
-    mocker.patch("snowflake.connector.connect")
-
-    sonder_snowflake = SonderSnowflake()
-
-    registered_queries: List[Tuple[str, pd.DataFrame]] = []
-
-    def _fake_query(query: str, *args, **kwargs) -> pd.DataFrame:
-        for index, (registered_query, query_result) in enumerate(registered_queries):
-            if query == registered_query:
-                registered_queries.pop(index)
-                break
-        else:
-            indented_query = indent(query, prefix="    ")
-            raise ValueError(f"Query provided has not been registered:\n{indented_query}")
-        return query_result
-
-    def _return_nothing(query: str, *args, **kwargs) -> None:
-        _fake_query(query, *args, **kwargs)
-
-    def _return_dataframe(query: str, *args, **kwargs) -> pd.DataFrame:
-        return _fake_query(query, *args, **kwargs)
-
-    def _return_dict(query: str, *args, **kwargs) -> Dict[str, Any]:
-        df = _fake_query(query, *args, **kwargs)
-        return df.to_dict(orient="records")
-
-    def register_query_result(
-        *,
-        query: str,
-        df: Optional[pd.DataFrame] = None,
-        column_names: Optional[List[str]] = None,
-        row_data: Optional[List[Tuple[Any, ...]]] = None,
-    ):
-        if df is None:
-            df = pd.DataFrame(data=row_data, columns=column_names)
-        registered_queries.append((query, df))
-        mocker.patch(
-            "dengbase.sonder_snowflake.SonderSnowflake.execute", side_effect=_return_nothing
-        )
-        mocker.patch(
-            "dengbase.sonder_snowflake.SonderSnowflake.ret_query", side_effect=_return_dict
-        )
-        mocker.patch("pandas.read_sql_query", side_effect=_return_dataframe)
-
-    sonder_snowflake.register = register_query_result
-    yield sonder_snowflake
-    assert len(registered_queries) == 0, "Not all registered queries were executed"
+    return snowfake
 
 
 @pytest.fixture

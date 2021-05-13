@@ -69,10 +69,10 @@ def test_end_to_end(
     timestamp = "2021-04-23T14:00:00"
     freezer.move_to(timestamp)
 
-    mocked_sonder_snowflake.register(
-        query=load_cashflows.UNDERWRITING_DEALS_SQL, df=pipedrive_deals
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=pipedrive_deals
     )
-    mocked_sonder_snowflake.register(query=load_cashflows.CREATE_TABLE_SQL)
 
     mock_google_sheets(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
@@ -101,6 +101,10 @@ def test_end_to_end(
     pd.testing.assert_frame_equal(retrieved_df, prepared_monthly_cashflow_by_floorplan)
 
     # Verify Snowflake
+    first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
+    assert load_cashflows.CREATE_TABLE_SQL == first_query_executed
+
+    # Verify S3 files were loaded to snowflake
     args, kwargs = mock_load_csv_from_s3.call_args
     assert kwargs["s3_bucket"] == test_bucket_name
     assert kwargs["s3_key"] == csv_file_s3_key

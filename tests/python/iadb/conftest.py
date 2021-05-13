@@ -1,8 +1,7 @@
-import datetime
-import os
-
 import boto3
+import datetime
 import moto
+import os
 import pandas as pd
 import pathlib
 import pytest
@@ -124,14 +123,6 @@ def sonder_building_feature_data():
         comment="#",
     )
     return df
-
-
-@pytest.fixture
-def mocked_sonder_snowflake(snowfake, monkeypatch):
-    monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
-    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
-    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
-    return snowfake
 
 
 @pytest.fixture
