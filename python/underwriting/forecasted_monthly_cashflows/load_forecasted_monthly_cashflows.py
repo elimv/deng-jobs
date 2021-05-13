@@ -80,7 +80,8 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   revenue FLOAT,
   currency_symbol VARCHAR(8),
   currency_code VARCHAR(8),
-  extracted_datetime DATETIME
+  extracted_datetime DATETIME,
+  last_updated_datetime DATETIME
 )
 """
 
@@ -98,9 +99,10 @@ class HasNoCashflowsExportTab(Exception):
 
 
 class MonthlyCashflows:
-    def __init__(self, deal_id: int, cashflow_df: pd.DataFrame):
+    def __init__(self, deal_id: int, cashflow_df: pd.DataFrame, last_updated_datetime: datetime):
         self.deal_id = deal_id
         self.extracted_datetime = datetime.now()
+        self.last_updated_datetime = last_updated_datetime
 
         standardized_cashflow_df = self._standardize_cashflows(cashflow_df)
         self._cashflow_df = self._add_metadata_columns_to_dataframe(standardized_cashflow_df)
@@ -109,7 +111,7 @@ class MonthlyCashflows:
     def from_google_sheet(cls, deal_id: int, url: str) -> MonthlyCashflows:
         google_sheets = GoogleSheets()
         try:
-            df = google_sheets.read_sheet_as_dataframe(
+            sheet_data = google_sheets.read_sheet_as_dataframe(
                 spreadsheet_url=url, worksheet_tab_name=CASHFLOW_EXPORT_TAB
             )
         except GoogleSheetsError as exc:
@@ -117,8 +119,10 @@ class MonthlyCashflows:
                 f"Could not read monthly cash flows data from spreadsheet ({url})"
             ) from exc
 
-        df = cls._clean_google_sheets_dataframe(df)
-        return MonthlyCashflows(deal_id=deal_id, cashflow_df=df)
+        df = cls._clean_google_sheets_dataframe(sheet_data.dataframe)
+        return MonthlyCashflows(
+            deal_id=deal_id, cashflow_df=df, last_updated_datetime=sheet_data.last_updated_datetime
+        )
 
     @staticmethod
     def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
@@ -149,9 +153,12 @@ class MonthlyCashflows:
         # Add extra columns
         updated_df["deal_id"] = self.deal_id
         updated_df["extracted_datetime"] = self.extracted_datetime
+        updated_df["last_updated_datetime"] = self.last_updated_datetime
 
         # Place new columns in expected places
-        updated_df = updated_df[["deal_id"] + df.columns.tolist() + ["extracted_datetime"]]
+        updated_df = updated_df[
+            ["deal_id"] + df.columns.tolist() + ["extracted_datetime", "last_updated_datetime"]
+        ]
         return updated_df
 
     @staticmethod

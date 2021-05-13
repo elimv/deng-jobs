@@ -1,12 +1,19 @@
+import datetime
 import googleapiclient.errors
 import pandas as pd
 import pygsheets
 from dengbase.logger import logger
+from typing import NamedTuple
 
 REQUIRED_SCOPES = [
     "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/spreadsheets",
 ]
+
+
+class GoogleSheetsData(NamedTuple):
+    dataframe: pd.DataFrame
+    last_updated_datetime: datetime.datetime
 
 
 class GoogleSheetsError(Exception):
@@ -21,7 +28,7 @@ class GoogleSheets:
 
     def read_sheet_as_dataframe(
         self, spreadsheet_url: str, worksheet_tab_name: str
-    ) -> pd.DataFrame:
+    ) -> GoogleSheetsData:
         logger.info(
             f"Reading Google Sheet (URL={spreadsheet_url}, worksheet_tab_name={worksheet_tab_name}"
         )
@@ -41,7 +48,7 @@ class GoogleSheets:
         df = worksheet.get_as_df(
             value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
         )
-        return df
+        return GoogleSheetsData(dataframe=df, last_updated_datetime=sheet.updated)
 
 
 def serial_number_format_to_datetime(day_offsets: pd.Series) -> pd.Series:

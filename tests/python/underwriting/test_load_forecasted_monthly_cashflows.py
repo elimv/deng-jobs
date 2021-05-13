@@ -1,3 +1,4 @@
+import datetime
 import json
 import pandas as pd
 import pathlib
@@ -8,23 +9,31 @@ from typing import Any, Dict, List, Tuple
 from python.underwriting.forecasted_monthly_cashflows import (
     load_forecasted_monthly_cashflows as load_cashflows,
 )
+from python.underwriting.forecasted_monthly_cashflows.google_sheets import GoogleSheetsData
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
 @pytest.fixture
 def mock_google_sheets(mocker):
-    responses: Dict[Tuple[str, str], pd.DataFrame] = {}
+    responses: Dict[Tuple[str, str], Tuple[pd.DataFrame, datetime.datetime]] = {}
 
-    def register(*, spreadsheet_url: str, worksheet_tab_name: str, data: List[List[Any]]):
-        responses[(spreadsheet_url, worksheet_tab_name)] = data
+    def register(
+        *,
+        spreadsheet_url: str,
+        worksheet_tab_name: str,
+        data: List[List[Any]],
+        last_updated_datetime: datetime.datetime,
+    ):
+        responses[(spreadsheet_url, worksheet_tab_name)] = (data, last_updated_datetime)
 
     class MockedGoogleSheets:
         def read_sheet_as_dataframe(self, spreadsheet_url: str, worksheet_tab_name: str):
-            table = responses[(spreadsheet_url, worksheet_tab_name)]
+            table, last_updated_datetime = responses[(spreadsheet_url, worksheet_tab_name)]
             columns = table[0]
             data = table[1:]
-            return pd.DataFrame(data=data, columns=columns)
+            df = pd.DataFrame(data=data, columns=columns)
+            return GoogleSheetsData(dataframe=df, last_updated_datetime=last_updated_datetime)
 
     mocker.patch.object(load_cashflows, "GoogleSheets", MockedGoogleSheets)
 
@@ -78,6 +87,7 @@ def test_end_to_end(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
+        last_updated_datetime=datetime.datetime(2021, 4, 21, 17, 35, 00),
     )
     mock_load_csv_from_s3 = mocker.patch(
         "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
