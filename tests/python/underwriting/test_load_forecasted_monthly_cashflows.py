@@ -90,7 +90,7 @@ def test_end_to_end(
 
     # Check S3 bucket
     csv_file_s3_key = (
-        "underwriting_models/results/pipedrive-deal-id_10885/"
+        "underwriting_models/results/deal-id_10885/"
         f"monthly_cashflows_by_floorplan_10885_{timestamp}.csv"
     )
     retrieved_data = s3_connection.get_object(

@@ -25,29 +25,38 @@ BASE_S3_KEY = "underwriting_models/results"
 CASHFLOW_EXPORT_TAB = "Export | Monthly Cash Flows By Floor Plan"
 SQUARE_METRES_TO_SQUARE_FEET = 10.7639
 
+COLUMN_DTYPES = {
+    "Bedroom Count": "int",
+    "Sleep Count": "int",
+    "Quantity": "int",
+    "Date": "float",
+    "Stabilized 2019 RevPAR (static)": "float",
+    "Scenario RevPAR Index (Baseline = 100%)": "float",
+}
+
 UNDERWRITING_DEALS_SQL = """
-SELECT id AS pipedrive_deal_id
+SELECT deal_id
      , city
      , add_time
      , building_address
      , link_to_underwriting
      , stage
      , status
-     , num_units
+     , num_units_deal
      , property_type
      , latitude
      , longitude
-FROM prod_repl.dragonfly_pipedrive.deals_view
+FROM prod_repl.core_data_models.dim_deal
 WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%'
   AND add_time IS NOT NULL
   AND status = 'won'
-ORDER BY add_time DESC
+ORDER BY add_time DESC;
 """
 
 CREATE_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
 (
-  pipedrive_deal_id NUMBER(38, 0),
+  deal_id NUMBER(38, 0),
   floorplan NUMBER(38, 0),
   bedroom_count NUMBER(38, 0),
   kitchen_type VARCHAR(32),
@@ -89,15 +98,15 @@ class HasNoCashflowsExportTab(Exception):
 
 
 class MonthlyCashflows:
-    def __init__(self, pipedrive_deal_id: int, cashflow_df: pd.DataFrame):
-        self.pipedrive_deal_id = pipedrive_deal_id
+    def __init__(self, deal_id: int, cashflow_df: pd.DataFrame):
+        self.deal_id = deal_id
         self.extracted_datetime = datetime.now()
 
         standardized_cashflow_df = self._standardize_cashflows(cashflow_df)
         self._cashflow_df = self._add_metadata_columns_to_dataframe(standardized_cashflow_df)
 
     @classmethod
-    def from_google_sheet(cls, pipedrive_deal_id: int, url: str) -> MonthlyCashflows:
+    def from_google_sheet(cls, deal_id: int, url: str) -> MonthlyCashflows:
         google_sheets = GoogleSheets()
         try:
             df = google_sheets.read_sheet_as_dataframe(
@@ -109,7 +118,7 @@ class MonthlyCashflows:
             ) from exc
 
         df = cls._clean_google_sheets_dataframe(df)
-        return MonthlyCashflows(pipedrive_deal_id=pipedrive_deal_id, cashflow_df=df)
+        return MonthlyCashflows(deal_id=deal_id, cashflow_df=df)
 
     @staticmethod
     def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
@@ -124,10 +133,10 @@ class MonthlyCashflows:
         cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
         cleaned_df.dropna(axis="index", subset=["Date"], inplace=True)
 
-        cleaned_df["Bedroom Count"] = cleaned_df["Bedroom Count"].astype("int")
-        cleaned_df["Sleep Count"] = cleaned_df["Sleep Count"].astype("int")
-        cleaned_df["Quantity"] = cleaned_df["Quantity"].astype("int")
-        cleaned_df["Date"] = serial_number_format_to_datetime(cleaned_df["Date"].astype("float"))
+        for column_name, dtype in COLUMN_DTYPES.items():
+            cleaned_df[column_name] = cleaned_df[column_name].astype(dtype)
+
+        cleaned_df["Date"] = serial_number_format_to_datetime(cleaned_df["Date"])
         return cleaned_df
 
     def to_csv(self) -> str:
@@ -138,13 +147,11 @@ class MonthlyCashflows:
         updated_df = df.copy(deep=True)
 
         # Add extra columns
-        updated_df["pipedrive_deal_id"] = self.pipedrive_deal_id
+        updated_df["deal_id"] = self.deal_id
         updated_df["extracted_datetime"] = self.extracted_datetime
 
         # Place new columns in expected places
-        updated_df = updated_df[
-            ["pipedrive_deal_id"] + df.columns.tolist() + ["extracted_datetime"]
-        ]
+        updated_df = updated_df[["deal_id"] + df.columns.tolist() + ["extracted_datetime"]]
         return updated_df
 
     @staticmethod
@@ -152,19 +159,18 @@ class MonthlyCashflows:
         if "Sqm" in cashflows.columns:
             cashflows = cashflows.rename(columns={"Sqm": "Sqft"})
             cashflows["Sqft"] *= SQUARE_METRES_TO_SQUARE_FEET
+        cashflows["Sqft"] = cashflows["Sqft"].astype("float")
         return cashflows
 
 
 class Deal:
-    def __init__(self, pipedrive_deal_id: int, url: str):
-        self.pipedrive_deal_id = pipedrive_deal_id
+    def __init__(self, deal_id: int, url: str):
+        self.deal_id = deal_id
         self.url = url
-        self._monthly_cashflows = MonthlyCashflows.from_google_sheet(
-            pipedrive_deal_id=self.pipedrive_deal_id, url=url
-        )
+        self._monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=self.deal_id, url=url)
 
     def __repr__(self):
-        return f"Deal(pipedrive_deal_id={self.pipedrive_deal_id}, url={self.url})"
+        return f"Deal(deal_id={self.deal_id}, url={self.url})"
 
     @property
     def s3_bucket(self) -> str:
@@ -173,10 +179,8 @@ class Deal:
     @property
     def s3_key(self) -> str:
         extracted_datetime = self.extracted_datetime.isoformat()
-        base_key = f"{BASE_S3_KEY}/pipedrive-deal-id_{self.pipedrive_deal_id}"
-        file_name = (
-            f"monthly_cashflows_by_floorplan_{self.pipedrive_deal_id}_{extracted_datetime}.csv"
-        )
+        base_key = f"{BASE_S3_KEY}/deal-id_{self.deal_id}"
+        file_name = f"monthly_cashflows_by_floorplan_{self.deal_id}_{extracted_datetime}.csv"
         s3_key = f"{base_key}/{file_name}"
         return s3_key
 
@@ -200,7 +204,7 @@ class Deal:
         comment_lines = [
             "# Extracted monthly cashflows by floor plan from Underwriting model",
             f"# Google Sheets URL: {self.url}",
-            f"# Pipedrive Deal ID: {self.pipedrive_deal_id}",
+            f"# Deal ID: {self.deal_id}",
             f"# Extracted datetime: {self.extracted_datetime.isoformat()}",
         ]
         return comment_lines
@@ -267,10 +271,10 @@ def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> I
         # Convert keys to lowercase
         deal_info = {key.lower(): value for key, value in row.items()}
 
-        logger.info(f"Working on Pipedrive deal: ID={deal_info['pipedrive_deal_id']}")
+        logger.info(f"Working on deal: ID={deal_info['deal_id']}")
         try:
             deal = Deal(
-                pipedrive_deal_id=deal_info["pipedrive_deal_id"],
+                deal_id=deal_info["deal_id"],
                 url=deal_info["link_to_underwriting"],
             )
         except HasNoCashflowsExportTab:
