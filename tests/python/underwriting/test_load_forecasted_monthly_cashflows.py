@@ -49,9 +49,9 @@ def prepared_monthly_cashflow_by_floorplan():
 
 
 @pytest.fixture
-def pipedrive_deals():
-    pipedrive_deals_csv = RESOURCES_DIRECTORY / "pipedrive_deals.csv"
-    df = pd.read_csv(pipedrive_deals_csv)
+def deals():
+    deals_csv = RESOURCES_DIRECTORY / "deals.csv"
+    df = pd.read_csv(deals_csv)
     return df
 
 
@@ -61,7 +61,7 @@ def test_end_to_end(
     mock_google_sheets,
     mocker,
     freezer,
-    pipedrive_deals,
+    deals,
     raw_monthly_cashflows_by_floorplan_data,
     prepared_monthly_cashflow_by_floorplan,
     test_bucket_name,
@@ -71,7 +71,7 @@ def test_end_to_end(
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
-        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=pipedrive_deals
+        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=deals
     )
 
     mock_google_sheets(
