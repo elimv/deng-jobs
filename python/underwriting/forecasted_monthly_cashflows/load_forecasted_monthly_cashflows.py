@@ -50,7 +50,7 @@ FROM prod_repl.core_data_models.dim_deal
 WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%'
   AND add_time IS NOT NULL
   AND status = 'won'
-ORDER BY add_time DESC;
+ORDER BY add_time DESC
 """
 
 CREATE_TABLE_SQL = """
@@ -132,6 +132,7 @@ class MonthlyCashflows:
             col: col.strip().replace("\n", " ") for col in cleaned_df.columns
         }
         clean_column_name_mapping["Month #"] = "Month Number"
+        clean_column_name_mapping["Quantity Live"] = "Quantity"
         cleaned_df.rename(columns=clean_column_name_mapping, inplace=True)
 
         cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
