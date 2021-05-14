@@ -8,11 +8,15 @@ import re
 from click.testing import CliRunner
 from typing import Any, Dict, List, Tuple
 
+import python.underwriting.forecasted_monthly_cashflows.queries as underwriting_queries
+from python.underwriting.forecasted_monthly_cashflows import google_sheets
 from python.underwriting.forecasted_monthly_cashflows import (
     load_forecasted_monthly_cashflows as load_cashflows,
 )
 from python.underwriting.forecasted_monthly_cashflows.google_sheets import GoogleSheetsData
-from python.underwriting.forecasted_monthly_cashflows.load_forecasted_monthly_cashflows import (
+from python.underwriting.forecasted_monthly_cashflows.monthly_cashflows import (
+    CASHFLOW_EXPORT_TAB,
+    SQUARE_METRES_TO_SQUARE_FEET,
     MonthlyCashflows,
 )
 
@@ -32,15 +36,17 @@ def mock_google_sheets(mocker):
     ):
         responses[(spreadsheet_url, worksheet_tab_name)] = (data, last_updated_datetime)
 
-    class MockedGoogleSheets:
-        def read_sheet_as_dataframe(self, spreadsheet_url: str, worksheet_tab_name: str):
-            table, last_updated_datetime = responses[(spreadsheet_url, worksheet_tab_name)]
-            columns = table[0]
-            data = table[1:]
-            df = pd.DataFrame(data=data, columns=columns)
-            return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime)
+    def mocked_read_sheet_as_dataframe(self, spreadsheet_url: str, worksheet_tab_name: str):
+        table, last_updated_datetime = responses[(spreadsheet_url, worksheet_tab_name)]
+        columns = table[0]
+        data = table[1:]
+        df = pd.DataFrame(data=data, columns=columns)
+        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime)
 
-    mocker.patch.object(load_cashflows, "GoogleSheets", MockedGoogleSheets)
+    mocker.patch.object(
+        google_sheets.GoogleSheets, "read_sheet_as_dataframe", mocked_read_sheet_as_dataframe
+    )
+    mocker.patch.object(google_sheets.GoogleSheets, "__init__", return_value=None)
 
     return register
 
@@ -135,12 +141,13 @@ def test_end_to_end(
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
-        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=deals_with_no_previous_extraction
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_no_previous_extraction,
     )
 
     mock_google_sheets(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -171,7 +178,7 @@ def test_end_to_end(
 
     # Verify Snowflake
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
-    assert load_cashflows.CREATE_TABLE_SQL == first_query_executed
+    assert underwriting_queries.CREATE_TABLE_SQL == first_query_executed
 
     # Verify S3 files were loaded to snowflake
     args, kwargs = mock_load_csv_from_s3.call_args
@@ -196,7 +203,8 @@ def test_end_to_end_with_outdated_previous_extraction(
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
-        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=deals_with_previous_extraction
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_previous_extraction,
     )
 
     extracted_sheet_updated_datetime = (
@@ -208,7 +216,7 @@ def test_end_to_end_with_outdated_previous_extraction(
 
     mock_google_sheets(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=extracted_sheet_updated_datetime,
     )
@@ -239,7 +247,7 @@ def test_end_to_end_with_outdated_previous_extraction(
 
     # Verify Snowflake
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
-    assert load_cashflows.CREATE_TABLE_SQL == first_query_executed
+    assert underwriting_queries.CREATE_TABLE_SQL == first_query_executed
 
     # Verify S3 files were loaded to snowflake
     args, kwargs = mock_load_csv_from_s3.call_args
@@ -264,12 +272,13 @@ def test_end_to_end_with_up_to_date_previous_extraction(
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
-        query=load_cashflows.UNDERWRITING_DEALS_SQL, dataframe=deals_with_previous_extraction
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_previous_extraction,
     )
 
     mock_google_sheets(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -317,7 +326,7 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
 
     mock_google_sheets(
         spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -344,7 +353,7 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
 
     mock_google_sheets(
         spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -373,7 +382,7 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
 
     mock_google_sheets(
         spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -382,7 +391,7 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert all(df["Sqft"] == load_cashflows.SQUARE_METRES_TO_SQUARE_FEET)
+    assert all(df["Sqft"] == SQUARE_METRES_TO_SQUARE_FEET)
 
 
 def test_monthly_cashflows_ignores_row_with_quantity_zero(
@@ -394,7 +403,7 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
 
     mock_google_sheets(
         spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data_with_quantity_zero,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
@@ -415,7 +424,7 @@ def test_monthly_cashflows_ignores_row_with_blank_stabilized_revpar(
 
     mock_google_sheets(
         spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=load_cashflows.CASHFLOW_EXPORT_TAB,
+        worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
