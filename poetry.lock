@@ -2045,7 +2045,7 @@ testing = ["pytest (>=4.6)", "pytest-checkdocs (>=1.2.3)", "pytest-flake8", "pyt
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "124f7e5c83a9a0b58657368acf3eea63084b7f1d58f39806df8bb9dd2218e3e1"
+content-hash = "a3b76133b41f6874c23649d7454f2279720569f6ace04b5f3a32eb237b454d57"
 
 [metadata.files]
 agate = [

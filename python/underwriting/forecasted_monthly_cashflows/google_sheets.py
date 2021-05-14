@@ -1,8 +1,13 @@
 import datetime
+import dateutil.parser
 import googleapiclient.errors
+import json
+import os
 import pandas as pd
 import pygsheets
 from dengbase.logger import logger
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
 from typing import NamedTuple
 
 REQUIRED_SCOPES = [
@@ -25,6 +30,10 @@ class GoogleSheets:
         self.client = pygsheets.authorize(
             service_account_env_var="SERVICE_ACCOUNT_ENV_VAR", scopes=REQUIRED_SCOPES
         )
+        self._credentials = self._create_credentials(
+            service_account_env_var="SERVICE_ACCOUNT_ENV_VAR"
+        )
+        self.drive = build("drive", "v3", credentials=self._credentials, cache_discovery=False)
 
     def read_sheet_as_dataframe(
         self, spreadsheet_url: str, worksheet_tab_name: str
@@ -48,7 +57,24 @@ class GoogleSheets:
         df = worksheet.get_as_df(
             value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
         )
-        return GoogleSheetsData(dataframe=df, last_updated_datetime=sheet.updated)
+        last_updated_datetime = self.get_updated_datetime(sheet.id)
+        return GoogleSheetsData(dataframe=df, last_updated_datetime=last_updated_datetime)
+
+    @staticmethod
+    def _create_credentials(service_account_env_var: str) -> service_account.Credentials:
+        service_account_info = json.loads(os.environ[service_account_env_var])
+        credentials = service_account.Credentials.from_service_account_info(
+            service_account_info, scopes=REQUIRED_SCOPES
+        )
+        return credentials
+
+    def get_updated_datetime(self, file_id: str) -> datetime.datetime:
+        api_request = self.drive.files().get(
+            fileId=file_id, supportsAllDrives=True, fields="modifiedTime"
+        )
+        response = api_request.execute()
+        last_updated_datetime = dateutil.parser.parse(response["modifiedTime"])
+        return last_updated_datetime
 
 
 def serial_number_format_to_datetime(day_offsets: pd.Series) -> pd.Series:
