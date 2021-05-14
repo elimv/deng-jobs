@@ -35,9 +35,20 @@ COLUMN_DTYPES = {
 }
 
 UNDERWRITING_DEALS_SQL = """
-SELECT deal_id
+WITH most_recent_cashflows AS (
+    SELECT deal_id
+        , extracted_datetime
+        , last_updated_datetime
+    FROM dwh_stage.ia_forecasting.forecasted_monthly_cashflows_by_floorplan
+    QUALIFY row_number() OVER (
+        PARTITION BY deal_id
+        ORDER BY extracted_datetime DESC
+               , last_updated_datetime DESC
+    ) = 1
+)
+SELECT dim_deal.deal_id
      , city
-     , add_time
+     , add_time AS deal_add_time
      , building_address
      , link_to_underwriting
      , stage
@@ -46,7 +57,11 @@ SELECT deal_id
      , property_type
      , latitude
      , longitude
+     , most_recent_cashflows.extracted_datetime AS most_recent_sheet_extraction_datetime
+     , most_recent_cashflows.last_updated_datetime AS most_recent_sheet_updated_datetime
 FROM prod_repl.core_data_models.dim_deal
+LEFT JOIN most_recent_cashflows
+    ON most_recent_cashflows.deal_id = dim_deal.deal_id
 WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%'
   AND add_time IS NOT NULL
   AND status = 'won'
@@ -121,7 +136,9 @@ class MonthlyCashflows:
 
         df = cls._clean_google_sheets_dataframe(sheet_data.dataframe)
         return MonthlyCashflows(
-            deal_id=deal_id, cashflow_df=df, last_updated_datetime=sheet_data.last_updated_datetime
+            deal_id=deal_id,
+            cashflow_df=df,
+            last_updated_datetime=sheet_data.last_updated_datetime_utc,
         )
 
     @staticmethod
@@ -136,6 +153,10 @@ class MonthlyCashflows:
         cleaned_df.rename(columns=clean_column_name_mapping, inplace=True)
 
         cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
+        cleaned_df.drop(
+            cleaned_df[cleaned_df["Stabilized 2019 RevPAR (static)"] == ""].index, inplace=True
+        )
+        cleaned_df.drop(cleaned_df[cleaned_df["Quantity"] == 0].index, inplace=True)
         cleaned_df.dropna(axis="index", subset=["Date"], inplace=True)
 
         for column_name, dtype in COLUMN_DTYPES.items():
@@ -147,6 +168,10 @@ class MonthlyCashflows:
     def to_csv(self) -> str:
         csv = self._cashflow_df.to_csv(index=False)
         return csv
+
+    def to_dataframe(self) -> pd.DataFrame:
+        df = self._cashflow_df.copy(deep=True)
+        return df
 
     def _add_metadata_columns_to_dataframe(self, df: pd.DataFrame) -> pd.DataFrame:
         updated_df = df.copy(deep=True)
@@ -164,18 +189,43 @@ class MonthlyCashflows:
 
     @staticmethod
     def _standardize_cashflows(cashflows: pd.DataFrame) -> pd.DataFrame:
+        conversion = 1.0
         if "Sqm" in cashflows.columns:
-            cashflows = cashflows.rename(columns={"Sqm": "Sqft"})
-            cashflows["Sqft"] *= SQUARE_METRES_TO_SQUARE_FEET
-        cashflows["Sqft"] = cashflows["Sqft"].astype("float")
+            conversion = SQUARE_METRES_TO_SQUARE_FEET
+
+        cashflows = cashflows.rename(columns={"Sqm": "Sqft"})
+
+        try:
+            cashflows["Sqft"] = cashflows["Sqft"].astype("float") * conversion
+        except ValueError:
+            cashflows["Sqft"] = None
+
         return cashflows
 
 
 class Deal:
-    def __init__(self, deal_id: int, url: str):
+    def __init__(
+        self,
+        deal_id: int,
+        url: str,
+        most_recent_sheet_extraction_datetime: datetime,
+        most_recent_sheet_updated_datetime: datetime,
+    ):
         self.deal_id = deal_id
         self.url = url
+        self._most_recent_sheet_extraction_datetime = most_recent_sheet_extraction_datetime
+        self._most_recent_sheet_updated_datetime = most_recent_sheet_updated_datetime
         self._monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=self.deal_id, url=url)
+
+    def should_be_updated(self) -> bool:
+        has_not_yet_been_extracted = self._most_recent_sheet_updated_datetime is None
+        if has_not_yet_been_extracted:
+            return True
+
+        changed_since_last_extraction = (
+            self._monthly_cashflows.last_updated_datetime > self._most_recent_sheet_updated_datetime
+        )
+        return changed_since_last_extraction
 
     def __repr__(self):
         return f"Deal(deal_id={self.deal_id}, url={self.url})"
@@ -258,6 +308,10 @@ def main():
     create_table(sonder_snowflake, table_schema=table_schema)
     underwriting_deals = get_underwriting_urls_from_snowflake(sonder_snowflake)
     for deal in underwriting_deals:
+        if not deal.should_be_updated():
+            logger.info(f"Deal ({deal}) is already up to date. Skipping...")
+            continue
+
         deal.save_cashflows_csv_to_s3()
         try:
             deal.load_cashflows_to_snowflake(sonder_snowflake, table_schema=table_schema)
@@ -281,9 +335,14 @@ def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> I
 
         logger.info(f"Working on deal: ID={deal_info['deal_id']}")
         try:
+            extracted_datetime = deal_info["most_recent_sheet_extraction_datetime"]
+            sheet_updated_datetime = deal_info["most_recent_sheet_updated_datetime"]
+
             deal = Deal(
                 deal_id=deal_info["deal_id"],
                 url=deal_info["link_to_underwriting"],
+                most_recent_sheet_extraction_datetime=extracted_datetime,
+                most_recent_sheet_updated_datetime=sheet_updated_datetime,
             )
         except HasNoCashflowsExportTab:
             logger.warning(

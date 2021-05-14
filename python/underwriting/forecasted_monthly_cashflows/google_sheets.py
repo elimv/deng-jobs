@@ -18,7 +18,7 @@ REQUIRED_SCOPES = [
 
 class GoogleSheetsData(NamedTuple):
     dataframe: pd.DataFrame
-    last_updated_datetime: datetime.datetime
+    last_updated_datetime_utc: datetime.datetime
 
 
 class GoogleSheetsError(Exception):
@@ -58,7 +58,10 @@ class GoogleSheets:
             value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
         )
         last_updated_datetime = self.get_updated_datetime(sheet.id)
-        return GoogleSheetsData(dataframe=df, last_updated_datetime=last_updated_datetime)
+        last_updated_datetime.astimezone(datetime.timezone.utc)
+        last_updated_datetime_utc = last_updated_datetime.replace(tzinfo=None)
+
+        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime_utc)
 
     @staticmethod
     def _create_credentials(service_account_env_var: str) -> service_account.Credentials:
