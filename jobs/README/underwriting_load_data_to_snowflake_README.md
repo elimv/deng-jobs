@@ -47,6 +47,12 @@ The job is run daily. Job failures should be addressed next business day.
     * Email: `underwriting-sheet-worker@underwriting-data-309415.iam.gserviceaccount.com`
     * Unique ID: 108280933721745794286
     * URL: https://console.cloud.google.com/iam-admin/serviceaccounts/details/108280933721745794286
+* AWS Secrets Manager:
+    * Account: sonder-prod-data (078794231609)
+    * Role: okta-aws-engineer-read-write
+    * Name: `prod/ally/env`
+    * Google service account credentials
+        * Secret Name: `UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT`
 * Shared drive:
     * Name: `Underwriting`
     * URL: https://drive.google.com/drive/folders/0AKdB-rX9vYjqUk9PVA
