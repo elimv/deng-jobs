@@ -1,4 +1,4 @@
-# underwriting_sync_data_to_snowflake
+# underwriting_load_data_to_snowflake
 
 ## Description
 This job reads Underwriting models from google sheets and loads the data into Snowflake.
