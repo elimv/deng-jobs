@@ -1532,7 +1532,7 @@ dev = ["pre-commit", "tox", "pytest-asyncio"]
 
 [[package]]
 name = "pytest-snowflake"
-version = "0.1.5"
+version = "0.1.7"
 description = "Python pytest plugin to mock Snowflake connections"
 category = "dev"
 optional = false
@@ -2045,7 +2045,7 @@ testing = ["pytest (>=4.6)", "pytest-checkdocs (>=1.2.3)", "pytest-flake8", "pyt
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "e3253ce03d52aaad4353d39f2f09ddbd436f2a373d7263dde36f6c14d26cd9b8"
+content-hash = "a3b76133b41f6874c23649d7454f2279720569f6ace04b5f3a32eb237b454d57"
 
 [metadata.files]
 agate = [
@@ -2937,8 +2937,8 @@ pytest-mock = [
     {file = "pytest_mock-3.5.1-py3-none-any.whl", hash = "sha256:379b391cfad22422ea2e252bdfc008edd08509029bcde3c25b2c0bd741e0424e"},
 ]
 pytest-snowflake = [
-    {file = "pytest-snowflake-0.1.5.tar.gz", hash = "md5:3d7a31436bcbe9930197321b7891989c"},
-    {file = "pytest_snowflake-0.1.5-py3-none-any.whl", hash = "md5:3d2a3e169a989c4b901805f122fe8ced"},
+    {file = "pytest-snowflake-0.1.7.tar.gz", hash = "md5:0331c2ccb9e8bd5a456101ab4c08bafe"},
+    {file = "pytest_snowflake-0.1.7-py3-none-any.whl", hash = "md5:fcb67e99a64313ed699d62ce2fcfd298"},
 ]
 python-dateutil = [
     {file = "python-dateutil-2.8.1.tar.gz", hash = "sha256:73ebfe9dbf22e832286dafa60473e4cd239f8592f699aa5adaf10050e6e1823c"},

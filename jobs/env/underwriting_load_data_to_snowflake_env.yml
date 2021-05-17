@@ -1,0 +1,16 @@
+---
+staging:
+    page_on_failure: False
+    config_env: dev
+    email_on_failure: False
+    database: prod_repl_stage
+    investment_analysis_database: dwh_stage
+    s3_bucket: underwriting-data-staging
+
+production:
+    page_on_failure: True
+    config_env: prod
+    email_on_failure: True
+    database: prod_repl
+    investment_analysis_database: dwh
+    s3_bucket: underwriting-data
