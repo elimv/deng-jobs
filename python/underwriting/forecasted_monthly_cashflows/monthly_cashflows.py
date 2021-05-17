@@ -25,7 +25,7 @@ COLUMN_DTYPES = {
 class MonthlyCashflows:
     def __init__(self, deal_id: int, cashflow_df: pd.DataFrame, last_updated_datetime: datetime):
         self.deal_id = deal_id
-        self.extracted_datetime = datetime.now()
+        self.extracted_datetime = datetime.utcnow()
         self.last_updated_datetime = last_updated_datetime
 
         standardized_cashflow_df = self._standardize_cashflows(cashflow_df)
