@@ -19,7 +19,7 @@ logger.setLevel(logging.INFO)
 def main():
     sonder_snowflake = utils.get_sonder_snowflake_connection()
     google_sheets_reader = GoogleSheets(
-        service_account_env_var_name=os.environ["UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"]
+        service_account_env_var_name="UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"
     )
     table_schema = {
         "database": os.environ["INVESTMENT_ANALYSIS_DATABASE"],
