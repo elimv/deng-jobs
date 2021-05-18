@@ -20,7 +20,9 @@ max_departure_date AS
     ota.inquiry_id
     , ota.channel_fee
     , ota.channel_booking_details:source::string AS booking_source
+    , TRIM(SPLIT_PART(value:Description::string,'-',1),' ') as external_id
   FROM {{ source('flatbook','ota_reservations')}} AS ota
+  , LATERAL FLATTEN( input => channel_booking_Details:nightly_rates)
   WHERE LOWER(channel_booking_details:channel) = 'hotelnet'
 )
 
@@ -51,8 +53,7 @@ max_departure_date AS
 --this is to get channel commission percentage
 , channel_commission_percentage AS
 (SELECT DISTINCT
-  r.id AS inquiry_id
-  , r.internal_id
+   r.internal_id
   , r.external_id
   , r.channel_info:commission_percentage AS commission_percentage
   FROM {{ source('otautomate_public','rates')}} AS r
@@ -90,14 +91,6 @@ max_departure_date AS
   WHERE value:Type::string = 'CRS'
 )
 
---get the inquiry payment status for commission payment state not used -- remove once finalized
-, invoice_state AS
-( SELECT DISTINCT r.inquiry_id
-  , r.invoice_state
-  FROM {{ source('core_data_models','fact_revenue' )}} AS r
-  JOIN inquiry_details AS f ON f.inquiry_id = r.inquiry_id
-)
-
  --CTE to get booking source from mapping provided by Onyx
 
 , booking_source AS
@@ -121,7 +114,10 @@ SELECT DISTINCT
   , '' AS cancellation_number
   , '' AS cancellation_origination_code
   , '' AS corporate_id_number
-  , LEFT(ota.agency_id, 8) AS agency_id
+  , CASE WHEN hnb.external_id = 'BAR'
+         THEN '00534184' 
+         ELSE LEFT(ota.agency_id, 8) 
+         END AS agency_id
   , COALESCE(SPLIT_PART(i.name, ' ', -1), '') AS guest_last_name
   , SPLIT_PART(i.name, ' ', 1) AS guest_first_name
   , '' AS PNR_number
@@ -188,6 +184,7 @@ FROM inquiry_details AS f
 JOIN hotelnet_booking AS hnb ON hnb.inquiry_id = f.parent_inquiry_id
 LEFT JOIN flatbook_inquiries AS i ON f.parent_inquiry_id = i.id
 LEFT JOIN channel_commission_percentage AS c ON c.internal_id = i.internal_rate_id
+                                             AND c.external_id = hnb.external_id 
 LEFT JOIN iata_number AS ota ON f.parent_inquiry_id = ota.inquiry_id
 LEFT JOIN booking_id AS bi ON f.parent_inquiry_id = bi.inquiry_id
 LEFT JOIN booking_source AS b ON hnb.booking_source = b.code_desc
