@@ -18,7 +18,7 @@ dag:
   execution_order:
     - load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
   env:
-    - SERVICE_ACCOUNT_ENV_VAR
+    - UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1

@@ -32,10 +32,11 @@ class MonthlyCashflows:
         self._cashflow_df = self._add_metadata_columns_to_dataframe(standardized_cashflow_df)
 
     @classmethod
-    def from_google_sheet(cls, deal_id: int, url: str) -> MonthlyCashflows:
-        google_sheets = GoogleSheets()
+    def from_google_sheet(
+        cls, deal_id: int, url: str, google_sheets_reader: GoogleSheets
+    ) -> MonthlyCashflows:
         try:
-            sheet_data = google_sheets.read_sheet_as_dataframe(
+            sheet_data = google_sheets_reader.read_sheet_as_dataframe(
                 spreadsheet_url=url, worksheet_tab_name=CASHFLOW_EXPORT_TAB
             )
         except GoogleSheetsError as exc:

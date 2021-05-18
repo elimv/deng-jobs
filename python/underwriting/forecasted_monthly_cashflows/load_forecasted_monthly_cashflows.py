@@ -10,6 +10,7 @@ from python.iadb import utils
 from python.underwriting.forecasted_monthly_cashflows import queries as underwriting_queries
 from python.underwriting.forecasted_monthly_cashflows.deal import Deal
 from python.underwriting.forecasted_monthly_cashflows.errors import UnderwritingSheetIsMissingTab
+from python.underwriting.forecasted_monthly_cashflows.google_sheets import GoogleSheets
 
 logger.setLevel(logging.INFO)
 
@@ -17,7 +18,9 @@ logger.setLevel(logging.INFO)
 @click.command()
 def main():
     sonder_snowflake = utils.get_sonder_snowflake_connection()
-
+    google_sheets_reader = GoogleSheets(
+        service_account_env_var_name=os.environ["UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"]
+    )
     table_schema = {
         "database": os.environ["INVESTMENT_ANALYSIS_DATABASE"],
         "schema": "IA_FORECASTING",
@@ -25,7 +28,9 @@ def main():
     }
 
     create_table(sonder_snowflake, table_schema=table_schema)
-    underwriting_deals = get_underwriting_urls_from_snowflake(sonder_snowflake)
+    underwriting_deals = get_underwriting_deals_from_snowflake(
+        sonder_snowflake, google_sheets_reader=google_sheets_reader
+    )
     for deal in underwriting_deals:
         if not deal.should_be_updated():
             logger.info(f"Deal ({deal}) is already up to date. Skipping...")
@@ -45,7 +50,9 @@ def create_table(sonder_snowflake: SonderSnowflake, table_schema):
     sonder_snowflake.execute(underwriting_queries.CREATE_TABLE_SQL, full_table_name)
 
 
-def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> Iterable[Deal]:
+def get_underwriting_deals_from_snowflake(
+    sonder_snowflake: SonderSnowflake, google_sheets_reader: GoogleSheets
+) -> Iterable[Deal]:
     rows = sonder_snowflake.ret_query(underwriting_queries.UNDERWRITING_DEALS_SQL)
 
     for row in rows:
@@ -62,6 +69,7 @@ def get_underwriting_urls_from_snowflake(sonder_snowflake: SonderSnowflake) -> I
                 url=deal_info["link_to_underwriting"],
                 most_recent_sheet_extraction_datetime=extracted_datetime,
                 most_recent_sheet_updated_datetime=sheet_updated_datetime,
+                google_sheets_reader=google_sheets_reader,
             )
         except UnderwritingSheetIsMissingTab as exc:
             logger.warning(

@@ -7,6 +7,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 
+from python.underwriting.forecasted_monthly_cashflows.google_sheets import GoogleSheets
 from python.underwriting.forecasted_monthly_cashflows.monthly_cashflows import MonthlyCashflows
 
 BASE_S3_KEY = "underwriting_models/results"
@@ -25,12 +26,15 @@ class Deal:
         url: str,
         most_recent_sheet_extraction_datetime: datetime,
         most_recent_sheet_updated_datetime: datetime,
+        google_sheets_reader: GoogleSheets,
     ):
         self.deal_id = deal_id
         self.url = url
         self._most_recent_sheet_extraction_datetime = most_recent_sheet_extraction_datetime
         self._most_recent_sheet_updated_datetime = most_recent_sheet_updated_datetime
-        self._monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=self.deal_id, url=url)
+        self._monthly_cashflows = MonthlyCashflows.from_google_sheet(
+            deal_id=self.deal_id, url=url, google_sheets_reader=google_sheets_reader
+        )
 
     def should_be_updated(self) -> bool:
         has_not_yet_been_extracted = self._most_recent_sheet_updated_datetime is None

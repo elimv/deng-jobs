@@ -24,7 +24,8 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
 @pytest.fixture
-def mock_google_sheets(mocker):
+def mock_google_sheets(mocker, monkeypatch):
+    monkeypatch.setenv("UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT", "credentials JSON string")
     responses: Dict[Tuple[str, str], Tuple[pd.DataFrame, datetime.datetime]] = {}
 
     def register(
@@ -48,7 +49,11 @@ def mock_google_sheets(mocker):
     )
     mocker.patch.object(google_sheets.GoogleSheets, "__init__", return_value=None)
 
-    return register
+    google_sheets_reader = google_sheets.GoogleSheets(
+        service_account_env_var_name="UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"
+    )
+    google_sheets_reader.register = register
+    return google_sheets_reader
 
 
 @pytest.fixture
@@ -145,7 +150,7 @@ def test_end_to_end(
         dataframe=deals_with_no_previous_extraction,
     )
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
@@ -214,7 +219,7 @@ def test_end_to_end_with_outdated_previous_extraction(
         "last_updated_datetime"
     ] = extracted_sheet_updated_datetime
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
@@ -276,7 +281,7 @@ def test_end_to_end_with_up_to_date_previous_extraction(
         dataframe=deals_with_previous_extraction,
     )
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
@@ -324,14 +329,16 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
     for record in cashflow_data[1:]:
         record[area_index] = ""
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=1, url=spreadsheet_url)
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
@@ -351,14 +358,16 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
     for record in cashflow_data[1:]:
         record[area_index] = ""
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=1, url=spreadsheet_url)
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
@@ -380,14 +389,16 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
     for record in cashflow_data[1:]:
         record[area_index] = 1.0
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=1, url=spreadsheet_url)
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
@@ -401,14 +412,16 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
 ):
     spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data_with_quantity_zero,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=1, url=spreadsheet_url)
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
@@ -422,14 +435,16 @@ def test_monthly_cashflows_ignores_row_with_blank_stabilized_revpar(
 ):
     spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
 
-    mock_google_sheets(
+    mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=CASHFLOW_EXPORT_TAB,
         data=raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(deal_id=1, url=spreadsheet_url)
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
