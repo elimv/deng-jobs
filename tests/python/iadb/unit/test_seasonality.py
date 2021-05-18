@@ -1,6 +1,7 @@
 import datetime
 import pandas as pd
 import pytest
+from dengbase.sonder_snowflake import SonderSnowflake
 
 from python.iadb import queries
 from python.iadb.historical_sonder_unit_monthly_performance import (
@@ -103,12 +104,14 @@ def test_seasonality_indices_added_to_dataframe(mocked_sonder_snowflake):
         (1, datetime.datetime(2020, 2, 1), "montreal", 1),
         (1, datetime.datetime(2020, 3, 1), "montreal", 1),
     ]
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("sonder unit monthly performance"),
-        column_names=columns,
-        row_data=unit_data,
+    dataframe = pd.DataFrame(data=unit_data, columns=columns)
+
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("sonder unit monthly performance"), dataframe=dataframe
     )
-    unit_df = get_sonder_historical_monthly_performance(mocked_sonder_snowflake)
+
+    sonder_snowflake = SonderSnowflake()
+    unit_df = get_sonder_historical_monthly_performance(sonder_snowflake)
 
     seasonality_indices = get_seasonality_indices(unit_df, seasonality_indices)
     assert seasonality_indices.to_list() == [0.5, 0.6, 0.7]

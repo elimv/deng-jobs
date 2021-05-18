@@ -20,16 +20,16 @@ def mocked_database(
     airbnb_property_details,
 ):
     # Register queries
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("airbnb walkscores"), df=airbnb_walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("airbnb walkscores"), dataframe=airbnb_walkscore_data
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("airbnb city trulia neighborhood", city="New Orleans"),
-        df=airbnb_trulia_neighborhood_data,
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=queries.get_query("airbnb trulia neighborhood"),
+        dataframe=airbnb_trulia_neighborhood_data,
     )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb city property details", city="New Orleans"),
-        df=airbnb_property_details,
+        dataframe=airbnb_property_details,
     )
     return mocked_sonder_snowflake
 
@@ -43,28 +43,22 @@ def mocked_database_multiple_cities(
     airbnb_montreal_trulia_neighborhood_data,
     airbnb_montreal_property_details,
 ):
+    mocked_sonder_snowflake.allow_query_to_be_executed_multiple_times = True
     # Register queries
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("airbnb walkscores"), df=airbnb_walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(  # This query will be called twice
+        query=queries.get_query("airbnb walkscores"), dataframe=airbnb_walkscore_data
     )
-    mocked_sonder_snowflake.register(  # This query will be called twice
-        query=queries.get_query("airbnb walkscores"), df=airbnb_walkscore_data
+    mocked_sonder_snowflake.register_query_from_dataframe(  # This query will be called twice
+        query=queries.get_query("airbnb trulia neighborhood"),
+        dataframe=airbnb_trulia_neighborhood_data,
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("airbnb city trulia neighborhood", city="New Orleans"),
-        df=airbnb_trulia_neighborhood_data,
-    )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb city property details", city="New Orleans"),
-        df=airbnb_property_details,
+        dataframe=airbnb_property_details,
     )
-    mocked_sonder_snowflake.register(
-        query=queries.get_query("airbnb city trulia neighborhood", city="Montreal"),
-        df=airbnb_montreal_trulia_neighborhood_data,
-    )
-    mocked_sonder_snowflake.register(
+    mocked_sonder_snowflake.register_query_from_dataframe(
         query=queries.get_query("airbnb city property details", city="Montreal"),
-        df=airbnb_montreal_property_details,
+        dataframe=airbnb_montreal_property_details,
     )
     return mocked_sonder_snowflake
 
@@ -199,7 +193,7 @@ def test_end_to_end_with_multiple_cities(
     )
 
     runner = CliRunner()
-    result = runner.invoke(augment_airbnb.main)
+    result = runner.invoke(augment_airbnb.main, catch_exceptions=False)
     assert result.exit_code == 0
 
     for city, expected_data in [

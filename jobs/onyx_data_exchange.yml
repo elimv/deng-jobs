@@ -39,7 +39,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -89,7 +89,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -150,7 +150,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -195,7 +195,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -260,7 +260,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -299,7 +299,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -339,7 +339,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -434,7 +434,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -482,7 +482,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -514,7 +514,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -552,7 +552,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -583,7 +583,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx
@@ -617,7 +617,7 @@ dag:
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
-      connection_secret_key: prod/snowflake/dwh
+      connection_secret_key: prod/snowflake/prod_repl
       additional_connection_args:
         query:
           schema: onyx

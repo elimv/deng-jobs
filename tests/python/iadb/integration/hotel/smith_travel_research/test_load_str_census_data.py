@@ -19,6 +19,8 @@ def test_end_to_end(
     aws_credentials,
     test_bucket_name,
 ):
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+
     # Put extracted census files to S3
     base_s3_folder = (
         "investment_analyst_database/hotel_forecasting/smith_travel_research/census/csv_extract"
@@ -56,13 +58,13 @@ def test_end_to_end(
 
     # Get all calls to `execute` and make sure we called with a "COPY INTO" query
     # for each data file
-    calls = mocked_sonder_snowflake.cs.execute.call_args_list
-    copy_into_calls = [call for call in calls if "copy into" in call[0][0]]
+    executed_queries = mocked_sonder_snowflake.queries_executed
+    copy_into_queries = [
+        (query, params) for query, params in executed_queries if "copy into" in query
+    ]
 
-    assert len(copy_into_calls) == len(data_files)
-    for data_file, (call_args, call_kwargs) in zip(data_files, copy_into_calls):
-        sql = call_args[0]
-        params = call_args[1]
+    assert len(copy_into_queries) == len(data_files)
+    for data_file, (query, params) in zip(data_files, copy_into_queries):
 
         pattern = re.compile(
             r"^\s*copy into identifier\(%\(database_schema_path\)s\)\s+"
@@ -71,7 +73,7 @@ def test_end_to_end(
             r"aws_secret_key=%\(aws_secret_key\)s\s+"
             r"aws_token=%\(aws_session_token\)s\s*\)"
         )
-        assert pattern.match(sql)
+        assert pattern.match(query)
 
         assert params["s3_path"] == (
             f"s3://{test_bucket_name}/{base_s3_folder}/{data_file.census_group}/{data_file.name}"

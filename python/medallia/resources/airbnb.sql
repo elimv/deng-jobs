@@ -117,4 +117,4 @@ FROM
   collections AS c
 JOIN ota_reviews_pivot AS r ON r.listing_id = c.listing_id
 JOIN inquiries AS i ON i.confirmation_code = r.external_reservation_id AND i.rn = 1
--- WHERE i.check_out_dt = DATEADD('day', -1, CURRENT_DATE)
+WHERE r.UPDATED_AT::date = DATEADD('day', -1, CURRENT_DATE)

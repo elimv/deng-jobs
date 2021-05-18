@@ -1,0 +1,30 @@
+dag:
+  dag_args:
+    dag_name: underwriting_load_data_to_snowflake
+    scheduler_interval: '0 6 * * *' # run daily at 6am UTC
+    description: "Read underwriting data from Google sheets and sync to Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - patrick.lazarus@sonder.com
+  tasks:
+    - task_name: load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
+      command: '/bin/bash -c "python python/underwriting/forecasted_monthly_cashflows/load_forecasted_monthly_cashflows.py"'
+  execution_order:
+    - load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
+  env:
+    - UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_DATABASE: {{ env.database }}
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
+    - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
+    - CONFIG_ENV: {{ env.config_env }}
+    - S3_BUCKET: {{ env.s3_bucket }}

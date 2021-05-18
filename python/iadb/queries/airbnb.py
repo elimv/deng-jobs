@@ -133,8 +133,8 @@ def airbnb_city_property_details(**configurations: str) -> str:
     return sql
 
 
-@register_query("airbnb city trulia neighborhood")
-def airbnb_city_trulia_neighborhood(**configurations: str) -> str:
+@register_query("airbnb trulia neighborhood")
+def airbnb_trulia_neighborhood(**configurations: str) -> str:
     sql = """
         SELECT DISTINCT CONCAT('ab-', property_id) AS property_id
                       , neighborhood as trulia_neighborhood

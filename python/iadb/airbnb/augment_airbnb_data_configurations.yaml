@@ -59,7 +59,7 @@ configurations:
         - transit_score
         - bike_score
     - name: trulia
-      query_name: "airbnb city trulia neighborhood"
+      query_name: "airbnb trulia neighborhood"
       join_on: property_id
       columns_to_include:
         - trulia_neighborhood_id
