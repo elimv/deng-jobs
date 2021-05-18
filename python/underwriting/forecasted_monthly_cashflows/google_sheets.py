@@ -31,7 +31,7 @@ class GoogleSheets:
             service_account_env_var=service_account_env_var_name, scopes=REQUIRED_SCOPES
         )
         self._credentials = self._create_credentials(
-            service_account_env_var="SERVICE_ACCOUNT_ENV_VAR"
+            service_account_env_var=service_account_env_var_name
         )
         self.drive = build("drive", "v3", credentials=self._credentials, cache_discovery=False)
 
