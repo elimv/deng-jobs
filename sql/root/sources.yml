@@ -21,7 +21,7 @@ sources:
       - name: onyx_hotelnet_comm
 
   - name: onyx
-    database: prod_repl_dev
+    database: "{{ var('db_name', 'prod_repl') }}"
     schema: onyx
     loader: ally-airflow-dbt # informational only (free text)
     loaded_at_field: target_date # configure for all sources
@@ -35,9 +35,9 @@ sources:
       - name: pa_agency_information
 
   - name: onyx_snapshots
-    database: prod_repl_dev
+    database: "{{ var('db_name', 'prod_repl') }}"
     schema: onyx_snapshots
-    loader: emr # informational only (free text)
+    loader: ally-airflow # informational only (free text)
     loaded_at_field: target_date # configure for all sources
     quoting:
       database: false
