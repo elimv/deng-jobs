@@ -3,10 +3,12 @@
 with str_market_to_city as (
 SELECT
     markets as str_market,
-    case when lower(trim(markets)) = 'atlanta ga'       then 'Atlanta'
+    case when lower(trim(markets)) = 'amsterdam'        then 'Amsterdam'
+         when lower(trim(markets)) = 'atlanta ga'       then 'Atlanta'
          when lower(trim(markets)) = 'austin tx'        then 'Austin'
          when lower(trim(markets)) = 'barcelona'        then 'Barcelona'                        
          when lower(trim(markets)) = 'boston ma'        then 'Boston'
+         when lower(trim(markets)) = 'charleston sc'    then 'charleston'
          when lower(trim(markets)) = 'chicago il'       then 'Chicago'
          when lower(trim(markets)) = 'dallas tx'        then 'Dallas'
          when lower(trim(markets)) = 'denver co'        then 'Denver'
@@ -22,6 +24,7 @@ SELECT
          when lower(trim(markets)) = 'mexico city'      then 'Mexico City'
          when lower(trim(markets)) = 'miami fl'         then 'Miami'
          when lower(trim(markets)) = 'miami/hialeah fl' then 'Miami'
+         when lower(trim(markets)) = 'milan'            then 'Milan'
          when lower(trim(markets)) = 'minneapolis mn'   then 'Minneapolis'
          when lower(trim(markets)) = 'minneapolis/st paul mn-wi' then 'Minneapolis'
          when lower(trim(markets)) = 'montreal'         then 'Montreal'
@@ -30,6 +33,7 @@ SELECT
          when lower(trim(markets)) = 'new york ny'      then 'New York City'
          when lower(trim(markets)) = 'orlando fl'       then 'Orlando'
          when lower(trim(markets)) = 'palm springs ca'  then 'Palm Springs'
+         when lower(trim(markets)) = 'paris'            then 'Paris'
          when lower(trim(markets)) = 'philadelphia pa'  then 'Philadelphia'
          when lower(trim(markets)) = 'philadelphia pa-nj' then 'Philadelphia'
          when lower(trim(markets)) = 'phoenix az'       then 'Phoenix'
