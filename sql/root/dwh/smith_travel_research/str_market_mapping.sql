@@ -8,7 +8,7 @@ SELECT
          when lower(trim(markets)) = 'austin tx'        then 'Austin'
          when lower(trim(markets)) = 'barcelona'        then 'Barcelona'                        
          when lower(trim(markets)) = 'boston ma'        then 'Boston'
-         when lower(trim(markets)) = 'charleston sc'    then 'charleston'
+         when lower(trim(markets)) = 'charleston sc'    then 'Charleston'
          when lower(trim(markets)) = 'chicago il'       then 'Chicago'
          when lower(trim(markets)) = 'dallas tx'        then 'Dallas'
          when lower(trim(markets)) = 'denver co'        then 'Denver'
