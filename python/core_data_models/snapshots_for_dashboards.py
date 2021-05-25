@@ -191,6 +191,7 @@ table_names = [
     {"primary_table": "WPR_STR_DATA", "clustering_key": "DW_LOAD_DATE"},
     {"primary_table": "WPR_AIRBNB_DATA", "clustering_key": "DW_LOAD_DATE"},
     {"primary_table": "WPR_EXPECTED_METRICS_BUILDING", "clustering_key": "DW_LOAD_DATE"},
+    {"primary_table": "GCM_RAMP_SONDER_DATA", "clustering_key": "DW_LOAD_DATE"},
 ]
 
 
