@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: wpr_dashboard
+    dag_name: revenue_dashboards
     scheduler_interval: '55 2/4 * * *'
-    description: "builds datasets for Revenue @ every 4 hours"
+    description: "builds datasets for Revenue stakeholders @ every 4 hours"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Revenue Management

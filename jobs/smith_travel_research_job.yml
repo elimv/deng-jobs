@@ -15,7 +15,7 @@ dag:
   tasks:
     - task_name: str_market_mapping
       command: '/bin/bash -c "cd sql && dbt run -m dwh.smith_travel_research.str_market_mapping --target {{ env.dbt_profile_target }} --vars ''{ schema_name: {{ env.target_schema }}, str_db_name: {{ env.target }} }'' --profiles-dir .dbt"'
-    - task_name: dq_check_unmapped_city_in_str
+    - task_name: check_all_cities_mapped_correctly_text_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -44,8 +44,32 @@ dag:
             column: sonder_city
             mostly: 1
             result_format: COMPLETE
+    - task_name: check_all_str_cities_mapped_to_flatbook
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/dwh
+      additional_connection_args:
+        query:
+          schema: smith_travel_research
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT distinct markets
+        FROM {{ env.target }}.smith_travel_research.hotel_market_daily;
+      sql_stores:
+        str_mapped_market_list: |
+          SELECT distinct str_market
+          FROM {{ env.target }}.smith_travel_research.str_market_mapping;
+      expectations:
+        - expectation_type: expect_column_values_to_be_in_set
+          priority: {{ env.expectation_priority }}
+          kwargs:
+            column: markets
+            value_set:
+              $PARAMETER: str_mapped_market_list
   execution_order:
-    - str_market_mapping >> dq_check_unmapped_city_in_str
+    - str_market_mapping >> check_all_str_cities_mapped_to_flatbook >> check_all_cities_mapped_correctly_text_match
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
