@@ -18,14 +18,14 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_str_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: wpr_airbnb_data
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_airbnb_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: create_wpr_table_snapshots
+    - task_name: create_table_snapshots
       command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/snapshots_for_dashboards.py"'
     - task_name: wpr_expected_metrics_building
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.wpr_expected_metrics_building --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: gcm_ramp_sonder_data
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.dashboards.gcm_ramp_sonder_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - wpr_str_data >> wpr_airbnb_data >> wpr_expected_metrics_building >> gcm_ramp_sonder_data >> create_wpr_table_snapshots
+    - wpr_str_data >> wpr_airbnb_data >> wpr_expected_metrics_building >> gcm_ramp_sonder_data >> create_table_snapshots
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
