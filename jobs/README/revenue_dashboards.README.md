@@ -1,7 +1,8 @@
-# wpr_dashboard
+# revenue_dashboards
 
 ## Description
-Weekly Performance Report (WPR) owned by Revenue - Performance presents consolidated view of internal & external data 
+WPR & GCM dashboards owned by Revenue - Performance presents consolidated view of internal & external data
+   * WPR `Weekly Performance Report`
 
 ## Source
 1. Snowflake: Hotel data [ from Smith Travel Research (STR) ] `DWH.SMITH_TRAVEL_RESEARCH.HOTEL_MARKET_DAILY`
@@ -16,10 +17,13 @@ Weekly Performance Report (WPR) owned by Revenue - Performance presents consolid
     * `PROD_REPL.DASHBOARDS.WPR_AIRBNB_DATA`
 3. Flatbook dataset 
     * `PROD_REPL.DASHBOARDS.WPR_EXPECTED_METRICS_BUILDING`
-4. Snapshots for each of WPR datasets generated
+4. Flatbook dataset 
+    * `PROD_REPL.DASHBOARDS.GCM_RAMP_SONDER_DATA`   
+5. Snapshots for each of WPR datasets generated
    * `PROD_REPL.CDM_SNAPSHOTS.WPR_STR_DATA_SNAPSHOTS`
    * `PROD_REPL.CDM_SNAPSHOTS.WPR_AIRBNB_DATA_SNAPSHOTS`
    * `PROD_REPL.CDM_SNAPSHOTS.WPR_EXPECTED_METRICS_BUILDING_SNAPSHOTS`
+   * `PROD_REPL.CDM_SNAPSHOTS.GCM_RAMP_SONDER_DATA_SNAPSHOTS`
    
 
 ## Artifacts
