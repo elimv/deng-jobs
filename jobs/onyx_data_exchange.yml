@@ -22,19 +22,19 @@ dag:
     - task_name: push_pm_records
       command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }} {{ env.force }}"'
     - task_name: onyx_pm_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pr_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: audit_track_updates
       command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py {{ ds }}"'
     - task_name: onyx_snapshots
       command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py {{ ds }}"'
     - task_name: onyx_pa_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pp_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_gds_comm_load
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.fact_gds_booking_comm --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.fact_gds_booking_comm --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: dq_pm_unique_property_id
       task_type: great_expectations_task
       soft_fail: false
@@ -295,7 +295,7 @@ dag:
             max_value: 10
             mostly: 1
             result_format: COMPLETE
-    - task_name: dq_pr_pp_payment_record_number_match
+    - task_name: dq_pp_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
       execution_timeout: 5
@@ -843,12 +843,81 @@ dag:
             min_value: 1
             max_value: 2
             result_format: SUMMARY
+    - task_name: dq_pr_pa_payment_record_number_match
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/prod_repl
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        payment_record_number,
+        count(*) as pr_record_count
+        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        GROUP BY 1;
+      sql_stores:
+        pa_distinct_payment_record_number:
+          return_type: list
+          query: |
+            SELECT DISTINCT
+            payment_record_number
+            FROM {{ env.target }}.onyx.pa_agency_information
+            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+      expectations:
+        - expectation_type: expect_column_values_to_be_in_set
+          priority: {{ env.expectation_priority }}
+          kwargs:
+            column: payment_record_number
+            value_set:
+              $PARAMETER: pa_distinct_payment_record_number
+            mostly: 1
+            result_format: SUMMARY     
+    - task_name: dq_pr_pp_payment_record_number_match
+      task_type: great_expectations_task
+      soft_fail: false
+      execution_timeout: 5
+      connection_secret_key: prod/snowflake/prod_repl
+      additional_connection_args:
+        query:
+          schema: onyx
+          warehouse: data
+          role: data
+      custom_sql: |
+        SELECT
+        payment_record_number,
+        count(*) as pr_record_count
+        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
+        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        GROUP BY 1;
+      sql_stores:
+        pp_distinct_payment_record_number:
+          return_type: list
+          query: |
+            SELECT DISTINCT
+            payment_record_number
+            FROM {{ env.target }}.onyx.pp_payment_processing
+            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+      expectations:
+        - expectation_type: expect_column_values_to_be_in_set
+          priority: {{ env.expectation_priority }}
+          kwargs:
+            column: payment_record_number
+            value_set:
+              $PARAMETER: pp_distinct_payment_record_number
+            mostly: 1
+            result_format: SUMMARY                     
   execution_order:
     - onyx_pm_report >> dq_pm_unique_property_id >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> dq_pm_required_state_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> dq_pm_required_postal_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_unique_payment_record_number
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pp_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pr_pp_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_field_check
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_state_code
@@ -856,6 +925,7 @@ dag:
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_unique_payment_record_number
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_country_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_pr_payment_record_number_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pr_pa_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_required_field_check
     - dq_pr_pm_property_id_match >> push_pr_records
     - dq_pr_unique_payment_record_number >> push_pr_records
@@ -868,13 +938,15 @@ dag:
     - dq_pa_required_agency_postal_code >> push_pr_records
     - dq_pa_unique_payment_record_number >> push_pr_records
     - dq_pa_required_agency_country_code >> push_pr_records
-    - dq_pa_pr_payment_record_number_match >> push_pr_records
-    - dq_pr_pp_payment_record_number_match >> push_pr_records
+    - dq_pr_pa_payment_record_number_match >> push_pr_records
+    - dq_pp_pr_payment_record_number_match >> push_pr_records
     - dq_pr_pm_property_id_match >> onyx_gds_comm_load
     - dq_pr_unique_payment_record_number >> onyx_gds_comm_load
     - dq_pr_pp_payment_record_number_match >> onyx_gds_comm_load
+    - dq_pp_pr_payment_record_number_match >> onyx_gds_comm_load    
     - dq_pr_required_field_check >> onyx_gds_comm_load
     - dq_pa_pr_payment_record_number_match >> onyx_gds_comm_load
+    - dq_pr_pa_payment_record_number_match >> onyx_gds_comm_load    
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
