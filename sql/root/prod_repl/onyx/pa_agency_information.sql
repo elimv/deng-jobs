@@ -52,15 +52,15 @@ SELECT pa.record_type
   , COALESCE(
     {{ get_address_details('pa.agency_city', 'LPAD(SPLIT_PART(pa.agency_address,'"'-'"', 2), pa.city_length,'"''"')') }},
     '') AS agency_city
-  , COALESCE(
+  , TRIM(COALESCE(
     {{ get_address_details('pa.agency_state_code', 'SPLIT_PART(SPLIT_PART(pa.agency_address, '"'-'"', 2), '"' '"', -3)') }},
-    '') AS agency_state_code
-  , COALESCE(
+    '')) AS agency_state_code
+  , TRIM(COALESCE(
     {{ get_address_details('pa.agency_country_code', 'SPLIT_PART(pa.agency_address,'"'-'"', 3)') }},
-    '') AS agency_country_code
-  , COALESCE(
+    '')) AS agency_country_code
+  , TRIM(COALESCE(
     {{ get_address_details('pa.agency_postal_code', 'SPLIT_PART(SPLIT_PART(pa.agency_address, '"'-'"', 2), '"' '"', -2)') }},
-    '') AS agency_postal_code
+    '')) AS agency_postal_code
   , pa.agency_phone_number
   , pa.agency_payment_currency
   , pa.snapshot_date
