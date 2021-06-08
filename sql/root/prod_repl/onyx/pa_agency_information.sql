@@ -45,13 +45,13 @@ SELECT pa.record_type
   , pa.payment_record_number
   , pa.brand_code
   , pa.agency_name
-  , SUBSTR(SPLIT_PART(pa.agency_address, '-', 1), 1) AS agency_address_1
+  , TRIM(SUBSTR(SPLIT_PART(pa.agency_address, '-', 1), 1)) AS agency_address_1
   , '' AS agency_Address_2
   , '' AS agency_Address_3
   -- Calling this macro to check if the value is NULL or blank and use data from address column accorrdingly
-  , COALESCE(
+  , TRIM(COALESCE(
     {{ get_address_details('pa.agency_city', 'LPAD(SPLIT_PART(pa.agency_address,'"'-'"', 2), pa.city_length,'"''"')') }},
-    '') AS agency_city
+    '')) AS agency_city
   , TRIM(COALESCE(
     {{ get_address_details('pa.agency_state_code', 'SPLIT_PART(SPLIT_PART(pa.agency_address, '"'-'"', 2), '"' '"', -3)') }},
     '')) AS agency_state_code

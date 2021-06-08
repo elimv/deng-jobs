@@ -1,0 +1,24 @@
+dag:
+  dag_args:
+    dag_name: create_views_prod_repl
+    scheduler_interval: '0 1/4 * * *'
+    description: "Job to create view in different schema in PROD_REPL"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: create_backbone_views
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.backbone_public --target {{ env.target }} --vars '' schema_name: {{ env.backbone_schema_name }} ''  --profiles-dir .dbt"'
+  execution_order:
+    - create_backbone_views
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - BACKBONE_SCHEMA_NAME: {{ env.backbone_schema_name }}
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - S3_BUCKET: {{ env.s3_bucket }}

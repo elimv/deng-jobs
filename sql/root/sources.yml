@@ -637,3 +637,30 @@ sources:
       identifier: false
     tables:
       - name: rates  
+
+  - name: backbone_public
+    database: |
+      {%- if  target.name == "cdm_dev" -%} prod_repl_dev
+      {%- else -%} {{ target.name }}
+      {%- endif -%}
+    schema: backbone_public
+    loader: fivetran
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: fulfillment_items
+      - name: fulfillments
+      - name: orders
+      - name: order_associations
+      - name: vendors
+      - name: component_receivables
+      - name: receptions
+      - name: shipments
+      - name: balances
+      - name: locations
+      - name: location_hierarchies
+      - name: items
+      - name: item_hierarchies
+      - name: receivables

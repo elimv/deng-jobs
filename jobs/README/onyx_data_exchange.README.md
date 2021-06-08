@@ -41,7 +41,14 @@ We store a copy of each file we send Onyx in our datalake under `onyx/` suffixed
 ### SFTP
 
 - On Prod; we upload the files onto Onyx's SFTP
-- On Staging; we upload the files into our own S3 Backed SFTP.  The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  Credentials can be found under the secret `staging/sftp/onyx_*` on the prod data account `078794231609`
+- On Staging; We don't run the job in staging as per specific schedule. Staging job is set to send file to Onyx test location and can be run to send any test file to Onyx.
+
+We also take backup of the files in S3 bucket `sonder-datalake-prod`. The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  
+
+Onyx credentials for sftp can be found under the secret manager `staging/sftp/onyx_*` and `prod/sftp/onyx` on the prod data account 
+`078794231609` for staging and production respectively.
+
+Snowflake details used to generate the files can be found in `staging/snowflake/onyx` and `prod/snowflake/onyx` for staging and production respectively.
 
 ## Idempotency
 
@@ -49,9 +56,14 @@ This job currently uses airflow execution date to run. Same date is used in dbt 
 
 - This job is not idempotent.
 - Rerunning the job with the same airflow execution date will replace the files in Onyx's SFTP and in S3
+- As part of this job we are taking backup of the file in S3 bucket: sonder-datalake-prod folder: /incoming. If we run the job with same date 	after file was sent then job will fail in push-pr/pm-record step. If we want to resend the files then we need to rename/delete the file 
+  from this backup folder.
 - Snapshots task checks for the snapshot date and delete exiting records in case it is already present with same day to avoid any duplication.
 - Rerunning with same date will not mess up snapshot data.
-- Audit table loads are designed to handle upsert condition and it only checks for specific column changes. Rerunning should also not impact this.
+- Audit table loads are designed to handle upsert condition and it only checks for specific column changes. Rerunning should also not 
+  impact this.
+- catchup is set to false so that it doesn't create DAG for any missing runs from past. 
+- Running with different date after one successful load but file sent failure will cause missing data in the file, since files are getting generated based on snapshot date.
 
 ## SLA times
 
