@@ -64,3 +64,14 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   last_updated_datetime DATETIME
 )
 """
+
+
+CREATE_OVERVIEW_METRICS_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
+(
+  deal_id NUMBER(38, 0),
+  
+  extracted_datetime DATETIME,
+  last_updated_datetime DATETIME
+)
+"""
