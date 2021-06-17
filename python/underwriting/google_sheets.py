@@ -8,7 +8,8 @@ import pygsheets
 from dengbase.logger import logger
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from typing import NamedTuple
+from typing import List, NamedTuple
+from urllib.parse import urlparse
 
 REQUIRED_SCOPES = [
     "https://www.googleapis.com/auth/drive",
@@ -40,30 +41,49 @@ class GoogleSheets:
     def read_sheet_as_dataframe(
         self, spreadsheet_url: str, worksheet_tab_name: str
     ) -> GoogleSheetsData:
-        logger.info(
-            f"Reading Google Sheet (URL={spreadsheet_url}, worksheet_tab_name={worksheet_tab_name}"
-        )
+        cells = self.read_all_cells_from_spreadsheet_worksheet(spreadsheet_url, worksheet_tab_name)
+        df = self.convert_cells_to_dataframe(cells)
+
+        last_updated_datetime_utc = self.get_last_updated_datetime(spreadsheet_url)
+
+        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime_utc)
+
+    def get_last_updated_datetime(self, spreadsheet_url: str):
+        sheet_id = _get_spreadsheet_id_from_url(spreadsheet_url)
+        last_updated_datetime = self.get_updated_datetime(sheet_id)
+        last_updated_datetime.astimezone(datetime.timezone.utc)
+        last_updated_datetime_utc = last_updated_datetime.replace(tzinfo=None)
+        return last_updated_datetime_utc
+
+    def read_all_cells_from_spreadsheet_worksheet(
+        self, spreadsheet_url: str, worksheet_tab_name: str
+    ):
+        sheet = self._read_spreadsheet(spreadsheet_url)
+        worksheet = self._read_worksheet(sheet, worksheet_tab_name=worksheet_tab_name)
+        cells = self._read_all_cells(worksheet)
+        return cells
+
+    def _read_spreadsheet(self, spreadsheet_url: str) -> pygsheets.Spreadsheet:
+        logger.info(f"Reading Google Sheet (URL={spreadsheet_url})")
         try:
             sheet = self.client.open_by_url(spreadsheet_url)
+        except googleapiclient.errors.HttpError:
+            logger.warning(f"Could not access Google sheet ({spreadsheet_url})")
+            raise GoogleSheetsError(f"Could not access Google sheet ({spreadsheet_url})")
+        return sheet
+
+    @staticmethod
+    def _read_worksheet(
+        sheet: pygsheets.Spreadsheet, worksheet_tab_name: str
+    ) -> pygsheets.Worksheet:
+        logger.info(f"Reading worksheet (worksheet_tab_name={worksheet_tab_name})")
+
+        try:
             worksheet = sheet.worksheet_by_title(worksheet_tab_name)
         except pygsheets.exceptions.WorksheetNotFound:
             logger.warning(f"Could not find worksheet called '{worksheet_tab_name}'!")
             raise GoogleSheetsError(f"Could not find worksheet called '{worksheet_tab_name}'!")
-        except googleapiclient.errors.HttpError:
-            logger.warning(f"Could not access Google sheet ({spreadsheet_url})")
-            raise GoogleSheetsError(f"Could not access Google sheet ({spreadsheet_url})")
-
-        # We must set numerize=False because the Google Sheets API already returns unformatted
-        # values (i.e. numbers) instead of formatted strings and if we re-numerize, pygsheets
-        # will inadvertently convert floats to integers!
-        df = worksheet.get_as_df(
-            value_render=pygsheets.ValueRenderOption["UNFORMATTED_VALUE"], numerize=False
-        )
-        last_updated_datetime = self.get_updated_datetime(sheet.id)
-        last_updated_datetime.astimezone(datetime.timezone.utc)
-        last_updated_datetime_utc = last_updated_datetime.replace(tzinfo=None)
-
-        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime_utc)
+        return worksheet
 
     @staticmethod
     def _create_credentials(service_account_env_var: str) -> service_account.Credentials:
@@ -80,6 +100,43 @@ class GoogleSheets:
         response = api_request.execute()
         last_updated_datetime = dateutil.parser.parse(response["modifiedTime"])
         return last_updated_datetime
+
+    @staticmethod
+    def _read_all_cells(worksheet: pygsheets.Worksheet):
+        cells = worksheet.get_all_values(returnas="cell")
+        return cells
+
+    @staticmethod
+    def convert_cells_to_dataframe(
+        cells: List[List[pygsheets.Cell]], use_hyperlink_urls: bool = True
+    ) -> pd.DataFrame:
+        """Return a dataframe consisting of the unformatted values from the cells
+
+        :param cells: A matrix (list of lists) of pygsheet Cell objects
+        :param use_hyperlink_urls: If True, the value of cells containing a hyperlink will be
+            the URL. If False, the value will be the link text.
+        :return: A pandas DataFrame
+        """
+        data = []
+        for row in cells:
+            row_data = []
+            for cell in row:
+                if use_hyperlink_urls:
+                    value = cell.hyperlink or cell.value_unformatted
+                else:
+                    value = cell.value_unformatted
+                row_data.append(value)
+            data.append(row_data)
+
+        columns = data.pop(0)
+        df = pd.DataFrame(columns=columns, data=data)
+        return df
+
+
+def _get_spreadsheet_id_from_url(spreadsheet_url: str):
+    parsed = urlparse(spreadsheet_url)
+    path_parts = parsed.path.split("/")
+    return path_parts[2]
 
 
 def serial_number_format_to_datetime(day_offsets: pd.Series) -> pd.Series:

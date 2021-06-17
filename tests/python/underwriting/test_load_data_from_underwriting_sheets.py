@@ -1,17 +1,18 @@
 import botocore.exceptions
 import datetime
+import gzip
 import json
 import pandas as pd
 import pathlib
+import pygsheets
 import pytest
 import re
 from click.testing import CliRunner
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, Union
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import google_sheets
 from python.underwriting import load_data_from_underwriting_sheets as load_cashflows
-from python.underwriting.google_sheets import GoogleSheetsData
 from python.underwriting.underwriting_data_types.monthly_cashflows import (
     SQUARE_METRES_TO_SQUARE_FEET,
     MonthlyCashflows,
@@ -23,26 +24,45 @@ RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 @pytest.fixture
 def mock_google_sheets(mocker, monkeypatch):
     monkeypatch.setenv("UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT", "credentials JSON string")
-    responses: Dict[Tuple[str, str], Tuple[pd.DataFrame, datetime.datetime]] = {}
+    registered_worksheet_data: Dict[Tuple[str, str], List[List[Dict[str, Any]]]] = {}
+    registered_spreadsheet_update_datetimes: Dict[str, datetime.datetime] = {}
 
     def register(
         *,
         spreadsheet_url: str,
         worksheet_tab_name: str,
-        data: List[List[Any]],
+        data: List[List[Dict[str, Any]]],
         last_updated_datetime: datetime.datetime,
     ):
-        responses[(spreadsheet_url, worksheet_tab_name)] = (data, last_updated_datetime)
+        registered_worksheet_data[(spreadsheet_url, worksheet_tab_name)] = data
+        registered_spreadsheet_update_datetimes[spreadsheet_url] = last_updated_datetime
 
-    def mocked_read_sheet_as_dataframe(self, spreadsheet_url: str, worksheet_tab_name: str):
-        table, last_updated_datetime = responses[(spreadsheet_url, worksheet_tab_name)]
-        columns = table[0]
-        data = table[1:]
-        df = pd.DataFrame(data=data, columns=columns)
-        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime)
+    def mocked_read_all_cells_from_spreadsheet_worksheet(
+        self, spreadsheet_url: str, worksheet_tab_name: str
+    ):
+        data = registered_worksheet_data[spreadsheet_url, worksheet_tab_name]
+        cells = []
+        for row_number, row_data in enumerate(data, 1):
+            row_cells = []
+            for column_number, cell_data in enumerate(row_data, 1):
+                cell = pygsheets.Cell((row_number, column_number), cell_data=cell_data)
+                row_cells.append(cell)
+            cells.append(row_cells)
+        return cells
+
+    def mocked_get_last_updated_datetime(self, spreadsheet_url: str):
+        last_updated_datetime = registered_spreadsheet_update_datetimes[spreadsheet_url]
+        return last_updated_datetime
 
     mocker.patch.object(
-        google_sheets.GoogleSheets, "read_sheet_as_dataframe", mocked_read_sheet_as_dataframe
+        google_sheets.GoogleSheets,
+        "get_last_updated_datetime",
+        mocked_get_last_updated_datetime,
+    )
+    mocker.patch.object(
+        google_sheets.GoogleSheets,
+        "read_all_cells_from_spreadsheet_worksheet",
+        mocked_read_all_cells_from_spreadsheet_worksheet,
     )
     mocker.patch.object(google_sheets.GoogleSheets, "__init__", return_value=None)
 
@@ -55,10 +75,10 @@ def mock_google_sheets(mocker, monkeypatch):
 
 @pytest.fixture
 def raw_monthly_cashflows_by_floorplan_data():
-    cashflows_json = (
-        RESOURCES_DIRECTORY / "raw_monthly_cashflows_by_floorplan_from_google_sheets.json"
+    cashflows_json_gzipped = (
+        RESOURCES_DIRECTORY / "raw_monthly_cashflows_by_floorplan_from_google_sheets.json.gz"
     )
-    with open(cashflows_json, "r") as ff:
+    with gzip.open(cashflows_json_gzipped, "r") as ff:
         data = json.load(ff)
     return data
 
@@ -68,10 +88,13 @@ def raw_monthly_cashflows_by_floorplan_data_with_quantity_zero(
     raw_monthly_cashflows_by_floorplan_data,
 ):
     data = raw_monthly_cashflows_by_floorplan_data
-    quantity_index = data[0].index("Quantity")
+    quantity_index = _get_cell_index(data[0], key="Quantity")
+    floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
-        if row[0] == 2:  # Floorplan 2
-            row[quantity_index] = 0
+        floorplan_cell = row[floorplan_index]
+        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
+            quantity_cell = row[quantity_index]
+            _set_cell_value(quantity_cell, value=0)
     return data
 
 
@@ -80,20 +103,26 @@ def raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar(
     raw_monthly_cashflows_by_floorplan_data,
 ):
     data = raw_monthly_cashflows_by_floorplan_data
-    quantity_index = data[0].index("Stabilized 2019 RevPAR (static)")
+    static_revpar_index = _get_cell_index(data[0], "Stabilized 2019 RevPAR (static)")
+    floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
-        if row[0] == 2:  # Floorplan 2
-            row[quantity_index] = ""
+        floorplan_cell = row[floorplan_index]
+        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
+            cell = row[static_revpar_index]
+            _set_cell_value(cell, value="")
     return data
 
 
 @pytest.fixture
 def raw_monthly_cashflows_by_floorplan_data_with_errors(raw_monthly_cashflows_by_floorplan_data):
     data = raw_monthly_cashflows_by_floorplan_data
-    checkout_index = data[0].index("Total Checkouts")
+    checkout_index = _get_cell_index(data[0], "Total Checkouts")
+    floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for index, row in enumerate(data[1:]):
-        if row[0] == 2:  # FLoorplan 2
-            row[checkout_index] = f"#N/A index: {index}"
+        floorplan_cell = row[floorplan_index]
+        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
+            cell = row[checkout_index]
+            _set_cell_value(cell, f"#N/A index: {index}")
     return data
 
 
@@ -136,6 +165,23 @@ def deals_with_previous_extraction(
     return deals
 
 
+def _get_cell_index(cells: List[Dict[str, Any]], key: str):
+    values = [cell["formattedValue"].strip() for cell in cells]
+    return values.index(key)
+
+
+def _set_cell_value(cell: Dict[str, Any], value: Union[int, float, str]):
+    if isinstance(value, str):
+        value_type = "stringValue"
+    elif isinstance(value, (int, float)):
+        value_type = "numberValue"
+    else:
+        raise NotImplementedError(f"Value type is not recognized: {type(value)}!")
+    cell["effectiveValue"] = {value_type: value}
+    cell["formattedValue"] = value
+    cell["userEnteredValue"] = {value_type: value}
+
+
 def test_end_to_end(
     s3_connection,
     mocked_sonder_snowflake,
@@ -172,7 +218,9 @@ def test_end_to_end(
     )
 
     runner = CliRunner()
-    result = runner.invoke(load_cashflows.main, ["--underwriting-data", "Monthly Cashflows"])
+    result = runner.invoke(
+        load_cashflows.main, ["--underwriting-data", "Monthly Cashflows"], catch_exceptions=False
+    )
 
     assert result.exit_code == 0
 
@@ -344,9 +392,10 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
     spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
     cashflow_data = raw_monthly_cashflows_by_floorplan_data
 
-    area_index = cashflow_data[0].index("Sqft")
-    for record in cashflow_data[1:]:
-        record[area_index] = ""
+    area_index = _get_cell_index(cashflow_data[0], key="Sqft")
+    for row in cashflow_data[1:]:
+        cell = row[area_index]
+        _set_cell_value(cell, "")
 
     mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
@@ -372,10 +421,11 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
     spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
     cashflow_data = raw_monthly_cashflows_by_floorplan_data
 
-    area_index = cashflow_data[0].index("Sqft")
-    cashflow_data[0][area_index] = "Sqm"
-    for record in cashflow_data[1:]:
-        record[area_index] = ""
+    area_index = _get_cell_index(cashflow_data[0], key="Sqft")
+    _set_cell_value(cashflow_data[0][area_index], value="Sqm")
+    for row in cashflow_data[1:]:
+        cell = row[area_index]
+        _set_cell_value(cell, "")
 
     mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
@@ -403,10 +453,11 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
     spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
     cashflow_data = raw_monthly_cashflows_by_floorplan_data
 
-    area_index = cashflow_data[0].index("Sqft")
-    cashflow_data[0][area_index] = "Sqm"
-    for record in cashflow_data[1:]:
-        record[area_index] = 1.0
+    area_index = _get_cell_index(cashflow_data[0], key="Sqft")
+    _set_cell_value(cashflow_data[0][area_index], value="Sqm")
+    for row in cashflow_data[1:]:
+        cell = row[area_index]
+        _set_cell_value(cell, 1.0)
 
     mock_google_sheets.register(
         spreadsheet_url=spreadsheet_url,
