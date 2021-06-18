@@ -41,13 +41,14 @@ def mock_google_sheets(mocker, monkeypatch):
         self, spreadsheet_url: str, worksheet_tab_name: str
     ):
         data = registered_worksheet_data[spreadsheet_url, worksheet_tab_name]
-        cells = []
+        pygsheets_cells = []
         for row_number, row_data in enumerate(data, 1):
             row_cells = []
             for column_number, cell_data in enumerate(row_data, 1):
                 cell = pygsheets.Cell((row_number, column_number), cell_data=cell_data)
                 row_cells.append(cell)
-            cells.append(row_cells)
+            pygsheets_cells.append(row_cells)
+        cells = self._convert_cells(pygsheets_cells)
         return cells
 
     def mocked_get_last_updated_datetime(self, spreadsheet_url: str):

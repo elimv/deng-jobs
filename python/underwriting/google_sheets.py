@@ -1,3 +1,5 @@
+import dataclasses
+
 import datetime
 import dateutil.parser
 import googleapiclient.errors
@@ -8,7 +10,7 @@ import pygsheets
 from dengbase.logger import logger
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from typing import List, NamedTuple
+from typing import List, NamedTuple, Optional, Union
 from urllib.parse import urlparse
 
 REQUIRED_SCOPES = [
@@ -24,6 +26,37 @@ class GoogleSheetsData(NamedTuple):
 
 class GoogleSheetsError(Exception):
     pass
+
+
+@dataclasses.dataclass
+class Cell:
+    value: Union[str, bool, int, float]
+    formatted_value: str
+    link: Optional[str]
+
+    @property
+    def is_hyperlink(self) -> bool:
+        return self.link is not None
+
+    def update(
+        self,
+        value: Union[str, bool, int, float],
+        formatted_value: Optional[str] = None,
+        link: Optional[str] = None,
+    ):
+        self.value = value
+        if formatted_value is None:
+            formatted_value = str(value)
+        self.formatted_value = formatted_value
+        self.link = link
+
+    @classmethod
+    def from_pygsheets_cell(cls, pygsheet_cell: pygsheets.Cell) -> "Cell":
+        return cls(
+            value=pygsheet_cell.value_unformatted,
+            formatted_value=pygsheet_cell.value,
+            link=pygsheet_cell.hyperlink,
+        )
 
 
 class GoogleSheets:
@@ -57,7 +90,7 @@ class GoogleSheets:
 
     def read_all_cells_from_spreadsheet_worksheet(
         self, spreadsheet_url: str, worksheet_tab_name: str
-    ):
+    ) -> List[List[Cell]]:
         sheet = self._read_spreadsheet(spreadsheet_url)
         worksheet = self._read_worksheet(sheet, worksheet_tab_name=worksheet_tab_name)
         cells = self._read_all_cells(worksheet)
@@ -101,14 +134,25 @@ class GoogleSheets:
         last_updated_datetime = dateutil.parser.parse(response["modifiedTime"])
         return last_updated_datetime
 
-    @staticmethod
-    def _read_all_cells(worksheet: pygsheets.Worksheet):
-        cells = worksheet.get_all_values(returnas="cell")
+    def _read_all_cells(self, worksheet: pygsheets.Worksheet) -> List[List[Cell]]:
+        pygsheets_cells = worksheet.get_all_values(returnas="cell")
+        cells = self._convert_cells(pygsheets_cells)
         return cells
 
     @staticmethod
+    def _convert_cells(pygsheets_cells: List[List[pygsheets.Cell]]) -> List[List[Cell]]:
+        output = []
+        for row in pygsheets_cells:
+            output_row = []
+            for pygsheet_cell in row:
+                cell = Cell.from_pygsheets_cell(pygsheet_cell)
+                output_row.append(cell)
+            output.append(output_row)
+        return output
+
+    @staticmethod
     def convert_cells_to_dataframe(
-        cells: List[List[pygsheets.Cell]], use_hyperlink_urls: bool = True
+        cells: List[List[Cell]], use_hyperlink_urls: bool = True
     ) -> pd.DataFrame:
         """Return a dataframe consisting of the unformatted values from the cells
 
@@ -122,9 +166,9 @@ class GoogleSheets:
             row_data = []
             for cell in row:
                 if use_hyperlink_urls:
-                    value = cell.hyperlink or cell.value_unformatted
+                    value = cell.link or cell.value
                 else:
-                    value = cell.value_unformatted
+                    value = cell.value
                 row_data.append(value)
             data.append(row_data)
 
