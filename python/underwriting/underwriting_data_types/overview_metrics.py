@@ -1,7 +1,7 @@
 import pandas as pd
+from typing import List
 
-from python.underwriting import queries
-from python.underwriting.google_sheets import serial_number_format_to_datetime
+from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import register
 
@@ -13,8 +13,8 @@ class OverviewMetrics(BaseUnderwritingData):
     file_name_stem = "overview_metrics"
     snowflake_table_name = "UNDERWRITING_MODEL_OVERVIEW_METRICS"
 
-    @staticmethod
-    def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    @classmethod
+    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
         pass
 
     @staticmethod

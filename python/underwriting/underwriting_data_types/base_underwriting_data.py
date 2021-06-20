@@ -1,10 +1,10 @@
 import abc
 import pandas as pd
 from datetime import datetime
-from typing import Type, TypeVar
+from typing import List, Type, TypeVar
 
 from python.underwriting.errors import UnderwritingSheetIsMissingTab
-from python.underwriting.google_sheets import GoogleSheets, GoogleSheetsError
+from python.underwriting.google_sheets import Cell, GoogleSheets, GoogleSheetsError
 
 T = TypeVar("T", bound="BaseUnderwritingData")
 
@@ -29,19 +29,22 @@ class BaseUnderwritingData(abc.ABC):
         cls: Type[T], deal_id: int, url: str, google_sheets_reader: GoogleSheets
     ) -> T:
         try:
-            sheet_data = google_sheets_reader.read_sheet_as_dataframe(
+            cells = google_sheets_reader.read_all_cells_from_spreadsheet_worksheet(
                 spreadsheet_url=url, worksheet_tab_name=cls.data_tab_name
             )
         except GoogleSheetsError as exc:
             raise UnderwritingSheetIsMissingTab(
                 f"Could not read data from spreadsheet ({url})", tab_name=cls.data_tab_name
             ) from exc
+        last_updated_datetime_utc = google_sheets_reader.get_last_updated_datetime(url)
 
-        data = cls._clean_google_sheets_dataframe(sheet_data.dataframe)
+        clean_cells = cls._clean_cells(cells)
+        df = google_sheets_reader.convert_cells_to_dataframe(clean_cells)
+
         return cls(
             deal_id=deal_id,
-            data=data,
-            last_updated_datetime=sheet_data.last_updated_datetime_utc,
+            data=df,
+            last_updated_datetime=last_updated_datetime_utc,
         )
 
     def to_csv(self) -> str:
@@ -71,7 +74,7 @@ class BaseUnderwritingData(abc.ABC):
     def _standardize_data(data: pd.DataFrame) -> pd.DataFrame:
         pass
 
-    @staticmethod
+    @classmethod
     @abc.abstractmethod
-    def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
         pass

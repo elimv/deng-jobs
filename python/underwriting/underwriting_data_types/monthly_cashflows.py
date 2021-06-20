@@ -1,7 +1,9 @@
+import copy
 import pandas as pd
+from typing import List
 
 from python.underwriting import queries
-from python.underwriting.google_sheets import serial_number_format_to_datetime
+from python.underwriting.google_sheets import Cell, serial_number_format_to_datetime
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import register
 
@@ -19,6 +21,8 @@ GOOGLE_SHEET_COLUMN_DTYPES = {
     "Total Checkouts": "float",
 }
 
+COLUMN_NAME_MAPPING = {"Month #": "Month Number", "Quantity Live": "Quantity"}
+
 
 @register("Monthly Cashflows")
 class MonthlyCashflows(BaseUnderwritingData):
@@ -28,36 +32,67 @@ class MonthlyCashflows(BaseUnderwritingData):
     snowflake_table_name = "FORECASTED_MONTHLY_CASHFLOWS_BY_FLOORPLAN"
     create_table_sql = queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL
 
+    @classmethod
+    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
+        clean_cells = copy.deepcopy(cells)
+        header_row = clean_cells[0]
+        cls._clean_column_names_in_header(header_row)
+        cls._drop_bad_rows(clean_cells)
+        cls._convert_date_column_to_datetime(clean_cells)
+        cls._strip_values_with_errors(clean_cells)
+        return clean_cells
+
     @staticmethod
-    def _clean_google_sheets_dataframe(df: pd.DataFrame) -> pd.DataFrame:
-        cleaned_df = df.copy(deep=True)
+    def _clean_column_names_in_header(header_row: List[Cell]) -> None:
+        for cell in header_row:
+            if not isinstance(cell.value, str):
+                raise ValueError("Cell values in the header row must be strings!")
+            value = cell.value.strip().replace("\n", " ")
+            column_name = COLUMN_NAME_MAPPING.get(value, value)
+            cell.update(value=column_name)
 
-        clean_column_name_mapping = {
-            col: col.strip().replace("\n", " ") for col in cleaned_df.columns
-        }
-        clean_column_name_mapping["Month #"] = "Month Number"
-        clean_column_name_mapping["Quantity Live"] = "Quantity"
-        cleaned_df.rename(columns=clean_column_name_mapping, inplace=True)
+    @staticmethod
+    def _drop_bad_rows(cells: List[List[Cell]]) -> None:
+        column_names = [cell.value for cell in cells[0]]
 
-        cleaned_df.drop(cleaned_df[cleaned_df["Date"] == "NULL"].index, inplace=True)
-        cleaned_df.drop(
-            cleaned_df[cleaned_df["Stabilized 2019 RevPAR (static)"] == ""].index, inplace=True
-        )
-        cleaned_df.drop(cleaned_df[cleaned_df["Quantity"] == 0].index, inplace=True)
-        cleaned_df.dropna(axis="index", subset=["Date"], inplace=True)
+        to_remove = []
+        for index, row in enumerate(cells[1:], 1):
+            row = cells[index]
+            if row[column_names.index("Date")] == "NULL":
+                to_remove.append(index)
+            elif row[column_names.index("Stabilized 2019 RevPAR (static)")] == "":
+                to_remove.append(index)
+            elif row[column_names.index("Quantity")] == 0:
+                to_remove.append(index)
+            elif row[column_names.index("Date")] is None:
+                to_remove.append(index)
 
-        for column_name in cleaned_df.columns:
-            try:
-                has_error_message = cleaned_df[column_name].str.startswith("#N/A").fillna(False)
-                cleaned_df.loc[has_error_message, column_name] = pd.NA
-            except AttributeError:
-                pass
-            dtype = GOOGLE_SHEET_COLUMN_DTYPES.get(column_name)
-            if dtype is not None:
-                cleaned_df[column_name] = cleaned_df[column_name].astype(dtype, errors="ignore")
+        for index in reversed(sorted(to_remove)):
+            cells.pop(index)
 
-        cleaned_df["Date"] = serial_number_format_to_datetime(cleaned_df["Date"])
-        return cleaned_df
+    @staticmethod
+    def _convert_date_column_to_datetime(cells: List[List[Cell]]) -> None:
+        column_names = [cell.value for cell in cells[0]]
+        date_index = column_names.index("Date")
+
+        for row in cells[1:]:
+            cell = row[date_index]
+            if not isinstance(cell.value, (int, float)):
+                raise ValueError(
+                    "Date column value must be numerical (int or float) "
+                    "to be converted to datetime!"
+                )
+            datetime = serial_number_format_to_datetime(cell.value)
+            cell.update(value=datetime)
+
+    @staticmethod
+    def _strip_values_with_errors(cells: List[List[Cell]]) -> None:
+        column_names = [cell.value for cell in cells[0]]
+
+        for row in cells[1:]:
+            for column_name, cell in zip(column_names, row):
+                if isinstance(cell.value, str) and cell.value.startswith("#N/A"):
+                    cell.update(value=None)
 
     @staticmethod
     def _standardize_data(data: pd.DataFrame) -> pd.DataFrame:

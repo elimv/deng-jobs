@@ -30,8 +30,8 @@ class GoogleSheetsError(Exception):
 
 @dataclasses.dataclass
 class Cell:
-    value: Union[str, bool, int, float]
-    formatted_value: str
+    value: Optional[Union[str, bool, int, float, datetime.datetime]]
+    formatted_value: Optional[str]
     link: Optional[str]
 
     @property
@@ -40,13 +40,13 @@ class Cell:
 
     def update(
         self,
-        value: Union[str, bool, int, float],
+        value: Optional[Union[str, bool, int, float, datetime.datetime]],
         formatted_value: Optional[str] = None,
         link: Optional[str] = None,
     ):
         self.value = value
         if formatted_value is None:
-            formatted_value = str(value)
+            formatted_value = str(value) if value is not None else None
         self.formatted_value = formatted_value
         self.link = link
 
@@ -183,15 +183,15 @@ def _get_spreadsheet_id_from_url(spreadsheet_url: str):
     return path_parts[2]
 
 
-def serial_number_format_to_datetime(day_offsets: pd.Series) -> pd.Series:
+def serial_number_format_to_datetime(day_offset: float) -> datetime.datetime:
     """The "serial number" format is the number of days since December 30, 1899.
     Convert a series of floats in "serial number" format to datetime objects.
 
     See https://developers.google.com/sheets/api/reference/rest/v4/DateTimeRenderOption
 
-    :param day_offsets: A series of floats representing the fractional number of days
+    :param day_offset: A floating point number representing the fractional number of days
         since December 30, 1988
-    :return: A series of datetimes corresponding to the input day offsets in
-        serial number format
+    :return: A datetime corresponding to the input day offsets in serial number format
     """
-    return pd.to_timedelta(day_offsets, unit="days") + pd.to_datetime("1899-12-30")
+    reference_datetime = datetime.datetime(1899, 12, 30)
+    return datetime.timedelta(days=day_offset) + reference_datetime
