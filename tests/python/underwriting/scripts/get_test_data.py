@@ -66,7 +66,7 @@ def main(url: str, sheet_name: str, output_file: str):
             }
 
             row_json.append(cell_json)
-        sheet_json.append(row_json)
+        sheet_json.append(row_json[:3])
 
     with open(output_file, "w") as ff:
         json.dump(sheet_json, ff, indent=True, sort_keys=True)

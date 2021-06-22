@@ -4,74 +4,19 @@ import gzip
 import json
 import pandas as pd
 import pathlib
-import pygsheets
 import pytest
 import re
 from click.testing import CliRunner
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Dict, List, Union
 
 import python.underwriting.queries as underwriting_queries
-from python.underwriting import google_sheets
-from python.underwriting import load_data_from_underwriting_sheets as load_cashflows
+from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
 from python.underwriting.underwriting_data_types.monthly_cashflows import (
     SQUARE_METRES_TO_SQUARE_FEET,
     MonthlyCashflows,
 )
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
-
-
-@pytest.fixture
-def mock_google_sheets(mocker, monkeypatch):
-    monkeypatch.setenv("UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT", "credentials JSON string")
-    registered_worksheet_data: Dict[Tuple[str, str], List[List[Dict[str, Any]]]] = {}
-    registered_spreadsheet_update_datetimes: Dict[str, datetime.datetime] = {}
-
-    def register(
-        *,
-        spreadsheet_url: str,
-        worksheet_tab_name: str,
-        data: List[List[Dict[str, Any]]],
-        last_updated_datetime: datetime.datetime,
-    ):
-        registered_worksheet_data[(spreadsheet_url, worksheet_tab_name)] = data
-        registered_spreadsheet_update_datetimes[spreadsheet_url] = last_updated_datetime
-
-    def mocked_read_all_cells_from_spreadsheet_worksheet(
-        self, spreadsheet_url: str, worksheet_tab_name: str
-    ):
-        data = registered_worksheet_data[spreadsheet_url, worksheet_tab_name]
-        pygsheets_cells = []
-        for row_number, row_data in enumerate(data, 1):
-            row_cells = []
-            for column_number, cell_data in enumerate(row_data, 1):
-                cell = pygsheets.Cell((row_number, column_number), cell_data=cell_data)
-                row_cells.append(cell)
-            pygsheets_cells.append(row_cells)
-        cells = self._convert_cells(pygsheets_cells)
-        return cells
-
-    def mocked_get_last_updated_datetime(self, spreadsheet_url: str):
-        last_updated_datetime = registered_spreadsheet_update_datetimes[spreadsheet_url]
-        return last_updated_datetime
-
-    mocker.patch.object(
-        google_sheets.GoogleSheets,
-        "get_last_updated_datetime",
-        mocked_get_last_updated_datetime,
-    )
-    mocker.patch.object(
-        google_sheets.GoogleSheets,
-        "read_all_cells_from_spreadsheet_worksheet",
-        mocked_read_all_cells_from_spreadsheet_worksheet,
-    )
-    mocker.patch.object(google_sheets.GoogleSheets, "__init__", return_value=None)
-
-    google_sheets_reader = google_sheets.GoogleSheets(
-        service_account_env_var_name="UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"
-    )
-    google_sheets_reader.register = register
-    return google_sheets_reader
 
 
 @pytest.fixture
@@ -139,8 +84,8 @@ def prepared_monthly_cashflow_by_floorplan():
 
 
 @pytest.fixture
-def deals_with_no_previous_extraction():
-    deals_csv = RESOURCES_DIRECTORY / "deals.csv"
+def deals_with_no_previous_cashflows_extraction():
+    deals_csv = RESOURCES_DIRECTORY / "cashflows_deals.csv"
     df = pd.read_csv(deals_csv)
     df["MOST_RECENT_SHEET_EXTRACTION_DATETIME"] = None
     df["MOST_RECENT_SHEET_UPDATED_DATETIME"] = None
@@ -155,9 +100,9 @@ def previous_extracted_sheet_updated_datetime():
 
 @pytest.fixture
 def deals_with_previous_extraction(
-    deals_with_no_previous_extraction, previous_extracted_sheet_updated_datetime
+    deals_with_no_previous_cashflows_extraction, previous_extracted_sheet_updated_datetime
 ):
-    deals = deals_with_no_previous_extraction
+    deals = deals_with_no_previous_cashflows_extraction
 
     extracted_datetime = previous_extracted_sheet_updated_datetime + datetime.timedelta(days=1)
 
@@ -189,7 +134,7 @@ def test_end_to_end(
     mock_google_sheets,
     mocker,
     freezer,
-    deals_with_no_previous_extraction,
+    deals_with_no_previous_cashflows_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_monthly_cashflows_by_floorplan_data,
     prepared_monthly_cashflow_by_floorplan,
@@ -202,7 +147,7 @@ def test_end_to_end(
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
         query=underwriting_queries.UNDERWRITING_DEALS_SQL,
-        dataframe=deals_with_no_previous_extraction,
+        dataframe=deals_with_no_previous_cashflows_extraction,
         params=(
             f"{test_iadb_database_name}.IA_FORECASTING.FORECASTED_MONTHLY_CASHFLOWS_BY_FLOORPLAN",
         ),
@@ -220,7 +165,9 @@ def test_end_to_end(
 
     runner = CliRunner()
     result = runner.invoke(
-        load_cashflows.main, ["--underwriting-data", "Monthly Cashflows"], catch_exceptions=False
+        load_underwriting_data.main,
+        ["--underwriting-data", "Monthly Cashflows"],
+        catch_exceptions=False,
     )
 
     assert result.exit_code == 0
@@ -294,7 +241,9 @@ def test_end_to_end_with_outdated_previous_extraction(
     )
 
     runner = CliRunner()
-    result = runner.invoke(load_cashflows.main, ["--underwriting-data", "Monthly Cashflows"])
+    result = runner.invoke(
+        load_underwriting_data.main, ["--underwriting-data", "Monthly Cashflows"]
+    )
 
     assert result.exit_code == 0
 
@@ -360,7 +309,9 @@ def test_end_to_end_with_up_to_date_previous_extraction(
     )
 
     runner = CliRunner()
-    result = runner.invoke(load_cashflows.main, ["--underwriting-data", "Monthly Cashflows"])
+    result = runner.invoke(
+        load_underwriting_data.main, ["--underwriting-data", "Monthly Cashflows"]
+    )
 
     assert result.exit_code == 0
 

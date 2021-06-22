@@ -52,10 +52,15 @@ class Cell:
 
     @classmethod
     def from_pygsheets_cell(cls, pygsheet_cell: pygsheets.Cell) -> "Cell":
+        if pygsheet_cell.text_format is not None:
+            url = pygsheet_cell.text_format.get("link", {}).get("uri")
+        else:
+            url = None
+
         return cls(
             value=pygsheet_cell.value_unformatted,
             formatted_value=pygsheet_cell.value,
-            link=pygsheet_cell.hyperlink,
+            link=url,
         )
 
 
