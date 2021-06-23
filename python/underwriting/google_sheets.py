@@ -28,7 +28,9 @@ class GoogleSheetsError(Exception):
 class GoogleSheets:
     def __init__(self, service_account_env_var_name: str):
         self.client = pygsheets.authorize(
-            service_account_env_var=service_account_env_var_name, scopes=REQUIRED_SCOPES
+            service_account_env_var=service_account_env_var_name,
+            scopes=REQUIRED_SCOPES,
+            seconds_per_quota=60,
         )
         self._credentials = self._create_credentials(
             service_account_env_var=service_account_env_var_name

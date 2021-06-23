@@ -40,8 +40,8 @@ group by 1
     u.building_ref, 
     coalesce(ba.building_ad_name, fa.building_ad_name) as ad_name, 
     concat(u.STREET_ADDRESS, ', ', u.city, ', ', u.country_name, ', ', u.postal_code) AS bldg_address, 
-    coalesce(sum(case when approx_dead_date > CURRENT_DATE AND u.bookable_at <= CURRENT_DATE then 1 end ),0) AS live_units, 
-    max(case when u.life_status not ilike '%dead%' then 'live' else 'dead' end) AS BUILDING_LIFE_STATUS, 
+    count(DISTINCT u.internal_ref) AS live_units, 
+    'live' AS BUILDING_LIFE_STATUS,
     u.city AS city, 
     m.region AS region, 
     m.territory AS territory, 
@@ -56,9 +56,8 @@ group by 1
     LEFT JOIN listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
   WHERE 
-  u.building_ref is not null
-  and
-  u.bookable_at is not null 
+  approx_dead_date > CURRENT_DATE 
+  AND u.bookable_at <= CURRENT_DATE
   GROUP BY 
     u.building_ref, 
     u.building_id, 

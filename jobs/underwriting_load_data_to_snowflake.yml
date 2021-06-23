@@ -14,7 +14,9 @@ dag:
       - patrick.lazarus@sonder.com
   tasks:
     - task_name: load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
-      command: '/bin/bash -c "python python/underwriting/forecasted_monthly_cashflows/load_forecasted_monthly_cashflows.py"'
+      command: >
+        /bin/bash -c "python python/underwriting/load_data_from_underwriting_sheets.py
+        --underwriting-data='Monthly Cashflows'"
   execution_order:
     - load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
   env:

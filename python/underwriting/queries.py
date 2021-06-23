@@ -1,9 +1,9 @@
 UNDERWRITING_DEALS_SQL = """
-WITH most_recent_cashflows AS (
+WITH most_recent_data AS (
     SELECT deal_id
         , extracted_datetime
         , last_updated_datetime
-    FROM dwh_stage.ia_forecasting.forecasted_monthly_cashflows_by_floorplan
+    FROM IDENTIFIER(%s)
     QUALIFY row_number() OVER (
         PARTITION BY deal_id
         ORDER BY extracted_datetime DESC
@@ -21,17 +21,19 @@ SELECT dim_deal.deal_id
      , property_type
      , latitude
      , longitude
-     , most_recent_cashflows.extracted_datetime AS most_recent_sheet_extraction_datetime
-     , most_recent_cashflows.last_updated_datetime AS most_recent_sheet_updated_datetime
+     , most_recent_data.extracted_datetime AS most_recent_sheet_extraction_datetime
+     , most_recent_data.last_updated_datetime AS most_recent_sheet_updated_datetime
 FROM prod_repl.core_data_models.dim_deal
-LEFT JOIN most_recent_cashflows
-    ON most_recent_cashflows.deal_id = dim_deal.deal_id
-WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%'
+LEFT JOIN most_recent_data
+    ON most_recent_data.deal_id = dim_deal.deal_id
+WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%%'
   AND add_time IS NOT NULL
   AND status = 'won'
 ORDER BY add_time DESC
 """
-CREATE_TABLE_SQL = """
+
+
+CREATE_MONTHLY_CASHFLOWS_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
 (
   deal_id NUMBER(38, 0),

@@ -11,13 +11,18 @@ def test_bucket_name():
     return "test-bucket"
 
 
+@pytest.fixture
+def test_iadb_database_name():
+    return "test-iadb"
+
+
 @pytest.fixture(autouse=True)
-def config_environment(monkeypatch, test_bucket_name):
+def config_environment(monkeypatch, test_bucket_name, test_iadb_database_name):
     monkeypatch.setenv("CONFIG_ENV", "dev")
     monkeypatch.setenv("SNOWFLAKE_DATABASE", "test-snowflake-database")
     monkeypatch.setenv("AIRDNA_SCHEMA", "test-airdna-schema")
     monkeypatch.setenv("S3_BUCKET", test_bucket_name)
-    monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", "test-iadb")
+    monkeypatch.setenv("INVESTMENT_ANALYSIS_DATABASE", test_iadb_database_name)
     monkeypatch.setenv("SNOWFLAKE_ROLE", "DATA")
     monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_ETL")
 
