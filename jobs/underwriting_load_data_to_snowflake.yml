@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: underwriting_load_data_to_snowflake
-    scheduler_interval: '0 6 * * *' # run daily at 6am UTC
+    scheduler_interval: '0 * * * *' # run hourly
     description: "Read underwriting data from Google sheets and sync to Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
