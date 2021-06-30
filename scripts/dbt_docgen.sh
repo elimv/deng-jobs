@@ -1,0 +1,30 @@
+#!/bin/bash
+
+set -ex
+
+ENV_SECRET_NAME="prod/github/sshkey"
+
+cd $HOME
+
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+
+sudo apt upgrade
+sudo apt update
+sudo apt install -y git
+
+mkdir ~/.ssh
+aws secretsmanager get-secret-value --secret-id="$ENV_SECRET_NAME" --output text --query SecretString > ~/.ssh/id_rsa
+
+chmod 400 ~/.ssh/id_rsa
+
+export GIT_SSH_COMMAND='ssh -i ~/.ssh/id_rsa  -o StrictHostKeyChecking=no'
+git config --global url."ssh://git@github.com".insteadOf "https://github.com" || true
+git config --global gc.auto 0 || true
+
+cd /app/sql
+echo 'Generate dbt dependencies'
+dbt deps --profiles-dir .dbt
+dbt docs generate --profiles-dir .dbt --target circleci
+aws s3 sync target s3://dbt-docs.data.sndr.to/ --delete --acl bucket-owner-read

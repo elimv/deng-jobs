@@ -8,9 +8,6 @@ ARG GROUPID="10001"
 ARG POETRY_HTTP_BASIC_SONDER_USERNAME
 ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
 
-RUN groupadd --gid $GROUPID $GROUP \
-    && useradd --create-home --no-user-group --gid $GROUPID --uid $USERID $USERNAME
-
 ENV HOME=/home/$USERNAME
 
 WORKDIR /app
@@ -29,7 +26,15 @@ RUN apt-get update -yqq \
     curl \
     rsync \
     netcat \
+    sudo \
+    unzip \
+    jq \
     locales
+
+# add user to sudo after sudo is installed
+RUN groupadd --gid $GROUPID $GROUP \
+    && useradd --create-home --no-user-group --gid $GROUPID --groups sudo --uid $USERID $USERNAME
+
 
 # Install poetry
 RUN curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
@@ -60,17 +65,21 @@ RUN poetry install --no-dev
 
 RUN chown -R $USERNAME.$GROUP $HOME /app
 
-USER $USERNAME
-
-
-FROM base as test
+RUN echo 'sonder     ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 USER $USERNAME
 
-# Install development dependencies
-RUN poetry install
+# USER $USERNAME
 
-# Verify code
-RUN black .
-RUN isort .
-RUN pytest
+#
+# FROM base as test
+#
+# USER $USERNAME
+#
+# # Install development dependencies
+# RUN poetry install
+#
+# # Verify code
+# RUN black .
+# RUN isort .
+# RUN pytest

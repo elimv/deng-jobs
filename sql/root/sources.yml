@@ -641,7 +641,7 @@ sources:
   - name: backbone_public
     database: |
       {%- if  target.name == "cdm_dev" -%} prod_repl_dev
-      {%- else -%} {{ target.name }}
+      {%- else -%} {{ var('db_name', 'prod_repl') }}
       {%- endif -%}
     schema: backbone_public
     loader: fivetran

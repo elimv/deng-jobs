@@ -1,0 +1,25 @@
+dag:
+  dag_args:
+    dag_name: generate_dbt_docs
+    scheduler_interval: '0 7 * * *'  # At 7:00:00am UTC every day
+    description: "Pulling core_data_model and rm_platform repo to generate dbt documentation"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    page_on_failure: False
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: True
+    email:
+      - joe.zhou@sonder.com
+  tasks:
+    - task_name: dbt_doc_gen
+      command: '/bin/bash -c "cd scripts && ./dbt_docgen.sh"'
+
+  execution_order:
+    - dbt_doc_gen
+
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}

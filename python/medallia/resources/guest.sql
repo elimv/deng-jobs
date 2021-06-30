@@ -112,7 +112,7 @@ from core_data_models.fact_inquiry i
 where i.table_source = 'inquiries'
     and i.check_out_dt = dateadd('day', -1, current_date)
     and i.inquiry_type in ('GuestInquiry')
-    and (a.trust_and_safety_state not in ('blacklisted', 'rejected','banned')
+    and (a.trust_and_safety_state in ('trusted', 'approved')
             or a.trust_and_safety_state is null)
     and a.email not like '%sonder.com%'
     and i.guest_account_id is not null
