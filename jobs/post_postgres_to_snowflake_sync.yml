@@ -46,8 +46,6 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.raw_lac_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: raw_derived_me
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.raw_derived_me --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: snowflake_add_cluster_to_tables
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/snowflake_table_cluster_by_columns.py"'
     - task_name: otb_dashboard
       command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_dashboards.py"'
   execution_order:
