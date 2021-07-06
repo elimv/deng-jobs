@@ -64,7 +64,7 @@ max_departure_date AS
 , flatbook_inquiries AS
 (SELECT DISTINCT
   f.id
-  , f.name
+  , TRIM(f.name) as name
   , f.internal_rate_id
   , f.website
   FROM {{ source('flatbook','inquiries' )}} AS f
