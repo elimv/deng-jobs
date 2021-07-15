@@ -18,23 +18,23 @@ dag:
       - sharat.jenigiri@sonder.com
   tasks:
     - task_name: push_pr_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ ds }} {{ env.force }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PR --date={{ next_ds }} {{ env.force }}"'
     - task_name: push_pm_records
-      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ ds }} {{ env.force }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=push --file-type=PM --date={{ next_ds }} {{ env.force }}"'
     - task_name: onyx_pm_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pm_property_maintenance --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ next_ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pr_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pr_payment_record --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ next_ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: audit_track_updates
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py {{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_update_tracker.py {{ next_ds }}"'
     - task_name: onyx_snapshots
-      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py {{ ds }}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/onyx/onyx_create_snapshot.py {{ next_ds }}"'
     - task_name: onyx_pa_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pa_agency_information --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ next_ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_pp_report
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.pp_payment_processing --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ next_ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: onyx_gds_comm_load
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.fact_gds_booking_comm --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.onyx.fact_gds_booking_comm --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }} , run_date: {{ next_ds_nodash }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: dq_pm_unique_property_id
       task_type: great_expectations_task
       soft_fail: false
