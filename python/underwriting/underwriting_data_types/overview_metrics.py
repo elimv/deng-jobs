@@ -3,6 +3,7 @@ import pandas as pd
 from typing import List, Optional, Union
 
 from python.underwriting import queries
+from python.underwriting.errors import InvalidValueError
 from python.underwriting.google_sheets import Cell, serial_number_format_to_datetime
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import register
@@ -11,6 +12,16 @@ COLUMN_NULL_VALUES = {
     "IA Base - Cash on Cash": ["NM"],
     "IA Upside - Cash on Cash": ["NM"],
     "BD - Cash on Cash": ["NM"],
+    "IA Base - NPV": ["-"],
+    "IA Upside - NPV": ["-"],
+    "BD - NPV": ["-"],
+    "IA Base - Cumulative Cash Flow": ["-"],
+    "IA Upside - Cumulative Cash Flow": ["-"],
+    "BD - Cumulative Cash Flow": ["-"],
+    "IA Base - MCCFA/Unit": ["-"],
+    "IA Upside - MCCFA/Unit": ["-"],
+    "BD - MCCFA/Unit": ["-"],
+    "Escalation": ["NM"],
 }
 SPREADSHEET_COLUMNS_TYPES = {
     "Pipedrive URL": "text",
@@ -33,10 +44,10 @@ SPREADSHEET_COLUMNS_TYPES = {
     "Term Length": "integer",
     "Initial Term Expiration": "date",
     "Average Annual Rent Obligation": "float",
-    "Visual Inspection Access Period (days before LCD)": "integer",
-    "Onboarding Access Period (days before LCD)": "integer",
+    "Visual Inspection Access Period (days before LCD)": "float",
+    "Onboarding Access Period (days before LCD)": "float",
     "Ramping Period for Onboarding": "boolean",
-    "Estimated Burn Days": "integer",
+    "Estimated Burn Days": "float",
     "Development Phase:": "text",
     "No. of occupied floors:": "integer",
     "Year of last renovation": "integer",
@@ -171,6 +182,30 @@ SPREADSHEET_COLUMNS_TYPES = {
     "Year 5 Lease Type [detailed]": "text",
     "Escalation": "float",
     "Abatement [mos]": "float",
+    "Abatement_Schedule_1st_Month": "integer",
+    "Abatement_Schedule_1st_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_2nd_Month": "integer",
+    "Abatement_Schedule_2nd_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_3rd_Month": "integer",
+    "Abatement_Schedule_3rd_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_4th_Month": "integer",
+    "Abatement_Schedule_4th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_5th_Month": "integer",
+    "Abatement_Schedule_5th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_6th_Month": "integer",
+    "Abatement_Schedule_6th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_7th_Month": "integer",
+    "Abatement_Schedule_7th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_8th_Month": "integer",
+    "Abatement_Schedule_8th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_9th_Month": "integer",
+    "Abatement_Schedule_9th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_10th_Month": "integer",
+    "Abatement_Schedule_10th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_11th_Month": "integer",
+    "Abatement_Schedule_11th_Month_Percent_Free_Rent": "float",
+    "Abatement_Schedule_12th_Month": "integer",
+    "Abatement_Schedule_12th_Month_Percent_Free_Rent": "float",
     "Security #1 Type": "text",
     "Security #2 Type": "text",
     "Security #3 Type": "text",
@@ -191,6 +226,15 @@ SPREADSHEET_COLUMNS_TYPES = {
     "4 BR - 2019 IA RevPar": "float",
     "5 BR - 2019 IA RevPar": "float",
     "6 BR - 2019 IA RevPar": "float",
+    "IA_Base_Case_Gross_Revenue_Year_1": "float",
+    "IA_Base_Case_Gross_Revenue_Year_2": "float",
+    "IA_Base_Case_Gross_Revenue_Year_3": "float",
+    "IA_Base_Case_Net_Rent_Year_1": "float",
+    "IA_Base_Case_Net_Rent_Year_2": "float",
+    "IA_Base_Case_Net_Rent_Year_3": "float",
+    "IA_Base_Case_LAC_Yield_Year_1": "float",
+    "IA_Base_Case_LAC_Yield_Year_2": "float",
+    "IA_Base_Case_LAC_Yield_Year_3": "float",
     "IA Base - Mature GM": "float",
     "IA Base - Mature CM": "float",
     "IA Base - Mature CM Hurdle": "float",
@@ -357,7 +401,6 @@ SPREADSHEET_COLUMNS_TYPES = {
     "Model Version": "text",
     "Scenario": "text",
     "New Curves Implemented": "date",
-    "Snapshot date": "datetime",
 }
 SPREADSHEET_TO_DATABASE_NAME_MAPPING = {
     "Deal Region": "deal_region",
@@ -375,7 +418,7 @@ SPREADSHEET_TO_DATABASE_NAME_MAPPING = {
     "Average Annual Rent Obligation": "average_annual_rent_obligation",
     "Visual Inspection Access Period (days before LCD)": "visual_inspection_access_period_days",
     "Onboarding Access Period (days before LCD)": "onboarding_access_period_days",
-    "Ramping Period for Onboarding": "is_unit_access_progressive",
+    "Ramping Period for Onboarding": "is_unit_access_for_onboarding_staggered",
     "Estimated Burn Days": "estimated_burn_days",
     "Development Phase:": "development_phase",
     "No. of occupied floors:": "number_of_floors_occupied",
@@ -511,6 +554,30 @@ SPREADSHEET_TO_DATABASE_NAME_MAPPING = {
     "Year 5 Lease Type [detailed]": "lease_type_year5_details",
     "Escalation": "average_rent_escalation",
     "Abatement [mos]": "amount_of_months_of_rent_abatement",
+    "Abatement_Schedule_1st_Month": "abatement_schedule_item1_month_number",
+    "Abatement_Schedule_1st_Month_Percent_Free_Rent": "abatement_schedule_item1_fraction_free_rent",
+    "Abatement_Schedule_2nd_Month": "abatement_schedule_item2_month_number",
+    "Abatement_Schedule_2nd_Month_Percent_Free_Rent": "abatement_schedule_item2_fraction_free_rent",
+    "Abatement_Schedule_3rd_Month": "abatement_schedule_item3_month_number",
+    "Abatement_Schedule_3rd_Month_Percent_Free_Rent": "abatement_schedule_item3_fraction_free_rent",
+    "Abatement_Schedule_4th_Month": "abatement_schedule_item4_month_number",
+    "Abatement_Schedule_4th_Month_Percent_Free_Rent": "abatement_schedule_item4_fraction_free_rent",
+    "Abatement_Schedule_5th_Month": "abatement_schedule_item5_month_number",
+    "Abatement_Schedule_5th_Month_Percent_Free_Rent": "abatement_schedule_item5_fraction_free_rent",
+    "Abatement_Schedule_6th_Month": "abatement_schedule_item6_month_number",
+    "Abatement_Schedule_6th_Month_Percent_Free_Rent": "abatement_schedule_item6_fraction_free_rent",
+    "Abatement_Schedule_7th_Month": "abatement_schedule_item7_month_number",
+    "Abatement_Schedule_7th_Month_Percent_Free_Rent": "abatement_schedule_item7_fraction_free_rent",
+    "Abatement_Schedule_8th_Month": "abatement_schedule_item8_month_number",
+    "Abatement_Schedule_8th_Month_Percent_Free_Rent": "abatement_schedule_item8_fraction_free_rent",
+    "Abatement_Schedule_9th_Month": "abatement_schedule_item9_month_number",
+    "Abatement_Schedule_9th_Month_Percent_Free_Rent": "abatement_schedule_item9_fraction_free_rent",
+    "Abatement_Schedule_10th_Month": "abatement_schedule_item10_month_number",
+    "Abatement_Schedule_10th_Month_Percent_Free_Rent": "abatement_schedule_item10_fraction_free_rent",
+    "Abatement_Schedule_11th_Month": "abatement_schedule_item11_month_number",
+    "Abatement_Schedule_11th_Month_Percent_Free_Rent": "abatement_schedule_item11_fraction_free_rent",
+    "Abatement_Schedule_12th_Month": "abatement_schedule_item12_month_number",
+    "Abatement_Schedule_12th_Month_Percent_Free_Rent": "abatement_schedule_item12_fraction_free_rent",
     "Security #1 Type": "security1_type",
     "Security #2 Type": "security2_type",
     "Security #3 Type": "security3_type",
@@ -531,6 +598,15 @@ SPREADSHEET_TO_DATABASE_NAME_MAPPING = {
     "4 BR - 2019 IA RevPar": "estimated_static_2019_revpar_4br",
     "5 BR - 2019 IA RevPar": "estimated_static_2019_revpar_5br",
     "6 BR - 2019 IA RevPar": "estimated_static_2019_revpar_6br",
+    "IA_Base_Case_Gross_Revenue_Year_1": "ia_base_case_gross_revenue_year1",
+    "IA_Base_Case_Gross_Revenue_Year_2": "ia_base_case_gross_revenue_year2",
+    "IA_Base_Case_Gross_Revenue_Year_3": "ia_base_case_gross_revenue_year3",
+    "IA_Base_Case_Net_Rent_Year_1": "ia_base_case_net_revenue_year1",
+    "IA_Base_Case_Net_Rent_Year_2": "ia_base_case_net_revenue_year2",
+    "IA_Base_Case_Net_Rent_Year_3": "ia_base_case_net_revenue_year3",
+    "IA_Base_Case_LAC_Yield_Year_1": "ia_base_case_location_acquisition_cost_yield_year1",
+    "IA_Base_Case_LAC_Yield_Year_2": "ia_base_case_location_acquisition_cost_yield_year2",
+    "IA_Base_Case_LAC_Yield_Year_3": "ia_base_case_location_acquisition_cost_yield_year3",
     "IA Base - Mature GM": "ia_base_case_mature_gross_margin",
     "IA Base - Mature CM": "ia_base_case_mature_contribution_margin",
     "IA Base - Mature CM Hurdle": "ia_base_case_mature_contribution_margin_hurdle",
@@ -723,6 +799,8 @@ class OverviewMetrics(BaseUnderwritingData):
             if not isinstance(field.value, str):
                 raise ValueError(f"Field names must be strings! Got {type(field.value)}")
 
+            data.raise_for_error()
+
             field_name = field.value.strip()
             if field_name not in SPREADSHEET_COLUMNS_TYPES:
                 continue
@@ -740,31 +818,48 @@ class OverviewMetrics(BaseUnderwritingData):
                 value = None
             elif data_type == "integer":
                 if not isinstance(data.value, int):
-                    raise ValueError(f"Expected integer, got {type(data.value)}")
+                    raise InvalidValueError(
+                        f"Can't clean '{field_name}'! Expected integer, got {type(data.value)}",
+                        field=field_name,
+                        value=data.value,
+                    )
                 value = int(data.value)
             elif data_type == "float":
                 if not isinstance(data.value, (float, int)):
-                    raise ValueError(f"Expected float, got {type(data.value)}")
+                    raise InvalidValueError(
+                        f"Can't clean '{field_name}'! Expected float, got {type(data.value)}",
+                        field=field_name,
+                        value=data.value,
+                    )
                 value = float(data.value)
             elif data_type == "boolean":
                 if isinstance(data.value, bool):
                     value = data.value
                 elif isinstance(data.value, str):
                     if data.value.lower() not in ["yes", "✅", "no"]:
-                        raise ValueError(
+                        raise InvalidValueError(
+                            f"Can't clean '{field_name}'! "
                             f"Value cannot be converted to boolean ('{data.value}')! "
-                            f"Value (in lower case) must be in ['yes', '✅', 'no']."
+                            f"Value (in lower case) must be in ['yes', '✅', 'no'].",
+                            field=field_name,
+                            value=data.value,
                         )
                     value = data.value.lower() in ["yes", "✅"]
                 else:
-                    raise ValueError(
+                    raise InvalidValueError(
+                        f"Can't clean '{field_name}'! "
                         f"Unexpected data type for boolean field: {type(data.value)}! "
-                        f"Expected `bool` or `str`"
+                        f"Expected `bool` or `str`",
+                        field=field_name,
+                        value=data.value,
                     )
             elif data_type in ["date", "datetime"]:
                 if not isinstance(data.value, (float, int)):
-                    raise ValueError(
-                        f"Can only convert floats or ints to datetimes, got {type(data.value)}"
+                    raise InvalidValueError(
+                        f"Can't clean '{field_name}'! "
+                        f"Can only convert floats or ints to datetimes, got {type(data.value)}",
+                        field=field_name,
+                        value=data.value,
                     )
                 value = serial_number_format_to_datetime(float(data.value))
             elif data_type == "text":
@@ -772,7 +867,11 @@ class OverviewMetrics(BaseUnderwritingData):
             elif data_type == "url":
                 value = data.link or data.value
             else:
-                raise ValueError(f"Unrecognized data type: '{data_type}!")
+                raise InvalidValueError(
+                    f"Can't clean '{field_name}'! Unrecognized data type: '{data_type}!",
+                    field=field_name,
+                    value=data.value,
+                )
 
             data.update(value=value)
 

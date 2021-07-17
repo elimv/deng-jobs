@@ -22,6 +22,16 @@ def raw_overview_metrics_data():
 
 
 @pytest.fixture
+def raw_overview_metrics_data_with_errors():
+    cashflows_json_gzipped = (
+        RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets_with_errors.json.gz"
+    )
+    with gzip.open(cashflows_json_gzipped, "r") as ff:
+        data = json.load(ff)
+    return data
+
+
+@pytest.fixture
 def prepared_overview_metrics():
     metrics_csv = RESOURCES_DIRECTORY / "exported_overview_metrics.csv"
     data = pd.read_csv(
@@ -65,7 +75,7 @@ def test_end_to_end(
     test_bucket_name,
     test_iadb_database_name,
 ):
-    timestamp = "2021-04-23T14:00:00"
+    timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
@@ -122,3 +132,54 @@ def test_end_to_end(
     args, kwargs = mock_load_csv_from_s3.call_args
     assert kwargs["s3_bucket"] == test_bucket_name
     assert kwargs["s3_key"] == csv_file_s3_key
+
+
+def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
+    s3_connection,
+    mocked_sonder_snowflake,
+    mock_google_sheets,
+    mocker,
+    freezer,
+    deals_with_no_previous_metrics_extraction,
+    previous_extracted_sheet_updated_datetime,
+    raw_overview_metrics_data_with_errors,
+    prepared_overview_metrics,
+    test_bucket_name,
+    test_iadb_database_name,
+):
+    timestamp = "2021-06-21T14:00:00"
+    freezer.move_to(timestamp)
+
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_no_previous_metrics_extraction,
+        params=(f"{test_iadb_database_name}.IA_FORECASTING.UNDERWRITING_MODEL_OVERVIEW_METRICS",),
+    )
+
+    mock_google_sheets.register(
+        spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
+        worksheet_tab_name=OverviewMetrics.data_tab_name,
+        data=raw_overview_metrics_data_with_errors,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
+    )
+    mock_load_csv_from_s3 = mocker.patch(
+        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
+    )
+    mocker.patch("time.sleep")
+
+    runner = CliRunner()
+    result = runner.invoke(
+        load_underwriting_data.main,
+        ["--underwriting-data", "Overview Metrics"],
+        catch_exceptions=False,
+    )
+
+    assert result.exit_code == 0
+
+    # Check S3 bucket
+    response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
+    assert response["KeyCount"] == 0
+
+    # Verify no S3 files were loaded to snowflake
+    mock_load_csv_from_s3.assert_not_called()

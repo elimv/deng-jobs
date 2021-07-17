@@ -1,7 +1,9 @@
 import click
+import googleapiclient.errors
 import logging
 import os
 import snowflake
+import time
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Dict, Iterable, Type
@@ -9,8 +11,8 @@ from typing import Dict, Iterable, Type
 from python.iadb import utils
 from python.underwriting import queries as underwriting_queries
 from python.underwriting.deal import Deal
-from python.underwriting.errors import UnderwritingSheetIsMissingTab
-from python.underwriting.google_sheets import GoogleSheets
+from python.underwriting.errors import InvalidValueError, UnderwritingSheetIsMissingTab
+from python.underwriting.google_sheets import CellContainsAnError, GoogleSheets
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import (
     get_all_underwriting_data_type_names,
@@ -111,11 +113,26 @@ def get_underwriting_deals_from_snowflake(
                 google_sheets_reader=google_sheets_reader,
                 underwriting_data_type=underwriting_data_type,
             )
+        except CellContainsAnError as exc:
+            logger.warning(
+                f"The Underwriting model {deal_info['link_to_underwriting']} "
+                f"contains a cell with an error: {exc}. Skipping..."
+            )
+            time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
         except UnderwritingSheetIsMissingTab as exc:
             logger.warning(
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"doesn't have a tab named {exc.tab_name}. Skipping..."
             )
+            time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
+        except InvalidValueError as exc:
+            logger.warning(
+                f"The Underwriting model {deal_info['link_to_underwriting']} "
+                f"contains an invalid value in field '{exc.field}': {exc.value} "
+                f"(type={type(exc.value)})"
+            )
+        except googleapiclient.errors.HttpError as exc:
+            logger.warning(f"Could not access google API: {str(exc)}")
         else:
             yield deal
 

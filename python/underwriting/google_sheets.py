@@ -10,7 +10,7 @@ import pygsheets
 from dengbase.logger import logger
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from typing import List, NamedTuple, Optional, Union
+from typing import Dict, List, NamedTuple, Optional, Union
 from urllib.parse import urlparse
 
 REQUIRED_SCOPES = [
@@ -28,11 +28,16 @@ class GoogleSheetsError(Exception):
     pass
 
 
+class CellContainsAnError(GoogleSheetsError):
+    pass
+
+
 @dataclasses.dataclass
 class Cell:
     value: Optional[Union[str, bool, int, float, datetime.datetime]]
     formatted_value: Optional[str]
     link: Optional[str]
+    error: Optional[Dict[str, str]]
 
     @property
     def is_hyperlink(self) -> bool:
@@ -43,12 +48,20 @@ class Cell:
         value: Optional[Union[str, bool, int, float, datetime.datetime]],
         formatted_value: Optional[str] = None,
         link: Optional[str] = None,
+        error: Optional[Dict[str, str]] = None,
     ):
         self.value = value
         if formatted_value is None:
             formatted_value = str(value) if value is not None else None
         self.formatted_value = formatted_value
         self.link = link
+        self.error = error
+
+    def raise_for_error(self) -> None:
+        if self.error is not None:
+            raise CellContainsAnError(
+                f"Cell contains {self.error['type']} Error: '{self.error['message']}'"
+            )
 
     @classmethod
     def from_pygsheets_cell(cls, pygsheet_cell: pygsheets.Cell) -> "Cell":
@@ -57,11 +70,13 @@ class Cell:
         else:
             url = None
 
-        return cls(
-            value=pygsheet_cell.value_unformatted,
-            formatted_value=pygsheet_cell.value,
-            link=url,
-        )
+        value = pygsheet_cell.value_unformatted
+        error = None
+        if isinstance(value, dict):
+            error = value
+            value = None
+
+        return cls(value=value, formatted_value=pygsheet_cell.value, link=url, error=error)
 
 
 class GoogleSheets:
@@ -75,16 +90,6 @@ class GoogleSheets:
             service_account_env_var=service_account_env_var_name
         )
         self.drive = build("drive", "v3", credentials=self._credentials, cache_discovery=False)
-
-    def read_sheet_as_dataframe(
-        self, spreadsheet_url: str, worksheet_tab_name: str
-    ) -> GoogleSheetsData:
-        cells = self.read_all_cells_from_spreadsheet_worksheet(spreadsheet_url, worksheet_tab_name)
-        df = self.convert_cells_to_dataframe(cells)
-
-        last_updated_datetime_utc = self.get_last_updated_datetime(spreadsheet_url)
-
-        return GoogleSheetsData(dataframe=df, last_updated_datetime_utc=last_updated_datetime_utc)
 
     def get_last_updated_datetime(self, spreadsheet_url: str):
         sheet_id = _get_spreadsheet_id_from_url(spreadsheet_url)
@@ -185,7 +190,7 @@ class GoogleSheets:
 def _get_spreadsheet_id_from_url(spreadsheet_url: str):
     parsed = urlparse(spreadsheet_url)
     path_parts = parsed.path.split("/")
-    return path_parts[2]
+    return path_parts[3]
 
 
 def serial_number_format_to_datetime(day_offset: float) -> datetime.datetime:

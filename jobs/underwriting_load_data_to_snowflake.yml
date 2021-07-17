@@ -17,8 +17,13 @@ dag:
       command: >
         /bin/bash -c "python python/underwriting/load_data_from_underwriting_sheets.py
         --underwriting-data='Monthly Cashflows'"
+    - task_name: load_overview_metrics_to_s3_and_snowflake
+      command: >
+        /bin/bash -c "python python/underwriting/load_data_from_underwriting_sheets.py
+        --underwriting-data='Overview Metrics'"
   execution_order:
     - load_monthly_cashflows_by_floorplan_to_s3_and_snowflake
+    - load_overview_metrics_to_s3_and_snowflake
   env:
     - UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT
     - SNOWFLAKE_USER
