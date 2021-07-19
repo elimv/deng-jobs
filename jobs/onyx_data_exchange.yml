@@ -208,7 +208,7 @@ dag:
         property_id,
         count(*) as payment_record_count
         FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1, 2, 3;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -270,7 +270,7 @@ dag:
         SELECT DISTINCT
         property_id
         FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       sql_stores:
         pm_distinct_property_id:
           return_type: list
@@ -310,7 +310,7 @@ dag:
         payment_record_number,
         count(*) as pp_record_count
         FROM {{ env.target }}.onyx.pp_payment_processing
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number:
@@ -319,7 +319,7 @@ dag:
             SELECT DISTINCT
             payment_record_number
             FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+            WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: {{ env.expectation_priority }}
@@ -351,7 +351,7 @@ dag:
         ,agency_address_1,agency_city
         ,agency_country_code,agency_payment_currency
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: {{ env.expectation_priority }}
@@ -446,7 +446,7 @@ dag:
         agency_state_code
         FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA','AU')
-        and snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        and snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       sql_stores:
         us_ca_au_state_code:
           return_type: list
@@ -494,7 +494,7 @@ dag:
         agency_postal_code
         FROM {{ env.target }}.onyx.pa_agency_information
         WHERE agency_country_code in ('US','CA')
-        and snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        and snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: {{ env.expectation_priority }}
@@ -526,7 +526,7 @@ dag:
         payment_record_number,
         count(*) as payment_record_count
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1, 2;
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
@@ -562,7 +562,7 @@ dag:
         SELECT distinct
         agency_country_code
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       sql_stores:
         country_code_list:
           return_type: list
@@ -594,7 +594,7 @@ dag:
         payment_record_number,
         count(*) as pa_record_count
         FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1;
       sql_stores:
         pr_distinct_payment_record_number:
@@ -603,7 +603,7 @@ dag:
             SELECT DISTINCT
             payment_record_number
             FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+            WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: {{ env.expectation_priority }}
@@ -631,7 +631,7 @@ dag:
         ,net_commission_due,commission_percentage,commission_flat_amount,transaction_currency_code
         ,total_tax_records,total_tax_amount
         FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_not_be_null
           priority: {{ env.expectation_priority }}
@@ -858,7 +858,7 @@ dag:
         payment_record_number,
         count(*) as pr_record_count
         FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1;
       sql_stores:
         pa_distinct_payment_record_number:
@@ -867,7 +867,7 @@ dag:
             SELECT DISTINCT
             payment_record_number
             FROM {{ env.target }}.onyx.pa_agency_information
-            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+            WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: {{ env.expectation_priority }}
@@ -892,7 +892,7 @@ dag:
         payment_record_number,
         count(*) as pr_record_count
         FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD')
+        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD')
         GROUP BY 1;
       sql_stores:
         pp_distinct_payment_record_number:
@@ -901,7 +901,7 @@ dag:
             SELECT DISTINCT
             payment_record_number
             FROM {{ env.target }}.onyx.pp_payment_processing
-            WHERE snapshot_date = to_date('{{ ds_nodash }}','YYYYMMDD');
+            WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
       expectations:
         - expectation_type: expect_column_values_to_be_in_set
           priority: {{ env.expectation_priority }}
