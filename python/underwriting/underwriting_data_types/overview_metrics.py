@@ -836,11 +836,11 @@ class OverviewMetrics(BaseUnderwritingData):
                 if isinstance(data.value, bool):
                     value = data.value
                 elif isinstance(data.value, str):
-                    if data.value.lower() not in ["yes", "✅", "no"]:
+                    if data.value.lower() not in ["yes", "✅", "❌", "no"]:
                         raise InvalidValueError(
                             f"Can't clean '{field_name}'! "
                             f"Value cannot be converted to boolean ('{data.value}')! "
-                            f"Value (in lower case) must be in ['yes', '✅', 'no'].",
+                            f"Value (in lower case) must be in ['yes', '✅', '❌', 'no'].",
                             field=field_name,
                             value=data.value,
                         )
