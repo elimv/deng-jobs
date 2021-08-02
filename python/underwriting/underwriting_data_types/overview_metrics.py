@@ -23,6 +23,11 @@ COLUMN_NULL_VALUES = {
     "BD - MCCFA/Unit": ["-"],
     "Escalation": ["NM"],
 }
+DATA_TYPE_NULL_VALUES = {
+    "integer": ["N/A"],
+    "float": ["N/A"],
+    "date": ["N/A"],
+}
 SPREADSHEET_COLUMNS_TYPES = {
     "Pipedrive URL": "text",
     "Link to UW": "text",
@@ -811,7 +816,8 @@ class OverviewMetrics(BaseUnderwritingData):
             data_type = SPREADSHEET_COLUMNS_TYPES[field_name]
 
             column_null_values = COLUMN_NULL_VALUES.get(field_name, [])
-            null_values = ["NULL"] + column_null_values
+            data_type_null_values = DATA_TYPE_NULL_VALUES.get(data_type, [])
+            null_values = ["NULL"] + column_null_values + data_type_null_values
 
             value: Optional[Union[str, bool, int, float, datetime.datetime]]
             if (data.value is None) or (data.value == "") or (data.value in null_values):
