@@ -108,7 +108,8 @@ class Deal:
         additional_file_format = (
             f"SKIP_HEADER={len(self.comment_lines)+1} "
             "TRIM_SPACE=TRUE "
-            "FIELD_OPTIONALLY_ENCLOSED_BY='\\042'"
+            "FIELD_OPTIONALLY_ENCLOSED_BY='\\042' "
+            "NULL_IF=('NULL') "
         )
 
         aws_credentials = get_aws_credentials()

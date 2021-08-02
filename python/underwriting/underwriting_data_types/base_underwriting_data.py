@@ -1,4 +1,5 @@
 import abc
+import csv
 import pandas as pd
 from datetime import datetime
 from typing import List, Type, TypeVar
@@ -48,8 +49,8 @@ class BaseUnderwritingData(abc.ABC):
         )
 
     def to_csv(self) -> str:
-        csv = self._data.to_csv(index=False)
-        return csv
+        csv_string = self._data.to_csv(index=False, quoting=csv.QUOTE_NONNUMERIC, na_rep="NULL")
+        return csv_string
 
     def to_dataframe(self) -> pd.DataFrame:
         df = self._data.copy(deep=True)
