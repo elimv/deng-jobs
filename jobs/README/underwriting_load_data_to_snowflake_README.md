@@ -1,7 +1,7 @@
 # underwriting_load_data_to_snowflake
 
 ## Description
-This job reads Underwriting models from google sheets and loads the data into Snowflake.
+This job reads Underwriting models from google sheets and loads relevant data into Snowflake.
 
 ## Source
 Source data comes from google sheets. Each Underwriting model has its own google sheet.
@@ -10,12 +10,19 @@ The spreadsheets are read using a service account that is included as a member o
 
 _Spreadsheet Tabs Read:_ 
 * Forecasted monthly cash flows by floor plan are read from the 
-`Export | Monthly Cash Flows By Floor Plan` tab. 
+`Export | Monthly Cash Flows By Floor Plan` tab
+* Overview metrics are read from the `Export | Master Schema` tab
 
 ## Target
-Data are loaded into Snowflake tables:
+Data are loaded into Snowflake tables.
+
+Monthly Cashflows:
 * (Production) `dwh.ia_forecasting.forecasted_monthly_cashflows_by_floorplan`
 * (Staging) `dwh_stage.ia_forecasting.forecasted_monthly_cashflows_by_floorplan`
+
+Overview Metrics:
+* (Production) `dwh.ia_forecasting.underwriting_model_overview_metrics`
+* (Staging) `dwh_stage.ia_forecasting.underwriting_model_overview_metrics`
 
 ## Artifacts
 The extracted data are written to CSV format and saved in S3 
@@ -24,7 +31,9 @@ The extracted data are written to CSV format and saved in S3
 
 * Bucket: `underwriting-data` (production), `underwriting-data-staging` (staging)
 * Key: `underwriting_models/results/deal-id_<deal ID>`
-* Filename: `monthly_cashflows_by_floorplan_<deal ID>_{extraction datetime}.csv`
+* Filenames: 
+  * Monthly cash flows: `monthly_cashflows_by_floorplan_<deal ID>_{extraction datetime}.csv`
+  * Overview metrics: `overview_metrics_<deal ID>_{extraction datetime}.csv`
 
 Where `<deal ID>` corresponds to the `deal_id` column of the `prod_repl.core_data_model.dim_deal`
 table. 
@@ -38,9 +47,13 @@ This job can be safely re-run:
     * Newly modified data will be included in the database along with the older versions 
 
 ## SLA times
-The job is run daily. Job failures should be addressed next business day.
+The job is run hourly so changes made by IAs will be promptly reflected in the database. That said,
+there isn't a matching urgency for the data to be loaded, so job failures should be addressed next 
+business day.
 
 ## Dependencies
+* Core Data Models (ally job: `ally__core_data_model`)
+  * Deal information is read from `dim_deal`
 * Google service account
     * GCP project: `Underwriting Data` (ID: underwriting-data-309415)
     * Name: `underwriting-sheet-worker`
