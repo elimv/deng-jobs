@@ -1,0 +1,1151 @@
+configurations:
+  field_types:
+    - name: integer
+      null_values: ["N/A"]
+    - name: float
+      null_values: ["N/A"]
+    - name: date
+      null_values: ["N/A"]
+    - name: datetime
+      null_values: [ "N/A" ]
+    - name: boolean
+    - name: text
+    - name: url
+  fields:
+    - name: Pipedrive URL
+      type: text
+    - name: Link to UW
+      type: text
+    - name: Stage
+      type: text
+    - name: Date of Stage Change
+      type: date
+    - name: '# of Days in Stage'
+      type: integer
+    - name: Deal Name
+      type: text
+    - name: Deal Owner
+      type: text
+    - name: Deal Region
+      type: text
+      database_column_name: deal_region
+    - name: Address
+      type: text
+      database_column_name: address
+    - name: City
+      type: text
+      database_column_name: city
+    - name: Neighborhood
+      type: text
+      database_column_name: neighborhood
+    - name: Currency
+      type: text
+      database_column_name: currency_code
+    - name: Sonder Units
+      type: integer
+      database_column_name: number_of_sonder_units
+    - name: Total Units in Building
+      type: integer
+      database_column_name: total_number_of_units_in_building
+    - name: Asset Type
+      type: text
+      database_column_name: asset_type
+    - name: LCD
+      type: date
+      database_column_name: expected_lease_commencement_date
+    - name: Unit Concentration
+      type: text
+      database_column_name: unit_concentration
+    - name: Term Length
+      type: integer
+      database_column_name: deal_term_length_in_months
+    - name: Initial Term Expiration
+      type: date
+      database_column_name: initial_term_expiration_date
+    - name: Average Annual Rent Obligation
+      type: float
+      database_column_name: average_annual_rent_obligation
+    - name: Visual Inspection Access Period (days before LCD)
+      type: float
+      database_column_name: visual_inspection_access_period_days
+    - name: Onboarding Access Period (days before LCD)
+      type: float
+      database_column_name: onboarding_access_period_days
+    - name: Ramping Period for Onboarding
+      type: boolean
+      database_column_name: is_unit_access_for_onboarding_staggered
+    - name: Estimated Burn Days
+      type: float
+      database_column_name: estimated_burn_days
+    - name: 'Development Phase:'
+      type: text
+      database_column_name: development_phase
+    - name: 'No. of occupied floors:'
+      type: integer
+      database_column_name: number_of_floors_occupied
+    - name: Year of last renovation
+      type: integer
+      database_column_name: last_renovation_year
+    - name: 'Floorplans:'
+      type: url
+      database_column_name: link_to_floorplans
+    - name: 'Renderings / Photos:'
+      type: url
+      database_column_name: link_to_photos
+    - name: Year of FF&E installation
+      type: integer
+      database_column_name: ffe_installation_year
+    - name: Renovation Levels - Sleeping / Living
+      type: text
+      database_column_name: sleeping_and_living_renovation_level
+    - name: Renovation Levels - Bathroom
+      type: text
+      database_column_name: bathroom_renovation_level
+    - name: Renovation Levels - Kitchen
+      type: text
+      database_column_name: kitchen_renovation_level
+    - name: Renovation Levels - Common Area(s)
+      type: text
+      database_column_name: common_area_renovation_level
+    - name: Assesment Toolkit URL
+      type: text
+      database_column_name: assessment_toolkit_url
+    - name: Metric Type (Feet or Meters)
+      type: text
+      database_column_name: surface_area_unit
+    - name: Lobby - Y/N
+      type: boolean
+      database_column_name: has_lobby
+    - name: Lobby - Size
+      type: text
+      database_column_name: lobby_surface_area_category
+    - name: Gym - Y/N
+      type: boolean
+      database_column_name: has_gym
+    - name: Gym - Size
+      type: text
+      database_column_name: gym_surface_area_category
+    - name: Luggage Storage Room - Y/N
+      type: boolean
+      database_column_name: has_luggage_storage_room
+    - name: Luggage Storage Room - Size
+      type: text
+      database_column_name: luggage_storage_room_surface_area_category
+    - name: Pool - Y/N
+      type: boolean
+      database_column_name: has_pool
+    - name: Pool - Size
+      type: text
+      database_column_name: pool_surface_area_category
+    - name: Guest Lounge - Y/N
+      type: boolean
+      database_column_name: has_guest_lounge
+    - name: Guest Lounge - Size
+      type: text
+      database_column_name: guest_lounge_surface_area_category
+    - name: Outdoor Space - Y/N
+      type: boolean
+      database_column_name: has_outdoor_space
+    - name: Outdoor Space - Size
+      type: text
+      database_column_name: outdoor_space_surface_area_category
+    - name: Cafe - Y/N
+      type: boolean
+      database_column_name: has_cafe
+    - name: Cafe - Size
+      type: text
+      database_column_name: cafe_surface_area_category
+    - name: Restaurant - Y/N
+      type: boolean
+      database_column_name: has_restaurant
+    - name: Restaurant - Size
+      type: text
+      database_column_name: restaurant_surface_area_category
+    - name: Bar - Y/N
+      type: boolean
+      database_column_name: has_bar
+    - name: Bar - Size
+      type: text
+      database_column_name: bar_surface_area_category
+    - name: Conference Room - Quant
+      type: integer
+      database_column_name: number_of_conference_rooms
+    - name: Conference Room - Size
+      type: text
+      database_column_name: conference_room_surface_area_category
+    - name: Coworking Space - Quant
+      type: integer
+      database_column_name: number_of_coworking_spaces
+    - name: Coworking Space - Size
+      type: text
+      database_column_name: corworking_space_surface_area_category
+    - name: Elevator(s) - Quant
+      type: integer
+      database_column_name: number_of_elevators
+    - name: Hallway(s) - Quant
+      type: integer
+      database_column_name: number_of_hallways
+    - name: Stairwells/staircase(s) - Quant
+      type: integer
+      database_column_name: number_of_stairwells
+    - name: Trash Room - Quant
+      type: integer
+      database_column_name: number_of_trash_rooms
+    - name: Parking Spaces - Quant
+      type: integer
+      database_column_name: number_of_parking_spaces
+    - name: Common Area Size
+      type: float
+      database_column_name: total_common_area_size
+    - name: Monthly CAM Per Sqft
+      type: float
+      database_column_name: monthly_common_area_maintenance_cost_per_unit_area
+    - name: Monthly Common Area Cleaning Budget
+      type: float
+      database_column_name: monthly_common_area_cleaning_budget
+    - name: Is Ops Staffing Model being used?
+      type: boolean
+      database_column_name: is_operations_staffing_model_used
+    - name: HA Wage (fully loaded)
+      type: float
+      database_column_name: hospitality_agent_hourly_wage
+    - name: 24 hour HA coverage reqd?
+      type: boolean
+      database_column_name: is_24hour_hosptiality_agent_coverage_required
+    - name: Front desk coverage (hrs/day)
+      type: float
+      database_column_name: daily_front_desk_covereage_hours
+    - name: Monthly Direct Labor Costs
+      type: float
+      database_column_name: monthly_direct_labour_costs
+    - name: Hours of HA Work Per Month*
+      type: float
+      database_column_name: monthly_hospitality_agent_work_hours
+    - name: Number of Implied HA FTEs
+      type: float
+      database_column_name: number_of_hospitality_agents_full_time_equivalent
+    - name: Security Hours per day
+      type: float
+      database_column_name: daily_security_hours
+    - name: Security Wage
+      type: float
+      database_column_name: security_hourly_wage
+    - name: Monthly Security Cost
+      type: float
+      database_column_name: monthly_security_cost
+    - name: HK Type
+      type: text
+      database_column_name: house_keeping_type
+    - name: HK Hourly Wage
+      type: float
+      database_column_name: house_keeping_hourly_wage
+    - name: Monthly HK Cost
+      type: float
+      database_column_name: monthly_house_keeping_cost
+    - name: Count of 0 BR
+      type: integer
+      database_column_name: number_of_0_bedroom_units
+    - name: Count of 1 BR
+      type: integer
+      database_column_name: number_of_1_bedroom_units
+    - name: Count of 2 BR
+      type: integer
+      database_column_name: number_of_2_bedroom_units
+    - name: Count of 3 BR
+      type: integer
+      database_column_name: number_of_3_bedroom_units
+    - name: Count of 4 BR
+      type: integer
+      database_column_name: number_of_4_bedroom_units
+    - name: Count of 5 BR
+      type: integer
+      database_column_name: number_of_5_bedroom_units
+    - name: Count of 6 BR
+      type: integer
+      database_column_name: number_of_6_bedroom_units
+    - name: Floorplan 1 - BR Count
+      type: integer
+      database_column_name: floorplan1_number_of_bedrooms
+    - name: Floorplan 1 - Kitchen Type
+      type: text
+      database_column_name: floorplan1_kitchen_type
+    - name: Floorplan 1 - Sleep Count
+      type: integer
+      database_column_name: floorplan1_number_of_sleeps
+    - name: Floorplan 1 - Quantity
+      type: integer
+      database_column_name: floorplan1_quantity
+    - name: Floorplan 1 - LCD
+      type: date
+      database_column_name: floorplan1_lease_commencement_date
+    - name: Floorplan 1 - Size
+      type: float
+      database_column_name: floorplan1_surface_area
+    - name: Floorplan 2 - BR Count
+      type: integer
+      database_column_name: floorplan2_number_of_bedrooms
+    - name: Floorplan 2 - Kitchen Type
+      type: text
+      database_column_name: floorplan2_kitchen_type
+    - name: Floorplan 2 - Sleep Count
+      type: integer
+      database_column_name: floorplan2_number_of_sleeps
+    - name: Floorplan 2 - Quantity
+      type: integer
+      database_column_name: floorplan2_quantity
+    - name: Floorplan 2 - LCD
+      type: date
+      database_column_name: floorplan2_lease_commencement_date
+    - name: Floorplan 2 - Size
+      type: float
+      database_column_name: floorplan2_surface_area
+    - name: Floorplan 3 - BR Count
+      type: integer
+      database_column_name: floorplan3_number_of_bedrooms
+    - name: Floorplan 3 - Kitchen Type
+      type: text
+      database_column_name: floorplan3_kitchen_type
+    - name: Floorplan 3 - Sleep Count
+      type: integer
+      database_column_name: floorplan3_number_of_sleeps
+    - name: Floorplan 3 - Quantity
+      type: integer
+      database_column_name: floorplan3_quantity
+    - name: Floorplan 3 - LCD
+      type: date
+      database_column_name: floorplan3_lease_commencement_date
+    - name: Floorplan 3 - Size
+      type: float
+      database_column_name: floorplan3_surface_area
+    - name: Floorplan 4 - BR Count
+      type: integer
+      database_column_name: floorplan4_number_of_bedrooms
+    - name: Floorplan 4 - Kitchen Type
+      type: text
+      database_column_name: floorplan4_kitchen_type
+    - name: Floorplan 4 - Sleep Count
+      type: integer
+      database_column_name: floorplan4_number_of_sleeps
+    - name: Floorplan 4 - Quantity
+      type: integer
+      database_column_name: floorplan4_quantity
+    - name: Floorplan 4 - LCD
+      type: date
+      database_column_name: floorplan4_lease_commencement_date
+    - name: Floorplan 4 - Size
+      type: float
+      database_column_name: floorplan4_surface_area
+    - name: Floorplan 5 - BR Count
+      type: integer
+      database_column_name: floorplan5_number_of_bedrooms
+    - name: Floorplan 5 - Kitchen Type
+      type: text
+      database_column_name: floorplan5_kitchen_type
+    - name: Floorplan 5 - Sleep Count
+      type: integer
+      database_column_name: floorplan5_number_of_sleeps
+    - name: Floorplan 5 - Quantity
+      type: integer
+      database_column_name: floorplan5_quantity
+    - name: Floorplan 5 - LCD
+      type: date
+      database_column_name: floorplan5_lease_commencement_date
+    - name: Floorplan 5 - Size
+      type: float
+      database_column_name: floorplan5_surface_area
+    - name: Floorplan 6 - BR Count
+      type: integer
+      database_column_name: floorplan6_number_of_bedrooms
+    - name: Floorplan 6 - Kitchen Type
+      type: text
+      database_column_name: floorplan6_kitchen_type
+    - name: Floorplan 6 - Sleep Count
+      type: integer
+      database_column_name: floorplan6_number_of_sleeps
+    - name: Floorplan 6 - Quantity
+      type: integer
+      database_column_name: floorplan6_quantity
+    - name: Floorplan 6 - LCD
+      type: date
+      database_column_name: floorplan6_lease_commencement_date
+    - name: Floorplan 6 - Size
+      type: float
+      database_column_name: floorplan6_surface_area
+    - name: Floorplan 7 - BR Count
+      type: integer
+      database_column_name: floorplan7_number_of_bedrooms
+    - name: Floorplan 7 - Kitchen Type
+      type: text
+      database_column_name: floorplan7_kitchen_type
+    - name: Floorplan 7 - Sleep Count
+      type: integer
+      database_column_name: floorplan7_number_of_sleeps
+    - name: Floorplan 7 - Quantity
+      type: integer
+      database_column_name: floorplan7_quantity
+    - name: Floorplan 7 - LCD
+      type: date
+      database_column_name: floorplan7_lease_commencement_date
+    - name: Floorplan 7 - Size
+      type: float
+      database_column_name: floorplan7_surface_area
+    - name: Floorplan 8 - BR Count
+      type: integer
+      database_column_name: floorplan8_number_of_bedrooms
+    - name: Floorplan 8 - Kitchen Type
+      type: text
+      database_column_name: floorplan8_kitchen_type
+    - name: Floorplan 8 - Sleep Count
+      type: integer
+      database_column_name: floorplan8_number_of_sleeps
+    - name: Floorplan 8 - Quantity
+      type: integer
+      database_column_name: floorplan8_quantity
+    - name: Floorplan 8 - LCD
+      type: date
+      database_column_name: floorplan8_lease_commencement_date
+    - name: Floorplan 8 - Size
+      type: float
+      database_column_name: floorplan8_surface_area
+    - name: Floorplan 9 - BR Count
+      type: integer
+      database_column_name: floorplan9_number_of_bedrooms
+    - name: Floorplan 9 - Kitchen Type
+      type: text
+      database_column_name: floorplan9_kitchen_type
+    - name: Floorplan 9 - Sleep Count
+      type: integer
+      database_column_name: floorplan9_number_of_sleeps
+    - name: Floorplan 9 - Quantity
+      type: integer
+      database_column_name: floorplan9_quantity
+    - name: Floorplan 9 - LCD
+      type: date
+      database_column_name: floorplan9_lease_commencement_date
+    - name: Floorplan 9 - Size
+      type: float
+      database_column_name: floorplan9_surface_area
+    - name: Floorplan 10 - BR Count
+      type: integer
+      database_column_name: floorplan10_number_of_bedrooms
+    - name: Floorplan 10 - Kitchen Type
+      type: text
+      database_column_name: floorplan10_kitchen_type
+    - name: Floorplan 10 - Sleep Count
+      type: integer
+      database_column_name: floorplan10_number_of_sleeps
+    - name: Floorplan 10 - Quantity
+      type: integer
+      database_column_name: floorplan10_quantity
+    - name: Floorplan 10 - LCD
+      type: date
+      database_column_name: floorplan10_lease_commencement_date
+    - name: Floorplan 10 - Size
+      type: float
+      database_column_name: floorplan10_surface_area
+    - name: Year 1 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year1
+    - name: Year 2 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year2
+    - name: Year 3 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year3
+    - name: Year 4 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year4
+    - name: Year 5 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year5
+    - name: Year 1 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year1_details
+    - name: Year 2 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year2_details
+    - name: Year 3 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year3_details
+    - name: Year 4 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year4_details
+    - name: Year 5 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year5_details
+    - name: Escalation
+      type: float
+      database_column_name: average_rent_escalation
+      null_values: ["NM"]
+    - name: Abatement [mos]
+      type: float
+      database_column_name: amount_of_months_of_rent_abatement
+    - name: Abatement_Schedule_1st_Month
+      type: integer
+      database_column_name: abatement_schedule_item1_month_number
+    - name: Abatement_Schedule_1st_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item1_fraction_free_rent
+    - name: Abatement_Schedule_2nd_Month
+      type: integer
+      database_column_name: abatement_schedule_item2_month_number
+    - name: Abatement_Schedule_2nd_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item2_fraction_free_rent
+    - name: Abatement_Schedule_3rd_Month
+      type: integer
+      database_column_name: abatement_schedule_item3_month_number
+    - name: Abatement_Schedule_3rd_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item3_fraction_free_rent
+    - name: Abatement_Schedule_4th_Month
+      type: integer
+      database_column_name: abatement_schedule_item4_month_number
+    - name: Abatement_Schedule_4th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item4_fraction_free_rent
+    - name: Abatement_Schedule_5th_Month
+      type: integer
+      database_column_name: abatement_schedule_item5_month_number
+    - name: Abatement_Schedule_5th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item5_fraction_free_rent
+    - name: Abatement_Schedule_6th_Month
+      type: integer
+      database_column_name: abatement_schedule_item6_month_number
+    - name: Abatement_Schedule_6th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item6_fraction_free_rent
+    - name: Abatement_Schedule_7th_Month
+      type: integer
+      database_column_name: abatement_schedule_item7_month_number
+    - name: Abatement_Schedule_7th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item7_fraction_free_rent
+    - name: Abatement_Schedule_8th_Month
+      type: integer
+      database_column_name: abatement_schedule_item8_month_number
+    - name: Abatement_Schedule_8th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item8_fraction_free_rent
+    - name: Abatement_Schedule_9th_Month
+      type: integer
+      database_column_name: abatement_schedule_item9_month_number
+    - name: Abatement_Schedule_9th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item9_fraction_free_rent
+    - name: Abatement_Schedule_10th_Month
+      type: integer
+      database_column_name: abatement_schedule_item10_month_number
+    - name: Abatement_Schedule_10th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item10_fraction_free_rent
+    - name: Abatement_Schedule_11th_Month
+      type: integer
+      database_column_name: abatement_schedule_item11_month_number
+    - name: Abatement_Schedule_11th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item11_fraction_free_rent
+    - name: Abatement_Schedule_12th_Month
+      type: integer
+      database_column_name: abatement_schedule_item12_month_number
+    - name: Abatement_Schedule_12th_Month_Percent_Free_Rent
+      type: float
+      database_column_name: abatement_schedule_item12_fraction_free_rent
+    - name: 'Security #1 Type'
+      type: text
+      database_column_name: security1_type
+    - name: 'Security #2 Type'
+      type: text
+      database_column_name: security2_type
+    - name: 'Security #3 Type'
+      type: text
+      database_column_name: security3_type
+    - name: 'Security #1 Value (Nominal)'
+      type: float
+      database_column_name: security1_value
+    - name: 'Security #2 Value (Nominal)'
+      type: float
+      database_column_name: security2_value
+    - name: 'Security #3 Value (Nominal)'
+      type: float
+      database_column_name: security3_value
+    - name: 'Security #1 Value (Months of Rent)'
+      type: float
+      database_column_name: security1_value_in_months_of_rent
+    - name: 'Security #2 Value (Months of Rent)'
+      type: float
+      database_column_name: security2_value_in_months_of_rent
+    - name: 'Security #3 Value (Months of Rent)'
+      type: float
+      database_column_name: security3_value_in_months_of_rent
+    - name: MTM Frequency (Mos)
+      type: float
+      database_column_name: mark_to_market_frequency_months
+    - name: Rent Relief (Mos)
+      type: float
+      database_column_name: rent_relief_months
+    - name: Number of Renewal Options
+      type: integer
+      database_column_name: number_of_renewal_options
+    - name: Months per Renewal
+      type: float
+      database_column_name: renewal_length_months
+    - name: 0 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_0br
+    - name: 1 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_1br
+    - name: 2 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_2br
+    - name: 3 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_3br
+    - name: 4 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_4br
+    - name: 5 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_5br
+    - name: 6 BR - 2019 IA RevPar
+      type: float
+      database_column_name: estimated_static_2019_revpar_6br
+    - name: IA_Base_Case_Gross_Revenue_Year_1
+      type: float
+      database_column_name: ia_base_case_gross_revenue_year1
+    - name: IA_Base_Case_Gross_Revenue_Year_2
+      type: float
+      database_column_name: ia_base_case_gross_revenue_year2
+    - name: IA_Base_Case_Gross_Revenue_Year_3
+      type: float
+      database_column_name: ia_base_case_gross_revenue_year3
+    - name: IA_Base_Case_Net_Rent_Year_1
+      type: float
+      database_column_name: ia_base_case_net_revenue_year1
+    - name: IA_Base_Case_Net_Rent_Year_2
+      type: float
+      database_column_name: ia_base_case_net_revenue_year2
+    - name: IA_Base_Case_Net_Rent_Year_3
+      type: float
+      database_column_name: ia_base_case_net_revenue_year3
+    - name: IA_Base_Case_LAC_Yield_Year_1
+      type: float
+      database_column_name: ia_base_case_location_acquisition_cost_yield_year1
+    - name: IA_Base_Case_LAC_Yield_Year_2
+      type: float
+      database_column_name: ia_base_case_location_acquisition_cost_yield_year2
+    - name: IA_Base_Case_LAC_Yield_Year_3
+      type: float
+      database_column_name: ia_base_case_location_acquisition_cost_yield_year3
+    - name: IA Base - Mature GM
+      type: float
+      database_column_name: ia_base_case_mature_gross_margin
+    - name: IA Base - Mature CM
+      type: float
+      database_column_name: ia_base_case_mature_contribution_margin
+    - name: IA Base - Mature CM Hurdle
+      type: float
+      database_column_name: ia_base_case_mature_contribution_margin_hurdle
+    - name: IA Base - Mature CM/Unit
+      type: float
+      database_column_name: ia_base_case_mature_contribution_margin_per_unit
+    - name: IA Base - Mature CM/Unit Hurdle
+      type: float
+      database_column_name: ia_base_case_mature_contribution_margin_per_unit_hurdle
+    - name: IA Base - NPV
+      type: float
+      database_column_name: ia_base_case_net_present_value
+      null_values: ["-"]
+    - name: IA Base - Cumulative Cash Flow
+      type: float
+      database_column_name: ia_base_case_cumulative_cash_flow_total
+      null_values: ["-"]
+    - name: IA Base - Year 1 Cumulative Cash Flow
+      type: float
+      database_column_name: ia_base_case_cumulative_cash_flow_year1
+    - name: IA Base - Year 1 Cumulative Cash Flow / Unit
+      type: float
+      database_column_name: ia_base_case_cumulative_cash_flow_year1_per_unit
+    - name: IA Base - Cash on Cash
+      type: float
+      database_column_name: ia_base_case_cash_on_cash
+      null_values: ["NM"]
+    - name: IA Base - MCCFA
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
+    - name: IA Base - Deal Month MCCFA
+      type: integer
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_deal_month
+    - name: IA Base - MCCFA/Unit
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_per_unit
+      null_values: ["-"]
+    - name: IA Base - Payback(Mos)
+      type: float
+      database_column_name: ia_base_case_payback_months
+    - name: IA Base - EBITDA %
+      type: float
+      database_column_name: ia_base_case_ebitda_margin
+    - name: IA Base - EBITDA $ / Unit
+      type: float
+      database_column_name: ia_base_case_ebitda_margin_per_unit
+    - name: IA Base - All in Payback (LAC + Security + G&A) (Mos)
+      type: float
+      database_column_name: ia_base_case_all_in_payback_months
+    - name: IA Upside - Mature GM
+      type: float
+      database_column_name: ia_upside_case_mature_gross_margin
+    - name: IA Upside - Mature CM
+      type: float
+      database_column_name: ia_upside_case_mature_contribution_margin
+    - name: IA Upside - Mature CM Hurdle
+      type: float
+      database_column_name: ia_upside_case_mature_contribution_margin_hurdle
+    - name: IA Upside - Mature CM/Unit
+      type: float
+      database_column_name: ia_upside_case_mature_contribution_margin_per_unit
+    - name: IA Upside - Mature CM/Unit Hurdle
+      type: float
+      database_column_name: ia_upside_case_mature_contribution_margin_per_unit_hurdle
+    - name: IA Upside - NPV
+      type: float
+      database_column_name: ia_upside_case_net_present_value
+      null_values: ["-"]
+    - name: IA Upside - Cumulative Cash Flow
+      type: float
+      database_column_name: ia_upside_case_cumulative_cash_flow_total
+      null_values: ["-"]
+    - name: IA Upside - Year 1 Cumulative Cash Flow
+      type: float
+      database_column_name: ia_upside_case_cumulative_cash_flow_year1
+    - name: IA Upside - Year 1 Cumulative Cash Flow / Unit
+      type: float
+      database_column_name: ia_upside_case_cumulative_cash_flow_year1_per_unit
+    - name: IA Upside - Cash on Cash
+      type: float
+      database_column_name: ia_upside_case_cash_on_cash
+      null_values: ["NM"]
+    - name: IA Upside - MCCFA
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
+    - name: IA Upside - Deal Month MCCFA
+      type: integer
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_deal_month
+    - name: IA Upside - MCCFA/Unit
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_per_unit
+      null_values: ["-"]
+    - name: IA Upside - Payback(Mos)
+      type: float
+      database_column_name: ia_upside_case_payback_months
+    - name: IA Upside - EBITDA %
+      type: float
+      database_column_name: ia_upside_case_ebitda_margin
+    - name: IA Upside - EBITDA $ / Unit
+      type: float
+      database_column_name: ia_upside_case_ebitda_margin_per_unit
+    - name: IA Upside - All in Payback (LAC + Security + G&A) (Mos)
+      type: float
+      database_column_name: ia_upside_case_all_in_payback_months
+    - name: BD - Mature GM
+      type: float
+      database_column_name: bd_case_mature_gross_margin
+    - name: BD - Mature CM
+      type: float
+      database_column_name: bd_case_mature_contribution_margin
+    - name: BD - Mature CM Hurdle
+      type: float
+      database_column_name: bd_case_mature_contribution_margin_hurdle
+    - name: BD - Mature CM/Unit
+      type: float
+      database_column_name: bd_case_mature_contribution_margin_per_unit
+    - name: BD - Mature CM/Unit Hurdle
+      type: float
+      database_column_name: bd_case_mature_contribution_margin_per_unit_hurdle
+    - name: BD - NPV
+      type: float
+      database_column_name: bd_case_net_present_value
+      null_values: ["-"]
+    - name: BD - Cumulative Cash Flow
+      type: float
+      database_column_name: bd_case_cumulative_cash_flow_total
+      null_values: ["-"]
+    - name: BD - Year 1 Cumulative Cash Flow
+      type: float
+      database_column_name: bd_case_cumulative_cash_flow_year1
+    - name: BD - Year 1 Cumulative Cash Flow / Unit
+      type: float
+      database_column_name: bd_case_cumulative_cash_flow_year1_per_unit
+    - name: BD - Cash on Cash
+      type: float
+      database_column_name: bd_case_cash_on_cash
+      null_values: ["NM"]
+    - name: BD - MCCFA
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_amount
+    - name: BD - Deal Month MCCFA
+      type: integer
+      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_deal_month
+    - name: BD - MCCFA/Unit
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_per_unit
+      null_values: ["-"]
+    - name: BD - Payback(Mos)
+      type: float
+      database_column_name: bd_case_payback_months
+    - name: BD - EBITDA %
+      type: float
+      database_column_name: bd_case_ebitda_margin
+    - name: BD - EBITDA $ / Unit
+      type: float
+      database_column_name: bd_case_ebitda_margin_per_unit
+    - name: BD - All in Payback (LAC + Security + G&A) (Mos)
+      type: float
+      database_column_name: bd_case_all_in_payback_months
+    - name: Total Unit Level LAC [Unadjusted]
+      type: float
+      database_column_name: total_unadjusted_location_acquisition_cost_for_units
+    - name: Adjustment to Unit Level LAC
+      type: float
+      database_column_name: manual_adjustment_location_acquisition_cost_for_units
+    - name: Reason for Unit Level LAC Adjustment
+      type: text
+      database_column_name: reason_for_location_acquisition_cost_adjustment_for_units
+    - name: Adjusted Unit Level LAC
+      type: float
+      database_column_name: adjusted_location_acquisition_cost_for_units
+    - name: Amount of LL Unit LAC Allowance
+      type: float
+      database_column_name: location_acquisition_cost_allowance_from_landlord_for_units
+    - name: Amount of LL Unit LAC Financing
+      type: float
+      database_column_name: location_acquisition_cost_financing_from_landlord_for_units
+    - name: Total Unit LAC Covered by LL [Allowance + Financing]
+      type: float
+      database_column_name: total_location_acquisition_cost_from_landlord_for_units
+    - name: Unit Level LAC Paid by Sonder - Dollar
+      type: float
+      database_column_name: location_acquisition_cost_for_units_paid_by_sonder
+    - name: Unit Level LAC Paid by Sonder - Percent
+      type: float
+      database_column_name: fraction_of_location_acquisition_cost_for_units_paid_by_sonder
+    - name: Total Unit LAC [furniture]
+      type: float
+      database_column_name: total_location_acquisition_cost_for_units_furniture
+    - name: Total Unit LAC [non-furniture]
+      type: float
+      database_column_name: total_location_acquisition_cost_for_units_non_furniture
+    - name: Apartment Items + Flex Items + Bedding + Linens + Terry (3 PAR)
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_3rd_party_items
+    - name: DC fulfillment
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_distribution_center_fulfillment
+    - name: Trans from DC to city
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_transportation_from_distribution_center_to_city
+    - name: Listings
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_listings
+    - name: Photo Editing
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_photo_editing
+    - name: Painting - labour
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_painting
+    - name: Wallpaper - labour
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_wallpaper
+    - name: Deep Clean
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_deep_clean
+    - name: Photoshoot
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_photoshoot
+    - name: Moving/assembly/install (last-mile)
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_moving_assembly_and_install
+    - name: '[WORK LETTER / LANDLORD PAID] Salto labor'
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_salto_labor
+    - name: HA cost with benefits
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_hospitality_agent_cost_with_benefits
+    - name: Stylist
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_stylist
+    - name: Telecom Setup Fee
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_telecom_setup
+    - name: Permitting/Licensing fees
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_permits_and_licensing
+    - name: Legal fees
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_legal_fees
+    - name: Reverse Logistics
+      type: float
+      database_column_name: total_unit_location_acquisition_cost_for_reverse_logistics
+    - name: Total Building Level LAC [Unadjusted]
+      type: float
+      database_column_name: unadjusted_location_acquisition_cost_for_building
+    - name: Adjustment to Building Level LAC
+      type: float
+      database_column_name: manual_adjustment_location_acquision_cost_for_building
+    - name: Reason for Building Level LAC Adjustment
+      type: text
+      database_column_name: reason_for_location_acquisition_cost_adjustment_for_building
+    - name: Adjusted Building Level LAC
+      type: float
+      database_column_name: adjusted_location_acquisition_cost_for_building
+    - name: Amount of LL Building LAC Allowance
+      type: float
+      database_column_name: location_acquisition_cost_allowance_from_landlord_for_building
+    - name: Amount of LL Building LAC Financing
+      type: float
+      database_column_name: location_acquisition_cost_financing_from_landlord_for_building
+    - name: Total Building LAC Covered by LL [Allowance + Financing]
+      type: float
+      database_column_name: total_location_acquisition_cost_from_landlord_for_building
+    - name: Building Level LAC Paid by Sonder - Dollar
+      type: float
+      database_column_name: location_acquisition_cost_for_building_paid_by_sonder
+    - name: Building Level LAC Paid by Sonder - Percent
+      type: float
+      database_column_name: fraction_of_location_acquisition_cost_for_building_paid_by_sonder
+    - name: Total Furniture Budget - Common Areas
+      type: float
+      database_column_name: total_common_area_furniture_budget
+    - name: LL LAC Financing Yield %
+      type: float
+      database_column_name: location_acquisition_cost_landlord_financing_yield
+    - name: LL LAC Financing Term [yrs]
+      type: float
+      database_column_name: location_acquisition_cost_landlord_financing_term_years
+    - name: BD [Older Models]
+      type: text
+      database_column_name: bd_general_comments
+    - name: 'BD: Location Assessment'
+      type: text
+      database_column_name: bd_location_assessment
+    - name: 'BD: Building Quality Assessment'
+      type: text
+      database_column_name: bd_building_quality_assessment
+    - name: 'BD: Deal Context'
+      type: text
+      database_column_name: bd_deal_context
+    - name: 'BD: BRC Unit Assessment'
+      type: text
+      database_column_name: bd_brand_review_committee_unit_assessment
+    - name: 'Risk #1'
+      type: text
+      database_column_name: risk1_comment
+    - name: 'Mitigant #1'
+      type: text
+      database_column_name: mitigant1_comment
+    - name: 'Risk #2'
+      type: text
+      database_column_name: risk2_comment
+    - name: 'Mitigant #2'
+      type: text
+      database_column_name: mitigant2_comment
+    - name: 'Risk #3'
+      type: text
+      database_column_name: risk3_comment
+    - name: 'Mitigant #3'
+      type: text
+      database_column_name: mitigant3_comment
+    - name: IA Name
+      type: text
+      database_column_name: ia_name
+    - name: IA Deal Commentary 1
+      type: text
+      database_column_name: ia_deal_commentary_part1
+    - name: IA Deal Commentary 2
+      type: text
+      database_column_name: ia_deal_commentary_part2
+    - name: IA Deal Commentary 3
+      type: text
+      database_column_name: ia_deal_commentary_part3
+    - name: IA Deal Commentary 4
+      type: text
+      database_column_name: ia_deal_commentary_part4
+    - name: IA Deal Commentary 5
+      type: text
+      database_column_name: ia_deal_commentary_part5
+    - name: BD Video Link
+      type: text
+      database_column_name: bd_video_url
+    - name: Booking.com Link
+      type: text
+      database_column_name: bookingcom_url
+    - name: Booking.com Location Score
+      type: float
+      database_column_name: bookingcom_location_score
+    - name: Booking.com Overall Score
+      type: float
+      database_column_name: bookingcom_overall_score
+    - name: Tripadvisor Location Score
+      type: float
+      database_column_name: tripadvisor_location_score
+    - name: Tripadvisor Overall Score
+      type: float
+      database_column_name: tripadvisor_overall_score
+    - name: Expedia Overall Score
+      type: float
+      database_column_name: expedia_overall_score
+    - name: Coffee < 4 minutes away
+      type: boolean
+      database_column_name: is_coffee_nearby
+    - name: Bar < 4 minutes away
+      type: boolean
+      database_column_name: is_bar_nearby
+    - name: Restaurant < 4 minutes away
+      type: boolean
+      database_column_name: is_restaurant_nearby
+    - name: Fitness Studio < 4 minutes away
+      type: boolean
+      database_column_name: is_gym_nearby
+    - name: Adjacent to "Bad Neighbors"
+      type: boolean
+      database_column_name: is_adjacent_to_bed_neighbours
+    - name: Elevators to all guest floors
+      type: boolean
+      database_column_name: has_elevators_to_all_guest_floors
+    - name: '% can''t fit Queens'
+      type: float
+      database_column_name: fraction_of_bedrooms_too_small_for_queen_bed
+    - name: '% without windows'
+      type: float
+      database_column_name: fraction_of_bedrooms_without_windows
+    - name: Reviewer 1 Name
+      type: text
+      database_column_name: brand_review_committee_reviewer1_name
+    - name: Reviewer 2 Name
+      type: text
+      database_column_name: brand_review_committee_reviewer2_name
+    - name: Reviewer 3 Name
+      type: text
+      database_column_name: brand_review_committee_reviewer3_name
+    - name: Reviewer 4 Name
+      type: text
+      database_column_name: brand_review_committee_reviewer4_name
+    - name: Reviewer 1 Final Score
+      type: float
+      database_column_name: reviewer1_final_brand_review_score
+    - name: Reviewer 2 Final Score
+      type: float
+      database_column_name: reviewer2_final_brand_review_score
+    - name: Reviewer 3 Final Score
+      type: float
+      database_column_name: reviewer3_final_brand_review_score
+    - name: Reviewer 4 Final Score
+      type: float
+      database_column_name: reviewer4_final_brand_review_score
+    - name: Final BRC Score
+      type: float
+      database_column_name: final_brand_review_committee_score
+    - name: Sonder Type
+      type: text
+      database_column_name: sonder_type
+    - name: Reviewer 1 Location Score
+      type: float
+      database_column_name: reviewer1_location_score
+    - name: Reviewer 2 Location Score
+      type: float
+      database_column_name: reviewer2_location_score
+    - name: Reviewer 3 Location Score
+      type: float
+      database_column_name: reviewer3_location_score
+    - name: Reviewer 4 Location Score
+      type: float
+      database_column_name: reviewer4_location_score
+    - name: BRC Building Comments
+      type: text
+      database_column_name: brand_review_committee_building_comments
+    - name: Reviewer 1 Building Score
+      type: float
+      database_column_name: reviewer1_building_score
+    - name: Reviewer 1 % common area FF&E to Keep
+      type: float
+      database_column_name: reviewer1_fraction_of_common_area_ffe_to_keep
+    - name: Reviewer 1 % common area Reno Level
+      type: text
+      database_column_name: reviewer1_common_area_renovation_level
+    - name: Reviewer 2 Building Score
+      type: float
+      database_column_name: reviewer2_building_score
+    - name: Reviewer 2 % common area FF&E to Keep
+      type: float
+      database_column_name: reviewer2_fraction_of_common_area_ffe_to_keep
+    - name: Reviewer 2 % common area Reno Level
+      type: text
+      database_column_name: reviewer2_common_area_renovation_level
+    - name: Reviewer 3 Building Score
+      type: float
+      database_column_name: reviewer3_building_score
+    - name: Reviewer 3 % common area FF&E to Keep
+      type: float
+      database_column_name: reviewer3_fraction_of_common_area_ffe_to_keep
+    - name: Reviewer 3 % common area Reno Level
+      type: text
+      database_column_name: reviewer3_common_area_renovation_level
+    - name: Reviewer 4 Building Score
+      type: float
+      database_column_name: reviewer4_building_score
+    - name: Reviewer 4 % common area FF&E to Keep
+      type: float
+      database_column_name: reviewer4_fraction_of_common_area_ffe_to_keep
+    - name: Reviewer 4 % common area Reno Level
+      type: text
+      database_column_name: reviewer4_common_area_renovation_level
+    - name: BRC Unit Comments
+      type: text
+      database_column_name: brand_review_committee_unit_comments
+    - name: Reviewer 1 Unit Score
+      type: float
+      database_column_name: reviewer1_unit_score
+    - name: Reviewer 1 % Unit FF&E to Keep
+      type: float
+      database_column_name: reviewer1_fraction_of_unit_ffe_to_keep
+    - name: Reviewer 1 % Unit Reno Level
+      type: text
+      database_column_name: reviewer1_unit_renovation_level
+    - name: Reviewer 2 Unit Score
+      type: float
+      database_column_name: reviewer2_unit_score
+    - name: Reviewer 2 % Unit FF&E to Keep
+      type: float
+      database_column_name: reviewer2_fraction_of_unit_ffe_to_keep
+    - name: Reviewer 2 % Unit Reno Level
+      type: text
+      database_column_name: reviewer2_unit_renovation_level
+    - name: Reviewer 3 Unit Score
+      type: float
+      database_column_name: reviewer3_unit_score
+    - name: Reviewer 3 % Unit FF&E to Keep
+      type: float
+      database_column_name: reviewer3_fraction_of_unit_ffe_to_keep
+    - name: Reviewer 3 % Unit Reno Level
+      type: text
+      database_column_name: reviewer3_unit_renovation_level
+    - name: Reviewer 4 Unit Score
+      type: float
+      database_column_name: reviewer4_unit_score
+    - name: Reviewer 4 % Unit FF&E to Keep
+      type: float
+      database_column_name: reviewer4_fraction_of_unit_ffe_to_keep
+    - name: Reviewer 4 % Unit Reno Level
+      type: text
+      database_column_name: reviewer4_unit_renovation_level
+    - name: Model Version
+      type: text
+      database_column_name: model_version
+    - name: Scenario
+      type: text
+      database_column_name: forecasting_scenario
+    - name: New Curves Implemented
+      type: date
+      database_column_name: curve_implementation_date
