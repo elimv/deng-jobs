@@ -1,5 +1,4 @@
 import abc
-import copy
 import csv
 import pandas as pd
 from datetime import datetime
