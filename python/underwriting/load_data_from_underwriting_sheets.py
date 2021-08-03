@@ -11,7 +11,7 @@ from typing import Dict, Iterable, Type
 from python.iadb import utils
 from python.underwriting import queries as underwriting_queries
 from python.underwriting.deal import Deal
-from python.underwriting.errors import InvalidValueError, UnderwritingSheetIsMissingTab
+from python.underwriting.errors import DataCellCleaningError, UnderwritingSheetIsMissingTab
 from python.underwriting.google_sheets import CellContainsAnError, GoogleSheets
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import (
@@ -125,7 +125,7 @@ def get_underwriting_deals_from_snowflake(
                 f"doesn't have a tab named {exc.tab_name}. Skipping..."
             )
             time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
-        except InvalidValueError as exc:
+        except DataCellCleaningError as exc:
             logger.warning(
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"contains an invalid value in field '{exc.field}': {exc.value} "

@@ -7,8 +7,12 @@ class UnderwritingSheetIsMissingTab(Exception):
         self.tab_name = tab_name
 
 
-class InvalidValueError(Exception):
+class DataCellCleaningError(Exception):
     def __init__(self, msg: str, field: str, value: Any):
         super().__init__(msg)
         self.field = field
         self.value = value
+
+
+class InvalidValueError(Exception):
+    pass
