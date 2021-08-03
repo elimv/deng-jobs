@@ -160,31 +160,31 @@ class GoogleSheets:
             output.append(output_row)
         return output
 
-    @staticmethod
-    def convert_cells_to_dataframe(
-        cells: List[List[Cell]], use_hyperlink_urls: bool = True
-    ) -> pd.DataFrame:
-        """Return a dataframe consisting of the unformatted values from the cells
 
-        :param cells: A matrix (list of lists) of pygsheet Cell objects
-        :param use_hyperlink_urls: If True, the value of cells containing a hyperlink will be
-            the URL. If False, the value will be the link text.
-        :return: A pandas DataFrame
-        """
-        data = []
-        for row in cells:
-            row_data = []
-            for cell in row:
-                if use_hyperlink_urls:
-                    value = cell.link or cell.value
-                else:
-                    value = cell.value
-                row_data.append(value)
-            data.append(row_data)
+def convert_cells_to_dataframe(
+    cells: List[List[Cell]], use_hyperlink_urls: bool = True
+) -> pd.DataFrame:
+    """Return a dataframe consisting of the unformatted values from the cells
 
-        columns = data.pop(0)
-        df = pd.DataFrame(columns=columns, data=data)
-        return df
+    :param cells: A matrix (list of lists) of pygsheet Cell objects
+    :param use_hyperlink_urls: If True, the value of cells containing a hyperlink will be
+        the URL. If False, the value will be the link text.
+    :return: A pandas DataFrame
+    """
+    data = []
+    for row in cells:
+        row_data = []
+        for cell in row:
+            if use_hyperlink_urls:
+                value = cell.link or cell.value
+            else:
+                value = cell.value
+            row_data.append(value)
+        data.append(row_data)
+
+    columns = data.pop(0)
+    df = pd.DataFrame(columns=columns, data=data)
+    return df
 
 
 def _get_spreadsheet_id_from_url(spreadsheet_url: str):

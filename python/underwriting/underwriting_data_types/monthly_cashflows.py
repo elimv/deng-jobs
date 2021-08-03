@@ -33,13 +33,13 @@ class MonthlyCashflows(BaseUnderwritingData):
     create_table_sql = queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL
 
     @classmethod
-    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
+    def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
         clean_cells = copy.deepcopy(cells)
         header_row = clean_cells[0]
-        cls._clean_column_names_in_header(header_row)
-        cls._drop_bad_rows(clean_cells)
-        cls._convert_date_column_to_datetime(clean_cells)
-        cls._strip_values_with_errors(clean_cells)
+        self._clean_column_names_in_header(header_row)
+        self._drop_bad_rows(clean_cells)
+        self._convert_date_column_to_datetime(clean_cells)
+        self._strip_values_with_errors(clean_cells)
         return clean_cells
 
     @staticmethod
@@ -94,8 +94,7 @@ class MonthlyCashflows(BaseUnderwritingData):
                 if isinstance(cell.value, str) and cell.value.startswith("#N/A"):
                     cell.update(value=None)
 
-    @staticmethod
-    def _standardize_data(data: pd.DataFrame) -> pd.DataFrame:
+    def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         conversion = 1.0
         if "Sqm" in data.columns:
             conversion = SQUARE_METRES_TO_SQUARE_FEET

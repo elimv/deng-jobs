@@ -1,11 +1,17 @@
 import abc
+import copy
 import csv
 import pandas as pd
 from datetime import datetime
-from typing import List, Type, TypeVar
+from typing import List, Optional, Type, TypeVar
 
 from python.underwriting.errors import UnderwritingSheetIsMissingTab
-from python.underwriting.google_sheets import Cell, GoogleSheets, GoogleSheetsError
+from python.underwriting.google_sheets import (
+    Cell,
+    GoogleSheets,
+    GoogleSheetsError,
+    convert_cells_to_dataframe,
+)
 
 T = TypeVar("T", bound="BaseUnderwritingData")
 
@@ -17,13 +23,13 @@ class BaseUnderwritingData(abc.ABC):
     snowflake_table_name: str = NotImplemented
     create_table_sql: str = NotImplemented
 
-    def __init__(self, deal_id: int, data: pd.DataFrame, last_updated_datetime: datetime):
+    def __init__(self, deal_id: int, spreadsheet_url: str, last_updated_datetime: datetime):
         self.deal_id = deal_id
         self.extracted_datetime = datetime.utcnow()
         self.last_updated_datetime = last_updated_datetime
+        self.spreadsheet_url = spreadsheet_url
 
-        standardized_data = self._standardize_data(data)
-        self._data = self._add_metadata_columns_to_dataframe(standardized_data)
+        self._data: Optional[pd.DataFrame] = None
 
     @classmethod
     def from_google_sheet(
@@ -39,20 +45,20 @@ class BaseUnderwritingData(abc.ABC):
             ) from exc
         last_updated_datetime_utc = google_sheets_reader.get_last_updated_datetime(url)
 
-        clean_cells = cls._clean_cells(cells)
-        df = google_sheets_reader.convert_cells_to_dataframe(clean_cells)
-
-        return cls(
-            deal_id=deal_id,
-            data=df,
-            last_updated_datetime=last_updated_datetime_utc,
+        underwriting_data = cls(
+            deal_id=deal_id, spreadsheet_url=url, last_updated_datetime=last_updated_datetime_utc
         )
+        underwriting_data.load_data_from_cells(cells)
+        return underwriting_data
 
     def to_csv(self) -> str:
-        csv_string = self._data.to_csv(index=False, quoting=csv.QUOTE_NONNUMERIC, na_rep="NULL")
+        df = self.to_dataframe()
+        csv_string = df.to_csv(index=False, quoting=csv.QUOTE_NONNUMERIC, na_rep="NULL")
         return csv_string
 
     def to_dataframe(self) -> pd.DataFrame:
+        if self._data is None:
+            raise ValueError("No underwriting data have been loaded!")
         df = self._data.copy(deep=True)
         return df
 
@@ -70,12 +76,18 @@ class BaseUnderwritingData(abc.ABC):
         ]
         return updated_df
 
-    @staticmethod
     @abc.abstractmethod
-    def _standardize_data(data: pd.DataFrame) -> pd.DataFrame:
+    def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         pass
 
-    @classmethod
     @abc.abstractmethod
-    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
+    def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
         pass
+
+    def load_data_from_cells(self, cells: List[List[Cell]]) -> None:
+        clean_cells = self._clean_cells(cells)
+        df = convert_cells_to_dataframe(clean_cells)
+
+        standardized_data = self._standardize_data(df)
+        data = self._add_metadata_columns_to_dataframe(standardized_data)
+        self._data = data

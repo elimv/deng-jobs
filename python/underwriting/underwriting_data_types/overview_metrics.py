@@ -1,6 +1,7 @@
 import datetime
 import pandas as pd
-from typing import List, Optional, Union
+import pydantic
+from typing import Dict, List, Optional, Union
 
 from python.underwriting import queries
 from python.underwriting.errors import InvalidValueError
@@ -781,6 +782,16 @@ SPREADSHEET_TO_DATABASE_NAME_MAPPING = {
 }
 
 
+class OverviewMetricConfigurations:
+    @property
+    def field_names(self) -> List[str]:
+        return list(SPREADSHEET_TO_DATABASE_NAME_MAPPING.keys())
+
+    @property
+    def name_mapping(self) -> Dict[str, str]:
+        return SPREADSHEET_TO_DATABASE_NAME_MAPPING
+
+
 @register("Overview Metrics")
 class OverviewMetrics(BaseUnderwritingData):
     data_tab_name = "Export | Master Schema"
@@ -789,8 +800,11 @@ class OverviewMetrics(BaseUnderwritingData):
     snowflake_table_name = "UNDERWRITING_MODEL_OVERVIEW_METRICS"
     create_table_sql: str = queries.CREATE_OVERVIEW_METRICS_TABLE_SQL
 
-    @classmethod
-    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
+    def __init__(self, *args, **kwargs):
+        self.configurations = OverviewMetricConfigurations()
+        super().__init__(*args, **kwargs)
+
+    def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
         header_row = cells[0]
         category_header, field_header, data_header = header_row[:3]
 
@@ -884,13 +898,12 @@ class OverviewMetrics(BaseUnderwritingData):
             clean_cells.append([field, data])
         return clean_cells
 
-    @staticmethod
-    def _standardize_data(data: pd.DataFrame) -> pd.DataFrame:
+    def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         transposed_df = data.set_index("Field").transpose()
 
         column_names = set(transposed_df.columns)
-        columns_to_drop = column_names.difference(SPREADSHEET_TO_DATABASE_NAME_MAPPING.keys())
+        columns_to_drop = column_names.difference(self.configurations.field_names)
         export_columns_df = transposed_df.drop(columns=columns_to_drop)
 
-        standardized_df = export_columns_df.rename(columns=SPREADSHEET_TO_DATABASE_NAME_MAPPING)
+        standardized_df = export_columns_df.rename(columns=self.configurations.name_mapping)
         return standardized_df
