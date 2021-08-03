@@ -173,18 +173,20 @@ def convert_cells_to_dataframe(
     """
     data = []
     for row in cells:
-        row_data = []
-        for cell in row:
-            if use_hyperlink_urls:
-                value = cell.link or cell.value
-            else:
-                value = cell.value
-            row_data.append(value)
+        row_data = [_get_cell_value(cell, use_hyperlink_urls) for cell in row]
         data.append(row_data)
 
-    columns = data.pop(0)
-    df = pd.DataFrame(columns=columns, data=data)
+    header = data.pop(0)
+    df = pd.DataFrame(columns=header, data=data)
     return df
+
+
+def _get_cell_value(cell: Cell, use_hyperlink_urls: bool):
+    if use_hyperlink_urls:
+        value = cell.link or cell.value
+    else:
+        value = cell.value
+    return value
 
 
 def _get_spreadsheet_id_from_url(spreadsheet_url: str):
