@@ -3,6 +3,7 @@ WITH most_recent_data AS (
     SELECT deal_id
         , extracted_datetime
         , last_updated_datetime
+        , link_to_underwriting
     FROM IDENTIFIER(%s)
     QUALIFY row_number() OVER (
         PARTITION BY deal_id
@@ -14,7 +15,7 @@ SELECT dim_deal.deal_id
      , city
      , add_time AS deal_add_time
      , building_address
-     , link_to_underwriting
+     , dim_deal.link_to_underwriting AS link_to_underwriting
      , stage
      , status
      , num_units_deal
@@ -23,10 +24,11 @@ SELECT dim_deal.deal_id
      , longitude
      , most_recent_data.extracted_datetime AS most_recent_sheet_extraction_datetime
      , most_recent_data.last_updated_datetime AS most_recent_sheet_updated_datetime
+     , most_recent_data.link_to_underwriting AS most_recent_underwriting_sheet_url
 FROM prod_repl.core_data_models.dim_deal
 LEFT JOIN most_recent_data
     ON most_recent_data.deal_id = dim_deal.deal_id
-WHERE link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%%'
+WHERE dim_deal.link_to_underwriting LIKE 'https://docs.google.com/spreadsheets/d/%%'
   AND add_time IS NOT NULL
 ORDER BY add_time DESC
 """
@@ -60,7 +62,8 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   currency_symbol VARCHAR(8),
   currency_code VARCHAR(8),
   extracted_datetime DATETIME,
-  last_updated_datetime DATETIME
+  last_updated_datetime DATETIME,
+  link_to_underwriting VARCHAR(2048)
 )
 """
 
@@ -440,6 +443,7 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   forecasting_scenario VARCHAR(64),
   curve_implementation_date DATE,
   extracted_datetime DATETIME,
-  last_updated_datetime DATETIME
+  last_updated_datetime DATETIME,
+  link_to_underwriting VARCHAR(2048)
 )
 """

@@ -68,10 +68,13 @@ class BaseUnderwritingData(abc.ABC):
         updated_df["deal_id"] = self.deal_id
         updated_df["extracted_datetime"] = self.extracted_datetime
         updated_df["last_updated_datetime"] = self.last_updated_datetime
+        updated_df["source_underwriting_model_url"] = self.spreadsheet_url
 
         # Place new columns in expected places
         updated_df = updated_df[
-            ["deal_id"] + df.columns.tolist() + ["extracted_datetime", "last_updated_datetime"]
+            ["deal_id"]
+            + df.columns.tolist()
+            + ["extracted_datetime", "last_updated_datetime", "source_underwriting_model_url"]
         ]
         return updated_df
 
