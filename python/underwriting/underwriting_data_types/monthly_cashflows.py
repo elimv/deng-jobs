@@ -1,9 +1,13 @@
 import copy
 import pandas as pd
-from typing import List
+from typing import Any, Dict, List
 
 from python.underwriting import queries
-from python.underwriting.google_sheets import Cell, serial_number_format_to_datetime
+from python.underwriting.google_sheets import (
+    Cell,
+    CellContainsAnError,
+    serial_number_format_to_datetime,
+)
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import register
 
@@ -33,13 +37,13 @@ class MonthlyCashflows(BaseUnderwritingData):
     create_table_sql = queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL
 
     @classmethod
-    def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
+    def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
         clean_cells = copy.deepcopy(cells)
         header_row = clean_cells[0]
-        self._clean_column_names_in_header(header_row)
-        self._drop_bad_rows(clean_cells)
-        self._convert_date_column_to_datetime(clean_cells)
-        self._strip_values_with_errors(clean_cells)
+        cls._clean_column_names_in_header(header_row)
+        cls._drop_bad_rows(clean_cells)
+        cls._convert_date_column_to_datetime(clean_cells)
+        cls._strip_values_with_errors(clean_cells)
         return clean_cells
 
     @staticmethod
@@ -51,24 +55,31 @@ class MonthlyCashflows(BaseUnderwritingData):
             column_name = COLUMN_NAME_MAPPING.get(value, value)
             cell.update(value=column_name)
 
-    @staticmethod
-    def _drop_bad_rows(cells: List[List[Cell]]) -> None:
-        column_names = [cell.value for cell in cells[0]]
+    @classmethod
+    def _drop_bad_rows(cls, cells: List[List[Cell]]) -> None:
+        column_names = [
+            cell.value for cell in cells[0] if isinstance(cell.value, str) and cell.value
+        ]
 
         to_remove = []
         for index, row in enumerate(cells[1:], 1):
-            row = cells[index]
-            if row[column_names.index("Date")].value == "NULL":
-                to_remove.append(index)
-            elif row[column_names.index("Stabilized 2019 RevPAR (static)")].value == "":
-                to_remove.append(index)
-            elif row[column_names.index("Quantity")].value == 0:
-                to_remove.append(index)
-            elif row[column_names.index("Date")].value is None:
+            row_values = [cell.value for cell in row]
+            row_values_by_name = dict(zip(column_names, row_values))
+            if cls._is_bad_row(row_values_by_name):
                 to_remove.append(index)
 
         for index in reversed(sorted(to_remove)):
             cells.pop(index)
+
+    @staticmethod
+    def _is_bad_row(row_values_by_name: Dict[str, Any]) -> bool:
+        is_bad = (
+            (row_values_by_name["Date"] == "NULL")
+            or (row_values_by_name["Stabilized 2019 RevPAR (static)"] == "")
+            or (row_values_by_name["Quantity"] == 0)
+            or (row_values_by_name["Date"] is None)
+        )
+        return is_bad
 
     @staticmethod
     def _convert_date_column_to_datetime(cells: List[List[Cell]]) -> None:
@@ -87,11 +98,13 @@ class MonthlyCashflows(BaseUnderwritingData):
 
     @staticmethod
     def _strip_values_with_errors(cells: List[List[Cell]]) -> None:
-        column_names = [cell.value for cell in cells[0]]
+        number_of_columns = len([cell.value for cell in cells[0]])
 
         for row in cells[1:]:
-            for column_name, cell in zip(column_names, row):
-                if isinstance(cell.value, str) and cell.value.startswith("#N/A"):
+            for cell in row[:number_of_columns]:
+                try:
+                    cell.raise_for_error()
+                except CellContainsAnError:
                     cell.update(value=None)
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
