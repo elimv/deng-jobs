@@ -38,7 +38,7 @@ def raw_monthly_cashflows_by_floorplan_data_with_quantity_zero(
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
         floorplan_cell = row[floorplan_index]
-        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
+        if floorplan_cell["effectiveValue"]["numberValue"] == 2:  # Floorplan 2
             quantity_cell = row[quantity_index]
             _set_cell_value(quantity_cell, value=0)
     return data
