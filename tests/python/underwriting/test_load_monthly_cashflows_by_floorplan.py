@@ -53,7 +53,7 @@ def raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar(
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
         floorplan_cell = row[floorplan_index]
-        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
+        if floorplan_cell["effectiveValue"]["numberValue"] == 2:  # Floorplan 2
             cell = row[static_revpar_index]
             _set_cell_value(cell, value="")
     return data

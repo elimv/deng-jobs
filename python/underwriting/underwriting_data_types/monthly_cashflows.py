@@ -60,7 +60,7 @@ class MonthlyCashflows(BaseUnderwritingData):
             row = cells[index]
             if row[column_names.index("Date")].value == "NULL":
                 to_remove.append(index)
-            elif row[column_names.index("Stabilized 2019 RevPAR (static)")] == "":
+            elif row[column_names.index("Stabilized 2019 RevPAR (static)")].value == "":
                 to_remove.append(index)
             elif row[column_names.index("Quantity")].value == 0:
                 to_remove.append(index)
