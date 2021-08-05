@@ -73,6 +73,21 @@ def raw_monthly_cashflows_by_floorplan_data_with_errors(raw_monthly_cashflows_by
 
 
 @pytest.fixture
+def raw_monthly_cashflows_by_floorplan_data_with_date_null(
+    raw_monthly_cashflows_by_floorplan_data,
+):
+    data = raw_monthly_cashflows_by_floorplan_data
+    date_index = _get_cell_index(data[0], key="Date")
+    floorplan_index = _get_cell_index(data[0], key="Floorplan")
+    for row in data[1:]:
+        floorplan_cell = row[floorplan_index]
+        if floorplan_cell["effectiveValue"]["numberValue"] == 3:  # Floorplan 3
+            date_cell = row[date_index]
+            _set_cell_value(date_cell, value="NULL")
+    return data
+
+
+@pytest.fixture
 def prepared_monthly_cashflow_by_floorplan():
     cashflows_csv = RESOURCES_DIRECTORY / "monthly_cashflows_by_floorplan.csv"
     data = pd.read_csv(
@@ -494,3 +509,26 @@ def test_monthly_cashflows_converts_errors_to_na(
 
     df = monthly_cashflows.to_dataframe()
     assert not any(df["Total Checkouts"].astype("str").str.startswith("#N/A"))
+
+
+def test_monthly_cashflows_ignores_rows_with_date_as_null(
+    mock_google_sheets,
+    raw_monthly_cashflows_by_floorplan_data_with_date_null,
+    previous_extracted_sheet_updated_datetime,
+):
+    spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
+
+    mock_google_sheets.register(
+        spreadsheet_url=spreadsheet_url,
+        worksheet_tab_name=MonthlyCashflows.data_tab_name,
+        data=raw_monthly_cashflows_by_floorplan_data_with_date_null,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
+    )
+
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
+    assert isinstance(monthly_cashflows, MonthlyCashflows)
+
+    df = monthly_cashflows.to_dataframe()
+    assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
