@@ -60,15 +60,32 @@ def raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar(
 
 
 @pytest.fixture
-def raw_monthly_cashflows_by_floorplan_data_with_errors(raw_monthly_cashflows_by_floorplan_data):
+def raw_monthly_cashflows_by_floorplan_dates_with_errors(raw_monthly_cashflows_by_floorplan_data):
     data = raw_monthly_cashflows_by_floorplan_data
-    checkout_index = _get_cell_index(data[0], "Total Checkouts")
+    date_index = _get_cell_index(data[0], "Date")
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for index, row in enumerate(data[1:]):
         floorplan_cell = row[floorplan_index]
-        if floorplan_cell["effectiveValue"] == 2:  # Floorplan 2
-            cell = row[checkout_index]
-            _set_cell_value(cell, f"#N/A index: {index}")
+        if floorplan_cell["effectiveValue"]["numberValue"] == 2:  # Floorplan 2
+            cell = row[date_index]
+            error = {"type": "N/A", "message": f"index: {index}"}
+            _set_cell_value(cell, value=error)
+    return data
+
+
+@pytest.fixture
+def raw_monthly_cashflows_by_floorplan_checkouts_with_errors(
+    raw_monthly_cashflows_by_floorplan_data,
+):
+    data = raw_monthly_cashflows_by_floorplan_data
+    checkouts_index = _get_cell_index(data[0], "Total Checkouts")
+    floorplan_index = _get_cell_index(data[0], key="Floorplan")
+    for index, row in enumerate(data[1:]):
+        floorplan_cell = row[floorplan_index]
+        if floorplan_cell["effectiveValue"]["numberValue"] == 2:  # Floorplan 2
+            cell = row[checkouts_index]
+            error = {"type": "N/A", "message": f"index: {index}"}
+            _set_cell_value(cell, value=error)
     return data
 
 
@@ -131,15 +148,19 @@ def _get_cell_index(cells: List[Dict[str, Any]], key: str):
     return values.index(key)
 
 
-def _set_cell_value(cell: Dict[str, Any], value: Union[int, float, str]):
+def _set_cell_value(cell: Dict[str, Any], value: Union[int, float, str, dict]):
+    cell["formattedValue"] = value
+
     if isinstance(value, str):
         value_type = "stringValue"
     elif isinstance(value, (int, float)):
         value_type = "numberValue"
+    elif isinstance(value, dict):
+        value_type = "errorValue"
+        cell["formattedValue"] = f"#{value['type']}!"
     else:
         raise NotImplementedError(f"Value type is not recognized: {type(value)}!")
     cell["effectiveValue"] = {value_type: value}
-    cell["formattedValue"] = value
     cell["userEnteredValue"] = {value_type: value}
 
 
@@ -463,9 +484,10 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
 
     df = monthly_cashflows.to_dataframe()
     assert all(df["Quantity"] > 0)
+    assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
 
 
-def test_monthly_cashflows_ignores_row_with_blank_stabilized_revpar(
+def test_monthly_cashflows_ignores_rows_with_blank_stabilized_revpar(
     mock_google_sheets,
     raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar,
     previous_extracted_sheet_updated_datetime,
@@ -486,32 +508,10 @@ def test_monthly_cashflows_ignores_row_with_blank_stabilized_revpar(
 
     df = monthly_cashflows.to_dataframe()
     assert all(df["Stabilized 2019 RevPAR (static)"] > 0)
+    assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
 
 
-def test_monthly_cashflows_converts_errors_to_na(
-    mock_google_sheets,
-    raw_monthly_cashflows_by_floorplan_data_with_errors,
-    previous_extracted_sheet_updated_datetime,
-):
-    spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
-
-    mock_google_sheets.register(
-        spreadsheet_url=spreadsheet_url,
-        worksheet_tab_name=MonthlyCashflows.data_tab_name,
-        data=raw_monthly_cashflows_by_floorplan_data_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
-    )
-
-    monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
-    )
-    assert isinstance(monthly_cashflows, MonthlyCashflows)
-
-    df = monthly_cashflows.to_dataframe()
-    assert not any(df["Total Checkouts"].astype("str").str.startswith("#N/A"))
-
-
-def test_monthly_cashflows_ignores_rows_with_date_as_null(
+def test_monthly_cashflows_ignores_rows_where_date_is_null_string(
     mock_google_sheets,
     raw_monthly_cashflows_by_floorplan_data_with_date_null,
     previous_extracted_sheet_updated_datetime,
@@ -532,3 +532,55 @@ def test_monthly_cashflows_ignores_rows_with_date_as_null(
 
     df = monthly_cashflows.to_dataframe()
     assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
+
+
+def test_monthly_cashflows_converts_ignores_dates_with_errors(
+    mock_google_sheets,
+    raw_monthly_cashflows_by_floorplan_dates_with_errors,
+    previous_extracted_sheet_updated_datetime,
+):
+    spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
+
+    mock_google_sheets.register(
+        spreadsheet_url=spreadsheet_url,
+        worksheet_tab_name=MonthlyCashflows.data_tab_name,
+        data=raw_monthly_cashflows_by_floorplan_dates_with_errors,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
+    )
+
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
+    assert isinstance(monthly_cashflows, MonthlyCashflows)
+
+    df = monthly_cashflows.to_dataframe()
+    assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
+
+
+def test_monthly_cashflows_converts_sets_values_with_errors_to_none(
+    mock_google_sheets,
+    raw_monthly_cashflows_by_floorplan_checkouts_with_errors,
+    previous_extracted_sheet_updated_datetime,
+):
+    spreadsheet_url = "https://docs.google.com/spreadsheets/d/unique-spreadsheet-key"
+
+    mock_google_sheets.register(
+        spreadsheet_url=spreadsheet_url,
+        worksheet_tab_name=MonthlyCashflows.data_tab_name,
+        data=raw_monthly_cashflows_by_floorplan_checkouts_with_errors,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
+    )
+
+    monthly_cashflows = MonthlyCashflows.from_google_sheet(
+        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+    )
+    assert isinstance(monthly_cashflows, MonthlyCashflows)
+
+    df = monthly_cashflows.to_dataframe()
+    assert len(df) == 180  # No rows were discarded
+
+    checkouts_with_errors = df.loc[df["Floorplan"] == 2, "Total Checkouts"]
+    assert all(checkouts_with_errors.isnull())
+
+    checkouts_without_errors = df.loc[df["Floorplan"] != 2, "Total Checkouts"]
+    assert all(checkouts_without_errors.notnull())

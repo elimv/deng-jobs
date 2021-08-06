@@ -64,7 +64,7 @@ class MonthlyCashflows(BaseUnderwritingData):
                 to_remove.append(index)
             elif row[column_names.index("Quantity")].value == 0:
                 to_remove.append(index)
-            elif row[column_names.index("Date")] is None:
+            elif row[column_names.index("Date")].value is None:
                 to_remove.append(index)
 
         for index in reversed(sorted(to_remove)):
