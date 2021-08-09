@@ -59,8 +59,9 @@ class Cell:
 
     def raise_for_error(self) -> None:
         if self.error is not None:
+            error_message = self.error.get("message")
             raise CellContainsAnError(
-                f"Cell contains {self.error['type']} Error: '{self.error['message']}'"
+                f"Cell contains {self.error['type']} error: {error_message!r}"
             )
 
     @classmethod
@@ -75,7 +76,6 @@ class Cell:
         if isinstance(value, dict):
             error = value
             value = None
-
         return cls(value=value, formatted_value=pygsheet_cell.value, link=url, error=error)
 
 
