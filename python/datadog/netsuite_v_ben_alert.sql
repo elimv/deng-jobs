@@ -11,7 +11,6 @@ SELECT
 	to_date(rc.booked_at) AS booked_date,
 	rc.city,
 	IQ_ID_CHANNEL_MAP.NAME AS channel,
-	item_type,
 	ROUND(SUM(CASE WHEN rc.currency != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END), 2) AS ben_total,
 	ROUND(SUM(rc.ns_total), 2) AS ns_total,
 	((SUM(CASE WHEN rc.currency != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total))) AS raw_diff
@@ -28,8 +27,7 @@ WHERE
 GROUP BY
 	1,
 	2,
-	3,
-	4)
+	3)
 SELECT
 	rd.booked_date,
 	rd.city,
