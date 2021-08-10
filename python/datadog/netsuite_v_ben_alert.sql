@@ -12,13 +12,13 @@ SELECT
 	rc.city,
 	IQ_ID_CHANNEL_MAP.NAME AS channel,
 	item_type,
-	ROUND(SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END), 2) AS ben_total,
+	ROUND(SUM(CASE WHEN rc.currency != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END), 2) AS ben_total,
 	ROUND(SUM(rc.ns_total), 2) AS ns_total,
-	((SUM(CASE WHEN rc.currency_code != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total))) AS raw_diff
+	((SUM(CASE WHEN rc.currency != 'USD' THEN (rc.ben_total * dc.us_exchange_rate) ELSE rc.ben_total END)) - (SUM(rc.ns_total))) AS raw_diff
 FROM
 	{{ database }}.core_data_models.revenue_comparison rc
 JOIN {{ database }}.core_data_models.dim_currency dc ON
-	rc.currency_code = dc.currency_code
+	rc.currency = dc.currency_code
 	AND to_date(rc.booked_at) = dc.date
 JOIN iq_id_channel_map ON
 	rc.INQUIRY_ID = IQ_ID_CHANNEL_MAP.id
