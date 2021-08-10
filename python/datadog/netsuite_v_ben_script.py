@@ -52,8 +52,7 @@ def main():
         ben_total = row[2]
         ns_total = row[3]
         channel = row[4]
-        item_type = row[5]
-        diff = row[6]
+        diff = row[5]
         ns_total_sum += ns_total
         ben_total_sum += ben_total
 
@@ -63,7 +62,7 @@ def main():
             )
         )
 
-        tags = {"channel": channel, "line_item_type": item_type, "city": city}
+        tags = {"channel": channel, "city": city}
         DD_HOOK.send_metric(BEN_NS_DIFF_METRIC_NAME, abs(diff), tags=tags)
 
     DD_HOOK.send_metric(BEN_TOTAL_METRIC_NAME, ben_total_sum)

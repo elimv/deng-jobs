@@ -36,7 +36,6 @@ SELECT
 	rd.ben_total,
 	rd.ns_total,
 	rd.channel,
-	rd.item_type,
 	ROUND((rd.raw_diff / CASE WHEN rd.ben_total <> 0 THEN rd.ben_total ELSE 1 END) * 100, 2) pct_diff
 FROM
 	revenue_diff rd
