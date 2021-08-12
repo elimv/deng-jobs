@@ -121,6 +121,7 @@ def deals_with_no_previous_cashflows_extraction():
     df = pd.read_csv(deals_csv)
     df["MOST_RECENT_SHEET_EXTRACTION_DATETIME"] = None
     df["MOST_RECENT_SHEET_UPDATED_DATETIME"] = None
+    df["MOST_RECENT_UNDERWRITING_SHEET_URL"] = None
     return df
 
 
@@ -140,6 +141,7 @@ def deals_with_previous_extraction(
 
     deals["MOST_RECENT_SHEET_EXTRACTION_DATETIME"] = extracted_datetime
     deals["MOST_RECENT_SHEET_UPDATED_DATETIME"] = previous_extracted_sheet_updated_datetime
+    deals["MOST_RECENT_UNDERWRITING_SHEET_URL"] = deals["LINK_TO_UNDERWRITING"]
     return deals
 
 

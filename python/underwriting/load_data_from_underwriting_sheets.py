@@ -104,12 +104,14 @@ def get_underwriting_deals_from_snowflake(
         try:
             extracted_datetime = deal_info["most_recent_sheet_extraction_datetime"]
             sheet_updated_datetime = deal_info["most_recent_sheet_updated_datetime"]
+            previously_extracted_url = deal_info["most_recent_underwriting_sheet_url"]
 
             deal = Deal(
                 deal_id=deal_info["deal_id"],
                 url=deal_info["link_to_underwriting"],
                 most_recent_sheet_extraction_datetime=extracted_datetime,
                 most_recent_sheet_updated_datetime=sheet_updated_datetime,
+                most_recent_underwriting_sheet_url=previously_extracted_url,
                 google_sheets_reader=google_sheets_reader,
                 underwriting_data_type=underwriting_data_type,
             )
