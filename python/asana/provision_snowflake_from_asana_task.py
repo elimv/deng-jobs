@@ -25,6 +25,7 @@ DATA_ENG_USER_FULLNAMES = [
     "vitaly galchenko",
     "joe zhou",
     "abhinav aggarwal",
+    "sagar sharma",
     "mamta gupta",
     "pratiksha sathe",
 ]
