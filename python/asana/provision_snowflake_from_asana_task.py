@@ -22,9 +22,9 @@ DEFAULT_ROLE_VAL = (
 DATA_ENG_USER_FULLNAMES = [
     "alexander chen",
     "patrick lazarus",
-    "christian tan",
+    "vitaly galchenko",
     "joe zhou",
-    "binay jena",
+    "abhinav aggarwal",
     "mamta gupta",
     "pratiksha sathe",
 ]
