@@ -1,0 +1,16 @@
+source:
+  name: snowflake
+target:
+  name: s3
+skip: false
+type: ingestion
+data_items:
+  fplos_settings:
+    source:
+      query:  select * from "rm_platform"."rm_platform"."fplos_settings"
+      delimiter: ","
+    target:
+      bucket: rm-fplos-settings
+      prefix: revenue_management/working/fplos_settings
+      suffix: csv
+
