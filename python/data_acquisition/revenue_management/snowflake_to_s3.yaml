@@ -7,7 +7,7 @@ type: ingestion
 data_items:
   fplos_settings:
     source:
-      query:  select * from "rm_platform"."rm_platform"."fplos_settings"
+      query:  select * from "RM_PLATFORM"."RM_PLATFORM"."FPLOS_SETTINGS"
       delimiter: ","
     target:
       bucket: revenue-management

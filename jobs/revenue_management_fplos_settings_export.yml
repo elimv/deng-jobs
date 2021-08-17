@@ -13,12 +13,12 @@ dag:
     email:
       - dhruv.tyagi@sonder.com
       - data-eng-alerts-all@sonder.com
-    tasks:
-      - task_name: rm_fplos_data_extract
-        command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/revenue_management"'
-    execution_order:
-      - rm_fplos_data_extract
-    env:
-      - SNOWFLAKE_USER
-      - SNOWFLAKE_PASSWORD
-      - CONFIG_ENV: {{ env.config_env }}
+  tasks:
+    - task_name: rm_fplos_data_extract
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/revenue_management"'
+  execution_order:
+    - rm_fplos_data_extract
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
