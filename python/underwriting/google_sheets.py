@@ -32,6 +32,14 @@ class CellContainsAnError(GoogleSheetsError):
     pass
 
 
+class WorksheetTabNotFoundError(GoogleSheetsError):
+    pass
+
+
+class CouldNotAccessSheetError(GoogleSheetsError):
+    pass
+
+
 @dataclasses.dataclass
 class Cell:
     value: Optional[Union[str, bool, int, float, datetime.datetime]]
@@ -110,9 +118,11 @@ class GoogleSheets:
         logger.info(f"Reading Google Sheet (URL={spreadsheet_url})")
         try:
             sheet = self.client.open_by_url(spreadsheet_url)
-        except googleapiclient.errors.HttpError:
+        except googleapiclient.errors.HttpError as exc:
             logger.warning(f"Could not access Google sheet ({spreadsheet_url})")
-            raise GoogleSheetsError(f"Could not access Google sheet ({spreadsheet_url})")
+            raise CouldNotAccessSheetError(
+                f"Could not access Google sheet ({spreadsheet_url}): {exc}"
+            )
         return sheet
 
     @staticmethod
@@ -125,7 +135,9 @@ class GoogleSheets:
             worksheet = sheet.worksheet_by_title(worksheet_tab_name)
         except pygsheets.exceptions.WorksheetNotFound:
             logger.warning(f"Could not find worksheet called '{worksheet_tab_name}'!")
-            raise GoogleSheetsError(f"Could not find worksheet called '{worksheet_tab_name}'!")
+            raise WorksheetTabNotFoundError(
+                f"Could not find worksheet called '{worksheet_tab_name}'!"
+            )
         return worksheet
 
     @staticmethod

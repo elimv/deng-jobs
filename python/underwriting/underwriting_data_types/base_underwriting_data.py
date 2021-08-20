@@ -7,8 +7,9 @@ from typing import List, Optional, Type, TypeVar
 from python.underwriting.errors import UnderwritingSheetIsMissingTab
 from python.underwriting.google_sheets import (
     Cell,
+    CouldNotAccessSheetError,
     GoogleSheets,
-    GoogleSheetsError,
+    WorksheetTabNotFoundError,
     convert_cells_to_dataframe,
 )
 
@@ -38,10 +39,12 @@ class BaseUnderwritingData(abc.ABC):
             cells = google_sheets_reader.read_all_cells_from_spreadsheet_worksheet(
                 spreadsheet_url=url, worksheet_tab_name=cls.data_tab_name
             )
-        except GoogleSheetsError as exc:
+        except WorksheetTabNotFoundError as exc:
             raise UnderwritingSheetIsMissingTab(
-                f"Could not read data from spreadsheet ({url})", tab_name=cls.data_tab_name
+                f"Could not read sheet data from spreadsheet ({url})", tab_name=cls.data_tab_name
             ) from exc
+        except CouldNotAccessSheetError:
+            raise
         last_updated_datetime_utc = google_sheets_reader.get_last_updated_datetime(url)
 
         underwriting_data = cls(
