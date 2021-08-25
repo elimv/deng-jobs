@@ -5,7 +5,9 @@ import json
 import pandas as pd
 import pathlib
 import pytest
+import re
 from click.testing import CliRunner
+from unittest.mock import MagicMock
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
@@ -62,6 +64,15 @@ def deals_with_no_previous_metrics_extraction():
 def previous_extracted_sheet_updated_datetime():
     dt = datetime.datetime(2021, 4, 21, 17, 35, 00)
     return dt
+
+
+@pytest.fixture
+def datadog(mocker, monkeypatch):
+    monkeypatch.setenv("DATA_ENG_DATADOG_APP_KEY", "app key")
+    monkeypatch.setenv("DATA_ENG_DATADOG_API_KEY", "api key")
+    mocked_datadog = MagicMock()
+    mocker.patch.object(load_underwriting_data, "DatadogHook", return_value=mocked_datadog)
+    return mocked_datadog
 
 
 def test_end_to_end(
@@ -225,10 +236,10 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     mock_google_sheets,
     mocker,
     freezer,
+    datadog,
     deals_with_no_previous_metrics_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_overview_metrics_data_with_errors,
-    prepared_overview_metrics,
     test_bucket_name,
     test_iadb_database_name,
 ):
@@ -261,6 +272,14 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     )
 
     assert result.exit_code == 0
+
+    assert datadog.send_event.call_count == 1
+    call_args, call_kwargs = datadog.send_event.call_args_list[0]
+    assert call_kwargs["title"] == "Error extracting Underwriting Data"
+    assert re.match(
+        r"The Underwriting model [^ ]+ contains a cell with an error:.*",
+        call_kwargs["description"],
+    )
 
     # Check S3 bucket
     response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
