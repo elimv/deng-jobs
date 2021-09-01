@@ -2,6 +2,7 @@ import datetime
 import gzip
 import io
 import json
+import numpy as np
 import pandas as pd
 import pathlib
 import pytest
@@ -45,6 +46,8 @@ def prepared_overview_metrics():
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     return data
@@ -104,9 +107,7 @@ def test_end_to_end(
         data=raw_overview_metrics_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -133,6 +134,8 @@ def test_end_to_end(
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
@@ -141,10 +144,13 @@ def test_end_to_end(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_OVERVIEW_METRICS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+
+    # None and NaT values get read in as nan
+    df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
+    pd.testing.assert_frame_equal(df, prepared_overview_metrics)
 
 
 def test_end_to_end_with_null_value(
@@ -185,9 +191,7 @@ def test_end_to_end_with_null_value(
         data=raw_overview_metrics_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -216,6 +220,8 @@ def test_end_to_end_with_null_value(
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
@@ -224,10 +230,13 @@ def test_end_to_end_with_null_value(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_OVERVIEW_METRICS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+
+    # None and NaT values get read in as nan
+    df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
+    pd.testing.assert_frame_equal(df, prepared_overview_metrics)
 
 
 def test_end_to_end_skips_sheets_containing_errors_in_data_cells(

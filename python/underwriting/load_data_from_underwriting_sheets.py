@@ -3,6 +3,7 @@ import googleapiclient.errors
 import logging
 import os
 import snowflake
+import sqlalchemy.exc
 import time
 import uuid
 from dengbase.datadog_hook import DatadogHook
@@ -42,6 +43,12 @@ underwriting_data_type_names = get_all_underwriting_data_type_names()
     ),
 )
 def main(underwriting_data_type_name: str):
+    logger.info(f"Session ID: {get_session_id()}")
+    logger.info(
+        f"Datadog events: "
+        f"https://app.datadoghq.com/event/stream?query=tags%3A{get_session_id()}%2Cunderwriting"
+    )
+
     sonder_snowflake = utils.get_sonder_snowflake_connection()
     google_sheets_reader = GoogleSheets(
         service_account_env_var_name="UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"
@@ -66,9 +73,13 @@ def main(underwriting_data_type_name: str):
 
         deal.save_data_csv_to_s3()
         try:
-            deal.load_data_csv_from_s3_to_snowflake(sonder_snowflake, table_schema=table_schema)
-        except snowflake.connector.ProgrammingError:
-            message = f"Could not load deal data to Snowflake ({deal})"
+            deal.load_data_to_snowflake(sonder_snowflake, table_schema=table_schema)
+        except (snowflake.connector.ProgrammingError, sqlalchemy.exc.ProgrammingError) as exc:
+            error_message = str(exc.args[0])
+            message = (
+                f"Could not load deal data to Snowflake ({deal}). "
+                f"Error message: {error_message}"
+            )
             _handle_underwriting_extraction_error(message, underwriting_data_type)
 
 

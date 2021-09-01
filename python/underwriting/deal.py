@@ -102,28 +102,17 @@ class Deal:
         logger.info(f"Loading CSV to S3 (bucket={self.s3_bucket}, key={self.s3_key})")
         s3_hook.load_file_obj(buffer, bucket_name=self.s3_bucket, key=self.s3_key)
 
-    def load_data_csv_from_s3_to_snowflake(
+    def load_data_to_snowflake(
         self, sonder_snowflake: SonderSnowflake, table_schema: Dict[str, str]
     ):
         logger.info(
-            f"Loading {self._underwriting_data.description} data "
-            f"from S3 to Snowflake ({table_schema}"
+            f"Loading {self._underwriting_data.description} data to Snowflake ({table_schema}"
         )
 
-        additional_file_format = (
-            f"SKIP_HEADER={len(self.comment_lines)+1} "
-            "TRIM_SPACE=TRUE "
-            "FIELD_OPTIONALLY_ENCLOSED_BY='\\042' "
-            "NULL_IF=('NULL') "
-        )
-
-        aws_credentials = get_aws_credentials()
-        sonder_snowflake.load_csv_from_s3(
-            table_schema=table_schema,
-            s3_bucket=self.s3_bucket,
-            s3_key=self.s3_key,
-            aws_key_id=aws_credentials.access_key,
-            aws_secret_key=aws_credentials.secret_key,
-            aws_session_token=aws_credentials.token,
-            addl_file_format=additional_file_format,
+        sonder_snowflake.insert_from_df(
+            df=self._underwriting_data.to_dataframe(),
+            schema=table_schema,
+            if_exists="append",
+            method="multi",
+            override_database=True,
         )

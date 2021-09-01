@@ -680,7 +680,7 @@ configurations:
       type: float
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
     - name: IA Base - Deal Month MCCFA
-      type: float
+      type: integer
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_deal_month
     - name: IA Base - MCCFA/Unit
       type: float
@@ -737,7 +737,7 @@ configurations:
       type: float
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
     - name: IA Upside - Deal Month MCCFA
-      type: float
+      type: integer
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_deal_month
     - name: IA Upside - MCCFA/Unit
       type: float
@@ -794,7 +794,7 @@ configurations:
       type: float
       database_column_name: bd_case_minimum_cumulative_cash_flow_amount
     - name: BD - Deal Month MCCFA
-      type: float
+      type: integer
       database_column_name: bd_case_minimum_cumulative_cash_flow_amount_deal_month
     - name: BD - MCCFA/Unit
       type: float
