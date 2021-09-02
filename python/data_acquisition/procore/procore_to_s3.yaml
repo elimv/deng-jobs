@@ -10,7 +10,7 @@ data_items:
     source:
       url: https://api.procore.com/rest/v1.0/projects
       params:
-        company_id: 562949953425320
+        company_id: [562949953425320]
     target:
       bucket: sonder-datalake-prod
       prefix: procore/working/project_list
@@ -21,7 +21,7 @@ data_items:
       dependency:
         project_list: id
       params:
-        with_custom_fields: true
+        with_custom_fields: [true]
     target:
       bucket: sonder-datalake-prod
       prefix: procore/working/project_submittal_list
@@ -33,7 +33,7 @@ data_items:
         project_list: id
         project_submittal_list: id
       params:
-        with_custom_fields: true
+        with_custom_fields: [true]
     target:
       bucket: sonder-datalake-prod
       prefix: procore/working/project_submittal
@@ -45,7 +45,7 @@ data_items:
         project_list: id
         project_submittal_list: id
       params:
-        with_custom_fields: true
+        with_custom_fields: [true]
     target:
       bucket: sonder-datalake-prod
       prefix: procore/working/workflow
@@ -56,7 +56,7 @@ data_items:
       dependency:
         project_list: id
       params:
-        project_id: "{{field.project_list_id}}"
+        project_id: ["{{field.project_list_id}}"]
     target:
         bucket: sonder-datalake-prod
         prefix: procore/working/project_dates
@@ -67,8 +67,8 @@ data_items:
       dependency:
         project_list: id
       params:
-        company_id: 562949953425320
-        with_custom_fields: true
+        company_id: [562949953425320]
+        with_custom_fields: [true]
     target:
       bucket: sonder-datalake-prod
       prefix: procore/working/project_details
