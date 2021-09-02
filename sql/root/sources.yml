@@ -664,3 +664,17 @@ sources:
       - name: items
       - name: item_hierarchies
       - name: receivables
+
+  - name: procore
+    database: "{{ var('db_name', 'dwh') }}"
+    schema: procore
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: project_dates
+      - name: project_details
+      - name: project_list
