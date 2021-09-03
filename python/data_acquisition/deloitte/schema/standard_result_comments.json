@@ -1,0 +1,104 @@
+{
+    "mapping": {
+        "Inspection_ID": {
+          "column_name": "inspection_id",
+          "type": "string",
+          "index" : 1
+        },
+        "CategoryGlobal_ID": {
+          "column_name": "category_global_id",
+          "type": "string",
+          "index": 2
+        },
+        "Standard_ID": {
+          "column_name": "standard_id",
+          "type": "string",
+          "index": 3
+        },
+        "Seq_ID": {
+          "column_name": "seq_id",
+          "type": "string",
+          "index": 4
+        },
+        "Results_ID": {
+          "column_name": "results_id",
+          "type": "string",
+          "index": 5
+        },
+        "Question_Reference": {
+          "column_name": "question_reference",
+          "type": "string",
+          "index": 6
+        },
+        "ClientPropertyNumber": {
+          "column_name": "client_property_number",
+          "type": "string",
+          "index": 7
+        },
+        "Points_Possible": {
+          "column_name": "points_possible",
+          "type": "string",
+          "index": 8
+        },
+        "Points_Earned": {
+          "column_name": "points_earned",
+          "type": "string",
+          "index": 9
+        },
+        "Points_lost": {
+          "column_name": "points_lost",
+          "type": "string",
+          "index": 10
+        },
+        "Text_Only_Response":{
+          "column_name": "text_only_response",
+          "type": "string",
+          "index": 11
+        },
+        "Category": {
+          "column_name": "category",
+          "type": "string",
+          "index": 12
+        },
+        "Area": {
+          "column_name": "area",
+          "type": "string",
+          "index": 13
+        },
+        "Touchpoint": {
+          "column_name": "sub_touchpoint",
+          "type": "string",
+          "index": 14
+        },
+        "Compliance_Status": {
+          "column_name": "compliance_status",
+          "type": "string",
+          "index": 15
+        },
+        "Source_ID": {
+          "column_name": "source_id",
+          "type": "string",
+          "index": 16
+        },
+        "Item_Critical": {
+          "column_name": "item_critical",
+          "type": "string",
+          "index": 17
+        },
+        "QuestionComment_Global_ID": {
+          "column_name": "question_comment_global_id",
+          "type": "string",
+          "index": 18
+        },
+        "Question_Comment": {
+          "column_name": "question_comment",
+          "type": "string",
+          "index": 19
+        },
+        "Notes_On_Question_Comment": {
+          "column_name": "notes_on_question_comment",
+          "type": "string",
+          "index": 20
+        }
+    }
+}

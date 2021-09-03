@@ -1,0 +1,109 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  standard_result_comments:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/standard_result_comments
+      archive: deloitte/archive/standard_result_comments
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/standard_result_comments.json
+      format: csv
+      table_name: standard_result_comments
+      db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''
+  evaluation:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/evaluation
+      archive: deloitte/archive/evaluation
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/evaluation.json
+      format: csv
+      table_name: evaluation
+      db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''
+  property:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/property
+      archive: deloitte/archive/property
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/property.json
+      format: csv
+      table_name: property
+      db_clean_up_query: "delete from {{ fq_table_name }} where property_id = 'Property_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''
+  standard_results:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/standard_results
+      archive: deloitte/archive/standard_results
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/standard_results.json
+      format: csv
+      table_name: standard_results
+      db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''
+  scores:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/scores
+      archive: deloitte/archive/scores
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/scores.json
+      format: csv
+      table_name: scores
+      db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''
+  touchpoint_hierarchy:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/touchpoint_hierarchy
+      archive: deloitte/archive/touchpoint_hierarchy
+      suffix: csv
+    target:
+      schema: dwh.deloitte
+      schema_file: schema/touchpoint_hierarchy.json
+      format: csv
+      table_name: touchpoint_hierarchy
+      db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''',|~'''
+        RECORD_DELIMITER: '''@#$'''

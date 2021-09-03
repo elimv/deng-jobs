@@ -1,0 +1,44 @@
+{
+    "mapping": {
+        "Inspection_ID": {
+          "column_name": "inspection_id",
+          "type": "string",
+          "index" : 1
+        },
+        "StandardTouchPointId": {
+          "column_name": "standard_touchpoint_id",
+          "type": "string",
+          "index": 2
+        },
+        "STP_ParentID": {
+          "column_name": "stp_parent_id",
+          "type": "string",
+          "index": 3
+        },
+        "InspectionTouchPointId" : {
+          "column_name": "inspection_touchpoint_id",
+          "type": "string",
+          "index": 4
+        },
+        "ITP_ParentID": {
+          "column_name": "itp_parent_id",
+          "type": "string",
+          "index": 5
+        },
+        "level1": {
+            "column_name": "level1",
+            "type": "string",
+            "index": 5
+          },
+        "level2": {
+            "column_name": "level2",
+            "type": "string",
+            "index": 5
+        },
+        "level3": {
+            "column_name": "level3",
+            "type": "string",
+            "index": 5
+        }
+    }
+}

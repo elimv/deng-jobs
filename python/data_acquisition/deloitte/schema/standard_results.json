@@ -1,0 +1,99 @@
+{
+    "mapping": {
+        "Inspection_ID": {
+          "column_name": "inspection_id",
+          "type": "string",
+          "index" : 1
+        },
+        "CategoryGlobal_ID": {
+          "column_name": "category_global_id",
+          "type": "string",
+          "index": 2
+        },
+        "Standard_ID": {
+          "column_name": "standard_id",
+          "type": "string",
+          "index": 3
+        },
+        "Seq_ID" : {
+          "column_name": "seq_id",
+          "type": "string",
+          "index": 4
+        },
+        "Results_ID": {
+          "column_name": "results_id",
+          "type": "string",
+          "index": 5
+        },
+        "Question_Reference": {
+          "column_name": "question_reference",
+          "type": "string",
+          "index": 6
+        },
+        "ClientPropertyNumber": {
+          "column_name": "client_property_number",
+          "type": "string",
+          "index": 7
+        },
+        "Points_Possible": {
+          "column_name": "points_possible",
+          "type": "string",
+          "index": 8
+        },
+        "Points_Earned": {
+          "column_name": "points_earned",
+          "type": "string",
+          "index": 9
+        },
+        "Points_lost": {
+          "column_name": "points_lost",
+          "type": "string",
+          "index": 10
+        },
+        "Category": {
+          "column_name": "category",
+          "type": "string",
+          "index": 11
+        },
+        "Area": {
+          "column_name": "area",
+          "type": "string",
+          "index": 12
+        },
+        "Touchpoint": {
+          "column_name": "sub_touchpoint",
+          "type": "string",
+          "index": 13
+        },
+        "Compliance_Status": {
+          "column_name": "compliance_status",
+          "type": "string",
+          "index": 14
+        },
+        "Item_Critical": {
+          "column_name": "item_critical",
+          "type": "string",
+          "index": 15
+        },
+        "Dup_ID": {
+          "column_name": "dup_id",
+          "type": "string",
+          "index": 16
+        },
+        "Text_Response": {
+          "column_name": "text_response",
+          "type": "string",
+          "index": 17
+        },
+        "Sub_Area": {
+          "column_name": "sub_area",
+          "type": "string",
+          "index": 18
+        },
+        "Standard_Comment": {
+          "column_name": "standard_comment",
+          "type": "string",
+          "index": 19
+        }
+    }
+}
