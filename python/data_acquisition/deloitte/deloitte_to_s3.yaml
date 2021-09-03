@@ -2,7 +2,7 @@ source:
   name: sftp
 target:
   name: s3
-skip: true
+skip: false
 type: landing
 data_items:
   evaluation:
