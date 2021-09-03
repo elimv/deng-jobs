@@ -678,3 +678,6 @@ sources:
       - name: project_dates
       - name: project_details
       - name: project_list
+      - name: project_submittal
+      - name: project_submittal_list
+      - name: workflow

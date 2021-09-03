@@ -56,7 +56,7 @@ sonder-snowflake-db:
       role: DATA
       database: dwh_dev
       warehouse: data
-      schema: core_data_models
+      schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
     cdm_dev:
