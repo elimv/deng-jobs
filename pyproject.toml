@@ -25,13 +25,13 @@ requests = "<2.23.0"
 pyOpenSSL = "<20.0.0"
 dbt-postgres = "^0.19.1"
 dbt-snowflake = "^0.19.1"
-deng-base = "^0.4.1"
 openpyxl = "^3.0.6"
 pydantic = "^1.7.3"
 python-dateutil = "^2.8.1"
 google-api-python-client = "^1.12.8"
 pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
+deng-base = {version = "^0.4.2b0", allow-prereleases = true}
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
