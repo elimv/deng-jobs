@@ -5,6 +5,7 @@ staging:
     email_on_failure: False
     target_schema: procore
     target: dwh_stg
+    source_db: dwh_stage
 
 production:
     page_on_failure: True
@@ -12,3 +13,4 @@ production:
     email_on_failure: True
     target_schema: procore
     target: dwh
+    source_db: dwh
