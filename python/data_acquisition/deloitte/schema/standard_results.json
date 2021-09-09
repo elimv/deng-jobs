@@ -60,40 +60,60 @@
           "type": "string",
           "index": 12
         },
-        "Touchpoint": {
-          "column_name": "sub_touchpoint",
-          "type": "string",
-          "index": 13
-        },
         "Compliance_Status": {
           "column_name": "compliance_status",
           "type": "string",
-          "index": 14
+          "index": 13
         },
         "Item_Critical": {
           "column_name": "item_critical",
           "type": "string",
-          "index": 15
+          "index": 14
         },
         "Dup_ID": {
           "column_name": "dup_id",
           "type": "string",
-          "index": 16
+          "index": 15
         },
         "Text_Response": {
           "column_name": "text_response",
           "type": "string",
-          "index": 17
+          "index": 16
         },
         "Sub_Area": {
           "column_name": "sub_area",
           "type": "string",
-          "index": 18
+          "index": 17
         },
         "Standard_Comment": {
           "column_name": "standard_comment",
           "type": "string",
+          "index": 18
+        },
+        "StandardDescription": {
+          "column_name": "standard_description",
+          "type": "string",
           "index": 19
+        },
+        "StandardTouchPointId": {
+          "column_name": "standard_touchpoint_id",
+          "type": "string",
+          "index": 20
+        },
+        "Touchpoint_Level1": {
+          "column_name": "touchpoint_level_1",
+          "type": "string",
+          "index": 21
+        },
+        "Touchpoint_Level2": {
+          "column_name": "touchpoint_level_2",
+          "type": "string",
+          "index": 22
+        },
+        "Touchpoint_Level3": {
+          "column_name": "touchpoint_level_3",
+          "type": "string",
+          "index": 23
         }
     }
 }

@@ -90,17 +90,17 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: ''',|~'''
         RECORD_DELIMITER: '''@#$'''
-  touchpoint_hierarchy:
+  tags:
     source:
       bucket: sonder-datalake-prod
-      prefix: deloitte/working/touchpoint_hierarchy
-      archive: deloitte/archive/touchpoint_hierarchy
+      prefix: deloitte/working/tags
+      archive: deloitte/archive/tags
       suffix: csv
     target:
       schema: dwh.deloitte
-      schema_file: schema/touchpoint_hierarchy.json
+      schema_file: schema/tags.json
       format: csv
-      table_name: touchpoint_hierarchy
+      table_name: tags
       db_clean_up_query: "delete from {{ fq_table_name }} where inspection_id = 'Inspection_ID'"
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
