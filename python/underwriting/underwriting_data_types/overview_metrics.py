@@ -116,7 +116,8 @@ class OverviewMetrics(BaseUnderwritingData):
         for field_name, field_type in field_type_mapping.items():
             converter = FIELD_TYPE_TO_CONVERTERS[field_type]
             column_name = column_name_mapping[field_name]
-            converted_data[column_name] = converter(standardized_df[column_name])
+            if column_name in standardized_df:
+                converted_data[column_name] = converter(standardized_df[column_name])
         converted_df = pd.DataFrame(data=converted_data)
         return converted_df
 
