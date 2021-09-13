@@ -1,0 +1,269 @@
+{
+  "mapping": {
+    "id": {
+      "column_name": "id",
+      "type": "bigint"
+    },
+    "number": {
+      "column_name": "number",
+      "type": "string"
+    },
+    "revision": {
+      "column_name": "revision",
+      "type": "string"
+    },
+    "title": {
+      "column_name": "title",
+      "type": "string"
+    },
+    "approvers": {
+      "column_name": "approvers",
+      "type": "variant"
+    },
+    "attachments_count": {
+      "column_name": "attachments_count",
+      "type": "int"
+    },
+    "ball_in_court": {
+      "column_name": "ball_in_court",
+      "type": "variant"
+    },
+    "created_at": {
+      "column_name": "created_at",
+      "type": "string"
+    },
+    "created_by:id": {
+      "column_name": "created_by__id",
+      "type": "int"
+    },
+    "created_by:name": {
+      "column_name": "created_by__name",
+      "type": "string"
+    },
+    "created_by:locale": {
+      "column_name": "created_by__locale",
+      "type": "string"
+    },
+    "created_by:login": {
+      "column_name": "created_by__login",
+      "type": "string"
+    },
+    "current_revision": {
+      "column_name": "current_revision",
+      "type": "boolean"
+    },
+    "custom_fields:custom_field_13748:data_type": {
+      "column_name": "custom_fields__custom_field_13748__data_type",
+      "type": "string"
+    },
+    "custom_fields:custom_field_13748:value": {
+      "column_name": "custom_fields__custom_field_13748__value",
+      "type": "string"
+    },
+    "distributed_at": {
+      "column_name": "distributed_at",
+      "type": "string"
+    },
+    "due_date": {
+      "column_name": "due_date",
+      "type": "string"
+    },
+    "formatted_number": {
+      "column_name": "formatted_number",
+      "type": "string"
+    },
+    "issue_date": {
+      "column_name": "issue_date",
+      "type": "string"
+    },
+    "private": {
+      "column_name": "private",
+      "type": "boolean"
+    },
+    "received_date": {
+      "column_name": "received_date",
+      "type": "string"
+    },
+    "received_from:id": {
+      "column_name": "received_from__id",
+      "type": "int"
+    },
+    "received_from:name": {
+      "column_name": "received_from__name",
+      "type": "string"
+    },
+    "received_from:locale": {
+      "column_name": "received_from__locale",
+      "type": "string"
+    },
+    "received_from:login": {
+      "column_name": "received_from__login",
+      "type": "string"
+    },
+    "submit_by": {
+      "column_name": "submit_by",
+      "type": "string"
+    },
+    "submittal_manager:id": {
+      "column_name": "submittal_manager__id",
+      "type": "int"
+    },
+    "submittal_manager:name": {
+      "column_name": "submittal_manager__name",
+      "type": "string"
+    },
+    "submittal_manager:locale": {
+      "column_name": "submittal_manager__locale",
+      "type": "string"
+    },
+    "submittal_manager:login": {
+      "column_name": "submittal_manager__login",
+      "type": "string"
+    },
+    "submittal_package:id": {
+      "column_name": "submittal_package__id",
+      "type": "bigint"
+    },
+    "submittal_package:attachments_count": {
+      "column_name": "submittal_package__attachments_count",
+      "type": "int"
+    },
+    "submittal_package:number": {
+      "column_name": "submittal_package__number",
+      "type": "string"
+    },
+    "submittal_package:title": {
+      "column_name": "submittal_package__title",
+      "type": "string"
+    },
+    "submittal_package:created_by:id": {
+      "column_name": "submittal_package__created_by__id",
+      "type": "int"
+    },
+    "submittal_package:created_by:name": {
+      "column_name": "submittal_package__created_by__name",
+      "type": "string"
+    },
+    "submittal_package:created_by:locale": {
+      "column_name": "submittal_package__created_by__locale",
+      "type": "string"
+    },
+    "submittal_package:created_by:login": {
+      "column_name": "submittal_package__created_by__login",
+      "type": "string"
+    },
+    "submittal_package:description": {
+      "column_name": "submittal_package__description",
+      "type": "string"
+    },
+    "submittal_package:specification_section_id": {
+      "column_name": "submittal_package__specification_section_id",
+      "type": "string"
+    },
+    "submittal_package:updated_at": {
+      "column_name": "submittal_package__updated_at",
+      "type": "string"
+    },
+    "submittal_package:submittal_ids": {
+      "column_name": "submittal_package__submittal_ids",
+      "type": "variant"
+    },
+    "submittal_package:attachments": {
+      "column_name": "submittal_package__attachments",
+      "type": "variant"
+    },
+    "type:id": {
+      "column_name": "type__id",
+      "type": "int"
+    },
+    "type:name": {
+      "column_name": "type__name",
+      "type": "string"
+    },
+    "updated_at": {
+      "column_name": "updated_at",
+      "type": "string"
+    },
+    "open_date": {
+      "column_name": "open_date",
+      "type": "string"
+    },
+    "location:id": {
+      "column_name": "location__id",
+      "type": "bigint"
+    },
+    "location:name": {
+      "column_name": "location__name",
+      "type": "string"
+    },
+    "location:node_name": {
+      "column_name": "location__node_name",
+      "type": "string"
+    },
+    "location:parent_id": {
+      "column_name": "location__parent_id",
+      "type": "bigint"
+    },
+    "location:created_at": {
+      "column_name": "location__created_at",
+      "type": "string"
+    },
+    "location:updated_at": {
+      "column_name": "location__updated_at",
+      "type": "string"
+    },
+    "responsible_contractor:id": {
+      "column_name": "responsible_contractor__id",
+      "type": "bigint"
+    },
+    "responsible_contractor:name": {
+      "column_name": "responsible_contractor__name",
+      "type": "string"
+    },
+    "specification_section:id": {
+      "column_name": "specification_section__id",
+      "type": "bigint"
+    },
+    "specification_section:description": {
+      "column_name": "specification_section__description",
+      "type": "string"
+    },
+    "specification_section:label": {
+      "column_name": "specification_section__label",
+      "type": "string"
+    },
+    "specification_section:number": {
+      "column_name": "specification_section__number",
+      "type": "string"
+    },
+    "specification_section:current_revision_id": {
+      "column_name": "specification_section__current_revision_id",
+      "type": "bigint"
+    },
+    "sub_job": {
+      "column_name": "sub_job",
+      "type": "string"
+    },
+    "status:id": {
+      "column_name": "status__id",
+      "type": "bigint"
+    },
+    "status:name": {
+      "column_name": "status__name",
+      "type": "string"
+    },
+    "status:status": {
+      "column_name": "status__status",
+      "type": "string"
+    },
+    "param_with_custom_fields": {
+      "column_name": "param_with_custom_fields",
+      "type": "boolean"
+    },
+    "param_project_list_id": {
+      "column_name": "project_id",
+      "type": "bigint"
+    }
+
+  }
+}

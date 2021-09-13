@@ -2,10 +2,13 @@ import datetime
 import gzip
 import io
 import json
+import numpy as np
 import pandas as pd
 import pathlib
 import pytest
+import re
 from click.testing import CliRunner
+from unittest.mock import MagicMock
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
@@ -33,6 +36,18 @@ def raw_overview_metrics_data_with_errors():
 
 
 @pytest.fixture
+def raw_overview_metrics_data_missing_abatement_schedule_fields():
+    cashflows_json_gzipped = RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets.json.gz"
+    with gzip.open(cashflows_json_gzipped, "r") as ff:
+        data = json.load(ff)
+
+    data_without_abatement_schedule = [
+        row for row in data if not row[1]["formattedValue"].startswith("Abatement_Schedule")
+    ]
+    return data_without_abatement_schedule
+
+
+@pytest.fixture
 def prepared_overview_metrics():
     metrics_csv = RESOURCES_DIRECTORY / "exported_overview_metrics.csv"
     data = pd.read_csv(
@@ -43,6 +58,8 @@ def prepared_overview_metrics():
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     return data
@@ -62,6 +79,15 @@ def deals_with_no_previous_metrics_extraction():
 def previous_extracted_sheet_updated_datetime():
     dt = datetime.datetime(2021, 4, 21, 17, 35, 00)
     return dt
+
+
+@pytest.fixture
+def datadog(mocker, monkeypatch):
+    monkeypatch.setenv("DATA_ENG_DATADOG_APP_KEY", "app key")
+    monkeypatch.setenv("DATA_ENG_DATADOG_API_KEY", "api key")
+    mocked_datadog = MagicMock()
+    mocker.patch.object(load_underwriting_data, "DatadogHook", return_value=mocked_datadog)
+    return mocked_datadog
 
 
 def test_end_to_end(
@@ -93,9 +119,7 @@ def test_end_to_end(
         data=raw_overview_metrics_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -122,6 +146,8 @@ def test_end_to_end(
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
@@ -130,10 +156,13 @@ def test_end_to_end(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_OVERVIEW_METRICS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+
+    # None and NaT values get read in as nan
+    df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
+    pd.testing.assert_frame_equal(df, prepared_overview_metrics)
 
 
 def test_end_to_end_with_null_value(
@@ -174,9 +203,7 @@ def test_end_to_end_with_null_value(
         data=raw_overview_metrics_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -205,6 +232,8 @@ def test_end_to_end_with_null_value(
             "initial_term_expiration_date",
             "floorplan1_lease_commencement_date",
             "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
         ],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
@@ -213,10 +242,13 @@ def test_end_to_end_with_null_value(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_OVERVIEW_METRICS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+
+    # None and NaT values get read in as nan
+    df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
+    pd.testing.assert_frame_equal(df, prepared_overview_metrics)
 
 
 def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
@@ -225,10 +257,10 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     mock_google_sheets,
     mocker,
     freezer,
+    datadog,
     deals_with_no_previous_metrics_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_overview_metrics_data_with_errors,
-    prepared_overview_metrics,
     test_bucket_name,
     test_iadb_database_name,
 ):
@@ -262,9 +294,97 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
 
     assert result.exit_code == 0
 
+    assert datadog.send_event.call_count == 1
+    call_args, call_kwargs = datadog.send_event.call_args_list[0]
+    assert call_kwargs["title"] == "Error extracting Underwriting Data"
+    assert re.match(
+        r"The Underwriting model [^ ]+ contains a cell with an error:.*",
+        call_kwargs["description"],
+    )
+
     # Check S3 bucket
     response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
     assert response["KeyCount"] == 0
 
     # Verify no S3 files were loaded to snowflake
     mock_load_csv_from_s3.assert_not_called()
+
+
+def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
+    s3_connection,
+    mocked_sonder_snowflake,
+    mock_google_sheets,
+    mocker,
+    freezer,
+    deals_with_no_previous_metrics_extraction,
+    previous_extracted_sheet_updated_datetime,
+    raw_overview_metrics_data_missing_abatement_schedule_fields,
+    prepared_overview_metrics,
+    test_bucket_name,
+    test_iadb_database_name,
+):
+    timestamp = "2021-06-21T14:00:00"
+    freezer.move_to(timestamp)
+
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_no_previous_metrics_extraction,
+        params=(f"{test_iadb_database_name}.IA_FORECASTING.UNDERWRITING_MODEL_OVERVIEW_METRICS",),
+    )
+
+    mock_google_sheets.register(
+        spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
+        worksheet_tab_name=OverviewMetrics.data_tab_name,
+        data=raw_overview_metrics_data_missing_abatement_schedule_fields,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
+    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
+
+    runner = CliRunner()
+    result = runner.invoke(
+        load_underwriting_data.main,
+        ["--underwriting-data", "Overview Metrics"],
+        catch_exceptions=False,
+    )
+
+    assert result.exit_code == 0
+
+    # Check S3 bucket
+    csv_file_s3_key = (
+        f"underwriting_models/results/deal-id_43514/overview_metrics_43514_{timestamp}.csv"
+    )
+    retrieved_data = s3_connection.get_object(
+        Bucket=test_bucket_name,
+        Key=csv_file_s3_key,
+    )
+    retrieved_df = pd.read_csv(
+        retrieved_data["Body"],
+        comment="#",
+        parse_dates=[
+            "expected_lease_commencement_date",
+            "initial_term_expiration_date",
+            "floorplan1_lease_commencement_date",
+            "curve_implementation_date",
+            "extracted_datetime",
+            "last_updated_datetime",
+        ],
+    )
+
+    expected_columns = [
+        col for col in prepared_overview_metrics.columns if not col.startswith("abatement_schedule")
+    ]
+    expected_df = prepared_overview_metrics[expected_columns]
+    pd.testing.assert_frame_equal(retrieved_df, expected_df)
+
+    # Verify Snowflake
+    first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
+    assert underwriting_queries.CREATE_OVERVIEW_METRICS_TABLE_SQL == first_query_executed
+
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+
+    # None and NaT values get read in as nan
+    df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
+    pd.testing.assert_frame_equal(df, expected_df)

@@ -242,6 +242,7 @@ configurations:
     - name: Monthly HK Cost
       type: float
       database_column_name: monthly_house_keeping_cost
+      null_values: ["NM"]
     - name: Count of 0 BR
       type: integer
       database_column_name: number_of_0_bedroom_units
@@ -648,12 +649,15 @@ configurations:
     - name: IA Base - Mature CM Hurdle
       type: float
       database_column_name: ia_base_case_mature_contribution_margin_hurdle
+      null_values: ["-"]
     - name: IA Base - Mature CM/Unit
       type: float
       database_column_name: ia_base_case_mature_contribution_margin_per_unit
+      null_values: ["-"]
     - name: IA Base - Mature CM/Unit Hurdle
       type: float
       database_column_name: ia_base_case_mature_contribution_margin_per_unit_hurdle
+      null_values: ["-"]
     - name: IA Base - NPV
       type: float
       database_column_name: ia_base_case_net_present_value
@@ -671,7 +675,7 @@ configurations:
     - name: IA Base - Cash on Cash
       type: float
       database_column_name: ia_base_case_cash_on_cash
-      null_values: ["NM"]
+      null_values: ["NM", "-"]
     - name: IA Base - MCCFA
       type: float
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
@@ -703,12 +707,14 @@ configurations:
     - name: IA Upside - Mature CM Hurdle
       type: float
       database_column_name: ia_upside_case_mature_contribution_margin_hurdle
+      null_values: ["-"]
     - name: IA Upside - Mature CM/Unit
       type: float
       database_column_name: ia_upside_case_mature_contribution_margin_per_unit
     - name: IA Upside - Mature CM/Unit Hurdle
       type: float
       database_column_name: ia_upside_case_mature_contribution_margin_per_unit_hurdle
+      null_values: ["-"]
     - name: IA Upside - NPV
       type: float
       database_column_name: ia_upside_case_net_present_value
@@ -726,7 +732,7 @@ configurations:
     - name: IA Upside - Cash on Cash
       type: float
       database_column_name: ia_upside_case_cash_on_cash
-      null_values: ["NM"]
+      null_values: ["NM", "-"]
     - name: IA Upside - MCCFA
       type: float
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
@@ -758,12 +764,14 @@ configurations:
     - name: BD - Mature CM Hurdle
       type: float
       database_column_name: bd_case_mature_contribution_margin_hurdle
+      null_values: ["-"]
     - name: BD - Mature CM/Unit
       type: float
       database_column_name: bd_case_mature_contribution_margin_per_unit
     - name: BD - Mature CM/Unit Hurdle
       type: float
       database_column_name: bd_case_mature_contribution_margin_per_unit_hurdle
+      null_values: ["-"]
     - name: BD - NPV
       type: float
       database_column_name: bd_case_net_present_value
@@ -781,7 +789,7 @@ configurations:
     - name: BD - Cash on Cash
       type: float
       database_column_name: bd_case_cash_on_cash
-      null_values: ["NM"]
+      null_values: ["NM", "-"]
     - name: BD - MCCFA
       type: float
       database_column_name: bd_case_minimum_cumulative_cash_flow_amount

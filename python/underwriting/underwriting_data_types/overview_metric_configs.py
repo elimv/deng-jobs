@@ -25,6 +25,13 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
             if field.database_column_name is not None
         }
 
+    def get_field_type_name_mapping(self) -> Dict[str, str]:
+        return {
+            field.name: field.type
+            for field in self.fields
+            if field.database_column_name is not None
+        }
+
     def is_field_expected(self, field_name: str) -> bool:
         return field_name in self._get_fields()
 

@@ -35,3 +35,5 @@ dag:
     - INVESTMENT_ANALYSIS_DATABASE: {{ env.investment_analysis_database }}
     - CONFIG_ENV: {{ env.config_env }}
     - S3_BUCKET: {{ env.s3_bucket }}
+    - DATA_ENG_DATADOG_APP_KEY
+    - DATA_ENG_DATADOG_API_KEY

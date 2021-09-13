@@ -4,5 +4,5 @@
     )
 }}
 
-select * from dwh.procore.project_details
-where ingestion_timestamp = ( select MAX(ingestion_timestamp) from dwh.procore.project_details )
+select * from {{ source('procore', 'project_details')}}
+where ingestion_timestamp = ( select MAX(ingestion_timestamp) from {{ source('procore', 'project_details')}} )

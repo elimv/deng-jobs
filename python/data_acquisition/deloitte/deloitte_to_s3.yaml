@@ -1,0 +1,61 @@
+source:
+  name: sftp
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  evaluation:
+    source:
+      directory: ./Working
+      pattern:  .*_Evaluation\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/evaluation
+      suffix: csv
+  property:
+    source:
+      directory: ./Working
+      pattern: .*_Property\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/property
+      suffix: csv
+  scores:
+    source:
+      directory: ./Working
+      pattern: .*_Scores\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/scores
+      suffix: csv
+  standard_result_comments:
+    source:
+      directory: ./Working
+      pattern: .*_StandardResultComments\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/standard_result_comments
+      suffix: csv
+  standard_results:
+    source:
+      directory: ./Working
+      pattern: .*_StandardResults\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/standard_results
+      suffix: csv
+  tags:
+    source:
+      directory: ./Working
+      pattern: .*_Tags\.csv
+      archive_dir: Archive
+    target:
+      bucket: sonder-datalake-prod
+      prefix: deloitte/working/tags
+      suffix: csv

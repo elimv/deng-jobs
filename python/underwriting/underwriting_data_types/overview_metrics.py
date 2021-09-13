@@ -1,6 +1,7 @@
 import datetime
 import pandas as pd
 import yaml
+from functools import partial
 from pathlib import Path
 from typing import List, Optional, Union
 
@@ -15,6 +16,16 @@ from python.underwriting.underwriting_data_types.overview_metric_data_cleaning i
     get_cleaner_function_for_field_type,
 )
 from python.underwriting.underwriting_data_types.registry import register
+
+FIELD_TYPE_TO_CONVERTERS = {
+    "integer": partial(pd.to_numeric, errors="coerce"),
+    "float": partial(pd.to_numeric, errors="coerce"),
+    "date": pd.to_datetime,
+    "datetime": pd.to_datetime,
+    "boolean": lambda series: series.astype("bool"),
+    "text": lambda series: series.astype("object"),
+    "url": lambda series: series.astype("object"),
+}
 
 
 @register("Overview Metrics")
@@ -90,7 +101,8 @@ class OverviewMetrics(BaseUnderwritingData):
         data_cell.update(value=value)
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
-        transposed_df = data.set_index("Field").transpose()
+        transposed_df = data.set_index("Field").transpose().reset_index(drop=True)
+        transposed_df.columns.name = None
 
         column_name_mapping = self.configurations.get_database_column_name_mapping()
 
@@ -99,7 +111,15 @@ class OverviewMetrics(BaseUnderwritingData):
         )
         standardized_df = export_columns_df.rename(columns=column_name_mapping)
 
-        return standardized_df
+        field_type_mapping = self.configurations.get_field_type_name_mapping()
+        converted_data = {}
+        for field_name, field_type in field_type_mapping.items():
+            converter = FIELD_TYPE_TO_CONVERTERS[field_type]
+            column_name = column_name_mapping[field_name]
+            if column_name in standardized_df:
+                converted_data[column_name] = converter(standardized_df[column_name])
+        converted_df = pd.DataFrame(data=converted_data)
+        return converted_df
 
     @staticmethod
     def _drop_fields_without_database_column_name(column_name_mapping, transposed_df):

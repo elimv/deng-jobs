@@ -15,8 +15,8 @@ Below are the important parts of project you need to know to get familiar with t
    - This folder contains DBT project. DBT project contains multiple sql files.
 
 ## Getting Set Up
-The `dengbase` package is installed from Sonder's internal Nexus PyPI repository.
-You will need to set two environment variables for this to work:
+The `dengbase` and `pytest-snowflake` packages are installed from Sonder's internal Nexus PyPI 
+repository. You will need to set two environment variables for this to work:
 ```bash
 POETRY_HTTP_BASIC_SONDER_USERNAME=<username>
 POETRY_HTTP_BASIC_SONDER_PASSWORD=<password>
@@ -26,6 +26,10 @@ in the "Data Engineering" folder.
 
 You can find instructions to access to LastPass here:
 https://sonder.help/en/Engineering/DEng/GettingStarted/Accounts
+
+Alternatively the credentials can be found in AWS Secrets Manager.
+* Account: sonder-prod-data (078794231609)
+* Secret name: `Nexus/PyPI/credentials`
 
 
 Install dependencies:

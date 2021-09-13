@@ -197,9 +197,7 @@ def test_end_to_end(
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -230,10 +228,10 @@ def test_end_to_end(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+    pd.testing.assert_frame_equal(kwargs["df"], prepared_monthly_cashflow_by_floorplan)
 
 
 def test_end_to_end_with_outdated_previous_extraction(
@@ -274,9 +272,7 @@ def test_end_to_end_with_outdated_previous_extraction(
         data=raw_monthly_cashflows_by_floorplan_data,
         last_updated_datetime=extracted_sheet_updated_datetime,
     )
-    mock_load_csv_from_s3 = mocker.patch(
-        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
-    )
+    mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
     runner = CliRunner()
     result = runner.invoke(
@@ -305,10 +301,10 @@ def test_end_to_end_with_outdated_previous_extraction(
     first_query_executed, first_query_params = mocked_sonder_snowflake.queries_executed[0]
     assert underwriting_queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL == first_query_executed
 
-    # Verify S3 files were loaded to snowflake
-    args, kwargs = mock_load_csv_from_s3.call_args
-    assert kwargs["s3_bucket"] == test_bucket_name
-    assert kwargs["s3_key"] == csv_file_s3_key
+    # Verify data were loaded to snowflake
+    args, kwargs = mock_insert_from_df.call_args
+    assert kwargs["if_exists"] == "append"
+    pd.testing.assert_frame_equal(kwargs["df"], prepared_monthly_cashflow_by_floorplan)
 
 
 def test_end_to_end_with_up_to_date_previous_extraction(
@@ -320,7 +316,6 @@ def test_end_to_end_with_up_to_date_previous_extraction(
     deals_with_previous_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_monthly_cashflows_by_floorplan_data,
-    prepared_monthly_cashflow_by_floorplan,
     test_bucket_name,
     test_iadb_database_name,
 ):
