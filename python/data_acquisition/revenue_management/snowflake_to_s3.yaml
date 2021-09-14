@@ -13,4 +13,5 @@ data_items:
       bucket: revenue-management
       prefix: revenue_management/working/fplos_settings
       suffix: csv
+      latest_file_prefix: revenue_management/latest/fplos_settings
 
