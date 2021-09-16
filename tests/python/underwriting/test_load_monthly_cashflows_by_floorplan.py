@@ -34,7 +34,7 @@ def raw_monthly_cashflows_by_floorplan_data_with_quantity_zero(
     raw_monthly_cashflows_by_floorplan_data,
 ):
     data = raw_monthly_cashflows_by_floorplan_data
-    quantity_index = _get_cell_index(data[0], key="Quantity")
+    quantity_index = _get_cell_index(data[0], key="Quantity Live")
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
         floorplan_cell = row[floorplan_index]
@@ -110,7 +110,7 @@ def prepared_monthly_cashflow_by_floorplan():
     data = pd.read_csv(
         cashflows_csv,
         comment="#",
-        parse_dates=["Date", "extracted_datetime", "last_updated_datetime"],
+        parse_dates=["month_start_date", "extracted_datetime", "last_updated_datetime"],
     )
     return data
 
@@ -220,7 +220,7 @@ def test_end_to_end(
     retrieved_df = pd.read_csv(
         retrieved_data["Body"],
         comment="#",
-        parse_dates=["Date", "extracted_datetime", "last_updated_datetime"],
+        parse_dates=["month_start_date", "extracted_datetime", "last_updated_datetime"],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_monthly_cashflow_by_floorplan)
 
@@ -293,7 +293,7 @@ def test_end_to_end_with_outdated_previous_extraction(
     retrieved_df = pd.read_csv(
         retrieved_data["Body"],
         comment="#",
-        parse_dates=["Date", "extracted_datetime", "last_updated_datetime"],
+        parse_dates=["month_start_date", "extracted_datetime", "last_updated_datetime"],
     )
     pd.testing.assert_frame_equal(retrieved_df, prepared_monthly_cashflow_by_floorplan)
 
@@ -395,7 +395,7 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert df["Sqft"].isnull().all()
+    assert df["surface_area_sqft"].isnull().all()
 
 
 def test_monthly_cashflows_tolerates_missing_sqm_data(
@@ -425,9 +425,9 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert "Sqft" in df.columns
-    assert "Sqm" not in df.columns
-    assert df["Sqft"].isnull().all()
+    assert "surface_area_sqft" in df.columns
+    assert "surface_area_sqm" not in df.columns
+    assert df["surface_area_sqft"].isnull().all()
 
 
 def test_monthly_cashflows_converts_sqm_to_sqft(
@@ -457,7 +457,7 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert all(df["Sqft"] == SQUARE_METRES_TO_SQUARE_FEET)
+    assert all(df["surface_area_sqft"] == SQUARE_METRES_TO_SQUARE_FEET)
 
 
 def test_monthly_cashflows_ignores_row_with_quantity_zero(
@@ -480,7 +480,7 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert all(df["Quantity"] > 0)
+    assert all(df["total_units"] > 0)
     assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
 
 
@@ -504,7 +504,7 @@ def test_monthly_cashflows_ignores_rows_with_blank_stabilized_revpar(
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
     df = monthly_cashflows.to_dataframe()
-    assert all(df["Stabilized 2019 RevPAR (static)"] > 0)
+    assert all(df["scenario_revpar_index"] > 0)
     assert len(df) == 120  # two (out of 3) floorplans are valid with 60 months each
 
 
@@ -576,8 +576,8 @@ def test_monthly_cashflows_converts_sets_values_with_errors_to_none(
     df = monthly_cashflows.to_dataframe()
     assert len(df) == 180  # No rows were discarded
 
-    checkouts_with_errors = df.loc[df["Floorplan"] == 2, "Total Checkouts"]
+    checkouts_with_errors = df.loc[df["floorplan"] == 2, "total_checkouts"]
     assert all(checkouts_with_errors.isnull())
 
-    checkouts_without_errors = df.loc[df["Floorplan"] != 2, "Total Checkouts"]
+    checkouts_without_errors = df.loc[df["floorplan"] != 2, "total_checkouts"]
     assert all(checkouts_without_errors.notnull())
