@@ -25,7 +25,36 @@ GOOGLE_SHEET_COLUMN_DTYPES = {
     "Total Checkouts": "float",
 }
 
-COLUMN_NAME_MAPPING = {"Month #": "Month Number", "Quantity Live": "Quantity"}
+COLUMN_NAME_MAPPING = {
+    "deal_id": "deal_id",
+    "Floorplan": "floorplan",
+    "Bedroom Count": "bedroom_count",
+    "Kitchen  Type": "kitchen_type",
+    "Sleep Count": "sleep_count",
+    "Quantity Live": "total_units",
+    "Sqft": "surface_area_sqft",
+    "Sqm": "surface_area_sqm",
+    "Month #": "month_number",
+    "Date": "month_start_date",
+    "Stabilized 2019 RevPAR (static)": "building_stabilized_2019_revpar_static",
+    "COVID Seasonalized Recovery RevPAR Index": "covid_seasonalized_recovery_revpar_index",
+    "Scenario RevPAR Index (Baseline = 100%)": "scenario_revpar_index",
+    "Inflation Index": "inflation_index",
+    "Ramp RevPAR Index": "ramp_revpar_index",
+    "Seasonalized RevPAR": "building_seasonalized_revpar",
+    "Seasonalized Occupancy": "seasonalized_occupancy",
+    "Seasonalized ADR": "seasonalized_adr",
+    "Bookable Days": "bookable_days",
+    "Length of Stay": "length_of_stay",
+    "Booked Days": "booked_days",
+    "Total Checkouts": "total_checkouts",
+    "Revenue": "revenue",
+    "Currency Symbol": "currency_symbol",
+    "Currency Code": "currency_code",
+    "extracted_datetime": "extracted_datetime",
+    "last_updated_datetime": "last_updated_datetime",
+    "link_to_underwriting": "link_to_underwriting",
+}
 
 
 @register("Monthly Cashflows")
@@ -74,23 +103,23 @@ class MonthlyCashflows(BaseUnderwritingData):
     @staticmethod
     def _is_bad_row(row_values_by_name: Dict[str, Any]) -> bool:
         is_bad = (
-            (row_values_by_name["Date"] == "NULL")
-            or (row_values_by_name["Stabilized 2019 RevPAR (static)"] == "")
-            or (row_values_by_name["Quantity"] == 0)
-            or (row_values_by_name["Date"] is None)
+            (row_values_by_name["month_start_date"] == "NULL")
+            or (row_values_by_name["building_stabilized_2019_revpar_static"] == "")
+            or (row_values_by_name["total_units"] == 0)
+            or (row_values_by_name["month_start_date"] is None)
         )
         return is_bad
 
     @staticmethod
     def _convert_date_column_to_datetime(cells: List[List[Cell]]) -> None:
         column_names = [cell.value for cell in cells[0]]
-        date_index = column_names.index("Date")
+        date_index = column_names.index("month_start_date")
 
         for row in cells[1:]:
             cell = row[date_index]
             if not isinstance(cell.value, (int, float)):
                 raise ValueError(
-                    "Date column value must be numerical (int or float) "
+                    "Date column (`month_start_date`) value must be numerical (int or float) "
                     "to be converted to datetime!"
                 )
             datetime = serial_number_format_to_datetime(cell.value)
@@ -109,14 +138,14 @@ class MonthlyCashflows(BaseUnderwritingData):
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         conversion = 1.0
-        if "Sqm" in data.columns:
+        if "surface_area_sqm" in data.columns:
             conversion = SQUARE_METRES_TO_SQUARE_FEET
 
-        data = data.rename(columns={"Sqm": "Sqft"})
+        data = data.rename(columns={"surface_area_sqm": "surface_area_sqft"})
 
         try:
-            data["Sqft"] = data["Sqft"].astype("float") * conversion
+            data["surface_area_sqft"] = data["surface_area_sqft"].astype("float") * conversion
         except ValueError:
-            data["Sqft"] = None
+            data["surface_area_sqft"] = None
 
         return data
