@@ -19,13 +19,16 @@ from python.underwriting.underwriting_data_types.monthly_cashflows import (
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
-@pytest.fixture
-def raw_monthly_cashflows_by_floorplan_data():
+@pytest.fixture(params=["Quantity Live", "Quantity"])
+def raw_monthly_cashflows_by_floorplan_data(request):
     cashflows_json_gzipped = (
         RESOURCES_DIRECTORY / "raw_monthly_cashflows_by_floorplan_from_google_sheets.json.gz"
     )
     with gzip.open(cashflows_json_gzipped, "r") as ff:
         data = json.load(ff)
+
+    quantity_index = _get_cell_index(data[0], key="Quantity Live")
+    _set_cell_value(data[0][quantity_index], request.param)
     return data
 
 
@@ -34,7 +37,10 @@ def raw_monthly_cashflows_by_floorplan_data_with_quantity_zero(
     raw_monthly_cashflows_by_floorplan_data,
 ):
     data = raw_monthly_cashflows_by_floorplan_data
-    quantity_index = _get_cell_index(data[0], key="Quantity Live")
+    try:
+        quantity_index = _get_cell_index(data[0], key="Quantity Live")
+    except ValueError:
+        quantity_index = _get_cell_index(data[0], key="Quantity")
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
         floorplan_cell = row[floorplan_index]
