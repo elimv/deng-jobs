@@ -27,6 +27,9 @@ def raw_monthly_cashflows_by_floorplan_data(request):
     with gzip.open(cashflows_json_gzipped, "r") as ff:
         data = json.load(ff)
 
+    # Find the cell in the header row with the value "Quantity Live"
+    # and replace the value with either "Quantity Live" (no change) or "Quantity".
+    # This will ensure we test our code with both possibiy header naming schemes.
     quantity_index = _get_cell_index(data[0], key="Quantity Live")
     _set_cell_value(data[0][quantity_index], request.param)
     return data
@@ -37,10 +40,13 @@ def raw_monthly_cashflows_by_floorplan_data_with_quantity_zero(
     raw_monthly_cashflows_by_floorplan_data,
 ):
     data = raw_monthly_cashflows_by_floorplan_data
+
+    # The column with number of units may be called either "Quantity Live" or "Quantity"
     try:
         quantity_index = _get_cell_index(data[0], key="Quantity Live")
     except ValueError:
         quantity_index = _get_cell_index(data[0], key="Quantity")
+
     floorplan_index = _get_cell_index(data[0], key="Floorplan")
     for row in data[1:]:
         floorplan_cell = row[floorplan_index]
