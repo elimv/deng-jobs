@@ -7,6 +7,11 @@ ARG GROUPID="10001"
 
 ARG POETRY_HTTP_BASIC_SONDER_USERNAME
 ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
+# A regression to poetry-core was released on Sept 18, 2021 that prevents poetry
+# from installing packages from our private pypi repository. The temporary fix
+# is to pin `poetry` to v1.1.7
+# See https://github.com/python-poetry/poetry/issues/4085#issuecomment-923427494
+ARG POETRY_VERSION=1.1.7
 
 ENV HOME=/home/$USERNAME
 
@@ -37,7 +42,7 @@ RUN groupadd --gid $GROUPID $GROUP \
 
 
 # Install poetry
-RUN curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
+RUN POETRY_VERION=${POETRY_VERSION} curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
 
