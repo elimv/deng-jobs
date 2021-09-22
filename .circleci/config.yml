@@ -153,10 +153,10 @@ workflows:
           tag: ${CIRCLE_SHA1}
           requires:
             - build_and_test
-#          filters:
-#            branches:
-#              only:
-#                - staging
+          filters:
+            branches:
+              only:
+                - staging
       - aws-ecr/build-and-push-image:
           name: ecr_push_prod
           context: dockerization
