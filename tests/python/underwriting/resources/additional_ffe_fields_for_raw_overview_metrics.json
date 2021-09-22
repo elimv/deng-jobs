@@ -1,0 +1,118 @@
+[
+ [
+  {
+   "effectiveValue": {
+    "stringValue": "Basic Deal Facts"
+   },
+   "formattedValue": "Basic Deal Facts",
+   "userEnteredValue": {
+    "stringValue": "Basic Deal Facts"
+   }
+  },
+  {
+   "effectiveValue": {
+    "stringValue": "FF&E Refresh amount"
+   },
+   "formattedValue": "FF&E Refresh amount",
+   "userEnteredValue": {
+    "stringValue": "FF&E Refresh amount"
+   }
+  },
+  {
+   "effectiveValue": {
+    "numberValue": 15250
+   },
+   "formattedValue": "$15,250",
+   "userEnteredValue": {
+    "numberValue": "15250"
+   }
+  }
+ ],
+ [
+  {
+   "effectiveValue": {
+    "stringValue": "Basic Deal Facts"
+   },
+   "formattedValue": "Basic Deal Facts",
+   "userEnteredValue": {
+    "stringValue": "Basic Deal Facts"
+   }
+  },
+  {
+   "effectiveValue": {
+    "stringValue": "FF&E Refresh first occurrence"
+   },
+   "formattedValue": "FF&E Refresh first occurrence",
+   "userEnteredValue": {
+    "stringValue": "FF&E Refresh first occurrence"
+   }
+  },
+  {
+   "effectiveValue": {
+    "numberValue": 44927
+   },
+   "formattedValue": "1/1/2023",
+   "userEnteredValue": {
+    "numberValue": "44927"
+   }
+  }
+ ],
+ [
+  {
+   "effectiveValue": {
+    "stringValue": "Basic Deal Facts"
+   },
+   "formattedValue": "Basic Deal Facts",
+   "userEnteredValue": {
+    "stringValue": "Basic Deal Facts"
+   }
+  },
+  {
+   "effectiveValue": {
+    "stringValue": "FF&E Refresh Frequency (mos)"
+   },
+   "formattedValue": "FF&E Refresh Frequency (mos)",
+   "userEnteredValue": {
+    "stringValue": "FF&E Refresh Frequency (mos)"
+   }
+  },
+  {
+   "effectiveValue": {
+    "numberValue": 18
+   },
+   "formattedValue": "18 Mos",
+   "userEnteredValue": {
+    "numberValue": "18"
+   }
+  }
+ ],
+ [
+  {
+   "effectiveValue": {
+    "stringValue": "Building LAC Details"
+   },
+   "formattedValue": "Building LAC Details",
+   "userEnteredValue": {
+    "stringValue": "Building LAC Details"
+   }
+  },
+  {
+   "effectiveValue": {
+    "stringValue": "Sonder Work Budget"
+   },
+   "formattedValue": "Sonder Work Budget",
+   "userEnteredValue": {
+    "stringValue": "Sonder Work Budget"
+   }
+  },
+  {
+   "effectiveValue": {
+    "numberValue": 75350
+   },
+   "formattedValue": "$75,350",
+   "userEnteredValue": {
+    "numberValue": "75350"
+   }
+  }
+ ]
+]
