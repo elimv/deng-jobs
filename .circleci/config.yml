@@ -144,6 +144,7 @@ workflows:
           account-url: AWS_ECR_ACCOUNT_URL
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
           aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          remote-docker-layer-caching: true
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
@@ -152,16 +153,17 @@ workflows:
           tag: ${CIRCLE_SHA1}
           requires:
             - build_and_test
-#          filters:
-#            branches:
-#              only:
-#                - staging
+          filters:
+            branches:
+              only:
+                - staging
       - aws-ecr/build-and-push-image:
           name: ecr_push_prod
           context: dockerization
           account-url: AWS_ECR_ACCOUNT_URL
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
           aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          remote-docker-layer-caching: true
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
