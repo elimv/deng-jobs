@@ -4,121 +4,60 @@
     )
 }}
 
+-- Since hard bookable nights is calculated based on continuous 30 days full building hold, it can change for the month in
+-- next leading months. Hence we have to look for the snapshot of particular month end and next month end to see the right
+-- metric.
 
-WITH month_dates AS
+
+
+WITH get_month_dates AS
 (
-    SELECT DISTINCT
-        month_start_date
-    FROM prod_repl.core_data_models.dim_date
-    ORDER BY month_start_date
+
+-- Hard bookable nights was added in agg_unit_economics_monthly in the month of august and hence we are loading data only
+-- after that directly from agg_unit_economics_monthly
+
+-- This gives the dates for current month for which data needs to be loaded
+SELECT DISTINCT d.month_start_date as month_start_date
+  , d.month_end_date as month_end_date
+  , d.month_end_date as snapshot_date
+  FROM prod_repl.core_data_models.dim_date d
+  WHERE d.date >= '2021-09-01'
+  AND DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+
+  UNION ALL
+-- This gives the dates for previous month for which data needs to be loaded
+SELECT DISTINCT d.month_start_date as month_start_date
+  , d.month_end_date as month_end_date
+  , ADD_MONTHS(last_day(d.date, 'month'),+1) as snapshot_date
+  FROM prod_repl.core_data_models.dim_date d
+  WHERE d.date >= '2021-09-01'
+  AND DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
-, unit_date_windows AS
-  (
-    SELECT
-        units.id AS unit_id
-        , building_ref
-        , city
-        , units.approx_dead_date
-        , COALESCE(units.bookable_at,units.final_guest_ready_date) AS first_available_day
-        , LEAST(CURRENT_DATE(), DATEADD('day', -1, units.approx_dead_date)) AS most_recent_available_day
-    FROM prod_repl.core_data_models.dim_unit AS units
-    WHERE internal_ref <> building_ref
-)
+select distinct d.month_start_date as month_start_date
+, d.month_end_date as month_end_Date
+, d.snapshot_date as as_at_date
+, u.city as city
+, u.building_ref as building_ref
+, sum(i.hard_bookable_nights) as hard_bookable_nights
+from prod_repl.cdm_snapshots.agg_unit_economics_monthly_snapshots as i
+join get_month_dates as d ON d.snapshot_date = i.snapshot_date
+and i.month_date = d.month_start_date
+and i.days_in_month = d.month_end_date
+join dim_unit as u on i.unit_id = u.id
+where i.hard_bookable_nights <> 0
+group by 1, 2, 3, 4, 5
 
 
-, get_hold_days AS
-  (
-    SELECT DISTINCT d.unit_id
-        ,u.building_ref
-        ,TO_DATE(d.date) as hold_date
-    from prod_repl.core_data_models.dim_unit_calendar_daily d
-    join unit_date_windows u
-    on d.unit_id = u.unit_id
-    and TO_DATE(d.date) between first_available_day and approx_dead_date
-    WHERE date_status_derived='internal_hold'
-    order by d.unit_id, hold_date
-)
+------- One time run to load data until August 2021 -------
 
 
-, get_building_daily_holds as
-  (
-    select building_ref
-            ,hold_date
-            ,count(1) as daily_hold_units
-    from get_hold_days
-    group by building_ref
-            ,hold_date
-
-)
-
-, live_unit_counts as
-    (
-        select u.building_ref
-            , d.date
-            , count(distinct unit_id) as live_units
-        from unit_date_windows u
-        JOIN prod_repl.core_data_models.dim_date d on TO_DATE(d.date) >= first_available_day
-      and TO_DATE(d.date) <= approx_dead_date
-        group by u.building_ref
-                , d.date
-        order by building_ref
-                , d.date
-)
-
-, get_full_building_holds as
-    (
-        SELECT hold.building_ref
-              ,hold.hold_date
-              ,live.live_units as live_unit_count
-              ,hold.daily_hold_units as hold_unit_count
-        from live_unit_counts live
-        join get_building_daily_holds hold
-            on live.building_ref = hold.building_ref
-        and hold.hold_date =  live.date
-        and live_units=daily_hold_units
-        order by live.date,hold_date
-)
-
-
-, groups AS
-  (
-    SELECT
-      ROW_NUMBER() OVER (partition by building_ref ORDER BY hold_date) AS rn
-      ,dateadd(day, -ROW_NUMBER() OVER (partition by building_ref  ORDER BY hold_date), hold_date) AS grp
-      ,hold_date
-      ,building_ref
-    FROM get_full_building_holds
-  )
-
-, building_hold_details AS
-(
-    SELECT
-         building_ref
-        ,COUNT(*) AS consecutiveholddays
-        ,MIN(hold_date) AS minDate
-        ,MAX(hold_date) AS maxDate
-    FROM groups
-    GROUP BY building_ref, grp
-    HAVING COUNT(*) >= 30
-    ORDER BY 1 ,2 DESC
-)
-
-, city_for_building AS
-
-(
-    SELECT
-        DISTINCT building_ref
-        , city
-        FROM prod_repl.core_data_models.dim_unit
-)
-
-SELECT
-    b.building_ref
-  , c.city
-  , b.consecutiveholddays AS consecutive_hold_nights
-  , b.minDate AS hold_start_date
-  , b.maxDate AS hold_end_date
-FROM building_hold_details AS b
-     LEFT JOIN city_for_building AS c
-     ON b.building_ref = c.building_ref
+/*SELECT hold_nights.month_start_date
+, hold_nights.month_end_Date
+, hold_nights.as_at_date
+, hold_nights.city
+, hold_nights.building_ref
+, sum(hold_nights.hard_bookable_nights) as hard_bookable_nights
+FROM building_hold_details_monthly_snapshots as hold_nights
+GROUP BY 1, 2, 3, 4,5
+*/
