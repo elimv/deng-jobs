@@ -4,8 +4,10 @@
     )
 }}
 
--- Load hard bookable nights until month of August 2021--- Load hard bookable nights until month of August 2021
--------------------------------------- Start -------------------------------------------------------------------
+-- Load hard bookable nights until month of August 2021, hard bookable nights was implemented in CDM table in the month
+-- of August 2021 so starting September 2021 we can get it from CDM table (agg_unit_economics_monthly)
+
+-- This SQL is to load hold bookable nights from
 
 WITH get_month_dates AS
 (
@@ -28,8 +30,8 @@ SELECT DISTINCT d.month_start_date as month_start_date
 , valid_units_edge_case as
 (
 select distinct inquiry.unit_id
-from dim_unit units
-right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
+from prod_repl.core_data_models.dim_unit units
+right join prod_repl.core_data_models.fact_inquiry_stage inquiry on inquiry.unit_id = units.id
   where units.internal_ref = units.building_ref
 )
 
@@ -52,30 +54,22 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
   WHERE units.internal_ref <> units.building_ref or units.id  in (select unit_id from valid_units_edge_case)
     )
 
-//select * from unit_date_windows
-//where building_Ref = 'LON - BLOO31';
-
-
 , get_hold_days AS
   (
-    SELECT DISTINCT unit_daily_snapshpts.unit_id
+    SELECT DISTINCT unit_daily_snapshots.unit_id
         , units.building_ref
-        , TO_DATE(unit_daily_snapshpts.date) as hold_date
+        , TO_DATE(unit_daily_snapshots.date) as hold_date
         , units.snapshot_date
-    from prod_repl.cdm_snapshots.dim_unit_calendar_daily_snapshots unit_daily_snapshpts
+    from prod_repl.cdm_snapshots.dim_unit_calendar_daily_snapshots unit_daily_snapshots
     join unit_date_windows units
-    on unit_daily_snapshpts.unit_id = units.unit_id
-    and TO_DATE(unit_daily_snapshpts.date) between units.unit_live_date and units.approx_dead_date
-    and units.snapshot_date = unit_daily_snapshpts.snapshot_date
-    WHERE unit_daily_snapshpts.date_status_derived='internal_hold'
-    order by unit_daily_snapshpts.unit_id
+    on unit_daily_snapshots.unit_id = units.unit_id
+    and TO_DATE(unit_daily_snapshots.date) between units.unit_live_date and units.approx_dead_date
+    and units.snapshot_date = unit_daily_snapshots.snapshot_date
+    WHERE unit_daily_snapshots.date_status_derived='internal_hold'
+    AND TO_DATE(unit_daily_snapshots.date) <= unit_daily_snapshots.snapshot_date
+    order by unit_daily_snapshots.unit_id
     , hold_date
 )
-
-//select * from get_hold_days
-//where building_Ref = 'LON - BLOO31';
-
-
 
 , get_building_daily_holds as
   (
@@ -89,48 +83,42 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
             , holds.snapshot_date
   )
 
-//select * from get_building_daily_holds
-//where building_Ref = 'HOU - BLOD1508'
-//and snapshot_date = '2021-03-31';
-
 , live_unit_counts as
     (
         select units.building_ref
             , dates.date as live_date
             , count(distinct units.unit_id) as daily_live_units
             , units.snapshot_date
+            , dates.month_start_date
+            , dates.month_end_date
         from unit_date_windows units
         JOIN prod_repl.core_data_models.dim_date dates on TO_DATE(dates.date) >= unit_live_date
       and TO_DATE(dates.date) <= approx_dead_date
+      WHERE dates.date <= units.snapshot_date
         group by units.building_ref
                    , dates.date
                 , units.snapshot_date
+               , dates.month_start_date
+            , dates.month_end_date
         order by units.building_ref
             , dates.date
 )
 
-//select * from live_unit_counts
-//where building_Ref = 'HOU - BLOD1508';
-//
-
 , building_monthly_live_units as
     (
         select lives.building_ref
-            , date_trunc('month',lives.live_date) as month_start_date
+            , lives.month_start_date
+            , lives.month_end_date
             , lives.snapshot_date
             , sum(lives.daily_live_units) as monthly_live_nights
         from live_unit_counts lives
         group by lives.building_ref
-                , month_start_date
+                ,lives.month_start_date
+                ,lives.month_end_date
                 , lives.snapshot_date
-        order by lives.building_ref
-                , month_start_date
-                , lives.snapshot_date
+
 )
 
-//select * from building_monthly_live_units
-//where building_Ref = 'HOU - BLOD1508';
-//
 , get_full_building_holds as
     (
         SELECT holds.building_ref
@@ -148,9 +136,6 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
                 , holds.hold_date
 )
 
-//select * from get_full_building_holds
-//where building_Ref = 'HOU - BLOD1508';
-
 , hold_date_groups AS
   (
     SELECT
@@ -162,10 +147,6 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
       , building_holds.snapshot_date
     FROM get_full_building_holds building_holds
   )
-
-//select * from hold_date_groups
-//where building_Ref = 'HOU - BLOD1508'
-//order by hold_date;
 
 , building_hold_details AS
 (
@@ -184,12 +165,8 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
      ,consecutiveholddays DESC
 )
 
-//select * from building_hold_details
-//where building_Ref = 'HOU - BLOD1508'
-//order by 2,3;
-//
-, city_for_building AS
 
+, city_for_building AS
 (
     SELECT
         DISTINCT units.building_ref
@@ -197,47 +174,42 @@ right join fact_inquiry_stage inquiry on inquiry.unit_id = units.id
         FROM prod_repl.core_data_models.dim_unit units
 )
 
+
 , building_monthly_holds as
     (
         select groups.building_ref
         , DATE_TRUNC('month', groups.hold_date) as month_start_date
+        , last_day(month_start_date, 'month') as month_end_date
         , holds.snapshot_date
-        , (count(distinct groups.hold_date) * avg(lives.daily_live_units))::int as hold_days
-        , avg(lives.daily_live_units)::int as live_units
+        , count(distinct groups.hold_date) as monthly_hold_nights
+        , sum(fb.hold_unit_count) as monthly_total_hold_nights
         from hold_date_groups groups
         join building_hold_details holds
             on groups.building_ref = holds.building_ref
             and groups.hold_date >= holds.minDate
             and groups.hold_date <= holds.maxDate
             and groups.snapshot_date = holds.snapshot_date
-        join live_unit_counts lives
-            on groups.building_ref = lives.building_ref
-            and groups.hold_date = lives.live_date
-            and groups.snapshot_date = lives.snapshot_date
-            and holds.snapshot_date = lives.snapshot_date
-       where month_start_date <= DATE_TRUNC('month', current_date())
-        group by groups.building_ref
-              , month_start_date
-              , holds.snapshot_date
+        JOIN get_full_building_holds fb
+           on  groups.building_ref = fb.building_ref
+            and groups.hold_date = fb.hold_date
+            and groups.snapshot_date = fb.snapshot_date
+        group by 1, 2, 3, 4
 
 )
 
-SELECT
-    holds.building_ref
-  , city.city
-  , holds.hold_days AS hold_nights
-  , lives.monthly_live_nights AS live_nights
-  , (lives.monthly_live_nights - holds.hold_days) AS bookable_nights
-  , holds.month_start_date
-  , dates.month_end_date
-  , holds.snapshot_date as as_at_date
-FROM building_monthly_holds AS holds
-     LEFT JOIN city_for_building AS city on holds.building_ref = city.building_ref
-     JOIN get_month_dates dates on dates.month_start_date = holds.month_start_date
-      and dates.snapshot_date = holds.snapshot_date
-      join building_monthly_live_units lives on holds.building_ref = lives.building_ref
-      and lives.month_start_date = holds.month_start_date
-      where holds.building_Ref = 'HOU - BLOD1508'
-order by 1,6,8;
-
--------------------------------------- End -------------------------------------------------------------------
+SELECT DISTINCT
+    COALESCE(holds.month_start_date, lives.month_start_date) AS  month_start_date
+  , COALESCE(holds.month_end_date,lives.month_end_date) as month_end_date
+  , COALESCE(holds.snapshot_date,lives.snapshot_date) as as_at_date
+  , city.city as city
+  , COALESCE(holds.building_ref,lives.building_ref) as building_ref
+  , COALESCE(holds.monthly_total_hold_nights,0) AS hold_nights
+  , COALESCE(lives.monthly_live_nights,0) AS live_nights
+  , ( COALESCE(lives.monthly_live_nights,0) - COALESCE(holds.monthly_total_hold_nights,0)) AS hard_bookable_nights
+FROM building_monthly_live_units AS lives
+  FULL OUTER join building_monthly_holds AS  holds on holds.building_ref = lives.building_ref
+     AND lives.month_start_date = holds.month_start_date
+     AND lives.month_end_date = holds.month_end_date
+     AND lives.snapshot_date = holds.snapshot_date
+  LEFT JOIN city_for_building AS city on COALESCE(holds.building_ref,lives.building_ref) = city.building_ref
+     order by as_at_date asc, month_start_date asc
