@@ -13,7 +13,7 @@ WITH get_month_dates AS (
     d.month_start_date AS month_start_date
     , d.month_end_date AS month_end_date
     , d.month_end_date AS snapshot_date
-  FROM prod_repl.core_data_models.dim_date AS d
+  FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
@@ -27,7 +27,7 @@ WITH get_month_dates AS (
       , units.availability_start_date
     ) AS first_available_day
     , LEAST(CURRENT_DATE(), DATEADD('day', -1, units.approx_dead_date)) AS most_recent_available_day
-  FROM prod_repl.core_data_models.dim_unit AS units
+  FROM {{ source('core_data_models', 'dim_unit') }} AS units
 )
 
 -- CTE to get occupied nights for the city
@@ -38,7 +38,7 @@ WITH get_month_dates AS (
   , d.snapshot_date AS as_at_date
   , a.city
   , COUNT(*) AS occupied_nights
-  FROM prod_repl.cdm_snapshots.dim_unit_calendar_daily_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_calendar_daily_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   JOIN unit_date_windows AS a ON u.unit_id = a.unit_id
     AND d.snapshot_date >= a.first_available_day
@@ -57,7 +57,7 @@ WITH get_month_dates AS (
   , d.snapshot_date AS as_at_date
   , i.city
     , COUNT(DISTINCT inquiry_id) AS checkouts
-  FROM prod_repl.cdm_snapshots.fact_inquiry_snapshots AS i
+  FROM {{ source('cdm_snapshots', 'fact_inquiry_snapshots') }} AS i
   JOIN get_month_dates AS d ON i.snapshot_date = d.snapshot_date
   WHERE state_derived = 'booked'
         AND LAST_DAY(check_out_dt, 'month') = d.month_end_date
@@ -73,7 +73,7 @@ WITH get_month_dates AS (
   , d.snapshot_date AS as_at_date
   , u.city
   , COUNT(DISTINCT u.id) AS contracted_units
-  FROM prod_repl.cdm_snapshots.dim_unit_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   WHERE
     (
@@ -96,7 +96,7 @@ WITH get_month_dates AS (
 , valid_units_edge_case AS
 (
   SELECT DISTINCT unit_id
-  FROM PROD_REPL.CORE_DATA_MODELS.dim_unit AS u
+  FROM {{ source('core_data_models', 'dim_unit') }} AS u
   RIGHT JOIN PROD_REPL.CORE_DATA_MODELS.fact_inquiry_stage AS fi ON fi.unit_id = u.id
   WHERE internal_ref = building_ref
 )
@@ -109,7 +109,7 @@ WITH get_month_dates AS (
   , d.snapshot_date AS as_at_date
   , u.city
   , COUNT(DISTINCT u.id) AS live_units
-  FROM prod_repl.cdm_snapshots.dim_unit_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   WHERE
     (
@@ -137,7 +137,7 @@ WITH get_month_dates AS (
   , MIN(AVAILABILITY_START_DATE) AS AVAILABILITY_START_DATE
   , MIN(SIGN_DATE) AS SIGN_DATE
   , MAX(APPROX_DEAD_DATE) AS APPROX_DEAD_DATE
-  FROM prod_repl.cdm_snapshots.dim_unit_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   WHERE (u.internal_ref <> u.building_ref OR u.id IN (SELECT unit_id FROM valid_units_edge_case))
   GROUP BY u.city, d.snapshot_date, building_ref
@@ -208,12 +208,12 @@ WITH get_month_dates AS (
       rev.str_base, 0
     ) + COALESCE(rev.str_channel_commission, 0) + COALESCE(rev.str_cleaning, 0)
   ) AS room_revenue
-  FROM prod_repl.cdm_snapshots.agg_unit_economics_daily_snapshots AS rev
+  FROM {{ source('cdm_snapshots', 'agg_unit_economics_daily_snapshots') }} AS rev
   JOIN get_month_dates AS d ON d.snapshot_date = rev.snapshot_date
   -- get units
-  LEFT JOIN prod_repl.core_data_models.dim_unit AS du
+  LEFT JOIN {{ source('core_data_models', 'dim_unit') }} AS du
     ON du.id = rev.unit_id
-  LEFT JOIN prod_repl.flatbook.units AS u
+  LEFT JOIN {{ source('flatbook', 'units') }} AS u
     ON du.id = u.id
   -- get inquiries
   LEFT JOIN prod_repl.core_data_models.fact_inquiry AS fi
@@ -303,14 +303,14 @@ WITH get_month_dates AS (
   d.month_start_date AS month_start_date
   , d.month_end_date AS month_end_date
   , d.month_end_date AS snapshot_date
-  FROM prod_repl.core_data_models.dim_date AS d
+  FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
 -- CTE to get the units availability start date
 , min_snapshot_date AS (
   SELECT LAST_DAY(MIN(min_date.snapshot_date), 'month') AS snapshot_date
-  FROM prod_repl.cdm_snapshots.agg_unit_economics_daily_snapshots AS min_date
+  FROM {{ source('cdm_snapshots', 'agg_unit_economics_daily_snapshots') }} AS min_date
 )
 
 -- CTE to get the units availability start date
@@ -322,7 +322,7 @@ WITH get_month_dates AS (
     , units.availability_start_date
   ) AS first_available_day
   , LEAST(CURRENT_DATE(), DATEADD('day', -1, units.approx_dead_date)) AS most_recent_available_day
-  FROM prod_repl.core_data_models.dim_unit AS units
+  FROM {{ source('core_data_models', 'dim_unit') }} AS units
 )
 
 -- CTE to get occupied nights for the city
@@ -333,7 +333,7 @@ WITH get_month_dates AS (
 , d.snapshot_date as as_at_date
 , a.city
   , COUNT(*) AS occupied_nights
-  FROM prod_repl.cdm_snapshots.dim_unit_calendar_daily_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_calendar_daily_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   JOIN unit_date_windows AS a ON u.unit_id = a.unit_id
     AND d.month_end_date >= a.first_available_day
@@ -352,7 +352,7 @@ WITH get_month_dates AS (
 , dm.snapshot_date as as_at_date
 , a.city
   , COUNT(*) AS occupied_nights
-  FROM prod_repl.cdm_snapshots.dim_unit_calendar_daily_snapshots AS u
+  FROM {{ source('cdm_snapshots', 'dim_unit_calendar_daily_snapshots') }} AS u
   JOIN min_snapshot_date AS dm ON dm.snapshot_date = u.snapshot_date
   JOIN unit_date_windows AS a ON u.unit_id = a.unit_id
   JOIN get_month_dates AS d ON
@@ -374,7 +374,7 @@ WITH get_month_dates AS (
 , d.snapshot_date as as_at_date
 , i.city
  , count(distinct inquiry_id) as checkouts
-FROM prod_repl.cdm_snapshots.fact_inquiry_snapshots AS i
+FROM {{ source('cdm_snapshots', 'fact_inquiry_snapshots') }} AS i
 JOIN get_month_dates AS d ON i.snapshot_date = d.snapshot_date
                    WHERE state_derived = 'booked'
   AND last_day(check_out_dt, 'month') = d.month_end_date
@@ -391,7 +391,7 @@ GROUP BY d.month_start_date
 , dm.snapshot_date as as_at_date
 , i.city
  , count(distinct i.inquiry_id) as checkouts
-FROM prod_repl.cdm_snapshots.fact_inquiry_snapshots AS i
+FROM {{ source('cdm_snapshots', 'fact_inquiry_snapshots') }} AS i
 JOIN min_snapshot_date AS dm ON i.snapshot_date = dm.snapshot_date
 JOIN get_month_dates AS d ON last_day(i.check_out_dt, 'month') < d.month_end_date
   AND d.month_end_date < '2020-06-01'
@@ -411,10 +411,11 @@ SELECT DISTINCT d.month_start_date AS month_start_date
     , d.snapshot_date AS as_at_date
     , u.city
 , count(distinct u.id) as contracted_units
-from prod_repl.cdm_snapshots.dim_unit_snapshots AS u
+from {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
 join get_month_dates AS d on d.snapshot_date = u.snapshot_date
 where (d.snapshot_date between SIGN_DATE and (CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date)) or
-((d.snapshot_date between SIGN_DATE and AVAILABILITY_START_DATE) and (d.snapshot_date between SIGN_DATE and APPROX_DEAD_DATE))
+((d.snapshot_date between SIGN_DATE and AVAILABILITY_START_DATE)
+    and (d.snapshot_date between SIGN_DATE and APPROX_DEAD_DATE))
 group by d.month_start_date
            , d.month_end_date
            , d.snapshot_date
@@ -429,11 +430,12 @@ UNION ALL
   , dm.snapshot_date AS as_at_date
   , u.city
 , count(distinct u.id) as contracted_units
-from prod_repl.cdm_snapshots.dim_unit_snapshots u
+from {{ source('cdm_snapshots', 'dim_unit_snapshots') }} u
 join min_snapshot_date dm on dm.snapshot_date = u.snapshot_date
 join get_month_dates d
 on (d.month_end_date between SIGN_DATE and (CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date)) or
-((d.month_end_date between SIGN_DATE and AVAILABILITY_START_DATE) and (d.month_end_date between SIGN_DATE and APPROX_DEAD_DATE))
+((d.month_end_date between SIGN_DATE and AVAILABILITY_START_DATE)
+    and (d.month_end_date between SIGN_DATE and APPROX_DEAD_DATE))
   where d.month_end_date < '2020-06-30'
 group by d.month_start_date
     , d.month_end_date
@@ -446,8 +448,8 @@ group by d.month_start_date
 , valid_units_edge_case as
 (
 select distinct unit_id
-from PROD_REPL.CORE_DATA_MODELS.dim_unit u
-right join PROD_REPL.CORE_DATA_MODELS.fact_inquiry_stage fi on fi.unit_id = u.id
+from {{ source('core_data_models', 'dim_unit') }} AS u
+right join {{ source('core_data_models', 'fact_inquiry_stage') }} AS fi on fi.unit_id = u.id
   where internal_ref = building_ref
 )
 
@@ -459,7 +461,7 @@ SELECT DISTINCT d.month_start_date AS month_start_date
     , d.snapshot_date AS as_at_date
   , u.city
 , count(distinct u.id) as live_units
-from prod_repl.cdm_snapshots.dim_unit_snapshots u
+from {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
 join get_month_dates d on d.snapshot_date = u.snapshot_date
  WHERE ((CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date) <= d.snapshot_date
         AND AVAILABILITY_START_DATE <= d.snapshot_date)
@@ -478,7 +480,7 @@ SELECT DISTINCT d.month_start_date
   , dm.snapshot_date AS as_at_date
   , u.city
 , count(distinct u.id) as live_units
-from prod_repl.cdm_snapshots.dim_unit_snapshots u
+from {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
 join min_snapshot_date dm on dm.snapshot_date = u.snapshot_date
 join get_month_dates d
  on ((CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date) <= d.month_end_date
@@ -502,8 +504,8 @@ SELECT DISTINCT u.city
 , min(AVAILABILITY_START_DATE) as AVAILABILITY_START_DATE
 , min(SIGN_DATE) as SIGN_DATE
 , max(APPROX_DEAD_DATE) as APPROX_DEAD_DATE
-from prod_repl.cdm_snapshots.dim_unit_snapshots u
-join get_month_dates d on d.snapshot_date = u.snapshot_date
+from {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
+join get_month_dates AS d on d.snapshot_date = u.snapshot_date
 where (u.internal_ref <> u.building_ref or u.id in (select unit_id from valid_units_edge_case))
   group by u.city, d.snapshot_date, building_ref
 )
@@ -532,11 +534,12 @@ SELECT DISTINCT d.month_start_date
     , dm.snapshot_date as as_at_date
     , u.city
 , count(distinct u.building_ref ) as contracted_buildings
-from get_building_details u
-join min_snapshot_date dm ON u.snapshot_date = dm.snapshot_date
-join get_month_dates d
+from get_building_details as u
+join min_snapshot_date as dm ON u.snapshot_date = dm.snapshot_date
+join get_month_dates as d
 on (d.month_end_date between SIGN_DATE and u.bookable_at ) or
-((d.month_end_date between SIGN_DATE and AVAILABILITY_START_DATE) and (d.month_end_date between SIGN_DATE and APPROX_DEAD_DATE))
+((d.month_end_date between SIGN_DATE and AVAILABILITY_START_DATE)
+    and (d.month_end_date between SIGN_DATE and APPROX_DEAD_DATE))
   where d.month_end_date < '2020-06-30'
     group by d.month_start_date
            , d.month_end_date
@@ -604,25 +607,24 @@ SELECT d.month_start_date
       rev.str_base, 0
     ) + COALESCE(rev.str_channel_commission, 0) + COALESCE(rev.str_cleaning, 0)
   ) AS room_revenue
-FROM prod_repl.cdm_snapshots.agg_unit_economics_daily_snapshots AS rev
+FROM {{ source('cdm_snapshots', 'agg_unit_economics_daily_snapshots') }} AS rev
 JOIN get_month_dates d ON d.snapshot_date = rev.snapshot_date
 -- get units
-LEFT JOIN prod_repl.core_data_models.dim_unit AS du
+LEFT JOIN {{ source('core_data_models', 'dim_unit') }} AS du
   ON du.id = rev.unit_id
-LEFT JOIN prod_repl.flatbook.units AS u
+LEFT JOIN {{ source('flatbook', 'units') }} AS u
   ON du.id = u.id
 -- get inquiries
-LEFT JOIN prod_repl.core_data_models.fact_inquiry AS fi
+LEFT JOIN {{ source('core_data_models', 'fact_inquiry') }} AS fi
   ON rev.date_status_id = fi.inquiry_id
 AND rev.table_source = fi.table_source
      AND rev.date_status_derived IN ('st_booked', 'lt_booked', 'Employee', 'Partner')
-LEFT JOIN prod_repl.core_data_models.fact_inquiry_adjustment AS fia
+LEFT JOIN {{ source('core_data_models', 'fact_inquiry_adjustment') }} AS fia
   ON fi.inquiry_id = fia.inquiry_id
 AND rev.table_source = fia.table_source
 WHERE 1 = 1
 AND fia.parent_inquiry_booked_at >= month_start_date
   AND fia.parent_inquiry_booked_at <= month_end_date
- -- AND date_trunc('month', fia.parent_inquiry_booked_at::date) >= '2018-01-01'
   AND month_end_date = rev.snapshot_date
 GROUP BY d.month_start_date
            , d.month_end_date
@@ -652,23 +654,22 @@ SELECT DATE_TRUNC('month', fia.parent_inquiry_booked_at::date) AS month_start_da
       rev.str_base, 0
     ) + COALESCE(rev.str_channel_commission, 0) + COALESCE(rev.str_cleaning, 0)
   ) AS room_revenue
-FROM prod_repl.cdm_snapshots.agg_unit_economics_daily_snapshots AS rev
+FROM {{ source('cdm_snapshots', 'agg_unit_economics_daily_snapshots') }} AS rev
 JOIN min_snapshot_date d ON d.snapshot_date = rev.snapshot_date
-LEFT JOIN prod_repl.core_data_models.dim_unit AS du
+LEFT JOIN {{ source('core_data_models', 'dim_unit') }} AS du
   ON du.id = rev.unit_id
-LEFT JOIN prod_repl.flatbook.units AS u
+LEFT JOIN {{ source('flatbook', 'units') }} AS u
   ON du.id = u.id
 -- get inquiries
-LEFT JOIN prod_repl.core_data_models.fact_inquiry AS fi
+LEFT JOIN {{ source('core_data_models', 'fact_inquiry') }} AS fi
   ON rev.date_status_id = fi.inquiry_id
 AND rev.table_source = fi.table_source
      AND rev.date_status_derived IN ('st_booked', 'lt_booked', 'Employee', 'Partner')
-LEFT JOIN prod_repl.core_data_models.fact_inquiry_adjustment AS fia
+LEFT JOIN {{ source('core_data_models', 'fact_inquiry_adjustment') }} AS fia
   ON fi.inquiry_id = fia.inquiry_id
 AND rev.table_source = fia.table_source
 WHERE 1 = 1
   AND month_end_date < rev.snapshot_date
- -- and date_trunc('month', fia.parent_inquiry_booked_at::date) >= '2018-01-01'
  and date_trunc('month', fia.parent_inquiry_booked_at::date) < '2020-06-01'
 GROUP BY month_start_date
         , month_end_date
