@@ -9,7 +9,7 @@
 
 WITH get_month_dates AS (
   SELECT DISTINCT d.month_end_date AS snapshot_date
-  FROM prod_repl.core_data_models.dim_date AS d
+  FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
@@ -27,22 +27,19 @@ WITH get_month_dates AS (
     , TO_DATE(deals.LEASE_COMMENCEMENT_DATE) AS LEASE_COMMENCEMENT_DATE
     , TO_DATE(deals.WON_TIME) AS WON_DATE
     , dates.snapshot_date AS as_at_date
-  FROM prod_repl.core_data_models.dim_deal AS deals
+  FROM {{ source('core_data_models', 'dim_deal') }} AS deals
   JOIN get_month_dates AS dates ON TO_DATE(deals.close_time) <= dates.snapshot_date
   WHERE status ILIKE 'won'
 )
 
---select * from pipedrive_deals;
-
-
 , cuf_deals AS
 (
   SELECT DISTINCT TO_DATE(DATE_TRUNC('month', CUF.SIGN_DATE)) AS signed_month
-  , TO_DATE(CUF.SIGN_DATE) AS signed_date_cuf
-  , CAST(CUF.deal_id AS varchar) AS deal_id
+                                     , TO_DATE(CUF.SIGN_DATE) AS signed_date_cuf
+    , CAST(CUF.deal_id AS varchar) AS deal_id
   , dates.snapshot_date AS as_at_date
   FROM
-    prod_repl.cdm_snapshots.dim_unit_snapshots AS CUF
+    {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS CUF
   JOIN get_month_dates AS dates ON cuf.snapshot_date = dates.snapshot_date
 )
 
