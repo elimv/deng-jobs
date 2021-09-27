@@ -442,6 +442,10 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   model_version VARCHAR(16),
   forecasting_scenario VARCHAR(64),
   curve_implementation_date DATE,
+  ffe_refresh_amount FLOAT,
+  ffe_refresh_first_occurrence_date DATE,
+  ffe_refresh_frequency_in_months FLOAT,
+  total_sonder_work_budget FLOAT,
   extracted_datetime DATETIME,
   last_updated_datetime DATETIME,
   link_to_underwriting VARCHAR(2048)
