@@ -1157,3 +1157,15 @@ configurations:
     - name: New Curves Implemented
       type: date
       database_column_name: curve_implementation_date
+    - name: FF&E Refresh amount
+      type: float
+      database_column_name: ffe_refresh_amount
+    - name: FF&E Refresh first occurrence
+      type: date
+      database_column_name: ffe_refresh_first_occurrence_date
+    - name: FF&E Refresh Frequency (mos)
+      type: float
+      database_column_name: ffe_refresh_frequency_in_months
+    - name: Sonder Work Budget
+      type: float
+      database_column_name: total_sonder_work_budget
