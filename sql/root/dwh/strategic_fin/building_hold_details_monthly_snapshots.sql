@@ -5,7 +5,7 @@
 }}
 
 -- Load hard bookable nights until month of August 2021, hard bookable nights was implemented in CDM table in the month
--- of August 2021 so starting September 2021 we can get it from CDM table (agg_unit_economics_monthly)
+-- of July 2021 so starting August 2021 we can get it from CDM table (agg_unit_economics_monthly)
 
 -- This SQL is to load hold bookable nights from
 
@@ -50,7 +50,7 @@ WITH get_month_dates AS
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS units
   JOIN get_month_dates AS dates ON dates.snapshot_date = units.snapshot_date
     AND ( DATE_TRUNC('month', dates.snapshot_date) <= DATE_TRUNC('month', units.approx_dead_date)
-    OR dates.snapshot_date = '2020-06-30'
+OR dates.snapshot_date = '2020-06-30'
     )
   WHERE
     units.internal_ref <> units.building_ref OR units.id IN (
@@ -67,10 +67,10 @@ WITH get_month_dates AS
   FROM {{ source('cdm_snapshots', 'dim_unit_calendar_daily_snapshots') }} AS unit_daily_snapshots
   JOIN unit_date_windows AS units
     ON unit_daily_snapshots.unit_id = units.unit_id
-        AND TO_DATE(
-         unit_daily_snapshots.date
+     AND TO_DATE(
+        unit_daily_snapshots.date
     ) BETWEEN units.unit_live_date AND units.approx_dead_date
-     AND units.snapshot_date = unit_daily_snapshots.snapshot_date
+    AND units.snapshot_date = unit_daily_snapshots.snapshot_date
   WHERE unit_daily_snapshots.date_status_derived = 'internal_hold'
     AND TO_DATE(unit_daily_snapshots.date) <= unit_daily_snapshots.snapshot_date
   ORDER BY unit_daily_snapshots.unit_id
@@ -134,10 +134,10 @@ WITH get_month_dates AS
   , holds.snapshot_date
   FROM live_unit_counts AS lives
   JOIN get_building_daily_holds AS holds
-  ON lives.building_ref = holds.building_ref
-       AND holds.hold_date = lives.live_date
-       AND lives.daily_live_units = holds.daily_hold_units
-       AND holds.snapshot_date = lives.snapshot_date
+    ON lives.building_ref = holds.building_ref
+      AND holds.hold_date = lives.live_date
+      AND lives.daily_live_units = holds.daily_hold_units
+      AND holds.snapshot_date = lives.snapshot_date
   ORDER BY lives.live_date
   , holds.hold_date
 )
@@ -145,18 +145,18 @@ WITH get_month_dates AS
 , hold_date_groups AS
 (
   SELECT
-     ROW_NUMBER() OVER (
-       PARTITION BY
-    building_holds.building_ref, building_holds.snapshot_date
-       ORDER BY building_holds.hold_date
-     ) AS rn
-  , DATEADD(
-       day
+    ROW_NUMBER() OVER (
+      PARTITION BY
+           building_holds.building_ref, building_holds.snapshot_date
+      ORDER BY building_holds.hold_date
+    ) AS rn
+    , DATEADD(
+      day
       , -ROW_NUMBER() OVER (PARTITION BY building_holds.building_ref, building_holds.snapshot_date
-       ORDER BY building_holds.hold_date), building_holds.hold_date) AS group_date
-  , building_holds.hold_date
-  , building_holds.building_ref
-  , building_holds.snapshot_date
+                                         ORDER BY building_holds.hold_date), building_holds.hold_date) AS group_date
+    , building_holds.hold_date
+    , building_holds.building_ref
+    , building_holds.snapshot_date
   FROM get_full_building_holds AS building_holds
 )
 
@@ -197,14 +197,14 @@ WITH get_month_dates AS
   , SUM(fb.hold_unit_count) AS monthly_total_hold_nights
   FROM hold_date_groups AS groups
   JOIN building_hold_details AS holds
-  ON groups.building_ref = holds.building_ref
-       AND groups.hold_date >= holds.minDate
-       AND groups.hold_date <= holds.maxDate
-       AND groups.snapshot_date = holds.snapshot_date
+    ON groups.building_ref = holds.building_ref
+      AND groups.hold_date >= holds.minDate
+      AND groups.hold_date <= holds.maxDate
+      AND groups.snapshot_date = holds.snapshot_date
   JOIN get_full_building_holds AS fb
     ON groups.building_ref = fb.building_ref
-    AND groups.hold_date = fb.hold_date
-       AND groups.snapshot_date = fb.snapshot_date
+AND groups.hold_date = fb.hold_date
+      AND groups.snapshot_date = fb.snapshot_date
   GROUP BY 1, 2, 3, 4
 
 )

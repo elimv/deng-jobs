@@ -30,7 +30,7 @@ WITH get_month_dates AS (
 -- CTE to get contract units as of snapshot date of month end + 1
 , contracted_units_cte AS (
   SELECT DISTINCT
-     d.month_start_date AS month_start_date
+    d.month_start_date AS month_start_date
     , d.month_end_date AS month_end_date
     , d.snapshot_date AS as_at_date
     , u.city
@@ -129,8 +129,8 @@ FULL OUTER JOIN live_units_cte AS lu
     AND cu.APPROX_DEAD_DATE = lu.APPROX_DEAD_DATE
 
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
-*/
 
+*/
 ------------------------------------------------- One time update ran using below query ------------------------------------------
 
 -- CTE to get the snapshot date for previous month
@@ -267,7 +267,7 @@ WITH get_month_dates AS (
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   WHERE
     ((CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date) <= d.month_end_date
-AND AVAILABILITY_START_DATE <= d.month_end_date)
+    AND AVAILABILITY_START_DATE <= d.month_end_date)
     AND APPROX_DEAD_DATE > d.month_end_date
     AND (u.internal_ref <> u.building_ref OR u.id IN (SELECT unit_id FROM valid_units_edge_case))
   GROUP BY d.month_start_date
@@ -328,7 +328,6 @@ SELECT DISTINCT TO_DATE(COALESCE(cu.month_start_date, lu.month_start_date)) AS m
   , COALESCE(cu.building_ref, lu.building_ref) AS building_ref
   , COALESCE(cu.AVAILABILITY_START_DATE, lu.AVAILABILITY_START_DATE) AS AVAILABILITY_START_DATE
   , COALESCE(cu.APPROX_DEAD_DATE, lu.APPROX_DEAD_DATE) AS APPROX_DEAD_DATE
-
   , COALESCE(SUM(contracted_units), 0) AS contracted_units
   , COALESCE(SUM(live_units), 0) AS live_units
 
