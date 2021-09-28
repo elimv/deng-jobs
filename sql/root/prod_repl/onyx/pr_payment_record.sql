@@ -189,4 +189,6 @@ LEFT JOIN iata_number AS ota ON f.parent_inquiry_id = ota.inquiry_id
 LEFT JOIN booking_id AS bi ON f.parent_inquiry_id = bi.inquiry_id
 LEFT JOIN booking_source AS b ON hnb.booking_source = b.code_desc
 WHERE f.state_derived IN ('cancelled', 'booked')
+-- This filter is to exclude all the test bookings sent by Hotelnet
+AND ota.agency_id <> 11111111
 
