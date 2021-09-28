@@ -37,17 +37,21 @@ max_departure_date AS
     , TO_CHAR(f.check_out_dt, 'YYYYMMDD') AS check_out_dt
     , TO_CHAR(COALESCE(f.booked_at, f.created_at), 'YYYYMMDD') AS booked_at
     , f.length_of_stay
-    , f.room_local
     , f.currency_code
     , CASE WHEN f.state_derived = 'booked' THEN f.state_derived
                  WHEN f.cancelled_date IS NOT NULL THEN 'cancelled'
        ELSE f.state_derived END AS state_derived
     , f.cancelled_date
+    -- for late cancellation we need to send total_local else we will be sending room_local
+    , CASE WHEN state_derived = 'cancelled'
+           THEN f.total_local
+           ELSE f.room_local END AS room_local
   FROM hotelnet_booking AS h
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fa ON h.inquiry_id = fa.parent_inquiry_id
-  JOIN {{ source('core_data_models','fact_inquiry')}} AS f ON fa.parent_inquiry_id = f.inquiry_id
+  JOIN {{ source('core_data_models','fact_inquiry')}} AS f ON fa.inquiry_id = f.inquiry_id
   WHERE fa.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
-  and f.booked_at >= '2021-01-01' 
+  -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
+  AND f.check_out_dt >='2021-08-01'
 )
 
 --this is to get channel commission percentage
@@ -68,7 +72,7 @@ max_departure_date AS
   , f.internal_rate_id
   , f.website
   FROM {{ source('flatbook','inquiries' )}} AS f
-  JOIN inquiry_details AS i ON f.id = i.parent_inquiry_id
+  JOIN inquiry_details AS i ON f.id = i.inquiry_id
 )
 
 --this is to get agency ID
@@ -105,7 +109,7 @@ SELECT DISTINCT
   'PR' AS record_type
   , '01' AS payment_record_type
   , 'A' AS action_code
-  , LPAD(f.parent_inquiry_id, 12, 0) AS payment_record_number
+  , LPAD(f.inquiry_id, 12, 0) AS payment_record_number
   , 'SO' AS brand_code
   , TO_VARCHAR(f.unit_id) AS property_id
   , b.code_value AS booking_source
@@ -182,7 +186,7 @@ SELECT DISTINCT
   , '' AS promotion_code
 FROM inquiry_details AS f
 JOIN hotelnet_booking AS hnb ON hnb.inquiry_id = f.parent_inquiry_id
-LEFT JOIN flatbook_inquiries AS i ON f.parent_inquiry_id = i.id
+LEFT JOIN flatbook_inquiries AS i ON f.inquiry_id = i.id
 LEFT JOIN channel_commission_percentage AS c ON c.internal_id = i.internal_rate_id
                                              AND c.external_id = hnb.external_id 
 LEFT JOIN iata_number AS ota ON f.parent_inquiry_id = ota.inquiry_id
@@ -190,5 +194,5 @@ LEFT JOIN booking_id AS bi ON f.parent_inquiry_id = bi.inquiry_id
 LEFT JOIN booking_source AS b ON hnb.booking_source = b.code_desc
 WHERE f.state_derived IN ('cancelled', 'booked')
 -- This filter is to exclude all the test bookings sent by Hotelnet
-AND ota.agency_id <> 11111111
+AND ota.agency_id <> '11111111'
 
