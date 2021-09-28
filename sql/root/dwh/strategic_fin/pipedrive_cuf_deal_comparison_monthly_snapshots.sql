@@ -37,7 +37,7 @@ WITH get_month_dates AS (
   SELECT DISTINCT TO_DATE(DATE_TRUNC('month', CUF.SIGN_DATE)) AS signed_month
                                      , TO_DATE(CUF.SIGN_DATE) AS signed_date_cuf
     , CAST(CUF.deal_id AS varchar) AS deal_id
-  , dates.snapshot_date AS as_at_date
+    , dates.snapshot_date AS as_at_date
   FROM
     {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS CUF
   JOIN get_month_dates AS dates ON cuf.snapshot_date = dates.snapshot_date
