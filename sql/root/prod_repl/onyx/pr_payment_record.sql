@@ -38,14 +38,14 @@ max_departure_date AS
     , TO_CHAR(COALESCE(f.booked_at, f.created_at), 'YYYYMMDD') AS booked_at
     , f.length_of_stay
     , f.currency_code
+        -- for late cancellation we need to send total_local else we will be sending room_local
+    , CASE WHEN f.cancelled_date IS NOT NULL
+           THEN f.total_local
+           ELSE f.room_local END AS room_local
     , CASE WHEN f.state_derived = 'booked' THEN f.state_derived
                  WHEN f.cancelled_date IS NOT NULL THEN 'cancelled'
        ELSE f.state_derived END AS state_derived
     , f.cancelled_date
-    -- for late cancellation we need to send total_local else we will be sending room_local
-    , CASE WHEN state_derived = 'cancelled'
-           THEN f.total_local
-           ELSE f.room_local END AS room_local
   FROM hotelnet_booking AS h
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fa ON h.inquiry_id = fa.parent_inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS f ON fa.inquiry_id = f.inquiry_id
