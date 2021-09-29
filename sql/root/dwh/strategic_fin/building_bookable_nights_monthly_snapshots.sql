@@ -7,7 +7,7 @@
 -- Since hard bookable nights is calculated based on continuous 30 days full building hold, it can change for the month in
 -- leading month. Hence we have to look for the snapshot of particular month end and next month end to see the right
 -- metric.
-
+/*
 WITH get_month_dates AS
 (
 
@@ -45,12 +45,12 @@ JOIN get_month_dates AS d ON d.snapshot_date = i.snapshot_date
 JOIN {{ source('core_data_models', 'dim_unit') }} AS u ON i.unit_id = u.id
 WHERE i.hard_bookable_nights <> 0
 GROUP BY 1, 2, 3, 4, 5
-
+*/
 
 ------- One time run to load data until July 2021 -------
 
 
-/*
+
 SELECT hold_nights.month_start_date
 , hold_nights.month_end_Date
 , hold_nights.as_at_date
@@ -59,4 +59,4 @@ SELECT hold_nights.month_start_date
 , SUM(hold_nights.hard_bookable_nights) AS hard_bookable_nights
 FROM {{ ref('building_hold_details_monthly_snapshots') }} AS hold_nights
 GROUP BY 1, 2, 3, 4, 5
-*/
+
