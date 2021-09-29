@@ -8,8 +8,15 @@
 
 
 WITH get_month_dates AS (
+  -- This gives the month end date for previous month
   SELECT DISTINCT d.month_end_date AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
+  WHERE DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+
+  UNION ALL
+  -- This will give the day after month end of previous month
+  SELECT DISTINCT (d.month_end_date+1) AS snapshot_date
+  FROM core_data_models.dim_date AS d
   WHERE DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
