@@ -1,6 +1,8 @@
 {{
     config(
-        materialized="table"
+        materialized="incremental",
+        incremental_strategy='delete+insert',
+        unique_key='as_at_date'
     )
 }}
 
