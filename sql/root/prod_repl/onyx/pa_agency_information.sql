@@ -10,7 +10,7 @@ WITH agency_information AS
 (
   SELECT DISTINCT
     'PA' AS record_type
-    , LPAD(ota.inquiry_id, 12, 0) AS payment_record_number
+    , pr.payment_record_number
     , 'SO' AS brand_code
     , TRIM(SPLIT_PART(value:Description::string, '-', 1), ' ') AS external_id
     -- Calling macro to check if it is public rate and populate hotelnet address details for those booking
@@ -33,9 +33,14 @@ WITH agency_information AS
   ) AS city_length
   FROM
     {{ source('onyx_snapshots', 'pr_payment_record_snapshots')}} AS pr
+-- Since we are sending inquiry level details to Onyx and ota_reservations have only parent inquiry, this join is used
+-- to get parent inquiry id for each inquiry
+  JOIN
+    {{ source('core_data_models', 'fact_inquiry_adjustment')}} AS fia
+    ON pr.payment_record_number = LPAD(fia.inquiry_id, 12, 0)
   JOIN
     {{ source('flatbook', 'ota_reservations')}} AS ota
-    ON pr.payment_record_number = LPAD(ota.inquiry_id, 12, 0)
+    ON LPAD(fia.parent_inquiry_id, 12, 0) = LPAD(ota.inquiry_id, 12, 0)
   , LATERAL FLATTEN( input =>CHANNEL_BOOKING_DETAILS:nightly_rates)
   WHERE
     pr.snapshot_date = TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
