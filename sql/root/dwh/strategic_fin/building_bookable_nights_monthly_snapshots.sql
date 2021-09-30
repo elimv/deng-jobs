@@ -1,13 +1,13 @@
 {{
     config(
-        materialized="table"
+        materialized="incremental"
     )
 }}
 
 -- Since hard bookable nights is calculated based on continuous 30 days full building hold, it can change for the month in
 -- leading month. Hence we have to look for the snapshot of particular month end and next month end to see the right
 -- metric.
-/*
+
 WITH get_month_dates AS
 (
 
@@ -32,6 +32,7 @@ WITH get_month_dates AS
         AND DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
+, final AS (
 SELECT DISTINCT d.month_start_date AS month_start_date
   , d.month_end_date AS month_end_Date
   , d.snapshot_date AS as_at_date
@@ -42,14 +43,12 @@ FROM {{ source('cdm_snapshots', 'agg_unit_economics_monthly_snapshots') }} AS i
 JOIN get_month_dates AS d ON d.snapshot_date = i.snapshot_date
   AND i.month_date = d.month_start_date
   AND i.days_in_month = d.month_end_date
-JOIN {{ source('core_data_models', 'dim_unit') }} AS u ON i.unit_id = u.id
+JOIN {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u ON i.unit_id = u.id
+AND u.snapshot_date = d.snapshot_date
 WHERE i.hard_bookable_nights <> 0
 GROUP BY 1, 2, 3, 4, 5
-*/
 
-------- One time run to load data until July 2021 -------
-
-
+UNION ALL
 
 SELECT hold_nights.month_start_date
 , hold_nights.month_end_Date
@@ -58,5 +57,22 @@ SELECT hold_nights.month_start_date
 , hold_nights.building_ref
 , SUM(hold_nights.hard_bookable_nights) AS hard_bookable_nights
 FROM {{ ref('building_hold_details_monthly_snapshots') }} AS hold_nights
+WHERE hold_nights.month_start_date <= '2021-07-01'
 GROUP BY 1, 2, 3, 4, 5
+
+)
+SELECT f.month_start_date
+, f.month_end_Date
+, f.as_at_date
+, f.city
+, f.building_ref
+, f.hard_bookable_nights
+FROM final AS f
+
+{% if is_incremental() %}
+
+  -- this filter will only be applied on an incremental run
+  WHERE as_at_date  > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
+
+{% endif %}
 

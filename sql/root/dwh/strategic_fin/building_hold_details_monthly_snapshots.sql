@@ -1,8 +1,6 @@
 {{
     config(
-        materialized="incremental",
-        incremental_strategy='delete+insert',
-        unique_key='as_at_date'
+        materialized="incremental"
     )
 }}
 
@@ -230,3 +228,11 @@ FULL OUTER JOIN building_monthly_holds AS holds ON holds.building_ref = lives.bu
 LEFT JOIN
   city_for_building AS city ON COALESCE(holds.building_ref, lives.building_ref) = city.building_ref
 ORDER BY as_at_date ASC, month_start_date ASC
+
+
+{% if is_incremental() %}
+
+  -- this filter will only be applied on an incremental run
+  WHERE COALESCE(holds.snapshot_date, lives.snapshot_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
+
+{% endif %}

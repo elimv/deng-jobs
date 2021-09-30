@@ -1,8 +1,6 @@
 {{
     config(
-        materialized="incremental",
-        incremental_strategy='delete+insert',
-        unique_key='as_at_date'
+        materialized="incremental"
     )
 }}
 
@@ -30,7 +28,7 @@ WITH get_month_dates AS (
 
  -- This is to handle scenarios before June 2020 since snapshots are present only after that. All the data will be loaded
  -- from 30th June 2020 snapshots for the period before June 2020
-    UNION ALL
+  UNION ALL
 
   SELECT DISTINCT
     d.month_start_date AS month_start_date
