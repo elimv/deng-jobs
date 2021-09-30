@@ -597,6 +597,7 @@ sources:
       - name: dim_unit_calendar_daily_snapshots
       - name: dim_unit_snapshots
       - name: fact_inquiry_snapshots
+      - name: fact_inquiry_adjustment_snapshots
 
   - name: rmp_db
     database: "{{ var('rmp_db_name', 'rm_platform') }}"
