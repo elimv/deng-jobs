@@ -1,0 +1,34 @@
+{
+    "mapping": {
+        "Deal ID": {
+          "column_name": "deal_id",
+          "type": "number",
+          "index" : 1
+        },
+        "Date of Record": {
+          "column_name": "date_of_record",
+          "type": "date",
+          "index": 2
+        },
+        "Quarter of Tracking": {
+          "column_name": "quarter_of_tracking",
+          "type": "string",
+          "index": 3
+        },
+        "Likelihood of Sign" : {
+          "column_name": "likelihood_of_sign",
+          "type": "string",
+          "index": 4
+        },
+        "Likelihood of Sign Last Update": {
+          "column_name": "likelihood_of_sign_last_update",
+          "type": "date",
+          "index": 5
+        },
+        "Estimated Sign Month": {
+          "column_name": "estimated_sign_month",
+          "type": "string",
+          "index": 6
+        }
+    }
+}

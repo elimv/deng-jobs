@@ -1,0 +1,18 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Commitment:
+    source:
+      spreadsheet_document: 1LzC7IOOhdtbhMT8iyS4h1lfBhxqaPgzGmXDs8C7_UbA
+      worksheet_tab: 'View | Main Data Frame'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Commitment
+      archive: gsheet/archive/Commitment
+      suffix: csv
+      

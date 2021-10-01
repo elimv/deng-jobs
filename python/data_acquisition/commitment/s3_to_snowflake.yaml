@@ -1,0 +1,22 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  Commitment:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Commitment
+      archive: gsheet/archive/Commitment
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      schema_file: schema/commitment.json
+      format: csv
+      table_name: Commitment
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
