@@ -68,7 +68,7 @@ SET t.adjustment_amount = (s.total_revenue - t.total_revenue),
     t.total_revenue = s.total_revenue,
     t.record_status_code = 6,
     t.net_commission_due = (s.total_revenue - t.total_revenue) * s.commission_percentage,
-    t.dw_update_dt = s.dw_update_dt,
+    t.dw_update_dt = to_date('{{ snapshot_date }}','YYYY-MM-DD')),
     t.dw_action_code = s.dw_action_code
 WHEN NOT MATCHED THEN INSERT
     (
