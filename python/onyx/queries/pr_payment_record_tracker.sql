@@ -64,10 +64,11 @@ USING
       and t.guest_last_name = s.guest_last_name
 WHEN MATCHED AND t.total_revenue <> s.total_revenue 
 THEN UPDATE
-SET t.adjustment_amount = (s.total_revenue - t.total_revenue),
+SET t.adjustment_amount = LPAD((s.total_revenue - t.total_revenue), 15, 0),
     t.total_revenue = s.total_revenue,
     t.record_status_code = 6,
-    t.net_commission_due = (s.total_revenue - t.total_revenue) * s.commission_percentage,
+    -- Since we formatting the commission percentage in pr_payment_record (10.5% goes as 105000)
+    t.net_commission_due = LPAD(REPLACE((s.total_revenue - t.total_revenue) * (s.commission_percentage/1000000), '.', ''), 15, 0),
     t.dw_update_dt = to_date('{{ snapshot_date }}','YYYY-MM-DD'),
     t.dw_action_code = s.dw_action_code
 WHEN NOT MATCHED THEN INSERT
