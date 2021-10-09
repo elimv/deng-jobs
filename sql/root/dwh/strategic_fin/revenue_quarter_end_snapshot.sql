@@ -72,7 +72,7 @@ WHERE 1 = 1
 {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  WHERE as_at_date > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
+  AND as_at_date > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
 
 {% endif %}
 
