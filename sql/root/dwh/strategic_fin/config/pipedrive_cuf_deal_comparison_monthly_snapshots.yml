@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: pipedrive_cuf_deal_comparison_monthly_snapshots
+    description: >-
+      This table stores all the deals signed as of load date. Strategic finance team will use this table to understand the discrepancy between
+      the deals in pipedrive and CUF. Since deal entry in CUF gets delayed we are storing data in this table as of month end
+      and month end + 1. For example as of 31st August 2021 how many deals were there in pipedrive and how many are already in CUF.
+
+    columns:
+        - name: as_at_date
+          description: >-
+            This is the snapshot date. We will be loading data as of month end and month end + 1 to handle late manual entry in CUF.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: signed_month
+          description: Month in which the deal was signed, it is coming from pipedrive in case deal is present in pipedirve, else from CUF.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: signed_date_pipedrive
+          description: This is the deal signed date from Pipedrive.
+
+        - name: signed_date_cuf
+          description: This is the deal signed date from CUF.
+
+        - name: deal_id
+          description: This is the deal id coming from Pipedrive. We are getting this from CUF in case it is not present in Pipedrive.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: system
+          description: >-
+            This column is populated based on which system the deal is present. If we have deal in CUF and Pipedrive both then 'Both'
+            else the relevant system.
+          tests:
+              - accepted_values:
+                  values: ['Both', 'Pipedrive', 'CUF']
+
+        - name: title
+          description: This is the title/ building name for the deal
+
+        - name: status
+          description: This is deal status, since we are only loading won deal this will always be won.
+
+        - name: city
+          description: This is the city in which building/property is located.
+
+        - name: product
+          description: >-
+            This column represents whether the units is Hotel or Multifamily. For product type 'hotel' we populate Hotel else
+            MF is populated in this field.
+          tests:
+              - accepted_values:
+                  values: ['hotel', 'MF']
+
+        - name: num_of_units_in_deal
+          description: This is total number of units in the deal.
+
+        - name: lease_commencement_date
+          description: This is lease commencement for the deals coming from Pipedrive.
+
+        - name: won_date
+          description: This is the won date of the deal. We are loading data only for the deal won until as_at_date.

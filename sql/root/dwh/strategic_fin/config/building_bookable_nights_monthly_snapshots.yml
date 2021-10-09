@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: building_bookable_nights_monthly_snapshots
+    description: >-
+      This table stores the hard bookable nights for every building on monthly basis. Data is stored based on month end snapshot from CDM.
+      Since the hard bookable nights are calculated based on full building hold for more than 30 consecutive days, it can change for a month
+      after the month end. That is the reason for one month we will be having data as at month end and month+1 end date.
+      Data is stored for each city and building.
+
+      Important: Before July 27th 2021 hard bookable nights were not stored in agg_unit_economics_monthly table in core_data_models
+      and hence we are using dim_unit_calendar_daily_snapshots to calculate hard bookable nights in building_hold_details_monthly_snapshots.
+      Starting August 1st 2021 we are using hard bookable nights from core_data_models table
+
+    columns:
+        - name: month_start_date
+          description: Start date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: month_end_date
+          description: End date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: as_at_date
+          description: >-
+            This is the snapshot date. In this case we are loading snapshot of that particular month end.
+            Also data will be loaded as of next month end date to handle consecutive 30 days hold.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: city
+          description: This is the city in which building is located.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: building_ref
+          description: This column is the building reference.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: hard_bookable_nights
+          description: >-
+            Hard bookable nights represent the number of days in a month between unit live date (bookable at) and dead date
+            excluding holds only for full building closures over 30 consecutive days (inclusive). This includes
+            any employee and partner bookings.
+          tests:
+              - not_null:
+                  severity: warn

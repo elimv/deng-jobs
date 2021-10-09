@@ -27,6 +27,8 @@ SELECT DISTINCT d.quarter_start_date
   , d.quarter_end_date
   , d.snapshot_date AS as_at_date
   , du.city
+  , CASE WHEN fi.rental_site_name IN ('Flatbook', 'Flatbook Website', 'Sonder Website', 'Sonder Direct', 'Sonder Instant Book')
+        THEN 'Direct' ELSE 'Other' END AS channel
   , SUM(
     CASE
       WHEN
@@ -78,5 +80,6 @@ GROUP BY quarter_start_date
         , quarter_end_date
         , as_at_date
         , du.city
+        , channel
 
 

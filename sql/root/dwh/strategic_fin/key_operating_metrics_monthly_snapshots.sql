@@ -11,16 +11,17 @@ WITH get_month_dates AS (
     d.month_start_date AS month_start_date
     , d.month_end_date AS month_end_date
     , d.month_end_date AS snapshot_date
-  FROM core_data_models.dim_date AS d
+  FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
   AND d.month_start_date >= '2020-06-01'
+
   UNION ALL
 
   SELECT DISTINCT
     d.month_start_date AS month_start_date
     , d.month_end_date AS month_end_date
     , '2020-06-30' AS snapshot_date
-  FROM core_data_models.dim_date AS d
+  FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE d.month_start_date < '2020-06-01'
 )
 
@@ -245,9 +246,7 @@ WITH get_month_dates AS (
 )
 
 
-SELECT COALESCE(bn.city, ck.city, cu.city, cb.city, lu.city, lb.city, rnr.city) AS city
-  , TO_DATE(
-    COALESCE(
+SELECT COALESCE(
       bn.month_start_date
       , ck.month_start_date
       , cu.month_start_date
@@ -255,8 +254,7 @@ SELECT COALESCE(bn.city, ck.city, cu.city, cb.city, lu.city, lb.city, rnr.city) 
       , lu.month_start_date
       , lb.month_start_date
       , rnr.month_start_date
-    )
-  ) AS month_start_date
+    ) AS month_start_date
   , COALESCE(
     bn.month_end_date
     , ck.month_end_date
@@ -275,6 +273,7 @@ SELECT COALESCE(bn.city, ck.city, cu.city, cb.city, lu.city, lb.city, rnr.city) 
     , lb.as_at_date
     , rnr.as_at_date
   ) AS as_at_date
+  , COALESCE(bn.city, ck.city, cu.city, cb.city, lu.city, lb.city, rnr.city) AS city
   , SUM(bn.occupied_nights) AS occupied_nights
   , SUM(ck.checkouts) AS checkouts
   , SUM(rnr.room_nights) AS room_nights

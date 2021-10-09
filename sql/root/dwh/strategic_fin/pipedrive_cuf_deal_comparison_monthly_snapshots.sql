@@ -15,7 +15,7 @@ WITH get_month_dates AS (
   UNION ALL
   -- This will give the day after month end of previous month (1st of current month)
   -- starting August 2021, no data will be loaded for the period before that
-  SELECT DISTINCT (d.month_end_date +1 ) AS snapshot_date
+  SELECT DISTINCT (d.month_end_date + 1 ) AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
   AND month_end_date >= '2021-08-31'
@@ -37,7 +37,7 @@ WITH get_month_dates AS (
     , dates.snapshot_date AS as_at_date
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals
   JOIN get_month_dates AS dates ON TO_DATE(deals.close_time) <= dates.snapshot_date
-  WHERE status ILIKE 'won'
+  WHERE status = 'won'
 )
 
 , cuf_deals AS
