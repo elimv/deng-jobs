@@ -227,7 +227,7 @@ FULL OUTER JOIN building_monthly_holds AS holds ON holds.building_ref = lives.bu
     AND lives.snapshot_date = holds.snapshot_date
 LEFT JOIN
   city_for_building AS city ON COALESCE(holds.building_ref, lives.building_ref) = city.building_ref
-ORDER BY as_at_date ASC, month_start_date ASC
+
 
 
 {% if is_incremental() %}
@@ -236,3 +236,4 @@ ORDER BY as_at_date ASC, month_start_date ASC
   WHERE COALESCE(holds.snapshot_date, lives.snapshot_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
 
 {% endif %}
+ORDER BY as_at_date ASC, month_start_date ASC
