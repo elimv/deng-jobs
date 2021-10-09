@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: portfolio_lifecyle_metrics_monthly_snapshots
+    description: >-
+      This table stores portfolio related metrics for each month. Data is stored based on month end snapshot from CDM.
+      Since deal entry in CUF gets delayed contracted unit count can be understated for the month.
+      Hence we are storing data in this table as of month end and month end + 1.
+      For example, for the month of August 21, data will be stored as as of August 31st 2021 and as of September 1st 2021.
+
+    columns:
+        - name: month_start_date
+          description: Start date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: month_end_date
+          description: End date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: as_at_date
+          description: This is the snapshot date. In this case we are loading snapshot of that particular month end and 1st of next month.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: city
+          description: This is the city in which building is located.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: product
+          description: >-
+            This column represents whether the units is Hotel or Multifamily. For product type 'hotel' we populate Hotel else
+            MF is populated in this field.
+          tests:
+              - accepted_values:
+                  values: ['hotel', 'MF']
+
+        - name: deal_id
+          description: This is the deal id coming from CUF. For old periods deal id is NULL since it was not there in Pipedrive.
+
+        - name: building_ref
+          description: This column is the building reference.
+
+        - name: availability_start_date
+          description: This is the date the lease commences.
+
+        - name: approx_dead_date
+          description: This is the dead date for the deal/unit.
+
+        - name: contracted_units
+          description: >-
+            This is defined as signed units as of certain dates (in this case month end date) that are not yet live and not dead
+            based on their lease commencement dates. This includes pre-construction from CUF.
+
+        - name: live_units
+          description: >-
+            This is defined as unit which are already live and bookable. This excludes dead units.
+            A unit can't be both live and contracted at the same time.

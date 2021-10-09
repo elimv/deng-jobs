@@ -20,7 +20,7 @@ WITH get_month_dates AS
   , d.month_end_date AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE d.date >= '2021-08-01'
-        AND DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+        AND DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 
   UNION ALL
 -- This gives the dates for previous month for which data needs to be loaded
@@ -29,7 +29,7 @@ WITH get_month_dates AS
   , ADD_MONTHS(LAST_DAY(d.date, 'month'), +1) AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE d.date >= '2021-08-01'
-        AND DATE_TRUNC('month', d.date) = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+        AND DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
 )
 
 , final AS (
