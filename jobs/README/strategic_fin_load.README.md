@@ -5,15 +5,14 @@ This job will load different tables for Strategic finance month end and quarter 
 Some tables are loaded based on month end snapshots and some tables are loaded based on month end and
 month end + 1 (1st of next month) snapshot.
 
-
 ## Source
-PROD_REPL
-CORE_DATA_MODELS
-CDM_SNAPSHOTS
+Database: PROD_REPL
+Schemas: CORE_DATA_MODELS
+         CDM_SNAPSHOTS
 
 ## Target
 Database: DWH
-Schemas: STRATEGIC_FIN
+Schema: STRATEGIC_FIN
 
 ## Artifacts
 * DATA role is used to run this job.
@@ -27,7 +26,6 @@ The job is scheduled to run on 2nd day of the month.
 Job failure:
 Since the job is scheduled to run based on DBT incremental strategy (max as_at_date), 
 it won't load data for same day or any previous snapshot dates. Job can be rerun without impacting any previous load.
-
 
 ## Dependencies
 None
