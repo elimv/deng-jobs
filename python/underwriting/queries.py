@@ -446,6 +446,9 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
   ffe_refresh_first_occurrence_date DATE,
   ffe_refresh_frequency_in_months FLOAT,
   total_sonder_work_budget FLOAT,
+  project_scope VARCHAR(50),
+  construction_status VARCHAR(32),
+  previous_use VARCHAR(32),
   extracted_datetime DATETIME,
   last_updated_datetime DATETIME,
   link_to_underwriting VARCHAR(2048)
