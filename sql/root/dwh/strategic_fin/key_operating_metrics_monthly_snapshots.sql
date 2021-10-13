@@ -87,16 +87,14 @@ WITH get_month_dates AS (
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   WHERE
-    (
+    ((
       d.month_end_date BETWEEN SIGN_DATE AND (
         CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date
       )
     ) OR
-    (
-      (
-        d.month_end_date BETWEEN sign_date AND availability_start_date
-      ) AND (d.month_end_date BETWEEN sign_date AND approx_dead_date)
-    )
+        u.bookable_at is NULL
+        )
+     AND u.approx_dead_date > d.month_end_date
   GROUP BY d.month_start_date
            , d.month_end_date
     , d.snapshot_date
@@ -163,12 +161,9 @@ WITH get_month_dates AS (
     , COUNT(DISTINCT u.building_ref) AS contracted_buildings
   FROM get_building_details AS u
   JOIN get_month_dates AS d ON u.snapshot_date = d.snapshot_date
-  WHERE (d.month_end_date BETWEEN sign_date AND u.bookable_at) OR
-    (
-      (
-        d.month_end_date BETWEEN sign_date AND availability_start_date
-      ) AND (d.month_end_date BETWEEN sign_date AND approx_dead_date)
-    )
+  WHERE ((d.month_end_date BETWEEN sign_date AND u.bookable_at)
+  OR u.bookable_at is NULL
+  )  AND u.approx_dead_date > d.month_end_date
   GROUP BY d.month_start_date
            , d.month_end_date
     , d.snapshot_date
