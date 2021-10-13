@@ -36,6 +36,9 @@ jobs_rendered
 !tests/**/resources/**/*.json.gz
 .vscode/settings.json
 
+#CSV file in data folder for dbt seed should not be ignored
+!sql/data/.csv
+
 .python-version
 
 *.in
