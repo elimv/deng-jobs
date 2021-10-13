@@ -1,4 +1,9 @@
-{{config(materialized="table")}}
+{{
+    config(
+        materialized="table",
+        tags=["revenue_dashboard"]
+    )
+}}
 
 
 -- AIM -- this code is used to show what was expected to happen for a snapshot date and target date combo vs
@@ -363,7 +368,7 @@ SELECT
     b.final_actual_total_available_nights as actual_total_available_nights_total --final result at the target date
 FROM expected_bookings eb
 INNER JOIN booked_adr b USING (building_id,city,target_date,snapshot_date,property_size)
-LEFT JOIN RM_PLATFORM.RM_PLATFORM.WPR_DASHBOARD_REGIONS r using (city)
+LEFT JOIN {{source('rmp_db', 'wpr_dashboard_regions')}} r using (city)
 ),
 
 max_snapdate as

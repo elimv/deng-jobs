@@ -65,6 +65,7 @@ sources:
       - name: onboarding_assumptions
       - name: rent_schedule_monthly
       - name: city_regions
+      - name: gcm_ramp_uw_data
 
 
   - name: DWH_DEV
@@ -603,6 +604,7 @@ sources:
       identifier: false
     tables:
       - name: target_occ_rate_archived
+      - name: wpr_dashboard_regions
 
   - name: core_data_models
     database: "{{ var('db_name', 'prod_repl') }}"
@@ -625,6 +627,8 @@ sources:
       - name: fact_revenue
       - name: fact_revenue_booking_activity
       - name: fact_unit_economic_transactions
+      - name: agg_unit_economics_daily
+
 
   - name: otautomate_public
     database: "{{ var('db_name', 'prod_repl') }}"
