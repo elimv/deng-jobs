@@ -1,4 +1,9 @@
-{{config(materialized="table")}}
+{{
+    config(
+        materialized="table",
+        tags=["revenue_dashboard"]
+    )
+}}
 
 SELECT
     m.sonder_city as markets,
