@@ -681,3 +681,18 @@ sources:
       - name: project_submittal
       - name: project_submittal_list
       - name: workflow
+
+  - name: anaplan
+    database: prod_repl
+    schema: anaplan
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals
+      - name: sonder_finance_unit_forecasting_1_1_unit_forecasts_export
+      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master
+      - name: sonder_finance_income_statement_1_1_snowflake_export_unit_p_l
