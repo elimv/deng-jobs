@@ -1169,3 +1169,12 @@ configurations:
     - name: Sonder Work Budget
       type: float
       database_column_name: total_sonder_work_budget
+    - name: Project Scope
+      type: text
+      database_column_name: project_scope
+    - name: Construction Status
+      type: text
+      database_column_name: construction_status
+    - name: Previous Use
+      type: text
+      database_column_name: previous_use
