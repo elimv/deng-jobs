@@ -628,6 +628,7 @@ sources:
       - name: fact_revenue_booking_activity
       - name: fact_unit_economic_transactions
       - name: agg_unit_economics_daily
+      - name: agg_unit_forecasted_cashflows_monthly
 
 
   - name: otautomate_public
