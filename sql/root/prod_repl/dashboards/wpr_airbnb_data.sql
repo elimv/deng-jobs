@@ -1,4 +1,9 @@
-{{config(materialized="table")}}
+{{
+    config(
+        materialized="table",
+        tags=["revenue_dashboard"]
+    )
+}}
 
 WITH max_snapdate as (
 SELECT
@@ -73,7 +78,7 @@ FROM (
      case when max_is_occupied = 1 and pre_is_occupied = 0 then 1 else null end booked_date_flag,
      max(is_available) max_is_available
     FROM competitive_calendars cc
-    JOIN prod_repl.flatbook.cities ci ON cc.city_id = ci.id
+    JOIN {{source('flatbook', 'cities')}} ci ON cc.city_id = ci.id
     WHERE cc.is_available != 0
     GROUP BY 1,2,3,4,5
       )

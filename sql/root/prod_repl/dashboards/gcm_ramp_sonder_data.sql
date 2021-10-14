@@ -1,12 +1,17 @@
-{{config(materialized="table")}}
+{{
+    config(
+        materialized="table",
+        tags=["revenue_dashboard"]
+    )
+}}
 
 --selects the minimum bookable date at a city level to flag if a city is new or existing - this filter was requested by RMs
 WITH min_bookable_date_city AS (
   SELECT
     city
     ,MIN(date) AS city_live_date
-  FROM prod_repl.core_data_models.dim_unit du
-  INNER JOIN prod_repl.core_data_models.agg_unit_economics_daily ed
+  FROM {{source('core_data_models', 'dim_unit')}} du
+  INNER JOIN {{source('core_data_models', 'agg_unit_economics_daily')}} ed
       ON du.id = ed.unit_id AND du.bookable_at::date = ed.date
   WHERE UPPER(date_status) IN ('BOOKED', 'AVAILABLE')
       AND date >='2018-01-01' --several cities have launched once and then subsequently closed in the last few years
@@ -18,7 +23,7 @@ min_bookable_date_unit AS (
   SELECT
     unit_id
     ,MIN(date) AS live_date_modified
-  FROM prod_repl.core_data_models.agg_unit_economics_daily ed
+  FROM {{source('core_data_models', 'agg_unit_economics_daily')}} ed
   WHERE UPPER(date_status) IN ('BOOKED', 'AVAILABLE')
   GROUP BY 1),
 
@@ -30,8 +35,8 @@ unavailable_live_date AS (
     date,
     bookable_at::date AS bookable_at,
     date_status
-  FROM prod_repl.core_data_models.dim_unit du
-  INNER JOIN prod_repl.core_data_models.agg_unit_economics_daily ed
+  FROM {{source('core_data_models', 'dim_unit')}} du
+  INNER JOIN {{source('core_data_models', 'agg_unit_economics_daily')}} ed
     ON du.id = ed.unit_id AND du.bookable_at::date = ed.date --joining bookable at to date limits the ED dates being shown to the bookable at date only so there will only be one record for each unit
   WHERE UPPER(date_status) NOT IN ('BOOKED', 'AVAILABLE')),
 
@@ -56,10 +61,10 @@ unit_data AS (
     ,availability_start_date
     ,CASE WHEN unit_id IN (SELECT unit_id FROM unavailable_live_date) THEN live_date_modified ELSE bookable_at END live_date
     ,approx_dead_date
-  FROM prod_repl.core_data_models.dim_unit du
-  LEFT JOIN rm_platform.rm_platform.wpr_dashboard_regions r ON du.city = r.city
+  FROM {{source('core_data_models', 'dim_unit')}} du
+  LEFT JOIN {{source('rmp_db', 'wpr_dashboard_regions')}} r using(city)
   INNER JOIN min_bookable_date_unit mbu ON du.id = mbu.unit_id
-  WHERE r.city != 'City'),
+  WHERE city != 'City'),
 
 --gathering all the booking data at a unit and stay date level - also includes monthly lags required for mom functions - gone with average of 30 days for each mom lag
 booking_data AS (
@@ -142,9 +147,9 @@ booking_data AS (
       ,CASE WHEN UPPER(ed.date_status) ='BOOKED' THEN 1 ELSE 0 END AS booked_nights
       ,CASE WHEN UPPER(ed.date_status) in ('AVAILABLE','BOOKED') THEN 1 ELSE 0 END AS bookable_nights
       ,hotel_flag
-    FROM prod_repl.core_data_models.dim_date ca
-    LEFT JOIN prod_repl.core_data_models.agg_unit_economics_daily ed ON ca.date = ed.date
-    LEFT JOIN prod_repl.core_data_models.fact_inquiry fi
+    FROM {{source('core_data_models', 'dim_date')}} ca
+    LEFT JOIN {{source('core_data_models', 'agg_unit_economics_daily')}} ed ON ca.date = ed.date
+    LEFT JOIN {{source('core_data_models', 'fact_inquiry')}} fi
         ON ed.date_status_id = fi.inquiry_id AND ed.table_source = fi.table_source
 
     INNER JOIN unit_data ud ON ed.unit_id = ud.unit_id
@@ -207,13 +212,12 @@ FROM (
         building_ref
         ,bedroom_count
         ,MAX(CASE WHEN hotel_product = 'TRUE' THEN 1 ELSE 0 END) hotel_flag
-    FROM prod_repl.core_data_models.dim_unit du
+    FROM {{source('core_data_models', 'dim_unit')}} du
     GROUP BY 1,2) hf USING (building_ref,bedroom_count)
-  GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41--,42,43,44
+  GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41
   ) bd
   INNER JOIN
   (SELECT
-    uw.building_ref
-    ,uw.bedroom_count
-  FROM prod_repl.dashboards.gcm_ramp_uw_data uw
-  GROUP BY 1,2) uw USING (building_ref, bedroom_count)
+    unit_id
+  FROM {{source('core_data_models', 'agg_unit_forecasted_cashflows_monthly')}}
+  GROUP BY 1) uw USING (unit_id)
