@@ -7,7 +7,7 @@
 WITH source_table AS (
   SELECT pnl.line_item
          , pnl.combined_versions
-         , pnl.unit
+         , pnl.l_5_unit
          , pnl.period
          , pnl.value AS metric_value
   FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
@@ -217,7 +217,7 @@ WITH source_table AS (
   SELECT *
   FROM (
     SELECT pnl.line_item
-           , pnl.unit
+           , pnl.l_5_unit
            , pnl.value AS metric_value
     FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
@@ -297,7 +297,6 @@ WITH source_table AS (
     , m.adjusted_gross_profit
     , m.adjusted_gross_margin
     , m.property_level_costs
-    --, m.channel_fees
     , m.customer_service
     , m.turnover
     , m.property_maintenance
@@ -318,8 +317,8 @@ WITH source_table AS (
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period
- -- INNER JOIN {{source('core_data_models', 'dim_unit')}} AS u
-  --ON CAST(b.unit_id AS varchar) = CAST(u.id AS varchar)
+  INNER JOIN {{source('core_data_models', 'dim_unit')}} AS u
+  ON CAST(b.unit_id AS varchar) = CAST(u.id AS varchar)
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
   ORDER BY 1, 2, 6
 
