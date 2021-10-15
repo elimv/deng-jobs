@@ -44,7 +44,7 @@ JOIN get_month_dates AS d ON d.snapshot_date = i.snapshot_date
   AND i.month_date = d.month_start_date
   AND i.days_in_month = d.month_end_date
 JOIN {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u ON i.unit_id = u.id
-AND u.snapshot_date = d.snapshot_date
+  AND u.snapshot_date = d.snapshot_date
 WHERE i.hard_bookable_nights <> 0
 GROUP BY 1, 2, 3, 4, 5
 
