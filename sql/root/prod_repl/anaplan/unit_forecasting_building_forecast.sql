@@ -9,11 +9,7 @@ uf.forecast_versions,
 uf.combined_building,
 uf.city,
 uf.hotel_mf,
-<<<<<<< HEAD
 uf.period as period,
-=======
-to_date(month) as month,
->>>>>>> ad1a2a1420434b40d432aad9da0564e3c8426255
 SUM(uf.bookable_nights) AS bookable_nights,
 SUM(uf.occupied_nights) AS occupied_nights,
 SUM(uf.checkouts) AS checkouts,
@@ -38,8 +34,4 @@ GROUP BY uf.forecast_versions,
 uf.combined_building,
 uf.city,
 uf.hotel_mf,
-<<<<<<< HEAD
 uf.period
-=======
-to_date(month)
->>>>>>> ad1a2a1420434b40d432aad9da0564e3c8426255

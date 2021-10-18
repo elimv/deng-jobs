@@ -105,7 +105,6 @@ WITH source_table AS (
   ORDER BY 1, 3
 )
 
-<<<<<<< HEAD
 SELECT forecast_versions
     , internal_ref
     , unit_id
@@ -133,9 +132,6 @@ SELECT forecast_versions
     , final_live_date::date AS final_live_date
     , final_drop_date::date AS final_drop_date
     , burn_days::int AS burn_days
-=======
-SELECT *
->>>>>>> ad1a2a1420434b40d432aad9da0564e3c8426255
 FROM pivot_dates AS pd
 WHERE pd.unit_id IS NOT NULL
   AND pd.unit_id NOT LIKE '%DUMMY%'
