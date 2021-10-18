@@ -63,6 +63,7 @@ WITH source_table AS (
   ORDER BY 1
 )
 
+<<<<<<< HEAD
 SELECT forecast_versions
     , deal_name
     , deal_id
@@ -76,6 +77,9 @@ SELECT forecast_versions
     , signing_year
     , signing_quarter
     , burn_days::int burn_days
+=======
+SELECT *
+>>>>>>> ad1a2a1420434b40d432aad9da0564e3c8426255
 FROM pivot_dates AS pd
 WHERE
   COALESCE(

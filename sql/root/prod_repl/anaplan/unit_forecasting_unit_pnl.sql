@@ -252,6 +252,7 @@ WITH source_table AS (
     , b.unit_id
     , b.deal_id
     , a.actual_projection
+<<<<<<< HEAD
     , TO_DATE(m.period, 'YYYY-MM')  AS period
     , m.signed_in_month::int AS signed_in_month
     , m.takeovers_in_month::int AS takeovers_in_month
@@ -311,6 +312,68 @@ WITH source_table AS (
     , m.depreciation_and_other_expenses::int AS depreciation_and_other_expenses
     , m.net_income::int AS net_income
     , m.net_income_margin::int AS net_income_margin
+=======
+    , m.period
+    , m.signed_in_month
+    , m.takeovers_in_month
+    , m.takeovers
+    , m.ending_live
+    , m.total_signed_live
+    , m.bookable_nights
+    , m.occupied_nights
+    , m.length_of_stay
+    , m.occupancy_rate
+    , m.ADR
+    , m.RevPAR
+    , m.RentPAR
+    , m.checkouts
+    , m.cleaning_COGS
+    , m.other_COGS
+    , m.partnership_payout
+    , m.channel_fees
+    , m.credit_card_fees
+    , m.HA
+    , m.FOH
+    , m.HA_cost
+    , m.CGS_cost
+    , m.guest_satisfaction
+    , m.cleaning_OPEX
+    , m.laundry
+    , m.consumables
+    , m.security_expenses
+    , m.unit_driven_maintenance
+    , m.checkout_driven_RM
+    , m.energy
+    , m.telecom
+    , m.water_sewage
+    , m.insurance
+    , m.GAAP_rent
+    , m.revenue
+    , m.cost_of_revenue
+    , m.landlord_payments
+    , m.partnership_payments
+    , m.cleaning
+    , m.credit_card__fees
+    , m.other
+    , m.adjusted_gross_profit
+    , m.adjusted_gross_margin
+    , m.property_level_costs
+    , m.customer_service
+    , m.turnover
+    , m.property_maintenance
+    , m.utilities_insurance
+    , m.property_level_profit
+    , m.PLP_margin
+    , m.other_operating_expenses
+    , m.operations
+    , m.pre_opening_costs
+    , m.adjusted_EBITDA
+    , m.adjusted_EBITDA_margin
+    , m.adjusted_EBITDA_exPOC
+    , m.depreciation_and_other_expenses
+    , m.net_income
+    , m.net_income_margin
+>>>>>>> ad1a2a1420434b40d432aad9da0564e3c8426255
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN
