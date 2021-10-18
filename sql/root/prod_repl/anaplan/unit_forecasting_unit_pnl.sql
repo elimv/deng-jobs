@@ -252,66 +252,65 @@ WITH source_table AS (
     , b.unit_id
     , b.deal_id
     , a.actual_projection
-    , m.period
-    , m.signed_in_month
-    , m.takeovers_in_month
-    , m.takeovers
-    , m.ending_live
-    , m.total_signed_live
-    , m.bookable_nights
-    , m.occupied_nights
-    , m.length_of_stay
-    , m.occupancy_rate
-    , m.ADR
-    , m.RevPAR
-    , m.RentPAR
-    , m.checkouts
-    , m.cleaning_COGS
-    , m.other_COGS
-    , m.partnership_payout
-    , m.channel_fees
-    , m.credit_card_fees
-    , m.HA
-    , m.FOH
-    , m.HA_cost
-    , m.CGS_cost
-    , m.guest_satisfaction
-    , m.cleaning_OPEX
-    , m.laundry
-    , m.consumables
-    , m.security_expenses
-    , m.unit_driven_maintenance
-    , m.checkout_driven_RM
-    , m.energy
-    , m.telecom
-    , m.water_sewage
-    , m.insurance
-    , m.GAAP_rent
-    , m.revenue
-    , m.cost_of_revenue
-    , m.landlord_payments
-    , m.partnership_payments
-    , m.cleaning
-    , m.credit_card__fees
-    , m.other
-    , m.adjusted_gross_profit
-    , m.adjusted_gross_margin
-    , m.property_level_costs
-    , m.customer_service
-    , m.turnover
-    , m.property_maintenance
-    , m.utilities_insurance
-    , m.property_level_profit
-    , m.PLP_margin
-    , m.other_operating_expenses
-    , m.operations
-    , m.pre_opening_costs
-    , m.adjusted_EBITDA
-    , m.adjusted_EBITDA_margin
-    , m.adjusted_EBITDA_exPOC
-    , m.depreciation_and_other_expenses
-    , m.net_income
-    , m.net_income_margin
+    , TO_DATE(m.period, 'YYYY-MM')  AS period
+    , m.signed_in_month::int AS signed_in_month
+    , m.takeovers_in_month::int AS takeovers_in_month
+    , m.takeovers::int AS takeovers
+    , m.ending_live::int AS ending_live
+    , m.total_signed_live::int AS total_signed_live
+    , m.bookable_nights::int AS bookable_nights
+    , m.occupied_nights::int AS occupied_nights
+    , m.length_of_stay::int AS length_of_stay
+    , m.occupancy_rate::int AS occupancy_rate
+    , m.ADR::int AS adr
+    , m.RevPAR::int AS revpar
+    , m.RentPAR::int AS rentpar
+    , m.checkouts::int AS checkouts
+    , m.cleaning_COGS::int AS cleaning_COGS
+    , m.other_COGS::int AS other_COGS
+    , m.partnership_payout::int AS partnership_payout
+    , m.channel_fees::int AS channel_fees
+    , m.credit_card_fees::int AS credit_card_fees
+    , m.HA::int AS HA
+    , m.FOH::int AS FOH
+    , m.HA_cost::int AS HA_cost
+    , m.CGS_cost::int AS CGS_cost
+    , m.guest_satisfaction::int AS guest_satisfaction
+    , m.cleaning_OPEX::int AS cleaning_OPEX
+    , m.laundry::int AS laundry
+    , m.consumables::int AS consumables
+    , m.security_expenses::int AS security_expenses
+    , m.unit_driven_maintenance::int AS unit_driven_maintenance
+    , m.checkout_driven_RM::int AS checkout_driven_RM
+    , m.energy::int AS energy
+    , m.telecom::int AS telecom
+    , m.water_sewage::int AS water_sewage
+    , m.insurance::int AS insurance
+    , m.GAAP_rent::int AS GAAP_rent
+    , m.revenue::int AS revenue
+    , m.cost_of_revenue::int AS cost_of_revenue
+    , m.landlord_payments::int AS landlord_payments
+    , m.partnership_payments::int AS partnership_payments
+    , m.cleaning::int AS cleaning
+    , m.other::int AS other
+    , m.adjusted_gross_profit::int AS adjusted_gross_profit
+    , m.adjusted_gross_margin::int AS adjusted_gross_margin
+    , m.property_level_costs::int AS property_level_costs
+    , m.customer_service::int AS customer_service
+    , m.turnover::int AS turnover
+    , m.property_maintenance::int AS property_maintenance
+    , m.utilities_insurance::int AS utilities_insurance
+    , m.property_level_profit::int AS property_level_profit
+    , m.PLP_margin::int AS PLP_margin
+    , m.other_operating_expenses::int AS other_operating_expenses
+    , m.operations::int AS operations
+    , m.pre_opening_costs::int AS pre_opening_costs
+    , m.adjusted_EBITDA::int AS adjusted_EBITDA
+    , m.adjusted_EBITDA_margin::int AS adjusted_EBITDA_margin
+    , m.adjusted_EBITDA_exPOC::int AS adjusted_EBITDA_exPOC
+    , m.depreciation_and_other_expenses::int AS depreciation_and_other_expenses
+    , m.net_income::int AS net_income
+    , m.net_income_margin::int AS net_income_margin
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN

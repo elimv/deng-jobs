@@ -123,26 +123,26 @@ SELECT m.forecast_versions
   , b.city
   , b.hotel_mf
   , s.unit_status
-  , TO_CHAR(TO_DATE(m.period, 'YYYY-MM'), 'mm/dd/yyyy') AS month
-  , m.bookable_nights
-  , m.occupied_nights
-  , m.checkouts
-  , m.live_in_month
-  , m.signed_in_month
-  , m.ending_live
-  , m.units_signed
-  , m.total_signed_live
-  , m.takeovers_in_month
-  , m.takeovers
-  , m.dropped_in_month
-  , m.unit_refresh
-  , m.burn_days
-  , m.room_revenue
-  , m.net_revenue
-  , m.landlord_payments
-  , m.partnership_payments
-  , m.credit_card_fees
-  , m.channel_fees
+  , TO_DATE(m.period, 'YYYY-MM') AS period
+  , m.bookable_nights::int AS bookable_nights
+  , m.occupied_nights::int AS occupied_nights
+  , m.checkouts::int AS checkouts
+  , m.live_in_month::int AS live_in_month
+  , m.signed_in_month::int AS signed_in_month
+  , m.ending_live::int AS ending_live
+  , m.units_signed::int AS units_signed
+  , m.total_signed_live::int AS total_signed_live
+  , m.takeovers_in_month::int AS takeovers_in_month
+  , m.takeovers::int AS takeovers
+  , m.dropped_in_month::int AS dropped_in_month
+  , m.unit_refresh::int AS unit_refresh
+  , m.burn_days::int AS burn_days
+  , m.room_revenue::int AS room_revenue
+  , m.net_revenue::int AS net_revenue
+  , m.landlord_payments::int AS landlord_payments
+  , m.partnership_payments::int AS partnership_payments
+  , m.credit_card_fees::int AS credit_card_fees
+  , m.channel_fees::int AS channel_fees
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions

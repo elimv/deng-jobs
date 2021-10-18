@@ -105,7 +105,33 @@ WITH source_table AS (
   ORDER BY 1, 3
 )
 
-SELECT *
+SELECT forecast_versions
+    , internal_ref
+    , unit_id
+    , lead_id
+    , building_ref
+    , hotel_mf
+    , bedroom_count::int AS bedroom_count
+    , geo
+    , region
+    , city
+    , bookable_status
+    , sign_date_CUF::date AS CUF_sign_date
+    , takeover_CUF::date AS CUF_takeover_date
+    , live_date_CUF::date AS CUF_live_date
+    , dead_date_CUF::date AS CUF_dead_date
+    , RED_takeover::date AS RED_takeover_date
+    , RED_live::date AS RED_live_date
+    , FPA_live::date AS FPA_live_date
+    , FPA_LCD_override::date AS FPA_LCD_override_date
+    , FPA_Live_override::date AS FPA_Live_override_date
+    , FPA_Drop_override::date AS FPA_Drop_override_date
+    , SST_Offboarding::date AS SST_Offboarding_date
+    , final_sign_date::date AS final_sign_date
+    , final_takeover_date::date AS final_takeover_date
+    , final_live_date::date AS final_live_date
+    , final_drop_date::date AS final_drop_date
+    , burn_days::int AS burn_days
 FROM pivot_dates AS pd
 WHERE pd.unit_id IS NOT NULL
   AND pd.unit_id NOT LIKE '%DUMMY%'

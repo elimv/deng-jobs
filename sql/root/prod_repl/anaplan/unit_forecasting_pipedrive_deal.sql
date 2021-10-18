@@ -63,7 +63,19 @@ WITH source_table AS (
   ORDER BY 1
 )
 
-SELECT *
+SELECT forecast_versions
+    , deal_name
+    , deal_id
+    , city
+    , product_type
+    , deal_status
+    , units::int AS units
+    , sign_date::date AS sign_date
+    , LCD::date AS lease_commencement_date
+    , live_date::date AS live_date
+    , signing_year
+    , signing_quarter
+    , burn_days::int burn_days
 FROM pivot_dates AS pd
 WHERE
   COALESCE(
