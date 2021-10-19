@@ -17,6 +17,7 @@ Targets are transformed table in PROD_REPL.ANAPLAN schema.
 
 ## Idempotency
 This job can be re-run in case of any failure as it truncates and reload the data.
+Any night time failure can be handled later in the day.
 
 ## SLA times
 The job is scheduled to run every six hours.

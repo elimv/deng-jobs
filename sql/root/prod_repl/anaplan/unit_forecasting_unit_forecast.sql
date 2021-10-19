@@ -29,7 +29,8 @@ WITH source_table AS (
     , 'Net Revenue'
     , 'Landlord Payments'
     , 'Partnership Payments'
-    , 'Credit Card Fees', 'Channel Fees')
+    , 'Credit Card Fees'
+    , 'Channel Fees')
     AND forecast.period <> 'All'
 )
 
@@ -57,7 +58,8 @@ WITH source_table AS (
         , 'Net Revenue'
         , 'Landlord Payments'
         , 'Partnership Payments'
-        , 'Credit Card Fees', 'Channel Fees'
+        , 'Credit Card Fees'
+        , 'Channel Fees'
       )
   ) AS pvt (
     forecast_versions
