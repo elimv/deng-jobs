@@ -13,7 +13,7 @@ WITH min_bookable_date_unit AS
   FROM
     {{source('core_data_models', 'agg_unit_economics_daily')}} AS ED
   WHERE
-     UPPER(date_status) IN ('BOOKED', 'AVAILABLE')
+    UPPER(date_status) IN ('BOOKED', 'AVAILABLE')
   GROUP BY 1
 )
 
@@ -30,7 +30,38 @@ WITH min_bookable_date_unit AS
     {{source('core_data_models', 'agg_unit_economics_daily')}} AS ED
     ON DU.ID = ED.UNIT_ID AND DATE(du.bookable_at) = ed.date
   WHERE
-     UPPER(date_status) NOT IN ('BOOKED', 'AVAILABLE')
+    UPPER(date_status) NOT IN ('BOOKED', 'AVAILABLE')
+)
+
+, unit_data AS
+(SELECT
+  du.id AS unit_id
+  , du.building_ref
+  , du.bedroom_count
+  , er.rate
+  , er.base AS base_currency
+  , du.bookable_at
+  , LIVE_DATE_MODIFIED
+  , MAX(CASE WHEN du.hotel_product = 'TRUE' THEN 1 ELSE 0 END) AS hotel_flag
+  FROM
+     {{source('core_data_models', 'dim_unit')}} AS du
+  LEFT JOIN
+    {{source('flatbook','cities')}} AS cc
+    ON du.city = cc.NAME
+  INNER JOIN
+    min_bookable_date_unit AS mbu
+    ON
+      du.id = mbu.unit_id
+  LEFT JOIN
+    (SELECT
+        *
+       FROM
+        -- ONLY ONE ROW PER ID
+        {{source('flatbook','currency_exchange_rates')}}
+       WHERE TARGET = 'USD' AND DATE = CURRENT_DATE - 1
+       ORDER BY DATE DESC) AS ER
+    ON cc.CURRENCY = ER.BASE
+  GROUP BY 1, 2, 3, 4, 5, 6, 7
 )
 
 , building_data AS
@@ -50,51 +81,22 @@ WITH min_bookable_date_unit AS
   END AS bed_count_segments
   , DATE_TRUNC(
     'month'
-, MIN(
-       CASE
-      WHEN
+    , MIN(
+      CASE
+         WHEN
         unit_id IN (SELECT unit_id FROM unavailable_live_date) THEN live_date_modified
-      ELSE bookable_at
-       END
-     )
-  ) AS live_month
-  FROM
-     (SELECT
-        du.id AS unit_id
-        , du.building_ref
-        , du.bedroom_count
-        , er.rate
-        , er.base AS base_currency
-        , du.bookable_at
-        , LIVE_DATE_MODIFIED
-        , MAX(CASE WHEN du.hotel_product = 'TRUE' THEN 1 ELSE 0 END) AS hotel_flag
-       FROM
-        {{source('core_data_models', 'dim_unit')}} AS du
-      LEFT JOIN
-           {{source('flatbook','cities')}} AS cc
-         ON du.city = cc.NAME
-      INNER JOIN
-           min_bookable_date_unit AS mbu
-           ON
-             du.id = mbu.unit_id
-      LEFT JOIN
-           (SELECT
-        *
-        FROM
-          -- ONLY ONE ROW PER ID
-          {{source('flatbook','currency_exchange_rates')}}
-        WHERE TARGET = 'USD' AND DATE = CURRENT_DATE - 1
-        ORDER BY DATE DESC) AS ER
-           ON cc.CURRENCY = ER.BASE
-      GROUP BY 1, 2, 3, 4, 5, 6, 7
+         ELSE bookable_at
+      END
     )
+  ) AS live_month
+  FROM unit_data
   GROUP BY 1, 2, 3, 4, 5, 6, 7
 )
 
 , variants AS
 (
   SELECT
-     bd.building_ref
+    bd.building_ref
     , month_start_date
     , month_number
     , currency_code
@@ -129,6 +131,25 @@ WITH min_bookable_date_unit AS
   ORDER BY 2
 )
 
+, unit_forecasts AS
+(
+  SELECT
+    unit_id
+    , month_start_date
+    , month_number
+    , currency_code
+    , forecasted_mature_revenue
+    , forecasted_mature_average_daily_rate
+    , forecasted_mature_revpar
+    , forecasted_mature_occupancy_rate
+    , DIV0(
+      forecasted_mature_revenue, forecasted_mature_average_daily_rate
+    ) AS forecasted_mature_booked_nights
+    , forecasted_bookable_days
+  FROM
+    {{source("core_data_models","v_agg_unit_forecasted_cashflows_with_mature_performance_monthly")}}
+)
+
 , mature AS
 (
   SELECT
@@ -147,23 +168,7 @@ WITH min_bookable_date_unit AS
     , DIV0(deseas_deramp_nights, deseas_deramp_bookable_days) AS deseas_deramp_or
     , DIV0(deseas_deramp_revenue, deseas_deramp_bookable_days) AS deseas_deramp_revpar
   FROM
-    (
-      SELECT
-         unit_id
-        , month_start_date
-        , month_number
-        , currency_code
-        , forecasted_mature_revenue
-        , forecasted_mature_average_daily_rate
-        , forecasted_mature_revpar
-        , forecasted_mature_occupancy_rate
-        , DIV0(
-           forecasted_mature_revenue, forecasted_mature_average_daily_rate
-        ) AS forecasted_mature_booked_nights
-        , forecasted_bookable_days
-      FROM
-             {{source("core_data_models","v_agg_unit_forecasted_cashflows_with_mature_performance_monthly")}}
-    ) AS m
+    unit_forecasts AS m
   LEFT JOIN
     building_data AS bd
     ON
@@ -171,39 +176,38 @@ WITH min_bookable_date_unit AS
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 )
 
-
 SELECT
   building_ref
-  ,month_start_date
-  ,month_number
-  ,bedroom_count
-  ,bed_count_segments
-  ,live_month
-  ,currency_code
-  ,rate
-  ,total_units
-  ,bookable_days
-  ,csr_revenue
-  ,csr_nights
-  ,csr_adr
-  ,csr_or
-  ,csr_revpar
-  ,deseas_ramp_revenue
-  ,deseas_ramp_nights
-  ,deseas_ramp_adr
-  ,deseas_ramp_or
-  ,deseas_ramp_revpar
-  ,seas_deramp_revenue
-  ,seas_deramp_nights
-  ,seas_deramp_adr
-  ,seas_deramp_or
-  ,seas_deramp_revpar
-  ,deseas_deramp_revenue
-  ,deseas_deramp_nights
-  ,deseas_deramp_bookable_days
-  ,deseas_deramp_adr
-  ,deseas_deramp_or
-  ,deseas_deramp_revpar
+  , month_start_date
+  , month_number
+  , bedroom_count
+  , bed_count_segments
+  , live_month
+  , currency_code
+  , rate
+  , total_units
+  , bookable_days
+  , csr_revenue
+  , csr_nights
+  , csr_adr
+  , csr_or
+  , csr_revpar
+  , deseas_ramp_revenue
+  , deseas_ramp_nights
+  , deseas_ramp_adr
+  , deseas_ramp_or
+  , deseas_ramp_revpar
+  , seas_deramp_revenue
+  , seas_deramp_nights
+  , seas_deramp_adr
+  , seas_deramp_or
+  , seas_deramp_revpar
+  , deseas_deramp_revenue
+  , deseas_deramp_nights
+  , deseas_deramp_bookable_days
+  , deseas_deramp_adr
+  , deseas_deramp_or
+  , deseas_deramp_revpar
   , LAG(
     bookable_days, 1
   ) OVER (
@@ -287,8 +291,8 @@ SELECT
   ) AS month_start_date_lm2
 
   , LAG(
-     bookable_days, 3
-   ) OVER (
+    bookable_days, 3
+  ) OVER (
     PARTITION BY v.building_ref, v.bedroom_count, live_month ORDER BY v.month_number ASC
   ) AS bookable_days_lm3
   , LAG(
@@ -332,13 +336,13 @@ FROM
 INNER JOIN
   mature AS m
   USING
-     (
-    building_ref
-, month_start_date
-, month_number
-, bedroom_count
-, bed_count_segments
-, live_month
-, currency_code
-, rate
-  )
+    (
+       building_ref
+       , month_start_date
+       , month_number
+       , bedroom_count
+       , bed_count_segments
+       , live_month
+       , currency_code
+       , rate
+    )
