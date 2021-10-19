@@ -197,6 +197,7 @@ sources:
       - name: unit_leads
       - name: buildings
       - name: cuf_spaces
+      - name: currency_exchange_rates
 
   - name: flatbook_public
     database: prod_repl
@@ -205,6 +206,7 @@ sources:
     loaded_at_field: _loaded_at
     
     quoting:
+      database: false
       database: false
       schema: false
       identifier: false
@@ -629,6 +631,7 @@ sources:
       - name: fact_unit_economic_transactions
       - name: agg_unit_economics_daily
       - name: agg_unit_forecasted_cashflows_monthly
+      - name: v_agg_unit_forecasted_cashflows_with_mature_performance_monthly
 
 
   - name: otautomate_public
