@@ -252,7 +252,7 @@ WITH source_table AS (
     , b.unit_id
     , b.deal_id
     , a.actual_projection
-    , TO_DATE(m.period, 'YYYY-MM')  AS period
+    , TO_DATE(m.period, 'YYYY-MM') AS month
     , m.signed_in_month::int AS signed_in_month
     , m.takeovers_in_month::int AS takeovers_in_month
     , m.takeovers::int AS takeovers

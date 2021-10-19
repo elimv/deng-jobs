@@ -123,7 +123,7 @@ SELECT m.forecast_versions
   , b.city
   , b.hotel_mf
   , s.unit_status
-  , TO_DATE(m.period, 'YYYY-MM') AS period
+  , TO_DATE(m.period, 'YYYY-MM') AS month
   , m.bookable_nights::int AS bookable_nights
   , m.occupied_nights::int AS occupied_nights
   , m.checkouts::int AS checkouts
