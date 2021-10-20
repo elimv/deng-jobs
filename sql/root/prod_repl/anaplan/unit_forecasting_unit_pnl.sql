@@ -48,13 +48,13 @@ WITH source_table AS (
       , 'GAAP Rent'
       , 'Revenue'
       , 'Cost of Revenue'
-      , 'Landlord Payments'
+      , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
       , 'Credit Card  Fees'
       , 'Other'
-      , 'Adjusted Gross Profit'
-      , 'Adj. Gross Margin %'
+      , 'Rent Margin'
+      , 'Rent Margin %'
       , 'Property Level Costs'
       , 'Channel  Fees'
       , 'Customer Service'
@@ -120,13 +120,13 @@ WITH source_table AS (
       , 'GAAP Rent'
       , 'Revenue'
       , 'Cost of Revenue'
-      , 'Landlord Payments'
+      , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
       , 'Credit Card  Fees'
       , 'Other'
-      , 'Adjusted Gross Profit'
-      , 'Adj. Gross Margin %'
+      , 'Rent Margin'
+      , 'Rent Margin %'
       , 'Property Level Costs'
       , 'Channel  Fees'
       , 'Customer Service'
@@ -185,13 +185,13 @@ WITH source_table AS (
     , GAAP_rent
     , revenue
     , cost_of_revenue
-    , landlord_payments
+    , rent
     , partnership_payments
     , cleaning
     , credit_card__fees
     , other
-    , adjusted_gross_profit
-    , adjusted_gross_margin
+    , rent_margin
+    , rent_margin_percent
     , property_level_costs
     , channel__fees
     , customer_service
@@ -289,12 +289,12 @@ WITH source_table AS (
     , m.GAAP_rent::int AS GAAP_rent
     , m.revenue::int AS revenue
     , m.cost_of_revenue::int AS cost_of_revenue
-    , m.landlord_payments::int AS landlord_payments
+    , m.rent::int AS rent
     , m.partnership_payments::int AS partnership_payments
     , m.cleaning::int AS cleaning
     , m.other::int AS other
-    , m.adjusted_gross_profit::int AS adjusted_gross_profit
-    , m.adjusted_gross_margin::int AS adjusted_gross_margin
+    , m.rent_margin::int AS rent_margin
+    , m.rent_margin_percent::int AS rent_margin_percent
     , m.property_level_costs::int AS property_level_costs
     , m.customer_service::int AS customer_service
     , m.turnover::int AS turnover

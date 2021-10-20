@@ -48,12 +48,12 @@
     , sum(upnl.GAAP_rent) AS GAAP_rent
     , sum(upnl.revenue) AS revenue
     , sum(upnl.cost_of_revenue) AS cost_of_revenue
-    , sum(upnl.landlord_payments) AS landlord_payments
+    , sum(upnl.rent) AS rent
     , sum(upnl.partnership_payments) AS partnership_payments
     , sum(upnl.cleaning) AS cleaning
     , sum(upnl.other) AS other
-    , sum(upnl.adjusted_gross_profit) AS adjusted_gross_profit
-    , sum(upnl.adjusted_gross_margin) AS adjusted_gross_margin
+    , sum(upnl.rent_margin) AS rent_margin
+    , avg(upnl.rent_margin_percent) AS rent_margin_percent
     , sum(upnl.property_level_costs) AS property_level_costs
     , sum(upnl.customer_service) AS customer_service
     , sum(upnl.turnover) AS turnover
