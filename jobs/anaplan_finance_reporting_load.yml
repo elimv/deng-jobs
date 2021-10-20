@@ -1,0 +1,30 @@
+dag:
+  dag_args:
+    dag_name: anaplan_finance_reporting_load
+    scheduler_interval: '0 1/6 * * *'
+    description: "Job to create tables in PROD_REPL.ANAPLAN schema for financial reporting"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: True
+    pager_address: pagerduty-DataEngineering-Datadog
+  tasks:
+    - task_name: create_pnl_mapping_table
+      command: >
+          /bin/bash -c "dbt seed --target {{ env.target }}
+          --vars '{ environment: {{ env.environment }}, schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} }'
+          --profiles-dir .dbt --exclude tag:exclude"
+    - task_name: load_anaplan_tables
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.anaplan --target {{ env.target }} --vars ''{ schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} } ''  --profiles-dir .dbt"'
+  execution_order:
+    - create_pnl_mapping_table >> load_anaplan_tables
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - ANAPLAN_SCHEMA_NAME: {{ env.anaplan_schema_name }}
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - S3_BUCKET: {{ env.s3_bucket }}
+    - ROLE_NAME: {{ env.role_name }}

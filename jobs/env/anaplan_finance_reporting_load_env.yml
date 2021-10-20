@@ -1,0 +1,24 @@
+---
+staging:
+    config_env: dev
+    target: prod_repl_stage
+    anaplan_schema_name: anaplan
+    email_on_failure: False
+    page_on_failure: False
+    prod_repl_db: prod_repl_stage
+    dwh: dwh_stage
+    s3_bucket: sonder-data-engg-dev
+    expectation_priority: LOW
+    role_name: SYSADMIN
+
+production:
+    config_env: prod
+    target: prod_repl
+    anaplan_schema_name: anaplan
+    email_on_failure: True
+    page_on_failure: True
+    prod_repl_db: prod_repl
+    dwh: dwh
+    s3_bucket: sonder-datalake-prod
+    expectation_priority: HIGH
+    role_name: SYSADMIN
