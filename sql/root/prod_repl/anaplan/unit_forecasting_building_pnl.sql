@@ -4,7 +4,8 @@
     )
 }}
 
-  SELECT upnl.building
+  SELECT upnl.forecast_versions
+    , upnl.building
     , upnl.city
     , um.geo
     , um.region
@@ -71,7 +72,8 @@
     , sum(upnl.net_income_margin) AS net_income_margin
     FROM {{ref('unit_forecasting_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_unit_master')}} AS um ON upnl.unit_id = um.unit_id
-GROUP BY upnl.building
+GROUP BY upnl.forecast_versions
+    , upnl.building
     , upnl.city
     , um.geo
     , um.region

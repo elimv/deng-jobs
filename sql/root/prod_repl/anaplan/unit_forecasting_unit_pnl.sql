@@ -245,7 +245,7 @@ WITH source_table AS (
 )
 
   SELECT
-    m.combined_versions
+    m.combined_versions as forecast_versions
     , m.unit
     , b.building
     , b.city
