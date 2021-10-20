@@ -73,8 +73,8 @@ WITH source_table AS (
       , 'Net Income'
       , 'NI margin %'
     )
-    AND pnl.period NOT LIKE 'FY%'
-    AND pnl.period NOT LIKE 'All%'
+    AND pnl.period NOT ilike 'fy%'
+    AND pnl.period NOT ilike 'all%'
 )
 
 , pivot_metrics AS (

@@ -134,5 +134,5 @@ SELECT forecast_versions
     , burn_days::int AS burn_days
 FROM pivot_dates AS pd
 WHERE pd.unit_id IS NOT NULL
-  AND pd.unit_id NOT LIKE '%DUMMY%'
+  AND pd.unit_id NOT ilike '%dummy%'
 ORDER BY 1, 2
