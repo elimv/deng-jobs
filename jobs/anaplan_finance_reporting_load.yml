@@ -20,8 +20,8 @@ dag:
       command: >
           /bin/bash -c "cd sql && dbt run -m prod_repl.anaplan
           --target {{ env.target }}
-          --vars 'schema_name: {{ env.anaplan_schema_name }}
-          --vars 'role_name: {{ env.role_name }}
+          --vars 'schema_name: {{ env.anaplan_schema_name }}'
+          --vars 'role_name: {{ env.role_name }}'
           --profiles-dir .dbt"
   execution_order:
     - create_seed_tables >> load_anaplan_tables
