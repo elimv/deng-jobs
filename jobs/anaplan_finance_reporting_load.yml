@@ -10,15 +10,22 @@ dag:
     page_on_failure: True
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
-    - task_name: create_pnl_mapping_table
+    - task_name: create_seed_tables
       command: >
           /bin/bash -c "dbt seed --target {{ env.target }}
-          --vars '{ environment: {{ env.environment }}, schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} }'
+          --vars 'environment: {{ env.environment }}'
+          --vars 'schema_name: {{ env.anaplan_schema_name }}'
+          --vars 'role_name: {{ env.role_name }}'
           --profiles-dir .dbt --exclude tag:exclude"
     - task_name: load_anaplan_tables
-      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.anaplan --target {{ env.target }} --vars ''{ schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} } ''  --profiles-dir .dbt"'
+      command: >
+          /bin/bash -c "cd sql && dbt run -m prod_repl.anaplan
+          --target {{ env.target }}
+          --vars 'schema_name: {{ env.anaplan_schema_name }}
+          --vars 'role_name: {{ env.role_name }}
+          --profiles-dir .dbt"
   execution_order:
-    - create_pnl_mapping_table >> load_anaplan_tables
+    - create_seed_tables >> load_anaplan_tables
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
