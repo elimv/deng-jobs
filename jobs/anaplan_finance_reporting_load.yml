@@ -7,7 +7,7 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: True
+    page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: create_seed_tables
