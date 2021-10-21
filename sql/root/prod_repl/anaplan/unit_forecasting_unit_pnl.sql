@@ -13,6 +13,7 @@ WITH source_table AS (
   FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
   WHERE pnl.line_item IN (
       'Signed in Month'
+      , 'Live in Month'
       , 'Takeovers in Month'
       , 'Takeovers'
       , 'Ending Live'
@@ -85,6 +86,7 @@ WITH source_table AS (
     MAX(src.metric_value)
     FOR src.line_item IN (
       'Signed in Month'
+      , 'Live in Month'
       , 'Takeovers in Month'
       , 'Takeovers'
       , 'Ending Live'
@@ -150,6 +152,7 @@ WITH source_table AS (
     , unit
     , period
     , signed_in_month
+    , live_in_month
     , takeovers_in_month
     , takeovers
     , ending_live
@@ -253,6 +256,7 @@ WITH source_table AS (
     , b.deal_id
     , a.actual_projection
     , TO_DATE(m.period, 'YYYY-MM') AS month
+    , m.live_in_month::int AS live_in_month
     , m.signed_in_month::int AS signed_in_month
     , m.takeovers_in_month::int AS takeovers_in_month
     , m.takeovers::int AS takeovers
@@ -261,56 +265,56 @@ WITH source_table AS (
     , m.bookable_nights::int AS bookable_nights
     , m.occupied_nights::int AS occupied_nights
     , m.length_of_stay::int AS length_of_stay
-    , (DIV0(m.occupied_nights::int,m.bookable_nights::int))::int AS occupancy_rate
-    , (DIV0(m.revenue::int,m.occupied_nights::int))::int AS adr
-    , (DIV0(m.revenue::int,m.bookable_nights::int))::int AS revpar
-    , (DIV0(m.rent::int,m.bookable_nights::int))::int AS rentpar
+    , (DIV0(m.occupied_nights::int,m.bookable_nights::int))::float AS occupancy_rate
+    , (DIV0(m.revenue::float,m.occupied_nights::int))::float AS adr
+    , (DIV0(m.revenue::float,m.bookable_nights::int))::float AS revpar
+    , (DIV0(m.rent::float,m.bookable_nights::int))::float AS rentpar
     , m.checkouts::int AS checkouts
-    , m.cleaning_COGS::int AS cleaning_COGS
-    , m.other_COGS::int AS other_COGS
+    , m.cleaning_COGS::float AS cleaning_COGS
+    , m.other_COGS::float AS other_COGS
     , m.partnership_payout::int AS partnership_payout
-    , m.channel_fees::int AS channel_fees
-    , m.credit_card_fees::int AS credit_card_fees
-    , m.HA::int AS HA
-    , m.FOH::int AS FOH
-    , m.HA_cost::int AS HA_cost
-    , m.CGS_cost::int AS CGS_cost
-    , m.guest_satisfaction::int AS guest_satisfaction
-    , m.cleaning_OPEX::int AS cleaning_OPEX
-    , m.laundry::int AS laundry
-    , m.consumables::int AS consumables
-    , m.security_expenses::int AS security_expenses
-    , m.unit_driven_maintenance::int AS unit_driven_maintenance
-    , m.checkout_driven_RM::int AS checkout_driven_RM
-    , m.energy::int AS energy
-    , m.telecom::int AS telecom
-    , m.water_sewage::int AS water_sewage
-    , m.insurance::int AS insurance
-    , m.GAAP_rent::int AS GAAP_rent
-    , m.revenue::int AS revenue
-    , m.cost_of_revenue::int AS cost_of_revenue
-    , m.rent::int AS rent
-    , m.partnership_payments::int AS partnership_payments
-    , m.cleaning::int AS cleaning
-    , m.other::int AS other
-    , m.rent_margin::int AS rent_margin
-    , (DIV0(m.rent_margin::int,m.revenue::int))::int AS rent_margin_percent
-    , m.property_level_costs::int AS property_level_costs
-    , m.customer_service::int AS customer_service
-    , m.turnover::int AS turnover
-    , m.property_maintenance::int AS property_maintenance
-    , m.utilities_insurance::int AS utilities_insurance
-    , m.property_level_profit::int AS property_level_profit
-    , (DIV0(m.property_level_profit::int,m.revenue::int))::int AS PLP_margin
-    , m.other_operating_expenses::int AS other_operating_expenses
-    , m.operations::int AS operations
-    , m.pre_opening_costs::int AS pre_opening_costs
-    , m.adjusted_EBITDA::int AS adjusted_EBITDA
-    , (DIV0(m.adjusted_EBITDA::int,m.revenue::int))::int AS adjusted_EBITDA_margin
-    , m.adjusted_EBITDA_exPOC::int AS adjusted_EBITDA_exPOC
-    , m.depreciation_and_other_expenses::int AS depreciation_and_other_expenses
-    , m.net_income::int AS net_income
-    , (DIV0(m.net_income::int,m.revenue::int))::int AS net_income_margin
+    , m.channel_fees::float AS channel_fees
+    , m.credit_card_fees::float AS credit_card_fees
+    , m.HA::float AS HA
+    , m.FOH::float AS FOH
+    , m.HA_cost::float AS HA_cost
+    , m.CGS_cost::float AS CGS_cost
+    , m.guest_satisfaction::float AS guest_satisfaction
+    , m.cleaning_OPEX::float AS cleaning_OPEX
+    , m.laundry::float AS laundry
+    , m.consumables::float AS consumables
+    , m.security_expenses::float AS security_expenses
+    , m.unit_driven_maintenance::float AS unit_driven_maintenance
+    , m.checkout_driven_RM::float AS checkout_driven_RM
+    , m.energy::float AS energy
+    , m.telecom::float AS telecom
+    , m.water_sewage::float AS water_sewage
+    , m.insurance::float AS insurance
+    , m.GAAP_rent::float AS GAAP_rent
+    , m.revenue::float AS revenue
+    , m.cost_of_revenue::float AS cost_of_revenue
+    , m.rent::float AS rent
+    , m.partnership_payments::float AS partnership_payments
+    , m.cleaning::float AS cleaning
+    , m.other::float AS other
+    , m.rent_margin::float AS rent_margin
+    , (DIV0(m.rent_margin::float,m.revenue::float))::float AS rent_margin_percent
+    , m.property_level_costs::float AS property_level_costs
+    , m.customer_service::float AS customer_service
+    , m.turnover::float AS turnover
+    , m.property_maintenance::float AS property_maintenance
+    , m.utilities_insurance::float AS utilities_insurance
+    , m.property_level_profit::float AS property_level_profit
+    , (DIV0(m.property_level_profit::float,m.revenue::float))::float AS PLP_margin
+    , m.other_operating_expenses::float AS other_operating_expenses
+    , m.operations::float AS operations
+    , m.pre_opening_costs::float AS pre_opening_costs
+    , m.adjusted_EBITDA::float AS adjusted_EBITDA
+    , (DIV0(m.adjusted_EBITDA::float,m.revenue::float))::float AS adjusted_EBITDA_margin
+    , m.adjusted_EBITDA_exPOC::float AS adjusted_EBITDA_exPOC
+    , m.depreciation_and_other_expenses::float AS depreciation_and_other_expenses
+    , m.net_income::float AS net_income
+    , (DIV0(m.net_income::float,m.revenue::float))::float AS net_income_margin
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN

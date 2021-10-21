@@ -12,6 +12,7 @@
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month
+    , sum(upnl.live_in_month) AS live_in_month
     , sum(upnl.signed_in_month) AS signed_in_month
     , sum(upnl.takeovers_in_month) AS takeovers_in_month
     , sum(upnl.takeovers) AS takeovers
