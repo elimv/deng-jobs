@@ -7,13 +7,12 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: True
+    page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: create_seed_tables
       command: >
           /bin/bash -c "dbt seed --target {{ env.target }}
-          --vars 'environment: {{ env.environment }}'
           --vars 'schema_name: {{ env.anaplan_schema_name }}'
           --vars 'role_name: {{ env.role_name }}'
           --profiles-dir .dbt --exclude tag:exclude"
