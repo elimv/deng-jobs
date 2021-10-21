@@ -139,12 +139,12 @@ SELECT m.forecast_versions
   , m.dropped_in_month::int AS dropped_in_month
   , m.unit_refresh::int AS unit_refresh
   , m.burn_days::int AS burn_days
-  , m.room_revenue::int AS room_revenue
-  , m.net_revenue::int AS net_revenue
-  , m.landlord_payments::int AS landlord_payments
-  , m.partnership_payments::int AS partnership_payments
-  , m.credit_card_fees::int AS credit_card_fees
-  , m.channel_fees::int AS channel_fees
+  , m.room_revenue::float AS room_revenue
+  , m.net_revenue::float AS net_revenue
+  , m.landlord_payments::float AS landlord_payments
+  , m.partnership_payments::float AS partnership_payments
+  , m.credit_card_fees::float AS credit_card_fees
+  , m.channel_fees::float AS channel_fees
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
