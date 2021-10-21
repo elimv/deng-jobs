@@ -261,10 +261,10 @@ WITH source_table AS (
     , m.bookable_nights::int AS bookable_nights
     , m.occupied_nights::int AS occupied_nights
     , m.length_of_stay::int AS length_of_stay
-    , m.occupancy_rate::int AS occupancy_rate
-    , m.ADR::int AS adr
-    , m.RevPAR::int AS revpar
-    , m.RentPAR::int AS rentpar
+    , (DIV0(m.occupied_nights::int,m.bookable_nights::int))::int AS occupancy_rate
+    , (DIV0(m.revenue::int,m.occupied_nights::int))::int AS adr
+    , (DIV0(m.revenue::int,m.bookable_nights::int))::int AS revpar
+    , (DIV0(m.rent::int,m.bookable_nights::int))::int AS rentpar
     , m.checkouts::int AS checkouts
     , m.cleaning_COGS::int AS cleaning_COGS
     , m.other_COGS::int AS other_COGS
@@ -294,23 +294,23 @@ WITH source_table AS (
     , m.cleaning::int AS cleaning
     , m.other::int AS other
     , m.rent_margin::int AS rent_margin
-    , m.rent_margin_percent::int AS rent_margin_percent
+    , (DIV0(m.rent_margin::int,m.revenue::int))::int AS rent_margin_percent
     , m.property_level_costs::int AS property_level_costs
     , m.customer_service::int AS customer_service
     , m.turnover::int AS turnover
     , m.property_maintenance::int AS property_maintenance
     , m.utilities_insurance::int AS utilities_insurance
     , m.property_level_profit::int AS property_level_profit
-    , m.PLP_margin::int AS PLP_margin
+    , (DIV0(m.property_level_profit::int,m.revenue::int))::int AS PLP_margin
     , m.other_operating_expenses::int AS other_operating_expenses
     , m.operations::int AS operations
     , m.pre_opening_costs::int AS pre_opening_costs
     , m.adjusted_EBITDA::int AS adjusted_EBITDA
-    , m.adjusted_EBITDA_margin::int AS adjusted_EBITDA_margin
+    , (DIV0(m.adjusted_EBITDA::int,m.revenue::int))::int AS adjusted_EBITDA_margin
     , m.adjusted_EBITDA_exPOC::int AS adjusted_EBITDA_exPOC
     , m.depreciation_and_other_expenses::int AS depreciation_and_other_expenses
     , m.net_income::int AS net_income
-    , m.net_income_margin::int AS net_income_margin
+    , (DIV0(m.net_income::int,m.revenue::int))::int AS net_income_margin
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN
