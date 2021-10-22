@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: revenue_quarter_end_snapshot
+    description: >-
+      This table stores the revenue and room booked nights for each quarter. Data is as of quarter end and any change after that will
+      reflected here.
+
+    columns:
+        - name: quarter_start_date
+          description: Start date of the quarter for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: quarter_end_date
+          description: End date of the quarter for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: as_at_date
+          description: >-
+            This is the snapshot date. In this case it is the end date of the quarter.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: city
+          description: This is the city in which building is located.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: channel
+          description: >-
+            Channel represents the rental site for the booking. If the rental site is any of the Sonder sites
+            (Flatbook, Flatbook Website, Sonder Website, Sonder Direct, Sonder Instant Book) then it is categorised as "Direct"
+            else categorised as "Others".
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: room_nights
+          description: >-
+            This stores number of nights for the bookings made within a period of time, regardless of when the associated stay will
+            occur. Calculated as gross nights booked net of LOS modifications and cancellations, made only within the period of booking.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: room_revenue
+          description: >-
+            This stores total revenue from the bookings made within a period of time, regardless of when the associated stay will
+            occur.
+          tests:
+              - not_null:
+                  severity: warn
