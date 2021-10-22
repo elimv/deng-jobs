@@ -169,6 +169,7 @@ def main():
         "BACKBONE_PUBLIC",
         "OTAUTOMATE_PUBLIC",
         "UTILS",
+        "ANAPLAN",
     ]
 
     schema_names = [
