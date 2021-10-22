@@ -638,7 +638,6 @@ sources:
       - name: agg_unit_economics_daily
       - name: agg_unit_forecasted_cashflows_monthly
       - name: v_agg_unit_forecasted_cashflows_with_mature_performance_monthly
-      - name: fact_inquiry_stage
 
 
   - name: otautomate_public

@@ -1,7 +1,7 @@
 ---
 staging:
     config_env: dev
-    target: dwh_stage
+    target: dwh_stg
     target_schema_name: strategic_fin
     email_on_failure: False
     page_on_failure: False
