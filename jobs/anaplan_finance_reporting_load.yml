@@ -11,16 +11,9 @@ dag:
     pager_address: pagerduty-DataEngineering-Datadog
   tasks:
     - task_name: create_seed_tables
-      command: >
-          /bin/bash -c "cd sql && dbt seed --target {{ env.target }}
-          --vars '{ schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }}'
-          --profiles-dir .dbt --exclude tag:exclude"
+      command: '/bin/bash -c "cd sql && dbt seed --target {{ env.target }} --vars ''{ schema_name: {{ env.anaplan_schema_name }} , role_name: {{ env.role_name }} }'' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: load_anaplan_tables
-      command: >
-          /bin/bash -c "cd sql && dbt run -m prod_repl.anaplan
-          --target {{ env.target }}
-          --vars 'schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }}'
-          --profiles-dir .dbt"
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.anaplan --target {{ env.target }} --vars ''{ schema_name: {{ env.anaplan_schema_name }} , role_name: {{ env.role_name }} }'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
     - create_seed_tables >> load_anaplan_tables
   env:
@@ -32,3 +25,5 @@ dag:
     - DWH_DB: {{ env.dwh }}
     - S3_BUCKET: {{ env.s3_bucket }}
     - ROLE_NAME: {{ env.role_name }}
+    - SCHEMA_NAME: {{ env.anaplan_schema_name }}
+    - TARGET: {{ env.target }}
