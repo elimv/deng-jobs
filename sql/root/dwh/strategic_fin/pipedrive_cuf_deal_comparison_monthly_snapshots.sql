@@ -9,7 +9,7 @@ WITH get_month_dates AS (
   -- This gives the month end date for previous month starting August 2021, no data will be loaded for the period before that
   SELECT DISTINCT d.month_end_date AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
-  WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE())
+  WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
   AND month_start_date >= '2021-08-01'
 
   UNION ALL
