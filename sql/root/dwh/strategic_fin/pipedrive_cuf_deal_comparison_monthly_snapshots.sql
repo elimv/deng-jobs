@@ -10,8 +10,12 @@ WITH get_month_dates AS (
   SELECT DISTINCT d.month_end_date AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+<<<<<<< HEAD
   AND month_start_date >= '2021-08-01'
 
+=======
+  AND month_end_date >= '2021-08-31'
+>>>>>>> 31c745222f94fb13cf1f436c4e33f9b4d10553b8
 
   UNION ALL
   -- This will give the day after month end of previous month (1st of current month)
@@ -19,7 +23,11 @@ WITH get_month_dates AS (
   SELECT DISTINCT (d.month_end_date + 1 ) AS snapshot_date
   FROM {{ source('core_data_models', 'dim_date') }} AS d
   WHERE DATE_TRUNC('month', d.date) <= DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE()))
+<<<<<<< HEAD
   AND month_start_date >= '2021-08-01'
+=======
+  AND month_end_date >= '2021-08-31'
+>>>>>>> 31c745222f94fb13cf1f436c4e33f9b4d10553b8
 )
 
 , pipedrive_deals AS
@@ -77,6 +85,10 @@ FULL OUTER JOIN cuf_deals AS cuf ON pipedrive.deal_id = cuf.deal_id
 {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
+<<<<<<< HEAD
   WHERE COALESCE(pipedrive.as_at_date, cuf.as_at_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2021-08-31')
+=======
+  WHERE COALESCE(pipedrive.as_at_date, cuf.as_at_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2021-07-31')
+>>>>>>> 31c745222f94fb13cf1f436c4e33f9b4d10553b8
 
 {% endif %}
