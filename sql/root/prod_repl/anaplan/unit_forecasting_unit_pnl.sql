@@ -320,8 +320,6 @@ WITH source_table AS (
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period
-  INNER JOIN {{source('core_data_models', 'dim_unit')}} AS u
-  ON CAST(b.unit_id AS varchar) = CAST(u.id AS varchar)
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
   ORDER BY 1, 2, 6
 
