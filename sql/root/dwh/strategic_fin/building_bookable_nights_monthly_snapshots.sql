@@ -12,7 +12,7 @@ WITH get_month_dates AS
 (
 
 -- Hard bookable nights was added in agg_unit_economics_monthly on July 27th 2021 and hence we are loading data only
--- after that (starting August 31) directly from agg_unit_economics_monthly
+-- after that (starting August 2021) directly from agg_unit_economics_monthly
 
 -- This gives the dates for current month for which data needs to be loaded
   SELECT DISTINCT d.month_start_date AS month_start_date
@@ -57,7 +57,7 @@ SELECT hold_nights.month_start_date
 , hold_nights.building_ref
 , SUM(hold_nights.hard_bookable_nights) AS hard_bookable_nights
 FROM {{ ref('building_hold_details_monthly_snapshots') }} AS hold_nights
-WHERE hold_nights.month_start_date <= '2021-07-01'
+WHERE hold_nights.month_start_date < '2021-08-01'
 GROUP BY 1, 2, 3, 4, 5
 
 )

@@ -19,6 +19,8 @@ Schema: STRATEGIC_FIN
 
 ## Idempotency
 This job can be safely re-run since it is based on incremental strategy.
+This job is scheduled to run at 16 UTC and hence should not fail during night time.
+In case of any exception and night time failure it is ok to wait until morning to fix the job.
 
 ## SLA times
 The job is scheduled to run on 2nd day of the month. 
