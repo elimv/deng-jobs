@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: key_operating_metrics_monthly_snapshots
+    description: >-
+      This table stores all the key operating metrics to be used for external reporting for each month.
+      Data is stored based on month end snapshot from CDM.
+
+    columns:
+        - name: month_start_date
+          description: Start date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: month_end_date
+          description: End date of the month for which data is stored.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: as_at_date
+          description: This is the snapshot date. In this case we are loading snapshot of that particular month end date.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: city
+          description: This is the city in which building is located.
+          tests:
+              - not_null:
+                  severity: warn
+
+        - name: occupied_nights
+          description: >-
+            This is defined as occupied room nights in the particular month. Occupied night based on all the nights
+            booked in the month (nomenclature change, previously called Booked Days). Occupied nights count should not change after
+            month end since stay is already completed.
+
+        - name: checkouts
+          description: >-
+            This is defined as all the guest checkouts happened in the particular month. Checkout should also not change since we are loading
+            it from month end snapshot date after checkouts are completed. This includes employee and partner bookings.
+
+        - name: room_nights
+          description: >-
+            This stores number of nights for the bookings made within a period of time, regardless of when the associated stay will
+            occur. Calculated as gross nights booked net of LOS modifications and cancellations, made only within the period of booking.
+
+        - name: room_revenue
+          description: >-
+            This stores total revenue from the bookings made within a period of time, regardless of when the associated stay will
+            occur.
+
+        - name: contracted_units
+          description: >-
+            This is defined as signed units as of certain dates (in this case month end date) that are not yet live and not dead
+            based on their lease commencement dates. This includes pre-construction from CUF.
+
+        - name: live_units
+          description: >-
+            This is defined as unit which are already live and bookable. This excludes dead units.
+            A unit can't be both live and contracted at the same time.
+
+        - name: contracted_buildings
+          description: This is defined as contracted buildings based on all the contracted units.
+
+        - name: live_buildings
+          description: Live buildings is calculated based on the all live units in the month.
