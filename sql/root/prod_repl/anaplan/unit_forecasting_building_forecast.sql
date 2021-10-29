@@ -17,7 +17,7 @@ WITH building_status_calculation AS (
     , CASE WHEN unit_status ILIKE 'Live' THEN 'Live'
     END AS building_status_live
   FROM
-    {{ref('unit_forecasting_unit_pnl')}}
+    {{ ref('unit_forecasting_unit_forecast') }}
 
 )
 
@@ -36,7 +36,7 @@ uf.forecast_versions
 , uf.city
 , uf.hotel_mf
 , uf.month
-  , bs.building_status
+, bs.building_status
 , SUM(uf.bookable_nights) AS bookable_nights
 , SUM(uf.occupied_nights) AS occupied_nights
 , SUM(uf.checkouts) AS checkouts
@@ -56,10 +56,11 @@ uf.forecast_versions
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
-FROM {{ref('unit_forecasting_unit_forecast')}} AS uf
+FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building
 GROUP BY uf.forecast_versions
   , uf.combined_building
   , uf.city
   , uf.hotel_mf
   , uf.month
+  , bs.building_status
