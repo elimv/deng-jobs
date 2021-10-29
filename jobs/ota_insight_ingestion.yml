@@ -20,5 +20,5 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - OTAInsight_token
+    - OTAINSIGHT_TOKEN
     - CONFIG_ENV: {{ env.config_env }}

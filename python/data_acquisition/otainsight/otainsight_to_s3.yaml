@@ -3,7 +3,7 @@ source:
   connector: otainsight
 target:
   name: s3
-skip: false
+skip: true
 type: landing
 data_items:
   hotels:
