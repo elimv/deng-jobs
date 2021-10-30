@@ -13,7 +13,7 @@ data_items:
         page: [1]
         per_page: [100]
     target:
-      bucket: sonder-datalake-staging
+      bucket: sonder-datalake-prod
       prefix: otainsight/working/hotels
       suffix: json
   rates:
@@ -27,7 +27,7 @@ data_items:
         subscriptionId: ["{{ field.hotels_subscription_id }}"]
     target:
       schema_file: schema/rates.json
-      bucket: sonder-datalake-staging
+      bucket: sonder-datalake-prod
       prefix: otainsight/working/rates
       suffix: json
   market_insights:
@@ -39,7 +39,7 @@ data_items:
         subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
     target:
       schema_file: schema/market_insights.json
-      bucket: sonder-datalake-staging
+      bucket: sonder-datalake-prod
       prefix: otainsight/working/market_insights
       suffix: json
 
