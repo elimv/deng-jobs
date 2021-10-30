@@ -4,11 +4,11 @@
     )
 }}
 
-  SELECT upnl.forecast_versions
+SELECT upnl.forecast_versions
     , upnl.building
     , upnl.city
-    , um.geo
-    , um.region
+    , c.geo
+    , c.region
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month
@@ -20,8 +20,8 @@
     , sum(upnl.total_signed_live) AS total_signed_live
     , sum(upnl.bookable_nights) AS bookable_nights
     , sum(upnl.occupied_nights) AS occupied_nights
-    , sum(upnl.length_of_stay) AS length_of_stay
-    , DIV0(sum(upnl.occupancy_rate),sum(upnl.bookable_nights)) AS occupancy_rate
+    , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS length_of_stay
+    , DIV0(sum(upnl.occupied_nights),sum(upnl.bookable_nights)) AS occupancy_rate
     , DIV0(sum(upnl.revenue),sum(upnl.occupied_nights)) AS ADR
     , DIV0(sum(upnl.revenue),sum(upnl.bookable_nights)) AS RevPAR
     , DIV0(sum(upnl.rent),sum(upnl.bookable_nights)) AS RentPAR
@@ -33,7 +33,7 @@
     , sum(upnl.credit_card_fees) AS credit_card_fees
     , sum(upnl.HA) AS HA
     , sum(upnl.FOH) AS FOH
-    , sum(upnl.HA_cost) AS HA_cost
+    , sum(upnl.HA_cost) AS HA_FOH_cost --change HA_cost alias to HA_FOH_cost in both unit_pnl and building_pnl
     , sum(upnl.CGS_cost) AS CGS_cost
     , sum(upnl.guest_satisfaction) AS guest_satisfaction
     , sum(upnl.cleaning_OPEX) AS cleaning_OPEX
@@ -72,12 +72,12 @@
     , sum(upnl.net_income) AS net_income
     , DIV0(sum(upnl.net_income),sum(upnl.revenue)) AS net_income_margin
     FROM {{ref('unit_forecasting_unit_pnl')}} AS upnl
-    LEFT JOIN {{ref('unit_forecasting_unit_master')}} AS um ON upnl.unit_id = um.unit_id
+    LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
 GROUP BY upnl.forecast_versions
     , upnl.building
     , upnl.city
-    , um.geo
-    , um.region
+    , c.geo
+    , c.region
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month

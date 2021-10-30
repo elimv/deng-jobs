@@ -14,7 +14,7 @@ WITH building_status_calculation AS (
     (PARTITION BY combined_building ) AS total_units
     , CASE WHEN building_unit_status = total_units THEN unit_status
     END AS complete_building_status
-    , CASE WHEN unit_status ILIKE 'Live' THEN 'Live'
+    , CASE WHEN unit_status ILIKE 'live' THEN 'Live'
     END AS building_status_live
   FROM
     {{ ref('unit_forecasting_unit_forecast') }}
