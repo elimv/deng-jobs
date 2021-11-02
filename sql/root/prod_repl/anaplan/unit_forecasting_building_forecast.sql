@@ -9,10 +9,10 @@ WITH building_status_calculation AS (
     combined_building
     , unit_status
     , COUNT(*) OVER
-    (PARTITION BY combined_building, unit_status ) AS building_unit_status
+    (PARTITION BY combined_building, unit_status ) AS number_of_units_by_status_in_building
     , COUNT(*) OVER
-    (PARTITION BY combined_building ) AS total_units
-    , CASE WHEN building_unit_status = total_units THEN unit_status
+    (PARTITION BY combined_building ) AS total_number_of_units_in_building
+    , CASE WHEN number_of_units_by_status_in_building = total_number_of_units_in_building THEN unit_status
     END AS complete_building_status
     , CASE WHEN unit_status ILIKE 'live' THEN 'Live'
     END AS building_status_live
@@ -24,10 +24,9 @@ WITH building_status_calculation AS (
 , building_status AS (
   SELECT
     combined_building
-    , COALESCE(MAX(complete_building_status)
-, MAX(building_status_live)) AS building_status
+    , COALESCE(MAX(complete_building_status), MAX(building_status_live)) AS building_status
   FROM building_status_calculation
-  GROUP BY 1
+  GROUP BY combined_building
 )
 
 SELECT

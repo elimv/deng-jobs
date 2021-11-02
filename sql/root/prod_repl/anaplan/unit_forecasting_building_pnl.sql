@@ -20,7 +20,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.total_signed_live) AS total_signed_live
     , sum(upnl.bookable_nights) AS bookable_nights
     , sum(upnl.occupied_nights) AS occupied_nights
-    , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS length_of_stay
+    , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS average_length_of_stay
     , DIV0(sum(upnl.occupied_nights),sum(upnl.bookable_nights)) AS occupancy_rate
     , DIV0(sum(upnl.revenue),sum(upnl.occupied_nights)) AS ADR
     , DIV0(sum(upnl.revenue),sum(upnl.bookable_nights)) AS RevPAR
@@ -33,7 +33,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.credit_card_fees) AS credit_card_fees
     , sum(upnl.HA) AS HA
     , sum(upnl.FOH) AS FOH
-    , sum(upnl.HA_cost) AS HA_FOH_cost --change HA_cost alias to HA_FOH_cost in both unit_pnl and building_pnl
+    , sum(upnl.HA_FOH_cost) AS HA_FOH_cost
     , sum(upnl.CGS_cost) AS CGS_cost
     , sum(upnl.guest_satisfaction) AS guest_satisfaction
     , sum(upnl.cleaning_OPEX) AS cleaning_OPEX

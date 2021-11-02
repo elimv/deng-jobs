@@ -277,7 +277,7 @@ WITH source_table AS (
     , m.credit_card_fees::float AS credit_card_fees
     , m.HA::float AS HA
     , m.FOH::float AS FOH
-    , m.HA_cost::float AS HA_cost
+    , m.HA_cost::float AS HA_FOH_cost
     , m.CGS_cost::float AS CGS_cost
     , m.guest_satisfaction::float AS guest_satisfaction
     , m.cleaning_OPEX::float AS cleaning_OPEX
