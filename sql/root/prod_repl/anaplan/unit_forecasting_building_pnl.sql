@@ -20,7 +20,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.total_signed_live) AS total_signed_live
     , sum(upnl.bookable_nights) AS bookable_nights
     , sum(upnl.occupied_nights) AS occupied_nights
-    , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS average_length_of_stay
+    , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS length_of_stay
     , DIV0(sum(upnl.occupied_nights),sum(upnl.bookable_nights)) AS occupancy_rate
     , DIV0(sum(upnl.revenue),sum(upnl.occupied_nights)) AS ADR
     , DIV0(sum(upnl.revenue),sum(upnl.bookable_nights)) AS RevPAR
