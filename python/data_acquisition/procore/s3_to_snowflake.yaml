@@ -2,7 +2,7 @@ source:
   name: s3
 target:
   name: snowflake
-skip: false
+skip: true
 type: ingestion
 data_items:
   project_list:
