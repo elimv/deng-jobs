@@ -3,3 +3,68 @@
         materialized="view"
     )
 }}
+
+
+select
+    dh.id as deal_id,
+    dh.org_id,
+    st.name as deal_stage,
+    dh.title as deal_title,
+    dh.custom_city as deal_city,
+    dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_ as bidding_competitor,
+    dh.EXPECTED_CLOSE_DATE,
+    dh.user_id as owner_id,
+    dh.value as deal_value,
+    dh.custom_building_status as building_status,
+    case
+      when typeof(custom_lead_source) = 'OBJECT'
+        then custom_lead_source:value
+      else custom_lead_source::int
+    end as lead_source_person_id,
+    dh.custom_lead_type as lead_type,
+    dh.CUSTOM_BRAND_REVIEW_LINK as brand_review_link,
+    dh.CUSTOM_LEASE_COMMENCEMENT_DATE as lease_commencement_date,
+    dh.CUSTOM_LINK_TO_UNDERWRITING as link_to_underwriting,
+    dh.CUSTOM_LINK_TO_UNDERWRITING as loi_status,
+    dh.probability,
+    dh.custom_renewal_ as renewal,
+    dh.CUSTOM_UNDERWRITING_ASANA_LINK as legacy_underwriting_link,
+    dh.CUSTOM_DEAL_DEAD_BEFORE_GO_LIVE_ as dead_before_go_live,
+    dh.CUSTOM_DRIVE_FOLDER_LINK as drive_folder_link,
+    dh.CUSTOM_INVESTMENT_PROPERTY as investment_property,
+    dh.CUSTOM_LEAD_SOURCE_LINK as lead_source_link,
+    dh.WON_TIME,
+    dh.CUSTOM_UNITS_IN_BUILDING as number_of_units_in_building,
+    case
+      when typeof(custom_property_manager) = 'OBJECT'
+        then custom_property_manager:value
+      else custom_property_manager::int
+    end as property_manager_org_id,
+    dh.CUSTOM_CONSTRUCTION_COMPLETION_DATE as construction_completion_date,
+    dh.CUSTOM_PROPERTY_TYPE as property_type,
+    dh.CUSTOM_BUILDING_WEBSITE as building_website,
+    case
+      when typeof(CUSTOM_PRIMARY_LENDER) = 'OBJECT'
+        then CUSTOM_PRIMARY_LENDER:value
+      else CUSTOM_PRIMARY_LENDER::int
+    end as primary_lender_org_id,
+    dh.CUSTOM_ZONING_CODE as zoning_code,
+    dh.CUSTOM_REGION as deal_region,
+    dh.CUSTOM_LATITUDE_DO_NOT_EDIT_ as deal_latitude,
+    dh.CUSTOM_LONGITUDE_DO_NOT_EDIT_ as deal_longitude,
+    dh.lost_reason,
+    dh.lost_time,
+    dh.close_time,
+    dh.stage_change_time,        
+    concat(dh.CUSTOM_HOUSE_NUMBER, ' ', CUSTOM_STREET_ROAD_NAME) as street,
+    dh.CUSTOM_CITY_TOWN_VILLAGE_LOCALITY,
+    dh.CUSTOM_STATE_COUNTY,
+    dh.CUSTOM_COUNTRY,
+    dh.CUSTOM_ZIP_POSTAL_CODE
+from {{source('pipedrive', 'deal_history')}} as dh
+join {{source('pipedrive', 'stage')}} as st
+     on st.id = dh.stage_id
+WHERE dh.deleted = false
+  AND dh._fivetran_active = true
+  AND dh.pipeline_id = 1
+order by 1

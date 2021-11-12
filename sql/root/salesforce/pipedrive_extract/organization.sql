@@ -17,8 +17,7 @@ select
     O.ADDRESS_FORMATTED_ADDRESS,
     O.ADDRESS_LOCALITY,
     O.ADDRESS_POSTAL_CODE,
-    O.ADDRESS_ROUTE,
-    O.ADDRESS_STREET_NUMBER,
+    CONCAT(O.ADDRESS_STREET_NUMBER, ' ', O.ADDRESS_ROUTE) as ADDRESS_STREET,
     O.ADDRESS_SUBPREMISE,
     O.LABEL,
     O.CUSTOM_RELATIONSHIP_BRIEF as RELATIONSHIP_BRIEF,
@@ -32,4 +31,5 @@ select
     CUSTOM_GEOGRAPHICAL_REACH as GEOGRAPHICAL_REACH
 from {{source('pipedrive', 'organization')}} as o
 join user as u
-    on o.owner_id = u.id
+    on o.owner_id = u.ID
+where o.ACTIVE_FLAG = true

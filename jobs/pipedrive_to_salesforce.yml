@@ -1,0 +1,28 @@
+
+dag:
+  dag_args:
+    dag_name: pipedrive_to_salesforce
+    scheduler_interval: '00 * * * *'
+    description: "Extract and transform Pipedrive tables in PROD_REPL to be imported into Salesforce"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    start_date: "2021-11-01"
+    catchup: false
+  default_args:
+    owner: Data Engineering
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    retries: 1
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: pipedrive_extract
+      command: '/bin/bash -c "cd sql && dbt run -m prod_repl.salesforce.pipedrive_extract --target {{ env.target }} --vars ''{ db_name: {{ env.target }} , schema_name: {{ env.target_schema_name }}'' --profiles-dir .dbt --exclude tag:exclude"'
+  execution_order:
+    - pipedrive_extract
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}

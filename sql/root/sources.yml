@@ -153,6 +153,8 @@ sources:
       - name: organization
       - name: user
       - name: person
+      - name: person_phone
+      - name: note
       - name: stage
       - name: deal_history 
 
