@@ -24,6 +24,8 @@ data_items:
       params:
         ota: ["bookingdotcom", "expedia"]
         los: [1,2,3]
+        compsetIds: [1,2]
+        shopLength: [365]
         subscriptionId: ["{{ field.hotels_subscription_id }}"]
     target:
       schema_file: schema/rates.json
