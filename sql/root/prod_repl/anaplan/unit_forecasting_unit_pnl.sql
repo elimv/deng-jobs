@@ -33,7 +33,7 @@ WITH source_table AS (
       , 'Credit Card Fees'
       , 'HA'
       , 'FOH'
-      , 'HA Cost'
+      , 'HA & FOH Cost'
       , 'CGS Cost'
       , 'Guest Satisfaction'
       , 'Cleaning - OPEX'
@@ -106,7 +106,7 @@ WITH source_table AS (
       , 'Credit Card Fees'
       , 'HA'
       , 'FOH'
-      , 'HA Cost'
+      , 'HA & FOH Cost'
       , 'CGS Cost'
       , 'Guest Satisfaction'
       , 'Cleaning - OPEX'
@@ -172,7 +172,7 @@ WITH source_table AS (
     , credit_card_fees
     , HA
     , FOH
-    , HA_cost
+    , HA_FOH_cost
     , CGS_cost
     , guest_satisfaction
     , cleaning_OPEX
@@ -277,7 +277,7 @@ WITH source_table AS (
     , m.credit_card_fees::float AS credit_card_fees
     , m.HA::float AS HA
     , m.FOH::float AS FOH
-    , m.HA_cost::float AS HA_cost
+    , m.HA_FOH_cost::float AS HA_FOH_cost
     , m.CGS_cost::float AS CGS_cost
     , m.guest_satisfaction::float AS guest_satisfaction
     , m.cleaning_OPEX::float AS cleaning_OPEX
