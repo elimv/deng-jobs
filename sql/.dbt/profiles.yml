@@ -245,3 +245,25 @@ sonder-snowflake-db:
       schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
+    pd_sf_migration_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
+      authenticator: externalbrowser
+      role: DATA
+      database: salesforce_migration
+      warehouse: data
+      schema: "{{ var('schema_name', 'pipedrive') }}"
+      threads: 4
+      client_session_keep_alive: True
+    pd_sf_migration:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: salesforce_migration
+      warehouse: data
+      schema: "{{ var('schema_name', 'pipedrive') }}"
+      threads: 4
+      client_session_keep_alive: True
