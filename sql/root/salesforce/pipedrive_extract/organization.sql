@@ -1,6 +1,7 @@
 {{
     config(
-        materialized="view"
+        materialized="view",
+        tags=["pipedrive"]
     )
 }}
 
@@ -30,6 +31,6 @@ select
     CUSTOM_WEBSITE as WEBSITE,
     CUSTOM_GEOGRAPHICAL_REACH as GEOGRAPHICAL_REACH
 from {{source('pipedrive', 'organization')}} as o
-join user as u
+join {{source('pipedrive', 'user')}} as u
     on o.owner_id = u.ID
 where o.ACTIVE_FLAG = true

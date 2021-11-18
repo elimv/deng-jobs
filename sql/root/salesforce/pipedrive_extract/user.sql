@@ -1,6 +1,7 @@
 {{
     config(
-        materialized="view"
+        materialized="view",
+        tags=["pipedrive"]
     )
 }}
 
@@ -47,7 +48,8 @@ select
     as last_name,    
     name,
     email 
-from user where active_flag = true
+from {{source('pipedrive' ,'user')}} 
+where active_flag = true
 )
 select
     id as user_id,

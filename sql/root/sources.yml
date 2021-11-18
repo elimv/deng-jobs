@@ -141,7 +141,7 @@ sources:
 
 sources:
   - name: pipedrive
-    database: "{{ var('db_name', 'prod_repl') }}"
+    database: "{{ var('db_name', 'prod_repl')}}"
     schema: pipedrive
     loader: fivetran # informational only (free text)
     loaded_at_field: target_date # configure for all sources

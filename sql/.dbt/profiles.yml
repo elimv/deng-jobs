@@ -251,7 +251,7 @@ sonder-snowflake-db:
       user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
       authenticator: externalbrowser
       role: DATA
-      database: salesforce_migration
+      database: salesforce_migration_dev
       warehouse: data
       schema: "{{ var('schema_name', 'pipedrive') }}"
       threads: 4

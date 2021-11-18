@@ -1,6 +1,7 @@
 {{
     config(
-        materialized="view"
+        materialized="view",
+        tags=["pipedrive"]
     )
 }}
 -- The intention of everything below to is to extract organization phone data from a single phone field while removing duplication and redundancy with contact phone numbers
@@ -12,8 +13,8 @@ clean_person_phone as
     select
         O.id as org_id,
         regexp_replace(PP.phone, '[^0-9]', '') as phone_number    
-    from person as P
-    join person_phone as PP
+    from {{source('pipedrive', 'person')}} as P
+    join {{source('pipedrive', 'person_phone')}} as PP
         on P.id = PP.person_id
     join {{source('pipedrive', 'organization')}} as O
         on P.org_id = O.id
@@ -88,7 +89,7 @@ left join (
     select
         id as org_id, 
         value as phone_number
-    from organization, lateral split_to_table(organization.custom_phone_number, ',')
+    from {{source('pipedrive', 'organization')}}, lateral split_to_table(custom_phone_number, ',')
     where 
         len(custom_phone_number) > 1 
         and custom_phone_number not like '%@%'
