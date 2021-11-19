@@ -34,6 +34,7 @@ select
     dh.CUSTOM_DRIVE_FOLDER_LINK as drive_folder_link,
     dh.CUSTOM_INVESTMENT_PROPERTY as investment_property,
     dh.CUSTOM_LEAD_SOURCE_LINK as lead_source_link,
+    dh.CUSTOM_DEBT_REVIEW_COMPLETE as is_debt_review_complete,
     dh.WON_TIME,
     dh.CUSTOM_UNITS_IN_BUILDING as number_of_units_in_building,
     case

@@ -1,6 +1,6 @@
 {{
     config(
         materialized="view",
-        tags=["pipedrive"]
+        tags=["pipedrive", "exclude"]
     )
 }}
