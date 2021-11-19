@@ -92,4 +92,4 @@ select
     on P.id = CN.id
  left join parsed_address
     on P.id = parsed_address.id
- where p.id not in ('26341')
+
