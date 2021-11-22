@@ -2,32 +2,35 @@ version: 2
 
 models:
   
-  - name: calendar_snapshots
+   - name: calendar_snapshots
     description: This table contains snapshots of airdna daily calendars data?
+
     columns:
-      - name: property_id
-        description: This is the primary key of the table?
+        - name: property_id
+          description: This is the primary key of the table?
 
   - name: daily_calendars_new
     description: This table contains all of the daily calendar files that AirDNA sends us.  This data is in a new format which means?
+
     columns: property_id
-      - name: This is the property id assigned to a unit by the OTA (AirBNB or Homeaway).  This used to be an integer in the old calendar files, but now has 'ab-' in front of the integer.
-      - name: daily_calendars_new_latest
-      - name: daily_calendars_new_latest_staging
-      - name: daily_calendars_new_latest_staging_latest
-      - name: daily_calendars_test
-      - name: daily_properties
-      - name: daily_properties_latest
-      - name: daily_properties_new
-      - name: daily_properties_new_latest
-      - name: extended_properties
-      - name: extended_properties_latest
-      - name: historic_bookings
-      - name: historic_bookings_old
-      - name: historic_calendars
-      - name: missing_geodata
-      - name: monthly_performance
-      - name: monthly_performance_latest
-      - name: monthly_perf_prop_char_latest
-      - name: property_snapshots
-      - name: trajectories_daily_properties
+        - name: This is the property id assigned to a unit by the OTA (AirBNB or Homeaway).  This used to be an integer in the old calendar files, but now has 'ab-' in front of the integer.
+
+  - name: daily_calendars_new_latest
+  - name: daily_calendars_new_latest_staging
+  - name: daily_calendars_new_latest_staging_latest
+  - name: daily_calendars_test
+  - name: daily_properties
+  - name: daily_properties_latest
+  - name: daily_properties_new
+  - name: daily_properties_new_latest
+  - name: extended_properties
+  - name: extended_properties_latest
+  - name: historic_bookings
+  - name: historic_bookings_old
+  - name: historic_calendars
+  - name: missing_geodata
+  - name: monthly_performance
+  - name: monthly_performance_latest
+  - name: monthly_perf_prop_char_latest
+  - name: property_snapshots
+  - name: trajectories_daily_properties
