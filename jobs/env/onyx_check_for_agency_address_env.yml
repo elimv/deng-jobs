@@ -1,0 +1,26 @@
+---
+staging:
+    config_env: dev
+    target: prod_repl_stage
+    target_schema_name: onyx
+    email_on_failure: False
+    page_on_failure: False
+    prod_repl_db: prod_repl_stage
+    dwh: dwh_stage
+    expectation_priority: LOW
+    slack_secret_name: "staging/onyx/slack"
+    slack_channel_name: "onyx-alert-staging"
+    force: "--force"
+
+production:
+    config_env: prod
+    target: prod_repl
+    target_schema_name: onyx
+    email_on_failure: True
+    page_on_failure: True
+    prod_repl_db: prod_repl
+    dwh: dwh
+    expectation_priority: HIGH
+    slack_secret_name: "prod/onyx/slack"
+    slack_channel_name: "onyx-alert-prod"
+    force: ""
