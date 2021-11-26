@@ -17,7 +17,7 @@ Sources for this job are:
     
 ## Target
 1. UTILS.ONYX_AGENCY_ADDRESS
-2. A slack message will be posted in channel #onyx-alert-prod with number of DBT test failures 
+2. A slack message will be posted in channel #onyx-alert-prod with number of DBT test failures.
 
 ## Idempotency
 This job can be safely re-run
@@ -26,14 +26,20 @@ This job can be safely re-run
 The job is scheduled to run every Thursday at 16:00 UTC and 28th of every month.
 There isn't a matching urgency for the data to be loaded, so job failures can be addressed next business day.
 
+## Post failure 
 Any dbt test failure needs to be address before 1st of the next month to make sure agency address in 
-ONYX.PA_AGENCY_INFORMATION table have addresses in required format and avoid any rejection at Onyx end.
+ table have addresses in required format and avoid any rejection at Onyx end.
+
+If we have any failure we need to coordinate with OTA team to get the right address for missing agency and 
+add it in the data/gds_agency_address_for_onyx.csv. We need to run the job again manually or wait for next 
+run, based on when the failure happen. We need to make sure that all the agency addresses are present in 
+ONYX.PA_AGENCY_INFORMATION before 1st of the month.
 
 ## Dependencies
 This job is not dependent on any other job.
 
 ## Links
 * Data Engineering Slack channel: #data-eng-team
-* Onyx Alert Slack channel: #onyx-alert-prod
+* Onyx Alert Slack channel: #onyx-alert-prod 
 
 

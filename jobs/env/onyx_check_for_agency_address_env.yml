@@ -8,6 +8,7 @@ staging:
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
     expectation_priority: LOW
+    snowflake_secret_name: staging/snowflake/onyx
     slack_secret_name: "staging/onyx/slack"
     slack_channel_name: "onyx-alert-staging"
     force: "--force"
@@ -21,6 +22,7 @@ production:
     prod_repl_db: prod_repl
     dwh: dwh
     expectation_priority: HIGH
+    snowflake_secret_name: prod/snowflake/onyx
     slack_secret_name: "prod/onyx/slack"
     slack_channel_name: "onyx-alert-prod"
     force: ""

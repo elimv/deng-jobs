@@ -6,8 +6,6 @@ dag:
     description: "check for agency addresses in OTA reservation and compare with agencies in static table"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     catchup: false
-    page_on_failure: { { env.page_on_failure } }
-    pager_address: pagerduty-DataEngineering-Datadog
   default_args:
     owner: Data Engineering
     retries: 1
