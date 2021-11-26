@@ -63,10 +63,11 @@ SELECT DISTINCT ota.inquiry_id
   JOIN agency_iata AS iata ON iata.inquiry_id = fa.parent_inquiry_id
   --  In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
   WHERE f.check_out_dt >='2021-08-01'
+  and f.check_out_dt <= last_day(current_date(),'month')
   AND inquiry_state_derived IN ('cancelled', 'booked')
  )
 
 SELECT distinct i.agency_id FROM inquiry_details AS i
-WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM prod_repl_dev.utils.onyx_agency_address)
+WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM prod_repl_dev.utils.gds_agency_address_for_onyx)
 
 
