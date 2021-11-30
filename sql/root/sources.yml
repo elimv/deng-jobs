@@ -138,8 +138,7 @@ sources:
       - name: fact_invoice
       - name: fact_revenue_recognition
       - name: fact_hospitality_discount_adj
-
-sources:
+  
   - name: pipedrive
     database: prod_repl
     schema: pipedrive
