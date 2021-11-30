@@ -17,7 +17,7 @@ six = ">=1.9.0"
 
 [[package]]
 name = "ally-cli"
-version = "0.2.0"
+version = "0.3.0"
 description = "Command line interface for interacting with Ally jobs"
 category = "dev"
 optional = false
@@ -2135,7 +2135,7 @@ testing = ["pytest (>=4.6)", "pytest-checkdocs (>=2.4)", "pytest-flake8", "pytes
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "ed6cf1bb6af84d9591dbb0c4af25b80ff2c2039acdad5d4ace5e8c230d617cfa"
+content-hash = "4e279b23cbf10d150d92c402cf0814c64818ac500e534b55156f56f903abb154"
 
 [metadata.files]
 agate = [
@@ -2143,8 +2143,8 @@ agate = [
     {file = "agate-1.6.1.tar.gz", hash = "sha256:c93aaa500b439d71e4a5cf088d0006d2ce2c76f1950960c8843114e5f361dfd3"},
 ]
 ally-cli = [
-    {file = "ally-cli-0.2.0.tar.gz", hash = "md5:e4a217805dbd187f8297d378ba1d6fc4"},
-    {file = "ally_cli-0.2.0-py3-none-any.whl", hash = "md5:f35d824d64570146115cd85557fa21b6"},
+    {file = "ally-cli-0.3.0.tar.gz", hash = "md5:fbceb54b94292591da690e140ad53725"},
+    {file = "ally_cli-0.3.0-py3-none-any.whl", hash = "md5:f710ccb9384236c34dce429c1c55ec8b"},
 ]
 ansicon = [
     {file = "ansicon-1.89.0-py2.py3-none-any.whl", hash = "sha256:f1def52d17f65c2c9682cf8370c03f541f410c1752d6a14029f97318e4b9dfec"},
