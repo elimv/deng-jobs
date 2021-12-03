@@ -78,7 +78,7 @@ def construct_person_address_information_from_location(
     person_address_information = {
         "person_id": person_id,
         "full_address": geocode_result.formatted_address,
-        "parsed_address": geocode_result.dict(),
+        "parsed_address": geocode_result.as_json(),
         "number": geocode_result.number,
         "street": geocode_result.street,
         "city": geocode_result.city,

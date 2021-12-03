@@ -1,4 +1,5 @@
 import googlemaps
+import json
 import os
 import pydantic
 from typing import List, Optional
@@ -68,6 +69,9 @@ class GoogleGeocodeResult(pydantic.BaseModel):
     @property
     def postal_code(self) -> str:
         return self._get_address_component_by_type("postal_code")
+
+    def as_json(self) -> str:
+        return json.dumps(self.dict(), sort_keys=True, indent=2)
 
 
 class GoogleGeocoder:
