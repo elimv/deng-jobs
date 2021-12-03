@@ -1,0 +1,161 @@
+{
+    "mapping": {
+      "GLEventID": {
+        "column_name": "GLEventID",
+        "type": "string",
+        "index" : 1
+      },
+      "LeaseOptionID": {
+        "column_name": "LeaseOptionID",
+        "type": "string",
+        "index": 2
+      },
+      "glEventFrequencyName": {
+        "column_name": "GLEventFrequencyName",
+        "type": "string",
+        "index": 3
+      },
+      "EventBeginDate" : {
+        "column_name": "EventBeginDate",
+        "type": "datetime",
+        "index": 4
+      },
+      "EventEndDate" : {
+        "column_name": "EventEndDate",
+        "type": "datetime",
+        "index" : 5
+      },
+      "IsActive" : {
+       "column_name": "IsActive",
+       "type": "number",
+       "index": 6
+      },
+      "LastModifiedBy": {
+        "column_name": "LastModifiedBy",
+        "type": "string",
+        "index": 7
+      },
+      "LastModifiedDate": {
+       "column_name": "LastModifiedDate",
+       "type": "datetime",
+       "index": 8
+      },
+      "CreatedBy": {
+        "column_name": "CreatedBy",
+        "type": "string",
+        "index": 9
+      },
+      "CreatedDate": {
+        "column_name": "CreatedDate",
+        "type": "datetime",
+        "index": 10
+      },
+      "Amount": {
+        "column_name": "amount",
+        "type": "number",
+        "index": 11
+      },
+      "FirstPaymentAmount": {
+        "column_name": "FirstPaymentAmount",
+        "type": "number",
+        "index": 12
+      },
+      "LastPaymentAmount": {
+        "column_name": "LastPaymentAmount",
+        "type": "number",
+        "index": 13
+      },
+      "FirstRecurringDate" : {
+        "column_name": "first_recurring_date",
+        "type": "datetime",
+        "index": 14
+      },
+      "ChargeTotal": {
+        "column_name": "charge_total",
+        "type": "number",
+        "index": 15
+      },
+      "IsProrated": {
+        "column_name": "IsProrated",
+        "type": "number",
+        "index": 16
+      },
+      "IsOthercharge": {
+        "column_name": "is_other_charge",
+        "type": "number",
+        "index": 17
+      },
+      "IsDirectCost": {
+        "column_name": "is_direct_cost",
+        "type": "number",
+        "index": 18
+      },
+      "LeaseRecognitionScheduleID" : {
+        "column_name": "lease_recognition_schedule_id",
+        "type": "string",
+        "index": 19
+      },
+      "OtherChargeName": {
+        "column_name": "other_charge_name",
+        "type": "string",
+        "index": 20
+      },
+      "GLEventProrationID" : {
+        "column_name": "GLEventProrationID",
+        "type": "string",
+        "index": 21
+      },
+      "BaseCurrencyID" : {
+        "column_name": "base_currency_id",
+        "type": "string",
+        "index": 22
+      },
+      "GLAccountCode": {
+        "column_name": "gl_account_code",
+        "type": "number",
+        "index": 23
+      },
+      "GLAccountName" : {
+        "column_name": "gl_account_name",
+        "type": "string",
+        "index": 24
+      },
+      "GLCategoryName": {
+        "column_name": "gl_category_name",
+        "type": "string",
+        "index": 25
+      },
+      "VendorName": {
+        "column_name": "vendor_name",
+        "type": "string",
+        "index": 26
+      },
+      "VendorCode" : {
+        "column_name": "VendorCode",
+        "type": "string",
+        "index": 27
+      },
+      "VendorDisplay" : {
+        "column_name": "vendor_display",
+        "type": "string",
+        "index": 28
+      },
+      "VendorID" : {
+        "column_name": "VendorID",
+        "type": "number",
+        "index": 29
+      },
+      "Notes" : {
+        "column_name": "Notes",
+        "type": "string",
+        "index": 30
+      },
+      "SourceImportID": {
+        "column_name": "SourceImportID",
+        "type": "number",
+        "index": 31
+      }
+    }
+}
+
+

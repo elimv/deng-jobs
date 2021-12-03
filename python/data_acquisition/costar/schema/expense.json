@@ -1,0 +1,204 @@
+{
+    "mapping": {
+      "GLEventID": {
+        "column_name": "GLEventID",
+        "type": "number",
+        "index" : 1
+      },
+      "ObjectID": {
+        "column_name": "ObjectID",
+        "type": "number",
+        "index": 2
+      },
+      "GLAccountCode": {
+        "column_name": "GLAccountCode",
+        "type": "number",
+        "index": 3
+      },
+      "GLAccountName" : {
+        "column_name": "GLAccountName",
+        "type": "string",
+        "index": 4
+      },
+      "GLCategoryName": {
+        "column_name": "GLCategoryName",
+        "type": "string",
+        "index": 5
+      },
+      "GLEventName" : {
+        "column_name": "GLEventName",
+        "type": "string",
+        "index": 6
+      },
+      "GLParentEventID" : {
+        "column_name": "GLParentEventID",
+        "type": "string",
+        "index": 7
+      },
+      "GLEventFrequencyName": {
+        "column_name": "GLEventFrequencyName",
+        "type": "string",
+        "index": 8
+      },
+      "targetcurrency": {
+        "column_name": "target_currency",
+        "type": "string",
+        "index": 9
+      },
+      "Units": {
+        "column_name": "units",
+        "type": "number",
+        "index": 10
+      },
+      "Amount": {
+        "column_name": "amount",
+        "type": "number",
+        "index": 11
+      },
+      "EventBeginDate" : {
+        "column_name": "EventBeginDate",
+        "type": "datetime",
+        "index": 12
+      },
+      "EventEffectiveDate" : {
+        "column_name": "EventEffectiveDate",
+        "type": "datetime",
+        "index" : 13
+      },
+      "IsProrated": {
+        "column_name": "IsProrated",
+        "type": "number",
+        "index": 14
+      },
+      "IsNonCash": {
+        "column_name": "IsNonCash",
+        "type": "number",
+        "index": 15
+      },
+      "IsReconcilable": {
+        "column_name": "IsReconcilable",
+        "type": "number",
+        "index": 16
+      },
+      "FirstPaymentAmount": {
+        "column_name": "FirstPaymentAmount",
+        "type": "number",
+        "index": 17
+      },
+      "LastPaymentAmount": {
+        "column_name": "LastPaymentAmount",
+        "type": "number",
+        "index": 18
+      },
+      "ProrationName": {
+        "column_name": "ProrationName",
+        "type": "string",
+        "index": 19
+      },
+      "CreatedBy": {
+        "column_name": "CreatedBy",
+        "type": "string",
+        "index": 20
+      },
+      "CreatedDate": {
+        "column_name": "CreatedDate",
+        "type": "datetime",
+        "index": 21
+      },
+      "LastModifiedBy": {
+        "column_name": "LastModifiedBy",
+        "type": "string",
+        "index": 22
+      },
+      "LastModifiedDate": {
+       "column_name": "LastModifiedDate",
+       "type": "datetime",
+       "index": 23
+      },
+      "IsActive" : {
+       "column_name": "IsActive",
+       "type": "number",
+       "index": 24
+      },
+      "IsRecurring": {
+        "column_name": "IsRecurring",
+        "type": "number",
+        "index": 25
+      },
+      "IsRent" : {
+        "column_name": "IsRent",
+        "type": "number",
+        "index": 26
+      },
+      "IsSuspended" : {
+        "column_name": "IsSuspended",
+        "type": "number",
+        "index": 27
+      },
+      "IsTaxable": {
+        "column_name": "IsTaxable",
+        "type": "number",
+        "index": 28
+      },
+      "IsEstimated" : {
+        "column_name": "IsEstimated",
+        "type": "number",
+        "index": 29
+      },
+      "VendorName" : {
+        "column_name" : "VendorName",
+        "type": "string",
+        "index": 30
+      },
+      "VendorCode" : {
+        "column_name": "VendorCode",
+        "type": "string",
+        "index": 31
+      },
+      "VendorNotes" : {
+        "column_name": "VendorNotes",
+        "type": "string",
+        "index": 32
+      },
+      "VendorID" : {
+        "column_name": "VendorID",
+        "type": "number",
+        "index": 33
+      },
+      "IsIncome": {
+        "column_name": "IsIncome",
+        "type": "number",
+        "index": 34
+      },
+      "GLEventProcessingStatus" :  {
+        "column_name": "GLEventProcessingStatus",
+        "type": "string",
+        "index": 35
+      },
+      "IsPercentRent" : {
+        "column_name": "IsPercentRent",
+        "type": "number",
+        "index": 36
+      },
+      "ParentSalesTaxGLEventID": {
+        "column_name": "ParentSalesTaxGLEventID",
+        "type": "string",
+        "index": 37
+      },
+      "SalesTaxRateID" : {
+        "column_name":  "SalesTaxRateID",
+        "type": "string",
+        "index": 38
+      },
+      "SourceImportID": {
+        "column_name": "SourceImportID",
+        "type": "number",
+        "index": 39
+      },
+      "InvoiceNumber": {
+        "column_name": "InvoiceNumber",
+        "type": "string",
+        "index": 40
+      }
+    }
+}
