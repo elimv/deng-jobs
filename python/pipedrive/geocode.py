@@ -1,6 +1,5 @@
 import googlemaps
 import json
-import os
 import pydantic
 from typing import List, Optional
 
@@ -83,9 +82,7 @@ class GoogleGeocodeResult(pydantic.BaseModel):
 
 
 class GoogleGeocoder:
-    def __init__(self, api_key: Optional[str] = None):
-        if api_key is None:
-            api_key = os.environ["GOOGLE_MAPS_GEOCODING_API_KEY"]
+    def __init__(self, api_key: str):
         self._client = googlemaps.Client(key=api_key)
 
     def geocode(self, address: str) -> GoogleGeocodeResult:

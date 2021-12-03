@@ -13,6 +13,11 @@ from python.pipedrive.geocode import GoogleGeocodeResult
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
+@pytest.fixture(autouse=True)
+def configure_environment(monkeypatch):
+    monkeypatch.setenv("PIPEDRIVE_TO_SALESFORCE_MIGRATION_GEOCODING_API_KEY", "api-key")
+
+
 @pytest.fixture
 def persons_in_need_of_address_parsing_dataframe():
     df = pd.read_csv(RESOURCES_DIRECTORY / "persons_in_need_of_address_parsing.csv")

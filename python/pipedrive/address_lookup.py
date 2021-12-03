@@ -117,7 +117,9 @@ def insert_address_into_lookup_table(
     help=f"The target environment/database. One of {VALID_ENVIRONMENT_NAMES}",
 )
 def update_address_lookup_table(environment: str):
-    geocoder = GoogleGeocoder()
+    geocoder = GoogleGeocoder(
+        api_key=os.environ["PIPEDRIVE_TO_SALESFORCE_MIGRATION_GEOCODING_API_KEY"]
+    )
 
     for person in pipedrive_person_objects_needing_address_parsing(environment):
         logger.info(f"Geocoding person object (ID={person['person_id']})")
