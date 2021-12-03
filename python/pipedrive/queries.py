@@ -14,18 +14,23 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
 """
 
 PERSONS_IN_NEED_OF_ADDRESS_PARSING_SQL = """
-SELECT
-    id AS person_id
-    , custom_full_combined_address AS full_address
-    , SPLIT(custom_full_combined_address, ',') AS split_address
-    , ARRAY_SIZE(split_address) AS address_elements
-    , LTRIM(split_address[address_elements-1]) AS country
-  FROM prod_repl.pipedrive.person
-  LEFT JOIN IDENTIFIER(%s) AS address_lookup
-    ON address_lookup.person_id = person.id
-  WHERE LOWER(country) NOT IN ('canada', 'usa')
-    AND address_elements = 4
-    AND address_lookup.person_id IS NULL
+WITH persons_in_need_of_address_parsing AS (
+    SELECT
+        id AS person_id
+        , custom_full_combined_address AS full_address
+        , SPLIT(custom_full_combined_address, ',') AS split_address
+        , ARRAY_SIZE(split_address) AS address_elements
+        , LTRIM(split_address[address_elements-1]) AS country
+      FROM prod_repl.pipedrive.person
+      LEFT JOIN IDENTIFIER(%s) AS address_lookup
+        ON address_lookup.person_id = person.id
+      WHERE LOWER(country) NOT IN ('canada', 'usa')
+        AND address_elements = 4
+        AND address_lookup.person_id IS NULL
+)
+SELECT person_id
+    , full_address
+FROM persons_in_need_of_address_parsing
 """
 
 INSERT_ONE_ADDRESS_INTO_LOOKUP_TABLE_SQL = """
