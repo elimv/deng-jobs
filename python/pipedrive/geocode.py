@@ -40,34 +40,42 @@ class GoogleGeocodeResult(pydantic.BaseModel):
     plus_code: Optional[PlusCode]
     types: List[str]
 
-    def _get_address_component_by_type(self, address_component_type: str) -> str:
+    def _get_address_component_by_type(self, address_component_type: str) -> Optional[str]:
         for address_component in self.address_components:
             if address_component_type in address_component.types:
                 return address_component.long_name
-        raise ValueError(f"No address component found with type='{address_component_type}")
+        return None
 
     @property
-    def number(self) -> str:
+    def premise(self) -> Optional[str]:
+        premise = self._get_address_component_by_type("premise")
+        subpremise = self._get_address_component_by_type("subpremise")
+        return premise or subpremise
+
+    @property
+    def building_number(self) -> Optional[str]:
         return self._get_address_component_by_type("street_number")
 
     @property
-    def street(self) -> str:
+    def street(self) -> Optional[str]:
         return self._get_address_component_by_type("route")
 
     @property
-    def city(self) -> str:
-        return self._get_address_component_by_type("locality")
+    def city(self) -> Optional[str]:
+        postal_town = self._get_address_component_by_type("postal_town")
+        locality = self._get_address_component_by_type("locality")
+        return postal_town or locality
 
     @property
-    def state(self) -> str:
+    def state(self) -> Optional[str]:
         return self._get_address_component_by_type("administrative_area_level_1")
 
     @property
-    def country(self) -> str:
+    def country(self) -> Optional[str]:
         return self._get_address_component_by_type("country")
 
     @property
-    def postal_code(self) -> str:
+    def postal_code(self) -> Optional[str]:
         return self._get_address_component_by_type("postal_code")
 
     def as_json(self) -> str:
