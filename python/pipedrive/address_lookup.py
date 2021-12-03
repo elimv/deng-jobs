@@ -1,5 +1,6 @@
 import click
 import os
+import warnings
 from dengbase.sonder_snowflake import SonderSnowflake
 from snowflake.connector import DictCursor
 from typing import Any, Dict, Iterator
@@ -117,9 +118,16 @@ def update_address_lookup_table(environment: str):
         if not person["full_address"]:
             continue
 
-        geocode_result = geocoder.geocode(person["full_address"])
-
-        insert_address_into_lookup_table(person["person_id"], geocode_result)
+        try:
+            geocode_result = geocoder.geocode(person["full_address"])
+        except Exception as exc:
+            warnings.warn(
+                f"Error when geocoding person "
+                f"(ID={person['person_id']}, address='{person['full_address']}):"
+                f"{str(exc)}"
+            )
+        else:
+            insert_address_into_lookup_table(person["person_id"], geocode_result)
 
 
 if __name__ == "__main__":
