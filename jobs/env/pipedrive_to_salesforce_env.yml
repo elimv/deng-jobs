@@ -4,9 +4,18 @@ staging:
     target_schema_name: pipedrive
     email_on_failure: False
     page_on_failure: False
+    environment: staging
 
 production:
     target: pd_sf_migration
     target_schema_name: pipedrive
     email_on_failure: True
     page_on_failure: True
+    environment: production
+
+development:
+    target: pd_sf_migration_dev
+    target_schema_name: pipedrive
+    email_on_failure: False
+    page_on_failure: False
+    environment: development
