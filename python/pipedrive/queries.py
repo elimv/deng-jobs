@@ -26,6 +26,7 @@ WITH persons_in_need_of_address_parsing AS (
         ON address_lookup.person_id = person.id
       WHERE LOWER(country) NOT IN ('canada', 'usa')
         AND address_elements = 4
+        AND full_address IS NOT NULL
         AND address_lookup.person_id IS NULL
 )
 SELECT person_id

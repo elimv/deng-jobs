@@ -115,9 +115,6 @@ def update_address_lookup_table(environment: str):
     geocoder = GoogleGeocoder()
 
     for person in pipedrive_person_objects_needing_address_parsing(environment):
-        if not person["full_address"]:
-            continue
-
         try:
             geocode_result = geocoder.geocode(person["full_address"])
         except Exception as exc:
