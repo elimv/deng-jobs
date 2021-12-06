@@ -11,60 +11,60 @@ data_items:
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/deal_to_opportunity
+      prefix: dev/pipedrive_extract/working/deal_to_opportunity
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/
+      latest_file_prefix: dev/pipedrive_extract/latest/
   note_from_note:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."NOTE_TO_NOTE"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/note_to_note
+      prefix: dev/pipedrive_extract/working/note_to_note
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/      
+      latest_file_prefix: dev/pipedrive_extract/latest/      
   account_from_organization:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."ORGANIZATION_TO_ACCOUNT"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/organization_to_account
+      prefix: dev/pipedrive_extract/working/organization_to_account
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/
+      latest_file_prefix: dev/pipedrive_extract/latest/
   account_phone_from_organization_phone:
       source:
         query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."ORGANIZATION_PHONE_TO_ACCOUNT_PHONE"
         delimiter: ","
       target:
         bucket: sonder-pipedrive-to-salesforce-migration
-        prefix: pipedrive_extract/working/organization_phone_to_account_phone
+        prefix: dev/pipedrive_extract/working/organization_phone_to_account_phone
         suffix: csv
-        latest_file_prefix: pipedrive_extract/latest/
+        latest_file_prefix: dev/pipedrive_extract/latest/
   contact_from_person:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."PERSON_TO_CONTACT"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/person_to_contact
+      prefix: dev/pipedrive_extract/working/person_to_contact
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/
+      latest_file_prefix: dev/pipedrive_extract/latest/
   contact_phone_from_person_phone:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."PERSON_PHONE_TO_CONTACT_PHONE"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/person_phone_to_contact_phone
+      prefix: dev/pipedrive_extract/working/person_phone_to_contact_phone
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/
+      latest_file_prefix: dev/pipedrive_extract/latest/
   user_from_user:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."USER_TO_USER"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
-      prefix: pipedrive_extract/working/user_to_user
+      prefix: dev/pipedrive_extract/working/user_to_user
       suffix: csv
-      latest_file_prefix: pipedrive_extract/latest/
+      latest_file_prefix: dev/pipedrive_extract/latest/
