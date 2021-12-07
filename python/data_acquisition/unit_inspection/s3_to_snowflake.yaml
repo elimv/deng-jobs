@@ -1,0 +1,21 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  Unit_inspection:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Unit_inspection
+      archive: gsheet/archive/Unit_inspection
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: Unit_inspection
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
