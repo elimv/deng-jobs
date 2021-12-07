@@ -138,6 +138,24 @@ sources:
       - name: fact_invoice
       - name: fact_revenue_recognition
       - name: fact_hospitality_discount_adj
+  
+  - name: pipedrive
+    database: prod_repl
+    schema: pipedrive
+    loader: fivetran # informational only (free text)
+    loaded_at_field: target_date # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: organization
+      - name: user
+      - name: person
+      - name: person_phone
+      - name: note
+      - name: stage
+      - name: deal_history 
 
   - name: flatbook
     database: "{{ var('db_name', 'prod_repl') }}"

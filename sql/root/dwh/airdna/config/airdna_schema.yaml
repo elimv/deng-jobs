@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  
+
    - name: calendar_snapshots
     description: This table contains snapshots of airdna daily calendars data?
 
@@ -12,8 +12,9 @@ models:
   - name: daily_calendars_new
     description: This table contains all of the daily calendar files that AirDNA sends us.  This data is in a new format which means?
 
-    columns: property_id
-        - name: This is the property id assigned to a unit by the OTA (AirBNB or Homeaway).  This used to be an integer in the old calendar files, but now has 'ab-' in front of the integer.
+    columns:
+        - name: property_id
+          description: This is the property id assigned to a unit by the OTA (AirBNB or Homeaway).  This used to be an integer in the old calendar files, but now has 'ab-' in front of the integer.
 
   - name: daily_calendars_new_latest
   - name: daily_calendars_new_latest_staging

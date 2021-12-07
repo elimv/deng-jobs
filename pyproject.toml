@@ -45,7 +45,7 @@ flake8 = "^3.8.4"
 pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
 pytest-snowflake = "^0.1.8"
-ally-cli = "^0.1.0"
+ally-cli = "0.3.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
