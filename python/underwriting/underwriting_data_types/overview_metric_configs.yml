@@ -1178,3 +1178,42 @@ configurations:
     - name: Previous Use
       type: text
       database_column_name: previous_use
+    - name: Unit SALTO Cost
+      type: float
+      database_column_name: unit_salto_cost
+    - name: Common Area SALTO
+      type: float
+      database_column_name: common_area_salto_cost
+    - name: Security Cameras
+      type: float
+      database_column_name: security_cameras_cost
+    - name: Exterior Signage
+      type: float
+      database_column_name: exterior_signage_cost
+    - name: Interior Wayfinding
+      type: float
+      database_column_name: interior_wayfinding_cost
+    - name: Networking & Cabling
+      type: float
+      database_column_name: networking_cabling_cost
+    - name: Guest Experience Services
+      type: float
+      database_column_name: guest_experience_services_cost
+    - name: Entry/Lobby Signage
+      type: float
+      database_column_name: entry_signage_cost
+    - name: Lobby Experience
+      type: float
+      database_column_name: lobby_experience_cost
+    - name: Filtered Water
+      type: float
+      database_column_name: filtered_water_cost
+    - name: Luggage Lockers
+      type: float
+      database_column_name: luggage_lockers_cost
+    - name: Travel Well Initiatives
+      type: float
+      database_column_name: travel_well_initiatives_cost
+    - name: Window Coverings
+      type: float
+      database_column_name: window_coverings_cost
