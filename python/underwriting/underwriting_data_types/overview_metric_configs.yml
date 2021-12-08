@@ -1181,7 +1181,7 @@ configurations:
     - name: Unit SALTO Cost
       type: float
       database_column_name: unit_salto_cost
-    - name: Common Area SALTO
+    - name: Common Area SALTO Cost
       type: float
       database_column_name: common_area_salto_cost
     - name: Security Cameras
