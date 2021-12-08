@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: deal_to_opportunity
+    description: >-
+      Extraction of Pipedrive Deal objects and transforming them to be loaded into Salesforce
+      as Opportunity objects.
+
+
+    columns:
+      - name: deal_region
+        description: The Sonder-defined geographic region where the deal is located
+        tests:
+          - accepted_values:
+              values:
+                - US - Central
+                - US - South
+                - US - West
+                - US - East
+                - Europe
+                - LATAM
+                - Middle East
+                - Canada
+                - APAC
