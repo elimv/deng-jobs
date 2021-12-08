@@ -67,7 +67,7 @@ class TestAddressLookupCreate:
 
         assert result.exit_code == 0
 
-        table = f"{database}.PIPEDRIVE.PERSON_ADDRESS_LOOKUP"
+        table = f"{database}.PIPEDRIVE_UTILS.PERSON_ADDRESS_LOOKUP"
         expected_query_fragment = "CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)"
 
         create_table_queries_and_params = [
@@ -113,7 +113,7 @@ class TestAddressLookupUpdate:
         mocked_sonder_snowflake.register_query_from_dataframe(
             query=queries.PERSONS_IN_NEED_OF_ADDRESS_PARSING_SQL,
             dataframe=persons_in_need_of_address_parsing_dataframe,
-            params=f"{database}.PIPEDRIVE.PERSON_ADDRESS_LOOKUP",
+            params=f"{database}.PIPEDRIVE_UTILS.PERSON_ADDRESS_LOOKUP",
         )
 
         # Mock Google Geocoder
@@ -166,7 +166,7 @@ class TestAddressLookupUpdate:
         mocked_sonder_snowflake.register_query_from_dataframe(
             query=queries.PERSONS_IN_NEED_OF_ADDRESS_PARSING_SQL,
             dataframe=persons_in_need_of_address_parsing_dataframe,
-            params="SALESFORCE_MIGRATION_STAGE.PIPEDRIVE.PERSON_ADDRESS_LOOKUP",
+            params="SALESFORCE_MIGRATION_STAGE.PIPEDRIVE_UTILS.PERSON_ADDRESS_LOOKUP",
         )
 
         # Mock Google Geocoder

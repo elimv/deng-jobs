@@ -57,7 +57,7 @@ def entrypoint():
 
 def resolve_full_table_name(environment: str):
     database = DATABASE_NAME_BY_ENVIRONMENT[environment]
-    return f"{database}.PIPEDRIVE.PERSON_ADDRESS_LOOKUP"
+    return f"{database}.PIPEDRIVE_UTILS.PERSON_ADDRESS_LOOKUP"
 
 
 @entrypoint.command(
