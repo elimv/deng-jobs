@@ -32,6 +32,7 @@ google-api-python-client = "^1.12.8"
 pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 deng-base = "^0.4.3"
+googlemaps = "^4.5.3"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
@@ -46,6 +47,7 @@ pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
 pytest-snowflake = "^0.1.8"
 ally-cli = "0.3.0"
+responses = "^0.16.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
