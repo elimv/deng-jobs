@@ -7,21 +7,21 @@
 
 
 with
-clean_name as 
+clean_name as
 (
   select
       id,
       name,
-      regexp_replace(name, '^mrs?\. ', '', 1, 0, 'i') as no_salut,                
-      regexp_replace(no_salut, ' [sj]r\.$', '', 1, 0, 'i') as no_salut_suff,                
+      regexp_replace(name, '^mrs?\. ', '', 1, 0, 'i') as no_salut,
+      regexp_replace(no_salut, ' [sj]r\.$', '', 1, 0, 'i') as no_salut_suff,
       replace(no_salut_suff, ',', '') as clean_name,
       regexp_substr(name, '^mrs?\. ', 1, 1, 'i') as salutation,
-      regexp_substr(name, '[sj]r\.$', 1, 1, 'i') as suffix,    
+      regexp_substr(name, '[sj]r\.$', 1, 1, 'i') as suffix,
       split(clean_name, ' ') as split_name,
       replace(split_name[0], '"', '') as first_name,
       IFF(array_size(split_name) = 1, '', split_name[array_size(split_name)-1]) as last_name,
       array_to_string(array_slice(split_name, 1 , array_size(split_name)-1), ' ') as middle_name
-  from {{source('pipedrive', 'person')}} 
+  from {{source('pipedrive', 'person')}}
   where active_flag = true
 ),
 parsed_address as
@@ -41,7 +41,7 @@ parsed_address as
     custom_house_number,
     split(custom_full_combined_address, ',') as split_address,
     array_size(split_address) as address_elements,
-    ltrim(split_address[address_elements-1]) as country,  
+    ltrim(split_address[address_elements-1]) as country,
     ltrim(CASE
         when address_elements = 4 then split_address[0]
         else NULL END)
@@ -61,8 +61,19 @@ parsed_address as
         when address_elements = 4 then split(trim(split_address[2]), ' ')[1]
         else NULL END)
     as postal_code
-  from {{source('pipedrive', 'person')}} 
+  from {{source('pipedrive', 'person')}}
   where country in ('Canada', 'USA')
+),
+address_lookup AS (
+SELECT
+  person_id
+  , CONCAT_WS(' ', address_lookup.building_number, address_lookup.street) AS street
+  , address_lookup.city
+  , address_lookup.state
+  , address_lookup.country
+  , address_lookup.postal_code
+FROM {{ source('pipedrive_utils', 'person_address_lookup') }} AS address_lookup
+QUALIFY ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY created_datetime DESC) = 1
 )
 
 select
@@ -82,14 +93,15 @@ select
   custom_contact_type as contact_type,
   custom_job_title as job_title,
   custom_birthday as birthday,
-  parsed_address.street,
-  parsed_address.city,
-  parsed_address.state,
-  parsed_address.country,
-  parsed_address.postal_code
-  from {{source('pipedrive', 'person')}} as P
+  IFF(address_lookup.person_id IS NOT NULL, address_lookup.street, parsed_address.street) AS street,
+  IFF(address_lookup.person_id IS NOT NULL, address_lookup.city, parsed_address.city) AS city,
+  IFF(address_lookup.person_id IS NOT NULL, address_lookup.state, parsed_address.state) AS state,
+  IFF(address_lookup.person_id IS NOT NULL, address_lookup.country, parsed_address.country) AS country,
+  IFF(address_lookup.person_id IS NOT NULL, address_lookup.postal_code, parsed_address.postal_code) AS postal_code
+ from {{source('pipedrive', 'person')}} as P
  join clean_name as CN
     on P.id = CN.id
  left join parsed_address
     on P.id = parsed_address.id
-
+ left join address_lookup
+    on P.id = address_lookup.person_id

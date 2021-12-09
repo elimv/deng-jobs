@@ -3,6 +3,7 @@ import moto
 import os
 import pandas as pd
 import pytest
+import responses
 from typing import IO, NamedTuple
 
 
@@ -101,3 +102,9 @@ def aws_credentials(set_aws_environment_variables, monkeypatch):
         session_token=os.environ["AWS_SECURITY_TOKEN"],
     )
     return aws_credentials
+
+
+@pytest.fixture
+def mocked_responses():
+    with responses.RequestsMock() as rsps:
+        yield rsps

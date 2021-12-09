@@ -157,6 +157,18 @@ sources:
       - name: stage
       - name: deal_history 
 
+  - name: pipedrive_utils
+    database: "{{ target.database }}"
+    schema: pipedrive_utils
+    loader: address_lookup.py script in deng-jobs
+    loaded_at_field: created_datetime
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: person_address_lookup
+
   - name: flatbook
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: flatbook
