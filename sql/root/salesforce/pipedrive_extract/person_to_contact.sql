@@ -75,7 +75,7 @@ select
   CN.middle_name,
   CN.last_name,
   CN.suffix,
-  regexp_substr(email, '.+\@.+\..+') as email,
+  regexp_replace(regexp_replace(regexp_substr(email, '.+\@.+\..+'), '^[\\s<>\',]*'), '[\\s<>\',]*$') as email,
   IFF(email like 'https://ca.linkedin%', email, NULL) as linked_in_profile,
   P.custom_region as region,
   custom_notes as notes,
