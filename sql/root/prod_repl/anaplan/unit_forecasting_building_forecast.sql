@@ -6,27 +6,28 @@
 
 WITH building_status_calculation AS (
   SELECT DISTINCT
-    combined_building
+    forecast_versions
+    , combined_building
     , unit_status
     , COUNT(*) OVER
-    (PARTITION BY combined_building, unit_status ) AS number_of_units_by_status_in_building
+    (PARTITION BY combined_building, unit_status, forecast_versions ) AS number_of_units_by_status_in_building
     , COUNT(*) OVER
-    (PARTITION BY combined_building ) AS total_number_of_units_in_building
+    (PARTITION BY combined_building, forecast_versions ) AS total_number_of_units_in_building
     , CASE WHEN number_of_units_by_status_in_building = total_number_of_units_in_building THEN unit_status
+           WHEN number_of_units_by_status_in_building < total_number_of_units_in_building THEN 'Live'                  
     END AS complete_building_status
-    , CASE WHEN unit_status ILIKE 'live' THEN 'Live'
-    END AS building_status_live
   FROM
     {{ ref('unit_forecasting_unit_forecast') }}
 
 )
 
 , building_status AS (
-  SELECT
-    combined_building
-    , COALESCE(MAX(complete_building_status), MAX(building_status_live)) AS building_status
+SELECT
+    forecast_versions
+    , combined_building
+    , MAX(complete_building_status) AS building_status
   FROM building_status_calculation
-  GROUP BY combined_building
+  GROUP BY forecast_versions, combined_building
 )
 
 SELECT
@@ -56,7 +57,7 @@ uf.forecast_versions
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
-LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building
+LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
   , uf.combined_building
   , uf.city
