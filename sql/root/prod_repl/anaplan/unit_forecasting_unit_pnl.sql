@@ -6,7 +6,7 @@
 
 WITH source_table AS (
   SELECT pnl.line_item
-         , pnl.combined_versions
+         , pnl.ss_combined_versions_active_combined_versions
          , pnl.l_5_unit
          , pnl.period
          , pnl.value AS metric_value
@@ -52,12 +52,10 @@ WITH source_table AS (
       , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
-      , 'Credit Card  Fees'
       , 'Other'
       , 'Rent Margin'
       , 'Rent Margin %'
       , 'Property Level Costs'
-      , 'Channel  Fees'
       , 'Customer Service'
       , 'Turnover'
       , 'Property Maintenance'
@@ -65,7 +63,11 @@ WITH source_table AS (
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
+      , 'Research & Development'
+      , 'General & Administrative'
+      , 'Sales & Marketing'
       , 'Operations'
+      , 'Uncategorized Expenses'
       , 'Pre-Opening Costs (POC)'
       , 'Adj. EBITDA'
       , 'Adj. EBITDA margin %'
@@ -73,9 +75,12 @@ WITH source_table AS (
       , 'Depreciation and Other Expenses'
       , 'Net Income'
       , 'NI margin %'
+      , 'Landlord Payments'
+      , 'FF&E Allowance'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE' 
 )
 
 , pivot_metrics AS (
@@ -125,12 +130,10 @@ WITH source_table AS (
       , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
-      , 'Credit Card  Fees'
       , 'Other'
       , 'Rent Margin'
       , 'Rent Margin %'
       , 'Property Level Costs'
-      , 'Channel  Fees'
       , 'Customer Service'
       , 'Turnover'
       , 'Property Maintenance'
@@ -138,7 +141,11 @@ WITH source_table AS (
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
+      , 'Research & Development'
+      , 'General & Administrative'
+      , 'Sales & Marketing'
       , 'Operations'
+      , 'Uncategorized Expenses'
       , 'Pre-Opening Costs (POC)'
       , 'Adj. EBITDA'
       , 'Adj. EBITDA margin %'
@@ -146,6 +153,8 @@ WITH source_table AS (
       , 'Depreciation and Other Expenses'
       , 'Net Income'
       , 'NI margin %'
+      , 'Landlord Payments'
+      , 'FF&E Allowance'
     )
   ) AS pvt (
     combined_versions
@@ -191,12 +200,10 @@ WITH source_table AS (
     , rent
     , partnership_payments
     , cleaning
-    , credit_card__fees
     , other
     , rent_margin
     , rent_margin_percent
     , property_level_costs
-    , channel__fees
     , customer_service
     , turnover
     , property_maintenance
@@ -204,7 +211,11 @@ WITH source_table AS (
     , property_level_profit
     , PLP_margin
     , other_operating_expenses
+    , research_and_development
+    , general_and_administrative
+    , sales_and_marketing
     , operations
+    , uncategorized_expenses
     , pre_opening_costs
     , adjusted_EBITDA
     , adjusted_EBITDA_margin
@@ -212,6 +223,8 @@ WITH source_table AS (
     , depreciation_and_other_expenses
     , net_income
     , net_income_margin
+    , landlord_payments
+    , ffe_allowance
   )
   ORDER BY 1, 2, 3 --versions, unit, period
 )
@@ -224,6 +237,7 @@ WITH source_table AS (
            , pnl.value AS metric_value
     FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -235,11 +249,12 @@ WITH source_table AS (
   SELECT *
   FROM (
     SELECT pnl.line_item
-           , pnl.combined_versions
+           , pnl.ss_combined_versions_active_combined_versions
            , pnl.period
            , pnl.value AS metric_value
     FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
     WHERE pnl.line_item IN ('Actual/Projection')
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -254,6 +269,7 @@ WITH source_table AS (
     , b.city
     , b.unit_id
     , b.deal_id
+    , forecast.unit_status
     , a.actual_projection
     , TO_DATE(m.period, 'YYYY-MM') AS month
     , m.live_in_month::int AS live_in_month
@@ -307,7 +323,11 @@ WITH source_table AS (
     , m.property_level_profit::float AS property_level_profit
     , (DIV0(m.property_level_profit::float,m.revenue::float))::float AS PLP_margin
     , m.other_operating_expenses::float AS other_operating_expenses
+    , m.research_and_development::float AS research_and_development
+    , m.general_and_administrative::float AS general_and_administrative
+    , m.sales_and_marketing::float AS sales_and_marketing
     , m.operations::float AS operations
+    , m.uncategorized_expenses::float AS uncategorized_expenses
     , m.pre_opening_costs::float AS pre_opening_costs
     , m.adjusted_EBITDA::float AS adjusted_EBITDA
     , (DIV0(m.adjusted_EBITDA::float,m.revenue::float))::float AS adjusted_EBITDA_margin
@@ -315,11 +335,14 @@ WITH source_table AS (
     , m.depreciation_and_other_expenses::float AS depreciation_and_other_expenses
     , m.net_income::float AS net_income
     , (DIV0(m.net_income::float,m.revenue::float))::float AS net_income_margin
+    , m.landlord_payments::float AS landlord_payments
+    , m.ffe_allowance::float AS ffe_allowance
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period
+  LEFT JOIN {{ref('unit_forecasting_unit_forecast')}} forecast on forecast.forecast_versions = m.combined_versions 
+  AND forecast.combined_unit = m.unit AND forecast.month = TO_DATE(m.period, 'YYYY-MM')
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
   ORDER BY 1, 2, 6
-
