@@ -10,6 +10,7 @@ SELECT upnl.forecast_versions
     , c.geo
     , c.region
     , upnl.deal_id
+    , forecast.building_status
     , upnl.actual_projection
     , upnl.month
     , sum(upnl.live_in_month) AS live_in_month
@@ -63,7 +64,10 @@ SELECT upnl.forecast_versions
     , sum(upnl.property_level_profit) AS property_level_profit
     , DIV0(sum(upnl.property_level_profit),sum(upnl.revenue)) AS PLP_margin
     , sum(upnl.other_operating_expenses) AS other_operating_expenses
+    , sum(upnl.research_and_development) AS research_and_development
+    , sum(upnl.general_and_administrative) AS general_and_administrative
     , sum(upnl.operations) AS operations
+    , sum(upnl.uncategorized_expenses) AS uncategorized_expenses
     , sum(upnl.pre_opening_costs) AS pre_opening_costs
     , sum(upnl.adjusted_EBITDA) AS adjusted_EBITDA
     , DIV0(sum(upnl.adjusted_EBITDA),sum(upnl.revenue)) AS adjusted_EBITDA_margin
@@ -71,8 +75,12 @@ SELECT upnl.forecast_versions
     , sum(upnl.depreciation_and_other_expenses) AS depreciation_and_other_expenses
     , sum(upnl.net_income) AS net_income
     , DIV0(sum(upnl.net_income),sum(upnl.revenue)) AS net_income_margin
+    , sum(upnl.landlord_payments) AS landlord_payments
+    , sum(upnl.ffe_allowance) AS ffe_allowance
     FROM {{ref('unit_forecasting_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
+    LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.forecast_versions
+        AND forecast.combined_building = upnl.building AND forecast.month = upnl.month
 GROUP BY upnl.forecast_versions
     , upnl.building
     , upnl.city
