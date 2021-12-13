@@ -66,6 +66,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.other_operating_expenses) AS other_operating_expenses
     , sum(upnl.research_and_development) AS research_and_development
     , sum(upnl.general_and_administrative) AS general_and_administrative
+    , sum(upnl.sales_and_marketing) AS sales_and_marketing
     , sum(upnl.operations) AS operations
     , sum(upnl.uncategorized_expenses) AS uncategorized_expenses
     , sum(upnl.pre_opening_costs) AS pre_opening_costs
@@ -89,3 +90,4 @@ GROUP BY upnl.forecast_versions
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month
+    ,forecast.building_status
