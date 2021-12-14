@@ -2,9 +2,7 @@ SELECT
   record_type,
   brand_code,
   property_id,
-  case when dw_action_code in ('D') then 'D' --deleted
-       when dw_action_code in ('U','Y') and life_status in ('signed') then 'O' --offline
-       else action_code end as action_code, -- default is U i.e. add A or replace R
+  action_code,
   property_name,
   address_line_1,
   address_line_2,
@@ -32,4 +30,4 @@ SELECT
   vat_invoice_flag,
   funding_flag
 FROM {{ dwh_db }}.ONYX_AUDIT.TRACKER_PM_PROPERTY_MAINTENANCE
-WHERE life_status <> 'dead'
+WHERE dw_action_code <> 'D' --this removes records where action_code = 'D' and were transmitted previously
