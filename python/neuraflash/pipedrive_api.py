@@ -16,11 +16,9 @@ def get_meta_of_s3_files_from_pipedrive(start_from: int = 0, file_ids_to_skip: s
         response = requests.get(request_url, params=query)
         response.raise_for_status()
         response_json = response.json()
-        results = filter_non_s3_files(response_json)
+        results = filter_non_s3_and_downloaded_file_info(response_json)
         for result in results:
-            if result["id"] not in file_ids_to_skip:
-                yield result
-
+            yield result
         pagination_data = response_json["additional_data"]["pagination"]
         if not pagination_data["more_items_in_collection"]:
             break
@@ -39,12 +37,18 @@ def get_file_info_from_pipedrive(file_id: int) -> dict:
     return response_json
 
 
-def filter_non_s3_files(all_files_api_response: dict) -> list:
+def filter_non_s3_and_downloaded_file_info(
+    all_files_api_response: dict, downloaded_files: set = {}
+) -> list:
     response_data = all_files_api_response["data"]
     if not response_data:
         return []
-    s3_only_files = [file for file in response_data if file["remote_location"] == "s3"]
-    return s3_only_files
+    filtered_file_info = [
+        file
+        for file in response_data
+        if file["remote_location"] == "s3" and file["id"] not in downloaded_files
+    ]
+    return filtered_file_info
 
 
 def download_file_from_pipedrive(file_id: int) -> bytes:
