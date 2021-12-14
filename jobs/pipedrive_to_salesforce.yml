@@ -24,11 +24,14 @@ dag:
       command: '/bin/bash -c "python python/pipedrive/address_lookup.py update --environment {{ env.environment }}"'
     - task_name: move_extract_to_s3
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{ env.data_ingestion_environment }} python/neuraflash/{{ env.data_ingestion_environment }}"'
+    - task_name: extract_and_move_files_to_s3
+      command: '/bin/bash -c "python -m python.neuraflash.extract_pipedrive_files move_files_to_s3 --environment {{ env.environment }}"'
   execution_order:
     - create_person_address_lookup_table >> pipedrive_extract >> update_person_address_lookup_table
-    - pipedrive_extract >> move_extract_to_s3
+    - pipedrive_extract >> move_extract_to_s3 >> extract_and_move_files_to_s3
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - PIPEDRIVE_TO_SALESFORCE_MIGRATION_GEOCODING_API_KEY
+    - PIPEDRIVE_API_TOKEN
