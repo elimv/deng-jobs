@@ -1,15 +1,9 @@
 import click
 import progressbar as pb
-import time
 from dengbase.logger import logger
-from threading import Thread
-from typing import List
 
 from python.neuraflash import queries
-from python.neuraflash.pipedrive_api import (
-    get_file_info_from_pipedrive,
-    get_meta_of_s3_files_from_pipedrive,
-)
+from python.neuraflash.pipedrive_api import get_meta_of_s3_files_from_pipedrive
 from python.neuraflash.pipedrive_file import PipedriveFile
 from python.neuraflash.utils import (
     FILE_TABLE_NAME,
