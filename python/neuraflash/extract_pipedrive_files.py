@@ -28,7 +28,6 @@ def entrypoint():
     help=f"The target environment/database. One of {VALID_ENVIRONMENT_NAMES}",
 )
 def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
-    sonder_snowflake, cursor = get_sonder_snowflake_connection()
     file_table_name = resolve_full_table_name(environment=environment, table=FILE_TABLE_NAME)
     create_file_table(file_table_name)
 
@@ -46,8 +45,6 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
             pipedrive_file.load_file_to_sonder_s3()
         pipedrive_file.record_downloaded_file_to_db()
         bar.update(file_number)
-    cursor.close()
-    sonder_snowflake.ctx.close()
     bar.finish()
 
 
