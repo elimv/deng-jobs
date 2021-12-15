@@ -44,9 +44,9 @@ def filter_non_s3_and_downloaded_file_info(
     if not response_data:
         return []
     filtered_file_info = [
-        file
-        for file in response_data
-        if file["remote_location"] == "s3" and file["id"] not in downloaded_file_ids
+        file_info
+        for file_info in response_data
+        if file_info["remote_location"] == "s3" and file_info["id"] not in downloaded_file_ids
     ]
     return filtered_file_info
 
@@ -56,8 +56,8 @@ def download_file_from_pipedrive(file_id: int) -> bytes:
     query = {"api_token": API_TOKEN}
     request_url = BASE_URL + endpoint
 
+    logger.info(f"Downloading file id {file_id}")
     response = requests.get(request_url, params=query)
     response.raise_for_status()
     file_bytes = response.content
-    logger.info(f"Downloaded file id {file_id}")
     return file_bytes

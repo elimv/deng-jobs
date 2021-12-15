@@ -41,8 +41,7 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
     )
     bar = create_progress_bar(already_downloaded_files=downloaded_file_ids)
     for file_number, file_meta in enumerate(files_to_download):
-        pipedrive_file = PipedriveFile(file_meta, environment)
-        pipedrive_file.download_file_from_pipedrive()
+        pipedrive_file = PipedriveFile.create_from_file_info(file_meta, environment)
         if pipedrive_file.sha256_file_hash not in downloaded_file_hashes:
             pipedrive_file.load_file_to_sonder_s3()
         pipedrive_file.record_downloaded_file_to_db()

@@ -14,45 +14,24 @@ from python.neuraflash.utils import (
 
 
 class PipedriveFile:
-    def __init__(self, file_info: dict, environment: str):
+    def __init__(self, file_info: dict, file_bytes: bytes, environment: str):
+        sha256_file_hash = sha256(file_bytes).hexdigest()
         self.file_info = file_info
         self.file_id = file_info["id"]
-        self._file_bytes = None
-        self._sha256_file_hash = None
+        self.file_bytes = file_bytes
+        self.sha256_file_hash = sha256_file_hash
         self._db_file_record = None
-        self._s3_key = None
+        self.s3_key = f"{S3_KEY_PREFIX_BY_ENVIRONMENT[environment]}/files/{sha256_file_hash}"
         self.environment = environment
 
-    @property
-    def sha256_file_hash(self):
-        if not self._sha256_file_hash:
-            sha256_file_hash = sha256(self.file_bytes).hexdigest()
-            self._sha256_file_hash = sha256_file_hash
-        return self._sha256_file_hash
-
-    @property
-    def file_bytes(self):
-        if not self._file_bytes:
-            self.download_file_from_pipedrive()
-        return self._file_bytes
+    @classmethod
+    def create_from_file_info(cls, file_info: dict, environment: str) -> "PipedriveFile":
+        file_bytes = download_file_from_pipedrive(file_info["id"])
+        return cls(file_info, file_bytes, environment)
 
     def download_file_from_pipedrive(self) -> None:
-        try:
-            file_bytes = download_file_from_pipedrive(file_id=self.file_id)
-        except Exception as e:
-            logger.error(f"Error downloading file id {self.file_info['id']}: {e}")
-            raise e
-
-        self._file_bytes = file_bytes
-
-    @property
-    def s3_key(self):
-        if not self._s3_key:
-            s3_key = (
-                f"{S3_KEY_PREFIX_BY_ENVIRONMENT[self.environment]}/files/{self.sha256_file_hash}"
-            )
-        self._s3_key = s3_key
-        return self._s3_key
+        file_bytes = download_file_from_pipedrive(file_id=self.file_id)
+        return file_bytes
 
     @property
     def db_file_record(self):

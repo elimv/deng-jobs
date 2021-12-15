@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(%s)
     deal_id NUMBER(38, 0),
     person_id number(38, 0),
     name VARCHAR(1024),
-    file_name VARCHAR(1024),
     s3_bucket VARCHAR(64),
     s3_key VARCHAR(512),
     sha256_file_hash VARCHAR(64)
@@ -39,7 +38,6 @@ INSERT INTO IDENTIFIER(%(table)s)
     deal_id,
     person_id,
     name,
-    file_name,
     s3_bucket,
     s3_key,
     sha256_file_hash
@@ -49,7 +47,6 @@ SELECT
     %(deal_id)s,
     %(person_id)s,
     %(name)s,
-    %(file_name)s,
     %(s3_bucket)s,
     %(s3_key)s,
     %(file_hash)s
