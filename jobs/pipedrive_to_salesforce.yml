@@ -22,13 +22,16 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m tag:pipedrive --target {{ env.target }} --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: update_person_address_lookup_table
       command: '/bin/bash -c "python python/pipedrive/address_lookup.py update --environment {{ env.environment }}"'
-    - task_name: move_extract_to_s3
+    - task_name: upload_migration_data_csvs_to_s3
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{ env.data_ingestion_environment }} python/neuraflash/{{ env.data_ingestion_environment }}"'
+    - task_name: download_files_from_pipedrive
+      command: '/bin/bash -c "python -m python.neuraflash.extract_pipedrive_files move_files_to_s3 --environment {{ env.environment }}"'
   execution_order:
     - create_person_address_lookup_table >> pipedrive_extract >> update_person_address_lookup_table
-    - pipedrive_extract >> move_extract_to_s3
+    - pipedrive_extract >> download_files_from_pipedrive >> upload_migration_data_csvs_to_s3
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - PIPEDRIVE_TO_SALESFORCE_MIGRATION_GEOCODING_API_KEY
+    - PIPEDRIVE_API_TOKEN
