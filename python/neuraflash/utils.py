@@ -1,6 +1,5 @@
 import os
 from dengbase.sonder_snowflake import SonderSnowflake
-from snowflake.connector import DictCursor
 
 DATABASE_NAME_BY_ENVIRONMENT = {
     "production": "SALESFORCE_MIGRATION",
@@ -40,5 +39,5 @@ def get_sonder_snowflake_connection(role: str = "DATA", warehouse: str = "DATA")
         role=role,
     )
 
-    cursor = sonder_snowflake.ctx.cursor(DictCursor)
-    return sonder_snowflake, cursor
+    # cursor = sonder_snowflake.ctx.cursor(DictCursor)
+    return sonder_snowflake

@@ -58,10 +58,9 @@ class PipedriveFile:
             logger.warn("File with that hash already exists in S3")
 
     def record_downloaded_file_to_db(self):
-        sonder_snowflake, _ = get_sonder_snowflake_connection()
         file_table_name = resolve_full_table_name(
             environment=self.environment, table=FILE_TABLE_NAME
         )
         params = {"table": file_table_name, **self.db_file_record}
-        sonder_snowflake.execute(queries.INSERT_FILE_INFO_INTO_FILE_TABLE_SQL, params)
-        sonder_snowflake.close()
+        with get_sonder_snowflake_connection() as sonder_snowflake:
+            sonder_snowflake.execute(queries.INSERT_FILE_INFO_INTO_FILE_TABLE_SQL, params)

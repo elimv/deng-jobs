@@ -1,6 +1,7 @@
 import click
 import progressbar as pb
 from dengbase.logger import logger
+from snowflake.connector import DictCursor
 
 from python.neuraflash import queries
 from python.neuraflash.pipedrive_api import get_meta_of_s3_files_from_pipedrive
@@ -49,30 +50,27 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
 
 
 def create_file_table(file_table_name) -> None:
-    sonder_snowflake, _ = get_sonder_snowflake_connection()
-    sonder_snowflake.execute(queries.CREATE_FILE_TABLE_SQL, file_table_name)
-    sonder_snowflake.ctx.close()
+    with get_sonder_snowflake_connection() as sonder_snowflake:
+        sonder_snowflake.execute(queries.CREATE_FILE_TABLE_SQL, file_table_name)
 
 
 def get_downloaded_file_info(file_table_name) -> tuple:
-    sonder_snowflake, cursor = get_sonder_snowflake_connection()
-    downloaded_file_hashes = set()
-    downloaded_file_ids = set()
-    cursor.execute(queries.GET_LIST_OF_FILE_IDS_AND_HASHES_SQL, file_table_name)
-    query_results = cursor.fetchall()
+    with get_sonder_snowflake_connection() as sonder_snowflake:
+        cursor = sonder_snowflake.ctx.cursor(DictCursor)
+        downloaded_file_hashes = set()
+        downloaded_file_ids = set()
+        cursor.execute(queries.GET_LIST_OF_FILE_IDS_AND_HASHES_SQL, file_table_name)
+        query_results = cursor.fetchall()
     for row in query_results:
         downloaded_file_hashes.add(row["SHA256_FILE_HASH"])
         downloaded_file_ids.add(row["PIPEDRIVE_FILE_ID"])
-    cursor.close()
-    sonder_snowflake.ctx.close()
     return downloaded_file_hashes, downloaded_file_ids
 
 
 def get_s3_file_info_from_fivetran() -> list:
-    sonder_snowflake, cursor = get_sonder_snowflake_connection()
-    query_results = cursor.execute(queries.GET_S3_FILE_INFO_SQL).fetchall()
-    cursor.close()
-    sonder_snowflake.ctx.close()
+    with get_sonder_snowflake_connection() as sonder_snowflake:
+        cursor = sonder_snowflake.ctx.cursor(DictCursor)
+        query_results = cursor.execute(queries.GET_S3_FILE_INFO_SQL).fetchall()
     return query_results
 
 
