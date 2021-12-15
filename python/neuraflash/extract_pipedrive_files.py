@@ -67,7 +67,7 @@ def get_downloaded_file_info(file_table_name) -> tuple:
     return downloaded_file_hashes, downloaded_file_ids
 
 
-def get_s3_file_info_from_fivetran() -> list:
+def get_s3_file_info() -> list:
     with get_sonder_snowflake_connection() as sonder_snowflake:
         cursor = sonder_snowflake.ctx.cursor(DictCursor)
         query_results = cursor.execute(queries.GET_S3_FILE_INFO_SQL).fetchall()
@@ -76,7 +76,7 @@ def get_s3_file_info_from_fivetran() -> list:
 
 def create_progress_bar(already_downloaded_files: list) -> pb.bar.ProgressBar:
     already_downloaded_count = len(already_downloaded_files)
-    s3_file_info_from_fivetran = get_s3_file_info_from_fivetran()
+    s3_file_info_from_fivetran = get_s3_file_info()
     num_of_files_left_to_download = len(s3_file_info_from_fivetran) - already_downloaded_count
     widgets = [
         pb.AdaptiveETA(),

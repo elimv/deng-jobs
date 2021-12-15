@@ -1,12 +1,13 @@
 import os
 import requests
 from dengbase.logger import logger
+from typing import Generator
 
 API_TOKEN = os.environ["PIPEDRIVE_API_TOKEN"]
 BASE_URL = "https://sonder4.pipedrive.com/v1/"
 
 
-def get_meta_of_s3_files_from_pipedrive(start_from: int = 0, file_ids_to_skip: set = {}) -> list:
+def get_meta_of_s3_files_from_pipedrive(start_from: int, file_ids_to_skip: set) -> Generator:
 
     endpoint = "files"
     query = {"api_token": API_TOKEN, "include_deleted_files": 0, "sort": "id", "start": start_from}
@@ -38,7 +39,7 @@ def get_file_info_from_pipedrive(file_id: int) -> dict:
 
 
 def filter_non_s3_and_downloaded_file_info(
-    all_files_api_response: dict, downloaded_file_ids: set = {}
+    all_files_api_response: dict, downloaded_file_ids: set
 ) -> list:
     response_data = all_files_api_response["data"]
     if not response_data:
