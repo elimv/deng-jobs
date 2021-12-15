@@ -33,6 +33,7 @@ pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 deng-base = "^0.4.3"
 googlemaps = "^4.5.3"
+progressbar2 = "^3.55.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
