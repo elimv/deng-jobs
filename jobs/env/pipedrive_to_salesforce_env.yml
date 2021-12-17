@@ -19,6 +19,6 @@ production:
     data_ingestion_environment: prod
     target: pd_sf_migration
     target_schema_name: pipedrive
-    email_on_failure: True
-    page_on_failure: True
+    email_on_failure: False
+    page_on_failure: False
     environment: production
