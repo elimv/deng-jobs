@@ -22,3 +22,31 @@ models:
                 - Middle East
                 - Canada
                 - APAC
+      - name: renewal
+        description: Is the deal a renewal of an existing lease?
+        tests:
+          - accepted_values:
+              values:
+                - 'Yes'
+                - 'No'
+      - name: property_type
+        description: The unit type for the property. This is Hotel, Multifamily, etc
+        tests:
+          - accepted_values:
+              values:
+                - Hotel
+                - Multifamily
+                - Multifamily - Hotel License
+      - name: loi_signed
+        description: Has a Letter of Intent (LOI) been signed for the deal?
+        tests:
+          - accepted_values:
+              values:
+                - 'Yes'
+                - 'No'
+      - name: expected_close_date
+        description: The expected date of closing for the deal
+        tests:
+          - not_null
+      - name: bidding_competitor
+        description: One of more competitors to Sonder's bid for the deal
