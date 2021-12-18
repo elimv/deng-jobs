@@ -30,10 +30,9 @@ dag:
       command: '/bin/bash -c "(cd sql && dbt test -m tag:pipedrive --target {{ env.target }} --profiles-dir .dbt --exclude tag:exclude) || true"'
   execution_order:
     - create_person_address_lookup_table >> pipedrive_extract >> update_person_address_lookup_table
-    - pipedrive_extract >> download_files_from_pipedrive >> upload_migration_data_csvs_to_s3
-    - upload_migration_data_csvs_to_s3 >> test_pipedrive_extract
+    - download_files_from_pipedrive >> pipedrive_extract
     - update_person_address_lookup_table >> test_pipedrive_extract
-    - test_pipedrive_extract >> move_extract_to_s3
+    - test_pipedrive_extract >> upload_migration_data_csvs_to_s3
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
