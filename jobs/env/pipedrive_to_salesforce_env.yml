@@ -16,7 +16,7 @@ staging:
     environment: staging
 
 production:
-    data_ingestion_environment: prod
+    data_ingestion_environment: production
     target: pd_sf_migration
     target_schema_name: pipedrive
     email_on_failure: False
