@@ -28,7 +28,12 @@ select
     dh.CUSTOM_LINK_TO_UNDERWRITING as link_to_underwriting,
     dh.CUSTOM_LINK_TO_UNDERWRITING as loi_status,
     dh.probability,
-    dh.custom_renewal_ as renewal,
+    CASE
+      WHEN dh.custom_renewal_ = 'yes' THEN 'Renewal'
+      WHEN CONTAINS(LOWER(dh.title), 'expansion') THEN 'Existing Business'
+      WHEN CONTAINS(LOWER(dh.title), 'renegotiation') THEN 'Renegotiation'
+      ELSE 'New Business'
+    END AS type,
     dh.CUSTOM_UNDERWRITING_ASANA_LINK as legacy_underwriting_link,
     dh.CUSTOM_DEAL_DEAD_BEFORE_GO_LIVE_ as dead_before_go_live,
     dh.CUSTOM_DRIVE_FOLDER_LINK as drive_folder_link,
@@ -57,7 +62,7 @@ select
     dh.lost_reason,
     dh.lost_time,
     dh.close_time,
-    dh.stage_change_time,        
+    dh.stage_change_time,
     concat(dh.CUSTOM_HOUSE_NUMBER, ' ', CUSTOM_STREET_ROAD_NAME) as street,
     dh.CUSTOM_CITY_TOWN_VILLAGE_LOCALITY,
     dh.CUSTOM_STATE_COUNTY,
