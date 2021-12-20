@@ -34,10 +34,9 @@ select
       WHEN CONTAINS(LOWER(dh.title), 'renegotiation') THEN 'Renegotiation'
       ELSE 'New Business'
     END AS type,
-    dh.CUSTOM_UNDERWRITING_ASANA_LINK as legacy_underwriting_link,
+    dh.CUSTOM_LEGACY_LINK_TO_UNDERWRITING_ as legacy_underwriting_link,
     dh.CUSTOM_DEAL_DEAD_BEFORE_GO_LIVE_ as dead_before_go_live,
     dh.CUSTOM_DRIVE_FOLDER_LINK as drive_folder_link,
-    dh.CUSTOM_INVESTMENT_PROPERTY as investment_property,
     dh.CUSTOM_LEAD_SOURCE_LINK as lead_source_link,
     dh.CUSTOM_DEBT_REVIEW_COMPLETE as is_debt_review_complete,
     dh.WON_TIME,
