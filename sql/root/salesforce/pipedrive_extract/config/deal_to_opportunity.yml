@@ -31,6 +31,7 @@ models:
                 - New Business
                 - Renegotiation
                 - Renewal
+          - not_null
       - name: property_type
         description: The unit type for the property. This is Hotel, Multifamily, etc
         tests:
