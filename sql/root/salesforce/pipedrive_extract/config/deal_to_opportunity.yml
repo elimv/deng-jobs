@@ -22,13 +22,15 @@ models:
                 - Middle East
                 - Canada
                 - APAC
-      - name: renewal
-        description: Is the deal a renewal of an existing lease?
+      - name: type
+        description: The type of opportunity being described
         tests:
           - accepted_values:
               values:
-                - 'Yes'
-                - 'No'
+                - Existing Business
+                - New Business
+                - Renegotiation
+                - Renewal
       - name: property_type
         description: The unit type for the property. This is Hotel, Multifamily, etc
         tests:
