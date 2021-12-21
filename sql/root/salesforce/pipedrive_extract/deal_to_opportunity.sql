@@ -29,7 +29,7 @@ select
     st.name as deal_stage,
     dh.title as deal_title,
     dh.custom_city as deal_city,
-    cleaned_bidding_competitors.comma_separated_bidding_competitors as bidding_competitor,
+    IFNULL(cleaned_bidding_competitors.comma_separated_bidding_competitors, 'None') AS bidding_competitor,
     dh.EXPECTED_CLOSE_DATE,
     dh.user_id as owner_id,
     dh.value as deal_value,
