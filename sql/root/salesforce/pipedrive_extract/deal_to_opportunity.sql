@@ -5,14 +5,31 @@
     )
 }}
 
-
+with split_bidding_competitors AS (
+  SELECT DISTINCT dh.id
+  , CASE
+      WHEN LOWER(split_bidding_competitor.value) = 'null'
+        THEN 'None'
+      ELSE split_bidding_competitor.value
+    END as bidding_competitor
+  FROM prod_repl.pipedrive.deal_history AS dh, LATERAL SPLIT_TO_TABLE(dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_, ',') AS split_bidding_competitor
+  WHERE dh.deleted = false
+    AND dh._fivetran_active = true
+    AND dh.pipeline_id = 1
+)
+, cleaned_bidding_competitors AS (
+  SELECT id
+      , ARRAY_TO_STRING(ARRAY_AGG(bidding_competitor), ',') AS comma_separated_bidding_competitors
+  FROM split_bidding_competitors
+  GROUP BY id
+)
 select
     dh.id as deal_id,
     dh.org_id,
     st.name as deal_stage,
     dh.title as deal_title,
     dh.custom_city as deal_city,
-    dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_ as bidding_competitor,
+    cleaned_bidding_competitors.comma_separated_bidding_competitors as bidding_competitor,
     dh.EXPECTED_CLOSE_DATE,
     dh.user_id as owner_id,
     dh.value as deal_value,
@@ -68,6 +85,8 @@ select
     dh.CUSTOM_COUNTRY,
     dh.CUSTOM_ZIP_POSTAL_CODE
 from {{source('pipedrive', 'deal_history')}} as dh
+LEFT JOIN cleaned_bidding_competitors
+  ON dh.id = cleaned_bidding_competitors.id
 join {{source('pipedrive', 'stage')}} as st
      on st.id = dh.stage_id
 WHERE dh.deleted = false
