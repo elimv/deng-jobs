@@ -6,20 +6,24 @@
 }}
 
 with split_bidding_competitors AS (
-  SELECT DISTINCT dh.id
+  SELECT dh.id
   , CASE
       WHEN LOWER(split_bidding_competitor.value) = 'null'
         THEN 'None'
       ELSE split_bidding_competitor.value
     END as bidding_competitor
-  FROM prod_repl.pipedrive.deal_history AS dh, LATERAL SPLIT_TO_TABLE(dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_, ',') AS split_bidding_competitor
+  FROM prod_repl.pipedrive.deal_history AS dh
+      , LATERAL SPLIT_TO_TABLE(dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_, ',') AS split_bidding_competitor
   WHERE dh.deleted = false
     AND dh._fivetran_active = true
     AND dh.pipeline_id = 1
 )
 , cleaned_bidding_competitors AS (
   SELECT id
-      , ARRAY_TO_STRING(ARRAY_AGG(bidding_competitor), ',') AS comma_separated_bidding_competitors
+      , ARRAY_TO_STRING(
+          ARRAY_AGG(DISTINCT bidding_competitor) WITHIN GROUP (ORDER BY bidding_competitor ASC)
+          , ','
+        ) AS comma_separated_bidding_competitors
   FROM split_bidding_competitors
   GROUP BY id
 )
