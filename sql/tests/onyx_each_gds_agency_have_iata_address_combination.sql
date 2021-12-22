@@ -17,7 +17,7 @@ with gds_inquiries AS
     , CHANNEL_BOOKING_DETAILS:travel_agency.Country AS agency_country
     , CHANNEL_BOOKING_DETAILS:travel_agency.Postcode AS agency_postal_code
     , CHANNEL_BOOKING_DETAILS:travel_agency.Phone AS agency_phone
- FROM prod_repl.flatbook_public.ota_reservations AS ota
+ FROM {{ source('flatbook_public', 'ota_reservations') }} AS ota
   , LATERAL FLATTEN( input => channel_booking_Details:nightly_rates)
   WHERE LOWER(channel_booking_details:channel) = 'hotelnet'
   -- For BAR we have agency ID (00534184) hard coded in the PR model and we know the address
@@ -31,7 +31,7 @@ with gds_inquiries AS
 SELECT DISTINCT ota.inquiry_id
   , value:Reference::string AS agency_id
   , TRIM(SPLIT_PART(value:Description::string,'-',1),' ') AS external_id
-  FROM prod_repl.flatbook_public.ota_reservations AS ota
+  FROM {{ source('flatbook_public', 'ota_reservations') }} AS ota
   , LATERAL FLATTEN( input => channel_booking_Details:external_references)
   WHERE value:Type::string = 'IATA'
     -- This is test agency and added filter to avoid address failure due to test agency address issue
@@ -48,6 +48,7 @@ SELECT DISTINCT ota.inquiry_id
     , CASE WHEN f.state_derived = 'booked' THEN f.state_derived
                  WHEN f.cancelled_date IS NOT NULL THEN 'cancelled'
        ELSE f.state_derived END AS inquiry_state_derived
+       -- these details are added in case we want to analyze address coming from Hotelnet
     , iata.agency_id
     , gds.external_id
     , gds.agency_name
@@ -57,8 +58,8 @@ SELECT DISTINCT ota.inquiry_id
     , gds.agency_country
     , gds.agency_postal_code
     , gds.agency_phone
-  FROM prod_repl.core_data_models.fact_inquiry_adjustment AS fa
-  JOIN prod_repl.core_data_models.fact_inquiry AS f ON fa.inquiry_id = f.inquiry_id
+  FROM {{ source('core_data_models', 'fact_inquiry_adjustment') }} AS fa
+  JOIN {{ source('core_data_models', 'fact_inquiry') }} AS f ON fa.inquiry_id = f.inquiry_id
   JOIN gds_inquiries AS gds ON gds.inquiry_id = fa.parent_inquiry_id
   JOIN agency_iata AS iata ON iata.inquiry_id = fa.parent_inquiry_id
   --  In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
@@ -68,6 +69,6 @@ SELECT DISTINCT ota.inquiry_id
  )
 
 SELECT distinct i.agency_id FROM inquiry_details AS i
-WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM {{ source('utils', 'gds_agency_address_for_onyx')}})
+WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM {{ source('utils', 'gds_agency_address_for_onyx') }})
 
 
