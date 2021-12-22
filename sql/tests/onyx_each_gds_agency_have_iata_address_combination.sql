@@ -68,6 +68,6 @@ SELECT DISTINCT ota.inquiry_id
  )
 
 SELECT distinct i.agency_id FROM inquiry_details AS i
-WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM prod_repl_dev.utils.gds_agency_address_for_onyx)
+WHERE  i.agency_id NOT IN ( SELECT distinct LPAD(agency_id,8,0)::string FROM {{ source('utils', 'gds_agency_address_for_onyx')}})
 
 

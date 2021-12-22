@@ -22,5 +22,5 @@ SELECT DISTINCT 'PA' AS record_type
     , TO_DATE('{{ var("run_date") }}', 'YYYYMMDD') AS snapshot_date
       FROM
     {{ source('onyx_snapshots', 'pr_payment_record_snapshots')}} AS pr
-    LEFT JOIN prod_repl_dev.utils.onyx_agency_address AS pa ON pr.agency_id = LPAD(pa.agency_id,8,0)::string
+    LEFT JOIN {{ source('utils', 'gds_agency_address_for_onyx')}} AS pa ON pr.agency_id = LPAD(pa.agency_id,8,0)::string
     WHERE pr.snapshot_date = TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
