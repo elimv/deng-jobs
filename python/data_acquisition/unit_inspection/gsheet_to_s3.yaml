@@ -1,0 +1,18 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Unit_inspection:
+    source:
+      spreadsheet_document: 14JQay197t4LeM07dclLlwbEh-OX4SvxauXVghUAVgjE
+      worksheet_tab: 'Form Responses 1'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Unit_inspection
+      archive: gsheet/archive/Unit_inspection
+      suffix: csv
+      
