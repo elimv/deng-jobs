@@ -1,0 +1,35 @@
+
+dag:
+  dag_args:
+    dag_name: onyx_check_for_agency_address
+    scheduler_interval: '0 16 28 * 4'
+    description: "check for agency addresses in OTA reservation and compare with agencies in static table"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    catchup: false
+  default_args:
+    owner: Data Engineering
+    retries: 1
+  tasks:
+    - task_name: load_seed_table
+      command: >
+        /bin/bash -c "cd sql && dbt seed --select gds_agency_address_for_onyx --target {{ env.target }}
+        --vars '{ schema_name: {{ env.utils_schema_name }} }'
+        --profiles-dir .dbt --exclude tag:exclude"
+    - task_name: run_dbt_test_for_agency_address_comparison
+      command: >
+        /bin/bash -c "cd sql && dbt test -m onyx_each_gds_agency_have_iata_address_combination --target {{ env.target }}
+        --profiles-dir .dbt --exclude tag:exclude"
+  execution_order:
+    - load_seed_table >> run_dbt_test_for_agency_address_comparison
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
+    - SLACK_SECRET_NAME: {{ env.slack_secret_name }}
+    - SLACK_CHANNEL_NAME: {{ env.slack_channel_name }}
+alerts:
+  priority_level: P3
+  pagerduty_conn_id: pagerduty_default
