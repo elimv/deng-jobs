@@ -18,6 +18,7 @@ dag:
     - task_name: run_dbt_test_for_agency_address_comparison
       command: >
         /bin/bash -c "cd sql && dbt test -m onyx_each_gds_agency_have_iata_address_combination --target {{ env.target }}
+        --vars '{ db_name: {{ env.target }} }'
         --profiles-dir .dbt --exclude tag:exclude"
   execution_order:
     - load_seed_table >> run_dbt_test_for_agency_address_comparison
