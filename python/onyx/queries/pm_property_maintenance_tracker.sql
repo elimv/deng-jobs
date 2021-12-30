@@ -84,7 +84,7 @@ USING
     and equal_null(t.exception_end_date,s.exception_end_date)
     and equal_null(t.vat_invoice_flag,s.vat_invoice_flag)
     and equal_null(t.funding_flag,s.funding_flag)
-    and equal_null(t.life_status,s.life_status)\
+    and equal_null(t.life_status,s.life_status)
     and equal_null(t.dw_action_code,s.dw_action_code)
   )
  THEN UPDATE
