@@ -30,4 +30,5 @@ SELECT
   vat_invoice_flag,
   funding_flag
 FROM {{ dwh_db }}.ONYX_AUDIT.TRACKER_PM_PROPERTY_MAINTENANCE
-WHERE dw_action_code <> 'D' --this removes records where action_code = 'D' and were transmitted previously
+--this removes records where action_code = 'D' and were transmitted previously
+WHERE dw_action_code <> 'D'
