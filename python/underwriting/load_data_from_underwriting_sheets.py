@@ -10,7 +10,7 @@ from dengbase.datadog_hook import DatadogHook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
-from typing import Dict, Iterable, Type
+from typing import Any, Dict, Iterable, Type
 
 from python.iadb import utils
 from python.underwriting import queries as underwriting_queries
@@ -20,6 +20,7 @@ from python.underwriting.google_sheets import (
     CellContainsAnError,
     CouldNotAccessSheetError,
     GoogleSheets,
+    get_spreadsheet_id_from_url,
 )
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.registry import (
@@ -80,7 +81,11 @@ def main(underwriting_data_type_name: str):
                 f"Could not load deal data to Snowflake ({deal}). "
                 f"Error message: {error_message}"
             )
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message,
+                underwriting_data_type,
+                deal_info={"link_to_underwriting": deal.url, "deal_id": deal.deal_id},
+            )
 
 
 def get_table_schema(table_name: str) -> Dict[str, str]:
@@ -140,7 +145,9 @@ def get_underwriting_deals_from_snowflake(
                 f"contains a cell with an error: {exc}"
             )
 
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
 
             time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
         except UnderwritingSheetIsMissingTab as exc:
@@ -148,7 +155,9 @@ def get_underwriting_deals_from_snowflake(
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"doesn't have a tab named {exc.tab_name}"
             )
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
 
             time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
         except CouldNotAccessSheetError as exc:
@@ -156,7 +165,9 @@ def get_underwriting_deals_from_snowflake(
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"could not be read: {exc}"
             )
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
 
             time.sleep(2)  # To avoid being throttled by the Google API (max rate 60 reqs / 60 s)
         except DataCellCleaningError as exc:
@@ -165,22 +176,27 @@ def get_underwriting_deals_from_snowflake(
                 f"contains an invalid value in field '{exc.field}': {exc.value} "
                 f"(type={type(exc.value)})"
             )
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
         except googleapiclient.errors.HttpError as exc:
             message = f"Could not access google API: {str(exc)}"
-            _handle_underwriting_extraction_error(message, underwriting_data_type)
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
         else:
             yield deal
 
 
 @lru_cache()
 def get_session_id() -> str:
-    return f"session-{str(uuid.uuid4())}"
+    return str(uuid.uuid4())
 
 
 def _handle_underwriting_extraction_error(
-    message: str, underwriting_data_type: Type[BaseUnderwritingData]
+    message: str, underwriting_data_type: Type[BaseUnderwritingData], deal_info: Dict[str, Any]
 ):
+    spreadsheet_id = get_spreadsheet_id_from_url(deal_info["link_to_underwriting"])
     datadog_hook = DatadogHook(
         api_key=os.environ["DATA_ENG_DATADOG_API_KEY"],
         app_key=os.environ["DATA_ENG_DATADOG_APP_KEY"],
@@ -188,7 +204,14 @@ def _handle_underwriting_extraction_error(
     datadog_hook.send_event(
         title="Error extracting Underwriting Data",
         description=message,
-        tags=["data-eng", "underwriting", underwriting_data_type.__name__, get_session_id()],
+        tags=[
+            "team:data-eng",
+            "domain:underwriting",
+            f"exported-data:{underwriting_data_type.__name__}",
+            f"session:{get_session_id()}",
+            f"spreadsheet-id:{spreadsheet_id}",
+            f"deal-id:{deal_info['deal_id']}",
+        ],
     )
     logger.warning(message)
 
