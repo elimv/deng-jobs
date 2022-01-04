@@ -44,18 +44,25 @@ underwriting_data_type_names = get_all_underwriting_data_type_names()
     ),
 )
 def main(underwriting_data_type_name: str):
+    underwriting_data_type = get_underwriting_data_type_by_name(underwriting_data_type_name)
+
+    current_timestamp_ms = int(time.time()) * 1000
+    tomorrow_timestamp_ms = int(time.time()) * 1000 + 24 * 60 * 60 * 1000
+
     logger.info(f"Session ID: {get_session_id()}")
     logger.info(
         f"Datadog events: "
-        f"https://app.datadoghq.com/event/stream?query=tags%3A{get_session_id()}%2Cunderwriting"
+        f"https://app.datadoghq.com/event/stream?query=tags%3Asession%3A{get_session_id()}"
+        f"%2Cdomain%3Aunderwriting"
+        f"%2Cexported-data%3A{underwriting_data_type.__name__.lower()}"
+        f"&from_ts={current_timestamp_ms}"
+        f"&to_ts={tomorrow_timestamp_ms}"
     )
 
     sonder_snowflake = utils.get_sonder_snowflake_connection()
     google_sheets_reader = GoogleSheets(
         service_account_env_var_name="UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT"
     )
-
-    underwriting_data_type = get_underwriting_data_type_by_name(underwriting_data_type_name)
 
     table_name = underwriting_data_type.snowflake_table_name
     table_schema = get_table_schema(table_name)
@@ -207,7 +214,7 @@ def _handle_underwriting_extraction_error(
         tags=[
             "team:data-eng",
             "domain:underwriting",
-            f"exported-data:{underwriting_data_type.__name__}",
+            f"exported-data:{underwriting_data_type.__name__.lower()}",
             f"session:{get_session_id()}",
             f"spreadsheet-id:{spreadsheet_id}",
             f"deal-id:{deal_info['deal_id']}",
