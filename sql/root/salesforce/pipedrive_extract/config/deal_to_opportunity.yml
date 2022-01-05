@@ -53,3 +53,5 @@ models:
           - not_null
       - name: bidding_competitor
         description: One of more competitors to Sonder's bid for the deal
+        tests:
+          - not_null
