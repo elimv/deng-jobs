@@ -7,16 +7,15 @@
 
 with split_bidding_competitors AS (
   SELECT dh.id
-  , CASE
-      WHEN LOWER(split_bidding_competitor.value) = 'null'
-        THEN 'None'
-      ELSE split_bidding_competitor.value
-    END as bidding_competitor
-  FROM prod_repl.pipedrive.deal_history AS dh
-      , LATERAL SPLIT_TO_TABLE(dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_, ',') AS split_bidding_competitor
-  WHERE dh.deleted = false
-    AND dh._fivetran_active = true
-    AND dh.pipeline_id = 1
+      , dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_
+      , split_bidding_competitor.*
+      , split_bidding_competitor.value as bidding_competitor
+    FROM {{ source('pipedrive', 'deal_history') }} as dh
+        , LATERAL SPLIT_TO_TABLE(dh.CUSTOM_BIDDING_COMPETITOR_SELECT_NONE_INSTEAD_OF_LEAVING_BLANK_, ',') AS split_bidding_competitor
+    WHERE dh.deleted = false
+      AND dh._fivetran_active = true
+      AND dh.pipeline_id = 1
+      AND LOWER(IFNULL(split_bidding_competitor.value, 'none')) NOT IN ('null', 'none')
 )
 , cleaned_bidding_competitors AS (
   SELECT id
