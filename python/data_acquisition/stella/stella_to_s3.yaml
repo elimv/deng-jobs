@@ -9,8 +9,9 @@ data_items:
   response:
     source:
       url: https://api.stellaconnect.net/v2/data
-      params:
-        after: [0]
+# Uncomment params for debugging
+#      params:
+#        after: [0]
     target:
         bucket: sonder-datalake-prod
         prefix: stella/working/response
@@ -18,12 +19,9 @@ data_items:
   qa:
     source:
       url: https://api.stellaconnect.net/v2/qa
-#      query:
-#        max_sequence_id:
-#          query_string: "select max (sequence_id) as result from dwh{{env}}.stella.qa"
-#          default: 0
-      params:
-        after: [0]
+# Uncomment params for debugging
+#      params:
+#        after: [0]
     target:
         bucket: sonder-datalake-prod
         prefix: stella/working/qa

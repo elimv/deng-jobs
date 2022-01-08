@@ -2,7 +2,7 @@ source:
   name: s3
 target:
   name: snowflake
-skip: true
+skip: false
 type: ingestion
 data_items:
   response:
@@ -13,6 +13,7 @@ data_items:
       suffix: json
     target:
       schema: dwh.stella
+      schema_file: schema/response.json
       format: json
       table_name: response
       format_options:
@@ -25,6 +26,7 @@ data_items:
       suffix: json
     target:
       schema: dwh.stella
+      schema_file: schema/qa.json
       format: json
       table_name: qa
       format_options:

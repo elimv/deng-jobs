@@ -1,175 +1,95 @@
 {
     "mapping": {
-        "count": {
-            "name": "data_count",
-            "type": "int"
+        "sequence_id": {
+            "column_name": "sequence_id",
+            "type": "number"
         },
-        "responses->request_id": {
-            "name": "request_id",
+        "uuid": {
+            "column_name": "request_id",
             "type": "string"
         },
-        "responses->additional_question_id": {
-            "name": "additional_question_id",
-            "type": "int"
-        },
-        "responses->additional_question_response_multiple_choice": {
-            "name": "additional_question_response_multiple_choice",
+        "team_leader:full_name": {
+            "column_name": "team_leader",
             "type": "string"
         },
-        "responses->additional_question_response_scalar": {
-            "name": "additional_question_response_scalar",
-            "type": "int"
+        "request_created_at": {
+            "column_name": "request_created_at",
+            "type": "datetime"
         },
-        "responses->additional_question_text": {
-            "name": "additional_question_text",
+        "request_delivery_status" : {
+            "column_name": "request_delivery_status",
             "type": "string"
         },
-        "responses->areas_for_improvement": {
-            "name": "areas_for_improvement",
-            "type": "variant"
-        },
-        "responses->areas_of_excellence_selected": {
-            "name": "areas_of_excellence_selected",
-            "type": "variant"
-        },
-        "responses->brand": {
-            "name": "brand",
+        "request_sent_at": {
+            "column_name": "request_sent_at",
             "type": "string"
         },
-        "responses->channel": {
-            "name": "channel",
+        "response_received_at": {
+            "column_name": "response_received_at",
+            "type": "datetime"
+        },
+        "answers:agent_star_rating:dif_selected_options_list->integer_value": {
+            "column_name": "star_rating",
+            "type": "number"
+        },
+        "answers:scalar:question_text": {
+            "column_name": "additional_question_text",
             "type": "string"
         },
-        "responses->comments": {
-            "name": "comments",
+        "answers:scalar:dif_selected_options_list->integer_value": {
+            "column_name": "additional_question_response",
+            "type": "number"
+        },
+        "answers:agent_star_rating:comment": {
+            "column_name": "comments",
             "type": "string"
         },
-        "responses->country": {
-            "name": "country",
+        "ext_interaction_id": {
+            "column_name": "ext_interaction_id",
             "type": "string"
         },
-        "responses->ext_interaction_id": {
-            "name": "ext_interaction_id",
+        "external_url": {
+            "column_name": "external_url",
             "type": "string"
         },
-        "responses->external_url": {
-            "name": "external_url",
+        "channel": {
+            "column_name": "channel",
             "type": "string"
         },
-        "responses->request_delivery_status": {
-            "name": "request_delivery_status",
+        "tags->" : {
+            "column_name": "tags",
             "type": "string"
         },
-        "responses->request_sent_at": {
-            "name": "request_sent_at",
+        "customer:full_name": {
+            "column_name": "customer_name",
             "type": "string"
         },
-        "responses->requested_via": {
-            "name": "requested_via",
+        "customer:email":{
+            "column_name": "request_sent_to",
             "type": "string"
         },
-        "responses->response_received_at": {
-            "name": "response_received_at",
+        "employee:first_name": {
+            "column_name": "employee_first_name",
             "type": "string"
         },
-        "responses->reward_name": {
-            "name": "reward_name",
+        "employee:last_name": {
+            "column_name": "employee_last_name",
             "type": "string"
         },
-        "responses->star_rating": {
-            "name": "star_rating",
-            "type": "int"
-        },
-        "responses->tags": {
-            "name": "tags",
-            "type": "variant"
-        },
-        "responses->team_leader": {
-            "name": "team_leader",
+        "employee:email": {
+            "column_name": "employee_email",
             "type": "string"
         },
-        "responses->team_leader_employee_custom_id": {
-            "name": "",
+        "employee:custom_id": {
+            "column_name": "employee_custom_id",
             "type": "string"
         },
-        "responses->language": {
-            "name": "language",
+        "custom_properties:city": {
+            "column_name": "custom_property_city",
             "type": "string"
         },
-        "responses->additional_question_eligible": {
-            "name": "additional_question_eligible",
-            "type": "boolean"
-        },
-        "responses->custom_link_eligible": {
-            "name": "custom_link_eligible",
-            "type": "boolean"
-        },
-        "responses->custom_link_initiated": {
-            "name": "custom_link_initiated",
-            "type": "boolean"
-        },
-        "responses->facebook_follow_eligible": {
-            "name": "facebook_follow_eligible",
-            "type": "boolean"
-        },
-        "responses->facebook_follow_initiated": {
-            "name": "facebook_follow_initiated",
-            "type": "boolean"
-        },
-        "responses->facebook_share_eligible": {
-            "name": "facebook_share_eligible",
-            "type": "boolean"
-        },
-        "responses->facebook_share_initiated": {
-            "name": "facebook_share_initiated",
-            "type": "boolean"
-        },
-        "responses->reward_eligible": {
-            "name": "reward_eligible",
-            "type": "boolean"
-        },
-        "responses->twitter_follow_eligible": {
-            "name": "twitter_follow_eligible",
-            "type": "boolean"
-        },
-        "responses->twitter_follow_initiated": {
-            "name": "twitter_follow_initiated",
-            "type": "boolean"
-        },
-        "responses->twitter_share_eligible": {
-            "name": "twitter_share_eligible",
-            "type": "boolean"
-        },
-        "responses->twitter_share_initiated": {
-            "name": "twitter_share_initiated",
-            "type": "boolean"
-        },
-        "responses->employee_email_address": {
-            "name": "employee_email_address",
-            "type": "string"
-        },
-        "responses->employee_first_name": {
-            "name": "employee_first_name",
-            "type": "string"
-        },
-        "responses->employee_last_name": {
-            "name": "employee_last_name",
-            "type": "string"
-        },
-        "responses->employee_custom_id": {
-            "name": "employee_custom_id",
-            "type": "string"
-        },
-        "responses->customer_email_address": {
-            "name": "customer_email_address",
-            "type": "string"
-        },
-        "responses->customer_full_name": {
-            "name": "customer_full_name",
-            "type": "string"
-        },
-        "responses->customer_custom_id": {
-            "name": "customer_custom_id",
+        "custom_properties:internal_ref": {
+            "column_name": "custom_property_internal_ref",
             "type": "string"
         }
     },
