@@ -46,7 +46,10 @@ select
     dh.CUSTOM_BRAND_REVIEW_LINK as brand_review_link,
     dh.CUSTOM_LEASE_COMMENCEMENT_DATE as lease_commencement_date,
     dh.CUSTOM_LINK_TO_UNDERWRITING as link_to_underwriting,
-    dh.CUSTOM_LINK_TO_UNDERWRITING as loi_status,
+    CASE
+      WHEN dh.custom_loi_status = 'LOI Signed' OR st.name = 'Lease Negotiation' THEN 'Yes'
+      ELSE 'No'
+    END as loi_signed,
     dh.probability,
     CASE
       WHEN dh.custom_renewal_ = 'yes' THEN 'Renewal'
