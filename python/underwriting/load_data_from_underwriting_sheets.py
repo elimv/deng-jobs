@@ -47,7 +47,7 @@ def main(underwriting_data_type_name: str):
     underwriting_data_type = get_underwriting_data_type_by_name(underwriting_data_type_name)
 
     current_timestamp_ms = int(time.time()) * 1000
-    tomorrow_timestamp_ms = int(time.time()) * 1000 + 24 * 60 * 60 * 1000
+    tomorrow_timestamp_ms = current_timestamp_ms + 24 * 60 * 60 * 1000
 
     logger.info(f"Session ID: {get_session_id()}")
     logger.info(
