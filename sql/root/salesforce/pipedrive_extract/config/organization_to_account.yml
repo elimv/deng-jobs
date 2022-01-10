@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: organization_to_account
+    description: >-
+      Extraction of Pipedrive Organization objects and transforming them to be loaded into Salesforce
+      as Account objects.
+
+
+    columns:
+      - name: lender_loan_types
+        tests:
+          - accepted_values:
+              values:
+                - Construction
+                - Bridge
+                - Permanent
+      - name: lender_type
+        tests:
+          - accepted_values:
+              values:
+                - Agency
+                - Bank
+                - CMBS
+                - Developer
+                - Life Company
+                - Private Debt Fund
