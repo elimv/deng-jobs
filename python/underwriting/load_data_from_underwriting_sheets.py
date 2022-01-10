@@ -20,6 +20,7 @@ from python.underwriting.google_sheets import (
     CellContainsAnError,
     CouldNotAccessSheetError,
     GoogleSheets,
+    GoogleSheetsError,
     get_spreadsheet_id_from_url,
 )
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
@@ -203,7 +204,10 @@ def get_session_id() -> str:
 def _handle_underwriting_extraction_error(
     message: str, underwriting_data_type: Type[BaseUnderwritingData], deal_info: Dict[str, Any]
 ):
-    spreadsheet_id = get_spreadsheet_id_from_url(deal_info["link_to_underwriting"])
+    try:
+        spreadsheet_id = get_spreadsheet_id_from_url(deal_info["link_to_underwriting"])
+    except GoogleSheetsError:
+        spreadsheet_id = "error-parsing-spreadsheet-url"
     datadog_hook = DatadogHook(
         api_key=os.environ["DATA_ENG_DATADOG_API_KEY"],
         app_key=os.environ["DATA_ENG_DATADOG_APP_KEY"],
