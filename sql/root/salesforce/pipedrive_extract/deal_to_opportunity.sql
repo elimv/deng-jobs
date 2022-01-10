@@ -78,7 +78,7 @@ select
       else CUSTOM_PRIMARY_LENDER::int
     end as primary_lender_org_id,
     dh.CUSTOM_ZONING_CODE as zoning_code,
-    dh.CUSTOM_REGION as deal_region,
+    dh.CUSTOM_DEAL_REGION as deal_region,
     dh.CUSTOM_LATITUDE_DO_NOT_EDIT_ as deal_latitude,
     dh.CUSTOM_LONGITUDE_DO_NOT_EDIT_ as deal_longitude,
     dh.lost_reason,
