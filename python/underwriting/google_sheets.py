@@ -7,6 +7,7 @@ import json
 import os
 import pandas as pd
 import pygsheets
+import re
 from dengbase.logger import logger
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -100,7 +101,7 @@ class GoogleSheets:
         self.drive = build("drive", "v3", credentials=self._credentials, cache_discovery=False)
 
     def get_last_updated_datetime(self, spreadsheet_url: str):
-        sheet_id = _get_spreadsheet_id_from_url(spreadsheet_url)
+        sheet_id = get_spreadsheet_id_from_url(spreadsheet_url)
         last_updated_datetime = self.get_updated_datetime(sheet_id)
         last_updated_datetime.astimezone(datetime.timezone.utc)
         last_updated_datetime_utc = last_updated_datetime.replace(tzinfo=None)
@@ -201,10 +202,20 @@ def _get_cell_value(cell: Cell, use_hyperlink_urls: bool):
     return value
 
 
-def _get_spreadsheet_id_from_url(spreadsheet_url: str):
+def get_spreadsheet_id_from_url(spreadsheet_url: str) -> str:
     parsed = urlparse(spreadsheet_url)
-    path_parts = parsed.path.split("/")
-    return path_parts[3]
+    if parsed.hostname != "docs.google.com":
+        raise GoogleSheetsError(
+            f"Spreadsheet URL domain ({parsed.hostname}) should be 'docs.google.com'"
+        )
+
+    match = re.fullmatch(r"/spreadsheets/d/(?P<spreadsheet_id>[^/]+)(/.*)?", parsed.path)
+
+    if match is None:
+        raise GoogleSheetsError(
+            f"Spreadsheet URL ({spreadsheet_url}) does not match expected pattern!"
+        )
+    return match.group("spreadsheet_id")
 
 
 def serial_number_format_to_datetime(day_offset: float) -> datetime.datetime:
