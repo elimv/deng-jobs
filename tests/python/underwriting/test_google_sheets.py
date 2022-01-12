@@ -38,3 +38,29 @@ def test_cell_raises_CellContainsAnError_when_it_contains_an_error_without_a_mes
 
     with pytest.raises(CellContainsAnError, match=re.escape("Cell contains REF error: None")):
         cell.raise_for_error()
+
+
+def test_get_spreadsheet_id_from_url_returns_id_when_url_is_correctly_formatted():
+    spreadsheet_id = "this-is-the-spreadsheet-id"
+    correctly_formatted_spreadsheet_url = (
+        f"https://docs.google.com/spreadsheets/d/{spreadsheet_id}/edit#gid=0"
+    )
+
+    extracted_spreadsheet_id = google_sheets.get_spreadsheet_id_from_url(
+        correctly_formatted_spreadsheet_url
+    )
+    assert extracted_spreadsheet_id == spreadsheet_id
+
+
+@pytest.mark.parametrize(
+    "bad_spreadsheet_url",
+    [
+        "https://other.com/this/is/an/incorrect/url.html",
+        "https://docs.google.com/this/is/not/a/spreadsheet",
+    ],
+)
+def test_get_spreadsheet_id_from_url_raises_exception_when_url_does_not_match_format(
+    bad_spreadsheet_url,
+):
+    with pytest.raises(google_sheets.GoogleSheetsError):
+        google_sheets.get_spreadsheet_id_from_url(bad_spreadsheet_url)
