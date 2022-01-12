@@ -7,7 +7,7 @@ skip: false
 data_items:
   building:
     source:
-      bucket: costar-staging
+      bucket: costar-production
       prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_BUILDING..CSV
       archive: costar/archive/building/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_BUILDING.CSV
       suffix: csv
@@ -17,7 +17,7 @@ data_items:
       suffix: csv
   lease:
     source:
-      bucket: costar-staging
+      bucket: costar-production
       prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_LEASE..CSV
       archive: costar/archive/lease/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_LEASE.CSV
       suffix: csv
@@ -27,7 +27,7 @@ data_items:
       suffix: csv
   expense:
     source:
-      bucket: costar-staging
+      bucket: costar-production
       prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_EXPENSES..CSV
       archive: costar/archive/expense/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_EXPENSES.CSV
       suffix: csv
@@ -37,7 +37,7 @@ data_items:
       suffix: csv
   option_charges:
     source:
-      bucket: costar-staging
+      bucket: costar-production
       prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_CHARGES..CSV
       archive: costar/archive/option_charges/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_CHARGES.CSV
       suffix: csv
@@ -47,7 +47,7 @@ data_items:
       suffix: csv
   option_detail:
     source:
-      bucket: costar-staging
+      bucket: costar-production
       prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_DETAIL..CSV
       archive: costar/archive/option_detail/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_DETAIL.CSV
       suffix: csv
