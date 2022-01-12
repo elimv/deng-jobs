@@ -14,7 +14,7 @@ dag:
       - data-eng-alerts-all@sonder.com
   tasks:
     - task_name: unit_inspection_data_ingestion
-      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/unit_inspection"'
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/unit_inspection/{{env.config_env}}"'
   execution_order:
     - unit_inspection_data_ingestion
   env:

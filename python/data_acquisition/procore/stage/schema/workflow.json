@@ -1,0 +1,44 @@
+{
+  "mapping": {
+    "approvers->id": {
+      "column_name": "approver_id",
+      "type": "bigint"
+    },
+    "approvers->attachment_ids": {
+      "column_name": "approver_attachment_ids",
+      "type": "variant"
+    },
+    "approvers->company_name": {
+      "column_name": "approver_company_name",
+      "type": "string"
+    },
+    "approvers->name": {
+      "column_name": "approver_name",
+      "type": "string"
+    },
+    "approvers->response_required": {
+      "column_name": "approver_response_required",
+      "type": "boolean"
+    },
+    "attachments": {
+      "column_name": "attachments",
+      "type": "variant"
+    },
+    "steps": {
+      "column_name": "steps",
+      "type": "variant"
+    },
+    "param_with_custom_fields": {
+      "column_name": "param_with_custom_fields",
+      "type": "boolean"
+    },
+    "param_project_list_id": {
+      "column_name": "project_id",
+      "type": "bigint"
+    },
+    "param_project_submittal_list_id": {
+      "column_name": "project_submittal_id",
+      "type": "bigint"
+    }
+  }
+}

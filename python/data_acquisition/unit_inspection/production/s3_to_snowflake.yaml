@@ -19,3 +19,17 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER : 1
+  Maintenance_inspection:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Maintenance_inspection
+      archive: gsheet/archive/Maintenance_inspection
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: Maintenance_inspection
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER: 1
