@@ -16,7 +16,7 @@
         "index": 3
       },
       "GLAccountName" : {
-        "column_name": "general_ledger_ccount_name",
+        "column_name": "general_ledger_account_name",
         "type": "string",
         "index": 4
       },
@@ -36,7 +36,7 @@
         "index": 7
       },
       "GLEventFrequencyName": {
-        "column_name": "general_ledger_event_frequence_name",
+        "column_name": "general_ledger_event_frequency_name",
         "type": "string",
         "index": 8
       },
@@ -121,7 +121,7 @@
        "index": 24
       },
       "IsRecurring": {
-        "column_name": "is_recuring",
+        "column_name": "is_recurring",
         "type": "number",
         "index": 25
       },
