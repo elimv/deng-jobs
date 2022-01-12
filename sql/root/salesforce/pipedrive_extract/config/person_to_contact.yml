@@ -12,3 +12,21 @@ models:
         description: The contact's last name
         tests:
           - not_null
+      - name: salutation
+        description: The contact's salutation
+        tests:
+          - accepted_values:
+              values:
+                - Mr.
+                - Mrs.
+                - Mr
+                - Mrs
+      - name: suffix
+        description: The contact's suffix
+        tests:
+          - accepted_values:
+              values:
+                - Jr.
+                - Jr
+                - Sr.
+                - Sr
