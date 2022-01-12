@@ -12,9 +12,10 @@ models:
         tests:
           - accepted_values:
               values:
-                - Construction
-                - Bridge
-                - Permanent
+                - CMBS
+                - First Mortgage
+                - Mezzanine
+                - Pref. Equity
       - name: lender_type
         tests:
           - accepted_values:
