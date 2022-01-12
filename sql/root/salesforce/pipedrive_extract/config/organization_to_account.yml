@@ -22,7 +22,5 @@ models:
               values:
                 - Agency
                 - Bank
-                - CMBS
-                - Developer
                 - Life Company
                 - Private Debt Fund
