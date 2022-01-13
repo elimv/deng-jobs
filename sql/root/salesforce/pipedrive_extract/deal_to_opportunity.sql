@@ -33,7 +33,8 @@ select
     dh.title as deal_title,
     dh.custom_city as deal_city,
     IFNULL(cleaned_bidding_competitors.comma_separated_bidding_competitors, 'None') AS bidding_competitor,
-    dh.EXPECTED_CLOSE_DATE,
+    --Close date is required in Salesforce, so if none in Pipedrive, set one far into the future
+    COALESCE(dh.EXPECTED_CLOSE_DATE, '2050-12-31') AS expected_close_date,
     dh.user_id as owner_id,
     dh.value as deal_value,
     dh.custom_building_status as building_status,
