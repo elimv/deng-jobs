@@ -55,3 +55,104 @@ models:
         description: One of more competitors to Sonder's bid for the deal
         tests:
           - not_null
+      - name: address_locality
+        tests:
+          - accepted_values:
+              values:
+                - Abu Dhabi
+                - Amsterdam
+                - Atlanta
+                - Austin
+                - Baltimore
+                - Barcelona
+                - Belfast
+                - Berlin
+                - Boston
+                - Brussels
+                - Budapest
+                - Calgary
+                - Cardiff
+                - Charleston
+                - Charlotte
+                - Chicago
+                - Cincinnati
+                - Cleveland
+                - Cork
+                - Dallas
+                - Denver
+                - Detroit
+                - Dubai
+                - Dublin
+                - Edinburgh
+                - Florence
+                - Florida Keys
+                - Fort Lauderdale
+                - Glasgow
+                - Halifax
+                - Hamburg
+                - Honolulu
+                - Houston
+                - Indianapolis
+                - Jacksonville
+                - Kansas City
+                - Las Vegas
+                - Leeds
+                - Lisbon
+                - London
+                - Los Angeles
+                - Louisville
+                - Madrid
+                - Malaga
+                - Memphis
+                - Mexico City
+                - Miami
+                - Milan
+                - Milwaukee
+                - Minneapolis
+                - Montreal
+                - Munich
+                - Nashville
+                - New Orleans
+                - New York City
+                - Newark
+                - Norfolk
+                - Orange County
+                - Orlando
+                - Ottawa
+                - Palm Beach
+                - Palm Springs
+                - Paris
+                - Philadelphia
+                - Phoenix
+                - Pittsburgh
+                - Portland
+                - Porto
+                - Quebec City
+                - Raleigh
+                - Richmond
+                - Rome
+                - Rotterdam
+                - Sacramento
+                - Salt Lake City
+                - San Antonio
+                - San Diego
+                - San Francisco
+                - San Juan
+                - Savannah
+                - Seattle
+                - Seville
+                - Singapore
+                - St. Louis
+                - St. Petersburg, FLA
+                - Tampa
+                - Tel Aviv
+                - The Hague
+                - Toronto
+                - Tucson
+                - Tulum
+                - Utrecht
+                - Vancouver
+                - Venice
+                - Virginia Beach
+                - Washington D.C.
+                - Zurich
