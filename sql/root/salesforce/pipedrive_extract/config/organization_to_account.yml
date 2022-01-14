@@ -9,13 +9,6 @@ models:
 
     columns:
       - name: lender_loan_types
-        tests:
-          - accepted_values:
-              values:
-                - CMBS
-                - First Mortgage
-                - Mezzanine
-                - Pref. Equity
       - name: lender_type
         tests:
           - accepted_values:
@@ -24,3 +17,151 @@ models:
                 - Bank
                 - Life Company
                 - Private Debt Fund
+      - name: lender_tenants
+      - name: geographical_reach
+        tests:
+          - accepted_values:
+              values:
+                - Regional
+                - National
+                - International
+                - Single City
+      - name: account_owner_user_id
+        tests:
+          - relationships:
+              to: ref('user_to_user')
+              field: user_id
+      - name: account_type
+        tests:
+          - accepted_values:
+              values:
+                - Architecture Firm
+                - Brokerage
+                - Consulting Firm
+                - Data Source
+                - Law Firm
+                - Leasing Company
+                - Lender
+                - Other (Please Specify in Notes)
+                - Owner-Developer
+                - Property Manager
+      - name: national_relationship
+        tests:
+          - accepted_values:
+              values:
+                - National - HQ
+      - name: relationship_status
+        tests:
+          - accepted_values:
+              values:
+                - Attempting Contact
+                - MLA Achieved
+                - Org currently on a pilot
+                - Pitch Completed - Exploring Opportunities
+                - Pitch scheduled
+                - Relationship gone cold
+                - Relationship lost
+                - Relationship on hold
+                - Working on agreement
+      - name: address_locality
+        description: It isn't clear if this is the correct test 👇👇 because NeuraFlash may be assigning the Market from Longitude/Latitude
+        tests:
+          - accepted_values:
+              values:
+                - Abu Dhabi
+                - Amsterdam
+                - Atlanta
+                - Austin
+                - Baltimore
+                - Barcelona
+                - Belfast
+                - Berlin
+                - Boston
+                - Brussels
+                - Budapest
+                - Calgary
+                - Cardiff
+                - Charleston
+                - Charlotte
+                - Chicago
+                - Cincinnati
+                - Cleveland
+                - Cork
+                - Dallas
+                - Denver
+                - Detroit
+                - Dubai
+                - Dublin
+                - Edinburgh
+                - Florence
+                - Florida Keys
+                - Fort Lauderdale
+                - Glasgow
+                - Halifax
+                - Hamburg
+                - Honolulu
+                - Houston
+                - Indianapolis
+                - Jacksonville
+                - Kansas City
+                - Las Vegas
+                - Leeds
+                - Lisbon
+                - London
+                - Los Angeles
+                - Louisville
+                - Madrid
+                - Malaga
+                - Memphis
+                - Mexico City
+                - Miami
+                - Milan
+                - Milwaukee
+                - Minneapolis
+                - Montreal
+                - Munich
+                - Nashville
+                - New Orleans
+                - New York City
+                - Newark
+                - Norfolk
+                - Orange County
+                - Orlando
+                - Ottawa
+                - Palm Beach
+                - Palm Springs
+                - Paris
+                - Philadelphia
+                - Phoenix
+                - Pittsburgh
+                - Portland
+                - Porto
+                - Quebec City
+                - Raleigh
+                - Richmond
+                - Rome
+                - Rotterdam
+                - Sacramento
+                - Salt Lake City
+                - San Antonio
+                - San Diego
+                - San Francisco
+                - San Juan
+                - Savannah
+                - Seattle
+                - Seville
+                - Singapore
+                - St. Louis
+                - St. Petersburg, FLA
+                - Tampa
+                - Tel Aviv
+                - The Hague
+                - Toronto
+                - Tucson
+                - Tulum
+                - Utrecht
+                - Vancouver
+                - Venice
+                - Virginia Beach
+                - Washington D.C.
+                - Zurich
