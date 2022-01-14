@@ -40,7 +40,7 @@ select
     dh.custom_building_status as building_status,
     case
       when typeof(custom_lead_source) = 'OBJECT'
-        then custom_lead_source:value
+        then custom_lead_source:value::int
       else custom_lead_source::int
     end as lead_source_person_id,
     dh.custom_lead_type as lead_type,
@@ -67,7 +67,7 @@ select
     dh.CUSTOM_UNITS_IN_BUILDING as number_of_units_in_building,
     case
       when typeof(custom_property_manager) = 'OBJECT'
-        then custom_property_manager:value
+        then custom_property_manager:value::int
       else custom_property_manager::int
     end as property_manager_org_id,
     dh.CUSTOM_CONSTRUCTION_COMPLETION_DATE as construction_completion_date,
@@ -75,7 +75,7 @@ select
     dh.CUSTOM_BUILDING_WEBSITE as building_website,
     case
       when typeof(CUSTOM_PRIMARY_LENDER) = 'OBJECT'
-        then CUSTOM_PRIMARY_LENDER:value
+        then CUSTOM_PRIMARY_LENDER:value::int
       else CUSTOM_PRIMARY_LENDER::int
     end as primary_lender_org_id,
     dh.CUSTOM_ZONING_CODE as zoning_code,
