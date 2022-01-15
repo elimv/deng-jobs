@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: person_to_contact
+    description: >-
+      Extraction of Pipedrive Person objects and transforming them to be loaded into Salesforce
+      as contacts.
+
+
+    columns:
+      - name: last_name
+        description: The contact's last name
+        tests:
+          - not_null
+      - name: salutation
+        description: The contact's salutation
+        tests:
+          - accepted_values:
+              values:
+                - Mr.
+                - Mrs.
+                - Mr
+                - Mrs
+      - name: suffix
+        description: The contact's suffix
+        tests:
+          - accepted_values:
+              values:
+                - Jr.
+                - Jr
+                - Sr.
+                - Sr
