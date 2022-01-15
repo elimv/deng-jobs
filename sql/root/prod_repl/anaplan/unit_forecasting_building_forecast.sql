@@ -59,6 +59,8 @@ uf.forecast_versions
 , SUM(uf.lead_time) AS lead_time
 , SUM(uf.burn_days) AS burn_days
 , SUM(uf.revenue) AS revenue
+, SUM(uf.gaap_rent) AS gaap_rent
+, SUM(uf.ffe_financing) AS ffe_financing
 , SUM(uf.landlord_payments) AS landlord_payments
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
