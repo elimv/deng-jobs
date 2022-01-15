@@ -15,25 +15,18 @@ WITH source_table AS (
     forecast.line_item IN ( 'Bookable Nights'
     , 'Occupied Nights'
     , 'Checkouts'
-    , 'Ending Live Units in Month'
-    , 'Signed Units in Month'
+    , 'Live in Month'
+    , 'Signed in Month'
     , 'Ending Live'
-    , 'Signed Units'
-    , 'Total Portfolio'
+    , 'Units Signed'
+    , 'Total Signed & Live'
     , 'Takeovers in Month'
     , 'Takeovers'
-    , 'Handovers in Month'
-    , 'Handovers'
     , 'Dropped in Month'
-    , 'Dropped Units'
-    , 'Lease Termination (Active)'
-    , 'Lease Termination in Month (Active)'
-    , 'Lease Closed (SNL)'
-    , 'Leased Closed in Month (SNL)'
     , 'Unit Refresh'
-    , 'Lead Time'
     , 'Burn Days'
-    , 'Revenue'
+    , 'Room Revenue'
+    , 'Net Revenue'
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
@@ -51,25 +44,18 @@ WITH source_table AS (
         'Bookable Nights'
         , 'Occupied Nights'
         , 'Checkouts'
-        , 'Ending Live Units in Month'
-        , 'Signed Units in Month'
+        , 'Live in Month'
+        , 'Signed in Month'
         , 'Ending Live'
-        , 'Signed Units'
-        , 'Total Portfolio'
+        , 'Units Signed'
+        , 'Total Signed & Live'
         , 'Takeovers in Month'
         , 'Takeovers'
-        , 'Handovers in Month'
-        , 'Handovers'
         , 'Dropped in Month'
-        , 'Dropped Units'
-        , 'Lease Termination (Active)'
-        , 'Lease Termination in Month (Active)'
-        , 'Lease Closed (SNL)'
-        , 'Leased Closed in Month (SNL)'
         , 'Unit Refresh'
-        , 'Lead Time'
         , 'Burn Days'
-        , 'Revenue'
+        , 'Room Revenue'
+        , 'Net Revenue'
         , 'Landlord Payments'
         , 'Partnership Payments'
         , 'Credit Card Fees'
@@ -82,25 +68,18 @@ WITH source_table AS (
     , bookable_nights
     , occupied_nights
     , checkouts
-    , ending_live_units_in_month
-    , signed_units_in_month
+    , live_in_month
+    , signed_in_month
     , ending_live
-    , signed_units
-    , total_portfolio
+    , units_signed
+    , total_signed_live
     , takeovers_in_month
     , takeovers
-    , handovers_in_month
-    , handovers
     , dropped_in_month
-    , dropped_units
-    , lease_termination_active
-    , lease_termination_in_month_active
-    , lease_closed_snl
-    , lease_closed_in_month_snl
     , unit_refresh
-    , lead_time
     , burn_days
-    , revenue
+    , room_revenue
+    , net_revenue
     , landlord_payments
     , partnership_payments
     , credit_card_fees
@@ -147,28 +126,21 @@ SELECT m.forecast_versions
   , b.hotel_mf
   , s.unit_status
   , TO_DATE(m.period, 'YYYY-MM') AS month
-  , m.bookable_nights::float AS bookable_nights
-  , m.occupied_nights::float AS occupied_nights
-  , m.checkouts::float AS checkouts
-  , m.ending_live_units_in_month::float AS ending_live_units_in_month
-  , m.signed_units_in_month::float AS signed_units_in_month
-  , m.ending_live::float AS ending_live
-  , m.signed_units::float AS signed_units
-  , m.total_portfolio::float AS total_portfolio
-  , m.takeovers_in_month::float AS takeovers_in_month
-  , m.takeovers::float AS takeovers
-  , m.handovers_in_month::float AS handovers_in_month
-  , m.handovers::float AS handovers
-  , m.dropped_in_month::float AS dropped_in_month
-  , m.dropped_units::float AS dropped_units
-  , m.lease_termination_active::float AS lease_termination_active
-  , m.lease_termination_in_month_active::float AS lease_termination_in_month_active
-  , m.lease_closed_snl::float AS lease_closed_snl
-  , m.lease_closed_in_month_snl::float AS lease_closed_in_month_snl
-  , m.unit_refresh::float AS unit_refresh
-  , m.lead_time::float AS lead_time
-  , m.burn_days::float AS burn_days
-  , m.revenue::float AS revenue
+  , m.bookable_nights::int AS bookable_nights
+  , m.occupied_nights::int AS occupied_nights
+  , m.checkouts::int AS checkouts
+  , m.live_in_month::int AS live_in_month
+  , m.signed_in_month::int AS signed_in_month
+  , m.ending_live::int AS ending_live
+  , m.units_signed::int AS units_signed
+  , m.total_signed_live::int AS total_signed_live
+  , m.takeovers_in_month::int AS takeovers_in_month
+  , m.takeovers::int AS takeovers
+  , m.dropped_in_month::int AS dropped_in_month
+  , m.unit_refresh::int AS unit_refresh
+  , m.burn_days::int AS burn_days
+  , m.room_revenue::float AS room_revenue
+  , m.net_revenue::float AS net_revenue
   , m.landlord_payments::float AS landlord_payments
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
