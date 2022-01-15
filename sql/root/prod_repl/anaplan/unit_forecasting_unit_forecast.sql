@@ -34,6 +34,8 @@ WITH source_table AS (
     , 'Lead Time'
     , 'Burn Days'
     , 'Revenue'
+    , 'GAAP Rent'
+    , 'FF&E Financing'                       
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
@@ -70,6 +72,8 @@ WITH source_table AS (
         , 'Lead Time'
         , 'Burn Days'
         , 'Revenue'
+        , 'GAAP Rent'
+        , 'FF&E Financing'  
         , 'Landlord Payments'
         , 'Partnership Payments'
         , 'Credit Card Fees'
@@ -101,6 +105,8 @@ WITH source_table AS (
     , lead_time
     , burn_days
     , revenue
+    , gaap_rent
+    , ffe_financing  
     , landlord_payments
     , partnership_payments
     , credit_card_fees
@@ -169,6 +175,8 @@ SELECT m.forecast_versions
   , m.lead_time::float AS lead_time
   , m.burn_days::float AS burn_days
   , m.revenue::float AS revenue
+  , m.gaap_rent::float AS gaap_rent
+  , m.ffe_financing::float AS ffe_financing
   , m.landlord_payments::float AS landlord_payments
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
