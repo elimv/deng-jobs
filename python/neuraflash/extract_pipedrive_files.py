@@ -2,9 +2,10 @@ import click
 import progressbar as pb
 from dengbase.logger import logger
 from snowflake.connector import DictCursor
+from typing import Any, Dict, Set
 
 from python.neuraflash import queries
-from python.neuraflash.pipedrive_api import get_meta_of_s3_files_from_pipedrive
+from python.neuraflash.pipedrive_api import PipedriveApiError, get_meta_of_s3_files_from_pipedrive
 from python.neuraflash.pipedrive_file import PipedriveFile
 from python.neuraflash.utils import (
     FILE_TABLE_NAME,
@@ -41,12 +42,29 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
     )
     bar = create_progress_bar(already_downloaded_files=downloaded_file_ids)
     for file_number, file_meta in enumerate(files_to_download):
+        _move_file_from_pipedrive_to_s3(file_meta, downloaded_file_hashes, environment)
+        bar.update(file_number)
+    bar.finish()
+
+
+def _move_file_from_pipedrive_to_s3(
+    file_meta: Dict[str, Any],
+    downloaded_file_hashes: Set[str],
+    environment: str,
+) -> None:
+    try:
         pipedrive_file = PipedriveFile.create_from_file_info(file_meta, environment)
+    except PipedriveApiError as exc:
+        logger.warn(
+            f"Could not create PipedriveFile object (file_id: {file_meta['id']}): "
+            f"{str(exc.__cause__)}"
+        )
+        if file_meta["deal_id"] is not None:
+            raise
+    else:
         if pipedrive_file.sha256_file_hash not in downloaded_file_hashes:
             pipedrive_file.load_file_to_sonder_s3()
         pipedrive_file.record_downloaded_file_to_db()
-        bar.update(file_number)
-    bar.finish()
 
 
 def create_file_table(file_table_name) -> None:
