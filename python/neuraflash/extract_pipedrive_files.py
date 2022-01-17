@@ -43,7 +43,11 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
     bar = create_progress_bar(already_downloaded_files=downloaded_file_ids)
     for file_number, file_meta in enumerate(files_to_download):
         _move_file_from_pipedrive_to_s3(file_meta, downloaded_file_hashes, environment)
-        bar.update(file_number)
+
+        # There may be more files than expected if some files are added while we're downloading
+        # If there are additional files, continue processing, but don't update the progress bar
+        if file_number < bar.max_value:
+            bar.update(file_number)
     bar.finish()
 
 
