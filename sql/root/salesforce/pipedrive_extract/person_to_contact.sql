@@ -12,14 +12,14 @@ clean_name as
   select
       id,
       name,
-      regexp_replace(name, '^mrs?\. ', '', 1, 0, 'i') as no_salut,
-      regexp_replace(no_salut, ' [sj]r\.$', '', 1, 0, 'i') as no_salut_suff,
+      regexp_replace(name, '^mrs?\\.? ', '', 1, 0, 'i') as no_salut,
+      regexp_replace(no_salut, ' [sj]r\\.$', '', 1, 0, 'i') as no_salut_suff,
       replace(no_salut_suff, ',', '') as clean_name,
-      regexp_substr(name, '^mrs?\. ', 1, 1, 'i') as salutation,
-      regexp_substr(name, '[sj]r\.$', 1, 1, 'i') as suffix,
+      TRIM(regexp_substr(name, '^mrs?\\.? ', 1, 1, 'i')) as salutation,
+      TRIM(regexp_substr(name, ' [sj]r\\.?$', 1, 1, 'i')) as suffix,
       split(clean_name, ' ') as split_name,
       replace(split_name[0], '"', '') as first_name,
-      IFF(array_size(split_name) = 1, '', split_name[array_size(split_name)-1]) as last_name,
+      IFF(array_size(split_name) = 1, NULL, split_name[array_size(split_name)-1]) as last_name,
       array_to_string(array_slice(split_name, 1 , array_size(split_name)-1), ' ') as middle_name
   from {{source('pipedrive', 'person')}}
   where active_flag = true
@@ -84,7 +84,7 @@ select
   CN.salutation,
   CN.first_name,
   CN.middle_name,
-  CN.last_name,
+  COALESCE(CN.last_name, 'Unknown-Lastname') AS last_name,
   CN.suffix,
   regexp_replace(regexp_replace(regexp_substr(email, '.+\@.+\..+'), '^[\\s<>\',]*'), '[\\s<>\',]*$') as email,
   IFF(email like 'https://ca.linkedin%', email, NULL) as linked_in_profile,
