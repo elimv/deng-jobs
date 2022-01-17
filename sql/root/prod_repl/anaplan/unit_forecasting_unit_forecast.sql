@@ -41,6 +41,7 @@ WITH source_table AS (
     , 'Credit Card Fees'
     , 'Channel Fees')
     AND forecast.period <> 'All'
+    AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_metrics AS (
@@ -123,6 +124,7 @@ WITH source_table AS (
         , forecast.value AS metric_value
       FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
+      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -139,6 +141,7 @@ WITH source_table AS (
         , forecast.value AS metric_value
       FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
+      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)

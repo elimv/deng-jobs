@@ -5,11 +5,12 @@
     )
 }}
 
-select 
+select
     org.ID,
     org.ACTIVE_FLAG,
     user.NAME as OWNER_NAME,
     user.EMAIL as OWNER_EMAIL,
+    org.owner_id as account_owner_user_id,
     org.Name,
     org.Address as full_address,
     org.ADDRESS_ADMIN_AREA_LEVEL_1,

@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: utils
-    database: prod_repl
+    database: "{{ var('db_name', 'prod_repl') }}"
     schema: utils
     loader: manual-static-data # informational only (free text)
     loaded_at_field: target_date # configure for all sources
@@ -19,6 +19,7 @@ sources:
       - name: fact_seasonality_index
       - name: onyx_codes
       - name: onyx_hotelnet_comm
+      - name: gds_agency_address_for_onyx
 
   - name: onyx
     database: "{{ var('db_name', 'prod_repl') }}"
@@ -312,6 +313,7 @@ sources:
       - name: unit_leads
       - name: users
       - name: inquiries
+      - name: ota_reservations
 
 
   - name: netsuite

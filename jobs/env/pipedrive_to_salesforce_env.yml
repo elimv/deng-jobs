@@ -1,5 +1,14 @@
 ---
+development:
+    data_ingestion_environment: dev
+    target: pd_sf_migration_dev
+    target_schema_name: pipedrive
+    email_on_failure: False
+    page_on_failure: False
+    environment: development
+
 staging:
+    data_ingestion_environment: stage
     target: pd_sf_migration_stage
     target_schema_name: pipedrive
     email_on_failure: False
@@ -7,15 +16,9 @@ staging:
     environment: staging
 
 production:
+    data_ingestion_environment: production
     target: pd_sf_migration
-    target_schema_name: pipedrive
-    email_on_failure: True
-    page_on_failure: True
-    environment: production
-
-development:
-    target: pd_sf_migration_dev
     target_schema_name: pipedrive
     email_on_failure: False
     page_on_failure: False
-    environment: development
+    environment: production

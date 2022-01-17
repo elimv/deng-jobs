@@ -44,31 +44,22 @@ USING
     case when tpr.PRIMARY_CONFIRMATION_NUMBER is null then 'A' else 'U' end as dw_action_code -- A: if the inquiry is new U: present earlier
   FROM {{ dwh_db }}.ONYX_AUDIT.TRACKER_PR_PAYMENT_RECORD tpr
   RIGHT OUTER JOIN {{ prod_repl_db }}.ONYX.PR_PAYMENT_RECORD pr
-      ON tpr.record_type = pr.record_type
-      and tpr.payment_record_type = pr.payment_record_type
-      and tpr.payment_record_number = pr.payment_record_number
-      and tpr.brand_code = pr.brand_code
-      and tpr.property_id = pr.property_id
-      and tpr.booking_source = pr.booking_source
-      and tpr.primary_confirmation_number = pr.primary_confirmation_number
-      and tpr.agency_id = pr.agency_id
-      and tpr.guest_last_name = pr.guest_last_name
-) s   ON t.record_type = s.record_type
-      and t.payment_record_type = s.payment_record_type
-      and t.payment_record_number = s.payment_record_number
-      and t.brand_code = s.brand_code
-      and t.property_id = s.property_id
-      and t.booking_source = s.booking_source
-      and t.primary_confirmation_number = s.primary_confirmation_number
-      and t.agency_id = s.agency_id
-      and t.guest_last_name = s.guest_last_name
-WHEN MATCHED AND t.total_revenue <> s.total_revenue 
+      ON tpr.payment_record_number = pr.payment_record_number
+) s   ON t.payment_record_number = s.payment_record_number
+WHEN MATCHED AND t.total_revenue <> s.total_revenue --This is for cases when total revenue has changed. If no change in revenue and hence commission, no update is needed.
 THEN UPDATE
-SET t.adjustment_amount = LPAD((s.total_revenue - t.total_revenue), 15, 0),
-    t.total_revenue = s.total_revenue,
+SET t.total_revenue = s.total_revenue,
+    t.gross_commission_due = s.gross_commission_due,
     t.record_status_code = 6,
-    -- Since we formatting the commission percentage in pr_payment_record (10.5% goes as 105000)
-    t.net_commission_due = LPAD(REPLACE((s.total_revenue - t.total_revenue) * (s.commission_percentage/1000000), '.', ''), 15, 0),
+    t.net_commission_due =   REPLACE(REPLACE(
+                           TO_VARCHAR((coalesce(s.total_revenue,'0') - coalesce(t.total_revenue,'0')) *
+                           (1/100) * --This adjusts for shift of two decimal places in s.total_revenue and t.total_revenue
+                           (coalesce(t.commission_percentage,'0')/1000000) -- commission percentage in pr_payment_record is formatted (10.5% goes as 105000)
+                           , 'S000000000000.00'), '.', ''), '+', '0'),
+    t.adjustment_amount =  REPLACE(REPLACE(
+                           TO_VARCHAR((-1*coalesce(t.gross_commission_due,'0') -- Adjustment  = Net Commission - Gross --this calculates to negative of previous record's gross commission
+                           *(1/100))
+                           , 'S000000000000.00'), '.', ''), '+', '0'),
     t.dw_update_dt = to_date('{{ snapshot_date }}','YYYY-MM-DD'),
     t.dw_action_code = s.dw_action_code
 WHEN NOT MATCHED THEN INSERT

@@ -1,0 +1,58 @@
+
+WITH all_values AS (
+  SELECT DISTINCT
+      value AS value_field
+  FROM {{ ref('deal_to_opportunity') }}, LATERAL SPLIT_TO_TABLE(bidding_competitor, ',')
+)
+SELECT value_field
+FROM all_values
+WHERE value_field NOT IN (
+'Accor hotels'
+,'Bemate.com'
+,'Bunkhouse Group'
+,'Casai'
+,'Churchill Living'
+,'Common'
+,'Cosi'
+,'Domio'
+,'Dormigo'
+,'Evolve'
+,'Four Seasons'
+,'Hilton'
+,'Howard'
+,'Hyatt'
+,'IHG'
+,'Kasa'
+,'Life House'
+,'LimeHome'
+,'Locale'
+,'Lyric'
+,'Manorshare'
+,'Marriott'
+,'Mint House'
+,'Motel One'
+,'Niido'
+,'None'
+,'Nuovo'
+,'Owner-operated airbnb'
+,'Owner-operated hotel'
+,'Oyo'
+,'Pillow'
+,'Portland Brown'
+,'Q/Sky Apartments'
+,'Ruby'
+,'Selina'
+,'Sojourn Hospitality'
+,'StayAlfred'
+,'Stay Heirloom'
+,'Synergy'
+,'The Guild'
+,'Turnkey'
+,'Unknown'
+,'Virgin Hotel Group'
+,'Wanderjaunt'
+,'WeWork'
+,'WhyHotel'
+,'Wyndham'
+,'Zeus Living'
+)
