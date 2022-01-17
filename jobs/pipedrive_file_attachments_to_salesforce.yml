@@ -2,7 +2,7 @@
 dag:
   dag_args:
     dag_name: pipedrive_file_attachments_to_salesforce
-    scheduler_interval: 'None'
+    scheduler_interval: null
     description: "Download file attachments from Pipedrive to be imported into Salesforce"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     start_date: "2022-01-16"
