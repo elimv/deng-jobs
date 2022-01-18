@@ -1,0 +1,34 @@
+source:
+  name: s3
+target:
+  name: snowflake
+skip: false
+type: ingestion
+data_items:
+  response:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: stella/working/response
+      archive: stella/archive/response
+      suffix: json
+    target:
+      schema: dwh.stella
+      schema_file: schema/response.json
+      format: json
+      table_name: response
+      format_options:
+        strip_outer_array: True
+  qa:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: stella/working/qa
+      archive: stella/archive/qa
+      suffix: json
+    target:
+      schema: dwh.stella
+      schema_file: schema/qa.json
+      format: json
+      table_name: qa
+      format_options:
+        strip_outer_array: True
+

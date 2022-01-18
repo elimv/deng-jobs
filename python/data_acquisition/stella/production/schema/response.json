@@ -1,0 +1,97 @@
+{
+    "mapping": {
+        "sequence_id": {
+            "column_name": "sequence_id",
+            "type": "number"
+        },
+        "uuid": {
+            "column_name": "request_id",
+            "type": "string"
+        },
+        "team_leader:full_name": {
+            "column_name": "team_leader",
+            "type": "string"
+        },
+        "request_created_at": {
+            "column_name": "request_created_at",
+            "type": "datetime"
+        },
+        "request_delivery_status" : {
+            "column_name": "request_delivery_status",
+            "type": "string"
+        },
+        "request_sent_at": {
+            "column_name": "request_sent_at",
+            "type": "string"
+        },
+        "response_received_at": {
+            "column_name": "response_received_at",
+            "type": "datetime"
+        },
+        "answers:agent_star_rating:dif_selected_options_list->integer_value": {
+            "column_name": "star_rating",
+            "type": "number"
+        },
+        "answers:scalar:question_text": {
+            "column_name": "additional_question_text",
+            "type": "string"
+        },
+        "answers:scalar:dif_selected_options_list->integer_value": {
+            "column_name": "additional_question_response",
+            "type": "number"
+        },
+        "answers:agent_star_rating:comment": {
+            "column_name": "comments",
+            "type": "string"
+        },
+        "ext_interaction_id": {
+            "column_name": "ext_interaction_id",
+            "type": "string"
+        },
+        "external_url": {
+            "column_name": "external_url",
+            "type": "string"
+        },
+        "channel": {
+            "column_name": "channel",
+            "type": "string"
+        },
+        "tags->" : {
+            "column_name": "tags",
+            "type": "string"
+        },
+        "customer:full_name": {
+            "column_name": "customer_name",
+            "type": "string"
+        },
+        "customer:email":{
+            "column_name": "request_sent_to",
+            "type": "string"
+        },
+        "employee:first_name": {
+            "column_name": "employee_first_name",
+            "type": "string"
+        },
+        "employee:last_name": {
+            "column_name": "employee_last_name",
+            "type": "string"
+        },
+        "employee:email": {
+            "column_name": "employee_email",
+            "type": "string"
+        },
+        "employee:custom_id": {
+            "column_name": "employee_custom_id",
+            "type": "string"
+        },
+        "custom_properties:city": {
+            "column_name": "custom_property_city",
+            "type": "string"
+        },
+        "custom_properties:internal_ref": {
+            "column_name": "custom_property_internal_ref",
+            "type": "string"
+        }
+    },
+    "col_renamed": []
+}
