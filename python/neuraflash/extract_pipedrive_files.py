@@ -1,5 +1,5 @@
 import click
-import multiprocessing.pool
+import multiprocessing
 import progressbar as pb
 from dengbase.logger import logger
 from typing import Any, Dict, List
@@ -40,7 +40,7 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
     def update_progressbar(_):
         bar.update(bar.value + 1)
 
-    with multiprocessing.pool.Pool(processes=NUM_PROCESSES) as pool:
+    with multiprocessing.Pool(processes=NUM_PROCESSES, maxtasksperchild=20) as pool:
         for file_meta in files_to_download:
             pool.apply_async(
                 _move_file_from_pipedrive_to_s3,
