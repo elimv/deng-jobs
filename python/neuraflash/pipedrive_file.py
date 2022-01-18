@@ -3,7 +3,10 @@ from dengbase.logger import logger
 from hashlib import sha256
 
 from python.neuraflash import queries
-from python.neuraflash.pipedrive_api import download_file_from_pipedrive
+from python.neuraflash.pipedrive_api import (
+    download_file_from_pipedrive,
+    retrieve_file_metadata_from_pipedrive,
+)
 from python.neuraflash.utils import (
     FILE_TABLE_NAME,
     S3_BUCKET_NAME,
@@ -26,8 +29,10 @@ class PipedriveFile:
 
     @classmethod
     def create_from_file_info(cls, file_info: dict, environment: str) -> "PipedriveFile":
-        file_bytes = download_file_from_pipedrive(file_info["id"])
-        return cls(file_info, file_bytes, environment)
+        file_id = file_info["id"]
+        file_bytes = download_file_from_pipedrive(file_id)
+        file_metadata = retrieve_file_metadata_from_pipedrive(file_id)
+        return cls(file_metadata, file_bytes, environment)
 
     def download_file_from_pipedrive(self) -> bytes:
         file_bytes = download_file_from_pipedrive(file_id=self.file_id)
