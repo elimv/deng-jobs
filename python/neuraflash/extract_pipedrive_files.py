@@ -1,4 +1,5 @@
 import click
+import multiprocessing.pool
 import progressbar as pb
 from dengbase.logger import logger
 from typing import Any, Dict, List
@@ -12,6 +13,8 @@ from python.neuraflash.utils import (
     get_sonder_snowflake_connection,
     resolve_full_table_name,
 )
+
+NUM_PROCESSES = 16
 
 
 @click.group()
@@ -33,9 +36,19 @@ def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
 
     files_to_download = get_meta_of_s3_files_from_snowflake(environment=environment)
     bar = create_progress_bar(number_of_files_to_download=len(files_to_download))
-    for file_number, file_meta in enumerate(files_to_download):
-        _move_file_from_pipedrive_to_s3(file_meta, environment)
-        bar.update(file_number)
+
+    def update_progressbar(_):
+        bar.update(bar.value + 1)
+
+    with multiprocessing.pool.Pool(processes=NUM_PROCESSES) as pool:
+        for file_meta in files_to_download:
+            pool.apply_async(
+                _move_file_from_pipedrive_to_s3,
+                args=(file_meta, environment),
+                callback=update_progressbar,
+            )
+        pool.close()
+        pool.join()
     bar.finish()
 
 
@@ -84,7 +97,7 @@ def create_file_table(environment: str) -> None:
 
 def create_progress_bar(number_of_files_to_download: int) -> pb.bar.ProgressBar:
     widgets = [
-        pb.AdaptiveETA(),
+        pb.ETA(),
         "\n",
         pb.Bar(),
         " ",
