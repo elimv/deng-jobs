@@ -43,6 +43,7 @@ select
         then custom_lead_source:value::int
       else custom_lead_source::int
     end as lead_source_person_id,
+    dh.person_id,
     dh.custom_lead_type as lead_type,
     dh.CUSTOM_BRAND_REVIEW_LINK as brand_review_link,
     dh.CUSTOM_LEASE_COMMENCEMENT_DATE as lease_commencement_date,
