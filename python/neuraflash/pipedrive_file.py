@@ -3,7 +3,10 @@ from dengbase.logger import logger
 from hashlib import sha256
 
 from python.neuraflash import queries
-from python.neuraflash.pipedrive_api import download_file_from_pipedrive
+from python.neuraflash.pipedrive_api import (
+    download_file_from_pipedrive,
+    retrieve_file_metadata_from_pipedrive,
+)
 from python.neuraflash.utils import (
     FILE_TABLE_NAME,
     S3_BUCKET_NAME,
@@ -14,10 +17,10 @@ from python.neuraflash.utils import (
 
 
 class PipedriveFile:
-    def __init__(self, file_info: dict, file_bytes: bytes, environment: str):
+    def __init__(self, file_metadata: dict, file_bytes: bytes, environment: str):
         sha256_file_hash = sha256(file_bytes).hexdigest()
-        self.file_info = file_info
-        self.file_id = file_info["id"]
+        self.file_metadata = file_metadata
+        self.file_id = file_metadata["id"]
         self.file_bytes = file_bytes
         self.sha256_file_hash = sha256_file_hash
         self._db_file_record = None
@@ -26,10 +29,12 @@ class PipedriveFile:
 
     @classmethod
     def create_from_file_info(cls, file_info: dict, environment: str) -> "PipedriveFile":
-        file_bytes = download_file_from_pipedrive(file_info["id"])
-        return cls(file_info, file_bytes, environment)
+        file_id = file_info["id"]
+        file_bytes = download_file_from_pipedrive(file_id)
+        file_metadata = retrieve_file_metadata_from_pipedrive(file_id)
+        return cls(file_metadata, file_bytes, environment)
 
-    def download_file_from_pipedrive(self) -> None:
+    def download_file_from_pipedrive(self) -> bytes:
         file_bytes = download_file_from_pipedrive(file_id=self.file_id)
         return file_bytes
 
@@ -38,12 +43,13 @@ class PipedriveFile:
         if not self._db_file_record:
             db_file_record = {
                 "pipedrive_file_id": self.file_id,
-                "deal_id": self.file_info["deal_id"],
-                "person_id": self.file_info["person_id"],
-                "name": self.file_info["name"],
-                "file_name": self.file_info["file_name"],
-                "s3_key": self.s3_key,
+                "deal_id": self.file_metadata["deal_id"],
+                "user_id": self.file_metadata["user_id"],
+                "person_id": self.file_metadata["person_id"],
+                "name": self.file_metadata["name"],
+                "file_name": self.file_metadata["file_name"],
                 "s3_bucket": S3_BUCKET_NAME,
+                "s3_key": self.s3_key,
                 "file_hash": self.sha256_file_hash,
             }
             self._db_file_record = db_file_record
