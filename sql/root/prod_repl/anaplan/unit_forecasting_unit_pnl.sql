@@ -272,14 +272,14 @@ WITH source_table AS (
     , forecast.unit_status
     , a.actual_projection
     , TO_DATE(m.period, 'YYYY-MM') AS month
-    , m.live_in_month::int AS live_in_month
-    , m.signed_in_month::int AS signed_in_month
-    , m.takeovers_in_month::int AS takeovers_in_month
-    , m.takeovers::int AS takeovers
-    , m.ending_live::int AS ending_live
-    , m.total_signed_live::int AS total_signed_live
-    , m.bookable_nights::int AS bookable_nights
-    , m.occupied_nights::int AS occupied_nights
+    , m.live_in_month::float AS live_in_month
+    , m.signed_in_month::float AS signed_in_month
+    , m.takeovers_in_month::float AS takeovers_in_month
+    , m.takeovers::float AS takeovers
+    , m.ending_live::float AS ending_live
+    , m.total_signed_live::float AS total_signed_live
+    , m.bookable_nights::float AS bookable_nights
+    , m.occupied_nights::float AS occupied_nights
     , m.length_of_stay::int AS length_of_stay
     , (DIV0(m.occupied_nights::int,m.bookable_nights::int))::float AS occupancy_rate
     , (DIV0(m.revenue::float,m.occupied_nights::int))::float AS adr
