@@ -47,8 +47,8 @@ models:
               values:
                 - 'Yes'
                 - 'No'
-      - name: expected_close_date
-        description: The expected date of closing for the deal
+      - name: close_date
+        description: The date of closing for the deal, or an estimate if the deal is still open
         tests:
           - not_null
       - name: bidding_competitor

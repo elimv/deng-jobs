@@ -21,7 +21,7 @@ with split_bidding_competitors AS (
   SELECT id
       , ARRAY_TO_STRING(
           ARRAY_AGG(DISTINCT bidding_competitor) WITHIN GROUP (ORDER BY bidding_competitor ASC)
-          , ','
+          , ';'
         ) AS comma_separated_bidding_competitors
   FROM split_bidding_competitors
   GROUP BY id
@@ -34,7 +34,11 @@ select
     dh.custom_city as deal_city,
     IFNULL(cleaned_bidding_competitors.comma_separated_bidding_competitors, 'None') AS bidding_competitor,
     --Close date is required in Salesforce, so if none in Pipedrive, set one far into the future
-    COALESCE(dh.EXPECTED_CLOSE_DATE, '2050-12-31') AS expected_close_date,
+    COALESCE(
+      CONVERT_TIMEZONE('America/Los_Angeles', dh.close_time)::DATE
+      , dh.EXPECTED_CLOSE_DATE
+      , '2050-12-31'
+    ) AS close_date,
     dh.user_id as owner_id,
     dh.value as deal_value,
     dh.custom_building_status as building_status,
@@ -85,7 +89,6 @@ select
     dh.CUSTOM_LONGITUDE_DO_NOT_EDIT_ as deal_longitude,
     dh.lost_reason,
     dh.lost_time,
-    dh.close_time,
     dh.stage_change_time,
     concat(dh.CUSTOM_HOUSE_NUMBER, ' ', CUSTOM_STREET_ROAD_NAME) as street,
     dh.CUSTOM_CITY_TOWN_VILLAGE_LOCALITY,

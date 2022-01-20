@@ -2,7 +2,7 @@
 WITH all_values AS (
   SELECT DISTINCT
       value AS value_field
-  FROM {{ ref('deal_to_opportunity') }}, LATERAL SPLIT_TO_TABLE(bidding_competitor, ',')
+  FROM {{ ref('deal_to_opportunity') }}, LATERAL SPLIT_TO_TABLE(bidding_competitor, ';')
 )
 SELECT value_field
 FROM all_values
