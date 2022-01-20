@@ -2,7 +2,7 @@ WITH split_lender_tenants AS (
   SELECT account.id AS organization_id
       , lender_tenants.value AS lender_tenants
   FROM {{ ref('organization_to_account') }} AS account
-    , LATERAL SPLIT_TO_TABLE(lender_tenants, ',') AS lender_tenants
+    , LATERAL SPLIT_TO_TABLE(lender_tenants, ';') AS lender_tenants
 )
 SELECT organization_id
   , lender_tenants
