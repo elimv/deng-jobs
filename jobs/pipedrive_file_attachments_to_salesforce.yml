@@ -2,7 +2,7 @@
 dag:
   dag_args:
     dag_name: pipedrive_file_attachments_to_salesforce
-    scheduler_interval: 'None'
+    scheduler_interval: null
     description: "Download file attachments from Pipedrive to be imported into Salesforce"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     start_date: "2022-01-16"
@@ -18,8 +18,18 @@ dag:
   tasks:
     - task_name: download_files_from_pipedrive
       command: '/bin/bash -c "python -m python.neuraflash.extract_pipedrive_files move_files_to_s3 --environment {{ env.environment }}"'
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '16Gi'
+        limit_cpu: '2000m'
     - task_name: zip_pipedrive_files
       command: '/bin/bash -c "python -m python.neuraflash.zip_pipedrive_files --environment {{ env.environment }}"'
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '16Gi'
+        limit_cpu: '2000m'
     - task_name: upload_file_information_csv_to_s3
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{ env.data_ingestion_environment }} python/neuraflash/attachments/{{ env.data_ingestion_environment }}"'
   execution_order:

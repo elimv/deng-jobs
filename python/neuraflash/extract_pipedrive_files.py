@@ -1,10 +1,11 @@
 import click
+import multiprocessing
 import progressbar as pb
 from dengbase.logger import logger
-from snowflake.connector import DictCursor
+from typing import Any, Dict, List
 
 from python.neuraflash import queries
-from python.neuraflash.pipedrive_api import get_meta_of_s3_files_from_pipedrive
+from python.neuraflash.pipedrive_api import PipedriveApiError
 from python.neuraflash.pipedrive_file import PipedriveFile
 from python.neuraflash.utils import (
     FILE_TABLE_NAME,
@@ -12,6 +13,8 @@ from python.neuraflash.utils import (
     get_sonder_snowflake_connection,
     resolve_full_table_name,
 )
+
+NUM_PROCESSES = 16
 
 
 @click.group()
@@ -29,57 +32,72 @@ def entrypoint():
     help=f"The target environment/database. One of {VALID_ENVIRONMENT_NAMES}",
 )
 def move_files_from_pipedrive_to_sonder_s3(environment: str) -> None:
-    file_table_name = resolve_full_table_name(environment=environment, table=FILE_TABLE_NAME)
-    create_file_table(file_table_name)
+    create_file_table(environment=environment)
 
-    downloaded_file_hashes, downloaded_file_ids = get_downloaded_file_info(file_table_name)
-    already_downloaded_count = len(downloaded_file_ids)
-    logger.info(f"Already downloaded {already_downloaded_count} files.")
+    files_to_download = get_meta_of_s3_files_from_snowflake(environment=environment)
+    bar = create_progress_bar(number_of_files_to_download=len(files_to_download))
 
-    files_to_download = get_meta_of_s3_files_from_pipedrive(
-        start_from=already_downloaded_count, file_ids_to_skip=downloaded_file_ids
-    )
-    bar = create_progress_bar(already_downloaded_files=downloaded_file_ids)
-    for file_number, file_meta in enumerate(files_to_download):
-        pipedrive_file = PipedriveFile.create_from_file_info(file_meta, environment)
-        if pipedrive_file.sha256_file_hash not in downloaded_file_hashes:
-            pipedrive_file.load_file_to_sonder_s3()
-        pipedrive_file.record_downloaded_file_to_db()
-        bar.update(file_number)
+    def update_progressbar(_):
+        bar.update(bar.value + 1)
+
+    with multiprocessing.Pool(processes=NUM_PROCESSES, maxtasksperchild=20) as pool:
+        for file_meta in files_to_download:
+            pool.apply_async(
+                _move_file_from_pipedrive_to_s3,
+                args=(file_meta, environment),
+                callback=update_progressbar,
+            )
+        pool.close()
+        pool.join()
     bar.finish()
 
 
-def create_file_table(file_table_name) -> None:
+def get_meta_of_s3_files_from_snowflake(environment: str) -> List[Dict[str, Any]]:
+    query = """
+    SELECT DISTINCT file.*
+    FROM prod_repl.pipedrive.file
+    LEFT JOIN IDENTIFIER(%s) AS extracted
+        ON extracted.pipedrive_file_id = file.id
+    WHERE extracted.pipedrive_file_id IS NULL
+        AND remote_location = 's3'
+        AND active_flag = TRUE
+    ORDER BY file.id ASC
+    """
+    full_table_name = resolve_full_table_name(environment=environment, table=FILE_TABLE_NAME)
     with get_sonder_snowflake_connection() as sonder_snowflake:
-        sonder_snowflake.execute(queries.CREATE_FILE_TABLE_SQL, file_table_name)
+        rows = sonder_snowflake.ret_query(
+            query, params=(full_table_name,), column_name_tolower=True
+        )
+    return rows
 
 
-def get_downloaded_file_info(file_table_name) -> tuple:
+def _move_file_from_pipedrive_to_s3(
+    file_meta: Dict[str, Any],
+    environment: str,
+) -> None:
+    try:
+        pipedrive_file = PipedriveFile.create_from_file_info(file_meta, environment)
+    except PipedriveApiError as exc:
+        logger.warn(
+            f"Could not create PipedriveFile object (file_id: {file_meta['id']}): "
+            f"{str(exc.__cause__)}"
+        )
+        if file_meta["deal_id"] is not None:
+            raise
+    else:
+        pipedrive_file.load_file_to_sonder_s3()
+        pipedrive_file.record_downloaded_file_to_db()
+
+
+def create_file_table(environment: str) -> None:
+    full_table_name = resolve_full_table_name(environment=environment, table=FILE_TABLE_NAME)
     with get_sonder_snowflake_connection() as sonder_snowflake:
-        cursor = sonder_snowflake.ctx.cursor(DictCursor)
-        downloaded_file_hashes = set()
-        downloaded_file_ids = set()
-        cursor.execute(queries.GET_LIST_OF_FILE_IDS_AND_HASHES_SQL, file_table_name)
-        query_results = cursor.fetchall()
-    for row in query_results:
-        downloaded_file_hashes.add(row["SHA256_FILE_HASH"])
-        downloaded_file_ids.add(row["PIPEDRIVE_FILE_ID"])
-    return downloaded_file_hashes, downloaded_file_ids
+        sonder_snowflake.execute(queries.CREATE_FILE_TABLE_SQL, full_table_name)
 
 
-def get_s3_file_info() -> list:
-    with get_sonder_snowflake_connection() as sonder_snowflake:
-        cursor = sonder_snowflake.ctx.cursor(DictCursor)
-        query_results = cursor.execute(queries.GET_S3_FILE_INFO_SQL).fetchall()
-    return query_results
-
-
-def create_progress_bar(already_downloaded_files: list) -> pb.bar.ProgressBar:
-    already_downloaded_count = len(already_downloaded_files)
-    s3_file_info_from_fivetran = get_s3_file_info()
-    num_of_files_left_to_download = len(s3_file_info_from_fivetran) - already_downloaded_count
+def create_progress_bar(number_of_files_to_download: int) -> pb.bar.ProgressBar:
     widgets = [
-        pb.AdaptiveETA(),
+        pb.ETA(),
         "\n",
         pb.Bar(),
         " ",
@@ -89,7 +107,7 @@ def create_progress_bar(already_downloaded_files: list) -> pb.bar.ProgressBar:
         "\n",
     ]
     bar = pb.ProgressBar(
-        widgets=widgets, max_value=num_of_files_left_to_download, redirect_stdout=True
+        widgets=widgets, max_value=number_of_files_to_download, redirect_stdout=True
     )
     return bar
 
