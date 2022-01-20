@@ -38,24 +38,12 @@ select
     org.owner_id as USER_ID_C,
     org.Name,
    -- org.Address as full_address,
-   --left(
-    org.ADDRESS_ADMIN_AREA_LEVEL_1
-    --, 75)
-    as BILLING_STATE,
+    LEFT(org.ADDRESS_ADMIN_AREA_LEVEL_1 , 75) as BILLING_STATE,
    -- org.ADDRESS_ADMIN_AREA_LEVEL_2,
-   --left(
-    org.ADDRESS_COUNTRY
-    --, 75)
-    as BILLING_COUNTRY,
+    LEFT(org.ADDRESS_COUNTRY, 75) as BILLING_COUNTRY,
    -- org.ADDRESS_FORMATTED_ADDRESS,
-    --left(
-    org.ADDRESS_LOCALITY
-    --, 38)
-    as BILLING_CITY,
-    --left(
-    org.ADDRESS_POSTAL_CODE
-    --, 18)
-    as BILLING_POSTAL_CODE,
+    LEFT(org.ADDRESS_LOCALITY, 38) as BILLING_CITY,
+    LEFT(org.ADDRESS_POSTAL_CODE, 18) as BILLING_POSTAL_CODE,
     CONCAT(org.ADDRESS_STREET_NUMBER, ' ', org.ADDRESS_ROUTE) as BILLING_STREET,
    -- org.ADDRESS_SUBPREMISE,
    -- org.LABEL,
