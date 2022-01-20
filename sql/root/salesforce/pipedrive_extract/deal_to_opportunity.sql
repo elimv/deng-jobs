@@ -21,7 +21,7 @@ with split_bidding_competitors AS (
   SELECT id
       , ARRAY_TO_STRING(
           ARRAY_AGG(DISTINCT bidding_competitor) WITHIN GROUP (ORDER BY bidding_competitor ASC)
-          , ','
+          , ';'
         ) AS comma_separated_bidding_competitors
   FROM split_bidding_competitors
   GROUP BY id
