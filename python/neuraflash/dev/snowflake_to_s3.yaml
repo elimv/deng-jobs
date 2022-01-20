@@ -14,6 +14,15 @@ data_items:
       prefix: dev/pipedrive_extract/working/deal_to_opportunity
       suffix: csv
       latest_file_prefix: dev/pipedrive_extract/latest/
+  lead_from_deal:
+    source:
+      query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."DEAL_TO_LEAD"
+      delimiter: ","
+    target:
+      bucket: sonder-pipedrive-to-salesforce-migration
+      prefix: dev/pipedrive_extract/working/deal_to_lead
+      suffix: csv
+      latest_file_prefix: dev/pipedrive_extract/latest/
   note_from_note:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."NOTE_TO_NOTE"
@@ -22,7 +31,7 @@ data_items:
       bucket: sonder-pipedrive-to-salesforce-migration
       prefix: dev/pipedrive_extract/working/note_to_note
       suffix: csv
-      latest_file_prefix: dev/pipedrive_extract/latest/      
+      latest_file_prefix: dev/pipedrive_extract/latest/
   account_from_organization:
     source:
       query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."ORGANIZATION_TO_ACCOUNT"
