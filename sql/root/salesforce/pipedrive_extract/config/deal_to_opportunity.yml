@@ -4,7 +4,9 @@ models:
   - name: deal_to_opportunity
     description: >-
       Extraction of Pipedrive Deal objects and transforming them to be loaded into Salesforce
-      as Opportunity objects.
+      as Opportunity objects. Pipedrive Deals in stages other than "Lead" are converted to
+      Salesforce Opportunities. Pipedrive Deals in the "Lead" stage are converted to Lead objects
+      in Salesforce.
 
 
     columns:
@@ -55,6 +57,22 @@ models:
         description: One of more competitors to Sonder's bid for the deal
         tests:
           - not_null
+      - name: deal_stage
+        description: Stage of the opportunity as defined in Salesforce
+        tests:
+          - accepted_values:
+              values:
+                - Working
+                - Underwriting
+                - Deal Structuring / Internal Review
+                - Financial Review - LOI
+                - LOI Sent
+                - Brand Review
+                - LOI Negotiation
+                - Financial Review - Lease
+                - Lease Negotiation
+                - Closed Won
+                - Closed Lost
       - name: address_locality
         tests:
           - accepted_values:

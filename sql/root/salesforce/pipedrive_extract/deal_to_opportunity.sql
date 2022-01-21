@@ -103,4 +103,5 @@ join {{source('pipedrive', 'stage')}} as st
 WHERE dh.deleted = false
   AND dh._fivetran_active = true
   AND dh.pipeline_id = 1
+  AND st.name != 'Leads'
 order by 1
