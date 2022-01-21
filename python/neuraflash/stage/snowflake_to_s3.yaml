@@ -16,7 +16,7 @@ data_items:
       latest_file_prefix: stage/pipedrive_extract/latest/
   lead_from_deal:
     source:
-      query:  select * from "SALESFORCE_MIGRATION_DEV"."PIPEDRIVE"."DEAL_TO_LEAD"
+      query:  select * from "SALESFORCE_MIGRATION_STAGE"."PIPEDRIVE"."DEAL_TO_LEAD"
       delimiter: ","
     target:
       bucket: sonder-pipedrive-to-salesforce-migration
