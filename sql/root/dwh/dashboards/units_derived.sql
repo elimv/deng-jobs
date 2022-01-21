@@ -17,7 +17,7 @@ SELECT
 , u.currency as currency
 , life_status as life_status
 , c.min_sign_date as sign_date
-, u.availability_start_dt as availability_start_dt
+, COALESCE(u.availability_start_dt, phase_lifecycles.LCD_REVISED_DATE)  as availability_start_dt
 , u.final_guest_ready_dt as final_guest_ready_dt
 , u.bookable_at::date as bookable_at
 , COALESCE(CASE WHEN life_status = 'dead' THEN a.max_created_at ELSE NULL END,'3000-01-01') as approx_dead_date
@@ -29,5 +29,9 @@ FROM {{ source('flatbook', 'units') }} u
 	LEFT JOIN {{ source('flatbook', 'neighborhoods') }} n on n.id = u.neighborhood_id
 	LEFT JOIN building_refs_1 br on br.internal_ref = u.internal_ref
 	LEFT JOIN (select auditable_id, max(created_at::date) as max_created_at from {{ source('flatbook', 'audits') }} where auditable_type = 'Unit' and audited_changes like '%%dead%%' group by 1) a on a.auditable_id = u.id
+	LEFT JOIN {{ source('flatbook', 'unit_group_attributes') }} as unit_group_attributes
+		ON u.id = unit_group_attributes.unit_id
+	INNER JOIN {{ source('flatbook', 'phase_lifecycles') }} as phase_lifecycles
+		ON phase_lifecycles.id = unit_group_attributes.phase_lifecycle_id
 WHERE source_id in (2,4)
 ORDER BY 1
