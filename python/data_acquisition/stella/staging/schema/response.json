@@ -13,7 +13,7 @@
             "type": "string"
         },
         "request_created_at": {
-            "column_name": "request_created_at",
+            "column_name": "request_created_datetime_utc",
             "type": "datetime"
         },
         "request_delivery_status" : {
@@ -21,11 +21,11 @@
             "type": "string"
         },
         "request_sent_at": {
-            "column_name": "request_sent_at",
+            "column_name": "request_sent_datetime_utc",
             "type": "string"
         },
         "response_received_at": {
-            "column_name": "response_received_at",
+            "column_name": "response_received_datetime_utc",
             "type": "datetime"
         },
         "answers:agent_star_rating:dif_selected_options_list->integer_value": {
@@ -45,7 +45,7 @@
             "type": "string"
         },
         "ext_interaction_id": {
-            "column_name": "ext_interaction_id",
+            "column_name": "external_interaction_id",
             "type": "string"
         },
         "external_url": {
@@ -85,11 +85,11 @@
             "type": "string"
         },
         "custom_properties:city": {
-            "column_name": "custom_property_city",
+            "column_name": "property_city",
             "type": "string"
         },
         "custom_properties:internal_ref": {
-            "column_name": "custom_property_internal_ref",
+            "column_name": "property_internal_ref",
             "type": "string"
         }
     },
