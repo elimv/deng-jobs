@@ -8,8 +8,11 @@ models:
 
 
     columns:
-      - name: lender_loan_types
-      - name: lender_type
+      - name: user_id_c
+        tests:
+          - not_null
+      - name: lender_loan_types_c
+      - name: lender_type_c
         tests:
           - accepted_values:
               values:
@@ -17,8 +20,8 @@ models:
                 - Bank
                 - Life Company
                 - Private Debt Fund
-      - name: lender_tenants
-      - name: geographical_reach
+      - name: lender_tenants_c
+      - name: geographical_reach_c
         tests:
           - accepted_values:
               values:
@@ -26,12 +29,13 @@ models:
                 - National
                 - International
                 - Single City
-      - name: account_owner_user_id
+      - name: user_id_c
         tests:
+          - not_null
           - relationships:
               to: ref('user_to_user')
               field: user_id
-      - name: organization_type
+      - name: type
         tests:
           - accepted_values:
               values:
@@ -45,12 +49,12 @@ models:
                 - Other (Please Specify in Notes)
                 - Owner-Developer
                 - Property Manager
-      - name: national_relationship
+      - name: national_relationship_c
         tests:
           - accepted_values:
               values:
                 - National - HQ
-      - name: relationship_status
+      - name: relationship_status_c
         tests:
           - accepted_values:
               values:
@@ -63,105 +67,3 @@ models:
                 - Relationship lost
                 - Relationship on hold
                 - Working on agreement
-      - name: address_locality
-        description: It isn't clear if this is the correct test 👇👇 because NeuraFlash may be assigning the Market from Longitude/Latitude
-        tests:
-          - accepted_values:
-              values:
-                - Abu Dhabi
-                - Amsterdam
-                - Atlanta
-                - Austin
-                - Baltimore
-                - Barcelona
-                - Belfast
-                - Berlin
-                - Boston
-                - Brussels
-                - Budapest
-                - Calgary
-                - Cardiff
-                - Charleston
-                - Charlotte
-                - Chicago
-                - Cincinnati
-                - Cleveland
-                - Cork
-                - Dallas
-                - Denver
-                - Detroit
-                - Dubai
-                - Dublin
-                - Edinburgh
-                - Florence
-                - Florida Keys
-                - Fort Lauderdale
-                - Glasgow
-                - Halifax
-                - Hamburg
-                - Honolulu
-                - Houston
-                - Indianapolis
-                - Jacksonville
-                - Kansas City
-                - Las Vegas
-                - Leeds
-                - Lisbon
-                - London
-                - Los Angeles
-                - Louisville
-                - Madrid
-                - Malaga
-                - Memphis
-                - Mexico City
-                - Miami
-                - Milan
-                - Milwaukee
-                - Minneapolis
-                - Montreal
-                - Munich
-                - Nashville
-                - New Orleans
-                - New York City
-                - Newark
-                - Norfolk
-                - Orange County
-                - Orlando
-                - Ottawa
-                - Palm Beach
-                - Palm Springs
-                - Paris
-                - Philadelphia
-                - Phoenix
-                - Pittsburgh
-                - Portland
-                - Porto
-                - Quebec City
-                - Raleigh
-                - Richmond
-                - Rome
-                - Rotterdam
-                - Sacramento
-                - Salt Lake City
-                - San Antonio
-                - San Diego
-                - San Francisco
-                - San Juan
-                - Savannah
-                - Seattle
-                - Seville
-                - Singapore
-                - St. Louis
-                - St. Petersburg, FLA
-                - Tampa
-                - Tel Aviv
-                - The Hague
-                - Toronto
-                - Tucson
-                - Tulum
-                - Utrecht
-                - Vancouver
-                - Venice
-                - Virginia Beach
-                - Washington D.C.
-                - Zurich

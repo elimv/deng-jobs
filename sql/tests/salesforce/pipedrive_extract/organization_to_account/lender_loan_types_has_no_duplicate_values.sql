@@ -1,8 +1,8 @@
 WITH split_lender_loan_types AS (
-  SELECT account.id AS organization_id
+  SELECT account.account_id_c AS organization_id
       , lender_loan_types.value AS lender_loan_types
   FROM {{ ref('organization_to_account') }} AS account
-    , LATERAL SPLIT_TO_TABLE(lender_loan_types, ';') AS lender_loan_types
+    , LATERAL SPLIT_TO_TABLE(lender_loan_types_c, ';') AS lender_loan_types
 )
 SELECT organization_id
   , lender_loan_types
