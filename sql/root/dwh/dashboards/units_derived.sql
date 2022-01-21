@@ -31,7 +31,7 @@ FROM {{ source('flatbook', 'units') }} u
 	LEFT JOIN (select auditable_id, max(created_at::date) as max_created_at from {{ source('flatbook', 'audits') }} where auditable_type = 'Unit' and audited_changes like '%%dead%%' group by 1) a on a.auditable_id = u.id
 	LEFT JOIN {{ source('flatbook', 'unit_group_attributes') }} as unit_group_attributes
 		ON u.id = unit_group_attributes.unit_id
-	INNER JOIN {{ source('flatbook', 'phase_lifecycles') }} as phase_lifecycles
+	LEFT JOIN {{ source('flatbook', 'phase_lifecycles') }} as phase_lifecycles
 		ON phase_lifecycles.id = unit_group_attributes.phase_lifecycle_id
 WHERE source_id in (2,4)
 ORDER BY 1
