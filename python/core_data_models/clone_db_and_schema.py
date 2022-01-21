@@ -111,6 +111,8 @@ def grant_future_operations(
 
     for grant in grants:
         if grant["privilege"].upper() != "OWNERSHIP":
+            if grant["grant_on"] == "EXTERNAL_TABLE":
+                grant["grant_on"] = "EXTERNAL TABLE"
             if grant["grant_on"] == "SCHEMA":
                 grant_sql = f"""
                     GRANT {grant['privilege']} ON FUTURE {grant['grant_on']}S
