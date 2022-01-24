@@ -31,7 +31,7 @@ python-dateutil = "^2.8.1"
 google-api-python-client = "^1.12.8"
 pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
-deng-base = "^0.4.3"
+deng-base = "^0.4.4"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
 
