@@ -5,7 +5,7 @@ target:
 type: ingestion
 skip: false
 data_items:
-  csat_goals:
+  csat_quarterly_goals:
     source:
       bucket: sonder-datalake-development
       prefix: gsheet/working/csat_quarterly_goals

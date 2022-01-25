@@ -1,0 +1,18 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  csat_goals:
+    source:
+      spreadsheet_document: 1xwwmacR0zxROjHKJE7Sz0J0kN6nnNkqLnyAu85iJANg
+      worksheet_tab: 'CSAT Quarterly Goals'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/csat_quarterly_goals
+      archive: gsheet/archive/csat_quarterly_goals
+      suffix: csv
+  
