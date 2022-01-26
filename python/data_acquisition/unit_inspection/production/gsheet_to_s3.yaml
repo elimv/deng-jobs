@@ -25,4 +25,13 @@ data_items:
       prefix: gsheet/working/Maintenance_inspection
       archive: gsheet/archive/Maintenance_inspection
       suffix: csv
-      
+  Design_product_inspection:
+    source:
+      spreadsheet_document: 16tsJIPDGCRvihfN8MVnH5f_Ro-EdkalcUa5YvNarg60
+      worksheet_tab: 'Form Responses 1'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Design_product_inspection
+      archive: gsheet/archive/Design_product_inspection
+      suffix: csv
