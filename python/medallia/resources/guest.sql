@@ -102,7 +102,7 @@ select i.inquiry_id
 from core_data_models.fact_inquiry i
     left join flatbook.accounts a on a.id = i.guest_account_id
     left join core_data_models.dim_unit u on u.id = i.unit_id
-    left join flatbook.inquiries inq on inq.id = i.inquiry_id and i.table_source = 'inquiries'
+    left join flatbook.inquiries inq on inq.id = i.inquiry_id --and i.table_source = 'inquiries'
     left join countries c on c.account_id = a.id
     left join core_data_models.fact_inquiry_adjustment adj on adj.inquiry_id = i.inquiry_id
     left join previous_bookings pb on pb.inquiry_id = adj.inquiry_id
