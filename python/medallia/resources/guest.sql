@@ -14,8 +14,9 @@ with countries as (
          , i.inquiry_id
         , i.booked_at
         , i.check_out_dt
-        , min(i.booked_at) over (partition by parent_inquiry_id) as min_booked_at
-        , max(i.check_out_dt) over (partition by parent_inquiry_id) as max_check_out
+        , min(i.booked_at) over (partition by i.table_source,parent_inquiry_id) as min_booked_at
+        , max(i.check_out_dt) over (partition by i.table_source,parent_inquiry_id) as max_check_out
+        ,i.table_source
         from core_data_models.fact_inquiry i
         left join core_data_models.fact_inquiry_adjustment a on a.inquiry_id = i.inquiry_id and a.table_source = i.table_source
         where i.state_derived = 'booked'
@@ -26,9 +27,10 @@ with countries as (
     , max_check_out
     , guest_account_id
     , inquiry_id
-    , dense_rank() over (partition by guest_account_id order by min_booked_at) as booking_order
+    , table_source
+    , dense_rank() over (partition by table_source,guest_account_id order by min_booked_at) as booking_order
         --used to dedupe later
-    , row_number() over (partition by parent_inquiry_id order by booked_at desc) as child_inquiry_order
+    , row_number() over (partition by table_source,parent_inquiry_id order by booked_at desc) as child_inquiry_order
     from x
     where check_out_dt = max_check_out
 )
@@ -102,10 +104,10 @@ select i.inquiry_id
 from core_data_models.fact_inquiry i
     left join flatbook.accounts a on a.id = i.guest_account_id
     left join core_data_models.dim_unit u on u.id = i.unit_id
-    left join flatbook.inquiries inq on inq.id = i.inquiry_id --and i.table_source = 'inquiries'
+    left join flatbook.inquiries inq on inq.id = i.inquiry_id and i.table_source = 'inquiries'
     left join countries c on c.account_id = a.id
-    left join core_data_models.fact_inquiry_adjustment adj on adj.inquiry_id = i.inquiry_id
-    left join previous_bookings pb on pb.inquiry_id = adj.inquiry_id
+    left join core_data_models.fact_inquiry_adjustment adj on adj.inquiry_id = i.inquiry_id and adj.table_source = i.table_source
+    left join previous_bookings pb on pb.inquiry_id = adj.inquiry_id and adj.table_source = pb.table_source
     left join ts_check ts on ts.inquiry_id = i.inquiry_id
     left join listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
