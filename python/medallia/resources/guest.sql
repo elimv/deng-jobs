@@ -18,7 +18,7 @@ with countries as (
         , max(i.check_out_dt) over (partition by parent_inquiry_id) as max_check_out
         from core_data_models.fact_inquiry i
         left join core_data_models.fact_inquiry_adjustment a on a.inquiry_id = i.inquiry_id and a.table_source = i.table_source
-        where i.state = 'booked'
+        where i.state_derived = 'booked'
         and guest_account_id is not null
     )
     select distinct parent_inquiry_id
@@ -89,7 +89,7 @@ select i.inquiry_id
     , i.unit_id
     , u.internal_ref
     , a.phone
-    , i.state as reservation_status
+    , i.state_derived as reservation_status
     , a.trust_and_safety_state
     , i.rental_site_name as channel
     , c.country as country_of_origin
@@ -109,14 +109,14 @@ from core_data_models.fact_inquiry i
     left join ts_check ts on ts.inquiry_id = i.inquiry_id
     left join listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
-where i.table_source = 'inquiries'
+where i.table_source in ('inquiries','lease_inquiries')
     and i.check_out_dt = dateadd('day', -1, current_date)
-    and i.inquiry_type in ('GuestInquiry')
+    and i.inquiry_type in ('GuestInquiry', 'corporate')
     and (a.trust_and_safety_state in ('trusted', 'approved')
             or a.trust_and_safety_state is null)
     and a.email not like '%sonder.com%'
     and i.guest_account_id is not null
     and i.rental_site_name <> 'Airbnb'
-    and i.state = 'booked'
+    and i.state_derived = 'booked'
     and pb.child_inquiry_order = 1
 
