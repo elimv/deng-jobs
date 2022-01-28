@@ -34,11 +34,14 @@ WITH source_table AS (
     , 'Lead Time'
     , 'Burn Days'
     , 'Revenue'
+    , 'GAAP Rent'
+    , 'FF&E Financing'                       
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
     , 'Channel Fees')
     AND forecast.period <> 'All'
+    AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_metrics AS (
@@ -70,6 +73,8 @@ WITH source_table AS (
         , 'Lead Time'
         , 'Burn Days'
         , 'Revenue'
+        , 'GAAP Rent'
+        , 'FF&E Financing'  
         , 'Landlord Payments'
         , 'Partnership Payments'
         , 'Credit Card Fees'
@@ -101,6 +106,8 @@ WITH source_table AS (
     , lead_time
     , burn_days
     , revenue
+    , gaap_rent
+    , ffe_financing  
     , landlord_payments
     , partnership_payments
     , credit_card_fees
@@ -117,6 +124,7 @@ WITH source_table AS (
         , forecast.value AS metric_value
       FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
+      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -133,6 +141,7 @@ WITH source_table AS (
         , forecast.value AS metric_value
       FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
+      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -140,7 +149,16 @@ WITH source_table AS (
   ) AS pvt_status (forecast_versions, combined_unit, unit_status)
 )
 
+, uf_forecast_versions AS (
+  SELECT fc.versions
+        ,fc.Type
+        ,fc.Created_Date
+  FROM {{source('anaplan', 'uf_forecast_versions')}} as fc
+)
+
 SELECT m.forecast_versions
+  , ver.Type AS version_type
+  , ver.Created_Date AS version_date
   , m.combined_unit
   , b.combined_building
   , b.city
@@ -169,12 +187,15 @@ SELECT m.forecast_versions
   , m.lead_time::float AS lead_time
   , m.burn_days::float AS burn_days
   , m.revenue::float AS revenue
+  , m.gaap_rent::float AS gaap_rent
+  , m.ffe_financing::float AS ffe_financing
   , m.landlord_payments::float AS landlord_payments
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
   , m.channel_fees::float AS channel_fees
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
+LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
-ORDER BY 1, 2, 3, 5
+ORDER BY 1, 4, 5, 7

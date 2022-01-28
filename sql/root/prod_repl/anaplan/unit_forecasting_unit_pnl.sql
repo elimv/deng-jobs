@@ -6,18 +6,19 @@
 
 WITH source_table AS (
   SELECT pnl.line_item
-         , pnl.combined_versions
+         , pnl.ss_combined_versions_active_combined_versions
          , pnl.l_5_unit
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
+  FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
   WHERE pnl.line_item IN (
-      'Signed in Month'
-      , 'Live in Month'
+      'Signed Units in Month'
+      , 'Signed Units'
+      , 'Ending Live Units in Month'
       , 'Takeovers in Month'
       , 'Takeovers'
       , 'Ending Live'
-      , 'Total Signed & Live'
+      , 'Total Portfolio'
       , 'Bookable Nights'
       , 'Occupied Nights'
       , 'Length of Stay (LOS)'
@@ -52,12 +53,10 @@ WITH source_table AS (
       , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
-      , 'Credit Card  Fees'
       , 'Other'
       , 'Rent Margin'
       , 'Rent Margin %'
       , 'Property Level Costs'
-      , 'Channel  Fees'
       , 'Customer Service'
       , 'Turnover'
       , 'Property Maintenance'
@@ -65,7 +64,11 @@ WITH source_table AS (
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
+      , 'Research & Development'
+      , 'General & Administrative'
+      , 'Sales & Marketing'
       , 'Operations'
+      , 'Uncategorized Expenses'
       , 'Pre-Opening Costs (POC)'
       , 'Adj. EBITDA'
       , 'Adj. EBITDA margin %'
@@ -73,9 +76,13 @@ WITH source_table AS (
       , 'Depreciation and Other Expenses'
       , 'Net Income'
       , 'NI margin %'
+      , 'Landlord Payments'
+      , 'FF&E Allowance'
+      , 'Refresh'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE' 
 )
 
 , pivot_metrics AS (
@@ -85,12 +92,13 @@ WITH source_table AS (
   (
     MAX(src.metric_value)
     FOR src.line_item IN (
-      'Signed in Month'
-      , 'Live in Month'
+      'Signed Units in Month'
+      , 'Signed Units'
+      , 'Ending Live Units in Month'
       , 'Takeovers in Month'
       , 'Takeovers'
       , 'Ending Live'
-      , 'Total Signed & Live'
+      , 'Total Portfolio'
       , 'Bookable Nights'
       , 'Occupied Nights'
       , 'Length of Stay (LOS)'
@@ -125,12 +133,10 @@ WITH source_table AS (
       , 'Rent'
       , 'Partnership Payments'
       , 'Cleaning'
-      , 'Credit Card  Fees'
       , 'Other'
       , 'Rent Margin'
       , 'Rent Margin %'
       , 'Property Level Costs'
-      , 'Channel  Fees'
       , 'Customer Service'
       , 'Turnover'
       , 'Property Maintenance'
@@ -138,7 +144,11 @@ WITH source_table AS (
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
+      , 'Research & Development'
+      , 'General & Administrative'
+      , 'Sales & Marketing'
       , 'Operations'
+      , 'Uncategorized Expenses'
       , 'Pre-Opening Costs (POC)'
       , 'Adj. EBITDA'
       , 'Adj. EBITDA margin %'
@@ -146,17 +156,21 @@ WITH source_table AS (
       , 'Depreciation and Other Expenses'
       , 'Net Income'
       , 'NI margin %'
+      , 'Landlord Payments'
+      , 'FF&E Allowance'
+      , 'Refresh'
     )
   ) AS pvt (
     combined_versions
     , unit
     , period
-    , signed_in_month
-    , live_in_month
+    , signed_units_in_month
+    , signed_units
+    , ending_live_units_in_month
     , takeovers_in_month
     , takeovers
     , ending_live
-    , total_signed_live
+    , total_portfolio
     , bookable_nights
     , occupied_nights
     , length_of_stay
@@ -191,12 +205,10 @@ WITH source_table AS (
     , rent
     , partnership_payments
     , cleaning
-    , credit_card__fees
     , other
     , rent_margin
     , rent_margin_percent
     , property_level_costs
-    , channel__fees
     , customer_service
     , turnover
     , property_maintenance
@@ -204,7 +216,11 @@ WITH source_table AS (
     , property_level_profit
     , PLP_margin
     , other_operating_expenses
+    , research_and_development
+    , general_and_administrative
+    , sales_and_marketing
     , operations
+    , uncategorized_expenses
     , pre_opening_costs
     , adjusted_EBITDA
     , adjusted_EBITDA_margin
@@ -212,6 +228,9 @@ WITH source_table AS (
     , depreciation_and_other_expenses
     , net_income
     , net_income_margin
+    , landlord_payments
+    , ffe_allowance
+    , refresh
   )
   ORDER BY 1, 2, 3 --versions, unit, period
 )
@@ -222,8 +241,9 @@ WITH source_table AS (
     SELECT pnl.line_item
            , pnl.l_5_unit
            , pnl.value AS metric_value
-    FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -235,11 +255,12 @@ WITH source_table AS (
   SELECT *
   FROM (
     SELECT pnl.line_item
-           , pnl.combined_versions
+           , pnl.ss_combined_versions_active_combined_versions
            , pnl.period
            , pnl.value AS metric_value
-    FROM {{source('anaplan', 'sonder_finance_income_statement_1_1_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
     WHERE pnl.line_item IN ('Actual/Projection')
+    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -247,32 +268,44 @@ WITH source_table AS (
   ) AS pvt_building (combined_versions, month_period, actual_projection)
 )
 
+, is_forecast_versions AS (
+  SELECT fc.versions
+        ,fc.unit_forecasting_key AS revenue_version
+        ,fc.Type
+        ,fc.Created_Date
+  FROM {{source('anaplan', 'is_forecast_versions')}} as fc
+)
+
   SELECT
     m.combined_versions as forecast_versions
+    , ver.Type as version_type
+    , ver.Created_Date as version_date
     , m.unit
     , b.building
     , b.city
     , b.unit_id
     , b.deal_id
+    , forecast.unit_status
     , a.actual_projection
     , TO_DATE(m.period, 'YYYY-MM') AS month
-    , m.live_in_month::int AS live_in_month
-    , m.signed_in_month::int AS signed_in_month
-    , m.takeovers_in_month::int AS takeovers_in_month
-    , m.takeovers::int AS takeovers
-    , m.ending_live::int AS ending_live
-    , m.total_signed_live::int AS total_signed_live
-    , m.bookable_nights::int AS bookable_nights
-    , m.occupied_nights::int AS occupied_nights
-    , m.length_of_stay::int AS length_of_stay
+    , m.ending_live_units_in_month::float AS ending_live_units_in_month
+    , m.signed_units_in_month::float AS signed_units_in_month
+    , m.signed_units::float AS signed_units
+    , m.takeovers_in_month::float AS takeovers_in_month
+    , m.takeovers::float AS takeovers
+    , m.ending_live::float AS ending_live
+    , m.total_portfolio::float AS total_portfolio
+    , m.bookable_nights::float AS bookable_nights
+    , m.occupied_nights::float AS occupied_nights
+    , m.length_of_stay::float AS length_of_stay
     , (DIV0(m.occupied_nights::int,m.bookable_nights::int))::float AS occupancy_rate
     , (DIV0(m.revenue::float,m.occupied_nights::int))::float AS adr
     , (DIV0(m.revenue::float,m.bookable_nights::int))::float AS revpar
     , (DIV0(m.rent::float,m.bookable_nights::int))::float AS rentpar
-    , m.checkouts::int AS checkouts
+    , m.checkouts::float AS checkouts
     , m.cleaning_COGS::float AS cleaning_COGS
     , m.other_COGS::float AS other_COGS
-    , m.partnership_payout::int AS partnership_payout
+    , m.partnership_payout::float AS partnership_payout
     , m.channel_fees::float AS channel_fees
     , m.credit_card_fees::float AS credit_card_fees
     , m.HA::float AS HA
@@ -307,7 +340,11 @@ WITH source_table AS (
     , m.property_level_profit::float AS property_level_profit
     , (DIV0(m.property_level_profit::float,m.revenue::float))::float AS PLP_margin
     , m.other_operating_expenses::float AS other_operating_expenses
+    , m.research_and_development::float AS research_and_development
+    , m.general_and_administrative::float AS general_and_administrative
+    , m.sales_and_marketing::float AS sales_and_marketing
     , m.operations::float AS operations
+    , m.uncategorized_expenses::float AS uncategorized_expenses
     , m.pre_opening_costs::float AS pre_opening_costs
     , m.adjusted_EBITDA::float AS adjusted_EBITDA
     , (DIV0(m.adjusted_EBITDA::float,m.revenue::float))::float AS adjusted_EBITDA_margin
@@ -315,11 +352,16 @@ WITH source_table AS (
     , m.depreciation_and_other_expenses::float AS depreciation_and_other_expenses
     , m.net_income::float AS net_income
     , (DIV0(m.net_income::float,m.revenue::float))::float AS net_income_margin
+    , m.landlord_payments::float AS landlord_payments
+    , m.ffe_allowance::float AS ffe_allowance
+    , m.refresh::float AS refresh
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period
+  LEFT JOIN {{ref('unit_forecasting_unit_forecast')}} forecast on forecast.forecast_versions = ver.revenue_version 
+  AND forecast.combined_unit = m.unit AND forecast.month = TO_DATE(m.period, 'YYYY-MM')
+  LEFT JOIN is_forecast_versions ver on ver.versions = m.combined_versions 
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
-  ORDER BY 1, 2, 6
-
+  ORDER BY 1, 4, 8
