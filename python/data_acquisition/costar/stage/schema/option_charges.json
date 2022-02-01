@@ -142,7 +142,7 @@
       },
       "VendorID" : {
         "column_name": "vendor_id",
-        "type": "number",
+        "type": "string",
         "index": 29
       },
       "Notes" : {
