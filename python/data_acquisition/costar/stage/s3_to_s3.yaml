@@ -3,55 +3,65 @@ source:
 target:
   name: s3
 type: landing
-skip: false
+skip: true
 data_items:
   building:
     source:
       bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_BUILDING..CSV
-      archive: costar/archive/building/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_BUILDING.CSV
-      suffix: csv
+      prefix: costar/to_Sonder/DataExtract/forecast/
+      archive: costar/archive/forecast/{{date.date}}/{{date.date_time}}/
+      suffix: xlsx
     target:
       bucket: sonder-datalake-staging
-      prefix: costar/working/building
-      suffix: csv
-  lease:
-    source:
-      bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_LEASE..CSV
-      archive: costar/archive/lease/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_LEASE.CSV
-      suffix: csv
-    target:
-      bucket: sonder-datalake-staging
-      prefix: costar/working/lease
-      suffix: csv
-  expense:
-    source:
-      bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_EXPENSES..CSV
-      archive: costar/archive/expense/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_EXPENSES.CSV
-      suffix: csv
-    target:
-      bucket: sonder-datalake-staging
-      prefix: costar/working/expense
-      suffix: csv
-  option_charges:
-    source:
-      bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_CHARGES..CSV
-      archive: costar/archive/option_charges/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_CHARGES.CSV
-      suffix: csv
-    target:
-      bucket: sonder-datalake-staging
-      prefix: costar/working/option_charges
-      suffix: csv
-  option_detail:
-    source:
-      bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_DETAIL..CSV
-      archive: costar/archive/option_detail/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_DETAIL.CSV
-      suffix: csv
-    target:
-      bucket: sonder-datalake-staging
-      prefix: costar/working/option_detail
-      suffix: csv
+      prefix: costar/working/forecast
+      suffix: xlsx
+#  building:
+#    source:
+#      bucket: costar-staging
+#      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_BUILDING..CSV
+#      archive: costar/archive/building/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_BUILDING.CSV
+#      suffix: csv
+#    target:
+#      bucket: sonder-datalake-staging
+#      prefix: costar/working/building
+#      suffix: csv
+#  lease:
+#    source:
+#      bucket: costar-staging
+#      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_LEASE..CSV
+#      archive: costar/archive/lease/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_LEASE.CSV
+#      suffix: csv
+#    target:
+#      bucket: sonder-datalake-staging
+#      prefix: costar/working/lease
+#      suffix: csv
+#  expense:
+#    source:
+#      bucket: costar-staging
+#      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_EXPENSES..CSV
+#      archive: costar/archive/expense/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_EXPENSES.CSV
+#      suffix: csv
+#    target:
+#      bucket: sonder-datalake-staging
+#      prefix: costar/working/expense
+#      suffix: csv
+#  option_charges:
+#    source:
+#      bucket: costar-staging
+#      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_CHARGES..CSV
+#      archive: costar/archive/option_charges/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_CHARGES.CSV
+#      suffix: csv
+#    target:
+#      bucket: sonder-datalake-staging
+#      prefix: costar/working/option_charges
+#      suffix: csv
+#  option_detail:
+#    source:
+#      bucket: costar-staging
+#      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_DETAIL..CSV
+#      archive: costar/archive/option_detail/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_DETAIL.CSV
+#      suffix: csv
+#    target:
+#      bucket: sonder-datalake-staging
+#      prefix: costar/working/option_detail
+#      suffix: csv
