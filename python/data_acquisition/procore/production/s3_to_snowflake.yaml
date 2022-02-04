@@ -1,0 +1,85 @@
+source:
+  name: s3
+target:
+  name: snowflake
+skip: false
+type: ingestion
+data_items:
+  project_list:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_list
+      archive: procore/archive/project_list
+      suffix: json
+    target:
+      schema: dwh.procore
+      format: json
+      table_name: project_list
+      format_options:
+        strip_outer_array: True
+  project_submittal_list:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_submittal_list
+      archive: procore/archive/project_submittal_list
+      suffix: json
+    target:
+      schema: dwh.procore
+      schema_file: schema/project_submittal_list.json
+      format: json
+      table_name: project_submittal_list
+      format_options:
+        strip_outer_array: True
+  project_submittal:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_submittal
+      archive: procore/archive/project_submittal
+      suffix: json
+    target:
+      schema: dwh.procore
+      schema_file: schema/project_submittal.json
+      format: json
+      table_name: project_submittal
+      format_options:
+        strip_outer_array: True
+  workflow:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/workflow
+      archive: procore/archive/workflow
+      suffix: json
+    target:
+      schema: dwh.procore
+      schema_file: schema/workflow.json
+      format: json
+      table_name: workflow
+      format_options:
+        strip_outer_array: True
+  project_dates:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_dates
+      archive: procore/archive/project_dates
+      suffix: json
+    target:
+      schema: dwh.procore
+      format: json
+      table_name: project_dates
+      format_options:
+        strip_outer_array: True
+  project_details:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_details
+      archive: procore/archive/project_details
+      suffix: json
+    target:
+      schema: dwh.procore
+      format: json
+      table_name: project_details
+      format_options:
+        strip_outer_array: True
+
+
+

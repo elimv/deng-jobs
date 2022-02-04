@@ -38,6 +38,7 @@ WITH source_table AS (
       , 'Final Drop Date'
       , 'Burn Days Final'
     )
+  AND COALESCE(um._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_dates AS (

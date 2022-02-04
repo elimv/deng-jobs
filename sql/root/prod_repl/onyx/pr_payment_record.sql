@@ -112,7 +112,8 @@ SELECT DISTINCT
   , LPAD(f.inquiry_id, 12, 0) AS payment_record_number
   , 'SO' AS brand_code
   , TO_VARCHAR(f.unit_id) AS property_id
-  , b.code_value AS booking_source
+  -- if booking source is not present then OTH for other source
+  , COALESCE(b.code_value, 'OTH') AS booking_source
   , LEFT(bi.booking_id, 12) AS primary_confirmation_number --need to check for GDS booking_ids
   , '' AS secondary_confirmation_number
   , '' AS cancellation_number

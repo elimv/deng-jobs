@@ -1,0 +1,75 @@
+source:
+  name: Webapi
+  connector: procore
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  project_list:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects
+      params:
+        company_id: [562949953425320]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: procore/working/project_list
+      suffix: json
+  project_submittal_list:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects/{{field.project_list_id}}/submittals
+      dependency:
+        project_list: id
+      params:
+        with_custom_fields: [true]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: procore/working/project_submittal_list
+      suffix: json
+  project_submittal:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects/{{field.project_list_id}}/submittals/{{field.project_submittal_list_id}}
+      dependency:
+        project_list: id
+        project_submittal_list: id
+      params:
+        with_custom_fields: [true]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: procore/working/project_submittal
+      suffix: json
+  workflow:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects/{{field.project_list_id}}/submittals/{{field.project_submittal_list_id}}/workflow_data
+      dependency:
+        project_list: id
+        project_submittal_list: id
+      params:
+        with_custom_fields: [true]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: procore/working/workflow
+      suffix: json
+  project_dates:
+    source:
+      url: https://api.procore.com/rest/v1.0/project_dates
+      dependency:
+        project_list: id
+      params:
+        project_id: ["{{field.project_list_id}}"]
+    target:
+        bucket: sonder-datalake-staging
+        prefix: procore/working/project_dates
+        suffix: json
+  project_details:
+    source:
+      url: https://api.procore.com/rest/v1.0/projects/{{field.project_list_id}}
+      dependency:
+        project_list: id
+      params:
+        company_id: [562949953425320]
+        with_custom_fields: [true]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: procore/working/project_details
+      suffix: json

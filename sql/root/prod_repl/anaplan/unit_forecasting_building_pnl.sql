@@ -94,3 +94,4 @@ GROUP BY upnl.forecast_versions
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month
+    ,forecast.building_status

@@ -24,6 +24,7 @@ WITH source_table AS (
       , 'Signing Quarter'
       , 'Burn Days'
     )
+  AND COALESCE(deals._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_dates AS (

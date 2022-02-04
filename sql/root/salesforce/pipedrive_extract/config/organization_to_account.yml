@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: organization_to_account
+    description: >-
+      Extraction of Pipedrive Organization objects and transforming them to be loaded into Salesforce
+      as Account objects.
+
+
+    columns:
+      - name: user_id_c
+        tests:
+          - not_null
+      - name: lender_loan_types_c
+      - name: lender_type_c
+        tests:
+          - accepted_values:
+              values:
+                - Agency
+                - Bank
+                - Life Company
+                - Private Debt Fund
+      - name: lender_tenants_c
+      - name: geographical_reach_c
+        tests:
+          - accepted_values:
+              values:
+                - Regional
+                - National
+                - International
+                - Single City
+      - name: user_id_c
+        tests:
+          - not_null
+          - relationships:
+              to: ref('user_to_user')
+              field: user_id
+      - name: type
+        tests:
+          - accepted_values:
+              values:
+                - Architecture Firm
+                - Brokerage
+                - Consulting Firm
+                - Data Source
+                - Law Firm
+                - Leasing Company
+                - Lender
+                - Other (Please Specify in Notes)
+                - Owner-Developer
+                - Property Manager
+      - name: national_relationship_c
+        tests:
+          - accepted_values:
+              values:
+                - National - HQ
+      - name: relationship_status_c
+        tests:
+          - accepted_values:
+              values:
+                - Attempting Contact
+                - MLA Achieved
+                - Org currently on a pilot
+                - Pitch Completed - Exploring opportunities
+                - Pitch scheduled
+                - Relationship gone cold
+                - Relationship lost
+                - Relationship on hold
+                - Working on agreement
