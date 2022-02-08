@@ -1,0 +1,185 @@
+version: 2
+
+models:
+  - name: unit_forecasting_unit_pnl_public
+    description: "This table contains the key metrics and P&L forecasts from the FP&A team. Metrics can be queried at the unit level (i.e., you can query the forecasted bookable nights for a single unit for the forecast locked on January 26, 2022). This table has rows of data associated with each forecast version and each month, so when querying data or building reports, please specify only one forecast version for accurate results, as well as the time range in months that you are interested in. Not doing so will result in aggregating metrics from multiple forecast versions or months. "
+    columns:
+      - name: forecast_versions
+        description: "Various versions/snapshots of forecasts that were run at different points in time. When querying, you must always specify one and only one specific version to view the corresponding metrics."
+
+      - name: unit
+        description: ""
+
+      - name: building
+        description: ""
+
+      - name: city
+        description: ""
+
+      - name: unit_id
+        description: ""
+
+      - name: deal_id
+        description: ""
+
+      - name: unit_status
+        description: ""
+
+      - name: hotel_mf
+        description: "This indicates whether the unit is a Hotel or MF."
+
+      - name: actual_projection
+        description: "Actual, Projection - indicates whether the metrics for a month period are Actuals (from Netsuite) or Forecasts (aka Projection)"
+
+      - name: month
+        description: "MM/01/YYYY"
+
+      - name: signed_in_month
+        description: ""
+
+      - name: live_in_month
+        description: ""
+
+      - name: takeovers_in_month
+        description: ""
+
+      - name: takeovers
+        description: ""
+
+      - name: ending_live
+        description: ""
+
+      - name: total_signed_live
+        description: ""
+
+      - name: bookable_nights
+        description: ""
+
+      - name: occupied_nights
+        description: ""
+
+      - name: length_of_stay
+        description: "occupied_nights / checkouts"
+
+      - name: occupancy_rate
+        description: "occupied_nights / bookable_nights"
+
+      - name: adr
+        description: "revenue / occupied_nights"
+
+      - name: revpar
+        description: "revenue / bookable_nights"
+
+      - name: rentpar
+        description: "rent / bookable_nights"
+
+      - name: checkouts
+        description: ""
+
+      - name: cleaning_cogs
+        description: ""
+
+      - name: other_cogs
+        description: ""
+
+      - name: partnership_payout
+        description: ""
+
+      - name: channel_fees
+        description: ""
+
+      - name: credit_card_fees
+        description: ""
+
+      - name: ha
+        description: ""
+
+      - name: foh
+        description: ""
+
+      - name: ha_foh_cost
+        description: "The sum of HA costs and FOH costs"
+
+      - name: cgs_cost
+        description: ""
+
+      - name: guest_satisfaction
+        description: ""
+
+      - name: cleaning_opex
+        description: ""
+
+      - name: laundry
+        description: ""
+
+      - name: consumables
+        description: ""
+
+      - name: security_expenses
+        description: ""
+
+      - name: unit_driven_maintenance
+        description: ""
+
+      - name: checkout_driven_rm
+        description: ""
+
+      - name: energy
+        description: ""
+
+      - name: telecom
+        description: ""
+
+      - name: water_sewage
+        description: ""
+
+      - name: insurance
+        description: ""
+
+      - name: gaap_rent
+        description: ""
+
+      - name: revenue
+        description: ""
+
+      - name: cost_of_revenue
+        description: "Rent + Partnership Payments + Cleaning + Credit Card Fees + Other"
+
+      - name: rent
+        description: ""
+
+      - name: partnership_payments
+        description: ""
+
+      - name: cleaning
+        description: ""
+
+      - name: other
+        description: ""
+
+      - name: rent_margin
+        description: ""
+
+      - name: rent_margin_percent
+        description: "Rent Margin / Revenue"
+
+      - name: property_level_costs
+        description: "Channel Fees + Customer Service + Turnover + Property Maintenance + Uilities & Insurance"
+
+      - name: customer_service
+        description: ""
+
+      - name: turnover
+        description: ""
+
+      - name: property_maintenance
+        description: ""
+
+      - name: utilities_insurance
+        description: ""
+
+      - name: property_level_profit
+        description: "Rent Margin - Property Level Costs"
+
+      - name: plp_margin
+        description: "Property Level Profit / Revenue"

@@ -13,6 +13,7 @@ SELECT upnl.forecast_versions
     , c.region
     , upnl.deal_id
     , forecast.building_status
+    , forecast.hotel_mf
     , upnl.actual_projection
     , upnl.month
     , sum(upnl.ending_live_units_in_month) AS ending_live_units_in_month
@@ -94,4 +95,5 @@ GROUP BY upnl.forecast_versions
     , upnl.deal_id
     , upnl.actual_projection
     , upnl.month
-    ,forecast.building_status
+    , forecast.building_status
+    , forecast.hotel_mf

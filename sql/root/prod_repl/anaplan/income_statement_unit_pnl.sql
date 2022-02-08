@@ -277,15 +277,16 @@ WITH source_table AS (
 )
 
   SELECT
-    m.combined_versions as forecast_versions
+    m.combined_versions as forecast_versions -- in group by clause
     , ver.Type as version_type
     , ver.Created_Date as version_date
-    , m.unit
+    , m.unit -- in group by clause
     , b.building
     , b.city
     , b.unit_id
-    , b.deal_id
+    , b.deal_id -- in group by clause
     , forecast.unit_status
+    , forecast.hotel_mf
     , a.actual_projection
     , TO_DATE(m.period, 'YYYY-MM') AS month
     , m.ending_live_units_in_month::float AS ending_live_units_in_month
