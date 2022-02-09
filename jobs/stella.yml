@@ -1,0 +1,25 @@
+dag:
+  dag_args:
+    dag_name: stella_data_ingestion
+    scheduler_interval: '0 20 * * *'  # At 20 am UTC every day
+    description: "Stella Data Ingestion Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+    page_on_failure: {{ env.page_on_failure }}
+    pager_address: pagerduty-DataEngineering-Datadog
+    email_on_failure: {{ env.email_on_failure }}
+    email:
+      - data-eng-alerts-all@sonder.com
+  tasks:
+    - task_name: stella_data_ingestion
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/stella/{{env.config_env}}"'
+  execution_order:
+    - stella_data_ingestion
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - STELLA_API_KEY
+    - STELLA_SECRET
+    - CONFIG_ENV: {{ env.config_env }}
