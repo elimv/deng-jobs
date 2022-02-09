@@ -10,18 +10,18 @@ WITH source_table AS
 			 LINE_ITEM AS ITEM
 			,COMBINED_VERSIONS AS VERSIONS
 			,VALUE
-		FROM {{source('anaplan', 'SONDER_DATA_HUB_INCOME_STATEMENT_SNOWFLAKE_EXPORT_COMBINED_VERSIONS_INFORMATION')}}
+		FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_combined_versions_information')}}
       WHERE "_FIVETRAN_DELETED" = FALSE
 	)
 
 SELECT
-	 a.VERSIONS
-	,TO_DATE(a.value, 'MON YY') AS "Start_Period"
-	,TO_DATE(b.value, 'MON YY') AS "End_Period"
-	,c.value AS "Unit_Forecasting_Key"
-	,d.value AS "Type"
-	,e.value AS "Created_Date"
-	,f.value AS "Notes"
+	 A.VERSIONS
+	,TO_DATE(A.VALUE, 'MON YY') AS "START_PERIOD"
+	,TO_DATE(B.VALUE, 'MON YY') AS "END_PERIOD"
+	,C.VALUE AS "UNIT_FORECASTING_KEY"
+	,D.VALUE AS "TYPE"
+	,E.VALUE AS "CREATED_DATE"
+	,F.VALUE AS "NOTES"
 FROM source_table A
 LEFT JOIN source_table B ON a.VERSIONS = B.VERSIONS
 LEFT JOIN source_table C ON a.VERSIONS = C.VERSIONS
@@ -34,4 +34,4 @@ WHERE
     AND C.ITEM = 'Unit Forecasting Key'
     AND D.ITEM = 'Type'
     AND E.ITEM = 'Created Date'
-    AND F.ITEM = 'Notes';
+    AND F.ITEM = 'Notes'

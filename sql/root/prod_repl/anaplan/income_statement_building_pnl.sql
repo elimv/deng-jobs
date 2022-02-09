@@ -17,7 +17,7 @@ SELECT upnl.forecast_versions
     , upnl.actual_projection
     , upnl.month
     , sum(upnl.ending_live_units_in_month) AS ending_live_units_in_month
-    , sum(upnl.signed_units_in_month) AS signed_in_month
+    , sum(upnl.signed_units_in_month) AS signed_units_in_month
     , sum(upnl.signed_units) AS signed_units
     , sum(upnl.takeovers_in_month) AS takeovers_in_month
     , sum(upnl.takeovers) AS takeovers
@@ -83,7 +83,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.landlord_payments) AS landlord_payments
     , sum(upnl.ffe_allowance) AS ffe_allowance
     , sum(upnl.refresh) AS refresh
-    FROM {{ref('unit_forecasting_unit_pnl')}} AS upnl
+    FROM {{ref('income_statement_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
     LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.revenue_version
         AND forecast.combined_building = upnl.building AND forecast.month = upnl.month

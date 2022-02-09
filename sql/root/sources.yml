@@ -747,9 +747,3 @@ sources:
       - name: sonder_data_hub_income_statement_snowflake_export_unit_p_l
       - name: sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l
       - name: sonder_data_hub_income_statement_snowflake_export_combined_versions_information
-      - name: is_forecast_versions
-      - name: uf_forecast_versions
-      - name: income_statement_unit_pnl
-      - name: income_statement_building_pnl
-      - name: unit_forecasting_unit_forecast
-      - name: unit_forecasting_building_forecast

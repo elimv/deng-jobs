@@ -153,7 +153,7 @@ WITH source_table AS (
   SELECT fc.versions
         ,fc.Type
         ,fc.Created_Date
-  FROM {{source('anaplan', 'uf_forecast_versions')}} as fc
+  FROM {{ref('uf_forecast_versions')}} as fc
 )
 
 SELECT m.forecast_versions
@@ -198,4 +198,4 @@ LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
-ORDER BY 1, 4, 5, 7
+ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf

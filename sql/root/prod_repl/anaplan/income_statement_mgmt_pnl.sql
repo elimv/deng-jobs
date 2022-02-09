@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_4_cost_center
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{source('anaplan', 'SONDER_DATA_HUB_INCOME_STATEMENT_SNOWFLAKE_EXPORT_REP_MGMT_P_L')}} AS pnl
+  FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l')}} AS pnl
   WHERE pnl.line_item IN (
        'Markets live'
       ,'Signed Units in Month'
@@ -222,7 +222,7 @@ WITH source_table AS (
   SELECT fc.versions
         ,fc."Type"
         ,fc."Created_Date"
-  FROM {{source('anaplan', 'is_forecast_versions')}} as fc
+  FROM {{ref('is_forecast_versions')}} as fc
 )
 
   SELECT
@@ -303,4 +303,4 @@ WITH source_table AS (
     ,a.total_other_operating_costs_expoc::float AS total_other_operating_costs_expoc
   FROM pivot_metrics AS a
   LEFT JOIN is_forecast_versions ver on ver.versions = a.forecast_version
-  ORDER BY 1, 4, 5
+  ORDER BY a.forecast_version, a.cost_center, TO_DATE(a.period, 'YYYY-MM')

@@ -10,15 +10,15 @@ WITH source_table AS
 			 LINE_ITEM AS ITEM
 			,COMBINED_VERSIONS AS VERSIONS
 			,VALUE
-		FROM {{source('anaplan', 'SONDER_FINANCE_UNIT_FORECASTING_1_1_SNOWFLAKE_EXPORT_COMBINED_VERSIONS_INFORMATION')}}
+		FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information')}}
       WHERE "_FIVETRAN_DELETED" = FALSE
 	)
 
 SELECT
 	 a.VERSIONS
-    ,a.value AS "Created_Date"
-    ,b.value AS "Type"
-	,c.value AS "Notes"
+    ,A.VALUE AS "CREATED_DATE"
+    ,B.VALUE AS "TYPE"
+	,C.VALUE AS "NOTES"
 FROM source_table A
 LEFT JOIN source_table B ON a.VERSIONS = B.VERSIONS
 LEFT JOIN source_table C ON a.VERSIONS = C.VERSIONS
@@ -26,4 +26,4 @@ LEFT JOIN source_table C ON a.VERSIONS = C.VERSIONS
 WHERE
         A.ITEM = 'Created Date'
     AND B.ITEM = 'Type'
-    AND C.ITEM = 'Notes';
+    AND C.ITEM = 'Notes'

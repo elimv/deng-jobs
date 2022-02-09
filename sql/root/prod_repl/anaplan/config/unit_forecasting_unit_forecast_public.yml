@@ -7,6 +7,15 @@ models:
       - name: forecast_versions
         description: "The names of each forecast version that FP&A runs in Anaplan. Only specify a single forecast version when querying data."
 
+      - name: version_type
+        description: "The type of forecast version."
+        tests:
+          - accepted_values:
+              values: ['Revenue Forecast', 'Revenue Hedged Forecast', 'Budget', 'AOP']
+
+      - name: version_date
+        description: "This is the date that the forecast was locked."
+
       - name: combined_unit
         description: "For Live & Signed Not Live units, this is the internal_ref from the CUF. For New units, this is the deal name."
 

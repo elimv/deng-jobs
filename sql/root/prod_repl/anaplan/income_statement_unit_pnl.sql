@@ -273,7 +273,7 @@ WITH source_table AS (
         ,fc.unit_forecasting_key AS revenue_version
         ,fc.Type
         ,fc.Created_Date
-  FROM {{source('anaplan', 'is_forecast_versions')}} as fc
+  FROM {{ref('is_forecast_versions')}} as fc
 )
 
   SELECT
@@ -365,4 +365,4 @@ WITH source_table AS (
   AND forecast.combined_unit = m.unit AND forecast.month = TO_DATE(m.period, 'YYYY-MM')
   LEFT JOIN is_forecast_versions ver on ver.versions = m.combined_versions 
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
-  ORDER BY 1, 4, 8
+  ORDER BY m.combined_versions, m.unit, b.deal_id
