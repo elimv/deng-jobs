@@ -33,3 +33,17 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER: 1
+  Design_product_inspection:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Design_product_inspection
+      archive: gsheet/archive/Design_product_inspection
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: Design_product_inspection
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER: 1
