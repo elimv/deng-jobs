@@ -85,15 +85,17 @@ SELECT upnl.forecast_versions
     , sum(upnl.refresh) AS refresh
     FROM {{ref('income_statement_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
-    LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.revenue_version
+    LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.forecast_versions
         AND forecast.combined_building = upnl.building AND forecast.month = upnl.month
 GROUP BY upnl.forecast_versions
+    , upnl.version_type
+    , upnl.version_date
     , upnl.building
     , upnl.city
     , c.geo
     , c.region
     , upnl.deal_id
-    , upnl.actual_projection
-    , upnl.month
     , forecast.building_status
     , forecast.hotel_mf
+    , upnl.actual_projection
+    , upnl.month

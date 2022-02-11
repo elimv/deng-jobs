@@ -361,8 +361,8 @@ WITH source_table AS (
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period
+  LEFT JOIN is_forecast_versions ver on ver.versions = m.combined_versions 
   LEFT JOIN {{ref('unit_forecasting_unit_forecast')}} forecast on forecast.forecast_versions = ver.revenue_version 
   AND forecast.combined_unit = m.unit AND forecast.month = TO_DATE(m.period, 'YYYY-MM')
-  LEFT JOIN is_forecast_versions ver on ver.versions = m.combined_versions 
   WHERE b.building IS NOT NULL AND b.city IS NOT NULL
   ORDER BY m.combined_versions, m.unit, b.deal_id

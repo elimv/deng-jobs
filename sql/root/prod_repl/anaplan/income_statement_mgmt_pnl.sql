@@ -217,15 +217,15 @@ WITH source_table AS (
 
 , is_forecast_versions AS (
   SELECT fc.versions
-        ,fc."Type"
-        ,fc."Created_Date"
+        ,fc.Type
+        ,fc.Created_Date
   FROM {{ref('is_forecast_versions')}} as fc
 )
 
   SELECT
      a.forecast_version
-    ,ver."Created_Date" as Version_Date
-    ,ver."Type" as Version_Type
+    ,ver.Created_Date as Version_Date
+    ,ver.Type as Version_Type
     ,a.cost_center
     ,TO_DATE(a.period, 'YYYY-MM') AS month
     ,a.markets_live::float AS markets_live
