@@ -52,9 +52,6 @@ models:
       - name: signed_units
         description: "Units Signed (Contract Won) in that month"
 
-      - name: live_in_month
-        description: "Units which have signed real estate contracts, but are not yet available for guests to book. These units are not yet able to generate revenue although may require GAAP rent as LCD < Live Date"
-
       - name: takeovers_in_month
         description: "Count of Units with a lease starts in month Units that begin booking paying rent for."
 

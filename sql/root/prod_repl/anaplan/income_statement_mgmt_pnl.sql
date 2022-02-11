@@ -16,7 +16,6 @@ WITH source_table AS (
       ,'Signed Units in Month'
       ,'Takeovers in Month'
       ,'Takeovers'
-      ,'Live in Month'
       ,'Ending Live'
       ,'Ending Live Units in Month'
       ,'Total Portfolio'
@@ -90,7 +89,6 @@ WITH source_table AS (
       ,'Signed Units in Month'
       ,'Takeovers in Month'
       ,'Takeovers'
-      ,'Live in Month'
       ,'Ending Live'
       ,'Ending Live Units in Month'
       ,'Total Portfolio'
@@ -156,7 +154,6 @@ WITH source_table AS (
     ,signed_units_in_month
     ,takeovers_in_month
     ,takeovers
-    ,live_in_month
     ,ending_live
     ,ending_live_units_in_month
     ,total_portfolio
@@ -235,7 +232,6 @@ WITH source_table AS (
     ,a.signed_units_in_month::float AS signed_units_in_month
     ,a.takeovers_in_month::float AS takeovers_in_month
     ,a.takeovers::float AS takeovers
-    ,a.live_in_month::float AS live_in_month
     ,a.ending_live::float AS ending_live
     ,a.ending_live_units_in_month::float AS ending_live_units_in_month
     ,a.total_portfolio::float AS total_portfolio
