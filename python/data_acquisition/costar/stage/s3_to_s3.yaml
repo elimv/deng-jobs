@@ -5,10 +5,10 @@ target:
 type: landing
 skip: true
 data_items:
-  building:
+  forecast:
     source:
       bucket: costar-staging
-      prefix: costar/to_Sonder/DataExtract/forecast/
+      prefix: costar/to_Sonder/DataExtract/forecast/Accounting Schedule.xlsx
       archive: costar/archive/forecast/{{date.date}}/{{date.date_time}}/
       suffix: xlsx
     target:
