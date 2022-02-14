@@ -1,7 +1,7 @@
 {{
     config({
     "post_hook": "grant select on {{ this }} to role READONLY_GENERAL",
-    "materialized": "view",
+    "materialized": "table",
     "tags": "anaplan_public"
   })
 }}
