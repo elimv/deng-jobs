@@ -5,20 +5,24 @@
 }}
 
 SELECT upnl.forecast_versions
+    , upnl.version_type
+    , upnl.version_date
     , upnl.building
     , upnl.city
     , c.geo
     , c.region
     , upnl.deal_id
     , forecast.building_status
+    , forecast.hotel_mf
     , upnl.actual_projection
     , upnl.month
-    , sum(upnl.live_in_month) AS live_in_month
-    , sum(upnl.signed_in_month) AS signed_in_month
+    , sum(upnl.ending_live_units_in_month) AS ending_live_units_in_month
+    , sum(upnl.signed_units_in_month) AS signed_units_in_month
+    , sum(upnl.signed_units) AS signed_units
     , sum(upnl.takeovers_in_month) AS takeovers_in_month
     , sum(upnl.takeovers) AS takeovers
     , sum(upnl.ending_live) AS ending_live
-    , sum(upnl.total_signed_live) AS total_signed_live
+    , sum(upnl.total_portfolio) AS total_portfolio
     , sum(upnl.bookable_nights) AS bookable_nights
     , sum(upnl.occupied_nights) AS occupied_nights
     , DIV0(sum(upnl.occupied_nights),sum(upnl.checkouts)) AS length_of_stay
@@ -78,16 +82,20 @@ SELECT upnl.forecast_versions
     , DIV0(sum(upnl.net_income),sum(upnl.revenue)) AS net_income_margin
     , sum(upnl.landlord_payments) AS landlord_payments
     , sum(upnl.ffe_allowance) AS ffe_allowance
-    FROM {{ref('unit_forecasting_unit_pnl')}} AS upnl
+    , sum(upnl.refresh) AS refresh
+    FROM {{ref('income_statement_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
     LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.forecast_versions
         AND forecast.combined_building = upnl.building AND forecast.month = upnl.month
 GROUP BY upnl.forecast_versions
+    , upnl.version_type
+    , upnl.version_date
     , upnl.building
     , upnl.city
     , c.geo
     , c.region
     , upnl.deal_id
+    , forecast.building_status
+    , forecast.hotel_mf
     , upnl.actual_projection
     , upnl.month
-    ,forecast.building_status

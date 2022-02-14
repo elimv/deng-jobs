@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: unit_forecasting_building_forecast_public
+    description: "This table contains the key metrics and revenue forecasts from the FP&A team. Metrics can be queried at the building level (i.e., you can query the forecasted bookable nights for a single building for the forecast locked on January 26, 2022). This table has rows of data associated with each forecast version and each month, so when querying data or building reports, please specify only one forecast version for accurate results, as well as the time range in months that you are interested in. Not doing so will result in aggregating metrics from multiple forecast versions or months. "
+    columns:
+      - name: forecast_versions
+        description: "The names of each forecast version that FP&A runs in Anaplan. Only specify a single forecast version when querying data."
+
+      - name: version_type
+        description: "The type of forecast version."
+        tests:
+          - accepted_values:
+              values: ['Revenue Forecast', 'Revenue Hedged Forecast', 'Budget', 'AOP']
+
+      - name: version_date
+        description: "This is the date that the forecast was locked."
+
+      - name: combined_building
+        description: "For Live & Signed Not Live buildings, this is the building_ref from the CUF. For New buildings, this is the deal name."
+
+      - name: building_status
+        description: "This indicates the status of the building. A building is designated as Live if at least one unit in the building has a Bookable date in the CUF that is in the past. A building is designated as Signed if all of the units in the building have a Bookable date in the CUF that is in the future relative to the date the forecast was created."
+        tests:
+          - accepted_values:
+              values: ['Live', 'Signed', 'New']
+
+      - name: city
+        description: "This indicates the City of the building."
+
+      - name: hotel_mf
+        description: "This indicates whether the building is a Hotel or MF."
+
+      - name: month
+        description: "The month and year of the forecast (or actuals if actualized). Format: YYYY-MM-01"
+
+      - name: bookable_nights
+        description: "The total number of days available for stays in a given period across all Live Units. This excludes days lost to full building closures greater than 30 days and includes days lost to unit offline periods that are not part of a full building hold for longer than 30 days (e.g., one unit unavailable to guests for five nights due to regular maintenance)"
+
+      - name: occupied_nights
+        description: "The total number of days booked for stays in a given period across all Live Units."
+
+      - name: checkouts
+        description: "The total number of individual stays in a given period. Each individual stay counts as one Checkout regardless of how many days the guest(s) stayed in the unit."
+
+      - name: ending_live_units_in_month
+        description: "Units listed on sonder.com and other OTA websites, and is open for guest bookings (often referred to as a building “going live”) in month. (Units that begin generating revenue)"
+
+      - name: ending_live
+        description: "Rolling Sum of Units with open booking calendar. (Units generating revenue)"
+
+      - name: signed_units_in_month
+        description: "Units Signed (Contract Won) in that month"
+
+      - name: signed_units
+        description: "Units which have signed real estate contracts, but are not yet available for guests to book. These units are not yet able to generate revenue although may require GAAP rent as LCD < Live Date"
+
+      - name: total_portfolio
+        description: "Live Units plus Contracted Units. This includes any unit that has a signed real estate contract, regardless of whether or not the unit is available for guests to book. This excludes any units with a terminated Lease (i.e., the lease was terminated or allowed to expire)."
+
+      - name: takeovers_in_month
+        description: "Count of Units with a lease starts in month Units that begin booking paying rent for."
+
+      - name: takeovers
+        description: "Count of Total Units with an active lease at the end of the month. Units with rent payments in month."
+
+      - name: handovers_in_month
+        description: "Count of Units with a lease starts in month Units that begin booking GAAP rent for."
+
+      - name: handovers
+        description: "Count of Total Units with an active lease according to GAAP at the end of the month. Units with GAAP Rent in month."
+
+      - name: dropped_in_month
+        description: "Count of units whose booking calendar closed in month. (Units no longer generating revenue but that were the prior month)"
+
+      - name: dropped_units
+        description: "Rolling Sum of Units with a closed booking calendar. (Units no longer generating revenue but that were at one time)"
+
+      - name: unit_refresh
+        description: "The number of units that are 5+ years old with dead dates more than two years in the future"
+
+      - name: lead_time
+        description: "The length of time between the Sign Date and the Takeover Date. This is the period during which Sonder does not pay rent or and does not generate revenue, but has a contractual commitment from the real estate owner(s) that Sonder will receive the keys for the building once it is ready."
+
+      - name: burn_days
+        description: "The length of time between the Takeover Date and the Live Date, representing the time it takes Sonder to complete a building opening. This is the period in which Sonder is paying rent (or utilizing pre negotiated abatement) but is not yet able to generate revenue from the building."
+
+      - name: revenue
+        description: "All income generated from the sale of room nights and associated services that were stayed in the respective period"
+
+      - name: gaap_rent
+        description: "P&L rent booked in accordance with GAAP standards - ASC 840 (pre 2022) and ASC 842 (2022 onward)."
+
+      - name: ffe_financing
+        description: "The amount of cash received for FF&E from the landlord."
+
+      - name: landlord_payments
+        description: "The amount of rent paid for the period the expense is related to. "
+
+      - name: partnership_payments
+        description: ""
+
+      - name: credit_card_fees
+        description: "The credit card processing fees for the OTAs in which Sonder is the Merchant of Record"
+
+      - name: channel_fees
+        description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."

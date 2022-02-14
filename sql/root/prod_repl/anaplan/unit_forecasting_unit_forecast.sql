@@ -149,7 +149,16 @@ WITH source_table AS (
   ) AS pvt_status (forecast_versions, combined_unit, unit_status)
 )
 
+, uf_forecast_versions AS (
+  SELECT fc.versions
+        ,fc.Type
+        ,fc.Created_Date
+  FROM {{ref('uf_forecast_versions')}} as fc
+)
+
 SELECT m.forecast_versions
+  , ver.Type AS version_type
+  , ver.Created_Date AS version_date
   , m.combined_unit
   , b.combined_building
   , b.city
@@ -186,6 +195,7 @@ SELECT m.forecast_versions
   , m.channel_fees::float AS channel_fees
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
+LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
-ORDER BY 1, 2, 3, 5
+ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf
