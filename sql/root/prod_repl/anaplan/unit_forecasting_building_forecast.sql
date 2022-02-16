@@ -32,6 +32,8 @@ SELECT
 
 SELECT
 uf.forecast_versions
+, uf.version_type
+, uf.version_date
 , uf.combined_building
 , uf.city
 , uf.hotel_mf
@@ -68,6 +70,8 @@ uf.forecast_versions
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
+  , uf.version_type
+  , uf.version_date
   , uf.combined_building
   , uf.city
   , uf.hotel_mf
