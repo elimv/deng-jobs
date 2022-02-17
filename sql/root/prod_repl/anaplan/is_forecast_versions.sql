@@ -15,23 +15,17 @@ WITH source_table AS
 	)
 
 SELECT
-	 A.VERSIONS
+	X.Versions
 	,TO_DATE(A.VALUE, 'MON YY') AS START_PERIOD
 	,TO_DATE(B.VALUE, 'MON YY') AS END_PERIOD
 	,C.VALUE AS UNIT_FORECASTING_KEY
 	,D.VALUE AS TYPE
 	,E.VALUE AS CREATED_DATE
 	,F.VALUE AS NOTES
-FROM source_table A
-LEFT JOIN source_table B ON a.VERSIONS = B.VERSIONS
-LEFT JOIN source_table C ON a.VERSIONS = C.VERSIONS
-LEFT JOIN source_table D ON a.VERSIONS = D.VERSIONS
-LEFT JOIN source_table E ON a.VERSIONS = E.VERSIONS
-LEFT JOIN source_table F ON a.VERSIONS = F.VERSIONS
-WHERE
-        A.ITEM = 'Start Period'
-    AND B.ITEM = 'End Period_Reporting'
-    AND C.ITEM = 'Unit Forecasting Key'
-    AND D.ITEM = 'Type'
-    AND E.ITEM = 'Created Date'
-    AND F.ITEM = 'Notes'
+FROM (select distinct versions from source_table) x
+LEFT JOIN source_table A ON x.VERSIONS = A.VERSIONS AND A.ITEM = 'Start Period'
+LEFT JOIN source_table B ON x.VERSIONS = B.VERSIONS AND B.ITEM = 'End Period_Reporting'
+LEFT JOIN source_table C ON x.VERSIONS = C.VERSIONS AND C.ITEM = 'Unit Forecasting Key'
+LEFT JOIN source_table D ON x.VERSIONS = D.VERSIONS AND D.ITEM = 'Type'
+LEFT JOIN source_table E ON x.VERSIONS = E.VERSIONS AND E.ITEM = 'Created Date'
+LEFT JOIN source_table F ON x.VERSIONS = F.VERSIONS AND F.ITEM = 'Notes'
