@@ -51,9 +51,12 @@ WITH get_month_dates AS (
     , u.building_ref
     , u.availability_start_date
     , u.approx_dead_date
+    , COALESCE(ul.lease_commencement_date,u.availability_start_date ) AS lease_commencement_date
+    , u.bookable_at AS live_date
     , COUNT(DISTINCT u.id) AS contracted_units
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
+  LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
    ((
       d.month_end_date BETWEEN sign_date AND (
@@ -72,6 +75,8 @@ WITH get_month_dates AS (
            , u.building_ref
            , u.availability_start_date
            , u.approx_dead_date
+           , ul.lease_commencement_date
+           , u.bookable_at
 )
 
 -- This CTE is to find all the units with internal_ref same as building_ref and have booking
@@ -95,9 +100,12 @@ WITH get_month_dates AS (
     , u.building_ref
     , u.availability_start_date
     , u.approx_dead_date
+    , COALESCE(ul.lease_commencement_date,u.availability_start_date ) AS lease_commencement_date
+    , u.bookable_at AS live_date
     , COUNT(DISTINCT u.id) AS live_units
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
+  LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
     ((CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date) <= d.month_end_date
 AND u.availability_start_date <= d.month_end_date)
@@ -112,6 +120,8 @@ AND u.availability_start_date <= d.month_end_date)
            , u.building_ref
            , u.availability_start_date
            , u.approx_dead_date
+           , ul.lease_commencement_date
+           , u.bookable_at
 )
 
 SELECT DISTINCT TO_DATE(COALESCE(cu.month_start_date, lu.month_start_date)) AS month_start_date
@@ -125,6 +135,8 @@ SELECT DISTINCT TO_DATE(COALESCE(cu.month_start_date, lu.month_start_date)) AS m
   , COALESCE(cu.approx_dead_date, lu.approx_dead_date) AS APPROX_DEAD_DATE
   , COALESCE(SUM(cu.contracted_units), 0) AS contracted_units
   , COALESCE(SUM(lu.live_units), 0) AS live_units
+  , COALESCE(cu.lease_commencement_date, lu.lease_commencement_date) AS lease_commencement_date
+  , COALESCE(cu.live_date, lu.live_date) AS live_date
 
 FROM contracted_units_cte AS cu
 FULL OUTER JOIN live_units_cte AS lu
@@ -137,6 +149,8 @@ FULL OUTER JOIN live_units_cte AS lu
     AND cu.building_ref = lu.building_ref
     AND cu.availability_start_date = lu.availability_start_date
     AND cu.approx_dead_date = lu.approx_dead_date
+    AND cu.lease_commencement_date = lu.lease_commencement_date
+    AND cu.live_date = lu.live_date
 
 
 {% if is_incremental() %}
@@ -146,6 +160,6 @@ FULL OUTER JOIN live_units_cte AS lu
 
 {% endif %}
 
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13
 
 

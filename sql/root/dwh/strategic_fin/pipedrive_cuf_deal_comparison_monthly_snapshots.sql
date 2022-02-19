@@ -45,13 +45,16 @@ WITH get_month_dates AS (
   SELECT DISTINCT TO_DATE(DATE_TRUNC('month', CUF.SIGN_DATE)) AS signed_month
                                      , TO_DATE(CUF.SIGN_DATE) AS signed_date_cuf
     , CAST(CUF.deal_id AS varchar) AS deal_id
+    , COALESCE(ul.lease_commencement_date,cuf.availability_start_date ) AS lease_commencement_date
+    , cuf.bookable_at AS live_date
     , dates.snapshot_date AS as_at_date
   FROM
     {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS CUF
   JOIN get_month_dates AS dates ON cuf.snapshot_date = dates.snapshot_date
+  LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON cuf.id = ul.unit_id
 )
 
-SELECT COALESCE(pipedrive.as_at_date, cuf.as_at_date) AS as_at_date
+SELECT DISTINCT COALESCE(pipedrive.as_at_date, cuf.as_at_date) AS as_at_date
   , COALESCE(pipedrive.signed_month, cuf.signed_month) AS signed_month
   , pipedrive.signed_date_pipedrive
   , cuf.signed_date_cuf
@@ -59,7 +62,7 @@ SELECT COALESCE(pipedrive.as_at_date, cuf.as_at_date) AS as_at_date
   , CASE WHEN (pipedrive.deal_id IS NOT NULL AND cuf.deal_id IS NOT NULL)
       THEN 'Both'
     WHEN (pipedrive.deal_id IS NOT NULL AND cuf.deal_id IS NULL)
-      THEN 'Pipedrive'
+      THEN 'Pipedrive/SF'
     WHEN (cuf.deal_id IS NOT NULL AND pipedrive.deal_id IS NULL)
       THEN 'CUF'
   END AS system
@@ -68,8 +71,10 @@ SELECT COALESCE(pipedrive.as_at_date, cuf.as_at_date) AS as_at_date
   , pipedrive.city
   , pipedrive.MF_Hotel AS PRODUCT
   , pipedrive.num_of_units_in_deal AS num_of_units_in_deal
-  , pipedrive.LEASE_COMMENCEMENT_DATE
+  , pipedrive.LEASE_COMMENCEMENT_DATE AS deals_lease_commencement_date
   , pipedrive.WON_DATE
+  , cuf.lease_commencement_date
+  , cuf.live_date
 FROM pipedrive_deals AS pipedrive
 FULL OUTER JOIN cuf_deals AS cuf ON pipedrive.deal_id = cuf.deal_id
 
