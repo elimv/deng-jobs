@@ -38,6 +38,7 @@ jobs_rendered
 
 #CSV file in data folder for dbt seed should not be ignored
 !sql/data/.csv
+!sql/data/anaplan/.csv
 
 .python-version
 
