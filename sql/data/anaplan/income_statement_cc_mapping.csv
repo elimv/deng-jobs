@@ -1,0 +1,138 @@
+Id,Header_Level,Organization,Department,Team,Cost_Center
+1,Total Sonder,Corporate,G&A,Finance,Accounting
+2,Total Sonder,Corporate,G&A,Finance,Data Analytics
+3,Total Sonder,Corporate,G&A,Finance,Financial Planning & Analysis
+4,Total Sonder,Corporate,G&A,Finance,Procurement
+5,Total Sonder,Corporate,G&A,Finance,Strategic Finance
+6,Total Sonder,Corporate,G&A,Finance,Tax
+7,Total Sonder,Corporate,G&A,Finance,Treasury
+8,Total Sonder,Corporate,G&A,HQ,Executives
+9,Total Sonder,Corporate,G&A,HQ,Facilities
+10,Total Sonder,Corporate,G&A,HQ,HQ G&A
+11,Total Sonder,Corporate,G&A,Human Resources,Coaching & DEI
+12,Total Sonder,Corporate,G&A,Human Resources,HR Administration
+13,Total Sonder,Corporate,G&A,Human Resources,HR Operations
+14,Total Sonder,Corporate,G&A,Human Resources,Total Rewards & HR Strategy
+15,Total Sonder,Corporate,G&A,Human Resources,Organizational Development
+16,Total Sonder,Corporate,G&A,Human Resources,Talent Acquisition
+17,Total Sonder,Corporate,G&A,Human Resources,Immigration and Global Mobility
+18,Total Sonder,Corporate,G&A,Human Resources,HR Partnering
+19,Total Sonder,Corporate,G&A,Information Technology,Information Technology
+20,Total Sonder,Corporate,G&A,Office of the CEO,Office of the CEO
+21,Total Sonder,Corporate,G&A,Corporate Affairs,Corporate Affairs
+22,Total Sonder,Corporate,G&A,Corporate Affairs,CSR / Sustainability
+23,Total Sonder,Corporate,G&A,Corporate Affairs,Global Communications
+24,Total Sonder,Corporate,G&A,Corporate Affairs,Public Policy - North America
+25,Total Sonder,Corporate,G&A,Corporate Affairs,Public Policy - EMEA
+26,Total Sonder,Corporate,G&A,Legal,Legal - Corporate Matters
+27,Total Sonder,Corporate,G&A,Legal,Legal - EMEA
+28,Total Sonder,Corporate,G&A,Legal,Legal - Real Estate
+29,Total Sonder,Corporate,G&A,Revenue,Brand Creative
+30,Total Sonder,Corporate,G&A,Revenue,Distribution
+31,Total Sonder,Corporate,G&A,Revenue,Revenue Management
+32,Total Sonder,Corporate,G&A,Supply Growth,Growth / Real Estate
+33,Total Sonder,Corporate,G&A,Supply Growth,Investment Analysis & Research
+34,Total Sonder,Corporate,OPS,Customer Service,Customer Service - General
+35,Total Sonder,Corporate,OPS,Customer Service,Customer Service - Overhead
+36,Total Sonder,Corporate,OPS,Customer Service,Customer Service - Outsource
+37,Total Sonder,Corporate,OPS,Customer Service,Trust & Safety
+38,Total Sonder,Corporate,OPS,Central Operations,Central Operations
+39,Total Sonder,Corporate,OPS,Central Operations,Fulfillment & Logistics
+40,Total Sonder,Corporate,OPS,Central Operations,Guest Experience
+41,Total Sonder,Corporate,OPS,Central Operations,Merchandising
+42,Total Sonder,Corporate,OPS,Central Operations,Real Estate Development
+43,Total Sonder,Corporate,OPS,Central Operations,Sourcing & Inventory Planning
+44,Total Sonder,Corporate,OPS,Central Operations,Turnover Operations
+45,Total Sonder,Corporate,OPS,City Operations,City Operations - General
+46,Total Sonder,Corporate,OPS,City Operations,City Operations - Housekeepers
+47,Total Sonder,Corporate,OPS,City Operations,City Operations - Overhead
+48,Total Sonder,Corporate,OPS,City Operations,Market Operations - Execution
+49,Total Sonder,Corporate,OPS,City Operations,Regional Management
+50,Total Sonder,Corporate,R&D,Technology,Data Engineering and BI
+51,Total Sonder,Corporate,R&D,Technology,Product Design
+52,Total Sonder,Corporate,R&D,Technology,Product Management
+53,Total Sonder,Corporate,R&D,Technology,Engineering
+54,Total Sonder,Corporate,S&M,Sales & Marketing,Consumer Marketing
+55,Total Sonder,Corporate,S&M,Sales & Marketing,Sales
+56,Total Sonder,City Operations,Americas,Latin America,Mexico City
+57,Total Sonder,City Operations,Americas,South,New Orleans
+58,Total Sonder,City Operations,Americas,South,Austin
+59,Total Sonder,City Operations,Americas,South,Houston
+60,Total Sonder,City Operations,Americas,South,San Antonio
+61,Total Sonder,City Operations,Americas,South,Dallas
+62,Total Sonder,City Operations,Americas,South,Atlanta
+63,Total Sonder,City Operations,Americas,South,Orlando
+64,Total Sonder,City Operations,Americas,South,Miami
+65,Total Sonder,City Operations,Americas,South,West Palm Beach
+66,Total Sonder,City Operations,Americas,East,Boston
+67,Total Sonder,City Operations,Americas,East,Montreal
+68,Total Sonder,City Operations,Americas,East,Charleston
+69,Total Sonder,City Operations,Americas,East,Savannah
+70,Total Sonder,City Operations,Americas,East,New York City
+71,Total Sonder,City Operations,Americas,East,Philadelphia
+72,Total Sonder,City Operations,Americas,East,Washington D.C.
+73,Total Sonder,City Operations,Americas,East,Pittsburgh
+74,Total Sonder,City Operations,Americas,East,Charlotte
+75,Total Sonder,City Operations,Americas,West,San Francisco
+76,Total Sonder,City Operations,Americas,West,Vancouver
+77,Total Sonder,City Operations,Americas,West,Seattle
+78,Total Sonder,City Operations,Americas,West,San Diego
+79,Total Sonder,City Operations,Americas,West,Los Angeles
+80,Total Sonder,City Operations,Americas,West,Phoenix
+81,Total Sonder,City Operations,Americas,West,Honolulu
+82,Total Sonder,City Operations,Americas,West,Palm Springs
+83,Total Sonder,City Operations,Americas,West,Tucson
+84,Total Sonder,City Operations,Americas,West,Orange County
+85,Total Sonder,City Operations,Americas,West,Whistler
+86,Total Sonder,City Operations,Americas,Central,Chicago
+87,Total Sonder,City Operations,Americas,Central,Minneapolis
+88,Total Sonder,City Operations,Americas,Central,Nashville
+89,Total Sonder,City Operations,Americas,Central,Toronto
+90,Total Sonder,City Operations,Americas,Central,Denver
+91,Total Sonder,City Operations,Americas,Central,Detroit
+92,Total Sonder,City Operations,Americas,Central,Louisville
+93,Total Sonder,City Operations,Americas,Central,Memphis
+94,Total Sonder,City Operations,Americas,Central,Salt Lake City
+95,Total Sonder,City Operations,Americas,Americas Generic Market,Americas Generic Market
+96,Total Sonder,City Operations,Europe,Europe,London
+97,Total Sonder,City Operations,Europe,Europe,Dublin
+98,Total Sonder,City Operations,Europe,Europe,Edinburgh
+99,Total Sonder,City Operations,Europe,Europe,Rome
+100,Total Sonder,City Operations,Europe,Europe,Milan
+101,Total Sonder,City Operations,Europe,Europe,Paris
+102,Total Sonder,City Operations,Europe,Europe,Brussels
+103,Total Sonder,City Operations,Europe,Europe,Lisbon
+104,Total Sonder,City Operations,Europe,Europe,Berlin
+105,Total Sonder,City Operations,Europe,Europe,Barcelona
+106,Total Sonder,City Operations,Europe,Europe,Amsterdam
+107,Total Sonder,City Operations,Europe,Europe,Madrid
+108,Total Sonder,City Operations,Europe,Europe,Munich
+109,Total Sonder,City Operations,Europe,Europe,Dubai
+110,Total Sonder,City Operations,Europe,Europe,Porto
+111,Total Sonder,City Operations,Europe,Europe,Utrecht
+112,Total Sonder,City Operations,Europe,Europe,Belfast
+113,Total Sonder,City Operations,Europe,Europe,Manchester
+114,Total Sonder,City Operations,Europe,Europe,Hamburg
+115,Total Sonder,City Operations,Other,USA,Baltimore
+116,Total Sonder,City Operations,Other,USA,Cleveland
+117,Total Sonder,City Operations,Other,USA,Las Vegas
+118,Total Sonder,City Operations,Other,USA,Maui
+119,Total Sonder,City Operations,Other,USA,Niagara Falls
+120,Total Sonder,City Operations,Other,USA,Tampa
+121,Total Sonder,City Operations,Other,USA,Fort Lauderdale
+122,Total Sonder,City Operations,Other,USA,Generic Market
+123,Total Sonder,City Operations,Other,USA,Columbus
+124,Total Sonder,City Operations,Other,USA,Cincinnati
+125,Total Sonder,City Operations,Other,USA,Portland
+126,Total Sonder,City Operations,Other,USA,Wilmington
+127,Total Sonder,City Operations,Other,International Markets,Abu Dhabi
+128,Total Sonder,City Operations,Other,International Markets,Florence
+129,Total Sonder,City Operations,Other,International Markets,Tel Aviv
+130,Total Sonder,City Operations,Other,International Markets,Zurich
+131,Total Sonder,City Operations,Other,International Markets,Italy
+132,Total Sonder,City Operations,Other,International Markets,Glasgow
+133,Total Sonder,City Operations,Other,Canada,Ottawa
+134,Total Sonder,City Operations,Other,Canada,Calgary
+135,Total Sonder,City Operations,Generic Market,Generic Market,Sonder
+136,Total Sonder,City Operations,Generic Market,Generic Market,North America Growth Markets
+137,Total Sonder,City Operations,Generic Market,Generic Market,EMEA Growth Markets
