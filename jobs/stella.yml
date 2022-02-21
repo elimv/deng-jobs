@@ -22,4 +22,5 @@ dag:
     - SNOWFLAKE_PASSWORD
     - STELLA_API_KEY
     - STELLA_SECRET
+    - DESTINATION_DATABASE: {{ env.destination_database }}
     - CONFIG_ENV: {{ env.config_env }}
