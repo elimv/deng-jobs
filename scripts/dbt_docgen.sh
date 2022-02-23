@@ -24,8 +24,8 @@ git config --global url."ssh://git@github.com".insteadOf "https://github.com" ||
 git config --global gc.auto 0 || true
 
 cd /app/sql
+dbt clean
 echo 'Generate dbt dependencies'
-printf 'packages:\n  - git: "https://github.com/Flatbook/core_data_model.git"\n    subdirectory: "core_data_models_legacy"\n    revision: master\n\n  - git: "https://github.com/Flatbook/rm_platform.git"\n    revision: master' > dbt_doc_gen_packages.yml
 merge-yaml /app/sql/packages.yml /app/sql/dbt_doc_gen_packages.yml /app/sql/packages.yml
 dbt deps --profiles-dir .dbt
 dbt docs generate --profiles-dir .dbt --target circleci
