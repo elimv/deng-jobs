@@ -91,7 +91,7 @@ def test_merge_dictionary_empty_dict():
     assert dict_expected == dict_merged
 
 
-def test_merge_yamls():
+def test_merge_yamls(tmp_path):
     dict_main = {
         "staging": {
             "email_on_failure": False,
@@ -123,18 +123,18 @@ def test_merge_yamls():
         "dev": {"page_on_failure": False, "config_env": "dev"},
     }
 
-    test1_filepath = os.path.join(os.getcwd(), "test_yaml_file1.yml")
+    test1_filepath = tmp_path/"test_yaml_file1.yml"
     with open(test1_filepath, "w+") as stream:
         yaml.safe_dump(dict_main, stream)
 
-    test2_filepath = os.path.join(os.getcwd(), "test_yaml_file2.yml")
+    test2_filepath = tmp_path/"test_yaml_file2.yml"
     with open(test2_filepath, "w+") as stream:
         yaml.safe_dump(dict_other, stream)
 
     runner = click.testing.CliRunner()
     result = runner.invoke(
         merge_yaml,
-        [test1_filepath, test2_filepath, test1_filepath],
+        [str(test1_filepath), str(test2_filepath), str(test1_filepath)],
         catch_exceptions=False,
     )
 
@@ -144,6 +144,3 @@ def test_merge_yamls():
         dict_merged = yaml.safe_load(stream)
 
     assert dict_merged == dict_expected
-
-    os.remove(test1_filepath)
-    os.remove(test2_filepath)
