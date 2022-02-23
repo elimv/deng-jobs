@@ -1,5 +1,4 @@
 import click.testing
-import os
 import yaml
 
 from python.utils.merge_yaml import main as merge_yaml
@@ -123,11 +122,11 @@ def test_merge_yamls(tmp_path):
         "dev": {"page_on_failure": False, "config_env": "dev"},
     }
 
-    test1_filepath = tmp_path/"test_yaml_file1.yml"
+    test1_filepath = tmp_path / "test_yaml_file1.yml"
     with open(test1_filepath, "w+") as stream:
         yaml.safe_dump(dict_main, stream)
 
-    test2_filepath = tmp_path/"test_yaml_file2.yml"
+    test2_filepath = tmp_path / "test_yaml_file2.yml"
     with open(test2_filepath, "w+") as stream:
         yaml.safe_dump(dict_other, stream)
 
