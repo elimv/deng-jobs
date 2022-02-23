@@ -1,8 +1,9 @@
 import click
 import yaml
-from typing import Dict, Any, List, Union
+from typing import Dict, List, Union
 
-YamlObjectTypes = Union[Dict,List,bool,str,int,float]
+YamlObjectTypes = Union[Dict, List, bool, str, int, float]
+
 
 @click.command(help="This command merges the yaml files")
 @click.argument("yaml_files", type=click.File("r"), nargs=-1)
