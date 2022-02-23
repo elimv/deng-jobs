@@ -18,8 +18,8 @@ def main(yaml_files, output_file):
 
 
 def merge_dictionary(main_dict: Dict, to_be_appended_dict: Dict) -> Dict:
-    for key in to_be_appended_dict.keys():
-        if key not in main_dict.keys():
+    for key in to_be_appended_dict:
+        if key not in main_dict:
             main_dict[key] = to_be_appended_dict[key]
         else:
             main_dict[key] = get_merged_value(main_dict[key], to_be_appended_dict[key])
