@@ -1,7 +1,8 @@
 import click
 import yaml
-from typing import Dict
+from typing import Dict, Any, List, Union
 
+YamlObjectTypes = Union[Dict,List,bool,str,int,float]
 
 @click.command(help="This command merges the yaml files")
 @click.argument("yaml_files", type=click.File("r"), nargs=-1)
@@ -15,15 +16,21 @@ def main(yaml_files, output_file):
     yaml.safe_dump(yaml_merged_dict, output_file)
 
 
-def merge_dictionary(main_dict: Dict, to_be_appended_dict: Dict):
+def merge_dictionary(main_dict: Dict, to_be_appended_dict: Dict) -> Dict:
     for key in to_be_appended_dict.keys():
         if key not in main_dict.keys():
             main_dict[key] = to_be_appended_dict[key]
-        elif isinstance(main_dict[key], dict) and isinstance(to_be_appended_dict[key], dict):
-            main_dict[key] = merge_dictionary(main_dict[key], to_be_appended_dict[key])
-        elif isinstance(main_dict[key], list) and isinstance(to_be_appended_dict[key], list):
-            main_dict[key].extend(to_be_appended_dict[key])
+        else:
+            main_dict[key] = get_merged_value(main_dict[key], to_be_appended_dict[key])
     return main_dict
+
+
+def get_merged_value(value: YamlObjectTypes, other_value: YamlObjectTypes) -> YamlObjectTypes:
+    if isinstance(value, dict) and isinstance(other_value, dict):
+        value = merge_dictionary(value, other_value)
+    elif isinstance(value, list) and isinstance(other_value, list):
+        value = value + other_value
+    return value
 
 
 if __name__ == "__main__":
