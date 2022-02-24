@@ -14,18 +14,34 @@ WITH source_table AS
       WHERE _FIVETRAN_DELETED = FALSE
 	)
 
-SELECT
-	X.Versions
-	,TO_DATE(A.VALUE, 'MON YY') AS START_PERIOD
-	,TO_DATE(B.VALUE, 'MON YY') AS END_PERIOD
-	,C.VALUE AS UNIT_FORECASTING_KEY
-	,D.VALUE AS TYPE
-	,E.VALUE AS CREATED_DATE
-	,F.VALUE AS NOTES
-FROM (select distinct versions from source_table) x
-LEFT JOIN source_table A ON x.VERSIONS = A.VERSIONS AND A.ITEM = 'Start Period'
-LEFT JOIN source_table B ON x.VERSIONS = B.VERSIONS AND B.ITEM = 'End Period_Reporting'
-LEFT JOIN source_table C ON x.VERSIONS = C.VERSIONS AND C.ITEM = 'Unit Forecasting Key'
-LEFT JOIN source_table D ON x.VERSIONS = D.VERSIONS AND D.ITEM = 'Type'
-LEFT JOIN source_table E ON x.VERSIONS = E.VERSIONS AND E.ITEM = 'Created Date'
-LEFT JOIN source_table F ON x.VERSIONS = F.VERSIONS AND F.ITEM = 'Notes'
+
+, pivot_data as(
+				select * 
+				from source_table
+					pivot(max(value) for ITEM in
+									('Start Period'
+									 ,'End Period_Reporting'
+									 ,'Unit Forecasting Key'
+									 ,'Type'
+									 ,'Created Date'
+									 ,'Notes'))
+					as pvt
+							(versions
+							,start_period
+							,end_period_reporting
+							,unit_forecasting_key
+							,type
+							,created_date
+							,notes)
+					)
+
+
+SELECT 
+     versions
+    ,TO_DATE(start_period, 'MON YY') as start_period
+    ,TO_DATE(end_period_reporting, 'MON YY') as end_period_reporting
+    ,unit_forecasting_key
+    ,type
+    ,created_date
+    ,notes
+FROM pivot_data
