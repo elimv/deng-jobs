@@ -41,3 +41,7 @@ CREDIT_CARD_FEES,
 CHANNEL_FEES
 
 FROM {{ref('unit_forecasting_building_forecast')}}
+
+WHERE
+VERSION_TYPE NOT ILIKE '%LIVE%'
+AND VERSION_TYPE NOT ILIKE '%DRAFT%'
