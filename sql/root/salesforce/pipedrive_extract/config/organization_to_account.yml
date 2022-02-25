@@ -8,9 +8,6 @@ models:
 
 
     columns:
-      - name: user_id_c
-        tests:
-          - not_null
       - name: lender_loan_types_c
       - name: lender_type_c
         tests:
