@@ -14,11 +14,11 @@ WITH source_table AS (
 		)
 
 
-, pivot_data as(
-	select * 
-	from source_table
-	pivot(max(value) for ITEM in ('Start Period', 'End Period_Reporting', 'Unit Forecasting Key', 'Type', 'Created Date', 'Notes'))
-	as pvt (versions, start_period, end_period_reporting, unit_forecasting_key, type, created_date, notes))
+, pivot_data AS(
+	SELECT * 
+	FROM source_table
+	pivot(max(value) for ITEM IN ('Start Period', 'End Period_Reporting', 'Unit Forecasting Key', 'Type', 'Created Date', 'Notes'))
+	AS pvt (versions, start_period, end_period_reporting, unit_forecasting_key, type, created_date, notes))
 
 
 SELECT 
