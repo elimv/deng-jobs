@@ -1,0 +1,12 @@
+---
+staging:
+    page_on_failure: False
+    config_env: stage
+    email_on_failure: False
+    destination_database: dwh_stage
+
+production:
+    page_on_failure: True
+    config_env: production
+    email_on_failure: True
+    destination_database: dwh
