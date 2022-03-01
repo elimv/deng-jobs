@@ -5,7 +5,7 @@
 }}
 
 WITH
- gds_inquiry_details AS
+ gds_inquiries_parent AS
 (SELECT DISTINCT
     fact_inquiry.inquiry_id
     , TRIM(inquiries.name) as name
@@ -30,13 +30,56 @@ WITH
        ELSE fact_inquiry.state_derived END AS state_derived
   FROM {{ source('otautomate_public','gds_booking_informations') }} AS gds_booking_informations
   JOIN {{ source('utils','onyx_codes')}} AS onyx_codes on gds_booking_informations.channel = onyx_codes.code_desc and onyx_codes.code_type = 'CHANNELRENTALSITEMAPPING'
-  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.confirmation_code = gds_booking_informations.channel_booking_id and inquiries.rental_site_id = onyx_codes.code_value::int
+  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.confirmation_code = gds_booking_informations.channel_booking_id and inquiries.rental_site_id::varchar = onyx_codes.code_value
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
   WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
   -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
   AND inquiries.check_out_dt >='2021-08-01'
+),
+--This CTE obtains the above information for specific child inquiries whose confirmation code is null
+--and hence could not be connected directly from gds_booking_informations
+gds_inquiries_child AS
+(
+SELECT DISTINCT
+    fact_inquiry.inquiry_id
+    , TRIM(inquiries.name) as name
+    , inquiries.unit_id
+    , gds_booking_informations.channel_booking_id
+    , TO_CHAR(inquiries.check_in_dt, 'YYYYMMDD') AS check_in_dt
+    , TO_CHAR(inquiries.check_out_dt, 'YYYYMMDD') AS check_out_dt
+    , TO_CHAR(COALESCE(inquiries.booked_at, inquiries.created_at), 'YYYYMMDD') AS booked_at
+    , fact_inquiry.length_of_stay
+    , fact_inquiry.currency_code
+    , gds_booking_informations.commission_percentage
+    , gds_booking_informations.source
+    , gds_booking_informations.rate_id
+    , gds_booking_informations.channel
+    , gds_booking_informations.agency_iata_number
+        -- for late cancellation we need to send total_local else we will be sending room_local
+    , CASE WHEN fact_inquiry.cancelled_date IS NOT NULL
+           THEN fact_inquiry.total_local
+           ELSE fact_inquiry.room_local END AS room_local
+    , CASE WHEN fact_inquiry.state_derived = 'booked' THEN fact_inquiry.state_derived
+                 WHEN fact_inquiry.cancelled_date IS NOT NULL THEN 'cancelled'
+       ELSE fact_inquiry.state_derived END AS state_derived
+  FROM {{ source('otautomate_public','gds_booking_informations') }} AS gds_booking_informations
+  JOIN {{ source('utils','onyx_codes')}} AS onyx_codes on gds_booking_informations.channel = onyx_codes.code_desc and onyx_codes.code_type = 'CHANNELRENTALSITEMAPPING'
+  JOIN {{ source('flatbook','inquiries' )}} AS parent_inquiries on parent_inquiries.confirmation_code = gds_booking_informations.channel_booking_id and parent_inquiries.rental_site_id::varchar = onyx_codes.code_value
+  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.referring_inquiry_id = parent_inquiries.id and inquiries.rental_site_id = parent_inquiries.rental_site_id and inquiries.confirmation_code is null
+  JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
+  JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
+  WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
+  -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
+  AND inquiries.check_out_dt >='2021-08-01'
+),
+gds_inquiry_details AS
+(
+select * from gds_inquiries_parent
+union
+select * from gds_inquiries_child
 )
+
 
 SELECT DISTINCT
   'PR' AS record_type
