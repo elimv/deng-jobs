@@ -117,7 +117,7 @@ for t in tasks:
                         #     custom_field_to_value['sonder-gmail'],
                         #     custom_field_to_value['default-role'])
                         snowflake_obj.grant_snowflake_privileges(
-                            custom_field_to_value["sonder-gmail"].upper(),
+                            custom_field_to_value["sonder-gmail"].upper().strip(),
                             custom_field_to_value["default-role"] or DEFAULT_ROLE_VAL,
                             True,
                         )
