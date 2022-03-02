@@ -20,14 +20,14 @@ DEFAULT_ROLE_VAL = (
 )
 
 DATA_ENG_USER_FULLNAMES = [
-    "alexander chen",
     "patrick lazarus",
     "vitaly galchenko",
     "joe zhou",
     "abhinav aggarwal",
-    "sagar sharma",
     "mamta gupta",
     "pratiksha sathe",
+    "niti goel",
+    "por heng",
 ]
 
 # - Initialize asana and snowflake objects
