@@ -6,7 +6,7 @@
 
 WITH source_table AS (
   SELECT um.line_item
-         , um.combined_version
+         , um.combined_versions
     , um.unit
   , um.value AS metric_value
   FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master')}} AS um
