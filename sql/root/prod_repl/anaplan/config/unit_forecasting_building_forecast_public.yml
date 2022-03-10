@@ -25,6 +25,12 @@ models:
           - accepted_values:
               values: ['Live', 'Signed', 'New']
 
+      - name: actual_projection
+        description: "Actual, Projection - indicates whether the metrics for a month period are Actuals (from Netsuite) or Forecasts (aka Projection)"
+        tests:
+          - accepted_values:
+              values: ['Actual', 'Projection']
+
       - name: city
         description: "This indicates the City of the building."
 
@@ -98,10 +104,16 @@ models:
         description: "The amount of rent paid for the period the expense is related to. "
 
       - name: partnership_payments
-        description: ""
+        description: "The fee paid to landlords for units operating under the partnership model."
 
       - name: credit_card_fees
         description: "The credit card processing fees for the OTAs in which Sonder is the Merchant of Record"
 
       - name: channel_fees
         description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."
+
+      - name: units_in_landlord_payments
+        description: "Units for which are in abatement or which we are paying rent for."
+
+      - name: units_in_gaap_rent
+        description: "Units for which are booking GAAP rent expense for."

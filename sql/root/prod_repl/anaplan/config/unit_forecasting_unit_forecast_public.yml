@@ -34,6 +34,12 @@ models:
           - accepted_values:
               values: ['Live', 'Signed', 'New']
 
+      - name: actual_projection
+        description: "Actual, Projection - indicates whether the metrics for a month period are Actuals (from Netsuite) or Forecasts (aka Projection)"
+        tests:
+          - accepted_values:
+              values: ['Actual', 'Projection']
+
       - name: month
         description: "The month and year of the forecast (or actuals if actualized). Format: YYYY-MM-01"
 
@@ -62,16 +68,16 @@ models:
         description: "Live Units plus Contracted Units. This includes any unit that has a signed real estate contract, regardless of whether or not the unit is available for guests to book. This excludes any units with a terminated Lease (i.e., the lease was terminated or allowed to expire)."
 
       - name: takeovers_in_month
-        description: "Count of Units with a lease starts in month Units that begin booking paying rent for."
+        description: "Count of Units with a lease start in month. Units that begin booking paying rent for."
 
       - name: takeovers
-        description: "Count of Total Units with an active lease at the end of the month. Units with rent payments in month."
+        description: "Count of Total Units with an active lease at the end of the month. Subset of units with rent payments are made in month."
 
       - name: handovers_in_month
-        description: "Count of Units with a lease starts in month Units that begin booking GAAP rent for."
+        description: "Count of Units with a lease start in month. Units that we begin booking GAAP rent for."
 
       - name: handovers
-        description: "Count of Total Units with an active lease according to GAAP at the end of the month. Units with GAAP Rent in month."
+        description: "Count of Total Units with an active lease according to GAAP at the end of the month. Subset of units for which GAPP Rent was booked in month."
 
       - name: dropped_in_month
         description: "Count of units whose booking calendar closed in month. (Units no longer generating revenue but that were the prior month)"
@@ -92,7 +98,7 @@ models:
         description: "All income generated from the sale of room nights and associated services that were stayed in the respective period"
 
       - name: gaap_rent
-        description: "P&L rent booked in accordance with GAAP standards - ASC 840 (pre 2022) and ASC 842 (2022 onward)."
+        description: "P&L rent expense that equals the net sum of property rent that is expected to be paid (and received) during the life of the lease divided by the total number of months of the lease."
 
       - name: ffe_financing
         description: "The amount of cash received for FF&E from the landlord."
@@ -101,10 +107,16 @@ models:
         description: "The amount of rent paid for the period the expense is related to. "
 
       - name: partnership_payments
-        description: ""
+        description: "The fee paid to landlords for units operating under the partnership model."
 
       - name: credit_card_fees
         description: "The credit card processing fees for the OTAs in which Sonder is the Merchant of Record"
 
       - name: channel_fees
         description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."
+
+      - name: units_in_landlord_payments
+        description: "Units for which are in abatement or which we are paying rent for."
+
+      - name: units_in_gaap_rent
+        description: "Units for which are booking GAAP rent expense for."
