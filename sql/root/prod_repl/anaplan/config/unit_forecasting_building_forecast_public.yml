@@ -111,3 +111,9 @@ models:
 
       - name: channel_fees
         description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."
+
+      - name: units_in_landlord_payments
+        description: "Units for which are in abatement or which we are paying rent for."
+
+      - name: units_in_gaap_rent
+        description: "Units for which are booking GAAP rent expense for."
