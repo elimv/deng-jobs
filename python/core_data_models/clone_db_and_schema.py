@@ -157,10 +157,24 @@ def main():
     snowflake_default_config = get_snowflake_default_config()
 
     # this section will clone the schemas given in the list of schema_names above
-    cloned_suffx = "_DEV"
+    cloned_suffx = "_STAGE"
 
     schema_list = [
+        "CORE_DATA_MODELS",
+        "CORE_DATA_MODELS_STAGING",
+        "CDM_SNAPSHOTS",
+        "CDM_SNAPSHOTS_STAGING",
+        "DASHBOARDS",
+        "DASHBOARDS_STAGING",
+        "FLATBOOK",
+        "FLATBOOK_PUBLIC",
+        "NETSUITE",
+        "NETSUITE_PUBLIC",
+        "NETSUITE_MODELED",
+        "BACKBONE_PUBLIC",
+        "OTAUTOMATE_PUBLIC",
         "UTILS",
+        "ANAPLAN",
     ]
 
     schema_names = [
