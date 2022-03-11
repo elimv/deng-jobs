@@ -24,16 +24,16 @@ WITH get_month_dates AS (
 , pipedrive_deals AS
 (
   SELECT DISTINCT
-    TO_DATE(DATE_TRUNC('month', deals.close_time)) AS signed_month
-    , TO_DATE(deals.close_time) AS signed_date_pipedrive
+    TO_DATE(DATE_TRUNC('month', convert_timezone('America/Los_Angeles',deals.close_time))) AS signed_month
+    , TO_DATE(convert_timezone('America/Los_Angeles',deals.close_time)) AS signed_date_pipedrive
     , CAST(deals.deal_id AS varchar) AS deal_id
     , deals.title
     , deals.status
     , deals.city
     , CASE WHEN deals.PROPERTY_TYPE = 'hotel' THEN 'hotel' ELSE 'MF' END AS MF_Hotel
     , deals.NUM_units_deal AS num_of_units_in_deal
-    , TO_DATE(deals.LEASE_COMMENCEMENT_DATE) AS LEASE_COMMENCEMENT_DATE
-    , TO_DATE(deals.WON_TIME) AS WON_DATE
+    , TO_DATE(convert_timezone('America/Los_Angeles',deals.LEASE_COMMENCEMENT_DATE)) AS LEASE_COMMENCEMENT_DATE
+    , TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME)) AS WON_DATE
     , dates.snapshot_date AS as_at_date
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals
   JOIN get_month_dates AS dates ON TO_DATE(deals.close_time) <= dates.snapshot_date
@@ -42,11 +42,11 @@ WITH get_month_dates AS (
 
 , cuf_deals AS
 (
-  SELECT DISTINCT TO_DATE(DATE_TRUNC('month', CUF.SIGN_DATE)) AS signed_month
-                                     , TO_DATE(CUF.SIGN_DATE) AS signed_date_cuf
+  SELECT DISTINCT TO_DATE(DATE_TRUNC('month', convert_timezone('America/Los_Angeles',CUF.SIGN_DATE))) AS signed_month
+                                     , TO_DATE(convert_timezone('America/Los_Angeles',CUF.SIGN_DATE)) AS signed_date_cuf
     , CAST(CUF.deal_id AS varchar) AS deal_id
-    , COALESCE(ul.lease_commencement_date,cuf.availability_start_date ) AS lease_commencement_date
-    , cuf.bookable_at AS live_date
+    , TO_DATE(convert_timezone('America/Los_Angeles',COALESCE(ul.lease_commencement_date,cuf.availability_start_date ))) AS lease_commencement_date
+    , TO_DATE(convert_timezone('America/Los_Angeles',cuf.bookable_at)) AS live_date
     , dates.snapshot_date AS as_at_date
   FROM
     {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS CUF
