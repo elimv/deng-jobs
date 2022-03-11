@@ -131,12 +131,12 @@ SELECT DISTINCT TO_DATE(COALESCE(cu.month_start_date, lu.month_start_date)) AS m
   , COALESCE(cu.product, lu.product) AS product
   , COALESCE(cu.deal_id, lu.deal_id) AS deal_id
   , COALESCE(cu.building_ref, lu.building_ref) AS building_ref
-  , COALESCE(cu.availability_start_date, lu.availability_start_date) AS AVAILABILITY_START_DATE
-  , COALESCE(cu.approx_dead_date, lu.approx_dead_date) AS APPROX_DEAD_DATE
+  , convert_timezone('America/Los_Angeles',COALESCE(cu.availability_start_date, lu.availability_start_date)) AS AVAILABILITY_START_DATE
+  , convert_timezone('America/Los_Angeles',COALESCE(cu.approx_dead_date, lu.approx_dead_date)) AS APPROX_DEAD_DATE
   , COALESCE(SUM(cu.contracted_units), 0) AS contracted_units
   , COALESCE(SUM(lu.live_units), 0) AS live_units
-  , COALESCE(cu.lease_commencement_date, lu.lease_commencement_date) AS lease_commencement_date
-  , COALESCE(cu.live_date, lu.live_date) AS live_date
+  , convert_timezone('America/Los_Angeles',COALESCE(cu.lease_commencement_date, lu.lease_commencement_date)) AS lease_commencement_date
+  , convert_timezone('America/Los_Angeles',COALESCE(cu.live_date, lu.live_date)) AS live_date
 
 FROM contracted_units_cte AS cu
 FULL OUTER JOIN live_units_cte AS lu
