@@ -35,7 +35,7 @@ WITH source_table AS (
     , 'Burn Days'
     , 'Revenue'
     , 'GAAP Rent'
-    , 'FF&E Financing'                       
+    , 'FF&E Financing'
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
@@ -149,6 +149,18 @@ WITH source_table AS (
   ) AS pvt_status (forecast_versions, combined_unit, unit_status)
 )
 
+
+, value_type AS (
+  SELECT DISTINCT forecast.combined_versions
+    , forecast.period
+    , forecast.value AS actual_projection
+  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  WHERE forecast.line_item IN ('Actual/Projection')
+  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
+
+)
+
+
 , uf_forecast_versions AS (
   SELECT fc.versions
         ,fc.Type
@@ -164,6 +176,7 @@ SELECT m.forecast_versions
   , b.city
   , b.hotel_mf
   , s.unit_status
+  , ap.actual_projection
   , TO_DATE(m.period, 'YYYY-MM') AS month
   , m.bookable_nights::float AS bookable_nights
   , m.occupied_nights::float AS occupied_nights
@@ -198,4 +211,6 @@ LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
+LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
+  AND m.period = ap.period
 ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf
