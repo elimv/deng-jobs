@@ -20,84 +20,89 @@ data_items:
       sheet_name: Forecast Report
       table_name: costar_sonder_forecast
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: ''','''
         SKIP_HEADER: 1
-#  building:
-#    source:
-#      bucket: sonder-datalake-staging
-#      prefix: costar/working/building/
-#      archive: costar/archive/building/
-#      suffix: csv
-#    target:
-#      schema: dwh.costar
-#      format: csv
-#      table_name: costar_sonder_building
-#      format_options:
-#        EMPTY_FIELD_AS_NULL: TRUE
-#        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-#        FIELD_DELIMITER: '''|'''
-#        SKIP_HEADER : 1
-#  expense:
-#    source:
-#      bucket: sonder-datalake-staging
-#      prefix: costar/working/expense/
-#      archive: costar/archive/expense/
-#      suffix: csv
-#    target:
-#      schema: dwh.costar
-#      schema_file: schema/expense.json
-#      format: csv
-#      table_name: costar_sonder_expense
-#      format_options:
-#        EMPTY_FIELD_AS_NULL: TRUE
-#        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-#        FIELD_DELIMITER: '''|'''
-#        SKIP_HEADER: 1
-#  lease:
-#    source:
-#      bucket: sonder-datalake-staging
-#      prefix: costar/working/lease/
-#      archive: costar/archive/lease/
-#      suffix: csv
-#    target:
-#      schema: dwh.costar
-#      format: csv
-#      table_name: costar_sonder_lease
-#      format_options:
-#        EMPTY_FIELD_AS_NULL: TRUE
-#        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-#        FIELD_DELIMITER: '''|'''
-#        SKIP_HEADER: 1
-#  option_charges:
-#    source:
-#      bucket: sonder-datalake-staging
-#      prefix: costar/working/option_charges/
-#      archive: costar/archive/option_charges/
-#      suffix: csv
-#    target:
-#      schema: dwh.costar
-#      schema_file: schema/option_charges.json
-#      format: csv
-#      table_name: costar_sonder_option_charges
-#      format_options:
-#        EMPTY_FIELD_AS_NULL: TRUE
-#        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-#        FIELD_DELIMITER: '''|'''
-#        SKIP_HEADER: 1
-#  option_detail:
-#    source:
-#      bucket: sonder-datalake-staging
-#      prefix: costar/working/option_detail/
-#      archive: costar/archive/option_detail/
-#      suffix: csv
-#    target:
-#      schema: dwh.costar
-#      format: csv
-#      table_name: costar_sonder_option_detail
-#      format_options:
-#        EMPTY_FIELD_AS_NULL: TRUE
-#        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-#        FIELD_DELIMITER: '''|'''
-#        SKIP_HEADER: 1
+  building:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/building/
+      archive: costar/archive/building/
+      suffix: csv
+    target:
+      schema: dwh.costar
+      format: csv
+      table_name: costar_sonder_building
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER : 1
+  expense:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/expense/
+      archive: costar/archive/expense/
+      suffix: csv
+    target:
+      schema: dwh.costar
+      format: csv
+      table_name: costar_sonder_expense
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 1
+  lease:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/lease/
+      archive: costar/archive/lease/
+      suffix: csv
+    target:
+      schema: dwh.costar
+      format: csv
+      table_name: costar_sonder_lease
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 1
+  option_charges:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/option_charges/
+      archive: costar/archive/option_charges/
+      suffix: csv
+    target:
+      schema: dwh.costar
+      schema_file: schema/option_charges.json
+      format: csv
+      table_name: costar_sonder_option_charges
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 1
+  option_detail:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/option_detail/
+      archive: costar/archive/option_detail/
+      suffix: csv
+    target:
+      schema: dwh.costar
+      format: csv
+      table_name: costar_sonder_option_detail
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 1
