@@ -12,6 +12,9 @@ data_items:
       archive: costar/archive/forecast/
       suffix: xlsx
     target:
+      #TODO: currently dif appends the environment (_dev, _stage) as a suffix to the database name
+      #we should deprecate that behavior and instead make the db explicit here, in line with the
+      #rest of the configuration
       schema: dwh.costar
       format: excel
       has_header: True
