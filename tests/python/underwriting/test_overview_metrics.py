@@ -1,7 +1,9 @@
+import datetime
 import gzip
 import json
 import pathlib
 import pytest
+from typing import List
 from unittest.mock import MagicMock
 
 from python.underwriting.errors import DataValidationError
@@ -11,12 +13,8 @@ from python.underwriting.underwriting_data_types import OverviewMetrics
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
 
-@pytest.fixture
-def overview_metrics_data_with_duplicated_field():
-    overview_metrics_json_gzipped = (
-        RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets_with_duplicate.json.gz"
-    )
-    with gzip.open(overview_metrics_json_gzipped, "r") as ff:
+def _read_cells_from_gzip(path: pathlib.Path) -> List[List[Cell]]:
+    with gzip.open(path, "r") as ff:
         data = json.load(ff)
 
     cells = []
@@ -35,6 +33,22 @@ def overview_metrics_data_with_duplicated_field():
     return cells
 
 
+@pytest.fixture
+def overview_metrics_data():
+    overview_metrics_json_gzipped = (
+        RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets.json.gz"
+    )
+    return _read_cells_from_gzip(overview_metrics_json_gzipped)
+
+
+@pytest.fixture
+def overview_metrics_data_with_duplicated_field():
+    overview_metrics_json_gzipped = (
+        RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets_with_duplicate.json.gz"
+    )
+    return _read_cells_from_gzip(overview_metrics_json_gzipped)
+
+
 def test_creating_overview_metrics_from_google_sheet_raises_error_if_duplicated_field(
     overview_metrics_data_with_duplicated_field,
 ):
@@ -50,3 +64,28 @@ def test_creating_overview_metrics_from_google_sheet_raises_error_if_duplicated_
         OverviewMetrics.from_google_sheet(
             deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
         )
+
+
+def test_creating_overview_metrics_cleans_integer_according_to_configurations(
+    overview_metrics_data,
+):
+    field_names = [row[1].value for row in overview_metrics_data]
+    index = field_names.index("Reviewer 1 Final Score")
+    overview_metrics_data[index][2].update("❌")
+
+    deal_id = 100
+    sheet_url = "url"
+    update_datetime = datetime.datetime(2022, 3, 16, 12, 9, 45)
+
+    google_sheets_reader = MagicMock()
+    google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
+        overview_metrics_data
+    )
+    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
+
+    overview_metrics = OverviewMetrics.from_google_sheet(
+        deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
+    )
+    extracted_values = overview_metrics.to_dataframe().to_dict()
+    review_score_series_values = extracted_values["reviewer1_final_brand_review_score"]
+    assert review_score_series_values[0] == 0.0
