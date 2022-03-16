@@ -1,15 +1,19 @@
 import datetime
-from typing import Callable, Dict, Union
+from mypy_extensions import NamedArg
+from typing import Any, Callable, Dict, Optional, Union
 
 from python.underwriting.errors import InvalidValueError
 from python.underwriting.google_sheets import Cell, serial_number_format_to_datetime
 
 CleanerFunctionTypes = Union[
-    Callable[[Cell], str],
-    Callable[[Cell], bool],
-    Callable[[Cell], int],
-    Callable[[Cell], float],
-    Callable[[Cell], datetime.datetime],
+    Callable[[Cell, NamedArg(Optional[Dict[str, Any]], "configurations")], str],  # noqa: F821
+    Callable[[Cell, NamedArg(Optional[Dict[str, Any]], "configurations")], bool],  # noqa: F821
+    Callable[[Cell, NamedArg(Optional[Dict[str, Any]], "configurations")], int],  # noqa: F821
+    Callable[[Cell, NamedArg(Optional[Dict[str, Any]], "configurations")], float],  # noqa: F821
+    Callable[
+        [Cell, NamedArg(Optional[Dict[str, Any]], "configurations")],  # noqa: F821
+        datetime.datetime,
+    ],
 ]
 
 
@@ -30,19 +34,25 @@ def get_cleaner_function_for_field_type(field_type_name: str) -> CleanerFunction
     return cleaner
 
 
-def _clean_integer_field(data: Cell) -> int:
+def _clean_integer_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> int:
     if not isinstance(data.value, int):
         raise InvalidValueError(f"Expected integer, got {type(data.value)}")
+
     return int(data.value)
 
 
-def _clean_float_field(data: Cell) -> float:
-    if not isinstance(data.value, (float, int)):
-        raise InvalidValueError(f"Expected float, got {type(data.value)}")
-    return float(data.value)
+def _clean_float_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> float:
+    if configurations is None:
+        configurations = {}
+    value_mapping = configurations.get("value_mapping", {})
+    value = value_mapping.get(data.value, data.value)
+
+    if not isinstance(value, (float, int)):
+        raise InvalidValueError(f"Expected float, got {type(value)}")
+    return float(value)
 
 
-def _clean_boolean_field(data: Cell) -> bool:
+def _clean_boolean_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> bool:
     if isinstance(data.value, bool):
         value = data.value
     elif isinstance(data.value, str):
@@ -60,7 +70,9 @@ def _clean_boolean_field(data: Cell) -> bool:
     return value
 
 
-def _clean_datetime_field(data: Cell) -> datetime.datetime:
+def _clean_datetime_field(
+    data: Cell, *, configurations: Optional[Dict[str, Any]] = None
+) -> datetime.datetime:
     if not isinstance(data.value, (float, int)):
         raise InvalidValueError(
             f"Can only convert floats or ints to datetimes, got {type(data.value)}",
@@ -68,13 +80,13 @@ def _clean_datetime_field(data: Cell) -> datetime.datetime:
     return serial_number_format_to_datetime(float(data.value))
 
 
-def _clean_text_field(data: Cell) -> str:
+def _clean_text_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> str:
     if not isinstance(data.value, str):
         raise InvalidValueError(f"Unexpected data type for text field: {type(data.value)}!")
     return data.value
 
 
-def _clean_url_field(data: Cell) -> str:
+def _clean_url_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> str:
     if not isinstance(data.value, str):
         raise InvalidValueError(f"Unexpected data type for url field: {type(data.value)}!")
     return data.link or data.value
