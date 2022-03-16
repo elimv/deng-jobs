@@ -5,6 +5,26 @@ target:
 type: ingestion
 skip: false
 data_items:
+  forecast:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: costar/working/forecast/
+      archive: costar/archive/forecast/
+      suffix: xlsx
+    target:
+      schema: dwh.costar
+      format: excel
+      has_header: True
+      starting_column: A
+      starting_row: 6
+      sheet_name: Forecast Report
+      table_name: costar_sonder_forecast
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
   building:
     source:
       bucket: sonder-datalake-prod
@@ -16,6 +36,7 @@ data_items:
       format: csv
       table_name: costar_sonder_building
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -28,10 +49,10 @@ data_items:
       suffix: csv
     target:
       schema: dwh.costar
-      schema_file: schema/expense.json
       format: csv
       table_name: costar_sonder_expense
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -47,6 +68,7 @@ data_items:
       format: csv
       table_name: costar_sonder_lease
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -63,6 +85,7 @@ data_items:
       format: csv
       table_name: costar_sonder_option_charges
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -78,6 +101,7 @@ data_items:
       format: csv
       table_name: costar_sonder_option_detail
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
