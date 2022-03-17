@@ -12,7 +12,7 @@
       },
       "GLAccountCode": {
         "column_name": "general_ledger_account_code",
-        "type": "number",
+        "type": "string",
         "index": 3
       },
       "GLAccountName" : {
