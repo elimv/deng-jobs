@@ -14,7 +14,7 @@ WITH building_status_calculation AS (
     , COUNT(*) OVER
     (PARTITION BY combined_building, forecast_versions ) AS total_number_of_units_in_building
     , CASE WHEN number_of_units_by_status_in_building = total_number_of_units_in_building THEN unit_status
-           WHEN number_of_units_by_status_in_building < total_number_of_units_in_building THEN 'Live'                  
+           WHEN number_of_units_by_status_in_building < total_number_of_units_in_building THEN 'Live'
     END AS complete_building_status
   FROM
     {{ ref('unit_forecasting_unit_forecast') }}
@@ -39,6 +39,7 @@ uf.forecast_versions
 , uf.hotel_mf
 , uf.month
 , bs.building_status
+, uf.actual_projection
 , SUM(uf.bookable_nights) AS bookable_nights
 , SUM(uf.occupied_nights) AS occupied_nights
 , SUM(uf.checkouts) AS checkouts
@@ -77,3 +78,4 @@ GROUP BY uf.forecast_versions
   , uf.hotel_mf
   , uf.month
   , bs.building_status
+  , uf.actual_projection
