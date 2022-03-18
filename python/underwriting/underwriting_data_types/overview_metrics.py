@@ -1,12 +1,13 @@
 import datetime
 import pandas as pd
 import yaml
+from collections import Counter
 from functools import partial
 from pathlib import Path
 from typing import List, Optional, Union
 
 from python.underwriting import queries
-from python.underwriting.errors import DataCellCleaningError, InvalidValueError
+from python.underwriting.errors import DataCellCleaningError, DataValidationError, InvalidValueError
 from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.overview_metric_configs import (
@@ -127,3 +128,12 @@ class OverviewMetrics(BaseUnderwritingData):
         columns_to_drop = column_names.difference(column_name_mapping.keys())
         export_columns_df = transposed_df.drop(columns=columns_to_drop)
         return export_columns_df
+
+    def _validate_cells(self, cells: List[List[Cell]]) -> None:
+        counter = Counter(row[1].value for row in cells)
+        duplicated_fields = [field for (field, count) in counter.most_common() if count > 1]
+        if len(duplicated_fields) > 0:
+            raise DataValidationError(
+                f"Found {len(duplicated_fields)} fields with multiple entries in overview metrics: "
+                f"{duplicated_fields}"
+            )
