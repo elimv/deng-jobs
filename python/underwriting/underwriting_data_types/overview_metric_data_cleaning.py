@@ -1,9 +1,14 @@
 import datetime
-from mypy_extensions import NamedArg
-from typing import Any, Callable, Dict, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Union
 
 from python.underwriting.errors import InvalidValueError
 from python.underwriting.google_sheets import Cell, serial_number_format_to_datetime
+
+if TYPE_CHECKING:
+    from mypy_extensions import NamedArg
+else:
+    NamedArg = lambda typedef, arg_name: typedef  # noqa: E731
+
 
 CleanerFunctionTypes = Union[
     Callable[[Cell, NamedArg(Optional[Dict[str, Any]], "configurations")], str],  # noqa: F821
