@@ -48,6 +48,7 @@ pytest-freezegun = "^0.4.2"
 pytest-snowflake = "^0.1.8"
 ally-cli = "^0.3.1"
 responses = "^0.16.0"
+mypy-extensions = "^0.4.3"
 
 [tool.poetry.scripts]
 merge-yaml = "python.utils.merge_yaml:main"
