@@ -21,7 +21,7 @@ WITH get_month_dates AS (
   AND month_start_date >= '2021-08-01'
   )
 
-, pipedrive_deals AS
+, deals AS
 (
   SELECT DISTINCT
     TO_DATE(DATE_TRUNC('month', convert_timezone('America/Los_Angeles',deals.close_time))) AS signed_month
@@ -54,33 +54,33 @@ WITH get_month_dates AS (
   LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON cuf.id = ul.unit_id
 )
 
-SELECT DISTINCT COALESCE(pipedrive.as_at_date, cuf.as_at_date) AS as_at_date
-  , COALESCE(pipedrive.signed_month, cuf.signed_month) AS signed_month
-  , pipedrive.signed_date_pipedrive
+SELECT DISTINCT COALESCE(deals.as_at_date, cuf.as_at_date) AS as_at_date
+  , COALESCE(deals.signed_month, cuf.signed_month) AS signed_month
+  , deals.signed_date_pipedrive
   , cuf.signed_date_cuf
-  , COALESCE(pipedrive.deal_id, cuf.deal_id) AS deal_id
-  , CASE WHEN (pipedrive.deal_id IS NOT NULL AND cuf.deal_id IS NOT NULL)
+  , COALESCE(deals.deal_id, cuf.deal_id) AS deal_id
+  , CASE WHEN (deals.deal_id IS NOT NULL AND cuf.deal_id IS NOT NULL)
       THEN 'Both'
-    WHEN (pipedrive.deal_id IS NOT NULL AND cuf.deal_id IS NULL)
+    WHEN (deals.deal_id IS NOT NULL AND cuf.deal_id IS NULL)
       THEN 'Pipedrive/SF'
-    WHEN (cuf.deal_id IS NOT NULL AND pipedrive.deal_id IS NULL)
+    WHEN (cuf.deal_id IS NOT NULL AND deals.deal_id IS NULL)
       THEN 'CUF'
   END AS system
-  , pipedrive.title
-  , pipedrive.status
-  , pipedrive.city
-  , pipedrive.MF_Hotel AS PRODUCT
-  , pipedrive.num_of_units_in_deal AS num_of_units_in_deal
-  , pipedrive.LEASE_COMMENCEMENT_DATE AS deals_lease_commencement_date
-  , pipedrive.WON_DATE
+  , deals.title
+  , deals.status
+  , deals.city
+  , deals.MF_Hotel AS PRODUCT
+  , deals.num_of_units_in_deal AS num_of_units_in_deal
+  , deals.LEASE_COMMENCEMENT_DATE AS deals_lease_commencement_date
+  , deals.WON_DATE
   , cuf.lease_commencement_date
   , cuf.live_date
-FROM pipedrive_deals AS pipedrive
-FULL OUTER JOIN cuf_deals AS cuf ON pipedrive.deal_id = cuf.deal_id
+FROM deals AS deals
+FULL OUTER JOIN cuf_deals AS cuf ON deals.deal_id = cuf.deal_id
 
 {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  WHERE COALESCE(pipedrive.as_at_date, cuf.as_at_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2021-08-31')
+  WHERE COALESCE(deals.as_at_date, cuf.as_at_date) > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2021-08-31')
 
 {% endif %}
