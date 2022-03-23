@@ -90,6 +90,7 @@ class OverviewMetrics(BaseUnderwritingData):
 
     def _clean_data_cell(self, data_cell: Cell, field_name: str) -> None:
         field_type = self.configurations.get_field_type(field_name)
+        field_configurations = self.configurations.get_field_configurations(field_name)
         null_values = self.configurations.get_null_values_for_field(field_name)
 
         value: Optional[Union[str, bool, int, float, datetime.datetime]]
@@ -98,7 +99,7 @@ class OverviewMetrics(BaseUnderwritingData):
             value = None
         else:
             cleaner = get_cleaner_function_for_field_type(field_type.name)
-            value = cleaner(data_cell)
+            value = cleaner(data_cell, configurations=field_configurations)
         data_cell.update(value=value)
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
