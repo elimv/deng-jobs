@@ -24,15 +24,14 @@ WITH get_month_dates AS (
 , won_deals AS
 (
   SELECT DISTINCT
-    TO_DATE(DATE_TRUNC('month', convert_timezone('America/Los_Angeles',deals.close_time))) AS signed_month
-    , TO_DATE(convert_timezone('America/Los_Angeles',deals.close_time)) AS deals_signed_date
+     TO_DATE(convert_timezone('America/Los_Angeles',deals.close_time)) AS precuf_signed_date
     , CAST(deals.deal_id AS varchar) AS deal_id
     , deals.title
     , deals.status
     , deals.city
     , CASE WHEN deals.PROPERTY_TYPE = 'hotel' THEN 'hotel' ELSE 'MF' END AS MF_Hotel
     , deals.NUM_units_deal AS num_of_units_in_deal
-    , deals.LEASE_COMMENCEMENT_DATE AS LEASE_COMMENCEMENT_DATE
+    , deals.LEASE_COMMENCEMENT_DATE AS PRECUF_LEASE_COMMENCEMENT_DATE
     , TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME)) AS WON_DATE
     , dates.snapshot_date AS as_at_date
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals
@@ -42,10 +41,9 @@ WITH get_month_dates AS (
 
 , cuf_deals AS
 (
-  SELECT DISTINCT DATE_TRUNC('month',CUF.SIGN_DATE) AS signed_month
-                                     , CUF.SIGN_DATE AS signed_date_cuf
+  SELECT DISTINCT CUF.SIGN_DATE AS cuf_signed_date
     , CAST(CUF.deal_id AS varchar) AS deal_id
-    , COALESCE(ul.lease_commencement_date,cuf.availability_start_date ) AS lease_commencement_date
+    , COALESCE(ul.lease_commencement_date,cuf.availability_start_date ) AS cuf_lease_commencement_date
     , TO_DATE(convert_timezone('America/Los_Angeles',cuf.bookable_at::timestamp_ntz)) AS live_date
     , dates.snapshot_date AS as_at_date
   FROM
@@ -56,9 +54,8 @@ WITH get_month_dates AS (
 
 , all_deals_information as (
 SELECT DISTINCT COALESCE(won_deals.as_at_date, cuf.as_at_date) AS as_at_date
-  , COALESCE(won_deals.signed_month, cuf.signed_month) AS signed_month
-  , won_deals.deals_signed_date
-  , cuf.signed_date_cuf
+  , won_deals.precuf_signed_date
+  , cuf.cuf_signed_date
   , COALESCE(won_deals.deal_id, cuf.deal_id) AS deal_id
   , CASE WHEN (won_deals.deal_id IS NOT NULL AND cuf.deal_id IS NOT NULL)
       THEN 'Both'
@@ -72,18 +69,16 @@ SELECT DISTINCT COALESCE(won_deals.as_at_date, cuf.as_at_date) AS as_at_date
   , won_deals.city
   , won_deals.mf_hotel AS product
   , won_deals.num_of_units_in_deal AS num_of_units_in_deal
-  , won_deals.lease_commencement_date AS deals_lease_commencement_date
-  , won_deals.won_date
-  , cuf.lease_commencement_date
+  , won_deals.precuf_lease_commencement_date
+  , cuf.cuf_lease_commencement_date
   , cuf.live_date
 FROM won_deals AS won_deals
 FULL OUTER JOIN cuf_deals AS cuf ON won_deals.deal_id = cuf.deal_id
 )
 
 SELECT DISTINCT as_at_date
-, signed_month
-, deals_signed_date
-, signed_date_cuf
+, precuf_signed_date
+, to_date(cuf_signed_date) as cuf_signed_date
 , deal_id
 , system
 , title
@@ -91,9 +86,8 @@ SELECT DISTINCT as_at_date
 , city
 , product
 , num_of_units_in_deal
-, deals_lease_commencement_date
-, won_date
-, max(lease_commencement_date) as lease_commencement_date
+, precuf_lease_commencement_date
+, max(cuf_lease_commencement_date) as cuf_lease_commencement_date
 , max(live_date) as live_date
 from all_deals_information
 
@@ -104,16 +98,14 @@ from all_deals_information
 
 {% endif %}
 
-  group by as_at_date
-            , signed_month
-            , deals_signed_date
-            , signed_date_cuf
-            , deal_id
-            , system
-            , title
-            , status
-            , city
-            , product
-            , num_of_units_in_deal
-            , deals_lease_commencement_date
-            , won_date
+    group by as_at_date
+        , precuf_signed_date
+        , cuf_signed_date
+        , deal_id
+        , system
+        , title
+        , status
+        , city
+        , product
+        , num_of_units_in_deal
+        , precuf_lease_commencement_date
