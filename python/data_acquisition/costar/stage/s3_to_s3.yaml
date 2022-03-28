@@ -5,6 +5,16 @@ target:
 type: landing
 skip: false
 data_items:
+  forecast:
+    source:
+      bucket: costar-staging
+      prefix: costar/to_Sonder/DataExtract/forecast/Accounting Schedule.xlsx
+      archive: costar/archive/forecast/{{date.date}}/{{date.date_time}}/Accounting Schedule.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/forecast
+      suffix: xlsx
   building:
     source:
       bucket: costar-staging
