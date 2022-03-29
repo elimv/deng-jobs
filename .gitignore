@@ -13,7 +13,7 @@ venv/
 
 # dbt  #
 sql/target/*
-sql/dbt_modules/*
+sql/dbt_packages/*
 sql/logs/*
 
 # packages #

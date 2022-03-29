@@ -67,6 +67,9 @@ class MonthlyCashflows(BaseUnderwritingData):
     snowflake_table_name = "FORECASTED_MONTHLY_CASHFLOWS_BY_FLOORPLAN"
     create_table_sql = queries.CREATE_MONTHLY_CASHFLOWS_TABLE_SQL
 
+    def _validate_cells(self, cells: List[List[Cell]]) -> None:
+        pass
+
     @classmethod
     def _clean_cells(cls, cells: List[List[Cell]]) -> List[List[Cell]]:
         clean_cells = copy.deepcopy(cells)
