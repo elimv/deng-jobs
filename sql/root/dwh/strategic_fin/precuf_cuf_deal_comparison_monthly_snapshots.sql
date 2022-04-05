@@ -53,7 +53,7 @@ WITH get_month_dates AS (
 )
 
 , all_deals_information as (
-SELECT DISTINCT COALESCE(won_deals.as_at_date, cuf.as_at_date) AS as_at_date
+SELECT COALESCE(won_deals.as_at_date, cuf.as_at_date) AS as_at_date
   , won_deals.precuf_signed_date
   , cuf.cuf_signed_date
   , COALESCE(won_deals.deal_id, cuf.deal_id) AS deal_id
