@@ -13,19 +13,24 @@ DATABRICKS_PASSWORD = os.environ.get("DATABRICKS_PASSWORD")
 DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
 
 
-def run_job(job_id):
+def run_job(filename):
     dbh = DatabricksHook(
         databricks_host=DATABRICKS_HOST,
         databricks_login=DATABRICK_LOGIN,
         databricks_password=DATABRICKS_PASSWORD,
         databricks_token=DATABRICKS_TOKEN,
     )
-    job_str = '{ "job_id": %s }' % str(job_id)
-    json_blob = json.loads(job_str)
-    dbh.run_now(json_blob)
+    filepath = os.path.join(os.path.dirname(__file__))
+    script_file = os.path.join(filepath, filename)
+    dbh.submit_run_on_cluster_like(
+        script_file,
+        "airdna_ingestion_cluster",
+        "",
+        existing_cluster=True,
+    )
 
 
 if __name__ == "__main__":
-    job_id = sys.argv[1]
-    print("About to start databricks job_id: {}".format(job_id))
-    run_job(job_id)
+    filename = sys.argv[1]
+    print("About to start databricks for {}".format(filename))
+    run_job(filename)
