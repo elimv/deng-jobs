@@ -54,16 +54,48 @@ def test_creating_overview_metrics_from_google_sheet_raises_error_if_duplicated_
 ):
     deal_id = 100
     sheet_url = "url"
+    update_datetime = datetime.datetime(2022, 3, 16, 12, 9, 45)
 
     google_sheets_reader = MagicMock()
     google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
         overview_metrics_data_with_duplicated_field
     )
+    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
 
     with pytest.raises(DataValidationError):
         OverviewMetrics.from_google_sheet(
             deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
         )
+
+
+@pytest.mark.parametrize(
+    "row_data", [("some-category", "unrecognized-field", "the-value"), ("", "", "")]
+)
+def test_creating_overview_metrics_from_google_sheet_allows_unrecognized_fields_to_be_duplicated(
+    overview_metrics_data, row_data
+):
+    category, field, value = row_data
+    unrecognized_field = [
+        Cell(value=category, formatted_value=category, link=None, error=None),
+        Cell(value=field, formatted_value=field, link=None, error=None),
+        Cell(value=value, formatted_value=value, link=None, error=None),
+    ]
+    overview_metrics_data.extend([unrecognized_field, unrecognized_field])
+
+    deal_id = 100
+    sheet_url = "url"
+    update_datetime = datetime.datetime(2022, 3, 16, 12, 9, 45)
+
+    google_sheets_reader = MagicMock()
+    google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
+        overview_metrics_data
+    )
+    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
+
+    overview_metrics = OverviewMetrics.from_google_sheet(
+        deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
+    )
+    assert isinstance(overview_metrics, OverviewMetrics)
 
 
 def test_creating_overview_metrics_cleans_integer_according_to_configurations(

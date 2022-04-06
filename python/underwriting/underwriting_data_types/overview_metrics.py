@@ -131,7 +131,9 @@ class OverviewMetrics(BaseUnderwritingData):
         return export_columns_df
 
     def _validate_cells(self, cells: List[List[Cell]]) -> None:
-        counter = Counter(row[1].value for row in cells)
+        column_name_mapping = self.configurations.get_database_column_name_mapping()
+
+        counter = Counter(row[1].value for row in cells if row[1].value in column_name_mapping)
         duplicated_fields = [field for (field, count) in counter.most_common() if count > 1]
         if len(duplicated_fields) > 0:
             raise DataValidationError(
