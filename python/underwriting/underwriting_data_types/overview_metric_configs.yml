@@ -1043,15 +1043,23 @@ configurations:
     - name: Reviewer 1 Final Score
       type: float
       database_column_name: reviewer1_final_brand_review_score
+      configurations:
+        value_mapping: {"❌": 0}
     - name: Reviewer 2 Final Score
       type: float
       database_column_name: reviewer2_final_brand_review_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 3 Final Score
       type: float
       database_column_name: reviewer3_final_brand_review_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 4 Final Score
       type: float
       database_column_name: reviewer4_final_brand_review_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Final BRC Score
       type: float
       database_column_name: final_brand_review_committee_score
@@ -1061,21 +1069,31 @@ configurations:
     - name: Reviewer 1 Location Score
       type: float
       database_column_name: reviewer1_location_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 2 Location Score
       type: float
       database_column_name: reviewer2_location_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 3 Location Score
       type: float
       database_column_name: reviewer3_location_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 4 Location Score
       type: float
       database_column_name: reviewer4_location_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: BRC Building Comments
       type: text
       database_column_name: brand_review_committee_building_comments
     - name: Reviewer 1 Building Score
       type: float
       database_column_name: reviewer1_building_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 1 % common area FF&E to Keep
       type: float
       database_column_name: reviewer1_fraction_of_common_area_ffe_to_keep
@@ -1085,6 +1103,8 @@ configurations:
     - name: Reviewer 2 Building Score
       type: float
       database_column_name: reviewer2_building_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 2 % common area FF&E to Keep
       type: float
       database_column_name: reviewer2_fraction_of_common_area_ffe_to_keep
@@ -1094,6 +1114,8 @@ configurations:
     - name: Reviewer 3 Building Score
       type: float
       database_column_name: reviewer3_building_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 3 % common area FF&E to Keep
       type: float
       database_column_name: reviewer3_fraction_of_common_area_ffe_to_keep
@@ -1103,6 +1125,8 @@ configurations:
     - name: Reviewer 4 Building Score
       type: float
       database_column_name: reviewer4_building_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 4 % common area FF&E to Keep
       type: float
       database_column_name: reviewer4_fraction_of_common_area_ffe_to_keep
@@ -1115,6 +1139,8 @@ configurations:
     - name: Reviewer 1 Unit Score
       type: float
       database_column_name: reviewer1_unit_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 1 % Unit FF&E to Keep
       type: float
       database_column_name: reviewer1_fraction_of_unit_ffe_to_keep
@@ -1124,6 +1150,8 @@ configurations:
     - name: Reviewer 2 Unit Score
       type: float
       database_column_name: reviewer2_unit_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 2 % Unit FF&E to Keep
       type: float
       database_column_name: reviewer2_fraction_of_unit_ffe_to_keep
@@ -1133,6 +1161,8 @@ configurations:
     - name: Reviewer 3 Unit Score
       type: float
       database_column_name: reviewer3_unit_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 3 % Unit FF&E to Keep
       type: float
       database_column_name: reviewer3_fraction_of_unit_ffe_to_keep
@@ -1142,6 +1172,8 @@ configurations:
     - name: Reviewer 4 Unit Score
       type: float
       database_column_name: reviewer4_unit_score
+      configurations:
+        value_mapping: { "❌": 0 }
     - name: Reviewer 4 % Unit FF&E to Keep
       type: float
       database_column_name: reviewer4_fraction_of_unit_ffe_to_keep

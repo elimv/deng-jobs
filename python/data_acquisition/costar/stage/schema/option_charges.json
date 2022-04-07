@@ -77,12 +77,12 @@
       },
       "IsProrated": {
         "column_name": "is_prorated",
-        "type": "number",
+        "type": "string",
         "index": 16
       },
-      "IsOthercharge": {
+      "IsOtherCharge": {
         "column_name": "is_other_charge",
-        "type": "number",
+        "type": "string",
         "index": 17
       },
       "IsDirectCost": {
@@ -112,7 +112,7 @@
       },
       "GLAccountCode": {
         "column_name": "general_ledger_account_code",
-        "type": "number",
+        "type": "string",
         "index": 23
       },
       "GLAccountName" : {
@@ -142,7 +142,7 @@
       },
       "VendorID" : {
         "column_name": "vendor_id",
-        "type": "number",
+        "type": "string",
         "index": 29
       },
       "Notes" : {
