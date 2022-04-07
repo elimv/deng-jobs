@@ -7,7 +7,7 @@ packages = [{ include = "python" }]
 
 [[tool.poetry.source]]
 name = "sonder"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
+url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
 
 [tool.poetry.dependencies]
 python = ">=3.7.1,<4.0"
@@ -32,7 +32,7 @@ pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
-deng-base = "^0.4.5"
+deng-base = "^0.4.6"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
