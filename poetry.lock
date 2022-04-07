@@ -37,7 +37,7 @@ PyYAML = ">=5.4.1,<6.0.0"
 
 [package.source]
 type = "legacy"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
+url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -443,7 +443,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.4.5"
+version = "0.4.6"
 description = ""
 category = "main"
 optional = false
@@ -481,7 +481,7 @@ Unidecode = ">=1.1.2,<2.0.0"
 
 [package.source]
 type = "legacy"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
+url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -1212,7 +1212,7 @@ test = ["pytest (>=4.0.2)", "pytest-xdist", "hypothesis (>=3.58)"]
 
 [[package]]
 name = "paramiko"
-version = "2.9.2"
+version = "2.10.3"
 description = "SSH2 protocol library"
 category = "main"
 optional = false
@@ -1222,6 +1222,7 @@ python-versions = "*"
 bcrypt = ">=3.1.3"
 cryptography = ">=2.5"
 pynacl = ">=1.0.1"
+six = "*"
 
 [package.extras]
 all = ["pyasn1 (>=0.1.7)", "pynacl (>=1.0.1)", "bcrypt (>=3.1.3)", "invoke (>=1.3)", "gssapi (>=1.4.1)", "pywin32 (>=2.1.8)"]
@@ -1580,7 +1581,7 @@ snowflake-connector-python = ">=2.3.2,<3.0.0"
 
 [package.source]
 type = "legacy"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
+url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -1810,7 +1811,7 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
 
 [[package]]
 name = "slack-sdk"
-version = "3.15.1"
+version = "3.15.2"
 description = "The Slack API Platform SDK for Python"
 category = "main"
 optional = false
@@ -1993,7 +1994,7 @@ python-versions = "*"
 
 [[package]]
 name = "unidecode"
-version = "1.3.3"
+version = "1.3.4"
 description = "ASCII transliterations of Unicode text"
 category = "main"
 optional = false
@@ -2115,7 +2116,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-flake8", "pytest-
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "481082f5463de6b9a3d5da3c58968efac7a2b37bfd1d24207d4d333f4d8f9210"
+content-hash = "a780276f1830fb9d20f1f6cd1614d5b10070995edd3bf19dd3286dd1d1820c15"
 
 [metadata.files]
 agate = [
@@ -2123,8 +2124,7 @@ agate = [
     {file = "agate-1.6.3.tar.gz", hash = "sha256:e0f2f813f7e12311a4cdccc97d6ba0a6781e9c1aa8eca0ab00d5931c0113a308"},
 ]
 ally-cli = [
-    {file = "ally-cli-0.3.1.tar.gz", hash = "md5:3a7ea599f3c2914ed8fdd867f5d75230"},
-    {file = "ally_cli-0.3.1-py3-none-any.whl", hash = "md5:28c72cb2ef6ab18a24c30d9cfc9543b8"},
+    {file = "ally_cli-0.3.1-py3-none-any.whl", hash = "sha256:020a42d71e915bd1a9328abce558e1cf7ee30423a96f9c8def29d820c08e2864"},
 ]
 ansicon = [
     {file = "ansicon-1.89.0-py2.py3-none-any.whl", hash = "sha256:f1def52d17f65c2c9682cf8370c03f541f410c1752d6a14029f97318e4b9dfec"},
@@ -2422,8 +2422,8 @@ decorator = [
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
 deng-base = [
-    {file = "deng-base-0.4.5.tar.gz", hash = "md5:fd97ece43456fbd8f970892fa826271f"},
-    {file = "deng_base-0.4.5-py3-none-any.whl", hash = "md5:ba2b9fad1e199626a61179bb395cf843"},
+    {file = "deng-base-0.4.6.tar.gz", hash = "sha256:4b6e22218a2932f9976e6a416330498d1906b5b8419743db6e389097398b06b2"},
+    {file = "deng_base-0.4.6-py3-none-any.whl", hash = "sha256:89e4d3047cfb0a718ac2b914a742b2a1f6f0ba9d608211b8e557fc0fda62e332"},
 ]
 distlib = [
     {file = "distlib-0.3.4-py2.py3-none-any.whl", hash = "sha256:6564fe0a8f51e734df6333d08b8b94d4ea8ee6b99b5ed50613f731fd4089f34b"},
@@ -2863,8 +2863,8 @@ pandas = [
     {file = "pandas-1.1.5.tar.gz", hash = "sha256:f10fc41ee3c75a474d3bdf68d396f10782d013d7f67db99c0efbfd0acb99701b"},
 ]
 paramiko = [
-    {file = "paramiko-2.9.2-py2.py3-none-any.whl", hash = "sha256:04097dbd96871691cdb34c13db1883066b8a13a0df2afd4cb0a92221f51c2603"},
-    {file = "paramiko-2.9.2.tar.gz", hash = "sha256:944a9e5dbdd413ab6c7951ea46b0ab40713235a9c4c5ca81cfe45c6f14fa677b"},
+    {file = "paramiko-2.10.3-py2.py3-none-any.whl", hash = "sha256:ac6593479f2b47a9422eca076b22cff9f795495e6733a64723efc75dd8c92101"},
+    {file = "paramiko-2.10.3.tar.gz", hash = "sha256:ddb1977853aef82804b35d72a0e597b244fa326c404c350bd00c5b01dbfee71a"},
 ]
 parsedatetime = [
     {file = "parsedatetime-2.4-py2-none-any.whl", hash = "sha256:9ee3529454bf35c40a77115f5a596771e59e1aee8c53306f346c461b8e913094"},
@@ -3169,8 +3169,7 @@ pytest-mock = [
     {file = "pytest_mock-3.7.0-py3-none-any.whl", hash = "sha256:6cff27cec936bf81dc5ee87f07132b807bcda51106b5ec4b90a04331cba76231"},
 ]
 pytest-snowflake = [
-    {file = "pytest-snowflake-0.1.8.tar.gz", hash = "md5:966bcb2c90349382728026a6851b3ba3"},
-    {file = "pytest_snowflake-0.1.8-py3-none-any.whl", hash = "md5:9f8821c3400ad8a92e016e369ce0e152"},
+    {file = "pytest_snowflake-0.1.8-py3-none-any.whl", hash = "sha256:f4c2641d88c7b73a55b0e42fed53e608ca115ad75d45dbae30de28f48876155c"},
 ]
 python-dateutil = [
     {file = "python-dateutil-2.8.2.tar.gz", hash = "sha256:0123cacc1627ae19ddf3c27a5de5bd67ee4586fbdd6440d9748f8abb483d3e86"},
@@ -3438,8 +3437,8 @@ six = [
     {file = "six-1.16.0.tar.gz", hash = "sha256:1e61c37477a1626458e36f7b1d82aa5c9b094fa4802892072e49de9c60c4c926"},
 ]
 slack-sdk = [
-    {file = "slack_sdk-3.15.1-py2.py3-none-any.whl", hash = "sha256:149f11bdf1eddc446a2327acc28d77bd6d0c54a9f4b6c1433dec422f2cc1c940"},
-    {file = "slack_sdk-3.15.1.tar.gz", hash = "sha256:8fe074124254e16172bec679421a8dd587320b3221a36a61ff9e350cbe9f9add"},
+    {file = "slack_sdk-3.15.2-py2.py3-none-any.whl", hash = "sha256:e1fa26786169176e707676decc287fd9d3d547bbc43c0a1a4f99eb373b07da94"},
+    {file = "slack_sdk-3.15.2.tar.gz", hash = "sha256:128f3bb0b5b91454a3d5f140a61f3db370a0e1b50ffe0a8d9e9ebe0e894faed7"},
 ]
 snowflake-connector-python = [
     {file = "snowflake-connector-python-2.7.4.tar.gz", hash = "sha256:12cf177bbc877ad025f5b00ef3779c4eebfdaf472e7912f87c2bcdc9f3864008"},
@@ -3562,8 +3561,8 @@ typing-extensions = [
     {file = "typing_extensions-3.10.0.2.tar.gz", hash = "sha256:49f75d16ff11f1cd258e1b988ccff82a3ca5570217d7ad8c5f48205dd99a677e"},
 ]
 unidecode = [
-    {file = "Unidecode-1.3.3-py3-none-any.whl", hash = "sha256:a5a8a4b6fb033724ffba8502af2e65ca5bfc3dd53762dedaafe4b0134ad42e3c"},
-    {file = "Unidecode-1.3.3.tar.gz", hash = "sha256:8521f2853fd250891dc27d156a9d30e61c4e76319da963c4a1c27083a909ac30"},
+    {file = "Unidecode-1.3.4-py3-none-any.whl", hash = "sha256:afa04efcdd818a93237574791be9b2817d7077c25a068b00f8cff7baa4e59257"},
+    {file = "Unidecode-1.3.4.tar.gz", hash = "sha256:8e4352fb93d5a735c788110d2e7ac8e8031eb06ccbfe8d324ab71735015f9342"},
 ]
 uritemplate = [
     {file = "uritemplate-3.0.1-py2.py3-none-any.whl", hash = "sha256:07620c3f3f8eed1f12600845892b0e036a2420acf513c53f7de0abd911a5894f"},

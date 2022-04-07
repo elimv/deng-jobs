@@ -14,5 +14,9 @@ class DataCellCleaningError(Exception):
         self.value = value
 
 
+class DataValidationError(Exception):
+    pass
+
+
 class InvalidValueError(Exception):
     pass

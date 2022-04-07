@@ -15,7 +15,11 @@ from typing import Any, Dict, Iterable, Type
 from python.iadb import utils
 from python.underwriting import queries as underwriting_queries
 from python.underwriting.deal import Deal
-from python.underwriting.errors import DataCellCleaningError, UnderwritingSheetIsMissingTab
+from python.underwriting.errors import (
+    DataCellCleaningError,
+    DataValidationError,
+    UnderwritingSheetIsMissingTab,
+)
 from python.underwriting.google_sheets import (
     CellContainsAnError,
     CouldNotAccessSheetError,
@@ -183,6 +187,14 @@ def get_underwriting_deals_from_snowflake(
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"contains an invalid value in field '{exc.field}': {exc.value} "
                 f"(type={type(exc.value)})"
+            )
+            _handle_underwriting_extraction_error(
+                message, underwriting_data_type, deal_info=deal_info
+            )
+        except DataValidationError as exc:
+            message = (
+                f"The cells data in Underwriting model {deal_info['link_to_underwriting']} "
+                f"is not valid: {exc}"
             )
             _handle_underwriting_extraction_error(
                 message, underwriting_data_type, deal_info=deal_info

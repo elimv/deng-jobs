@@ -89,10 +89,14 @@ class BaseUnderwritingData(abc.ABC):
     def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
         pass
 
+    @abc.abstractmethod
+    def _validate_cells(self, cells: List[List[Cell]]) -> None:
+        pass
+
     def load_data_from_cells(self, cells: List[List[Cell]]) -> None:
+        self._validate_cells(cells)
         clean_cells = self._clean_cells(cells)
         df = convert_cells_to_dataframe(clean_cells)
-
         standardized_data = self._standardize_data(df)
         data = self._add_metadata_columns_to_dataframe(standardized_data)
         self._data = data
