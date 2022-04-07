@@ -33,30 +33,36 @@ models:
 
       - name: unit_status
         description: "This indicates the status of the unit. A unit is Signed if the Bookable date in the CUF is in the future relative to the date the forecast was created. A unit is Live if the Bookable date in the CUF is in the past."
+        tests:
+          - accepted_values:
+              values: ['Live', 'Signed', 'New']
 
       - name: hotel_mf
-        description: "Accepted values: Live, Signed, New."
-
-      - name: actual_projection
         description: "This indicates whether the unit is a Hotel or MF."
 
-      - name: month
+      - name: actual_projection
         description: "Actual, Projection - indicates whether the metrics for a month period are Actuals (from Netsuite) or Forecasts (aka Projection)"
+        tests:
+          - accepted_values:
+              values: ['Actual', 'Projection']
 
-      - name: ending_live_units_in_month
+      - name: month
         description: "The month and year of the forecast (or actuals if actualized). Format: YYYY-MM-01"
 
-      - name: signed_units_in_month
+      - name: ending_live_units_in_month
         description: "Units listed on sonder.com and other OTA websites, and is open for guest bookings (often referred to as a building “going live”) in month. (Units that begin generating revenue)"
 
-      - name: signed_units
+      - name: signed_units_in_month
         description: "Units Signed (Contract Won) in that month"
 
+      - name: signed_units
+        description: "Units which have signed real estate contracts, but are not yet available for guests to book. These units are not yet able to generate revenue although may require GAAP rent as LCD < Live Date"
+
       - name: takeovers_in_month
-        description: "Count of Units with a lease starts in month Units that begin booking paying rent for."
+        description: "Count of Units with a lease start in month. Units that begin paying rent for."
 
       - name: takeovers
-        description: "Count of Total Units with an active lease at the end of the month. Units with rent payments in month."
+        description: "Count of Total Units with an active lease at the end of the month. Subset of units with rent payments are made in month."
 
       - name: ending_live
         description: "Rolling Sum of Units with open booking calendar. (Units generating revenue)"
@@ -140,7 +146,7 @@ models:
         description: "This is the sum of Rent (GAAP), Partnership Payments, Cleaning, Credit Card Fees, Other"
 
       - name: rent
-        description: "Under Cost of Revenue. This P&L line item is rent booked in accordance with GAAP standards - ASC 840 (pre 2022) and ASC 842 (2022 onward)."
+        description: "Under Cost of Revenue. This P&L line item is rent booked in accordance with GAAP standards - ASC 840 (pre 2022) and ASC 842 (2022 onward). GAAP rent is calculated as the net sum of property rent that is expected to be paid (and received) during the life of the lease divided by the total number of months of the lease."
 
       - name: partnership_payments
         description: "Under Cost of Revenue. This P&L line item is the fee paid to landlords for units operating under the partnership model."

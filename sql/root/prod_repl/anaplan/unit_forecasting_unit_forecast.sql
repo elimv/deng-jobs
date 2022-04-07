@@ -39,7 +39,9 @@ WITH source_table AS (
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
-    , 'Channel Fees')
+    , 'Channel Fees'
+    , 'Units in GAAP Rent'
+    , 'Units in Landlord Payments')
     AND forecast.period <> 'All'
     AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
@@ -79,6 +81,8 @@ WITH source_table AS (
         , 'Partnership Payments'
         , 'Credit Card Fees'
         , 'Channel Fees'
+        , 'Units in GAAP Rent'
+        , 'Units in Landlord Payments'
       )
   ) AS pvt (
     forecast_versions
@@ -112,6 +116,8 @@ WITH source_table AS (
     , partnership_payments
     , credit_card_fees
     , channel_fees
+    , units_in_gaap_rent
+    , units_in_landlord_payments
   )
   ORDER BY 1, 3
 )
@@ -206,6 +212,8 @@ SELECT m.forecast_versions
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
   , m.channel_fees::float AS channel_fees
+  , m.units_in_gaap_rent::float AS units_in_gaap_rent
+  , m.units_in_landlord_payments::float AS units_in_landlord_payments
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions

@@ -68,6 +68,8 @@ uf.forecast_versions
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
+, SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
+, SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
