@@ -68,7 +68,7 @@ models:
         description: "Live Units plus Contracted Units. This includes any unit that has a signed real estate contract, regardless of whether or not the unit is available for guests to book. This excludes any units with a terminated Lease (i.e., the lease was terminated or allowed to expire)."
 
       - name: takeovers_in_month
-        description: "Count of Units with a lease start in month. Units that begin booking paying rent for."
+        description: "Count of Units with a lease start in month. Units that begin paying rent for."
 
       - name: takeovers
         description: "Count of Total Units with an active lease at the end of the month. Subset of units with rent payments are made in month."
