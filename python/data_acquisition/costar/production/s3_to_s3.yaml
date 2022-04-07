@@ -5,10 +5,20 @@ target:
 type: landing
 skip: false
 data_items:
+  forecast:
+    source:
+      bucket: costar-production
+      prefix: costar/to_Sonder/DataExtract/forecast/Accounting Schedule.xlsx
+      archive: costar/archive/forecast/{{date.date}}/{{date.date_time}}/Accounting Schedule.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-prod
+      prefix: costar/working/forecast
+      suffix: xlsx
   building:
     source:
       bucket: costar-production
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_BUILDING..CSV
+      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_BUILDING.CSV
       archive: costar/archive/building/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_BUILDING.CSV
       suffix: csv
     target:
@@ -18,7 +28,7 @@ data_items:
   lease:
     source:
       bucket: costar-production
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_LEASE..CSV
+      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_LEASE.CSV
       archive: costar/archive/lease/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_LEASE.CSV
       suffix: csv
     target:
@@ -28,7 +38,7 @@ data_items:
   expense:
     source:
       bucket: costar-production
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_EXPENSES..CSV
+      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_EXPENSES.CSV
       archive: costar/archive/expense/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_EXPENSES.CSV
       suffix: csv
     target:
@@ -38,7 +48,7 @@ data_items:
   option_charges:
     source:
       bucket: costar-production
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_CHARGES..CSV
+      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_CHARGES.CSV
       archive: costar/archive/option_charges/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_CHARGES.CSV
       suffix: csv
     target:
@@ -48,7 +58,7 @@ data_items:
   option_detail:
     source:
       bucket: costar-production
-      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_DETAIL..CSV
+      prefix: costar/to_Sonder/DataExtract/COSTAR_SONDER_OPTION_DETAIL.CSV
       archive: costar/archive/option_detail/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_DETAIL.CSV
       suffix: csv
     target:
