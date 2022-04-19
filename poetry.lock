@@ -443,7 +443,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.4.6"
+version = "0.4.7"
 description = ""
 category = "main"
 optional = false
@@ -464,6 +464,7 @@ Jinja2 = ">=2.11.2,<3.0.0"
 jmespath = ">=0.10.0,<0.11.0"
 networkx = ">=2.6.2,<3.0.0"
 oauth2client = ">=4.1.3,<5.0.0"
+openpyxl = ">=3.0.5,<3.1.0"
 pandas = "<1.2.0"
 paramiko = ">=2.7.2,<3.0.0"
 psycopg2-binary = ">=2.8.6,<3.0.0"
@@ -2422,8 +2423,8 @@ decorator = [
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
 deng-base = [
-    {file = "deng-base-0.4.6.tar.gz", hash = "sha256:4b6e22218a2932f9976e6a416330498d1906b5b8419743db6e389097398b06b2"},
-    {file = "deng_base-0.4.6-py3-none-any.whl", hash = "sha256:89e4d3047cfb0a718ac2b914a742b2a1f6f0ba9d608211b8e557fc0fda62e332"},
+    {file = "deng-base-0.4.7.tar.gz", hash = "sha256:c10cf379a910f1dfe30037c7a3e6799f161a9a76efae4e48471bdcda2f548c29"},
+    {file = "deng_base-0.4.7-py3-none-any.whl", hash = "sha256:64fb006c5eec1bb6592f3b11b9c21a39465add144da400a351156e39ce412ca2"},
 ]
 distlib = [
     {file = "distlib-0.3.4-py2.py3-none-any.whl", hash = "sha256:6564fe0a8f51e734df6333d08b8b94d4ea8ee6b99b5ed50613f731fd4089f34b"},
