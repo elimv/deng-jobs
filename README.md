@@ -23,23 +23,20 @@ POETRY_HTTP_BASIC_SONDER_PASSWORD=<password>
 ```
 poetry `username` and `password` are `ARTIFACTORY` credentials.
 ### Getting ARTIFACTORY Credentials
-1. Install sonder-cli or upgrade sonder-cli to then latest version
+1. Install sonder-cli or upgrade sonder-cli to the latest version
 Following instructions from https://sonder.help/en/Engineering/infrastructure/docs/howto/sonder-cli/install
 2. Run `sonder login` to acquire `artifcatory` credentials
-If If it is your first time to run `sonder login`, the command will prompt you to set password to sonder-cli keychain file
+If it is your first time to run `sonder login`, the command will prompt you to set password to sonder-cli keychain file
 store the password in your okta you will need to enter password every time to use the cli)
-3. Run `eval $(sonder config)` to set all relevant environment in your current shell
+3. Run `eval $(sonder config)` to set all relevant environment variables in your current shell
 4. You can verify if artifactory credentials have set by running `env | grep ARTIFACTORY_`
 5. Finally, you can set POETRY credentials by running:
 ```bash
 export POETRY_HTTP_BASIC_SONDER_USERNAME=$ARTIFACTORY_EMAIL
 export POETRY_HTTP_BASIC_SONDER_PASSWORD=$ARTIFACTORY_API_KEY
 ```
-
-Alternatively the credentials can be found in AWS Secrets Manager.
-* Account: sonder-prod-data (078794231609)
-* Secret name: `Artifactory/PyPI/credentials`
-
+Note This will need to be done every time you want to run `poetry install`
+or `make init` (which itself runs `poetry install`).
 
 Install dependencies:
 ```bash
