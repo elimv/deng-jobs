@@ -22,6 +22,13 @@ def create_mock_s3():
         yield s3
 
 
+@pytest.fixture(autouse=True)
+def prepare_environment(monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "account")
+    monkeypatch.setenv("SNOWFLAKE_USER", "user")
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "password")
+
+
 def _mock_execute_notebook_to_do_nothing(do_nothing):
     print("_mock_execute_notebook to do nothing")
 
@@ -63,7 +70,7 @@ def test_invalid_job_name_failed():
     assert result.exit_code == 1
 
 
-def test_end_to_end_flow(snowfake, create_mock_s3, monkeypatch):
+def test_end_to_end_flow(snowfake, create_mock_s3, prepare_environment, monkeypatch):
     _set_up_snowflake_mocking(snowfake)
     monkeypatch.setattr(
         AirDNAEndToEndTest, "execute_notebook", _mock_execute_notebook_to_do_nothing
