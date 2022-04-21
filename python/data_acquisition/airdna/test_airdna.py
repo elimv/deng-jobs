@@ -51,7 +51,7 @@ class AirDNAEndToEndTest:
             bucket=s3_bucket,
             key=f"{s3_prefix}/{self.file_type}/{file_name}",
         )
-        logger.info(f"upload file: {full_path} to s3 at {destination.bucket}:{destination.key}")
+        logger.info(f"Upload file: {full_path} to s3 at {destination.bucket}:{destination.key}")
         push_file_to_s3(full_path, destination)
 
     def _get_list_csv_files_per_file_type(self):
@@ -68,9 +68,10 @@ class AirDNAEndToEndTest:
         target_table_name = table_name + table_postfix
         create_table_sql = f"CREATE TABLE {target_table_name} LIKE {table_name}"
         self.sonder_snowflake.execute(create_table_sql)
-        logger.info(f"create test table: {target_table_name}")
+        logger.info(f"Create test table: {target_table_name}")
 
     def _generate_test_markets(self):
+        logger.info("Create mock markets")
         target_table = self.table_names["market_table"][0] + table_postfix
         test_markets = ["detroit", "victoria"]  # smallest dataset
         for market in test_markets:
@@ -94,26 +95,30 @@ class AirDNAEndToEndTest:
 
     def _validate_main_table(self):
         cnt_row = self._count_row_main_table()
-        print(f"main table count is {cnt_row}")
+        print(f"Main table count is {cnt_row}")
         expected_count = self.table_names["main_table"][1]
         if expected_count != cnt_row:
-            raise ValueError(
+            return (
                 f"Expect total rows in main table is {expected_count} but actual count is {cnt_row}"
             )
+        return ""
 
     def _validate_latest_table(self):
         cnt_row = self._count_row_latest_table()
-        print(f"latest table count is {cnt_row}")
+        print(f"Latest table count is {cnt_row}")
         expected_count = self.table_names["latest_table"][1]
         if expected_count != cnt_row:
-            raise ValueError(
-                f"Expect total rows in latest table is "
-                f"{expected_count} but actual count is {cnt_row}"
+            return (
+                f"Expect total rows in latest table is {expected_count} "
+                f"but actual count is {cnt_row}."
             )
+        return ""
 
     def _validate_row_count(self):
-        self._validate_main_table()
-        self._validate_latest_table()
+        error = self._validate_main_table()
+        error += self._validate_latest_table()
+        if error:
+            raise ValueError(error)
 
     def generate_test_tables(self):
         for table in self.table_names.values():
@@ -180,6 +185,27 @@ daily_property_table_config = {
     "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 2),
 }
 
+daily_calendar_table_config = {
+    "main_table": (f"{database_name}.AIRDNA.daily_calendars_new", 1342946),
+    "latest_table": (f"{database_name}.AIRDNA.daily_calendars_new_latest", 1342946),
+    "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
+    "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
+}
+
+monthly_extended_table_config = {
+    "main_table": (f"{database_name}.AIRDNA.extended_properties", 1548),
+    "latest_table": (f"{database_name}.AIRDNA.extended_properties_latest", 1548),
+    "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
+    "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
+}
+
+monthly_performance_table_config = {
+    "main_table": (f"{database_name}.AIRDNA.monthly_performance_new", 2055),
+    "latest_table": (f"{database_name}.AIRDNA.monthly_performance_new_latest", 2055),
+    "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
+    "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
+}
+
 
 def daily_property_test():
     daily = AirDNAEndToEndTest(
@@ -192,48 +218,32 @@ def daily_property_test():
 
 
 def daily_calendar_test():
-    table_config = {
-        "main_table": (f"{database_name}.AIRDNA.daily_calendars_new", 1342946),
-        "latest_table": (f"{database_name}.AIRDNA.daily_calendars_new_latest", 1342946),
-        "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
-        "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
-    }
+
     calendar = AirDNAEndToEndTest(
         file_type="daily_calendars_new",
         market_type="calendar_snapshots",
-        table_names=table_config,
+        table_names=daily_calendar_table_config,
         notebook="daily_calendars_import.txt",
     )
     calendar.run()
 
 
 def monthly_extended_test():
-    table_config = {
-        "main_table": (f"{database_name}.AIRDNA.extended_properties", 1548),
-        "latest_table": (f"{database_name}.AIRDNA.extended_properties_latest", 1548),
-        "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
-        "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
-    }
     monthly_extended = AirDNAEndToEndTest(
         file_type="monthly_extended_properties",
         market_type="monthly_extended_properties",
-        table_names=table_config,
+        table_names=monthly_extended_table_config,
         notebook="monthly_extended_properties_import.txt",
     )
     monthly_extended.run()
 
 
 def monthly_performance_test():
-    table_config = {
-        "main_table": (f"{database_name}.AIRDNA.monthly_performance_new", 2055),
-        "latest_table": (f"{database_name}.AIRDNA.monthly_performance_new_latest", 2055),
-        "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 0),
-        "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
-    }
+
     monthly_performance = AirDNAEndToEndTest(
         file_type="monthly_performance",
         market_type="monthly_performance",
-        table_names=table_config,
+        table_names=monthly_performance_table_config,
         notebook="monthly_performance_import.txt",
     )
     monthly_performance.run()
