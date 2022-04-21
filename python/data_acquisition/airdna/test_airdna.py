@@ -14,13 +14,6 @@ database_name = "DWH_DEV"
 s3_bucket = "sonder-datalake-prod"
 s3_prefix = "airdna/working_dev"
 table_postfix = datetime.datetime.now().strftime("%Y_%m_%d")
-sonder_snowflake = SonderSnowflake(
-    user=os.environ["SNOWFLAKE_USER"],
-    password=os.environ["SNOWFLAKE_PASSWORD"],
-    warehouse="data_etl",
-    account=os.environ["SNOWFLAKE_ACCOUNT"],
-    role="DATA",
-)
 
 
 class AirDNAEndToEndTest:
@@ -35,6 +28,16 @@ class AirDNAEndToEndTest:
         self.market_type = market_type
         self.table_names = table_names
         self.notebook_file = notebook
+        self.sonder_snowflake = self._get_snowflake_connection()
+
+    def _get_snowflake_connection(self):
+        return SonderSnowflake(
+            user=os.environ["SNOWFLAKE_USER"],
+            password=os.environ["SNOWFLAKE_PASSWORD"],
+            warehouse="data_etl",
+            account="yq44389.us-east-1",
+            role="DATA",
+        )
 
     def _remove_test_file_from_s3(self, file_name: str):
         key = f"{s3_prefix}/{self.file_type}/{file_name}"
@@ -64,7 +67,7 @@ class AirDNAEndToEndTest:
     def _generate_test_table(self, table_name: str):
         target_table_name = table_name + table_postfix
         create_table_sql = f"CREATE TABLE {target_table_name} LIKE {table_name}"
-        sonder_snowflake.execute(create_table_sql)
+        self.sonder_snowflake.execute(create_table_sql)
         logger.info(f"create test table: {target_table_name}")
 
     def _generate_test_markets(self):
@@ -75,12 +78,12 @@ class AirDNAEndToEndTest:
                 f"INSERT INTO {target_table} (FILE_TYPE, NAME) "
                 f"SELECT '{self.market_type}', '{market}'"
             )
-            sonder_snowflake.execute(insert_row)
+            self.sonder_snowflake.execute(insert_row)
 
     def _count_row(self, table_name: str):
         table_name = table_name + table_postfix
         query = f"SELECT COUNT(*) FROM {table_name}"
-        result = sonder_snowflake.query_to_df(query)
+        result = self.sonder_snowflake.query_to_df(query)
         return result.loc[0, "COUNT(*)"]
 
     def _count_row_latest_table(self):
@@ -131,7 +134,7 @@ class AirDNAEndToEndTest:
         for table in self.table_names.values():
             target_table = table[0] + table_postfix
             drop_sql = f"DROP TABLE IF EXISTS {target_table}"
-            sonder_snowflake.execute(drop_sql)
+            self.sonder_snowflake.execute(drop_sql)
             logger.info(f"Drop test table {target_table}")
 
     def prepare_test_environment(self):
