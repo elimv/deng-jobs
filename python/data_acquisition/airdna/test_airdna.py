@@ -26,13 +26,11 @@ sonder_snowflake = SonderSnowflake(
 class AirDNAEndToEndTest:
     def __init__(
         self,
-        snowflake: SonderSnowflake,
         file_type: str,
         market_type: str,
         table_names: Dict[str, Tuple],
         notebook: str,
     ):
-        self.snowflake = snowflake
         self.file_type = file_type
         self.market_type = market_type
         self.table_names = table_names
@@ -66,7 +64,7 @@ class AirDNAEndToEndTest:
     def _generate_test_table(self, table_name: str):
         target_table_name = table_name + table_postfix
         create_table_sql = f"CREATE TABLE {target_table_name} LIKE {table_name}"
-        self.snowflake.execute(create_table_sql)
+        sonder_snowflake.execute(create_table_sql)
         logger.info(f"create test table: {target_table_name}")
 
     def _generate_test_markets(self):
@@ -77,14 +75,13 @@ class AirDNAEndToEndTest:
                 f"INSERT INTO {target_table} (FILE_TYPE, NAME) "
                 f"SELECT '{self.market_type}', '{market}'"
             )
-            self.snowflake.execute(insert_row)
+            sonder_snowflake.execute(insert_row)
 
     def _count_row(self, table_name: str):
         table_name = table_name + table_postfix
         query = f"SELECT COUNT(*) FROM {table_name}"
-        result = self.snowflake.execute(query)
-        for res in result:
-            return res[0]
+        result = sonder_snowflake.query_to_df(query)
+        return result.loc[0, "COUNT(*)"]
 
     def _count_row_latest_table(self):
         return self._count_row(self.table_names["latest_table"][0])
@@ -134,7 +131,7 @@ class AirDNAEndToEndTest:
         for table in self.table_names.values():
             target_table = table[0] + table_postfix
             drop_sql = f"DROP TABLE IF EXISTS {target_table}"
-            self.snowflake.execute(drop_sql)
+            sonder_snowflake.execute(drop_sql)
             logger.info(f"Drop test table {target_table}")
 
     def prepare_test_environment(self):
@@ -173,18 +170,19 @@ class AirDNAEndToEndTest:
             self.clean_up()
 
 
+daily_property_table_config = {
+    "main_table": (f"{database_name}.AIRDNA.daily_properties_new", 9876),
+    "latest_table": (f"{database_name}.AIRDNA.daily_properties_new_latest", 9876),
+    "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 2),
+    "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 2),
+}
+
+
 def daily_property_test():
-    table_config = {
-        "main_table": (f"{database_name}.AIRDNA.daily_properties_new", 9876),
-        "latest_table": (f"{database_name}.AIRDNA.daily_properties_new_latest", 9876),
-        "data_job_history_table": (f"{database_name}.AIRDNA_MONITORING.data_job_history", 2),
-        "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 2),
-    }
     daily = AirDNAEndToEndTest(
-        snowflake=sonder_snowflake,
         file_type="daily_properties_new",
         market_type="daily_properties",
-        table_names=table_config,
+        table_names=daily_property_table_config,
         notebook="daily_properties_import.txt",
     )
     daily.run()
@@ -198,7 +196,6 @@ def daily_calendar_test():
         "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
     }
     calendar = AirDNAEndToEndTest(
-        snowflake=sonder_snowflake,
         file_type="daily_calendars_new",
         market_type="calendar_snapshots",
         table_names=table_config,
@@ -215,7 +212,6 @@ def monthly_extended_test():
         "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
     }
     monthly_extended = AirDNAEndToEndTest(
-        snowflake=sonder_snowflake,
         file_type="monthly_extended_properties",
         market_type="monthly_extended_properties",
         table_names=table_config,
@@ -232,7 +228,6 @@ def monthly_performance_test():
         "market_table": (f"{database_name}.AIRDNA_MONITORING.markets", 0),
     }
     monthly_performance = AirDNAEndToEndTest(
-        snowflake=sonder_snowflake,
         file_type="monthly_performance",
         market_type="monthly_performance",
         table_names=table_config,
