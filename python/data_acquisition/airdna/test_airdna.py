@@ -99,7 +99,8 @@ class AirDNAEndToEndTest:
         expected_count = self.table_names["main_table"][1]
         if expected_count != cnt_row:
             return (
-                f"Expect total rows in main table is {expected_count} but actual count is {cnt_row}"
+                f"Expect total rows in main table is {expected_count} "
+                f"but actual count is {cnt_row}.\n"
             )
         return ""
 
@@ -110,7 +111,7 @@ class AirDNAEndToEndTest:
         if expected_count != cnt_row:
             return (
                 f"Expect total rows in latest table is {expected_count} "
-                f"but actual count is {cnt_row}."
+                f"but actual count is {cnt_row}.\n"
             )
         return ""
 

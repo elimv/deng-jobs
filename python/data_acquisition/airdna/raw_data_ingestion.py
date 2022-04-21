@@ -1,5 +1,5 @@
+import click
 import os
-import sys
 from dengbase.databricks_hook import DatabricksHook
 from dengbase.util import Util
 
@@ -54,8 +54,13 @@ def resolve_script_file(script_file: str) -> str:
     return modified_file_name
 
 
+@click.command("AirDNA data ingestion command")
+@click.argument("notebook_filename")
+@click.argument("environment")
+def main(notebook_filename, environment):
+    print("About to start databricks for {} env={}".format(notebook_filename, environment))
+    run_job(notebook_filename, environment)
+
+
 if __name__ == "__main__":
-    filename = sys.argv[1]
-    env = sys.argv[2]
-    print("About to start databricks for {} env={}".format(filename, env))
-    run_job(filename, env)
+    main()

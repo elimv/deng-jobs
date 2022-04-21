@@ -131,26 +131,12 @@ def test_end_to_end_flow_monthly_performance(
     assert result.exit_code == 0
 
 
-def test_end_to_end_flow_when_main_table_count_is_not_matched_fail(
+def test_end_to_end_flow_when_main_and_latest_table_counts_are_not_matched(
     snowfake,
     create_mock_s3,
     prepare_environment,
     mock_execute_notebook,
     mock_main_count,
-    monkeypatch,
-):
-    _set_up_snowflake_mocking(
-        snowfake, monthly_performance_table_config, "monthly_performance", skip_count=True
-    )
-    result = _run_comparer_cli("monthly_performance_test")
-    assert result.exit_code == 0
-
-
-def test_end_to_end_flow_when_latest_table_count_is_not_matched_fail(
-    snowfake,
-    create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
     mock_latest_count,
     monkeypatch,
 ):
