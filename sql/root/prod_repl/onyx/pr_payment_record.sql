@@ -30,12 +30,13 @@ WITH
        ELSE fact_inquiry.state_derived END AS state_derived
   FROM {{ source('otautomate_public','gds_booking_informations') }} AS gds_booking_informations
   JOIN {{ source('utils','onyx_codes')}} AS onyx_codes on gds_booking_informations.channel = onyx_codes.code_desc and onyx_codes.code_type = 'CHANNELRENTALSITEMAPPING'
-  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.confirmation_code = gds_booking_informations.channel_booking_id and inquiries.rental_site_id::varchar = onyx_codes.code_value
+  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.external_booking_id = gds_booking_informations.channel_booking_id and inquiries.rental_site_id::varchar = onyx_codes.code_value
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
   WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
   -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
   AND inquiries.check_out_dt >='2021-08-01'
+  AND inquiries.external_booking_id is not null and inquiries.external_booking_id not in ('','0.00')
 ),
 --This CTE obtains the above information for specific child inquiries whose confirmation code is null
 --and hence could not be connected directly from gds_booking_informations
@@ -65,8 +66,8 @@ SELECT DISTINCT
        ELSE fact_inquiry.state_derived END AS state_derived
   FROM {{ source('otautomate_public','gds_booking_informations') }} AS gds_booking_informations
   JOIN {{ source('utils','onyx_codes')}} AS onyx_codes on gds_booking_informations.channel = onyx_codes.code_desc and onyx_codes.code_type = 'CHANNELRENTALSITEMAPPING'
-  JOIN {{ source('flatbook','inquiries' )}} AS parent_inquiries on parent_inquiries.confirmation_code = gds_booking_informations.channel_booking_id and parent_inquiries.rental_site_id::varchar = onyx_codes.code_value
-  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.referring_inquiry_id = parent_inquiries.id and inquiries.rental_site_id = parent_inquiries.rental_site_id and inquiries.confirmation_code is null
+  JOIN {{ source('flatbook','inquiries' )}} AS parent_inquiries on parent_inquiries.external_booking_id = gds_booking_informations.channel_booking_id and parent_inquiries.rental_site_id::varchar = onyx_codes.code_value
+  JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.referring_inquiry_id = parent_inquiries.id and inquiries.rental_site_id = parent_inquiries.rental_site_id and (inquiries.external_booking_id is null or inquiries.external_booking_id in ('','0.00'))
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
   WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
