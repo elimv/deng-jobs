@@ -165,6 +165,7 @@ class AirDNAEndToEndTest:
                 env,
                 s3_bucket,
                 table_suffix,
+                database_name,
             ]
         )
         completed_process.check_returncode()

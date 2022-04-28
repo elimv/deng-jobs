@@ -14,7 +14,9 @@ DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
 DATABRICKS_CLUSTER_NAME = "airdna_ingestion_cluster"
 
 
-def run_job(python_filename: str, environment: str, s3_bucket: str, table_suffix: str):
+def run_job(
+    python_filename: str, environment: str, s3_bucket: str, table_suffix: str, database: str
+):
     dbh = DatabricksHook(
         databricks_host=DATABRICKS_HOST,
         databricks_login=DATABRICKS_LOGIN,
@@ -31,7 +33,7 @@ def run_job(python_filename: str, environment: str, s3_bucket: str, table_suffix
         raise ValueError(
             "Missing environment variables AIRDNA_SNOWFLAKE_USER or AIRDNA_SNOWFLAKE_PASSWORD"
         )
-    params = [environment, s3_bucket, table_suffix, snowflake_user, snowflake_password]
+    params = [environment, s3_bucket, table_suffix, database, snowflake_user, snowflake_password]
     dbh.submit_run_on_cluster_like(
         script_file,
         DATABRICKS_CLUSTER_NAME,
@@ -47,9 +49,10 @@ def run_job(python_filename: str, environment: str, s3_bucket: str, table_suffix
 @click.argument("environment")
 @click.argument("s3_bucket")
 @click.argument("table_suffix")
-def main(python_filename, environment, s3_bucket, table_suffix):
+@click.argument("database")
+def main(python_filename, environment, s3_bucket, table_suffix, database):
     print("About to start databricks for {} env={}".format(python_filename, environment))
-    run_job(python_filename, environment, s3_bucket, table_suffix)
+    run_job(python_filename, environment, s3_bucket, table_suffix, database)
 
 
 if __name__ == "__main__":

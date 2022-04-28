@@ -17,23 +17,22 @@ parser = argparse.ArgumentParser()
 parser.add_argument("env")
 parser.add_argument("s3_bucket")
 parser.add_argument("table_suffix")
+parser.add_argument("database")
 parser.add_argument("snowflake_user")
 parser.add_argument("snowflake_password")
 
-database = "DWH"
 table_suffix = ""
 
 args = parser.parse_args()
 env = args.env
 s3_bucket = args.s3_bucket
+database = args.database
 database_user = args.snowflake_user
 database_password = args.snowflake_password
 
 if env.lower() == "dev":
     testing = True
-    database = "DWH_DEV"
     table_suffix = args.table_suffix
-    s3_bucket = args.s3_bucket
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
