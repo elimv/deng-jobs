@@ -7,15 +7,17 @@ from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
 from typing import Dict
 
-import python.data_acquisition.airdna.test_airdna as test_airdna_command
-from python.data_acquisition.airdna.test_airdna import (
+import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
+from python.data_acquisition.airdna.airdna_end_to_end_test import (
     AirDNAEndToEndTest,
+    s3_bucket,
+    table_suffix,
+)
+from python.data_acquisition.airdna.test_airdna_command import (
     daily_calendar_config,
     daily_property_config,
     monthly_extended_config,
     monthly_performance_config,
-    s3_bucket,
-    table_suffix,
 )
 
 

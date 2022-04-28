@@ -1,10 +1,9 @@
 import click.testing
-import os
 import pytest
 from dengbase.databricks_hook import DatabricksHook
 
 import python.data_acquisition.airdna.raw_data_ingestion as data_ingestion
-from python.data_acquisition.airdna.test_airdna import s3_bucket, table_suffix
+from python.data_acquisition.airdna.airdna_end_to_end_test import s3_bucket, table_suffix
 
 
 @pytest.fixture(autouse=True)
@@ -42,7 +41,6 @@ def mock_job_run(monkeypatch):
 def test_run_job_success(mock_submit_run_on_cluster_like):
     filename = "daily_calendars_import.py"
     data_ingestion.run_job(filename, "dev", s3_bucket, table_suffix)
-    assert os.path.exists(f"/tmp/{filename}")
 
 
 def test_run_job_missing_environment_variable_failed(delete_airdna_snowflake_user_environment):
@@ -55,7 +53,6 @@ def test_run_job_fail(mock_submit_run_on_cluster_like):
     filename = "not_exist_file.py"
     with pytest.raises(FileNotFoundError):
         data_ingestion.run_job(filename, "dev", s3_bucket, table_suffix)
-        assert not os.path.exists(f"/tmp/{filename}")
 
 
 def test_command(mock_job_run):

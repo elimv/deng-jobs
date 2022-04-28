@@ -9,14 +9,16 @@ from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 
 testing = False
-
-database_user = "<snowflake_user>"
-database_password = "<snowflake_password>"
+logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
+logging.getLogger("py4j.java_gateway").setLevel(logging.ERROR)
+logger = logging.getLogger(__name__)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("env")
 parser.add_argument("s3_bucket")
 parser.add_argument("table_suffix")
+parser.add_argument("snowflake_user")
+parser.add_argument("snowflake_password")
 
 database = "DWH"
 table_suffix = ""
@@ -24,6 +26,8 @@ table_suffix = ""
 args = parser.parse_args()
 env = args.env
 s3_bucket = args.s3_bucket
+database_user = args.snowflake_user
+database_password = args.snowflake_password
 
 if env.lower() == "dev":
     testing = True
@@ -31,7 +35,7 @@ if env.lower() == "dev":
     table_suffix = args.table_suffix
     s3_bucket = args.s3_bucket
 
-logging.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
+logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
 airdna_schema = "airdna"
 airdna_monitoring_schema = "airdna_monitoring"
@@ -667,7 +671,7 @@ def archive_file(paths):
         )
         if not testing:
             dbutils.fs.mv(path["file_path"].replace("%20", " "), archive_key.replace("%20", " "))
-        logging.info("Move {} to {}".format(path["file_path"], archive_key))
+        logger.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
@@ -826,19 +830,19 @@ try:
     for r in results:
         city_list.add(r[0])
 except Exception as e:
-    logging.error(str(e))
+    logger.error(str(e))
     raise e
 finally:
     connection.close()
     engine.dispose()
 
-logging.info(city_list)
+logger.info(city_list)
 
 all_properties_files = get_all_properties_files()
 if not all_properties_files:
     dbutils.notebook.exit("No files to process")
 
-logging.info(all_properties_files)
+logger.info(all_properties_files)
 
 # load data
 monthly_properties_new = load_into_df()
@@ -862,8 +866,8 @@ monthly_properties_new_dedup = merge_with_existing(monthly_properties_new)
 # examine the loaded markets
 loaded_markets = [file[2] for file in loaded_files]
 loaded_market_files = [{"file_path": file[0], "report_date": file[1]} for file in loaded_files]
-logging.info(loaded_markets)
-logging.info(loaded_market_files)
+logger.info(loaded_markets)
+logger.info(loaded_market_files)
 
 # immediately stop if there're unparsed markets. Markets could be unparsed for different reasons
 # Instead of trying to figure out which one parsed or not, stop to investigate the cause first.
@@ -881,7 +885,7 @@ try:
     log_data = gather_stats(monthly_properties_new)
 
     # save the stats
-    logging.info("copy to snowflake")
+    logger.info("copy to snowflake")
     copy_to_snowflake(log_data, log_data_history_table_name, airdna_dwh_monitoring_connection)
 
     # move files to the archive directory; only archive the subscribed markets since the non subscribed markets are not
@@ -901,5 +905,5 @@ try:
         )
 
 except Exception as e:
-    logging.error(str(e))
+    logger.error(str(e))
     raise
