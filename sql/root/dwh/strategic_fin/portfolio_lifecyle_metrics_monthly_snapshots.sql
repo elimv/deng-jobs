@@ -125,7 +125,7 @@ AND u.availability_start_date <= d.month_end_date)
 )
 , live_contracted_units_information as
 (
-SELECT DISTINCT COALESCE(cu.month_start_date, lu.month_start_date) AS month_start_date
+SELECT COALESCE(cu.month_start_date, lu.month_start_date) AS month_start_date
   , COALESCE(cu.month_end_date, lu.month_end_date) AS month_end_date
   , COALESCE(cu.as_at_date, lu.as_at_date) AS as_at_date
   , COALESCE(cu.city, lu.city) AS city
