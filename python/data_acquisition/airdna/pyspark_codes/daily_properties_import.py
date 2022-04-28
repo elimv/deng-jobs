@@ -1,5 +1,6 @@
 import argparse
 import datetime
+import logging
 import pyspark.sql.functions as F
 import re
 from pyspark.sql import Window
@@ -15,35 +16,36 @@ database_password = "<snowflake_password>"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("env")
+parser.add_argument("s3_bucket")
+parser.add_argument("table_suffix")
 
 database = "DWH"
-table_postfix = ""
-s3_prefix_postfix = ""
+table_suffix = ""
 
 args = parser.parse_args()
 env = args.env
+s3_bucket = args.s3_bucket
+
 if env.lower() == "dev":
     testing = True
     database = "DWH_DEV"
-    table_postfix = datetime.datetime.now().strftime("%Y_%m_%d")
-    s3_prefix_postfix = "_dev"
+    table_suffix = args.table_suffix
+    s3_bucket = args.s3_bucket
+    print(args)
 
-print(f"Using database {database}")
+logging.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
+
 
 airdna_schema = "airdna"
 airdna_monitoring_schema = "airdna_monitoring"
-property_table_name = "daily_properties_new" + table_postfix
-property_latest_table_name = "daily_properties_new_latest" + table_postfix
-market_table_name = "markets" + table_postfix
-log_data_history_table_name = "data_job_history" + table_postfix
+property_table_name = "daily_properties_new" + table_suffix
+property_latest_table_name = "daily_properties_new_latest" + table_suffix
+market_table_name = "markets" + table_suffix
+log_data_history_table_name = "data_job_history" + table_suffix
 
-PROPERTIES_WORKING_KEY = (
-    f"dbfs:/mnt/sonder-datalake-prod/airdna/working{s3_prefix_postfix}/daily_properties_new/"
-)
-PROPERTIES_CURATED_KEY = f"dbfs:/mnt/sonder-datalake-prod/airdna/curated/daily_properties_new/"
-PROPERTIES_RAW_ARCHIVE_KEY = (
-    f"dbfs:/mnt/sonder-datalake-prod/airdna/archive/raw/daily_properties_new"
-)
+PROPERTIES_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_properties_new/"
+PROPERTIES_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_properties_new/"
+PROPERTIES_RAW_ARCHIVE_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/daily_properties_new"
 
 property_data_col_mapper = {
     "Property ID": "property_id",
@@ -447,7 +449,7 @@ def archive_file(paths):
         )
         if not testing:
             dbutils.fs.mv(path["file_path"], archive_key)
-        print("Move {} to {}".format(path["file_path"], archive_key))
+        logging.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
@@ -516,7 +518,7 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         r = results.fetchone()
         count = r[0]
     except Exception as e:
-        print(e)
+        logging.error(str(e))
         raise e
     finally:
         connection.close()
@@ -528,7 +530,7 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
 
     # If the same cities and report_dates have been ingested before, we need to dedup them
     if count > 0:
-        print(
+        logging.info(
             f"\n\nData already exists in {database}.{airdna_schema}.{property_table_name} for {report_dates_str}: count = {count}"
         )
 
@@ -720,13 +722,13 @@ try:
     for r in results:
         city_list.add(r[0])
 except Exception as e:
-    print(e)
+    logging.info(str(e))
     raise
 finally:
     connection.close()
     engine.dispose()
 
-print(city_list)
+logging.info(city_list)
 
 all_properties_files = get_all_properties_files()
 if not all_properties_files:
@@ -751,8 +753,8 @@ daily_properties_new_latest = create_latest_properties_df(
 
 loaded_markets = [file[2] for file in loaded_files]
 loaded_market_files = [{"file_path": file[0], "report_date": file[1]} for file in loaded_files]
-print(loaded_markets)
-print(loaded_market_files)
+logging.info(loaded_markets)
+logging.info(loaded_market_files)
 
 # # immediately stop if there're unparsed markets. Markets could be unparsed for different reasons
 # # Instead of trying to figure out which one parsed or not, stop to investigate the cause first.
@@ -793,7 +795,7 @@ try:
             )
 
     else:
-        print("No data in the files received")
+        logging.info("No data in the files received")
 
 
 except Exception as e:

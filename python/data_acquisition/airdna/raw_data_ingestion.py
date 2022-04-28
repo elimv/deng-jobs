@@ -14,7 +14,7 @@ DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
 DATABRICKS_CLUSTER_NAME = "airdna_ingestion_cluster"
 
 
-def run_job(notebook_filename: str, environment: str):
+def run_job(python_filename: str, environment: str, s3_bucket: str, table_suffix: str):
     dbh = DatabricksHook(
         databricks_host=DATABRICKS_HOST,
         databricks_login=DATABRICKS_LOGIN,
@@ -22,14 +22,14 @@ def run_job(notebook_filename: str, environment: str):
         databricks_token=DATABRICKS_TOKEN,
     )
     filepath = os.path.join(os.path.dirname(__file__))
-    script_file = os.path.join(filepath, notebook_filename)
+    script_file = os.path.join(filepath, "pyspark_codes", python_filename)
     script_file = resolve_script_file(script_file)
-    params = [environment]
+    params = [environment, s3_bucket, table_suffix]
     dbh.submit_run_on_cluster_like(
         script_file,
         DATABRICKS_CLUSTER_NAME,
         "",
-        libs=["snowflake-sqlalchemy", "SQLAlchemy"],
+        libs=["snowflake-sqlalchemy"],
         existing_cluster=True,
         parameters=params,
     )
@@ -37,7 +37,7 @@ def run_job(notebook_filename: str, environment: str):
 
 def resolve_script_file(script_file: str) -> str:
     _, tail = os.path.split(script_file)
-    modified_file_name = os.path.join("/tmp/", tail.replace(".txt", ".py"))
+    modified_file_name = os.path.join("/tmp/", tail)
     snowflake_user = os.getenv("AIRDNA_SNOWFLAKE_USER", None)
     snowflake_password = os.getenv("AIRDNA_SNOWFLAKE_PASSWORD", None)
     if not snowflake_password or not snowflake_user:
@@ -55,11 +55,13 @@ def resolve_script_file(script_file: str) -> str:
 
 
 @click.command("AirDNA data ingestion command")
-@click.argument("notebook_filename")
+@click.argument("python_filename")
 @click.argument("environment")
-def main(notebook_filename, environment):
-    print("About to start databricks for {} env={}".format(notebook_filename, environment))
-    run_job(notebook_filename, environment)
+@click.argument("s3_bucket")
+@click.argument("table_suffix")
+def main(python_filename, environment, s3_bucket, table_suffix):
+    print("About to start databricks for {} env={}".format(python_filename, environment))
+    run_job(python_filename, environment, s3_bucket, table_suffix)
 
 
 if __name__ == "__main__":

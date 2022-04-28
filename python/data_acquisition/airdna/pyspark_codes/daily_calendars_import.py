@@ -1,5 +1,6 @@
 import argparse
 import datetime
+import logging
 import pyspark.sql.functions as F
 import re
 from pyspark.sql import Window
@@ -15,35 +16,36 @@ database_password = "<snowflake_password>"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("env")
+parser.add_argument("s3_bucket")
+parser.add_argument("table_suffix")
 
 database = "DWH"
-table_postfix = ""
-s3_prefix_postfix = ""
+table_suffix = ""
 
 args = parser.parse_args()
 env = args.env
+s3_bucket = args.s3_bucket
+
 if env.lower() == "dev":
     testing = True
     database = "DWH_DEV"
-    table_postfix = datetime.datetime.now().strftime("%Y_%m_%d")
-    s3_prefix_postfix = "_dev"
+    table_suffix = args.table_suffix
+    s3_bucket = args.s3_bucket
 
-print(f"Using database {database}")
+logging.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
 airdna_schema = "airdna"
 airdna_monitoring = "airdna_monitoring"
-calendar_table_name = "daily_calendars_new" + table_postfix
-calendar_latest_table_name = "daily_calendars_new_latest" + table_postfix
-market_table_name = "markets" + table_postfix
-log_data_history_table_name = "data_job_history" + table_postfix
+calendar_table_name = "daily_calendars_new" + table_suffix
+calendar_latest_table_name = "daily_calendars_new_latest" + table_suffix
+market_table_name = "markets" + table_suffix
+log_data_history_table_name = "data_job_history" + table_suffix
 
 # just calendar
 
-CALENDAR_WORKING_KEY = (
-    f"dbfs:/mnt/sonder-datalake-prod/airdna/working{s3_prefix_postfix}/daily_calendars_new/"
-)
-CALENDAR_CURATED_KEY = "dbfs:/mnt/sonder-datalake-prod/airdna/curated/daily_calendars_new/"
-CALENDAR_RAW_ARCHIVE_KEY = "dbfs:/mnt/sonder-datalake-prod/airdna/archive/raw/daily_calendars_new"
+CALENDAR_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_calendars_new/"
+CALENDAR_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_calendars_new/"
+CALENDAR_RAW_ARCHIVE_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/daily_calendars_new"
 
 calendar_data_col_mapper = {
     "Property ID": "property_id",
@@ -321,7 +323,7 @@ def archive_file(paths):
         )
         if not testing:
             dbutils.fs.mv(path["file_path"], archive_key)
-        print("Move {} to {}".format(path["file_path"], archive_key))
+        logging.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 get_calendar_city_udf = F.udf(get_calendar_city, StringType())
@@ -365,7 +367,7 @@ try:
     for r in results:
         city_list.add(r[0])
 except Exception as e:
-    print(e)
+    logging.error(str(e))
     raise
 finally:
     connection.close()
@@ -395,8 +397,8 @@ daily_calendars_new_latest = create_latest_calendar_df(daily_calendars_new, sf_o
 # examine the loaded markets
 loaded_markets = [file[2] for file in loaded_files]
 loaded_market_files = [{"file_path": file[0], "report_date": file[1]} for file in loaded_files]
-print(loaded_markets)
-print(loaded_market_files)
+logging.info(loaded_markets)
+logging.info(loaded_market_files)
 
 # immediately stop if there're unparsed markets. Markets could be unparsed for different reasons
 # Instead of trying to figure out which one parsed or not, stop to investigate the cause first.
@@ -418,7 +420,7 @@ try:
     log_data = gather_stats(daily_calendars_new)
 
     # save the stats
-    print("copy to snowflake")
+    logging.info("copy to snowflake")
     copy_to_snowflake(log_data, log_data_history_table_name, airdna_dwh_monitoring_connection)
 
     # move files to the archive directory; only archive the subscribed markets since the non subscribed markets are not
@@ -429,7 +431,9 @@ try:
 
     if unsubscribed_market:
         statements = [
-            f"insert into {database}.airdna_monitoring.markets (file_type, name) values('calendar_snapshots', '{market}');"
+            logging.info(
+                "insert into {database}.airdna_monitoring.markets (file_type, name) values('calendar_snapshots', '{market}');"
+            )
             for market in unsubscribed_market
         ]
         raise ValueError(

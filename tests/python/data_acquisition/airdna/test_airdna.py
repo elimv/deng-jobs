@@ -5,16 +5,17 @@ import pytest
 import subprocess
 from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
+from typing import Dict
 
 import python.data_acquisition.airdna.test_airdna as test_airdna_command
 from python.data_acquisition.airdna.test_airdna import (
     AirDNAEndToEndTest,
-    daily_calendar_table_config,
-    daily_property_table_config,
-    monthly_extended_table_config,
-    monthly_performance_table_config,
+    daily_calendar_config,
+    daily_property_config,
+    monthly_extended_config,
+    monthly_performance_config,
     s3_bucket,
-    table_postfix,
+    table_suffix,
 )
 
 
@@ -34,27 +35,19 @@ def prepare_environment(monkeypatch):
 
 
 @pytest.fixture
-def mock_latest_count(monkeypatch):
-    def mock_count(arg):
-        return 11111
-
-    monkeypatch.setattr(AirDNAEndToEndTest, "_count_row_latest_table", mock_count)
-
-
-@pytest.fixture
-def mock_main_count(monkeypatch):
-    def mock_count(arg):
-        return 11111
-
-    monkeypatch.setattr(AirDNAEndToEndTest, "_count_row_main_table", mock_count)
-
-
-@pytest.fixture
 def mock_execute_notebook(monkeypatch):
     def mock_subprocess_run(arg):
         return subprocess.CompletedProcess([], 0)
 
     monkeypatch.setattr(subprocess, "run", mock_subprocess_run)
+
+
+@pytest.fixture
+def mock_insert_to_latest_table(monkeypatch):
+    def mock_insert_to_do_nothing(arg, table_name):
+        return 0
+
+    monkeypatch.setattr(AirDNAEndToEndTest, "_generate_latest_data", mock_insert_to_do_nothing)
 
 
 def _run_comparer_cli(job_name):
@@ -66,25 +59,32 @@ def _run_comparer_cli(job_name):
     return result
 
 
-def _set_up_snowflake_mocking(
-    snowfake: MockSnowflake, table_configs, market_type, skip_count=False
+def _set_up_snowflake_mocking_on_validation_rules(
+    snowfake: MockSnowflake, configs, fail_flag=False
 ):
-    for table_config in table_configs.values():
-        target_table = table_config[0] + table_postfix
-        query = f"CREATE TABLE {target_table} LIKE {table_config[0]}"
-        count_query = f"SELECT COUNT(*) FROM {target_table}"
-        drop_query = f"DROP TABLE IF EXISTS {target_table}"
+    for validate in configs["validations"]:
+        expected = validate["expected"]
+        if fail_flag:
+            expected = 9999999
+        snowfake.register_query_from_dataframe(
+            validate["sql"], dataframe=pd.DataFrame(data=[{"CNT": expected}])
+        )
+
+
+def _set_up_snowflake_mocking(snowfake: MockSnowflake, configs: Dict, market_type: str):
+    for key in configs["tables"]:
+        target_table = configs["tables"][key] + table_suffix
+        query = f"CREATE TABLE {target_table} LIKE {configs['tables'][key]}"
         snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
-        if (
-            "data_job_history" not in target_table and "markets" not in target_table
-        ) and not skip_count:
-            snowfake.register_query_from_dataframe(
-                count_query, dataframe=pd.DataFrame([{"COUNT(*)": table_config[1]}])
-            )
+        drop_query = f"DROP TABLE IF EXISTS {target_table}"
         snowfake.register_query_from_dataframe(drop_query, dataframe=pd.DataFrame())
+        snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
+        if key in ("main_table", "latest_table"):
+            drop_query_staging = f"DROP TABLE IF EXISTS {target_table}_staging"
+            snowfake.register_query_from_dataframe(drop_query_staging, dataframe=pd.DataFrame())
 
     test_markets = ["detroit", "victoria"]
-    market_table = daily_property_table_config["market_table"][0] + table_postfix
+    market_table = configs["tables"]["market_table"] + table_suffix
     for market in test_markets:
         insert_row = (
             f"INSERT INTO {market_table} (FILE_TYPE, NAME) " f"SELECT '{market_type}', '{market}'"
@@ -98,50 +98,67 @@ def test_invalid_job_name_failed():
 
 
 def test_end_to_end_flow_daily_properties(
-    snowfake, create_mock_s3, prepare_environment, mock_execute_notebook
+    snowfake,
+    create_mock_s3,
+    prepare_environment,
+    mock_execute_notebook,
+    mock_insert_to_latest_table,
 ):
-    _set_up_snowflake_mocking(snowfake, daily_property_table_config, "daily_properties")
+    _set_up_snowflake_mocking(snowfake, daily_property_config, "daily_properties")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_property_config)
     result = _run_comparer_cli("daily_property_test")
     assert result.exit_code == 0
 
 
 def test_end_to_end_flow_daily_calendars(
-    snowfake, create_mock_s3, prepare_environment, mock_execute_notebook, monkeypatch
+    snowfake,
+    create_mock_s3,
+    prepare_environment,
+    mock_execute_notebook,
+    mock_insert_to_latest_table,
 ):
-    _set_up_snowflake_mocking(snowfake, daily_calendar_table_config, "calendar_snapshots")
+    _set_up_snowflake_mocking(snowfake, daily_calendar_config, "calendar_snapshots")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_calendar_config)
     result = _run_comparer_cli("daily_calendar_test")
     assert result.exit_code == 0
 
 
 def test_end_to_end_flow_monthly_extended(
-    snowfake, create_mock_s3, prepare_environment, mock_execute_notebook, monkeypatch
+    snowfake,
+    create_mock_s3,
+    prepare_environment,
+    mock_execute_notebook,
+    mock_insert_to_latest_table,
 ):
-    _set_up_snowflake_mocking(
-        snowfake, monthly_extended_table_config, "monthly_extended_properties"
-    )
+    _set_up_snowflake_mocking(snowfake, monthly_extended_config, "monthly_extended_properties")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_extended_config)
     result = _run_comparer_cli("monthly_extended_test")
     assert result.exit_code == 0
 
 
 def test_end_to_end_flow_monthly_performance(
-    snowfake, create_mock_s3, prepare_environment, mock_execute_notebook, monkeypatch
-):
-    _set_up_snowflake_mocking(snowfake, monthly_performance_table_config, "monthly_performance")
-    result = _run_comparer_cli("monthly_performance_test")
-    assert result.exit_code == 0
-
-
-def test_end_to_end_flow_when_main_and_latest_table_counts_are_not_matched(
     snowfake,
     create_mock_s3,
     prepare_environment,
     mock_execute_notebook,
-    mock_main_count,
-    mock_latest_count,
-    monkeypatch,
+    mock_insert_to_latest_table,
 ):
-    _set_up_snowflake_mocking(
-        snowfake, monthly_performance_table_config, "monthly_performance", skip_count=True
-    )
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_performance_config)
     result = _run_comparer_cli("monthly_performance_test")
     assert result.exit_code == 0
+
+
+def test_end_to_end_flow_when_all_validation_failed(
+    snowfake,
+    create_mock_s3,
+    prepare_environment,
+    mock_execute_notebook,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _set_up_snowflake_mocking_on_validation_rules(
+        snowfake, monthly_performance_config, fail_flag=True
+    )
+    result = _run_comparer_cli("monthly_performance_test")
+    assert result.exit_code == 4

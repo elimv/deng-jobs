@@ -1,5 +1,5 @@
 import argparse
-import datetime
+import logging
 import pyspark.sql.functions as F
 import re
 from pyspark.sql import Window
@@ -15,25 +15,30 @@ database_password = "<snowflake_password>"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("env")
+parser.add_argument("s3_bucket")
+parser.add_argument("table_suffix")
 
 database = "DWH"
-table_postfix = ""
-s3_prefix_postfix = ""
+table_suffix = ""
 
 args = parser.parse_args()
 env = args.env
+s3_bucket = args.s3_bucket
+
 if env.lower() == "dev":
     testing = True
     database = "DWH_DEV"
-    table_postfix = datetime.datetime.now().strftime("%Y_%m_%d")
-    s3_prefix_postfix = "_dev"
+    table_suffix = args.table_suffix
+    s3_bucket = args.s3_bucket
+
+logging.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
 airdna_schema = "airdna"
 airdna_monitoring_schema = "airdna_monitoring"
-extended_property_table_name = "extended_properties" + table_postfix
-extended_property_latest_table_name = "extended_properties_latest" + table_postfix
-market_table_name = "markets" + table_postfix
-log_data_history_table_name = "data_job_history" + table_postfix
+extended_property_table_name = "extended_properties" + table_suffix
+extended_property_latest_table_name = "extended_properties_latest" + table_suffix
+market_table_name = "markets" + table_suffix
+log_data_history_table_name = "data_job_history" + table_suffix
 
 # Move the secrets to env variables when migrating this job to pronto.
 # For now, deciding to use keep it this way
@@ -57,13 +62,13 @@ airdna_dwh_monitoring_connection = dict(
 
 # JUST PROPERTY
 EXTENDED_PROPERTIES_WORKING_KEY = (
-    f"dbfs:/mnt/sonder-datalake-prod/airdna/working{s3_prefix_postfix}/monthly_extended_properties/"
+    f"dbfs:/mnt/{s3_bucket}/airdna/working/monthly_extended_properties/"
 )
 EXTENDED_PROPERTIES_CURATED_KEY = (
-    "dbfs:/mnt/sonder-datalake-prod/airdna/test_curated/monthly_extended_properties/"
+    f"dbfs:/mnt/{s3_bucket}/airdna/test_curated/monthly_extended_properties/"
 )
 EXTENDED_PROPERTIES_RAW_ARCHIVE_KEY = (
-    "dbfs:/mnt/sonder-datalake-prod/airdna/archive/raw/monthly_extended_properties"
+    f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/monthly_extended_properties"
 )
 
 property_data_col_mapper = {
@@ -662,11 +667,12 @@ def archive_file(paths):
         )
         if not testing:
             dbutils.fs.mv(path["file_path"].replace("%20", " "), archive_key.replace("%20", " "))
-        print("Move {} to {}".format(path["file_path"], archive_key))
+        logging.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
-    query = f"select * from {database}.airdna.extended_properties_latest"
+    query = f"select * from {extended_property_latest_table_name}"
+
     extended_property_snapshot = (
         spark.read.format("snowflake")
         .options(**airdna_dwh_connection)
@@ -820,19 +826,19 @@ try:
     for r in results:
         city_list.add(r[0])
 except Exception as e:
-    print(e)
+    logging.error(str(e))
     raise e
 finally:
     connection.close()
     engine.dispose()
 
-print(city_list)
+logging.info(city_list)
 
 all_properties_files = get_all_properties_files()
 if not all_properties_files:
     dbutils.notebook.exit("No files to process")
 
-print(all_properties_files)
+logging.info(all_properties_files)
 
 # load data
 monthly_properties_new = load_into_df()
@@ -856,14 +862,13 @@ monthly_properties_new_dedup = merge_with_existing(monthly_properties_new)
 # examine the loaded markets
 loaded_markets = [file[2] for file in loaded_files]
 loaded_market_files = [{"file_path": file[0], "report_date": file[1]} for file in loaded_files]
-print(loaded_markets)
-print(loaded_market_files)
+logging.info(loaded_markets)
+logging.info(loaded_market_files)
 
 # immediately stop if there're unparsed markets. Markets could be unparsed for different reasons
 # Instead of trying to figure out which one parsed or not, stop to investigate the cause first.
 if empty_markets_list:
     msg = f"The following markets failed to load or appear to be missing: {empty_markets_list}. An empty file name indicates spark failed to parse the file name. Stop and investigate immediately"
-
     raise Exception(msg)
 
 try:
@@ -876,7 +881,7 @@ try:
     log_data = gather_stats(monthly_properties_new)
 
     # save the stats
-    print("copy to snowflake")
+    logging.info("copy to snowflake")
     copy_to_snowflake(log_data, log_data_history_table_name, airdna_dwh_monitoring_connection)
 
     # move files to the archive directory; only archive the subscribed markets since the non subscribed markets are not
@@ -896,5 +901,5 @@ try:
         )
 
 except Exception as e:
-    print(e)
+    logging.error(str(e))
     raise
