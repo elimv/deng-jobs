@@ -28,7 +28,6 @@ data_items:
         shopLength: [365]
         subscriptionId: ["{{ field.hotels_subscription_id }}"]
     target:
-      schema_file: schema/rates.json
       bucket: sonder-datalake-prod
       prefix: otainsight/working/rates
       suffix: json
@@ -40,7 +39,6 @@ data_items:
       params:
         subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
     target:
-      schema_file: schema/market_insights.json
       bucket: sonder-datalake-prod
       prefix: otainsight/working/market_insights
       suffix: json
