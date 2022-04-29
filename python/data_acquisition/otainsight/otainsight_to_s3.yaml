@@ -15,7 +15,7 @@ data_items:
     target:
       bucket: sonder-datalake-prod
       prefix: otainsight/working/hotels
-      suffix: json"hot
+      suffix: json
   rates:
     source:
       url: https://api.otainsight.com/v3/rates/
