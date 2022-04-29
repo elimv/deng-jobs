@@ -52,6 +52,7 @@ airdna_dwh_connection = dict(
     sfDatabase=database,
     sfSchema=airdna_schema,
     sfWarehouse="DATA",
+    sfRole="DATA",
 )
 
 airdna_dwh_monitoring_connection = dict(
