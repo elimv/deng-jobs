@@ -18,7 +18,7 @@ data_items:
       suffix: json
   rates:
     source:
-      url: https://api.otainsight.com/v3/rates/
+      url: https://api.otainsight.com/v3/rates
       dependency:
         hotels: subscription_id
       params:
