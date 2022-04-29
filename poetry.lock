@@ -443,7 +443,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.4.7"
+version = "0.4.8"
 description = ""
 category = "main"
 optional = false
@@ -2423,8 +2423,8 @@ decorator = [
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
 deng-base = [
-    {file = "deng-base-0.4.7.tar.gz", hash = "sha256:2affd89f186ac0016281f524059fcdb2cc60178fbff69bd75fc100ffb743a4b9"},
-    {file = "deng_base-0.4.7-py3-none-any.whl", hash = "sha256:abfdffd3a33b4e24abbe66b34cd8784b5a91c03ef16e552a81fa27fe38eff71e"},
+    {file = "deng-base-0.4.8.tar.gz", hash = "sha256:633d88a1a013486fb2c416a50548c529a754acc102f327bbc587840b8272bb03"},
+    {file = "deng_base-0.4.8-py3-none-any.whl", hash = "sha256:c2250259addff662bf72b7b036bb32be71cfbd3bbf117b4d971a9d78529296a9"},
 ]
 distlib = [
     {file = "distlib-0.3.4-py2.py3-none-any.whl", hash = "sha256:6564fe0a8f51e734df6333d08b8b94d4ea8ee6b99b5ed50613f731fd4089f34b"},

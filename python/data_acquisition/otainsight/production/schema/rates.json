@@ -56,8 +56,12 @@
       "column_name": "shop_currency",
       "type": "string"
     },
-    "rates->cancellation": {
-      "column_name": "cancellation_included",
+    "rates->cancellable": {
+      "column_name": "is_cancellable",
+      "type": "boolean"
+    },
+    "rates->best_flex": {
+      "column_name": "is_best_flex",
       "type": "boolean"
     },
     "rates->mealTypeIncluded": {
