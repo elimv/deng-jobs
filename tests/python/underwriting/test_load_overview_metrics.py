@@ -133,6 +133,7 @@ def test_end_to_end(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_no_previous_metrics_extraction,
@@ -144,6 +145,7 @@ def test_end_to_end(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -160,10 +162,21 @@ def test_end_to_end(
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -208,6 +221,7 @@ def test_end_to_end_with_additional_ffe_fields(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_no_previous_metrics_extraction,
@@ -219,6 +233,7 @@ def test_end_to_end_with_additional_ffe_fields(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -235,10 +250,21 @@ def test_end_to_end_with_additional_ffe_fields(
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -286,6 +312,7 @@ def test_end_to_end_with_null_value(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_no_previous_metrics_extraction,
@@ -297,6 +324,7 @@ def test_end_to_end_with_null_value(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -322,10 +350,21 @@ def test_end_to_end_with_null_value(
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -372,6 +411,7 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     datadog,
@@ -383,6 +423,7 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -402,10 +443,21 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     )
     mocker.patch("time.sleep")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -431,6 +483,7 @@ def test_end_to_end_skips_sheets_containing_duplicate(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     datadog,
@@ -442,6 +495,7 @@ def test_end_to_end_skips_sheets_containing_duplicate(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -461,10 +515,21 @@ def test_end_to_end_skips_sheets_containing_duplicate(
     )
     mocker.patch("time.sleep")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -490,6 +555,7 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_no_previous_metrics_extraction,
@@ -501,6 +567,7 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
 ):
     timestamp = "2021-06-21T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -517,10 +584,21 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Overview Metrics"],
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 

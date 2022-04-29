@@ -3,7 +3,7 @@ import pygsheets
 import pytest
 from typing import Any, Dict, List, Tuple
 
-from python.underwriting import google_sheets
+from python.underwriting import google_drive, google_sheets
 
 
 @pytest.fixture
@@ -57,3 +57,34 @@ def mock_google_sheets(mocker, monkeypatch):
     )
     google_sheets_reader.register = register
     return google_sheets_reader
+
+
+@pytest.fixture
+def mock_google_drive(mocker, monkeypatch):
+    monkeypatch.setenv("UNDERWRITING_MODEL_DATA_READER_SERVICE_ACCOUNT", "credentials JSON string")
+    registered_file_data: Dict[str, List[Dict[str, str]]] = {}
+
+    class Registry:
+        @staticmethod
+        def register(
+            *,
+            drive_id: str,
+            file_data: List[Dict[str, str]],
+        ):
+            registered_file_data[drive_id] = file_data
+
+    def mocked_get_next_batch_of_drive_files(
+        self,
+    ):
+        data = registered_file_data[self._drive_id].pop(0)
+        self._has_more_files = len(registered_file_data[self._drive_id]) > 0
+        return data
+
+    mocker.patch.object(
+        google_drive.GoogleDriveFileLister,
+        "get_next_batch_of_drive_files",
+        mocked_get_next_batch_of_drive_files,
+    )
+    mocker.patch.object(google_drive.GoogleDriveFileLister, "_create_credentials")
+
+    return Registry()
