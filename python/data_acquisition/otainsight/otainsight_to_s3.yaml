@@ -8,17 +8,17 @@ type: landing
 data_items:
   hotels:
     source:
-      url: https://api.otainsight.com/v2/hotels
+      url: https://api.otainsight.com/v3/hotels
       params:
         page: [1]
         per_page: [100]
     target:
       bucket: sonder-datalake-prod
       prefix: otainsight/working/hotels
-      suffix: json
+      suffix: json"hot
   rates:
     source:
-      url: https://api.otainsight.com/v2/rates/
+      url: https://api.otainsight.com/v3/rates/
       dependency:
         hotels: subscription_id
       params:
