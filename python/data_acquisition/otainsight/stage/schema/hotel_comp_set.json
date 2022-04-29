@@ -1,0 +1,25 @@
+{
+  "mapping": {
+    "id": {
+      "column_name": "sonder_id",
+      "type": "bigint"
+    },
+    "name": {
+      "column_name": "sonder_name",
+      "type": "string"
+    },
+    "competitor_sets->id":  {
+      "column_name": "comp_set_id",
+      "type": "number"
+    },
+    "competitor_sets->name": {
+      "column_name": "comp_set_name",
+      "type": "string"
+    },
+    "competitor_sets->competitor_ids->": {
+      "column_name": "competitor_id",
+      "type": "number"
+    }
+
+  }
+}
