@@ -205,6 +205,5 @@ dag:
     - SNOWFLAKE_PASSWORD
     - DATABRICKS_TOKEN
     - CONFIG_ENV: {{ env.config_env }}
-    - AIRDNA_S3_BUCKET: {{ env.airdna_s3_bucket }}
     - DEST_DATABASE: {{ env.dest_database }}
     - S3BUCKET: {{ env.s3_bucket }}

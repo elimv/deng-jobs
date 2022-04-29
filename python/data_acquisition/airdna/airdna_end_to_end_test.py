@@ -74,7 +74,7 @@ class AirDNAEndToEndTest:
         logger.info(f"Create test table: {target_table_name}")
 
     def _generate_latest_data(self, latest_data: str):
-        logger.info("Populate date to latest table")
+        logger.info("Populate data to latest table")
         latest_table = self.config["tables"]["latest_table"]
         table = latest_table.split(".")
         table_config = {
@@ -82,7 +82,6 @@ class AirDNAEndToEndTest:
             "schema": table[1],
             "tablename": table[2] + table_suffix,
         }
-        logger.info(table_config)
         df = pd.read_csv(latest_data)
         df.columns = df.columns.str.upper()
         if "PARSED_AMENITY" in df.columns:
@@ -132,7 +131,6 @@ class AirDNAEndToEndTest:
                 drop_staging_table_sql = f"DROP TABLE IF EXISTS {target_table}_staging"
                 logger.info(f"start executing this sql: {drop_staging_table_sql}")
                 self.sonder_snowflake.execute(drop_staging_table_sql)
-            logger.info(f"Drop test table {target_table}_staging")
 
     def prepare_test_environment(self):
         logger.info("Begin creating test environment")
@@ -156,7 +154,7 @@ class AirDNAEndToEndTest:
                 error += 1
         return error
 
-    def execute_notebook(self, env: str = "dev"):
+    def execute_py_file(self, env: str = "dev"):
         completed_process = subprocess.run(
             [
                 "python",
@@ -175,7 +173,7 @@ class AirDNAEndToEndTest:
         last_exception = None
         try:
             self.prepare_test_environment()
-            self.execute_notebook()
+            self.execute_py_file()
             exit_code = self.validate()
         except Exception as e:
             logger.error(str(e))

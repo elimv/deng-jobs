@@ -21,7 +21,7 @@ def prepare_environment(monkeypatch):
 
 @pytest.fixture
 def delete_airdna_snowflake_user_environment(monkeypatch):
-    monkeypatch.delenv("AIRDNA_SNOWFLAKE_USER", raising=False)
+    monkeypatch.delenv("SNOWFLAKE_USER", raising=False)
 
 
 @pytest.fixture

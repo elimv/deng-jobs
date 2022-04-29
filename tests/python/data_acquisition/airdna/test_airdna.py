@@ -10,6 +10,7 @@ from typing import Dict
 import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
 from python.data_acquisition.airdna.airdna_end_to_end_test import (
     AirDNAEndToEndTest,
+    SonderSnowflake,
     s3_bucket,
     table_suffix,
 )
@@ -37,7 +38,7 @@ def prepare_environment(monkeypatch):
 
 
 @pytest.fixture
-def mock_execute_notebook(monkeypatch):
+def mock_execute_py_file(monkeypatch):
     def mock_subprocess_run(arg):
         return subprocess.CompletedProcess([], 0)
 
@@ -45,11 +46,22 @@ def mock_execute_notebook(monkeypatch):
 
 
 @pytest.fixture
+def mock_run_raise_exception(monkeypatch):
+    def mock_run_raise_exception(arg):
+        print("i am mock execute_py_file")
+        raise ValueError("This is mock error")
+
+    monkeypatch.setattr(AirDNAEndToEndTest, "execute_py_file", mock_run_raise_exception)
+
+
+@pytest.fixture
 def mock_insert_to_latest_table(monkeypatch):
-    def mock_insert_to_do_nothing(arg, table_name):
+    def mock_insert_to_do_nothing(
+        arg, df: pd.DataFrame, table_config: Dict, override_database: bool, if_exists: bool
+    ):
         return 0
 
-    monkeypatch.setattr(AirDNAEndToEndTest, "_generate_latest_data", mock_insert_to_do_nothing)
+    monkeypatch.setattr(SonderSnowflake, "insert_from_df", mock_insert_to_do_nothing)
 
 
 def _run_comparer_cli(job_name):
@@ -102,8 +114,7 @@ def test_invalid_job_name_failed():
 def test_end_to_end_flow_daily_properties(
     snowfake,
     create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
+    mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, daily_property_config, "daily_properties")
@@ -115,8 +126,7 @@ def test_end_to_end_flow_daily_properties(
 def test_end_to_end_flow_daily_calendars(
     snowfake,
     create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
+    mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, daily_calendar_config, "calendar_snapshots")
@@ -128,8 +138,7 @@ def test_end_to_end_flow_daily_calendars(
 def test_end_to_end_flow_monthly_extended(
     snowfake,
     create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
+    mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_extended_config, "monthly_extended_properties")
@@ -141,8 +150,7 @@ def test_end_to_end_flow_monthly_extended(
 def test_end_to_end_flow_monthly_performance(
     snowfake,
     create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
+    mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
@@ -154,8 +162,7 @@ def test_end_to_end_flow_monthly_performance(
 def test_end_to_end_flow_when_all_validation_failed(
     snowfake,
     create_mock_s3,
-    prepare_environment,
-    mock_execute_notebook,
+    mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
@@ -164,3 +171,12 @@ def test_end_to_end_flow_when_all_validation_failed(
     )
     result = _run_comparer_cli("monthly_performance_test")
     assert result.exit_code == 4
+
+
+def test_end_to_end_flow_when_prepare_environment_raise_exception_failed(
+    snowfake,
+    create_mock_s3,
+    mock_run_raise_exception,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _run_comparer_cli("monthly_performance_test")

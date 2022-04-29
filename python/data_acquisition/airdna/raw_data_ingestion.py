@@ -27,12 +27,10 @@ def run_job(
     script_file = os.path.join(filepath, "pyspark_codes", python_filename)
     if not os.path.exists(script_file):
         raise FileNotFoundError(f"file {script_file} doesn't exist")
-    snowflake_user = os.getenv("AIRDNA_SNOWFLAKE_USER", None)
-    snowflake_password = os.getenv("AIRDNA_SNOWFLAKE_PASSWORD", None)
+    snowflake_user = os.getenv("SNOWFLAKE_USER", None)
+    snowflake_password = os.getenv("SNOWFLAKE_PASSWORD", None)
     if not snowflake_password or not snowflake_user:
-        raise ValueError(
-            "Missing environment variables AIRDNA_SNOWFLAKE_USER or AIRDNA_SNOWFLAKE_PASSWORD"
-        )
+        raise ValueError("Missing environment variables SNOWFLAKE_USER or SNOWFLAKE_PASSWORD")
     params = [environment, s3_bucket, table_suffix, database, snowflake_user, snowflake_password]
     dbh.submit_run_on_cluster_like(
         script_file,
