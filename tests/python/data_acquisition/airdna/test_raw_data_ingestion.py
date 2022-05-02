@@ -12,8 +12,8 @@ from python.data_acquisition.airdna.airdna_end_to_end_test import (
 
 @pytest.fixture(autouse=True)
 def prepare_environment(monkeypatch):
-    monkeypatch.setenv("AIRDNA_SNOWFLAKE_USER", "account")
-    monkeypatch.setenv("AIRDNA_SNOWFLAKE_PASSWORD", "password")
+    monkeypatch.setenv("SNOWFLAKE_USER", "account")
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "password")
     monkeypatch.setenv("DATABRICKS_LOGIN", "password")
     monkeypatch.setenv("DATABRICKS_PASSWORD", "password")
     monkeypatch.setenv("DATABRICKS_TOKEN", "token")
@@ -34,16 +34,6 @@ def mock_submit_run_on_cluster_like(monkeypatch):
     monkeypatch.setattr(DatabricksHook, "submit_run_on_cluster_like", _do_nothing)
 
 
-@pytest.fixture
-def mock_job_run(monkeypatch):
-    def _job_do_nothing(
-        filename: str, environment: str, s3_bucket: str, table_suffix: str, database: str
-    ):
-        return 0
-
-    monkeypatch.setattr(data_ingestion, "run_job", _job_do_nothing)
-
-
 def test_run_job_success(mock_submit_run_on_cluster_like):
     filename = "daily_calendars_import.py"
     data_ingestion.run_job(filename, "dev", s3_bucket, table_suffix, database_name)
@@ -61,7 +51,7 @@ def test_run_job_fail(mock_submit_run_on_cluster_like):
         data_ingestion.run_job(filename, "dev", s3_bucket, table_suffix, database_name)
 
 
-def test_command(mock_job_run):
+def test_command(mock_submit_run_on_cluster_like):
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
     result = runner.invoke(
