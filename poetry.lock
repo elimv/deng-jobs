@@ -58,7 +58,7 @@ python-versions = "*"
 
 [[package]]
 name = "asana"
-version = "0.10.3"
+version = "0.10.13"
 description = "Asana API client"
 category = "main"
 optional = false
@@ -443,7 +443,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.4.7"
+version = "0.4.8"
 description = ""
 category = "main"
 optional = false
@@ -1213,7 +1213,7 @@ test = ["pytest (>=4.0.2)", "pytest-xdist", "hypothesis (>=3.58)"]
 
 [[package]]
 name = "paramiko"
-version = "2.10.3"
+version = "2.10.4"
 description = "SSH2 protocol library"
 category = "main"
 optional = false
@@ -2117,7 +2117,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-flake8", "pytest-
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "a780276f1830fb9d20f1f6cd1614d5b10070995edd3bf19dd3286dd1d1820c15"
+content-hash = "55ae4bb6a9467ceb631c3f14dc822e811da83e826293eeffeceffc2d8c12cfc7"
 
 [metadata.files]
 agate = [
@@ -2136,8 +2136,8 @@ appdirs = [
     {file = "appdirs-1.4.4.tar.gz", hash = "sha256:7d5d0167b2b1ba821647616af46a749d1c653740dd0d2415100fe26e27afdf41"},
 ]
 asana = [
-    {file = "asana-0.10.3-py2.py3-none-any.whl", hash = "sha256:2a877bade5bfeb0cffffffba178e093579f6dadead6464276196a0515f5b15bc"},
-    {file = "asana-0.10.3.tar.gz", hash = "sha256:9b9d9c8b908409c80f6bd209eb92991c754cba09d9152333cfe19c604559eb2b"},
+    {file = "asana-0.10.13-py2.py3-none-any.whl", hash = "sha256:14409e7dc2f0e57831599bd876df49db55b27bb8aa30d3205b4eb4e2f0cd0290"},
+    {file = "asana-0.10.13.tar.gz", hash = "sha256:92968ba00297a6ab5efb98a92e0ca6c1886106dd690d57add8d1309eb01755f9"},
 ]
 asn1crypto = [
     {file = "asn1crypto-1.4.0-py2.py3-none-any.whl", hash = "sha256:4bcdf33c861c7d40bdcd74d8e4dd7661aac320fcdf40b9a3f95b4ee12fde2fa8"},
@@ -2423,8 +2423,8 @@ decorator = [
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
 deng-base = [
-    {file = "deng-base-0.4.7.tar.gz", hash = "sha256:c10cf379a910f1dfe30037c7a3e6799f161a9a76efae4e48471bdcda2f548c29"},
-    {file = "deng_base-0.4.7-py3-none-any.whl", hash = "sha256:64fb006c5eec1bb6592f3b11b9c21a39465add144da400a351156e39ce412ca2"},
+    {file = "deng-base-0.4.8.tar.gz", hash = "sha256:633d88a1a013486fb2c416a50548c529a754acc102f327bbc587840b8272bb03"},
+    {file = "deng_base-0.4.8-py3-none-any.whl", hash = "sha256:c2250259addff662bf72b7b036bb32be71cfbd3bbf117b4d971a9d78529296a9"},
 ]
 distlib = [
     {file = "distlib-0.3.4-py2.py3-none-any.whl", hash = "sha256:6564fe0a8f51e734df6333d08b8b94d4ea8ee6b99b5ed50613f731fd4089f34b"},
@@ -2864,8 +2864,8 @@ pandas = [
     {file = "pandas-1.1.5.tar.gz", hash = "sha256:f10fc41ee3c75a474d3bdf68d396f10782d013d7f67db99c0efbfd0acb99701b"},
 ]
 paramiko = [
-    {file = "paramiko-2.10.3-py2.py3-none-any.whl", hash = "sha256:ac6593479f2b47a9422eca076b22cff9f795495e6733a64723efc75dd8c92101"},
-    {file = "paramiko-2.10.3.tar.gz", hash = "sha256:ddb1977853aef82804b35d72a0e597b244fa326c404c350bd00c5b01dbfee71a"},
+    {file = "paramiko-2.10.4-py2.py3-none-any.whl", hash = "sha256:3c9ed6084f4b671ab66dc3c729092d32d96c3258f1426071301cb33654b09027"},
+    {file = "paramiko-2.10.4.tar.gz", hash = "sha256:3d2e650b6812ce6d160abff701d6ef4434ec97934b13e95cf1ad3da70ffb5c58"},
 ]
 parsedatetime = [
     {file = "parsedatetime-2.4-py2-none-any.whl", hash = "sha256:9ee3529454bf35c40a77115f5a596771e59e1aee8c53306f346c461b8e913094"},
