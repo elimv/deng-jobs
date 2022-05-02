@@ -35,8 +35,7 @@ store the password in your okta you will need to enter password every time to us
 export POETRY_HTTP_BASIC_SONDER_USERNAME=$ARTIFACTORY_EMAIL
 export POETRY_HTTP_BASIC_SONDER_PASSWORD=$ARTIFACTORY_API_KEY
 ```
-Note This will need to be done every time you want to run `poetry install`
-or `make init` (which itself runs `poetry install`).
+Note This will need to be done every time you open a new shell
 
 Install dependencies:
 ```bash
