@@ -158,7 +158,6 @@ def test_end_to_end(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
@@ -246,7 +245,6 @@ def test_end_to_end_with_additional_ffe_fields(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data_with_additional_ffe_fields,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
@@ -346,7 +344,6 @@ def test_end_to_end_with_null_value(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
@@ -436,7 +433,6 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_load_csv_from_s3 = mocker.patch(
         "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
@@ -508,7 +504,6 @@ def test_end_to_end_skips_sheets_containing_duplicate(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data_with_duplicate,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_load_csv_from_s3 = mocker.patch(
         "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
@@ -580,7 +575,6 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=OverviewMetrics.data_tab_name,
         data=raw_overview_metrics_data_missing_abatement_schedule_fields,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 

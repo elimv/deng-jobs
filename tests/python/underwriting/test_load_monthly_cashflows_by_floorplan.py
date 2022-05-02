@@ -209,7 +209,6 @@ def test_end_to_end(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
@@ -297,7 +296,6 @@ def test_end_to_end_with_outdated_previous_extraction(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
@@ -376,7 +374,6 @@ def test_end_to_end_with_up_to_date_previous_extraction(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_load_csv_from_s3 = mocker.patch(
         "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
@@ -439,11 +436,13 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -469,11 +468,13 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -501,11 +502,13 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -524,11 +527,13 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_quantity_zero,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -548,11 +553,13 @@ def test_monthly_cashflows_ignores_rows_with_blank_stabilized_revpar(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -572,11 +579,13 @@ def test_monthly_cashflows_ignores_rows_where_date_is_null_string(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_date_null,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -595,11 +604,13 @@ def test_monthly_cashflows_converts_ignores_dates_with_errors(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_dates_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -618,11 +629,13 @@ def test_monthly_cashflows_converts_sets_values_with_errors_to_none(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_checkouts_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
