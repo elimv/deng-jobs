@@ -138,10 +138,12 @@ def resolve_full_table_name(table_name: str) -> str:
 def _get_file_modification_times_from_google_drive(
     google_drive_file_lister: GoogleDriveFileLister,
 ) -> Dict[str, datetime.datetime]:
-    file_modification_times = {
-        drive_file["id"]: dateutil.parser.parse(drive_file["modifiedTime"])
-        for drive_file in google_drive_file_lister.files()
-    }
+    file_modification_times = {}
+    for drive_file in google_drive_file_lister.files():
+        modification_time = dateutil.parser.parse(drive_file["modifiedTime"])
+        modification_time.astimezone(datetime.timezone.utc)
+        modification_time_utc = modification_time.replace(tzinfo=None)
+        file_modification_times[drive_file["id"]] = modification_time_utc
     return file_modification_times
 
 
@@ -201,11 +203,13 @@ def get_underwriting_deals_from_snowflake(
             logger.info(f"Deal ({deal_info['deal_id']}) should not be update. Skipping...")
             continue
         try:
+            sheet_id = get_spreadsheet_id_from_url(deal_info["link_to_underwriting"])
             deal = Deal(
                 deal_id=deal_info["deal_id"],
                 url=deal_info["link_to_underwriting"],
                 google_sheets_reader=google_sheets_reader,
                 underwriting_data_type=underwriting_data_type,
+                last_updated_datetime=drive_modification_times[sheet_id],
             )
         except CellContainsAnError as exc:
             message = (

@@ -27,11 +27,15 @@ class Deal:
         url: str,
         google_sheets_reader: GoogleSheets,
         underwriting_data_type: Type[BaseUnderwritingData],
+        last_updated_datetime: datetime,
     ):
         self.deal_id = deal_id
         self.url = url
         self._underwriting_data = underwriting_data_type.from_google_sheet(
-            deal_id=self.deal_id, url=url, google_sheets_reader=google_sheets_reader
+            deal_id=self.deal_id,
+            url=url,
+            last_updated_datetime=last_updated_datetime,
+            google_sheets_reader=google_sheets_reader,
         )
 
     def __repr__(self):
