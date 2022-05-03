@@ -14,9 +14,7 @@ DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
 DATABRICKS_CLUSTER_NAME = "airdna_ingestion_cluster"
 
 
-def run_job(
-    python_filename: str, environment: str, s3_bucket: str, table_suffix: str, database: str
-):
+def run_job(python_filename: str, s3_bucket: str, table_suffix: str, database: str):
     dbh = DatabricksHook(
         databricks_host=DATABRICKS_HOST,
         databricks_login=DATABRICKS_LOGIN,
@@ -31,7 +29,7 @@ def run_job(
     snowflake_password = os.getenv("SNOWFLAKE_PASSWORD", None)
     if not snowflake_password or not snowflake_user:
         raise ValueError("Missing environment variables SNOWFLAKE_USER or SNOWFLAKE_PASSWORD")
-    params = [environment, s3_bucket, table_suffix, database, snowflake_user, snowflake_password]
+    params = [s3_bucket, table_suffix, database, snowflake_user, snowflake_password]
     dbh.submit_run_on_cluster_like(
         script_file,
         DATABRICKS_CLUSTER_NAME,
@@ -50,13 +48,10 @@ def run_job(
     help="Specify python filename that will be sent to databricks",
 )
 @click.option(
-    "--environment",
-    type=click.Choice(["dev", "staging", "prod"]),
+    "--bucket",
+    type=str,
+    help="Specify s3 bucket name where the Airdna files are located at",
     required=True,
-    help="Specify environment",
-)
-@click.option(
-    "--bucket", type=str, help="Specify s3 bucket name where the Airdna files are located at"
 )
 @click.option(
     "--database",
@@ -70,11 +65,16 @@ def run_job(
     default="",
     help="Specify the test table suffix, this option only works in dev environment",
 )
-def main(script_to_run: str, environment: str, bucket: str, database: str, table_suffix: str):
-    if environment != "dev" and table_suffix != "":
-        raise ValueError("--table-suffix option only works with dev environment")
-    print("About to start databricks for {} env={}".format(script_to_run, environment))
-    run_job(script_to_run, environment, bucket, table_suffix, database)
+@click.option(
+    "--dev/--no-dev",
+    default=True,
+    help="Specify if you are running on dev or not a dev environment",
+)
+def main(script_to_run: str, bucket: str, database: str, table_suffix: str, dev: bool):
+    if not dev and table_suffix != "":
+        raise ValueError("--table-suffix option only works in dev environment")
+    LOG.info("About to start databricks for {}".format(script_to_run))
+    run_job(script_to_run, bucket, table_suffix, database)
 
 
 if __name__ == "__main__":

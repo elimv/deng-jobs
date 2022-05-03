@@ -29,10 +29,7 @@ s3_bucket = args.s3_bucket
 database = args.database
 database_user = args.snowflake_user
 database_password = args.snowflake_password
-
-if env.lower() == "dev":
-    testing = True
-    table_suffix = args.table_suffix
+table_suffix = args.table_suffix
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 

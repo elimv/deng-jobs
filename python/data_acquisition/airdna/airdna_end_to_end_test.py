@@ -160,10 +160,10 @@ class AirDNAEndToEndTest:
                 "python",
                 "python/data_acquisition/airdna/raw_data_ingestion.py",
                 f"--script-to-run={self.python_filename}",
-                f"--environment={env}",
                 f"--bucket={s3_bucket}",
                 f"--database={database_name}",
                 f"--table-suffix={table_suffix}",
+                "--dev",
             ]
         )
         completed_process.check_returncode()

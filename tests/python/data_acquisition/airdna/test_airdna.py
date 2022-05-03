@@ -109,7 +109,7 @@ def _set_up_snowflake_mocking(snowfake: MockSnowflake, configs: Dict, market_typ
 def test_invalid_job_name_failed():
     result = _run_comparer_cli("abc")
     assert "'abc' is not one of" in result.output
-    assert result.exit_code == 2
+    assert result.exit_code != 0
 
 
 def test_end_to_end_flow_daily_properties(
