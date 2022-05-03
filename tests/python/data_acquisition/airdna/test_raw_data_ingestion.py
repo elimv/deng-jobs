@@ -99,7 +99,7 @@ def test_command_with_staging_environment_and_table_suffix_fail(mock_submit_run_
     assert result.exit_code == 1
 
 
-def test_command_missing_required_option_fail(mock_submit_run_on_cluster_like):
+def test_command_missing_option_environment_fail(mock_submit_run_on_cluster_like):
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
     result = runner.invoke(
@@ -110,4 +110,5 @@ def test_command_missing_required_option_fail(mock_submit_run_on_cluster_like):
             f"--database={database_name}",
         ],
     )
-    assert result.exit_code == 1
+    assert "Error: Missing option '--environment'" in result.output
+    assert result.exit_code == 2
