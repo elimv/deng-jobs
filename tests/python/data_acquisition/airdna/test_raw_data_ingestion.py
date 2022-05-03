@@ -51,11 +51,63 @@ def test_run_job_fail(mock_submit_run_on_cluster_like):
         data_ingestion.run_job(filename, "dev", s3_bucket, table_suffix, database_name)
 
 
-def test_command(mock_submit_run_on_cluster_like):
+def test_command_success(mock_submit_run_on_cluster_like):
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
     result = runner.invoke(
         data_ingestion.main,
-        [filename, "dev", s3_bucket, database_name, f"--table-suffix={table_suffix}"],
+        [
+            f"--script-to-run={filename}",
+            "--environment=dev",
+            f"--bucket={s3_bucket}",
+            f"--database={database_name}",
+            f"--table-suffix={table_suffix}",
+        ],
     )
     assert result.exit_code == 0
+
+
+def test_command_with_invalid_environment_fail(mock_submit_run_on_cluster_like):
+    runner = click.testing.CliRunner()
+    filename = "daily_calendars_import.py"
+    result = runner.invoke(
+        data_ingestion.main,
+        [
+            f"--script-to-run={filename}",
+            "--environment=development",
+            f"--bucket={s3_bucket}",
+            f"--database={database_name}",
+            f"--table-suffix={table_suffix}",
+        ],
+    )
+    assert result.exit_code == 2
+
+
+def test_command_with_staging_environment_and_table_suffix_fail(mock_submit_run_on_cluster_like):
+    runner = click.testing.CliRunner()
+    filename = "daily_calendars_import.py"
+    result = runner.invoke(
+        data_ingestion.main,
+        [
+            f"--script-to-run={filename}",
+            "--environment=staging",
+            f"--bucket={s3_bucket}",
+            f"--database={database_name}",
+            f"--table-suffix={table_suffix}",
+        ],
+    )
+    assert result.exit_code == 1
+
+
+def test_command_missing_required_option_fail(mock_submit_run_on_cluster_like):
+    runner = click.testing.CliRunner()
+    filename = "daily_calendars_import.py"
+    result = runner.invoke(
+        data_ingestion.main,
+        [
+            f"--script-to-run={filename}",
+            f"--bucket={s3_bucket}",
+            f"--database={database_name}",
+        ],
+    )
+    assert result.exit_code == 1

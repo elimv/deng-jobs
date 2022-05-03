@@ -43,19 +43,23 @@ def run_job(
 
 
 @click.command("AirDNA data ingestion command")
-@click.argument("python_filename")
-@click.argument("environment")
-@click.argument("s3_bucket")
-@click.argument("database")
+@click.option("--script-to-run", type=str)
+@click.option("--environment", type=click.Choice(["dev", "staging", "prod"]))
+@click.option("--bucket", type=str)
+@click.option("--database", type=str)
 @click.option(
     "--table-suffix",
     type=str,
     default="",
     help="Specify the test table suffix, this option only works in dev environment",
 )
-def main(python_filename, environment, s3_bucket, database, table_suffix):
-    print("About to start databricks for {} env={}".format(python_filename, environment))
-    run_job(python_filename, environment, s3_bucket, table_suffix, database)
+def main(script_to_run: str, environment: str, bucket: str, database: str, table_suffix: str):
+    if not script_to_run or not environment or not bucket or not database:
+        raise ValueError("Missing required options to run the job. Run --help see all options")
+    if environment != "dev" and table_suffix != "":
+        raise ValueError("--table-suffix option only works with dev environment")
+    print("About to start databricks for {} env={}".format(script_to_run, environment))
+    run_job(script_to_run, environment, bucket, table_suffix, database)
 
 
 if __name__ == "__main__":

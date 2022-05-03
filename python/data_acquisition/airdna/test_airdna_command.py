@@ -209,8 +209,18 @@ def monthly_performance_test():
 
 
 @click.command("Command to run AirDNA data ingestion from end to end in dev environment")
-@click.argument("job_name")
-def test(job_name):
+@click.argument(
+    "job_name",
+    type=click.Choice(
+        [
+            "daily_property_test",
+            "daily_calendar_test",
+            "monthly_extended_test",
+            "monthly_performance_test",
+        ]
+    ),
+)
+def test(job_name: str):
     job = eval(job_name)
     job()
 
