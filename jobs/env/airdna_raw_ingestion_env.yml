@@ -1,7 +1,7 @@
 ---
 staging:
     page_on_failure: False
-    config_env: dev
+    config_env: staging
     email_on_failure: False
     dest_database: dwh_stage
     s3_bucket: sonder-datalake-staging
