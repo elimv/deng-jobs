@@ -46,9 +46,14 @@ def run_job(
 @click.argument("python_filename")
 @click.argument("environment")
 @click.argument("s3_bucket")
-@click.argument("table_suffix")
 @click.argument("database")
-def main(python_filename, environment, s3_bucket, table_suffix, database):
+@click.option(
+    "--table-suffix",
+    type=str,
+    default="",
+    help="Specify the test table suffix, this option only works in dev environment",
+)
+def main(python_filename, environment, s3_bucket, database, table_suffix):
     print("About to start databricks for {} env={}".format(python_filename, environment))
     run_job(python_filename, environment, s3_bucket, table_suffix, database)
 

@@ -56,6 +56,6 @@ def test_command(mock_submit_run_on_cluster_like):
     filename = "daily_calendars_import.py"
     result = runner.invoke(
         data_ingestion.main,
-        [filename, "dev", s3_bucket, table_suffix, database_name],
+        [filename, "dev", s3_bucket, database_name, f"--table-suffix={table_suffix}"],
     )
     assert result.exit_code == 0
