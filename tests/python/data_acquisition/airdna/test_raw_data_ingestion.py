@@ -91,7 +91,6 @@ def test_command_table_suffix_provided_with_no_dev_flag_fail(mock_submit_run_on_
             f"--bucket={s3_bucket}",
             f"--database={database_name}",
             f"--table-suffix={table_suffix}",
-            "--no-dev",
         ],
     )
     assert result.exit_code != 0

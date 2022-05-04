@@ -66,8 +66,9 @@ def run_job(python_filename: str, s3_bucket: str, table_suffix: str, database: s
     help="Specify the test table suffix, this option only works in dev environment",
 )
 @click.option(
-    "--dev/--no-dev",
-    default=True,
+    "--dev",
+    is_flag=True,
+    default=False,
     help="Specify if you are running on dev or not a dev environment",
 )
 def main(script_to_run: str, bucket: str, database: str, table_suffix: str, dev: bool):
