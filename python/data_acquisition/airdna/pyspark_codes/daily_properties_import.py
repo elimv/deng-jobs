@@ -15,7 +15,6 @@ logging.getLogger("py4j.java_gateway").setLevel(logging.ERROR)
 logger = logging.getLogger(__name__)
 
 parser = argparse.ArgumentParser()
-parser.add_argument("env")
 parser.add_argument("s3_bucket")
 parser.add_argument("table_suffix")
 parser.add_argument("database")
@@ -25,7 +24,6 @@ parser.add_argument("snowflake_password")
 table_suffix = ""
 
 args = parser.parse_args()
-env = args.env
 s3_bucket = args.s3_bucket
 database = args.database
 database_user = args.snowflake_user
@@ -605,7 +603,6 @@ def load_into_df():
 def save_data_to_S3(df):
     # read from the curated data location
     existing_df = spark.read.parquet(PROPERTIES_CURATED_KEY)
-
     df = df.select([F.col(c.name) for c in existing_df.schema])
 
     rs = df.select("report_date").distinct().collect()

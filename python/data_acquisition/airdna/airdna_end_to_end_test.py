@@ -139,8 +139,8 @@ class AirDNAEndToEndTest:
 
     def clean_up(self):
         logger.info("Begin tearing down test environment")
-        self.remove_test_files_from_s3()
         self.drop_tables()
+        self.remove_test_files_from_s3()
 
     def validate(self):
         logger.info("Begin validate result")
