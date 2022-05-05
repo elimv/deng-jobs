@@ -620,7 +620,7 @@ def save_data_to_S3(df):
     window = Window.partitionBy("property_id", "report_date").orderBy(F.col("marker").desc())
     df = df.withColumn("rank", F.row_number().over(window))
     df = df.where(df.rank == 1).select([F.col(c.name) for c in existing_df.schema])
-
+    df = df.drop("marker")
     df = df.repartition(2)
     df.write.parquet(PROPERTIES_CURATED_KEY, mode="overwrite", partitionBy=("report_date"))
 

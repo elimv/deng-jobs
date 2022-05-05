@@ -305,7 +305,7 @@ def save_data_to_S3(df):
     )
     df = df.withColumn("rank", F.row_number().over(window))
     df = df.where(df.rank == 1)
-
+    df = df.drop("marker", "rank")
     df = df.repartition(5)
     df.write.parquet(CALENDAR_CURATED_KEY, mode="overwrite", partitionBy=("report_date"))
 
