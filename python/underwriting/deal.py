@@ -25,33 +25,18 @@ class Deal:
         self,
         deal_id: int,
         url: str,
-        most_recent_sheet_extraction_datetime: datetime,
-        most_recent_sheet_updated_datetime: datetime,
-        most_recent_underwriting_sheet_url: str,
         google_sheets_reader: GoogleSheets,
         underwriting_data_type: Type[BaseUnderwritingData],
+        last_updated_datetime: datetime,
     ):
         self.deal_id = deal_id
         self.url = url
-        self._most_recent_sheet_extraction_datetime = most_recent_sheet_extraction_datetime
-        self._most_recent_sheet_updated_datetime = most_recent_sheet_updated_datetime
-        self._most_recent_underwriting_sheet_url = most_recent_underwriting_sheet_url
         self._underwriting_data = underwriting_data_type.from_google_sheet(
-            deal_id=self.deal_id, url=url, google_sheets_reader=google_sheets_reader
+            deal_id=self.deal_id,
+            url=url,
+            last_updated_datetime=last_updated_datetime,
+            google_sheets_reader=google_sheets_reader,
         )
-
-    def should_be_updated(self) -> bool:
-        has_not_yet_been_extracted = self._most_recent_sheet_updated_datetime is None
-        if has_not_yet_been_extracted:
-            return True
-
-        sheet_updated_since_last_extraction = (
-            self._underwriting_data.last_updated_datetime > self._most_recent_sheet_updated_datetime
-        )
-        url_is_different_since_last_extraction = (
-            self._underwriting_data.spreadsheet_url != self._most_recent_underwriting_sheet_url
-        )
-        return sheet_updated_since_last_extraction or url_is_different_since_last_extraction
 
     def __repr__(self):
         return f"Deal(deal_id={self.deal_id}, url={self.url})"
