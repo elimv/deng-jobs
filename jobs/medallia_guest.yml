@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: medallia_sftp_sync_guest
     scheduler_interval: '0 12 * * *'
-    description: "Syncs Sonder with Medallia -- Guest File"
+    description: "Syncs Sonder with Medallia -- Guest File and Star Rating file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -10,6 +10,8 @@ dag:
   tasks:
     - task_name: push_guest_file
       command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload-type=push --file-type=guest --date={{ ts }}"'
+    - task_name: push_star_rating_file
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload-type=push --file-type=star_rating --date={{ ts }}"'
   execution_order:
     - push_guest_file
   env:
@@ -18,9 +20,11 @@ dag:
     - SFTP_GUEST_SECRET_NAME: {{ env.sftp_guest_secret_name }}
     - SFTP_AIRBNB_SECRET_NAME: {{ env.sftp_airbnb_secret_name }}
     - SFTP_SONDER_SECRET_NAME: {{ env.sftp_sonder_secret_name }}
+    - SFTP_STAR_RATING_SECRET_NAME: {{ env.sftp_star_rating_secret_name }}
     - SFTP_GUEST_REMOTE_HOST_PATH: {{ env.sftp_guest_remote_host_path }}
     - SFTP_AIRBNB_REMOTE_HOST_PATH: {{ env.sftp_airbnb_remote_host_path }}
     - SFTP_SONDER_REMOTE_HOST_PATH: {{ env.sftp_sonder_remote_host_path }}
+    - SFTP_STAR_RATING_REMOTE_HOST_PATH: {{ env.sftp_star_rating_remote_host_path }}
   alerts:
     priority_level: {{ env.priority_level }}
     pagerduty_conn_id: pagerduty_default

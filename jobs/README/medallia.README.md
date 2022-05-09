@@ -5,7 +5,7 @@
 
 We partner with Medallia in order to send out surveys to guests after their stay with Sonder.
 
-Sonder sends three files (airbnb, sonder, guest) to Medallia daily at 4AM PST and in return recieves a file with the results of the survey from Medillia.
+Sonder sends four files (airbnb, sonder, guest, star_rating) to Medallia daily at 4AM PST and in return recieves a file with the results of the survey from Medillia.
 
 There's a fair bit of interface flexibility as the Medallia team will work with us to define a custom data schema.
 
@@ -42,7 +42,7 @@ This job currently hardcodes the date with `current_date` in queries, but howeve
 
 This must be sent ASAP as it powers prod workflows
 
-The guest file currently must be sent at 4AM PST / 12 UTC
+The guest file and star rating file currently must be sent at 4AM PST / 12 UTC
 The sonder file currently must be sent at 3AM PST / 11 UTC
 
 ## Job failure
