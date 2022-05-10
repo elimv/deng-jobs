@@ -17,6 +17,8 @@ from python.medallia.utils import (
     get_sftp_guest_secret_name,
     get_sftp_sonder_remote_host_path,
     get_sftp_sonder_secret_name,
+    get_sftp_star_rating_remote_host_path,
+    get_sftp_star_rating_secret_name,
     get_snowflake_secret_name,
 )
 from python.utils.hook_adapter import get_sftp_hook_from_secret, get_snowflake_hook_from_secret
@@ -69,6 +71,8 @@ class FileTransferMeta(ABC):
             kls = AirbnbFileTransferMeta  # type: ignore
         elif file_type == "sonder":
             kls = SonderFileTransferMeta  # type: ignore
+        elif file_type == "star_rating":
+            kls = StarRatingFileTransferMeta  # type: ignore
         else:
             raise ValueError(f"{file_type} is not a supported file type")
 
@@ -103,6 +107,16 @@ class SonderFileTransferMeta(FileTransferMeta):
 
     def get_sftp_remote_host_path(self) -> str:
         return get_sftp_sonder_remote_host_path()
+
+
+class StarRatingFileTransferMeta(FileTransferMeta):
+    file_type = "star_rating"
+
+    def get_sftp_secret_name(self) -> str:
+        return get_sftp_star_rating_secret_name()
+
+    def get_sftp_remote_host_path(self) -> str:
+        return get_sftp_star_rating_remote_host_path()
 
 
 class FileTransfer:

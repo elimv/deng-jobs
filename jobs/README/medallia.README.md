@@ -48,3 +48,9 @@ The sonder file currently must be sent at 3AM PST / 11 UTC
 ## Job failure
 
 In event of failure, the job can be rerun for that day.
+
+
+## Contacts
+
+Sonder - Alex Raggazo(alex.ragazzo@sonder.com) 
+Medallia - Dheena Allen(dallen@medallia.com)
