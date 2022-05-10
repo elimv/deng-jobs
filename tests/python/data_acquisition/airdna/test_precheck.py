@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
 
-from python.data_acquisition.airdna.precheck import ARCHIVE_PREFIX
+from python.data_acquisition.airdna.precheck import ARCHIVE_PREFIX, WORKING_PREFIX
 from python.data_acquisition.airdna.precheck import main as pre_check_command
 
 S3_BUCKET = "test_bucket_name"
@@ -58,6 +58,17 @@ def generate_archive_files_in_s3(
     date_dash_str = date.strftime("%Y-%m-%d")
     file_name = get_s3_file_name(file_type, city_name, date_dash_str)
     object_name = ARCHIVE_PREFIX + f"/{file_type}/{date_dash_str}/{file_name}"
+    source_file = tmp_dir / "source.txt"
+    source_file.write_text("testing content")
+    my_mock_s3.upload_file(source_file.as_posix(), S3_BUCKET, object_name)
+
+
+def generate_working_files_in_s3(
+    my_mock_s3, tmp_dir, file_type: str, city_name: str, date: datetime
+):
+    date_dash_str = date.strftime("%Y-%m-%d")
+    file_name = get_s3_file_name(file_type, city_name, date_dash_str)
+    object_name = WORKING_PREFIX + f"/{file_type}/{file_name}"
     source_file = tmp_dir / "source.txt"
     source_file.write_text("testing content")
     my_mock_s3.upload_file(source_file.as_posix(), S3_BUCKET, object_name)
@@ -125,6 +136,32 @@ def _run_comparer_cli(file_type):
     return result
 
 
+def test_daily_files_check_with_invalid_check_type_fail():
+    runner = click.testing.CliRunner()
+    result = runner.invoke(
+        pre_check_command,
+        [
+            "--check-type=calendar_snapshots",
+            f"--database={DEST_DATABASE}",
+        ],
+    )
+    assert "Error: Invalid value for '--check-type'" in result.output
+    assert result.exit_code != 0
+
+
+def test_daily_files_check_with_missing_required_option_fail():
+    runner = click.testing.CliRunner()
+    result = runner.invoke(
+        pre_check_command,
+        [
+            "--check-type=missing_markets",
+            f"--database={DEST_DATABASE}",
+        ],
+    )
+    assert "Error: Missing option '--bucket'" in result.output
+    assert result.exit_code != 0
+
+
 @pytest.mark.freeze_time("2022-01-02 10:00:00")
 def test_daily_files_check_success(
     create_mock_s3, prepare_environment, monkeypatch, snowfake, tmp_path
@@ -161,7 +198,7 @@ def test_daily_files_check_when_add_new_market_success(
 
 
 @pytest.mark.freeze_time("2022-01-02 10:00:00")
-def test_daily_files_check_missing_maret_fail(
+def test_daily_files_check_missing_market_fail(
     create_mock_s3, prepare_environment, monkeypatch, snowfake, tmp_path
 ):
     now = datetime.utcnow()
@@ -170,4 +207,43 @@ def test_daily_files_check_missing_maret_fail(
         data = generate_markets(file_type_key, yesterday)
         _set_up_snowflake_mocking(snowfake, yesterday, file_type_key, data)
     result = _run_comparer_cli("missing_markets")
+    assert result.exit_code != 0
+
+
+@pytest.mark.freeze_time("2022-01-02 10:00:00")
+def test_daily_files_check_file_name_success(
+    create_mock_s3, prepare_environment, monkeypatch, snowfake, tmp_path
+):
+    now = datetime.utcnow()
+    yesterday = now - timedelta(days=1)
+    for file_type_key in file_types.keys():
+        data = generate_markets(file_type_key, yesterday)
+        _set_up_snowflake_mocking(snowfake, yesterday, file_type_key, data)
+        for _, row in data.iterrows():
+            if row["NAME"] not in today_new_market_list:
+                generate_working_files_in_s3(
+                    create_mock_s3, tmp_path, file_types[file_type_key], row["NAME"], yesterday
+                )
+    result = _run_comparer_cli("file_name")
+    assert result.exit_code == 0
+
+
+@pytest.mark.freeze_time("2022-01-02 10:00:00")
+def test_daily_files_check_file_name_with_non_subscribed_market_failed(
+    create_mock_s3, prepare_environment, monkeypatch, snowfake, tmp_path
+):
+    now = datetime.utcnow()
+    yesterday = now - timedelta(days=1)
+    for file_type_key in file_types.keys():
+        data = generate_markets(file_type_key, yesterday)
+        _set_up_snowflake_mocking(snowfake, yesterday, file_type_key, data)
+        for _, row in data.iterrows():
+            if row["NAME"] not in today_new_market_list:
+                generate_working_files_in_s3(
+                    create_mock_s3, tmp_path, file_types[file_type_key], row["NAME"], yesterday
+                )
+    generate_working_files_in_s3(
+        create_mock_s3, tmp_path, "daily_properties_new", "tokyo", yesterday
+    )
+    result = _run_comparer_cli("file_name")
     assert result.exit_code != 0

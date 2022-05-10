@@ -28,9 +28,9 @@ dag:
     - task_name: run_airdna_monthly_historic_booking
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion"'
     - task_name: run_file_check
-      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type file_name"'
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type=file_name --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: run_missing_markets
-      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type missing_markets"'
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type=missing_markets --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: null_value_count
       task_type: great_expectations_task
       connection_secret_key: prod/snowflake/dwh

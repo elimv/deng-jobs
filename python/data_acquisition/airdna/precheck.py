@@ -255,11 +255,13 @@ class MonthlyFileCheck(FileChecker):
     "--bucket",
     type=str,
     help="Specify s3 bucket name where the Airdna files are located at",
+    required=True,
 )
 @click.option(
     "--database",
     type=str,
     help="Specify database name",
+    required=True,
 )
 @click.command(help="Use jinja template to replace the variables")
 def main(check_type, bucket, database):
