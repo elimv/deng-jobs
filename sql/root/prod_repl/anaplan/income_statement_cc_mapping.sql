@@ -11,7 +11,7 @@ SELECT
 	 line_item as group_level
 	,l_4_cost_center as cc
 	,VALUE level_value
-FROM {{source('anaplan', 'SONDER_DATA_HUB_INCOME_STATEMENT_SNOWFLAKE_EXPORT_COST_CENTER_HIERARCHY')}}
+FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_cost_center_hierarchy')}}
 WHERE "_FIVETRAN_DELETED" = FALSE 
 AND line_item IN ('L1','L2','L3','L4'))
 
