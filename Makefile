@@ -16,6 +16,8 @@ env-up:
 	docker run -it --rm -u sonder -v ${HOME}/.aws:/home/sonder/.aws --env-file .env -w /app deng-jobs:local /bin/bash
 	#docker run -it --rm  -v ${HOME}/.aws:/home/sonder/.aws --env-file .env -w /app deng-jobs:local /bin/bash
 
+init: export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_EMAIL}
+init: export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_API_KEY}
 init:
 	poetry install
 	pre-commit install
