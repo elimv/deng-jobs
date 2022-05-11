@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import re
 import subprocess
 import sys
 import uuid
@@ -9,12 +10,17 @@ from dengbase.util import Util
 from typing import Dict, List
 
 from python.data_acquisition.airdna.display import display_validation_results
-from python.data_acquisition.airdna.validator import DataValidation, ValidationOutcome
+from python.data_acquisition.airdna.validator import (
+    DataValidation,
+    ValidationOutcome,
+    ValidationResult,
+)
 from python.iadb.utils import S3Location, push_file_to_s3
 
 database_name = "DWH_DEV"
 s3_bucket = "sonder-datalake-development"
 s3_prefix = "airdna/working"
+s3_archive_prefix = "airdna/archive/raw"
 table_suffix = "_" + str(uuid.uuid4()).replace("-", "")
 logger = Util.get_logger(__name__)
 
@@ -42,11 +48,24 @@ class AirDNAEndToEndTest:
             role="DATA",
         )
 
-    def _remove_test_file_from_s3(self, file_name: str):
+    def _get_archive_prefix(self, file_name: str):
         _, tail = os.path.split(file_name)
-        key = f"{s3_prefix}/{self.file_type}/{tail}"
+        match_pattern = r"^.*_([0-9-]{10})\.csv$"
+        result = re.search(match_pattern, tail)
+        assert result is not None
+        date = result.group(1)
+        return f"{s3_archive_prefix}/{self.file_type}/{date}/{tail}"
+
+    def _get_working_prefix(self, file_name: str):
+        _, tail = os.path.split(file_name)
+        return f"{s3_prefix}/{self.file_type}/{tail}"
+
+    def _remove_test_file_from_s3(self, file_name: str):
         s3 = S3Hook()
-        s3.delete_objects(bucket=s3_bucket, keys=key)
+        archive_key = self._get_archive_prefix(file_name)
+        working_key = self._get_working_prefix(file_name)
+        s3.delete_objects(bucket=s3_bucket, keys=archive_key)
+        s3.delete_objects(bucket=s3_bucket, keys=working_key)
 
     def _upload_test_data_to_s3(self, file_name: str):
         _, tail = os.path.split(file_name)
@@ -142,11 +161,28 @@ class AirDNAEndToEndTest:
         self.drop_tables()
         self.remove_test_files_from_s3()
 
+    def validate_archive_logic(self):
+        csv_files = self._get_list_csv_files_per_file_type()
+        s3 = S3Hook()
+        validate_s3_results = []
+        for file_name in csv_files:
+            key = self._get_archive_prefix(file_name)
+            if not s3.check_for_key(key, bucket_name=s3_bucket):
+                validate_s3_results.append(
+                    ValidationResult(
+                        outcome=ValidationOutcome.ERROR,
+                        message_lines=[f"Archive validation failed due to {key} doesn't exist"],
+                    )
+                )
+        return validate_s3_results
+
     def validate(self):
         logger.info("Begin validate result")
         validate_config = self.config.get("validations", [])
         validate = DataValidation(self.sonder_snowflake, validate_config)
-        validate_result = validate.validate()
+        data_validate_result = validate.validate()
+        s3_validate_result = self.validate_archive_logic()
+        validate_result = data_validate_result + s3_validate_result
         display_validation_results(validate_result)
         error = 0
         for result in validate_result:
@@ -154,7 +190,7 @@ class AirDNAEndToEndTest:
                 error += 1
         return error
 
-    def execute_py_file(self, env: str = "dev"):
+    def execute_py_file(self):
         completed_process = subprocess.run(
             [
                 "python",
