@@ -2,6 +2,7 @@ import boto3
 import click.testing
 import pandas as pd
 import pytest
+import re
 import subprocess
 from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
@@ -11,6 +12,8 @@ import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
 from python.data_acquisition.airdna.airdna_end_to_end_test import (
     AirDNAEndToEndTest,
     SonderSnowflake,
+    date_match_pattern,
+    s3_archive_prefix,
     s3_bucket,
     table_suffix,
 )
@@ -64,6 +67,17 @@ def mock_insert_to_latest_table(monkeypatch):
     monkeypatch.setattr(SonderSnowflake, "insert_from_df", mock_insert_to_do_nothing)
 
 
+def _upload_archive_file(my_mock_s3, tmp_dir, file_names, file_type):
+    source_file = tmp_dir / "source.txt"
+    source_file.write_text("testing content")
+    for file in file_names:
+        result = re.search(date_match_pattern, file)
+        assert result is not None
+        date = result.group(1)
+        object_name = f"{s3_archive_prefix}/{file_type}/{date}/{file}"
+        my_mock_s3.upload_file(source_file.as_posix(), s3_bucket, object_name)
+
+
 def _run_comparer_cli(job_name):
     runner = click.testing.CliRunner()
     result = runner.invoke(
@@ -115,11 +129,21 @@ def test_invalid_job_name_failed():
 def test_end_to_end_flow_daily_properties(
     snowfake,
     create_mock_s3,
+    tmp_path,
     mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, daily_property_config, "daily_properties")
     _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_property_config)
+    _upload_archive_file(
+        create_mock_s3,
+        tmp_path,
+        [
+            "sonder_detroit_property_extended_2022-04-18.csv",
+            "sonder_victoria_property_extended_2022-04-18.csv",
+        ],
+        "daily_properties_new",
+    )
     result = _run_comparer_cli("daily_property_test")
     assert result.exit_code == 0
 
@@ -127,11 +151,18 @@ def test_end_to_end_flow_daily_properties(
 def test_end_to_end_flow_daily_calendars(
     snowfake,
     create_mock_s3,
+    tmp_path,
     mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, daily_calendar_config, "calendar_snapshots")
     _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_calendar_config)
+    _upload_archive_file(
+        create_mock_s3,
+        tmp_path,
+        ["sonder_detroit_forward_2022-04-18.csv", "sonder_victoria_forward_2022-04-18.csv"],
+        "daily_calendars_new",
+    )
     result = _run_comparer_cli("daily_calendar_test")
     assert result.exit_code == 0
 
@@ -139,11 +170,18 @@ def test_end_to_end_flow_daily_calendars(
 def test_end_to_end_flow_monthly_extended(
     snowfake,
     create_mock_s3,
+    tmp_path,
     mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_extended_config, "monthly_extended_properties")
     _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_extended_config)
+    _upload_archive_file(
+        create_mock_s3,
+        tmp_path,
+        ["Canada-victoria_1Month_Property_Extended_Match_2022-03-17.csv"],
+        "monthly_extended_properties",
+    )
     result = _run_comparer_cli("monthly_extended_test")
     assert result.exit_code == 0
 
@@ -151,11 +189,18 @@ def test_end_to_end_flow_monthly_extended(
 def test_end_to_end_flow_monthly_performance(
     snowfake,
     create_mock_s3,
+    tmp_path,
     mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
     _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_performance_config)
+    _upload_archive_file(
+        create_mock_s3,
+        tmp_path,
+        ["Canada-victoria_1Month_Monthly_Match_2022-03-17.csv"],
+        "monthly_performance",
+    )
     result = _run_comparer_cli("monthly_performance_test")
     assert result.exit_code == 0
 
@@ -163,12 +208,19 @@ def test_end_to_end_flow_monthly_performance(
 def test_end_to_end_flow_when_all_validation_failed(
     snowfake,
     create_mock_s3,
+    tmp_path,
     mock_execute_py_file,
     mock_insert_to_latest_table,
 ):
     _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
     _set_up_snowflake_mocking_on_validation_rules(
         snowfake, monthly_performance_config, fail_flag=True
+    )
+    _upload_archive_file(
+        create_mock_s3,
+        tmp_path,
+        ["Canada-victoria_1Month_Monthly_Match_2022-03-17.csv"],
+        "monthly_performance",
     )
     result = _run_comparer_cli("monthly_performance_test")
     assert result.exit_code == 4

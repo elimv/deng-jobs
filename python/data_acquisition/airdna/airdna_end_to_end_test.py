@@ -17,6 +17,7 @@ from python.data_acquisition.airdna.validator import (
 )
 from python.iadb.utils import S3Location, push_file_to_s3
 
+date_match_pattern = r"^.*_([0-9-]{10})\.csv$"
 database_name = "DWH_DEV"
 s3_bucket = "sonder-datalake-development"
 s3_prefix = "airdna/working"
@@ -50,8 +51,7 @@ class AirDNAEndToEndTest:
 
     def _get_archive_prefix(self, file_name: str):
         _, tail = os.path.split(file_name)
-        match_pattern = r"^.*_([0-9-]{10})\.csv$"
-        result = re.search(match_pattern, tail)
+        result = re.search(date_match_pattern, tail)
         assert result is not None
         date = result.group(1)
         return f"{s3_archive_prefix}/{self.file_type}/{date}/{tail}"
