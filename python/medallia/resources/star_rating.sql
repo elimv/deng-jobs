@@ -75,7 +75,7 @@ SELECT
   , r.source
   , r.trust_and_safety_state
   , ts_check_result
-FROM "CORE_DATA_MODELS_DEV"."GUEST_EXPERIENCE"."FACT_REVIEW"  r
+FROM core_data_models.guest_experience.fact_review  r
 INNER JOIN core_data_models.fact_inquiry i ON r.inquiry_id = i.inquiry_id
 INNER JOIN flatbook.accounts a on a.id = i.guest_account_id
 INNER join core_data_models.dim_unit u on u.id = i.unit_id
