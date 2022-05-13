@@ -17,7 +17,7 @@ from python.data_acquisition.airdna.validator import (
 )
 from python.iadb.utils import S3Location, push_file_to_s3
 
-date_match_pattern = r"^.*_([0-9-]{10})\.csv$"
+date_match_pattern = r"^.*_(?P<date>[0-9-]{10})\.csv$"
 database_name = "DWH_DEV"
 s3_bucket = "sonder-datalake-development"
 s3_prefix = "airdna/working"
@@ -50,15 +50,16 @@ class AirDNAEndToEndTest:
         )
 
     def _get_archive_prefix(self, file_name: str):
-        _, tail = os.path.split(file_name)
-        result = re.search(date_match_pattern, tail)
-        assert result is not None
-        date = result.group(1)
-        return f"{s3_archive_prefix}/{self.file_type}/{date}/{tail}"
+        file_name = os.path.basename(file_name)
+        result = re.search(date_match_pattern, file_name)
+        if not result:
+            raise ValueError(f"Invalid test file '{file_name}'")
+        date = result["date"]
+        return f"{s3_archive_prefix}/{self.file_type}/{date}/{file_name}"
 
     def _get_working_prefix(self, file_name: str):
-        _, tail = os.path.split(file_name)
-        return f"{s3_prefix}/{self.file_type}/{tail}"
+        file_name = os.path.basename(file_name)
+        return f"{s3_prefix}/{self.file_type}/{file_name}"
 
     def _remove_test_file_from_s3(self, file_name: str):
         s3 = S3Hook()
