@@ -16,6 +16,26 @@
       "column_name": "overall_review_score",
       "type": "string"
     },
+    "completed_at": {
+      "column_name": "completed_at",
+      "type": "string"
+    },
+    "autofailed": {
+      "column_name": "autofailed",
+      "type": "boolean"
+    },
+    "scorecard:name": {
+      "column_name": "scorecard_name",
+      "type": "string"
+    },
+    "employee:email": {
+      "column_name": "employee_email",
+      "type": "string"
+    },
+    "reviewer:email": {
+      "column_name": "reviewer_email",
+      "type": "string"
+    },
     "dif_questions_list->section": {
       "column_name": "section_name",
       "type": "string"
@@ -34,7 +54,7 @@
     },
     "dif_questions_list->dif_selected_options_list->score": {
       "column_name": "score",
-      "type": "number"
+      "type": "float"
     },
     "dif_questions_list->dif_selected_options_list->selected_option_key": {
       "column_name": "selected_option_key",
