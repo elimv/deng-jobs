@@ -436,7 +436,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.4.8"
+version = "0.4.9"
 description = ""
 category = "main"
 optional = false
@@ -2110,7 +2110,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-flake8", "pytest-
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "71115782913e67b09c3a345a5b7360aa43d888e3596839e0967bfe778af32df7"
+content-hash = "5b60d946de6fed473bccfe4452f3bf15c27856a42be86b6e1f10617e676c377a"
 
 [metadata.files]
 agate = [
@@ -2434,8 +2434,8 @@ decorator = [
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
 deng-base = [
-    {file = "deng-base-0.4.8.tar.gz", hash = "sha256:633d88a1a013486fb2c416a50548c529a754acc102f327bbc587840b8272bb03"},
-    {file = "deng_base-0.4.8-py3-none-any.whl", hash = "sha256:c2250259addff662bf72b7b036bb32be71cfbd3bbf117b4d971a9d78529296a9"},
+    {file = "deng-base-0.4.9.tar.gz", hash = "sha256:1523cab3eccac7d0b1af338a242842eb1dceaeb57dd53ab589a5b3dc7bcb8a1e"},
+    {file = "deng_base-0.4.9-py3-none-any.whl", hash = "sha256:247c84d8ba4e470e8bd89f09a009239f3a3a0014d41dc851f15cb89cfd0c69fe"},
 ]
 distlib = [
     {file = "distlib-0.3.4-py2.py3-none-any.whl", hash = "sha256:6564fe0a8f51e734df6333d08b8b94d4ea8ee6b99b5ed50613f731fd4089f34b"},
