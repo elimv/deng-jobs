@@ -33,5 +33,4 @@ FROM {{ source('flatbook', 'units') }} u
 		ON u.id = unit_group_attributes.unit_id
 	LEFT JOIN {{ source('flatbook', 'phase_lifecycles') }} as phase_lifecycles
 		ON phase_lifecycles.id = unit_group_attributes.phase_lifecycle_id
-WHERE source_id in (2,4)
 ORDER BY 1
