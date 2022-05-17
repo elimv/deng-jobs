@@ -26,7 +26,7 @@ dag:
     - task_name: run_airdna_monthly_performance
       command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=monthly_performance_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}}"'
     - task_name: run_airdna_monthly_historic_booking
-      command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion"'
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: run_file_check
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type=file_name --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: run_missing_markets
