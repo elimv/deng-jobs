@@ -1,3 +1,4 @@
+import click
 import copy
 import json
 from botocore.credentials import ReadOnlyCredentials
@@ -40,70 +41,61 @@ SNOWFLAKE_CSV_DATA_FILE_FORMAT = """
 STORAGE_INTEGRATION = "snowflake_s3"
 
 
-try:
-    dest_database = os.environ["DEST_DATABASE"]
-except KeyError as exc:
-    raise ValueError(
-        "The environment variable `DEST_DATABASE` must be set to the name of the database to use!"
-    ) from exc
+@click.command(help="Monthly historic booking data ingestion cli")
+@click.option(
+    "--bucket",
+    type=str,
+    help="Specify s3 bucket name where the Airdna files are located at",
+    required=True,
+)
+@click.option(
+    "--database",
+    type=str,
+    help="Specify database name",
+    required=True,
+)
+def main(bucket: str, database: str):
+    snowflake_connection = connect_to_snowflake(database)
+    table_schema_path = "schemas/historic_bookings.json"
+    schema_file_path = get_relative_file_path(table_schema_path, __file__)
+    schema = _read_schema(schema_file_path, database, bucket)
+    file_list = _get_file_list_from_s3(schema)
+    if not file_list:
+        LOG.info("No files to ingest")
+        return
 
-try:
-    s3_bucket = os.getenv("S3BUCKET", "sonder-datalake-prod")
-except KeyError as exc:
-    raise ValueError(
-        "The environment variable `S3BUCKET` must be set to the name of the S3 bucket to use!"
-    ) from exc
+    # schema used to store raw data
+    raw_data_schema = {
+        "database": schema["database"],
+        "schema": schema["staging_schema"],
+        "tablename": schema["staging_table_name"],
+        "columns": schema["raw_columns"],
+    }
 
+    # temp schema used to store a clone of final table
+    prepared_data_schema = copy.deepcopy(raw_data_schema)
+    prepared_data_schema["tablename"] = schema["tablename"] + "_clone"
 
-EXECUTION_TASKS = [{"schema": "schemas/historic_bookings.json"}]
+    LOG.info("Staging= %s", Util.pretty(json.dumps(raw_data_schema)))
+    LOG.info("Cloned = %s", Util.pretty(json.dumps(prepared_data_schema)))
 
+    _create_clone_of_database_table(
+        snowflake_connection, source_schema=schema, target_schema=prepared_data_schema
+    )
+    _ingest_data(file_list, snowflake_connection, raw_data_schema, schema, prepared_data_schema)
+    _deduplicate_data(snowflake_connection, raw_data_schema, schema, prepared_data_schema)
 
-def main():
-    snowflake_connection = connect_to_snowflake()
-
-    for task in EXECUTION_TASKS:
-        table_schema_path = task["schema"]
-        schema_file_path = get_relative_file_path(table_schema_path, __file__)
-        schema = _read_schema(schema_file_path)
-        file_list = _get_file_list_from_s3(schema)
-
-        if not file_list:
-            LOG.info("No files to ingest")
-            return
-
-        # schema used to store raw data
-        raw_data_schema = {
-            "database": schema["database"],
-            "schema": schema["staging_schema"],
-            "tablename": schema["staging_table_name"],
-            "columns": schema["raw_columns"],
-        }
-
-        # temp schema used to store a clone of final table
-        prepared_data_schema = copy.deepcopy(raw_data_schema)
-        prepared_data_schema["tablename"] = schema["tablename"] + "_clone"
-
-        LOG.info("Staging= %s", Util.pretty(json.dumps(raw_data_schema)))
-        LOG.info("Cloned = %s", Util.pretty(json.dumps(prepared_data_schema)))
-
-        _create_clone_of_database_table(
-            snowflake_connection, source_schema=schema, target_schema=prepared_data_schema
-        )
-        _ingest_data(file_list, snowflake_connection, raw_data_schema, schema, prepared_data_schema)
-        _deduplicate_data(snowflake_connection, raw_data_schema, schema, prepared_data_schema)
-
-        _move_s3_files_to_archive_folder(file_list, bucket=schema["bucket"])
-
+    _move_s3_files_to_archive_folder(file_list, bucket=schema["bucket"])
     LOG.info("All done :D")
 
 
-def connect_to_snowflake() -> SonderSnowflake:
+def connect_to_snowflake(database: str) -> SonderSnowflake:
     snowflake_default_config = get_snowflake_default_config()
     snowflake_connection = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         warehouse="data_etl",
-        database=dest_database,
+        database=database,
         account=snowflake_default_config.account,
         role=snowflake_default_config.role,
         schema=snowflake_default_config.schema,
@@ -111,11 +103,11 @@ def connect_to_snowflake() -> SonderSnowflake:
     return snowflake_connection
 
 
-def _read_schema(schema_file_path: Path) -> Dict[str, Any]:
+def _read_schema(schema_file_path: Path, database: str, s3_bucket: str) -> Dict[str, Any]:
     with open(schema_file_path) as f:
         contents = f.read()
     template = Template(contents)
-    schema_json_string = template.render(dest_database=dest_database, s3_bucket=s3_bucket)
+    schema_json_string = template.render(dest_database=database, s3_bucket=s3_bucket)
     schema = json.loads(schema_json_string)
     return schema
 
@@ -195,7 +187,7 @@ def _ingest_data(
                     storage_integration_name=STORAGE_INTEGRATION,
                     file_format=SNOWFLAKE_CSV_DATA_FILE_FORMAT,
                     compression="AUTO",
-                    date_format="'YYYY-MM-DD'",
+                    date_format="YYYY-MM-DD",
                     time_format="AUTO",
                     addl_file_format="",
                 )
