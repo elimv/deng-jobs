@@ -1,0 +1,183 @@
+import boto3
+import click.testing
+import pandas as pd
+import pytest
+import subprocess
+from moto import mock_s3
+from pytest_snowflake.mock_snowflake import MockSnowflake
+from typing import Dict
+
+import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
+from python.data_acquisition.airdna.airdna_end_to_end_test import (
+    AirDNAEndToEndTest,
+    SonderSnowflake,
+    s3_bucket,
+    table_suffix,
+)
+from python.data_acquisition.airdna.test_airdna_command import (
+    daily_calendar_config,
+    daily_property_config,
+    monthly_extended_config,
+    monthly_performance_config,
+)
+
+
+@pytest.fixture
+def create_mock_s3():
+    with mock_s3():
+        s3 = boto3.client("s3")
+        s3.create_bucket(Bucket=s3_bucket)
+        yield s3
+
+
+@pytest.fixture(autouse=True)
+def prepare_environment(monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "account")
+    monkeypatch.setenv("SNOWFLAKE_USER", "user")
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "password")
+
+
+@pytest.fixture
+def mock_execute_py_file(monkeypatch):
+    def mock_subprocess_run(arg):
+        return subprocess.CompletedProcess([], 0)
+
+    monkeypatch.setattr(subprocess, "run", mock_subprocess_run)
+
+
+@pytest.fixture
+def mock_run_raise_exception(monkeypatch):
+    def mock_run_raise_exception(arg):
+        print("i am mock execute_py_file")
+        raise ValueError("This is mock error")
+
+    monkeypatch.setattr(AirDNAEndToEndTest, "execute_py_file", mock_run_raise_exception)
+
+
+@pytest.fixture
+def mock_insert_to_latest_table(monkeypatch):
+    def mock_insert_to_do_nothing(
+        arg, df: pd.DataFrame, table_config: Dict, override_database: bool, if_exists: bool
+    ):
+        return 0
+
+    monkeypatch.setattr(SonderSnowflake, "insert_from_df", mock_insert_to_do_nothing)
+
+
+def _run_comparer_cli(job_name):
+    runner = click.testing.CliRunner()
+    result = runner.invoke(
+        test_airdna_command.test,
+        [job_name],
+    )
+    return result
+
+
+def _set_up_snowflake_mocking_on_validation_rules(
+    snowfake: MockSnowflake, configs, fail_flag=False
+):
+    for validate in configs["validations"]:
+        expected = validate["expected"]
+        if fail_flag:
+            expected = 9999999
+        snowfake.register_query_from_dataframe(
+            validate["sql"], dataframe=pd.DataFrame(data=[{"CNT": expected}])
+        )
+
+
+def _set_up_snowflake_mocking(snowfake: MockSnowflake, configs: Dict, market_type: str):
+    for key in configs["tables"]:
+        target_table = configs["tables"][key] + table_suffix
+        query = f"CREATE TABLE {target_table} LIKE {configs['tables'][key]}"
+        snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
+        drop_query = f"DROP TABLE IF EXISTS {target_table}"
+        snowfake.register_query_from_dataframe(drop_query, dataframe=pd.DataFrame())
+        snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
+        if key in ("main_table", "latest_table"):
+            drop_query_staging = f"DROP TABLE IF EXISTS {target_table}_staging"
+            snowfake.register_query_from_dataframe(drop_query_staging, dataframe=pd.DataFrame())
+
+    test_markets = ["detroit", "victoria"]
+    market_table = configs["tables"]["market_table"] + table_suffix
+    for market in test_markets:
+        insert_row = (
+            f"INSERT INTO {market_table} (FILE_TYPE, NAME) " f"SELECT '{market_type}', '{market}'"
+        )
+        snowfake.register_query_from_dataframe(insert_row, dataframe=pd.DataFrame())
+
+
+def test_invalid_job_name_failed():
+    result = _run_comparer_cli("abc")
+    assert "'abc' is not one of" in result.output
+    assert result.exit_code != 0
+
+
+def test_end_to_end_flow_daily_properties(
+    snowfake,
+    create_mock_s3,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, daily_property_config, "daily_properties")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_property_config)
+    result = _run_comparer_cli("daily_property_test")
+    assert result.exit_code == 0
+
+
+def test_end_to_end_flow_daily_calendars(
+    snowfake,
+    create_mock_s3,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, daily_calendar_config, "calendar_snapshots")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, daily_calendar_config)
+    result = _run_comparer_cli("daily_calendar_test")
+    assert result.exit_code == 0
+
+
+def test_end_to_end_flow_monthly_extended(
+    snowfake,
+    create_mock_s3,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_extended_config, "monthly_extended_properties")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_extended_config)
+    result = _run_comparer_cli("monthly_extended_test")
+    assert result.exit_code == 0
+
+
+def test_end_to_end_flow_monthly_performance(
+    snowfake,
+    create_mock_s3,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _set_up_snowflake_mocking_on_validation_rules(snowfake, monthly_performance_config)
+    result = _run_comparer_cli("monthly_performance_test")
+    assert result.exit_code == 0
+
+
+def test_end_to_end_flow_when_all_validation_failed(
+    snowfake,
+    create_mock_s3,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _set_up_snowflake_mocking_on_validation_rules(
+        snowfake, monthly_performance_config, fail_flag=True
+    )
+    result = _run_comparer_cli("monthly_performance_test")
+    assert result.exit_code == 4
+
+
+def test_end_to_end_flow_when_prepare_environment_raise_exception_failed(
+    snowfake,
+    create_mock_s3,
+    mock_run_raise_exception,
+):
+    _set_up_snowflake_mocking(snowfake, monthly_performance_config, "monthly_performance")
+    _run_comparer_cli("monthly_performance_test")

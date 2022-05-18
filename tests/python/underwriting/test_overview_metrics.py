@@ -60,11 +60,13 @@ def test_creating_overview_metrics_from_google_sheet_raises_error_if_duplicated_
     google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
         overview_metrics_data_with_duplicated_field
     )
-    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
 
     with pytest.raises(DataValidationError):
         OverviewMetrics.from_google_sheet(
-            deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
+            deal_id=deal_id,
+            url=sheet_url,
+            google_sheets_reader=google_sheets_reader,
+            last_updated_datetime=update_datetime,
         )
 
 
@@ -90,10 +92,12 @@ def test_creating_overview_metrics_from_google_sheet_allows_unrecognized_fields_
     google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
         overview_metrics_data
     )
-    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
 
     overview_metrics = OverviewMetrics.from_google_sheet(
-        deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
+        deal_id=deal_id,
+        url=sheet_url,
+        google_sheets_reader=google_sheets_reader,
+        last_updated_datetime=update_datetime,
     )
     assert isinstance(overview_metrics, OverviewMetrics)
 
@@ -113,10 +117,12 @@ def test_creating_overview_metrics_cleans_integer_according_to_configurations(
     google_sheets_reader.read_all_cells_from_spreadsheet_worksheet.return_value = (
         overview_metrics_data
     )
-    google_sheets_reader.get_last_updated_datetime.return_value = update_datetime
 
     overview_metrics = OverviewMetrics.from_google_sheet(
-        deal_id=deal_id, url=sheet_url, google_sheets_reader=google_sheets_reader
+        deal_id=deal_id,
+        url=sheet_url,
+        google_sheets_reader=google_sheets_reader,
+        last_updated_datetime=update_datetime,
     )
     extracted_values = overview_metrics.to_dataframe().to_dict()
     review_score_series_values = extracted_values["reviewer1_final_brand_review_score"]

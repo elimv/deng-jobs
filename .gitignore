@@ -32,6 +32,7 @@ credentials.json
 jobs_rendered
 *.csv
 # CSV files used as resources for tests should _not_ be ignored
+!/**/airdna/data/**/*.csv
 !tests/**/resources/**/*.csv
 !tests/**/resources/**/*.json.gz
 .vscode/settings.json

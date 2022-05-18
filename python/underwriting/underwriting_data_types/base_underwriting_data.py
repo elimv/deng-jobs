@@ -33,7 +33,11 @@ class BaseUnderwritingData(abc.ABC):
 
     @classmethod
     def from_google_sheet(
-        cls: Type[T], deal_id: int, url: str, google_sheets_reader: GoogleSheets
+        cls: Type[T],
+        deal_id: int,
+        url: str,
+        last_updated_datetime: datetime,
+        google_sheets_reader: GoogleSheets,
     ) -> T:
         try:
             cells = google_sheets_reader.read_all_cells_from_spreadsheet_worksheet(
@@ -45,10 +49,9 @@ class BaseUnderwritingData(abc.ABC):
             ) from exc
         except CouldNotAccessSheetError:
             raise
-        last_updated_datetime_utc = google_sheets_reader.get_last_updated_datetime(url)
 
         underwriting_data = cls(
-            deal_id=deal_id, spreadsheet_url=url, last_updated_datetime=last_updated_datetime_utc
+            deal_id=deal_id, spreadsheet_url=url, last_updated_datetime=last_updated_datetime
         )
         underwriting_data.load_data_from_cells(cells)
         return underwriting_data

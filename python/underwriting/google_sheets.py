@@ -1,7 +1,6 @@
 import dataclasses
 
 import datetime
-import dateutil.parser
 import googleapiclient.errors
 import json
 import os
@@ -10,7 +9,6 @@ import pygsheets
 import re
 from dengbase.logger import logger
 from google.oauth2 import service_account
-from googleapiclient.discovery import build
 from typing import Dict, List, NamedTuple, Optional, Union
 from urllib.parse import urlparse
 
@@ -98,14 +96,6 @@ class GoogleSheets:
         self._credentials = self._create_credentials(
             service_account_env_var=service_account_env_var_name
         )
-        self.drive = build("drive", "v3", credentials=self._credentials, cache_discovery=False)
-
-    def get_last_updated_datetime(self, spreadsheet_url: str):
-        sheet_id = get_spreadsheet_id_from_url(spreadsheet_url)
-        last_updated_datetime = self.get_updated_datetime(sheet_id)
-        last_updated_datetime.astimezone(datetime.timezone.utc)
-        last_updated_datetime_utc = last_updated_datetime.replace(tzinfo=None)
-        return last_updated_datetime_utc
 
     def read_all_cells_from_spreadsheet_worksheet(
         self, spreadsheet_url: str, worksheet_tab_name: str
@@ -148,14 +138,6 @@ class GoogleSheets:
             service_account_info, scopes=REQUIRED_SCOPES
         )
         return credentials
-
-    def get_updated_datetime(self, file_id: str) -> datetime.datetime:
-        api_request = self.drive.files().get(
-            fileId=file_id, supportsAllDrives=True, fields="modifiedTime"
-        )
-        response = api_request.execute()
-        last_updated_datetime = dateutil.parser.parse(response["modifiedTime"])
-        return last_updated_datetime
 
     def _read_all_cells(self, worksheet: pygsheets.Worksheet) -> List[List[Cell]]:
         pygsheets_cells = worksheet.get_all_values(returnas="cell")
