@@ -96,10 +96,10 @@ for t in tasks:
         asana_comment = ""
         task_approved = False
         for story in stories:
-            if story["resource_subtype"] == "comment_added" and story["type"] == "comment":
+            if story["resource_subtype"] == "comment_added":
                 if (
                     story["created_by"]["name"].lower() in DATA_ENG_USER_FULLNAMES
-                    and story["text"].lower().strip() == "approved"
+                    and story.get("text", "").lower().strip() == "approved"
                 ):
                     # FIXME: This could be exploited as users can change their name to whatever
                     #        they want and comment Approved
