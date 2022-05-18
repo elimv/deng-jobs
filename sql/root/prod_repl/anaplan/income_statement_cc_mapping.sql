@@ -20,7 +20,7 @@ AND upper(line_item) IN ('L1','L2','L3'))
 	FROM source_table
 		pivot
 			( MAX(level_value)
-		FOR group_level IN ('L1','L2','L3'))
+		FOR upper(group_level) IN ('L1','L2','L3'))
 		AS pvt
 			(Cost_Center, Organization, Department, Team)
 )
