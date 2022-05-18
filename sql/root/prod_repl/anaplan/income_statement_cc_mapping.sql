@@ -10,7 +10,7 @@ with source_table as (
 SELECT
 	 line_item as group_level
 	,l_4_cost_center as cc
-	,VALUE level_value
+	,value as level_value
 FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_cost_center_hierarchy')}}
 WHERE "_FIVETRAN_DELETED" = FALSE 
 AND line_item IN ('L1','L2','L3','L4'))
