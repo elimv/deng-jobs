@@ -15,22 +15,27 @@ Below are the important parts of project you need to know to get familiar with t
    - This folder contains DBT project. DBT project contains multiple sql files.
 
 ## Getting Set Up
-The `dengbase` and `pytest-snowflake` packages are installed from Sonder's internal Artifactory PyPI 
+The `ally-cli`, `dengbase` and `pytest-snowflake` packages are installed from Sonder's internal Artifactory PyPI 
 repository. You will need to set two environment variables for this to work:
 ```bash
 POETRY_HTTP_BASIC_SONDER_USERNAME=<username>
 POETRY_HTTP_BASIC_SONDER_PASSWORD=<password>
 ```
-The values for these variables are stored in LastPass. Look for "Artifactory PyPI Repository"
-in the "Data Engineering" folder. 
-
-You can find instructions to access to LastPass here:
-https://sonder.help/en/Engineering/DEng/GettingStarted/Accounts
-
-Alternatively the credentials can be found in AWS Secrets Manager.
-* Account: sonder-prod-data (078794231609)
-* Secret name: `Artifactory/PyPI/credentials`
-
+poetry `username` and `password` are `ARTIFACTORY` credentials.
+### Getting ARTIFACTORY Credentials
+1. Install sonder-cli or upgrade sonder-cli to the latest version
+Following instructions from https://sonder.help/en/Engineering/infrastructure/docs/howto/sonder-cli/install
+2. Run `sonder login` to acquire `artifcatory` credentials
+If it is your first time to run `sonder login`, the command will prompt you to set password to sonder-cli keychain file
+store the password in your okta you will need to enter password every time to use the cli)
+3. Run `eval $(sonder config)` to set all relevant environment variables in your current shell
+4. You can verify if artifactory credentials have set by running `env | grep ARTIFACTORY_`
+5. Finally, you can set POETRY credentials by running:
+```bash
+export POETRY_HTTP_BASIC_SONDER_USERNAME=$ARTIFACTORY_EMAIL
+export POETRY_HTTP_BASIC_SONDER_PASSWORD=$ARTIFACTORY_API_KEY
+```
+Note This will need to be done every time you open a new shell
 
 Install dependencies:
 ```bash
