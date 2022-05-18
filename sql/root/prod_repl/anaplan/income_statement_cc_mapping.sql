@@ -9,25 +9,24 @@
 with source_table as (
 SELECT
 	 line_item as group_level
-	,l_4_cost_center as cc
+	,l_4_cost_center as cost_center
 	,value as level_value
 FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_cost_center_hierarchy')}}
 WHERE "_FIVETRAN_DELETED" = FALSE 
-AND line_item IN ('L1','L2','L3','L4'))
+AND line_item IN ('L1','L2','L3'))
 
 , pivot_data as (
 	SELECT *
 	FROM source_table
 		pivot
 			( MAX(level_value)
-		FOR group_level IN ('L1','L2','L3','L4'))
+		FOR group_level IN ('L1','L2','L3'))
 		AS pvt
-			(CC, Organization, Department, Team, Cost_Center)
+			(Cost_Center, Organization, Department, Team)
 )
 
 SELECT
-	 cc
-	,organization
+	 organization
 	,department
 	,team
 	,cost_center
