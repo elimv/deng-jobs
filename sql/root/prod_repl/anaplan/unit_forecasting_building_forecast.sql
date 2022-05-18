@@ -35,6 +35,7 @@ uf.forecast_versions
 , uf.version_type
 , uf.version_date
 , uf.combined_building
+, uf.deal_id
 , uf.city
 , uf.hotel_mf
 , uf.month
@@ -76,6 +77,7 @@ GROUP BY uf.forecast_versions
   , uf.version_type
   , uf.version_date
   , uf.combined_building
+  , uf.deal_id
   , uf.city
   , uf.hotel_mf
   , uf.month
