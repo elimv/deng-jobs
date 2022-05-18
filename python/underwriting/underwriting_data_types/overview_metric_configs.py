@@ -1,5 +1,5 @@
 import pydantic
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 
 class FieldType(pydantic.BaseModel):
@@ -12,6 +12,7 @@ class Field(pydantic.BaseModel):
     type: str
     database_column_name: Optional[str]
     null_values: List[str] = []
+    configurations: Dict[str, Any] = {}
 
 
 class OverviewMetricConfigurations(pydantic.BaseModel):
@@ -38,6 +39,10 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
     def get_field_type(self, field_name: str) -> FieldType:
         field = self._get_field_by_name(field_name)
         return self._get_field_type_by_name(field.type)
+
+    def get_field_configurations(self, field_name: str) -> Dict[str, Any]:
+        field = self._get_field_by_name(field_name)
+        return field.configurations
 
     def _get_field_by_name(self, field_name: str) -> Field:
         fields = self._get_fields()

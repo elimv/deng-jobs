@@ -1,0 +1,64 @@
+{
+  "mapping": {
+    "sequence_id": {
+      "column_name": "sequence_id",
+      "type": "number"
+    },
+    "uuid": {
+      "column_name": "request_id",
+      "type": "string"
+    },
+    "interaction_id": {
+      "column_name": "interaction_id",
+      "type": "string"
+    },
+    "score": {
+      "column_name": "overall_review_score",
+      "type": "string"
+    },
+    "completed_at": {
+      "column_name": "completed_at",
+      "type": "string"
+    },
+    "autofailed": {
+      "column_name": "autofailed",
+      "type": "boolean"
+    },
+    "scorecard:name": {
+      "column_name": "scorecard_name",
+      "type": "string"
+    },
+    "employee:email": {
+      "column_name": "employee_email",
+      "type": "string"
+    },
+    "reviewer:email": {
+      "column_name": "reviewer_email",
+      "type": "string"
+    },
+    "dif_questions_list->section": {
+      "column_name": "section_name",
+      "type": "string"
+    },
+    "dif_questions_list->question_text": {
+      "column_name": "question_text",
+      "type": "string"
+    },
+    "dif_questions_list->comment": {
+      "column_name": "comments",
+      "type": "string"
+    },
+    "dif_questions_list->dif_selected_options_list->option_text": {
+      "column_name": "answer_text",
+      "type": "string"
+    },
+    "dif_questions_list->dif_selected_options_list->score": {
+      "column_name": "score",
+      "type": "float"
+    },
+    "dif_questions_list->dif_selected_options_list->selected_option_key": {
+      "column_name": "selected_option_key",
+      "type": "string"
+    }
+  }
+}

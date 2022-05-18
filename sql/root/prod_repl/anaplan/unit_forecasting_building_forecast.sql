@@ -14,7 +14,7 @@ WITH building_status_calculation AS (
     , COUNT(*) OVER
     (PARTITION BY combined_building, forecast_versions ) AS total_number_of_units_in_building
     , CASE WHEN number_of_units_by_status_in_building = total_number_of_units_in_building THEN unit_status
-           WHEN number_of_units_by_status_in_building < total_number_of_units_in_building THEN 'Live'                  
+           WHEN number_of_units_by_status_in_building < total_number_of_units_in_building THEN 'Live'
     END AS complete_building_status
   FROM
     {{ ref('unit_forecasting_unit_forecast') }}
@@ -32,11 +32,15 @@ SELECT
 
 SELECT
 uf.forecast_versions
+, uf.version_type
+, uf.version_date
 , uf.combined_building
+, uf.deal_id
 , uf.city
 , uf.hotel_mf
 , uf.month
 , bs.building_status
+, uf.actual_projection
 , SUM(uf.bookable_nights) AS bookable_nights
 , SUM(uf.occupied_nights) AS occupied_nights
 , SUM(uf.checkouts) AS checkouts
@@ -65,11 +69,17 @@ uf.forecast_versions
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
+, SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
+, SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
+  , uf.version_type
+  , uf.version_date
   , uf.combined_building
+  , uf.deal_id
   , uf.city
   , uf.hotel_mf
   , uf.month
   , bs.building_status
+  , uf.actual_projection

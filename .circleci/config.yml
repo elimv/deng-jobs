@@ -17,8 +17,8 @@ jobs:
           name: Install Dependencies
           working_directory: ~/project/deng-jobs
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER}
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
+            export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
+            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
 
             poetry config virtualenvs.create false
             poetry config experimental.new-installer false
@@ -148,7 +148,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
           repo: staging/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:
@@ -167,7 +167,7 @@ workflows:
           dockerfile: Dockerfile
           path: .
           region: AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${NEXUS_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${NEXUS_PYTHON_PASSWORD}
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
           repo: production/deng-jobs
           tag: ${CIRCLE_SHA1}
           requires:

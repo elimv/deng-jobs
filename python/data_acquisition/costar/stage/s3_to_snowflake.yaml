@@ -5,6 +5,28 @@ target:
 type: ingestion
 skip: false
 data_items:
+  forecast:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/forecast/
+      archive: costar/archive/forecast/
+      suffix: xlsx
+    target:
+#      #TODO: currently dif appends the environment (_dev, _stage) as a suffix to the database name
+#      #we should deprecate that behavior and instead make the db explicit here, in line with the
+#      #rest of the configuration
+      schema: dwh.costar
+      format: excel
+      starting_column: 1
+      starting_row: 6
+      sheet_name: Forecast Report
+      table_name: costar_sonder_forecast
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
   building:
     source:
       bucket: sonder-datalake-staging
@@ -16,6 +38,7 @@ data_items:
       format: csv
       table_name: costar_sonder_building
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -28,10 +51,10 @@ data_items:
       suffix: csv
     target:
       schema: dwh.costar
-      schema_file: schema/expense.json
       format: csv
       table_name: costar_sonder_expense
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -47,6 +70,7 @@ data_items:
       format: csv
       table_name: costar_sonder_lease
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -63,6 +87,7 @@ data_items:
       format: csv
       table_name: costar_sonder_option_charges
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
@@ -78,6 +103,7 @@ data_items:
       format: csv
       table_name: costar_sonder_option_detail
       format_options:
+        TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''

@@ -51,9 +51,12 @@ WITH get_month_dates AS (
     , u.building_ref
     , u.availability_start_date
     , u.approx_dead_date
+    , COALESCE(ul.lease_commencement_date,u.availability_start_date ) AS lease_commencement_date
+    , u.bookable_at AS live_date
     , COUNT(DISTINCT u.id) AS contracted_units
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
+  LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
    ((
       d.month_end_date BETWEEN sign_date AND (
@@ -72,6 +75,8 @@ WITH get_month_dates AS (
            , u.building_ref
            , u.availability_start_date
            , u.approx_dead_date
+           , ul.lease_commencement_date
+           , u.bookable_at
 )
 
 -- This CTE is to find all the units with internal_ref same as building_ref and have booking
@@ -95,9 +100,12 @@ WITH get_month_dates AS (
     , u.building_ref
     , u.availability_start_date
     , u.approx_dead_date
+    , COALESCE(ul.lease_commencement_date,u.availability_start_date ) AS lease_commencement_date
+    , u.bookable_at AS live_date
     , COUNT(DISTINCT u.id) AS live_units
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
+  LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
     ((CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date) <= d.month_end_date
 AND u.availability_start_date <= d.month_end_date)
@@ -112,19 +120,24 @@ AND u.availability_start_date <= d.month_end_date)
            , u.building_ref
            , u.availability_start_date
            , u.approx_dead_date
+           , ul.lease_commencement_date
+           , u.bookable_at
 )
-
-SELECT DISTINCT TO_DATE(COALESCE(cu.month_start_date, lu.month_start_date)) AS month_start_date
+, live_contracted_units_information as
+(
+SELECT COALESCE(cu.month_start_date, lu.month_start_date) AS month_start_date
   , COALESCE(cu.month_end_date, lu.month_end_date) AS month_end_date
   , COALESCE(cu.as_at_date, lu.as_at_date) AS as_at_date
   , COALESCE(cu.city, lu.city) AS city
   , COALESCE(cu.product, lu.product) AS product
   , COALESCE(cu.deal_id, lu.deal_id) AS deal_id
   , COALESCE(cu.building_ref, lu.building_ref) AS building_ref
-  , COALESCE(cu.availability_start_date, lu.availability_start_date) AS AVAILABILITY_START_DATE
-  , COALESCE(cu.approx_dead_date, lu.approx_dead_date) AS APPROX_DEAD_DATE
-  , COALESCE(SUM(cu.contracted_units), 0) AS contracted_units
-  , COALESCE(SUM(lu.live_units), 0) AS live_units
+  , COALESCE(cu.availability_start_date, lu.availability_start_date) AS availability_start_date
+  , COALESCE(cu.approx_dead_date, lu.approx_dead_date) AS approx_dead_date
+  , COALESCE(cu.contracted_units, 0) AS contracted_units
+  , COALESCE(lu.live_units, 0) AS live_units
+  , COALESCE(cu.lease_commencement_date, lu.lease_commencement_date) AS lease_commencement_date
+  , TO_DATE(convert_timezone('America/Los_Angeles',COALESCE(cu.live_date, lu.live_date))) AS live_date
 
 FROM contracted_units_cte AS cu
 FULL OUTER JOIN live_units_cte AS lu
@@ -137,15 +150,39 @@ FULL OUTER JOIN live_units_cte AS lu
     AND cu.building_ref = lu.building_ref
     AND cu.availability_start_date = lu.availability_start_date
     AND cu.approx_dead_date = lu.approx_dead_date
+    AND cu.lease_commencement_date = lu.lease_commencement_date
+    AND cu.live_date = lu.live_date
+)
 
+select distinct month_start_date
+, month_end_date
+, as_at_date
+, city
+, product
+, deal_id
+, building_ref
+, max(availability_start_date) as availability_start_date
+, max(approx_dead_date) as approx_dead_date
+, max(lease_commencement_date) as lease_commencement_date
+, max(live_date) as live_date
+, sum(contracted_units) as contracted_units
+, sum(live_units) as live_units
+
+from live_contracted_units_information
 
 {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  WHERE COALESCE(cu.as_at_date, lu.as_at_date)  > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
+  WHERE as_at_date  > IFNULL((SELECT MAX(as_at_date) FROM {{ this }}),'2020-05-31')
 
 {% endif %}
 
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+GROUP BY month_start_date
+, month_end_date
+, as_at_date
+, city
+, product
+, deal_id
+, building_ref
 
 

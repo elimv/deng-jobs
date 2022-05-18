@@ -37,6 +37,9 @@ WITH source_table AS (
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
+      , 'Final Handover Date'
+      , 'Final Lease Term Date'
+      , 'Final Lease Term Date - LL Pmts'
     )
   AND COALESCE(um._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
@@ -73,6 +76,9 @@ WITH source_table AS (
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
+      , 'Final Handover Date'
+      , 'Final Lease Term Date'
+      , 'Final Lease Term Date - LL Pmts'
     )
   ) AS pvt (
     forecast_versions
@@ -102,6 +108,9 @@ WITH source_table AS (
     , final_live_date
     , final_drop_date
     , burn_days
+    , final_handover_date
+    , final_lease_term_date
+    , final_lease_term_date_ll_pmts
   )
   ORDER BY 1, 3
 )
@@ -133,6 +142,9 @@ SELECT forecast_versions
     , final_live_date::date AS final_live_date
     , final_drop_date::date AS final_drop_date
     , burn_days::int AS burn_days
+    , final_handover_date::date AS final_handover_date
+    , final_lease_term_date::date AS final_lease_term_date
+    , final_lease_term_date_ll_pmts::date AS final_lease_term_date_ll_pmts
 FROM pivot_dates AS pd
 WHERE pd.unit_id IS NOT NULL
   AND pd.unit_id NOT ilike '%dummy%'

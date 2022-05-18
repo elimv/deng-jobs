@@ -1,0 +1,28 @@
+source:
+  name: Webapi
+  connector: stella
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  response:
+    source:
+      url: https://api.stellaconnect.net/v2/data
+# Uncomment params for debugging
+#      params:
+#        after: [0]
+    target:
+        bucket: sonder-datalake-staging
+        prefix: stella/working/response
+        suffix: json
+  qa:
+    source:
+      url: https://api.stellaconnect.net/v2/qa
+# Uncomment params for debugging
+#      params:
+#        after: [0]
+    target:
+        bucket: sonder-datalake-staging
+        prefix: stella/working/qa
+        suffix: json

@@ -35,11 +35,13 @@ WITH source_table AS (
     , 'Burn Days'
     , 'Revenue'
     , 'GAAP Rent'
-    , 'FF&E Financing'                       
+    , 'FF&E Financing'
     , 'Landlord Payments'
     , 'Partnership Payments'
     , 'Credit Card Fees'
-    , 'Channel Fees')
+    , 'Channel Fees'
+    , 'Units in GAAP Rent'
+    , 'Units in Landlord Payments')
     AND forecast.period <> 'All'
     AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
@@ -79,6 +81,8 @@ WITH source_table AS (
         , 'Partnership Payments'
         , 'Credit Card Fees'
         , 'Channel Fees'
+        , 'Units in GAAP Rent'
+        , 'Units in Landlord Payments'
       )
   ) AS pvt (
     forecast_versions
@@ -112,6 +116,8 @@ WITH source_table AS (
     , partnership_payments
     , credit_card_fees
     , channel_fees
+    , units_in_gaap_rent
+    , units_in_landlord_payments
   )
   ORDER BY 1, 3
 )
@@ -149,12 +155,55 @@ WITH source_table AS (
   ) AS pvt_status (forecast_versions, combined_unit, unit_status)
 )
 
+
+, value_type AS (
+  SELECT DISTINCT forecast.combined_versions
+    , forecast.period
+    , forecast.value AS actual_projection
+  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  WHERE forecast.line_item IN ('Actual/Projection')
+  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
+
+)
+
+
+-- ## Code block commentary:
+-- Adding this piece of code to extract Deal_Id for NEW deals (Not Signed or Existing deals)
+-- Deal ID format for new deals is always 'DEAL#0000Units', since thats how its maintained in Anaplan
+-- Utilizing Regular-Expressions to extract Deal ID
+-- Case statement ensures that we don't extract numbers that don't follow above format, since they're not New deals
+
+, new_deal_id AS (
+  SELECT DISTINCT
+      forecast.line_item
+    , forecast.combined_unit
+    , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
+  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  WHERE forecast.line_item IN ('Combined Unit Code')
+  AND forecast.value ILIKE 'deal%'
+  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
+
+)
+
+-- ## Commented code block ends
+
+, uf_forecast_versions AS (
+  SELECT fc.versions
+        ,fc.Type
+        ,fc.Created_Date
+  FROM {{ref('uf_forecast_versions')}} as fc
+)
+
 SELECT m.forecast_versions
+  , ver.Type AS version_type
+  , ver.Created_Date AS version_date
   , m.combined_unit
   , b.combined_building
+  , id.deal_id
   , b.city
   , b.hotel_mf
   , s.unit_status
+  , ap.actual_projection
   , TO_DATE(m.period, 'YYYY-MM') AS month
   , m.bookable_nights::float AS bookable_nights
   , m.occupied_nights::float AS occupied_nights
@@ -184,8 +233,14 @@ SELECT m.forecast_versions
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
   , m.channel_fees::float AS channel_fees
+  , m.units_in_gaap_rent::float AS units_in_gaap_rent
+  , m.units_in_landlord_payments::float AS units_in_landlord_payments
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
+LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
-ORDER BY 1, 2, 3, 5
+LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
+  AND m.period = ap.period
+LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit
+ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf

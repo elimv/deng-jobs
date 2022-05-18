@@ -231,6 +231,8 @@ sources:
       - name: currency_exchange_rates
       - name: unit_group_attributes
       - name: phase_lifecycles
+      - name: unit_lifecycles
+
 
   - name: flatbook_public
     database: prod_repl
@@ -684,7 +686,8 @@ sources:
       schema: false
       identifier: false
     tables:
-      - name: rates  
+      - name: rates
+      - name: gds_booking_informations
 
   - name: backbone_public
     database: |
@@ -743,4 +746,8 @@ sources:
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals
       - name: sonder_finance_unit_forecasting_1_1_unit_forecasts_export
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master
-      - name: sonder_finance_income_statement_1_1_snowflake_export_unit_p_l
+      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information
+      - name: sonder_data_hub_income_statement_snowflake_export_unit_p_l
+      - name: sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l
+      - name: sonder_data_hub_income_statement_snowflake_export_combined_versions_information
+      - name: sonder_data_hub_income_statement_snowflake_export_cost_center_hierarchy

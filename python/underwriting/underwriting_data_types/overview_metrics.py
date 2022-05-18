@@ -1,12 +1,13 @@
 import datetime
 import pandas as pd
 import yaml
+from collections import Counter
 from functools import partial
 from pathlib import Path
 from typing import List, Optional, Union
 
 from python.underwriting import queries
-from python.underwriting.errors import DataCellCleaningError, InvalidValueError
+from python.underwriting.errors import DataCellCleaningError, DataValidationError, InvalidValueError
 from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.overview_metric_configs import (
@@ -89,6 +90,7 @@ class OverviewMetrics(BaseUnderwritingData):
 
     def _clean_data_cell(self, data_cell: Cell, field_name: str) -> None:
         field_type = self.configurations.get_field_type(field_name)
+        field_configurations = self.configurations.get_field_configurations(field_name)
         null_values = self.configurations.get_null_values_for_field(field_name)
 
         value: Optional[Union[str, bool, int, float, datetime.datetime]]
@@ -97,7 +99,7 @@ class OverviewMetrics(BaseUnderwritingData):
             value = None
         else:
             cleaner = get_cleaner_function_for_field_type(field_type.name)
-            value = cleaner(data_cell)
+            value = cleaner(data_cell, configurations=field_configurations)
         data_cell.update(value=value)
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
@@ -127,3 +129,14 @@ class OverviewMetrics(BaseUnderwritingData):
         columns_to_drop = column_names.difference(column_name_mapping.keys())
         export_columns_df = transposed_df.drop(columns=columns_to_drop)
         return export_columns_df
+
+    def _validate_cells(self, cells: List[List[Cell]]) -> None:
+        column_name_mapping = self.configurations.get_database_column_name_mapping()
+
+        counter = Counter(row[1].value for row in cells if row[1].value in column_name_mapping)
+        duplicated_fields = [field for (field, count) in counter.most_common() if count > 1]
+        if len(duplicated_fields) > 0:
+            raise DataValidationError(
+                f"Found {len(duplicated_fields)} fields with multiple entries in overview metrics: "
+                f"{duplicated_fields}"
+            )
