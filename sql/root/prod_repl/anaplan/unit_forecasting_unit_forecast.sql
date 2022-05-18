@@ -167,6 +167,26 @@ WITH source_table AS (
 )
 
 
+-- ## Code block commentary:
+-- Adding this piece of code to extract Deal_Id for NEW deals (Not Signed or Existing deals)
+-- Deal ID format for new deals is always 'DEAL#0000Units', since thats how its maintained in Anaplan
+-- Utilizing Regular-Expressions to extract Deal ID
+-- Case statement ensures that we don't extract numbers that don't follow above format, since they're not New deals
+
+, new_deal_id AS (
+  SELECT DISTINCT
+      forecast.line_item
+    , forecast.combined_unit
+    , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
+  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  WHERE forecast.line_item IN ('Combined Unit Code')
+  AND forecast.value ILIKE 'deal%'
+  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
+
+)
+
+-- ## Commented code block ends
+
 , uf_forecast_versions AS (
   SELECT fc.versions
         ,fc.Type
@@ -179,6 +199,7 @@ SELECT m.forecast_versions
   , ver.Created_Date AS version_date
   , m.combined_unit
   , b.combined_building
+  , id.deal_id
   , b.city
   , b.hotel_mf
   , s.unit_status
@@ -221,4 +242,5 @@ LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
 LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
   AND m.period = ap.period
+LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit
 ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf
