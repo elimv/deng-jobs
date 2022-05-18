@@ -22,3 +22,4 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
