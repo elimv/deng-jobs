@@ -8,7 +8,7 @@ dag:
     owner : Data Engineering
     page_on_failure: {{ env.page_on_failure }}
     pager_address: pagerduty-DataEngineering-Datadog
-    retries: 1
+    retries: 0
     email_on_failure: {{ env.email_on_failure }}
     email:
       - joe.zhou@sonder.com
@@ -22,3 +22,4 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
