@@ -27,6 +27,7 @@ DATA_ENG_USER_FULLNAMES = [
     "pratiksha sathe",
     "niti goel",
     "por heng",
+    "",
 ]
 
 # - Initialize asana and snowflake objects
@@ -95,49 +96,42 @@ for t in tasks:
         asana_comment = ""
         task_approved = False
         for story in stories:
-            if story["resource_subtype"] == "comment_added":
-                if (
-                    story["created_by"]["name"].lower() in DATA_ENG_USER_FULLNAMES
-                    and story.get("text", "").lower().strip() == "approved"
-                ):
-                    # FIXME: This could be exploited as users can change their name to whatever
-                    #        they want and comment Approved
-                    print_(json.dumps(story, indent=4))
-                    logger.info(
-                        "The request is approved by DEng users so creating snowflake account"
-                    )
-                    task_approved = True
-                    role = custom_field_to_value["default-role"] or DEFAULT_ROLE_VAL
-                    try:
-                        # Instead of creating users, grants users the appropriate roles.
-                        # success = snowflake_obj.create_snowflake_account(
-                        #     custom_field_to_value['firstname'],
-                        #     custom_field_to_value['lastname'],
-                        #     custom_field_to_value['sonder-gmail'],
-                        #     custom_field_to_value['default-role'])
-                        snowflake_obj.grant_snowflake_privileges(
-                            custom_field_to_value["sonder-gmail"].upper().strip(),
-                            custom_field_to_value["default-role"] or DEFAULT_ROLE_VAL,
-                            True,
-                        )
-                        asana_comment = (
-                            f"{role} has been granted to this user! "
-                            f"Please use Snowflake app in Okta to login!"
-                        )
-                        success = True
+            if (
+                story["resource_subtype"] == "comment_added"
+                and story["created_by"]["name"].lower() in DATA_ENG_USER_FULLNAMES
+                and story.get("text", "").lower().strip() == "approved"
+            ):
+                # FIXME: This could be exploited as users can change their name to whatever
+                #        they want and comment Approved
+                print_(json.dumps(story, indent=4))
+                logger.info("The request is approved by DEng users so creating snowflake account")
+                task_approved = True
+                role = custom_field_to_value["default-role"] or DEFAULT_ROLE_VAL
+                try:
 
-                    except Exception as exc:
-                        asana_comment = (
-                            f"Unable to grant role {role} to this user. "
-                            f"Kindly ensure mandatory field sonder-gmail address is "
-                            f"filled correctly and Snowflake app is added in Okta for this user"
-                        )
-                        logger.error(
-                            f"Unable to grant role {custom_field_to_value['default-role']} "
-                            f"for this user!: {str(exc)}"
-                        )
-                        success = False
-                        break
+                    snowflake_obj.grant_snowflake_privileges(
+                        custom_field_to_value["sonder-gmail"].upper().strip(),
+                        custom_field_to_value["default-role"] or DEFAULT_ROLE_VAL,
+                        True,
+                    )
+                    asana_comment = (
+                        f"{role} has been granted to this user! "
+                        f"Please use Snowflake app in Okta to login!"
+                    )
+                    success = True
+
+                except Exception as exc:
+                    asana_comment = (
+                        f"Unable to grant role {role} to this user. "
+                        f"Kindly ensure mandatory field sonder-gmail address is "
+                        f"filled correctly and Snowflake app is added in Okta for this user"
+                    )
+                    logger.error(
+                        f"Unable to grant role {custom_field_to_value['default-role']} "
+                        f"for this user!: {str(exc)}"
+                    )
+                    success = False
+                    break
         if success:
             logger.info("Completing the task")
             asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
