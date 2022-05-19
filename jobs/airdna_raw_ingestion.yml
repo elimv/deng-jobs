@@ -12,7 +12,7 @@ dag:
     email_on_failure: {{ env.email_on_failure }}
     email:
       - joe.zhou@sonder.com
-      - alexander.chen@sonder.com
+      - por.heng@sonder.com
       - patrick.lazarus@sonder.com
   tasks:
     - task_name: move_from_landing_to_staging_and_archive
@@ -29,8 +29,6 @@ dag:
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: run_file_check
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type=file_name --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
-    - task_name: run_missing_markets
-      command: '/bin/bash -c "python -m python.data_acquisition.airdna.precheck --check-type=missing_markets --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: null_value_count
       task_type: great_expectations_task
       connection_secret_key: prod/snowflake/dwh
@@ -199,7 +197,6 @@ dag:
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_extended_properties >> monthly_property_row_count_check
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_performance
     - move_from_landing_to_staging_and_archive >> run_file_check >> run_airdna_monthly_historic_booking
-    - run_missing_markets
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
