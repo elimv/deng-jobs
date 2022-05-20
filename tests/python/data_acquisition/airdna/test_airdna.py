@@ -78,8 +78,7 @@ def _upload_archive_file(my_mock_s3, tmp_dir, file_names, file_type):
     source_file.write_text("testing content")
     for file in file_names:
         result = re.search(date_match_pattern, file)
-        assert result is not None
-        date = result.group(1)
+        date = result["date"]
         object_name = f"{s3_archive_prefix}/{file_type}/{date}/{file}"
         my_mock_s3.upload_file(source_file.as_posix(), s3_bucket, object_name)
 
