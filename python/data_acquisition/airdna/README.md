@@ -20,11 +20,13 @@ to make sure data are generated and written correctly into snowflake.
 In your shell, run following command to setup environment variables.
 ```
 export SNOWFLAKE_USER=airflow-etl
-export SNOWFLAKE_PASSWORD=`snowflake-password`
-export DATABRICKS_TOKEN=`databrick token`
+export SNOWFLAKE_PASSWORD='snowflake-password'
+export DATABRICKS_TOKEN='databrick token'
+export AIRDNA_TEST_SNOWFLAKE_USER='youremailaddress'
 ```
 For databrick's token if you don't have it, please contact Joe or Por
-
+**NOTE: you need to request for your personal snowflake account to have access
+to role `airdna_test_environment_creator` and `airdna_test_runner`
 ### How to run test airdna cli
 ```
 AWS_PROFILE=sonder-master PYTHONPATH=. python python/data_acquisition/airdna/test_airdna_command.py job_name

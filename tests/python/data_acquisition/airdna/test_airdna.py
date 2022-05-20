@@ -44,6 +44,7 @@ def prepare_environment(monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "account")
     monkeypatch.setenv("SNOWFLAKE_USER", "user")
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", "password")
+    monkeypatch.setenv("AIRDNA_TEST_SNOWFLAKE_USER", "your_email")
 
 
 @pytest.fixture
