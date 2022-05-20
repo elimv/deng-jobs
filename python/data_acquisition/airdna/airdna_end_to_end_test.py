@@ -47,7 +47,7 @@ create_db_airdna_monitoring_schema_sql = f"""
     CREATE TRANSIENT SCHEMA {database_name}.airdna_monitoring
     DATA_RETENTION_TIME_IN_DAYS = 0
     MAX_DATA_EXTENSION_TIME_IN_DAYS = 0
-    omment = 'This schema is used to test airdna'
+    comment = 'This schema is used to test airdna'
 """
 grant_sql = f"""
     GRANT OWNERSHIP ON  DATABASE {database_name}
