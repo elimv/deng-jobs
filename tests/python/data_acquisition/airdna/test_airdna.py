@@ -3,6 +3,7 @@ import click.testing
 import pandas as pd
 import pytest
 import re
+import snowflake.connector.pandas_tools as pandas_tools
 import subprocess
 from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
@@ -11,11 +12,16 @@ from typing import Dict
 import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
 from python.data_acquisition.airdna.airdna_end_to_end_test import (
     AirDNAEndToEndTest,
-    SonderSnowflake,
+    create_db_airdna_monitoring_schema_sql,
+    create_db_airdna_schema_sql,
+    create_db_sql,
+    database_name,
     date_match_pattern,
+    drop_db_sql,
+    grant_sql,
     s3_archive_prefix,
     s3_bucket,
-    table_suffix,
+    source_database,
 )
 from python.data_acquisition.airdna.test_airdna_command import (
     daily_calendar_config,
@@ -59,12 +65,11 @@ def mock_run_raise_exception(monkeypatch):
 
 @pytest.fixture
 def mock_insert_to_latest_table(monkeypatch):
-    def mock_insert_to_do_nothing(
-        arg, df: pd.DataFrame, table_config: Dict, override_database: bool, if_exists: bool
-    ):
+    def mock_write_pandas(conn, df, table_name, database, schema, chunk_size):
+        print("i am a mock")
         return 0
 
-    monkeypatch.setattr(SonderSnowflake, "insert_from_df", mock_insert_to_do_nothing)
+    monkeypatch.setattr(pandas_tools, "write_pandas", mock_write_pandas)
 
 
 def _upload_archive_file(my_mock_s3, tmp_dir, file_names, file_type):
@@ -100,19 +105,21 @@ def _set_up_snowflake_mocking_on_validation_rules(
 
 
 def _set_up_snowflake_mocking(snowfake: MockSnowflake, configs: Dict, market_type: str):
+    snowfake.register_query_from_dataframe(create_db_sql, dataframe=pd.DataFrame())
+    snowfake.register_query_from_dataframe(create_db_airdna_schema_sql, dataframe=pd.DataFrame())
+    snowfake.register_query_from_dataframe(
+        create_db_airdna_monitoring_schema_sql, dataframe=pd.DataFrame()
+    )
+    snowfake.register_query_from_dataframe(grant_sql, dataframe=pd.DataFrame())
+    snowfake.register_query_from_dataframe(drop_db_sql, dataframe=pd.DataFrame())
     for key in configs["tables"]:
-        target_table = configs["tables"][key] + table_suffix
-        query = f"CREATE TABLE {target_table} LIKE {configs['tables'][key]}"
+        target_table = configs["tables"][key].format(**{"database_name": database_name})
+        source_table = configs["tables"][key].format(**{"database_name": source_database})
+        query = f"CREATE TABLE {target_table} LIKE {source_table}"
         snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
-        drop_query = f"DROP TABLE IF EXISTS {target_table}"
-        snowfake.register_query_from_dataframe(drop_query, dataframe=pd.DataFrame())
-        snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
-        if key in ("main_table", "latest_table"):
-            drop_query_staging = f"DROP TABLE IF EXISTS {target_table}_staging"
-            snowfake.register_query_from_dataframe(drop_query_staging, dataframe=pd.DataFrame())
 
     test_markets = ["detroit", "victoria"]
-    market_table = configs["tables"]["market_table"] + table_suffix
+    market_table = configs["tables"]["market_table"].format(**{"database_name": database_name})
     for market in test_markets:
         insert_row = (
             f"INSERT INTO {market_table} (FILE_TYPE, NAME) " f"SELECT '{market_type}', '{market}'"
