@@ -1,16 +1,17 @@
 import os
 import pandas as pd
 import re
-import snowflake.connector.pandas_tools as pandas_tools
 import subprocess
 import sys
 import uuid
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
+from snowflake.connector import pandas_tools
 from snowflake.connector.connection import EXTERNAL_BROWSER_AUTHENTICATOR
 from typing import Dict, List
 
+from python.data_acquisition.airdna import queries
 from python.data_acquisition.airdna.display import display_validation_results
 from python.data_acquisition.airdna.validator import (
     DataValidation,
@@ -19,47 +20,27 @@ from python.data_acquisition.airdna.validator import (
 )
 from python.iadb.utils import S3Location, push_file_to_s3
 
-source_database = "DWH"
-date_match_pattern = r"^.*_(?P<date>[0-9-]{10})\.csv$"
-test_database_name_prefix = "airdna_testing_"
-s3_bucket = "sonder-datalake-development"
-s3_prefix = "airdna/working"
-s3_archive_prefix = "airdna/archive/raw"
-database_name = test_database_name_prefix + str(uuid.uuid4()).replace("-", "")
-warehouse = "AIRDNA_TESTING"
-environment_creator_role = "airdna_test_environment_creator"
-airdna_runner_role = "airdna_test_runner"
+SOURCE_DATABASE = "DWH"
+DATE_MATCH_PATTERN = r"^.*_(?P<date>[0-9-]{10})\.csv$"
+TEST_DATABASE_PREFIX = "airdna_testing_"
+S3_BUCKET = "sonder-datalake-development"
+S3_PREFIX = "airdna/working"
+S3_ARCHIVE_PRIFIX = "airdna/archive/raw"
+WAREHOUSE = "AIRDNA_TESTING"
+ENVIRONMENT_CREATOR_ROLE = "airdna_test_environment_creator"
+AIRDNA_RUNNER_ROLE = "airdna_test_runner"
+
 logger = Util.get_logger(__name__)
 
-create_db_sql = f"""
-    CREATE TRANSIENT DATABASE {database_name}
-    DATA_RETENTION_TIME_IN_DAYS = 1
-    MAX_DATA_EXTENSION_TIME_IN_DAYS = 1
-    comment = 'This database is used to test airdna'
-"""
-create_db_airdna_schema_sql = f"""
-    CREATE TRANSIENT SCHEMA {database_name}.airdna
-    DATA_RETENTION_TIME_IN_DAYS = 0
-    MAX_DATA_EXTENSION_TIME_IN_DAYS = 0
-    comment = 'This schema is used to test airdna'
-"""
-create_db_airdna_monitoring_schema_sql = f"""
-    CREATE TRANSIENT SCHEMA {database_name}.airdna_monitoring
-    DATA_RETENTION_TIME_IN_DAYS = 0
-    MAX_DATA_EXTENSION_TIME_IN_DAYS = 0
-    comment = 'This schema is used to test airdna'
-"""
-grant_sql = f"""
-    GRANT OWNERSHIP ON  DATABASE {database_name}
-    TO ROLE {airdna_runner_role} REVOKE CURRENT GRANTS
-"""
 
-drop_db_sql = f"DROP DATABASE IF EXISTS {database_name}"
+def get_test_database_name() -> str:
+    return TEST_DATABASE_PREFIX + str(uuid.uuid4()).replace("-", "")
 
 
 class AirDNAEndToEndTest:
     def __init__(
         self,
+        database_name: str,
         file_type: str,
         market_type: str,
         config: Dict[str, Dict],
@@ -69,44 +50,45 @@ class AirDNAEndToEndTest:
         self.market_type = market_type
         self.config = config
         self.python_filename = python_filename
-        self.environment_snowflake = self._get_snowflake_connection(environment_creator_role)
-        self.sonder_snowflake = self._get_snowflake_connection(airdna_runner_role)
+        self.test_database_name = database_name
+        self.environment_snowflake = self._get_snowflake_connection(ENVIRONMENT_CREATOR_ROLE)
+        self.sonder_snowflake = self._get_snowflake_connection(AIRDNA_RUNNER_ROLE)
 
     def _get_snowflake_connection(self, role: str) -> SonderSnowflake:
         return SonderSnowflake(
             user=os.environ["AIRDNA_TEST_SNOWFLAKE_USER"],
             warehouse="AIRDNA_TESTING",
-            database=database_name,
+            database=self.test_database_name,
             schema="airdna",
             account="yq44389.us-east-1",
             role=role,
             authenticator=EXTERNAL_BROWSER_AUTHENTICATOR,
         )
 
-    def _get_archive_prefix(self, file_name: str):
+    def _get_archive_prefix(self, file_name: str) -> str:
         file_name = os.path.basename(file_name)
-        result = re.search(date_match_pattern, file_name)
+        result = re.search(DATE_MATCH_PATTERN, file_name)
         if not result:
             raise ValueError(f"Invalid test file '{file_name}'")
         date = result["date"]
-        return f"{s3_archive_prefix}/{self.file_type}/{date}/{file_name}"
+        return f"{S3_ARCHIVE_PRIFIX}/{self.file_type}/{date}/{file_name}"
 
-    def _get_working_prefix(self, file_name: str):
+    def _get_working_prefix(self, file_name: str) -> str:
         file_name = os.path.basename(file_name)
-        return f"{s3_prefix}/{self.file_type}/{file_name}"
+        return f"{S3_PREFIX}/{self.file_type}/{file_name}"
 
     def _remove_test_file_from_s3(self, file_name: str):
         s3 = S3Hook()
         archive_key = self._get_archive_prefix(file_name)
         working_key = self._get_working_prefix(file_name)
-        s3.delete_objects(bucket=s3_bucket, keys=archive_key)
-        s3.delete_objects(bucket=s3_bucket, keys=working_key)
+        s3.delete_objects(bucket=S3_BUCKET, keys=archive_key)
+        s3.delete_objects(bucket=S3_BUCKET, keys=working_key)
 
     def _upload_test_data_to_s3(self, file_name: str):
         _, tail = os.path.split(file_name)
         destination = S3Location(
-            bucket=s3_bucket,
-            key=f"{s3_prefix}/{self.file_type}/{tail}",
+            bucket=S3_BUCKET,
+            key=f"{S3_PREFIX}/{self.file_type}/{tail}",
         )
         logger.info(f"Upload file: {tail} to s3 at {destination.bucket}:{destination.key}")
         push_file_to_s3(file_name, destination)
@@ -121,14 +103,15 @@ class AirDNAEndToEndTest:
         ]
         return only_csv_file
 
-    def _get_table_full_name(self, table_name: str, is_target=True):
-        if is_target:
-            return table_name.format(**{"database_name": database_name})
-        return table_name.format(**{"database_name": source_database})
+    def _get_full_name_of_source_table(self, table_name: str) -> str:
+        return table_name.format(database_name=SOURCE_DATABASE)
+
+    def _get_full_name_of_target_table(self, table_name: str) -> str:
+        return table_name.format(database_name=self.test_database_name)
 
     def _generate_test_table(self, table_name: str):
-        target_table_name = self._get_table_full_name(table_name)
-        source_table_name = self._get_table_full_name(table_name, is_target=False)
+        target_table_name = self._get_full_name_of_target_table(table_name)
+        source_table_name = self._get_full_name_of_source_table(table_name)
         create_table_sql = f"CREATE TABLE {target_table_name} LIKE {source_table_name}"
         logger.info(f"Create test table: {target_table_name}")
         self.sonder_snowflake.execute(create_table_sql)
@@ -136,7 +119,7 @@ class AirDNAEndToEndTest:
     def _generate_latest_data(self, latest_data: str):
         logger.info("Populate data to latest table")
         latest_table = self.config["tables"]["latest_table"]
-        latest_table = self._get_table_full_name(latest_table)
+        latest_table = self._get_full_name_of_target_table(latest_table)
         table = latest_table.split(".")
         df = pd.read_csv(latest_data)
         df.columns = df.columns.str.upper()
@@ -146,16 +129,16 @@ class AirDNAEndToEndTest:
         pandas_tools.write_pandas(
             conn,
             df,
-            table_name=table[2].upper(),
             database=table[0].upper(),
             schema=table[1].upper(),
+            table_name=table[2].upper(),
             chunk_size=200,
         )
 
     def _generate_test_markets(self):
         logger.info("Create mock markets")
         target_table = self.config["tables"]["market_table"]
-        target_table = self._get_table_full_name(target_table)
+        target_table = self._get_full_name_of_target_table(target_table)
         test_markets = ["detroit", "victoria"]  # smallest dataset
         for market in test_markets:
             insert_row = (
@@ -165,13 +148,17 @@ class AirDNAEndToEndTest:
             self.sonder_snowflake.execute(insert_row)
 
     def _generate_test_database_and_schema(self):
-        logger.info(f"creating database: {database_name}")
-        self.environment_snowflake.execute(create_db_sql)
-        logger.info(f"Grant database {database_name} ownership to {airdna_runner_role} role")
-        self.environment_snowflake.execute(grant_sql)
+        logger.info(f"creating database: {self.test_database_name}")
+        params = {"database_name": self.test_database_name}
+        self.environment_snowflake.execute(queries.create_db_sql, params)
+        logger.info(
+            f"Grant database {self.test_database_name} ownership to {AIRDNA_RUNNER_ROLE} role"
+        )
+        role_params = {"role_name": AIRDNA_RUNNER_ROLE, **params}
+        self.environment_snowflake.execute(queries.grant_sql, role_params)
         logger.info("creating schema: AIRDNA and AIRDNA_MONITORING")
-        self.sonder_snowflake.execute(create_db_airdna_schema_sql)
-        self.sonder_snowflake.execute(create_db_airdna_monitoring_schema_sql)
+        self.sonder_snowflake.execute(queries.create_airdna_schema_sql)
+        self.sonder_snowflake.execute(queries.create_airdna_monitoring_schema_sql)
 
     def create_test_db_environment(self):
         self._generate_test_database_and_schema()
@@ -194,8 +181,10 @@ class AirDNAEndToEndTest:
             self._remove_test_file_from_s3(csv_file)
 
     def drop_database(self):
-        logger.info(f"Drop database: {database_name}")
-        self.sonder_snowflake.execute(drop_db_sql)
+        logger.info(f"Drop database: {self.test_database_name}")
+        self.sonder_snowflake.execute(
+            queries.drop_db_sql, {"database_name": self.test_database_name}
+        )
 
     def prepare_test_environment(self):
         logger.info("Begin creating test environment")
@@ -213,7 +202,7 @@ class AirDNAEndToEndTest:
         validate_s3_results = []
         for file_name in csv_files:
             key = self._get_archive_prefix(file_name)
-            if not s3.check_for_key(key, bucket_name=s3_bucket):
+            if not s3.check_for_key(key, bucket_name=S3_BUCKET):
                 validate_s3_results.append(
                     ValidationResult(
                         outcome=ValidationOutcome.ERROR,
@@ -242,10 +231,10 @@ class AirDNAEndToEndTest:
                 "python",
                 "python/data_acquisition/airdna/raw_data_ingestion.py",
                 f"--script-to-run={self.python_filename}",
-                f"--bucket={s3_bucket}",
-                f"--database={database_name}",
-                f"--role={airdna_runner_role}",
-                f"--warehouse={warehouse}",
+                f"--bucket={S3_BUCKET}",
+                f"--database={self.test_database_name}",
+                f"--role={AIRDNA_RUNNER_ROLE}",
+                f"--warehouse={WAREHOUSE}",
             ]
         )
         completed_process.check_returncode()

@@ -1,6 +1,11 @@
 import click
 
-from python.data_acquisition.airdna.airdna_end_to_end_test import AirDNAEndToEndTest, database_name
+from python.data_acquisition.airdna.airdna_end_to_end_test import (
+    AirDNAEndToEndTest,
+    get_test_database_name,
+)
+
+database_name = get_test_database_name()
 
 daily_property_config = {
     "tables": {
@@ -150,6 +155,7 @@ monthly_performance_config = {
 
 def daily_property_test():
     daily = AirDNAEndToEndTest(
+        database_name=database_name,
         file_type="daily_properties_new",
         market_type="daily_properties",
         config=daily_property_config,
@@ -159,8 +165,8 @@ def daily_property_test():
 
 
 def daily_calendar_test():
-
     calendar = AirDNAEndToEndTest(
+        database_name=database_name,
         file_type="daily_calendars_new",
         market_type="calendar_snapshots",
         config=daily_calendar_config,
@@ -171,6 +177,7 @@ def daily_calendar_test():
 
 def monthly_extended_test():
     monthly_extended = AirDNAEndToEndTest(
+        database_name=database_name,
         file_type="monthly_extended_properties",
         market_type="monthly_extended_properties",
         config=monthly_extended_config,
@@ -180,8 +187,8 @@ def monthly_extended_test():
 
 
 def monthly_performance_test():
-
     monthly_performance = AirDNAEndToEndTest(
+        database_name=database_name,
         file_type="monthly_performance",
         market_type="monthly_performance",
         config=monthly_performance_config,

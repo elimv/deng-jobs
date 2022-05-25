@@ -4,11 +4,11 @@ from dengbase.databricks_hook import DatabricksHook
 
 import python.data_acquisition.airdna.raw_data_ingestion as data_ingestion
 from python.data_acquisition.airdna.airdna_end_to_end_test import (
-    airdna_runner_role,
-    database_name,
-    s3_bucket,
-    warehouse,
+    AIRDNA_RUNNER_ROLE,
+    S3_BUCKET,
+    WAREHOUSE,
 )
+from python.data_acquisition.airdna.test_airdna_command import database_name
 
 
 @pytest.fixture(autouse=True)
@@ -37,19 +37,19 @@ def mock_submit_run_on_cluster_like(monkeypatch):
 
 def test_run_job_success(mock_submit_run_on_cluster_like):
     filename = "daily_calendars_import.py"
-    data_ingestion.run_job(filename, s3_bucket, database_name, airdna_runner_role, warehouse)
+    data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_run_job_missing_environment_variable_failed(delete_airdna_snowflake_user_environment):
     filename = "daily_calendars_import.py"
     with pytest.raises(ValueError):
-        data_ingestion.run_job(filename, s3_bucket, database_name, airdna_runner_role, warehouse)
+        data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_run_job_fail(mock_submit_run_on_cluster_like):
     filename = "not_exist_file.py"
     with pytest.raises(FileNotFoundError):
-        data_ingestion.run_job(filename, s3_bucket, database_name, airdna_runner_role, warehouse)
+        data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_command_success(mock_submit_run_on_cluster_like):
@@ -59,7 +59,7 @@ def test_command_success(mock_submit_run_on_cluster_like):
         data_ingestion.main,
         [
             f"--script-to-run={filename}",
-            f"--bucket={s3_bucket}",
+            f"--bucket={S3_BUCKET}",
             f"--database={database_name}",
         ],
     )

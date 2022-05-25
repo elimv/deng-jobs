@@ -10,22 +10,19 @@ from pytest_snowflake.mock_snowflake import MockSnowflake
 from typing import Dict
 
 import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
+from python.data_acquisition.airdna import queries
 from python.data_acquisition.airdna.airdna_end_to_end_test import (
+    AIRDNA_RUNNER_ROLE,
+    DATE_MATCH_PATTERN,
+    S3_ARCHIVE_PRIFIX,
+    S3_BUCKET,
+    SOURCE_DATABASE,
     AirDNAEndToEndTest,
-    create_db_airdna_monitoring_schema_sql,
-    create_db_airdna_schema_sql,
-    create_db_sql,
-    database_name,
-    date_match_pattern,
-    drop_db_sql,
-    grant_sql,
-    s3_archive_prefix,
-    s3_bucket,
-    source_database,
 )
 from python.data_acquisition.airdna.test_airdna_command import (
     daily_calendar_config,
     daily_property_config,
+    database_name,
     monthly_extended_config,
     monthly_performance_config,
 )
@@ -35,7 +32,7 @@ from python.data_acquisition.airdna.test_airdna_command import (
 def create_mock_s3():
     with mock_s3():
         s3 = boto3.client("s3")
-        s3.create_bucket(Bucket=s3_bucket)
+        s3.create_bucket(Bucket=S3_BUCKET)
         yield s3
 
 
@@ -77,10 +74,10 @@ def _upload_archive_file(my_mock_s3, tmp_dir, file_names, file_type):
     source_file = tmp_dir / "source.txt"
     source_file.write_text("testing content")
     for file in file_names:
-        result = re.search(date_match_pattern, file)
+        result = re.search(DATE_MATCH_PATTERN, file)
         date = result["date"]
-        object_name = f"{s3_archive_prefix}/{file_type}/{date}/{file}"
-        my_mock_s3.upload_file(source_file.as_posix(), s3_bucket, object_name)
+        object_name = f"{S3_ARCHIVE_PRIFIX}/{file_type}/{date}/{file}"
+        my_mock_s3.upload_file(source_file.as_posix(), S3_BUCKET, object_name)
 
 
 def _run_comparer_cli(job_name):
@@ -105,21 +102,31 @@ def _set_up_snowflake_mocking_on_validation_rules(
 
 
 def _set_up_snowflake_mocking(snowfake: MockSnowflake, configs: Dict, market_type: str):
-    snowfake.register_query_from_dataframe(create_db_sql, dataframe=pd.DataFrame())
-    snowfake.register_query_from_dataframe(create_db_airdna_schema_sql, dataframe=pd.DataFrame())
+    params = {"database_name": database_name}
     snowfake.register_query_from_dataframe(
-        create_db_airdna_monitoring_schema_sql, dataframe=pd.DataFrame()
+        queries.create_db_sql, params=params, dataframe=pd.DataFrame()
     )
-    snowfake.register_query_from_dataframe(grant_sql, dataframe=pd.DataFrame())
-    snowfake.register_query_from_dataframe(drop_db_sql, dataframe=pd.DataFrame())
+    snowfake.register_query_from_dataframe(
+        queries.create_airdna_schema_sql, dataframe=pd.DataFrame()
+    )
+    snowfake.register_query_from_dataframe(
+        queries.create_airdna_monitoring_schema_sql, dataframe=pd.DataFrame()
+    )
+    role_params = {"role_name": AIRDNA_RUNNER_ROLE, **params}
+    snowfake.register_query_from_dataframe(
+        queries.grant_sql, params=role_params, dataframe=pd.DataFrame()
+    )
+    snowfake.register_query_from_dataframe(
+        queries.drop_db_sql, params=params, dataframe=pd.DataFrame()
+    )
     for key in configs["tables"]:
-        target_table = configs["tables"][key].format(**{"database_name": database_name})
-        source_table = configs["tables"][key].format(**{"database_name": source_database})
+        target_table = configs["tables"][key].format(database_name=database_name)
+        source_table = configs["tables"][key].format(database_name=SOURCE_DATABASE)
         query = f"CREATE TABLE {target_table} LIKE {source_table}"
         snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
 
     test_markets = ["detroit", "victoria"]
-    market_table = configs["tables"]["market_table"].format(**{"database_name": database_name})
+    market_table = configs["tables"]["market_table"].format(database_name=database_name)
     for market in test_markets:
         insert_row = (
             f"INSERT INTO {market_table} (FILE_TYPE, NAME) " f"SELECT '{market_type}', '{market}'"
