@@ -1,5 +1,5 @@
 {% macro on_run_end_grant_privileges(target_schema) %}
-    {% if target_schema.lower() == 'anaplan' %}
+    {% if  'anaplan' in target_schema.lower() %}
          grant usage on schema {{ target_schema }} to role readonly_privileged;
          grant select on all tables in schema {{ target_schema }} to role readonly_privileged;
          grant select on all views in schema {{ target_schema }} to role readonly_privileged;
