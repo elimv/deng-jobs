@@ -73,7 +73,7 @@ def _upload_archive_file(my_mock_s3, tmp_dir, file_names, file_type):
         my_mock_s3.upload_file(source_file.as_posix(), S3_BUCKET, object_name)
 
 
-def _run_comparer_cli(job_name: str):
+def _run_test_cli(job_name: str):
     runner = click.testing.CliRunner()
     result = runner.invoke(
         test_airdna_command.test,
@@ -130,7 +130,7 @@ def _set_up_snowflake_mocking(
 
 
 def test_invalid_job_name_failed():
-    result = _run_comparer_cli("abc")
+    result = _run_test_cli("abc")
     assert "'abc' is not one of" in result.output
     assert result.exit_code != 0
 
@@ -154,7 +154,7 @@ def test_end_to_end_flow_daily_properties(
         ],
         "daily_properties_new",
     )
-    result = _run_comparer_cli("daily_property")
+    result = _run_test_cli("daily_property")
     assert result.exit_code == 0
 
 
@@ -174,7 +174,7 @@ def test_end_to_end_flow_daily_calendars(
         ["sonder_detroit_forward_2022-04-18.csv", "sonder_victoria_forward_2022-04-18.csv"],
         "daily_calendars_new",
     )
-    result = _run_comparer_cli("daily_calendar")
+    result = _run_test_cli("daily_calendar")
     assert result.exit_code == 0
 
 
@@ -196,7 +196,7 @@ def test_end_to_end_flow_monthly_extended(
         ["Canada-victoria_1Month_Property_Extended_Match_2022-03-17.csv"],
         "monthly_extended_properties",
     )
-    result = _run_comparer_cli("monthly_extended")
+    result = _run_test_cli("monthly_extended")
     assert result.exit_code == 0
 
 
@@ -220,7 +220,7 @@ def test_end_to_end_flow_monthly_performance(
         ["Canada-victoria_1Month_Monthly_Match_2022-03-17.csv"],
         "monthly_performance",
     )
-    result = _run_comparer_cli("monthly_performance")
+    result = _run_test_cli("monthly_performance")
     assert result.exit_code == 0
 
 
@@ -247,7 +247,7 @@ def test_end_to_end_flow_when_all_validation_failed(
         ["Canada-victoria_1Month_Monthly_Match_2022-03-17.csv"],
         "monthly_performance",
     )
-    result = _run_comparer_cli("monthly_performance")
+    result = _run_test_cli("monthly_performance")
     assert result.exit_code == 4
 
 
@@ -260,4 +260,24 @@ def test_end_to_end_flow_when_prepare_environment_raise_exception_failed(
     _set_up_snowflake_mocking(
         snowfake, monthly_performance_config, "monthly_performance", database_name
     )
-    _run_comparer_cli("monthly_performance")
+    _run_test_cli("monthly_performance")
+
+
+def test_end_to_end_flow_when_all_s3_validation_failed(
+    snowfake,
+    create_mock_s3,
+    tmp_path,
+    mock_execute_py_file,
+    mock_insert_to_latest_table,
+):
+    database_name = get_test_database_name()
+    _set_up_snowflake_mocking(
+        snowfake, monthly_performance_config, "monthly_performance", database_name
+    )
+    _set_up_snowflake_mocking_on_validation_rules(
+        snowfake,
+        database_name,
+        monthly_performance_config,
+    )
+    result = _run_test_cli("monthly_performance")
+    assert result.exit_code != 0
