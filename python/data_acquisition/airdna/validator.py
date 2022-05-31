@@ -30,9 +30,10 @@ class ValidationResult(abc.ABC):
 
 
 class DataValidation:
-    def __init__(self, snowflake: SonderSnowflake, configuration: List[Dict]):
+    def __init__(self, snowflake: SonderSnowflake, configuration: List[Dict], database_name: str):
         self.snowflake = snowflake
         self._configuration = configuration
+        self.database_name = database_name
 
     def get_count(self, sql: str, count_column="CNT") -> int:
         result = self.snowflake.query_to_df(sql)
@@ -41,7 +42,7 @@ class DataValidation:
     def validate(self) -> List[ValidationResult]:
         validate_results = []
         for validate_rule in self._configuration:
-            cnt = self.get_count(validate_rule["sql"])
+            cnt = self.get_count(validate_rule["sql"].format(database_name=self.database_name))
             if cnt != validate_rule["expected"]:
                 validate_results.append(
                     ValidationResult(

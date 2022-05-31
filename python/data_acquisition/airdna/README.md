@@ -30,7 +30,7 @@ to role `airdna_test_environment_creator` and `airdna_test_runner`
 ### How to run test airdna cli
 ```
 AWS_PROFILE=sonder-master PYTHONPATH=. python python/data_acquisition/airdna/test_airdna_command.py job_name
-job_name can be [monthly_extended_test | monthly_performance_test | daily_property_test | daily_calendar_test]
+job_name can be [daily_calendar | daily_property | monthly_extended | monthly_performance]
 ```
 ***Note: If you only have one aws profile in your config file under ~/.aws/confg you don't need to
 add AWS_PROFILE=sonder-master

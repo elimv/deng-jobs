@@ -8,7 +8,6 @@ from python.data_acquisition.airdna.airdna_end_to_end_test import (
     S3_BUCKET,
     WAREHOUSE,
 )
-from python.data_acquisition.airdna.test_airdna_command import database_name
 
 
 @pytest.fixture(autouse=True)
@@ -26,33 +25,32 @@ def delete_airdna_snowflake_user_environment(monkeypatch):
 
 
 @pytest.fixture
-def mock_submit_run_on_cluster_like(monkeypatch):
-    def _do_nothing(
-        arg, script_file, cluster_name, init_script, libs, existing_cluster, parameters
-    ):
-        return 0
-
-    monkeypatch.setattr(DatabricksHook, "submit_run_on_cluster_like", _do_nothing)
+def mock_submit_run_on_cluster_like(mocker):
+    mocker.patch.object(DatabricksHook, "submit_run_on_cluster_like")
 
 
 def test_run_job_success(mock_submit_run_on_cluster_like):
+    database_name = "test-db-name"
     filename = "daily_calendars_import.py"
     data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_run_job_missing_environment_variable_failed(delete_airdna_snowflake_user_environment):
+    database_name = "test-db-name"
     filename = "daily_calendars_import.py"
     with pytest.raises(ValueError):
         data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_run_job_fail(mock_submit_run_on_cluster_like):
+    database_name = "test-db-name"
     filename = "not_exist_file.py"
     with pytest.raises(FileNotFoundError):
         data_ingestion.run_job(filename, S3_BUCKET, database_name, AIRDNA_RUNNER_ROLE, WAREHOUSE)
 
 
 def test_command_success(mock_submit_run_on_cluster_like):
+    database_name = "test-db-name"
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
     result = runner.invoke(
@@ -67,6 +65,7 @@ def test_command_success(mock_submit_run_on_cluster_like):
 
 
 def test_command_missing_option_bucket_fail(mock_submit_run_on_cluster_like):
+    database_name = "test-db-name"
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
     result = runner.invoke(

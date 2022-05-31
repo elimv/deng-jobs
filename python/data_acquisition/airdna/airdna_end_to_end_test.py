@@ -3,13 +3,12 @@ import pandas as pd
 import re
 import subprocess
 import sys
-import uuid
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 from snowflake.connector import pandas_tools
 from snowflake.connector.connection import EXTERNAL_BROWSER_AUTHENTICATOR
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from python.data_acquisition.airdna import queries
 from python.data_acquisition.airdna.display import display_validation_results
@@ -22,19 +21,15 @@ from python.iadb.utils import S3Location, push_file_to_s3
 
 SOURCE_DATABASE = "DWH"
 DATE_MATCH_PATTERN = r"^.*_(?P<date>[0-9-]{10})\.csv$"
-TEST_DATABASE_PREFIX = "airdna_testing_"
 S3_BUCKET = "sonder-datalake-development"
 S3_PREFIX = "airdna/working"
 S3_ARCHIVE_PRIFIX = "airdna/archive/raw"
 WAREHOUSE = "AIRDNA_TESTING"
 ENVIRONMENT_CREATOR_ROLE = "airdna_test_environment_creator"
 AIRDNA_RUNNER_ROLE = "airdna_test_runner"
+TEST_MARKETS = ["detroit", "victoria"]  # smallest dataset
 
 logger = Util.get_logger(__name__)
-
-
-def get_test_database_name() -> str:
-    return TEST_DATABASE_PREFIX + str(uuid.uuid4()).replace("-", "")
 
 
 class AirDNAEndToEndTest:
@@ -43,7 +38,7 @@ class AirDNAEndToEndTest:
         database_name: str,
         file_type: str,
         market_type: str,
-        config: Dict[str, Dict],
+        config: Dict[str, Any],
         python_filename: str,
     ):
         self.file_type = file_type
@@ -139,8 +134,7 @@ class AirDNAEndToEndTest:
         logger.info("Create mock markets")
         target_table = self.config["tables"]["market_table"]
         target_table = self._get_full_name_of_target_table(target_table)
-        test_markets = ["detroit", "victoria"]  # smallest dataset
-        for market in test_markets:
+        for market in TEST_MARKETS:
             insert_row = (
                 f"INSERT INTO {target_table} (FILE_TYPE, NAME) "
                 f"SELECT '{self.market_type}', '{market}'"
@@ -214,7 +208,7 @@ class AirDNAEndToEndTest:
     def validate(self):
         logger.info("Begin validate result")
         validate_config = self.config.get("validations", [])
-        validate = DataValidation(self.sonder_snowflake, validate_config)
+        validate = DataValidation(self.sonder_snowflake, validate_config, self.test_database_name)
         data_validate_result = validate.validate()
         s3_validate_result = self.validate_archive_logic()
         validate_result = data_validate_result + s3_validate_result

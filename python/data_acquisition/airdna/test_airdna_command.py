@@ -1,11 +1,16 @@
 import click
+import functools
+import uuid
 
-from python.data_acquisition.airdna.airdna_end_to_end_test import (
-    AirDNAEndToEndTest,
-    get_test_database_name,
-)
+from python.data_acquisition.airdna.airdna_end_to_end_test import AirDNAEndToEndTest
 
-database_name = get_test_database_name()
+TEST_DATABASE_PREFIX = "airdna_testing_"
+
+
+@functools.lru_cache()
+def get_test_database_name() -> str:
+    return TEST_DATABASE_PREFIX + str(uuid.uuid4()).replace("-", "")
+
 
 daily_property_config = {
     "tables": {
@@ -17,27 +22,27 @@ daily_property_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new",
             "expected": 9876,
         },
         {
             "name": "Validate total rows count in latest table",
-            "sql": f"SELECT COUNT(*) as cnt"
-            f" FROM {database_name}.AIRDNA.daily_properties_new_latest",
+            "sql": "SELECT COUNT(*) as cnt"
+            " FROM {database_name}.AIRDNA.daily_properties_new_latest",
             "expected": 9877,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
-            f" WHERE property_id='ab-4958963-fake-id' AND snapshot_date='2022-04-17'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
+            " WHERE property_id='ab-4958963-fake-id' AND snapshot_date='2022-04-17'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-21934896"
             " where number of review is changed from 70 to 74",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
-            f" WHERE property_id='ab-21934896' AND number_of_reviews=74"
-            f" AND snapshot_date='2022-04-18'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
+            " WHERE property_id='ab-21934896' AND number_of_reviews=74"
+            " AND snapshot_date='2022-04-18'",
             "expected": 1,
         },
     ],
@@ -53,27 +58,27 @@ daily_calendar_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new",
             "expected": 70,
         },
         {
             "name": "Validate total rows count in latest table",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest",
             "expected": 71,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
-            f" WHERE property_id='ab-10075769-fake-id' AND"
-            f" target_date='2022-04-26' AND snapshot_date='2022-04-17'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
+            " WHERE property_id='ab-10075769-fake-id' AND"
+            " target_date='2022-04-26' AND snapshot_date='2022-04-17'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-10075769 "
             "and target_date 2022-04-26 where PRICE_USD is changed from 50 to 52 ",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
-            f" WHERE property_id='ab-10075769' AND target_date='2022-04-26'"
-            f" AND PRICE_USD=52 AND snapshot_date='2022-04-18'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
+            " WHERE property_id='ab-10075769' AND target_date='2022-04-26'"
+            " AND PRICE_USD=52 AND snapshot_date='2022-04-18'",
             "expected": 1,
         },
     ],
@@ -89,26 +94,26 @@ monthly_extended_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties",
             "expected": 1548,
         },
         {
             "name": "Validate total rows count in latest table "
             "which is all new data + 1 fake property",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest",
             "expected": 1549,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
-            f" WHERE property_id='ab-41168-fake-id' AND snapshot_date='2022-02-18'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
+            " WHERE property_id='ab-41168-fake-id' AND snapshot_date='2022-02-18'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-41168"
             " where MAX_GUESTS is changed from 2 to 3 ",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
-            f" WHERE property_id='ab-41168' AND MAX_GUESTS=3 AND snapshot_date='2022-03-17'",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
+            " WHERE property_id='ab-41168' AND MAX_GUESTS=3 AND snapshot_date='2022-03-17'",
             "expected": 1,
         },
     ],
@@ -124,36 +129,36 @@ monthly_performance_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": f"SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.monthly_performance_new",
+            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.monthly_performance_new",
             "expected": 2055,
         },
         {
             "name": "Validate total rows count in latest table"
             " which is all new data + 1 fake property",
-            "sql": f"SELECT COUNT(*) as cnt FROM"
-            f" {database_name}.AIRDNA.monthly_performance_new_latest",
+            "sql": "SELECT COUNT(*) as cnt FROM"
+            " {database_name}.AIRDNA.monthly_performance_new_latest",
             "expected": 2056,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": f"SELECT COUNT(*) as cnt"
-            f" FROM {database_name}.AIRDNA.monthly_performance_new_latest"
-            f" WHERE property_id='ab-13752769-fake-id' AND snapshot_date='2022-02-18'",
+            "sql": "SELECT COUNT(*) as cnt"
+            " FROM {database_name}.AIRDNA.monthly_performance_new_latest"
+            " WHERE property_id='ab-13752769-fake-id' AND snapshot_date='2022-02-18'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-13752769"
             " where OCCUPANCY_RATE is changed from 2 to 0",
-            "sql": f"SELECT COUNT(*) as cnt"
-            f" FROM {database_name}.AIRDNA.monthly_performance_new_latest"
-            f" WHERE property_id='ab-13752769' AND OCCUPANCY_RATE=0 AND snapshot_date='2022-03-17'",
+            "sql": "SELECT COUNT(*) as cnt"
+            " FROM {database_name}.AIRDNA.monthly_performance_new_latest"
+            " WHERE property_id='ab-13752769' AND OCCUPANCY_RATE=0 AND snapshot_date='2022-03-17'",
             "expected": 1,
         },
     ],
 }
 
 
-def daily_property_test():
+def daily_property_test(database_name: str):
     daily = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="daily_properties_new",
@@ -164,7 +169,7 @@ def daily_property_test():
     daily.run()
 
 
-def daily_calendar_test():
+def daily_calendar_test(database_name: str):
     calendar = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="daily_calendars_new",
@@ -175,7 +180,7 @@ def daily_calendar_test():
     calendar.run()
 
 
-def monthly_extended_test():
+def monthly_extended_test(database_name: str):
     monthly_extended = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="monthly_extended_properties",
@@ -186,7 +191,7 @@ def monthly_extended_test():
     monthly_extended.run()
 
 
-def monthly_performance_test():
+def monthly_performance_test(database_name: str):
     monthly_performance = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="monthly_performance",
@@ -197,21 +202,23 @@ def monthly_performance_test():
     monthly_performance.run()
 
 
+JOB_TESTER_FUNCTIONS = {
+    "daily_property": daily_property_test,
+    "daily_calendar": daily_calendar_test,
+    "monthly_extended": monthly_extended_test,
+    "monthly_performance": monthly_performance_test,
+}
+
+
 @click.command("Command to run AirDNA data ingestion from end to end in dev environment")
 @click.argument(
     "job_name",
-    type=click.Choice(
-        [
-            "daily_property_test",
-            "daily_calendar_test",
-            "monthly_extended_test",
-            "monthly_performance_test",
-        ]
-    ),
+    type=click.Choice(sorted(JOB_TESTER_FUNCTIONS.keys())),
 )
 def test(job_name: str):
-    job = eval(job_name)
-    job()
+    job = JOB_TESTER_FUNCTIONS[job_name]
+    database_name = get_test_database_name()
+    job(database_name)
 
 
 if __name__ == "__main__":
