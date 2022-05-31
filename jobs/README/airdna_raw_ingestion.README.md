@@ -1,4 +1,4 @@
-# Airdna Data Ingestion
+# Airdna Raw Data Ingestion
 
 ## Description
 This job ingests Airdna daily and monthly data into S3 and Snowflake for
@@ -6,7 +6,7 @@ downstream process consumption. As of this writing we receive from airdna
 1. Daily properties and calendar files
 2. Monthly performance, bookings and properties files.   
 
-Airdna periodically drop files in the desginated S3 bucket. This job 
+Airdna periodically drop files in the designated S3 bucket. This job 
 runs every 6 hours to move the new files (if they exist) from those buckets to sonder-datalake-prod
 bucket's airdna/working prefix and start ingesting these files. 
 
@@ -18,7 +18,7 @@ and airdna/working/monthly_extended_properties.
 
 IMPORTANT: As of this writing, we do NOT have a "staging" location for the source files. If this
 job runs in the staging environment (e.g. staging airflow) for testing purpose, you will want to 
-temporarily disable the production job. Otherwise the production job will also try to grab files
+temporarily disable the production job. Otherwise, the production job will also try to grab files
 from the above S3 locations, which can either cause your test to be incomplete and/or pollute the
 production data. 
 
@@ -56,7 +56,7 @@ YYYY-MM-dd represents the UTC date for the files.
 The daily files should follow a certain naming convention. This is very important as
 we rely on the file name to parse the market and date information for the data we receive.
 This convention is agreed between sonder and airdna. 
-Daily calendar files should be named with the followig pattern:
+Daily calendar files should be named with the following pattern:
 1. Start with the word sonder and followed immediately by an underscore _ 
 2. followed by market name, without space and an underscore 
 3. followed by the word "forward" and an underscore. 
@@ -117,11 +117,13 @@ All the monthly jobs are idempotent.
 Current there are 2 data quality checks: 
 1. Precheck. Before ingestion begins, the prechck checks that the daily file names (if we have any) 
    comply with the naming convention. If any file names are incorrect, we need to correct the names according
-   to the naming convention. In addition, the precheck also checks that we do have data for all markets ingested. 
+   to the naming convention.
+   (In addition, the precheck script is also used to check that we have received data for all markets ingested.
+    However, this is done in a separate job. See `airdna_check_for_missing_markets.README.md`.) 
    
-2. Great Expection check. The G.E. check checks that a) all the daily files we receive have number of rows within
-+10% and -10% of the previous 7 days average for each market and b) the price field for the daily calendars
-   data have mostly (>99%) non null values. 
+2. Great Expectations check. Great Expectations is used to check that a) all the daily files we receive have number 
+   of rows within +10% and -10% of the previous 7 days average for each market and b) the price field for 
+   the daily calendars data have mostly (>99%) non-null values. 
 
 ## Idempotency:
 * Daily Calendar data ingestion is _not_ idempotent

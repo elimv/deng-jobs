@@ -31,7 +31,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/rates
       suffix: json
-  market_insights:
+  marketinsight:
     source:
       url: https://api.otainsight.com/v3/marketinsight/
       dependency:
