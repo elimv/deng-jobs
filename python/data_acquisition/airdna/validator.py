@@ -35,14 +35,17 @@ class DataValidation:
         self._configuration = configuration
         self.database_name = database_name
 
-    def get_count(self, sql: str, count_column="CNT") -> int:
-        result = self.snowflake.query_to_df(sql)
+    def get_count(self, sql: str, table_name: str, schema: str, count_column="CNT") -> int:
+        target = f"{self.database_name}.{schema}.{table_name}"
+        result = self.snowflake.query_to_df(sql, params={"target": target})
         return result.loc[0, count_column]
 
     def validate(self) -> List[ValidationResult]:
         validate_results = []
         for validate_rule in self._configuration:
-            cnt = self.get_count(validate_rule["sql"].format(database_name=self.database_name))
+            cnt = self.get_count(
+                validate_rule["sql"], validate_rule["table_name"], validate_rule["schema"]
+            )
             if cnt != validate_rule["expected"]:
                 validate_results.append(
                     ValidationResult(

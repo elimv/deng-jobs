@@ -87,10 +87,14 @@ def _set_up_snowflake_mocking_on_validation_rules(
 ):
     for validate in configs["validations"]:
         expected = validate["expected"]
+        schema = validate["schema"]
+        table_name = validate["table_name"]
         if fail_flag:
             expected = 9999999
+        params = {"target": f"{database_name}.{schema}.{table_name}"}
         snowfake.register_query_from_dataframe(
-            validate["sql"].format(database_name=database_name),
+            validate["sql"],
+            params=params,
             dataframe=pd.DataFrame(data=[{"CNT": expected}]),
         )
 
@@ -118,8 +122,9 @@ def _set_up_snowflake_mocking(
     for key in configs["tables"]:
         target_table = configs["tables"][key].format(database_name=database_name)
         source_table = configs["tables"][key].format(database_name=SOURCE_DATABASE)
-        query = f"CREATE TABLE {target_table} LIKE {source_table}"
-        snowfake.register_query_from_dataframe(query, dataframe=pd.DataFrame())
+        query = "CREATE TABLE IDENTIFIER(%(target)s) LIKE IDENTIFIER(%(source)s)"
+        params = {"target": target_table, "source": source_table}
+        snowfake.register_query_from_dataframe(query, params=params, dataframe=pd.DataFrame())
 
     market_table = configs["tables"]["market_table"].format(database_name=database_name)
     for market in TEST_MARKETS:

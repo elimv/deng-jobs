@@ -107,9 +107,11 @@ class AirDNAEndToEndTest:
     def _generate_test_table(self, table_name: str):
         target_table_name = self._get_full_name_of_target_table(table_name)
         source_table_name = self._get_full_name_of_source_table(table_name)
-        create_table_sql = f"CREATE TABLE {target_table_name} LIKE {source_table_name}"
+        create_table_sql = "CREATE TABLE IDENTIFIER(%(target)s) LIKE IDENTIFIER(%(source)s)"
         logger.info(f"Create test table: {target_table_name}")
-        self.sonder_snowflake.execute(create_table_sql)
+        self.sonder_snowflake.execute(
+            create_table_sql, {"target": target_table_name, "source": source_table_name}
+        )
 
     def _generate_latest_data(self, latest_data: str):
         logger.info("Populate data to latest table")

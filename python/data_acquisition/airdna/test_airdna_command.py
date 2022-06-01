@@ -22,25 +22,32 @@ daily_property_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new",
+            "table_name": "daily_properties_new",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 9876,
         },
         {
             "name": "Validate total rows count in latest table",
-            "sql": "SELECT COUNT(*) as cnt"
-            " FROM {database_name}.AIRDNA.daily_properties_new_latest",
+            "table_name": "daily_properties_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 9877,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
+            "table_name": "daily_properties_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-4958963-fake-id' AND snapshot_date='2022-04-17'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-21934896"
             " where number of review is changed from 70 to 74",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_properties_new_latest"
+            "table_name": "daily_properties_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-21934896' AND number_of_reviews=74"
             " AND snapshot_date='2022-04-18'",
             "expected": 1,
@@ -58,17 +65,23 @@ daily_calendar_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new",
+            "table_name": "daily_calendars_new",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 70,
         },
         {
             "name": "Validate total rows count in latest table",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest",
+            "table_name": "daily_calendars_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 71,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
+            "table_name": "daily_calendars_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-10075769-fake-id' AND"
             " target_date='2022-04-26' AND snapshot_date='2022-04-17'",
             "expected": 1,
@@ -76,7 +89,9 @@ daily_calendar_config = {
         {
             "name": "Validate total rows count in latest table of property_id ab-10075769 "
             "and target_date 2022-04-26 where PRICE_USD is changed from 50 to 52 ",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.daily_calendars_new_latest"
+            "table_name": "daily_calendars_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-10075769' AND target_date='2022-04-26'"
             " AND PRICE_USD=52 AND snapshot_date='2022-04-18'",
             "expected": 1,
@@ -94,25 +109,33 @@ monthly_extended_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties",
+            "table_name": "extended_properties",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 1548,
         },
         {
             "name": "Validate total rows count in latest table "
             "which is all new data + 1 fake property",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest",
+            "table_name": "extended_properties_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 1549,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
+            "table_name": "extended_properties_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-41168-fake-id' AND snapshot_date='2022-02-18'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-41168"
             " where MAX_GUESTS is changed from 2 to 3 ",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.extended_properties_latest"
+            "table_name": "extended_properties_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-41168' AND MAX_GUESTS=3 AND snapshot_date='2022-03-17'",
             "expected": 1,
         },
@@ -129,28 +152,33 @@ monthly_performance_config = {
     "validations": [
         {
             "name": "Validate total rows count in main table",
-            "sql": "SELECT COUNT(*) as cnt FROM {database_name}.AIRDNA.monthly_performance_new",
+            "table_name": "monthly_performance_new",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 2055,
         },
         {
             "name": "Validate total rows count in latest table"
             " which is all new data + 1 fake property",
-            "sql": "SELECT COUNT(*) as cnt FROM"
-            " {database_name}.AIRDNA.monthly_performance_new_latest",
+            "table_name": "monthly_performance_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
             "expected": 2056,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
-            "sql": "SELECT COUNT(*) as cnt"
-            " FROM {database_name}.AIRDNA.monthly_performance_new_latest"
+            "table_name": "monthly_performance_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-13752769-fake-id' AND snapshot_date='2022-02-18'",
             "expected": 1,
         },
         {
             "name": "Validate total rows count in latest table of property_id ab-13752769"
             " where OCCUPANCY_RATE is changed from 2 to 0",
-            "sql": "SELECT COUNT(*) as cnt"
-            " FROM {database_name}.AIRDNA.monthly_performance_new_latest"
+            "table_name": "monthly_performance_new_latest",
+            "schema": "airdna",
+            "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)"
             " WHERE property_id='ab-13752769' AND OCCUPANCY_RATE=0 AND snapshot_date='2022-03-17'",
             "expected": 1,
         },
