@@ -8,7 +8,6 @@
     )
 }}
 
-
 SELECT
     model_id,
     line_item,

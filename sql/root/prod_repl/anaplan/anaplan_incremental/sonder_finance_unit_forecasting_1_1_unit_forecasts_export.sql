@@ -15,8 +15,6 @@ SELECT
     combined_unit,
     period,
     value,
-    combined_versions_active_,
-    ss_combined_versions,
     current_timestamp AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export') }}
@@ -32,8 +30,6 @@ SELECT
     combined_unit,
     period,
     value,
-    combined_versions_active_,
-    ss_combined_versions,
     to_timestamp('04/01/2022') AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export_010422') }}

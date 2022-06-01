@@ -14,8 +14,6 @@ SELECT
     combined_versions,
     pipedrive_deal_id,
     value,
-    combined_version,
-    ss_combined_versions,
     current_timestamp AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals') }}
@@ -30,8 +28,6 @@ SELECT
     combined_versions,
     pipedrive_deal_id,
     value,
-    combined_version,
-    ss_combined_versions,
     to_timestamp('04/01/2022') AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals_010422') }}

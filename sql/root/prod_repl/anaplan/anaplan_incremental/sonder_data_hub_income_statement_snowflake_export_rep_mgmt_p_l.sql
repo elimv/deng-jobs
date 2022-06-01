@@ -8,10 +8,8 @@
     )
 }}
 
-
 SELECT
     model_id,
-    _line_item,
     ss_combined_versions_active_combined_versions,
     l_4_cost_center,
     period,

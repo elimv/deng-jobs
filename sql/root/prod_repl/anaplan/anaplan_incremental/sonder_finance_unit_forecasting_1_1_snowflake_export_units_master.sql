@@ -14,8 +14,6 @@ SELECT
     combined_versions,
     unit,
     value,
-    combined_version,
-    ss_combined_versions,
     current_timestamp AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master') }}
@@ -30,8 +28,6 @@ SELECT
     combined_versions,
     unit,
     value,
-    combined_version,
-    ss_combined_versions,
     to_timestamp('04/01/2022') AS load_date
 FROM
     {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master_010422') }}
