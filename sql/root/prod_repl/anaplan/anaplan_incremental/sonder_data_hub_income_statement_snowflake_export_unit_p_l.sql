@@ -18,5 +18,5 @@ SELECT
     value,
     current_timestamp AS load_date
 FROM
-    {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}}
+    {{ source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l') }}
 WHERE {{ remove_fivetran_deleted_rows() }}

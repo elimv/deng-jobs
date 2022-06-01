@@ -8,8 +8,6 @@
     )
 }}
 
-
-
 SELECT
     model_id,
     line_item,
@@ -18,7 +16,7 @@ SELECT
     combined_version,
     current_timestamp AS load_date
 FROM
-    {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information')}}
+    {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}
 WHERE {{ remove_fivetran_deleted_rows() }}
 
 -- The static file can be removed after the first load
@@ -32,9 +30,9 @@ SELECT
     combined_version,
     to_timestamp('04/01/2022') AS load_date
 FROM
-    {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information_010422')}}
+    {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information_010422') }}
 WHERE combined_versions NOT IN (
     SELECT DISTINCT combined_versions FROM
-        {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information')}}
+        {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}
 )
 AND WHERE {{ remove_fivetran_deleted_rows() }}
