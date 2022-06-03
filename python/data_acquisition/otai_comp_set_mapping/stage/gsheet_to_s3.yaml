@@ -1,0 +1,37 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Unit_inspection:
+    source:
+      spreadsheet_document: 14JQay197t4LeM07dclLlwbEh-OX4SvxauXVghUAVgjE
+      worksheet_tab: 'Form Responses 1'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Unit_inspection
+      archive: gsheet/archive/Unit_inspection
+      suffix: csv
+  Maintenance_inspection:
+    source:
+      spreadsheet_document: 1AIylQw6y6FROGPRRktwMXA0RPe0z5nKwmeR2IFspu6I
+      worksheet_tab: 'Form Responses 1'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Maintenance_inspection
+      archive: gsheet/archive/Maintenance_inspection
+      suffix: csv
+  Design_product_inspection:
+    source:
+      spreadsheet_document: 16tsJIPDGCRvihfN8MVnH5f_Ro-EdkalcUa5YvNarg60
+      worksheet_tab: 'Form Responses 1'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Design_product_inspection
+      archive: gsheet/archive/Design_product_inspection
+      suffix: csv
