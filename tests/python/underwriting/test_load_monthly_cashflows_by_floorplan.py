@@ -182,6 +182,7 @@ def test_end_to_end(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_no_previous_cashflows_extraction,
@@ -193,6 +194,7 @@ def test_end_to_end(
 ):
     timestamp = "2021-04-23T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -207,14 +209,24 @@ def test_end_to_end(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
+
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
 
     runner = CliRunner()
     result = runner.invoke(
         load_underwriting_data.main,
-        ["--underwriting-data", "Monthly Cashflows"],
+        ["--underwriting-data", "Monthly Cashflows", "--drive-id", drive_folder_id],
         catch_exceptions=False,
     )
 
@@ -250,6 +262,7 @@ def test_end_to_end_with_outdated_previous_extraction(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_previous_extraction,
@@ -261,6 +274,7 @@ def test_end_to_end_with_outdated_previous_extraction(
 ):
     timestamp = "2021-04-23T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -282,13 +296,24 @@ def test_end_to_end_with_outdated_previous_extraction(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=extracted_sheet_updated_datetime,
     )
     mock_insert_from_df = mocker.patch("dengbase.sonder_snowflake.SonderSnowflake.insert_from_df")
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
-        load_underwriting_data.main, ["--underwriting-data", "Monthly Cashflows"]
+        load_underwriting_data.main,
+        ["--underwriting-data", "Monthly Cashflows", "--drive-id", drive_folder_id],
     )
 
     assert result.exit_code == 0
@@ -323,6 +348,7 @@ def test_end_to_end_with_up_to_date_previous_extraction(
     s3_connection,
     mocked_sonder_snowflake,
     mock_google_sheets,
+    mock_google_drive,
     mocker,
     freezer,
     deals_with_previous_extraction,
@@ -333,6 +359,7 @@ def test_end_to_end_with_up_to_date_previous_extraction(
 ):
     timestamp = "2021-04-23T14:00:00"
     freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
 
     mocked_sonder_snowflake.allow_non_registered_queries = True
     mocked_sonder_snowflake.register_query_from_dataframe(
@@ -347,15 +374,26 @@ def test_end_to_end_with_up_to_date_previous_extraction(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     mock_load_csv_from_s3 = mocker.patch(
         "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
     )
 
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
     runner = CliRunner()
     result = runner.invoke(
-        load_underwriting_data.main, ["--underwriting-data", "Monthly Cashflows"]
+        load_underwriting_data.main,
+        ["--underwriting-data", "Monthly Cashflows", "--drive-id", drive_folder_id],
     )
 
     assert result.exit_code == 0
@@ -398,11 +436,13 @@ def test_monthly_cashflows_tolerates_missing_sqft_data(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -428,11 +468,13 @@ def test_monthly_cashflows_tolerates_missing_sqm_data(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -460,11 +502,13 @@ def test_monthly_cashflows_converts_sqm_to_sqft(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -483,11 +527,13 @@ def test_monthly_cashflows_ignores_row_with_quantity_zero(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_quantity_zero,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -507,11 +553,13 @@ def test_monthly_cashflows_ignores_rows_with_blank_stabilized_revpar(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_blank_stabilized_revpar,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -531,11 +579,13 @@ def test_monthly_cashflows_ignores_rows_where_date_is_null_string(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_data_with_date_null,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -554,11 +604,13 @@ def test_monthly_cashflows_converts_ignores_dates_with_errors(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_dates_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 
@@ -577,11 +629,13 @@ def test_monthly_cashflows_converts_sets_values_with_errors_to_none(
         spreadsheet_url=spreadsheet_url,
         worksheet_tab_name=MonthlyCashflows.data_tab_name,
         data=raw_monthly_cashflows_by_floorplan_checkouts_with_errors,
-        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
 
     monthly_cashflows = MonthlyCashflows.from_google_sheet(
-        deal_id=1, url=spreadsheet_url, google_sheets_reader=mock_google_sheets
+        deal_id=1,
+        url=spreadsheet_url,
+        google_sheets_reader=mock_google_sheets,
+        last_updated_datetime=previous_extracted_sheet_updated_datetime,
     )
     assert isinstance(monthly_cashflows, MonthlyCashflows)
 

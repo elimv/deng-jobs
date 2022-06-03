@@ -8,7 +8,7 @@ type: landing
 data_items:
   hotels:
     source:
-      url: https://api.otainsight.com/v2/hotels
+      url: https://api.otainsight.com/v3/hotels
       params:
         page: [1]
         per_page: [100]
@@ -18,7 +18,7 @@ data_items:
       suffix: json
   rates:
     source:
-      url: https://api.otainsight.com/v2/rates/
+      url: https://api.otainsight.com/v3/rates
       dependency:
         hotels: subscription_id
       params:
@@ -28,11 +28,10 @@ data_items:
         shopLength: [365]
         subscriptionId: ["{{ field.hotels_subscription_id }}"]
     target:
-      schema_file: schema/rates.json
       bucket: sonder-datalake-prod
       prefix: otainsight/working/rates
       suffix: json
-  market_insights:
+  marketinsight:
     source:
       url: https://api.otainsight.com/v3/marketinsight/
       dependency:
@@ -40,7 +39,6 @@ data_items:
       params:
         subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
     target:
-      schema_file: schema/market_insights.json
       bucket: sonder-datalake-prod
       prefix: otainsight/working/market_insights
       suffix: json

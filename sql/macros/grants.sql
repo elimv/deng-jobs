@@ -1,8 +1,10 @@
 {% macro on_run_end_grant_privileges(target_schema) %}
-    {% if target_schema.lower() == 'anaplan' %}
-         grant usage on schema {{ target_schema }} to role readonly_privileged;
-         grant select on all tables in schema {{ target_schema }} to role readonly_privileged;
-         grant select on all views in schema {{ target_schema }} to role readonly_privileged;
+    {% if  target_schema.lower() == 'anaplan' %}
+          {% for schema in schemas %}
+               grant usage on schema {{ schema }} to role readonly_privileged;
+               grant select on all tables in schema {{ schema }} to role readonly_privileged;
+               grant select on all views in schema {{ schema }} to role readonly_privileged;
+          {% endfor %}
     {% else %}
          grant usage on schema {{ target_schema }} to role readonly_general;
          grant all privileges on schema {{ target_schema }} to role data;
