@@ -33,4 +33,4 @@ WHERE combined_version NOT IN (
     SELECT DISTINCT combined_version FROM
         {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}
 )
-AND WHERE {{ remove_fivetran_deleted_rows() }}
+AND {{ remove_fivetran_deleted_rows() }}
