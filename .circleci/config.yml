@@ -124,6 +124,10 @@ workflows:
           requires:
             - build_and_test
             - ecr_push_staging
+          filters:
+            branches:
+              only:
+                - staging
       - deploy_to_s3_prod:
           context: dockerization
           name: "Deploy to S3 - Production"
@@ -148,6 +152,10 @@ workflows:
           tag: ${CIRCLE_SHA1}
           requires:
             - build_and_test
+          filters:
+            branches:
+              only:
+                - staging
       - aws-ecr/build-and-push-image:
           name: ecr_push_prod
           context: dockerization
