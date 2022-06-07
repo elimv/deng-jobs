@@ -16,29 +16,28 @@ logger = logging.getLogger(__name__)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("s3_bucket")
-parser.add_argument("table_suffix")
 parser.add_argument("database")
+parser.add_argument("role")
+parser.add_argument("warehouse")
 parser.add_argument("snowflake_user")
 parser.add_argument("snowflake_password")
-
-table_suffix = ""
 
 args = parser.parse_args()
 s3_bucket = args.s3_bucket
 database = args.database
+role = args.role
+warehouse = args.warehouse
 database_user = args.snowflake_user
 database_password = args.snowflake_password
-table_suffix = args.table_suffix
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
-
 airdna_schema = "airdna"
 airdna_monitoring_schema = "airdna_monitoring"
-property_table_name = "daily_properties_new" + table_suffix
-property_latest_table_name = "daily_properties_new_latest" + table_suffix
-market_table_name = "markets" + table_suffix
-log_data_history_table_name = "data_job_history" + table_suffix
+property_table_name = "daily_properties_new"
+property_latest_table_name = "daily_properties_new_latest"
+market_table_name = "markets"
+log_data_history_table_name = "data_job_history"
 
 PROPERTIES_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_properties_new/"
 PROPERTIES_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_properties_new/"
@@ -500,15 +499,6 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
 
     count_query = f"select count(*) from {database}.{airdna_schema}.{property_table_name} where report_date in ({report_dates_str})"
 
-    engine = create_engine(
-        URL(
-            account=sf_options["sfAccount"],
-            user=sf_options["sfUser"],
-            password=sf_options["sfPassword"],
-            warehouse=sf_options["sfWarehouse"],
-        )
-    )
-
     try:
         connection = engine.connect()
         results = connection.execute(count_query)
@@ -681,7 +671,8 @@ airdna_dwh_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_schema,
-    sfWarehouse="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 airdna_dwh_monitoring_connection = dict(
@@ -690,7 +681,8 @@ airdna_dwh_monitoring_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_monitoring_schema,
-    sfWarehouse="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 sf_options = dict(
@@ -700,8 +692,8 @@ sf_options = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_schema,
-    sfWarehouse="DATA",
-    sfRole="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 engine = create_engine(
@@ -710,6 +702,7 @@ engine = create_engine(
         user=sf_options["sfUser"],
         password=sf_options["sfPassword"],
         warehouse=sf_options["sfWarehouse"],
+        role=sf_options["sfRole"],
     )
 )
 
