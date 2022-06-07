@@ -10,8 +10,7 @@ WITH source_table AS
 			 LINE_ITEM AS ITEM
 			,COMBINED_VERSION AS VERSIONS
 			,VALUE
-		FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information')}}
-      WHERE _FIVETRAN_DELETED = FALSE
+		FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information')}}
 	)
 
 

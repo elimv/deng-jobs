@@ -9,7 +9,7 @@ WITH source_table AS (
          , um.combined_versions
     , um.unit
   , um.value AS metric_value
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master')}} AS um
+  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master')}} AS um
   WHERE
     um.line_item IN (
       'UNIT_ID'
@@ -41,7 +41,6 @@ WITH source_table AS (
       , 'Final Lease Term Date'
       , 'Final Lease Term Date - LL Pmts'
     )
-  AND COALESCE(um._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_dates AS (

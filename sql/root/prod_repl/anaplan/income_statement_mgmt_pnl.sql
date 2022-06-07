@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_4_cost_center
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l')}} AS pnl
+  FROM {{ ref( 'sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l')}} AS pnl
   WHERE pnl.line_item IN (
        'Markets live'
       ,'Signed Units in Month'
@@ -75,7 +75,6 @@ WITH source_table AS (
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
-    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE' 
 )
 
 , pivot_metrics AS (

@@ -9,7 +9,7 @@ WITH source_table AS (
          , deals.combined_versions
     , deals.pipedrive_deal_id AS deal_name
   , deals.value AS metric_value
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals')}} AS deals
+  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals')}} AS deals
   WHERE
     deals.line_item IN (
       'Deal ID'
@@ -24,7 +24,6 @@ WITH source_table AS (
       , 'Signing Quarter'
       , 'Burn Days'
     )
-  AND COALESCE(deals._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_dates AS (
