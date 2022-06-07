@@ -15,28 +15,28 @@ logger = logging.getLogger(__name__)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("s3_bucket")
-parser.add_argument("table_suffix")
 parser.add_argument("database")
+parser.add_argument("role")
+parser.add_argument("warehouse")
 parser.add_argument("snowflake_user")
 parser.add_argument("snowflake_password")
-
-table_suffix = ""
 
 args = parser.parse_args()
 s3_bucket = args.s3_bucket
 database = args.database
+role = args.role
+warehouse = args.warehouse
 database_user = args.snowflake_user
 database_password = args.snowflake_password
-table_suffix = args.table_suffix
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
 airdna_schema = "airdna"
 airdna_monitoring_schema = "airdna_monitoring"
-extended_property_table_name = "extended_properties" + table_suffix
-extended_property_latest_table_name = "extended_properties_latest" + table_suffix
-market_table_name = "markets" + table_suffix
-log_data_history_table_name = "data_job_history" + table_suffix
+extended_property_table_name = "extended_properties"
+extended_property_latest_table_name = "extended_properties_latest"
+market_table_name = "markets"
+log_data_history_table_name = "data_job_history"
 
 # Move the secrets to env variables when migrating this job to pronto.
 # For now, deciding to use keep it this way
@@ -46,8 +46,8 @@ airdna_dwh_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_schema,
-    sfWarehouse="DATA",
-    sfRole="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 airdna_dwh_monitoring_connection = dict(
@@ -56,7 +56,8 @@ airdna_dwh_monitoring_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_monitoring_schema,
-    sfWarehouse="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 # JUST PROPERTY
@@ -670,7 +671,7 @@ def archive_file(paths):
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
-    query = f"select * from {extended_property_latest_table_name}"
+    query = f"select * from {database}.{airdna_schema}.{extended_property_latest_table_name}"
 
     extended_property_snapshot = (
         spark.read.format("snowflake")
@@ -788,8 +789,8 @@ airdna_dwh_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_schema,
-    sfWarehouse="DATA",
-    sfRole="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 airdna_dwh_monitoring_connection = dict(
@@ -798,7 +799,8 @@ airdna_dwh_monitoring_connection = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_monitoring_schema,
-    sfWarehouse="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 sf_options = dict(
@@ -808,8 +810,8 @@ sf_options = dict(
     sfPassword=database_password,
     sfDatabase=database,
     sfSchema=airdna_schema,
-    sfWarehouse="DATA",
-    sfRole="DATA",
+    sfWarehouse=warehouse,
+    sfRole=role,
 )
 
 engine = create_engine(
@@ -818,6 +820,7 @@ engine = create_engine(
         user=sf_options["sfUser"],
         password=sf_options["sfPassword"],
         warehouse=sf_options["sfWarehouse"],
+        role=sf_options["sfRole"],
     )
 )
 
