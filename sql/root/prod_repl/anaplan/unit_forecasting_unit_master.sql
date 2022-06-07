@@ -9,7 +9,7 @@ WITH source_table AS (
          , um.combined_versions
     , um.unit
   , um.value AS metric_value
-  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_snowflake_export_units_master')}} AS um
+  FROM {{ ref ( 'incr_unit_forecasting_unit_master')}} AS um
   WHERE
     um.line_item IN (
       'UNIT_ID'

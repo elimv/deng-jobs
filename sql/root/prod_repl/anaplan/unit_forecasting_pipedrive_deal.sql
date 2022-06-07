@@ -9,7 +9,7 @@ WITH source_table AS (
          , deals.combined_versions
     , deals.pipedrive_deal_id AS deal_name
   , deals.value AS metric_value
-  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals')}} AS deals
+  FROM {{ ref ( 'incr_unit_forecasting_pipedrive_deals')}} AS deals
   WHERE
     deals.line_item IN (
       'Deal ID'

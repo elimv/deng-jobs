@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_4_cost_center
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{ ref( 'sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l')}} AS pnl
+  FROM {{ ref( 'incr_income_statement_mgmt_pnl')}} AS pnl
   WHERE pnl.line_item IN (
        'Markets live'
       ,'Signed Units in Month'

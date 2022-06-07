@@ -10,7 +10,7 @@ WITH source_table AS (
     , forecast.combined_unit
   , forecast.period
   , forecast.value AS metric_value
-  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE
     forecast.line_item IN ( 'Bookable Nights'
     , 'Occupied Nights'
@@ -127,7 +127,7 @@ WITH source_table AS (
       SELECT forecast.line_item
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
     )
   PIVOT(
@@ -143,7 +143,7 @@ WITH source_table AS (
         , forecast.combined_versions
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
     )
   PIVOT(
@@ -157,7 +157,7 @@ WITH source_table AS (
   SELECT DISTINCT forecast.combined_versions
     , forecast.period
     , forecast.value AS actual_projection
-  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE forecast.line_item IN ('Actual/Projection')
 
 )
@@ -174,7 +174,7 @@ WITH source_table AS (
       forecast.line_item
     , forecast.combined_unit
     , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
-  FROM {{ ref ( 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export') }} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast') }} AS forecast
   WHERE forecast.line_item IN ('Combined Unit Code')
   AND forecast.value ILIKE 'deal%'
 

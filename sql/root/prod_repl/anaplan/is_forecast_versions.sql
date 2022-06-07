@@ -9,7 +9,7 @@ WITH source_table AS (
 		LINE_ITEM AS ITEM
 		, COMBINED_VERSIONS AS VERSIONS
 		, VALUE
-	FROM {{ ref ( 'sonder_data_hub_income_statement_snowflake_export_combined_versions_information')}}
+	FROM {{ ref ( 'incr_is_forecast_versions')}}
 		)
 
 

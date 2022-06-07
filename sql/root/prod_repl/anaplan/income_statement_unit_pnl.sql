@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_5_unit
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{ ref ( 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+  FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
   WHERE pnl.line_item IN (
       'Signed Units in Month'
       , 'Signed Units'
@@ -240,7 +240,7 @@ WITH source_table AS (
     SELECT pnl.line_item
            , pnl.l_5_unit
            , pnl.value AS metric_value
-    FROM {{ ref ( 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
   )
   PIVOT(
@@ -256,7 +256,7 @@ WITH source_table AS (
            , pnl.ss_combined_versions_active_combined_versions
            , pnl.period
            , pnl.value AS metric_value
-    FROM {{ ref ( 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
     WHERE pnl.line_item IN ('Actual/Projection')
   )
   PIVOT(
