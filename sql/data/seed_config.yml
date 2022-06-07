@@ -1,0 +1,30 @@
+version: 2
+
+seeds:
+  - name: gds_agency_address_for_onyx
+    columns:
+      - name: agency_id
+        tests:
+          - unique
+          - not_null
+      - name: agency_name
+        tests:
+          - not_null
+      - name: agency_address_1
+        tests:
+          - not_null
+      - name: agency_address_2
+      - name: agency_address_3
+      - name: agency_city
+        tests:
+          - not_null
+      - name: agency_state_code
+      - name: agency_country_code
+        tests:
+          - not_null
+      - name: agency_postal_code
+        tests:
+          - not_null:
+              config:
+                where: "agency_country_code in ('US','CA')"
+      - name: agency_phone_number
