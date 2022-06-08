@@ -36,3 +36,4 @@ WHERE combined_versions NOT IN (
         {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals') }}
 )
 AND {{ remove_fivetran_deleted_rows() }}
+

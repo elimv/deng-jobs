@@ -10,7 +10,7 @@ WITH source_table AS (
     , forecast.combined_unit
   , forecast.period
   , forecast.value AS metric_value
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE
     forecast.line_item IN ( 'Bookable Nights'
     , 'Occupied Nights'
@@ -43,7 +43,6 @@ WITH source_table AS (
     , 'Units in GAAP Rent'
     , 'Units in Landlord Payments')
     AND forecast.period <> 'All'
-    AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_metrics AS (
@@ -128,9 +127,8 @@ WITH source_table AS (
       SELECT forecast.line_item
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
-      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -145,9 +143,8 @@ WITH source_table AS (
         , forecast.combined_versions
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
-      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -160,9 +157,8 @@ WITH source_table AS (
   SELECT DISTINCT forecast.combined_versions
     , forecast.period
     , forecast.value AS actual_projection
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE forecast.line_item IN ('Actual/Projection')
-  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 
 )
 
@@ -178,10 +174,9 @@ WITH source_table AS (
       forecast.line_item
     , forecast.combined_unit
     , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast') }} AS forecast
   WHERE forecast.line_item IN ('Combined Unit Code')
   AND forecast.value ILIKE 'deal%'
-  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 
 )
 
