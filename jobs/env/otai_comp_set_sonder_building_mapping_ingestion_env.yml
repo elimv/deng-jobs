@@ -1,0 +1,16 @@
+---
+staging:
+    page_on_failure: False
+    config_env: stage
+    email_on_failure: False
+    target_schema: rm_platform
+    target: rmp_stg_rmp
+    source_db: dwh_stage
+
+production:
+    page_on_failure: True
+    config_env: production
+    email_on_failure: True
+    target_schema: rm_platform
+    target: rmp_rmp
+    source_db: dwh
