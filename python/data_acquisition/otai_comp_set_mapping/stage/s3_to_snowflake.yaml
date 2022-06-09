@@ -8,13 +8,13 @@ data_items:
   comp_set_mapping:
     source:
       bucket: sonder-datalake-staging
-      prefix: gsheet/working/comp_set_mapping
-      archive: gsheet/archive/comp_set_mapping
+      prefix: gsheet/working/Otai_mapping
+      archive: gsheet/archive/Otai_mapping
       suffix: csv
     target:
       schema: dwh.gsheet
       format: csv
-      table_name: Unit_inspection
+      table_name: otai_mapping
       format_options:
         TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
