@@ -733,6 +733,18 @@ sources:
       - name: project_submittal_list
       - name: workflow
 
+  - name: otai_mapping
+    database: "{{ var('db_name', 'dwh') }}"
+    schema: gsheet
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: otai_mapping
+
   - name: anaplan
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: anaplan

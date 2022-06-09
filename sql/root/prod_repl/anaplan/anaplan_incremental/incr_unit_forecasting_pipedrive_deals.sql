@@ -37,3 +37,4 @@ WHERE combined_versions NOT IN (
         WHERE {{ remove_fivetran_deleted_rows() }}
 )
 AND {{ remove_fivetran_deleted_rows() }}
+

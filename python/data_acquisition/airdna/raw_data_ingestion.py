@@ -14,7 +14,7 @@ DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
 DATABRICKS_CLUSTER_NAME = "airdna_ingestion_cluster"
 
 
-def run_job(python_filename: str, s3_bucket: str, table_suffix: str, database: str):
+def run_job(python_filename: str, s3_bucket: str, database: str, role: str, warehouse: str):
     dbh = DatabricksHook(
         databricks_host=DATABRICKS_HOST,
         databricks_login=DATABRICKS_LOGIN,
@@ -29,7 +29,7 @@ def run_job(python_filename: str, s3_bucket: str, table_suffix: str, database: s
     snowflake_password = os.getenv("SNOWFLAKE_PASSWORD", None)
     if not snowflake_password or not snowflake_user:
         raise ValueError("Missing environment variables SNOWFLAKE_USER or SNOWFLAKE_PASSWORD")
-    params = [s3_bucket, table_suffix, database, snowflake_user, snowflake_password]
+    params = [s3_bucket, database, role, warehouse, snowflake_user, snowflake_password]
     dbh.submit_run_on_cluster_like(
         script_file,
         DATABRICKS_CLUSTER_NAME,
@@ -60,22 +60,20 @@ def run_job(python_filename: str, s3_bucket: str, table_suffix: str, database: s
     help="Specify database name that data should be read/write from/to",
 )
 @click.option(
-    "--table-suffix",
+    "--role",
     type=str,
-    default="",
-    help="Specify the test table suffix, this option only works in dev environment",
+    default="DATA",
+    help="Specify snowflake role to use for data ingestion",
 )
 @click.option(
-    "--dev",
-    is_flag=True,
-    default=False,
-    help="Specify if you are running on dev or not a dev environment",
+    "--warehouse",
+    type=str,
+    default="DATA",
+    help="Specify snowflake warehouse to use for data ingestion",
 )
-def main(script_to_run: str, bucket: str, database: str, table_suffix: str, dev: bool):
-    if not dev and table_suffix != "":
-        raise ValueError("--table-suffix option only works in dev environment")
+def main(script_to_run: str, bucket: str, database: str, role: str, warehouse: str):
     LOG.info("About to start databricks for {}".format(script_to_run))
-    run_job(script_to_run, bucket, table_suffix, database)
+    run_job(script_to_run, bucket, database, role, warehouse)
 
 
 if __name__ == "__main__":

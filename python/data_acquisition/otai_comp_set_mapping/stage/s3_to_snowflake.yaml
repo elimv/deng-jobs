@@ -1,0 +1,22 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  comp_set_mapping:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Otai_mapping
+      archive: gsheet/archive/Otai_mapping
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: otai_mapping
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
