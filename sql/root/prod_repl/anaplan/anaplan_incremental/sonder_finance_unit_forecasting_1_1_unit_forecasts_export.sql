@@ -36,5 +36,6 @@ FROM
 WHERE combined_versions NOT IN (
     SELECT DISTINCT combined_versions FROM
         {{ source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export') }}
+        WHERE {{ remove_fivetran_deleted_rows() }}
 )
 AND {{ remove_fivetran_deleted_rows() }}
