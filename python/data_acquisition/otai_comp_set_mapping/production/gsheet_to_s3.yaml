@@ -1,0 +1,17 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Otai_mapping:
+    source:
+      spreadsheet_document: 1m47UcAhuSIGRpWTdGkHRn45O7oPAwoecVy8IwSzvs2w
+      worksheet_tab: 'EXPORT_TAB_FINAL'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/Otai_mapping
+      archive: gsheet/archive/Otai_mapping
+      suffix: csv
