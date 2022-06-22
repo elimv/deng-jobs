@@ -755,23 +755,23 @@ sources:
       schema: false
       identifier: false
     tables:
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals
+      - name: SONDER_PROD_1_UNIT_FORECASTING_1_1_SNOWFLAKE_EXPORT_PIPEDRIVE_DEALS
         columns:
         - name: combined_versions
           tests:
           - not_null
-      - name: sonder_finance_unit_forecasting_1_1_unit_forecasts_export
+      - name: SONDER_PROD_1_UNIT_FORECASTING_1_1_UNIT_FORECASTS_EXPORT
         columns:
         - name: combined_versions
           tests:
           - not_null
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information
-      - name: sonder_data_hub_income_statement_snowflake_export_unit_p_l
-      - name: sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l
-      - name: sonder_data_hub_income_statement_snowflake_export_combined_versions_information
+      - name: SONDER_PROD_1_UNIT_FORECASTING_1_1_SNOWFLAKE_EXPORT_UNITS_MASTER
+      - name: SONDER_PROD_1_UNIT_FORECASTING_1_1_SNOWFLAKE_EXPORT_COMBINED_VERSIONS_INFORMATION
+      - name: SONDER_PROD_2_INCOME_STATEMENT_SNOWFLAKE_EXPORT_UNIT_P_L
+      - name: SONDER_PROD_2_INCOME_STATEMENT_SNOWFLAKE_EXPORT_REP_MGMT_P_L
+      - name: SONDER_PROD_2_INCOME_STATEMENT_SNOWFLAKE_EXPORT_COMBINED_VERSIONS_INFORMATION
       - name: sonder_finance_unit_forecasting_1_1_unit_forecasts_export_010422
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals_010422
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master_010422
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information_010422
-      - name: sonder_data_hub_income_statement_snowflake_export_cost_center_hierarchy
+      - name: SONDER_PROD_2_INCOME_STATEMENT_SNOWFLAKE_EXPORT_COST_CENTER_HIERARCHY
