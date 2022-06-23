@@ -33,6 +33,7 @@ WITH source_table AS (
     , 'Unit Refresh'
     , 'Lead Time'
     , 'Burn Days'
+    , 'Revenue Provision'
     , 'Revenue'
     , 'GAAP Rent'
     , 'FF&E Financing'
@@ -41,7 +42,8 @@ WITH source_table AS (
     , 'Credit Card Fees'
     , 'Channel Fees'
     , 'Units in GAAP Rent'
-    , 'Units in Landlord Payments')
+    , 'Units in Landlord Payments'
+    , 'Cash Rent')
     AND forecast.period <> 'All'
 )
 
@@ -73,6 +75,7 @@ WITH source_table AS (
         , 'Unit Refresh'
         , 'Lead Time'
         , 'Burn Days'
+        , 'Revenue Provision'
         , 'Revenue'
         , 'GAAP Rent'
         , 'FF&E Financing'  
@@ -82,6 +85,7 @@ WITH source_table AS (
         , 'Channel Fees'
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
+        , 'Cash Rent'
       )
   ) AS pvt (
     forecast_versions
@@ -108,6 +112,7 @@ WITH source_table AS (
     , unit_refresh
     , lead_time
     , burn_days
+    , revenue_provision
     , revenue
     , gaap_rent
     , ffe_financing  
@@ -117,6 +122,7 @@ WITH source_table AS (
     , channel_fees
     , units_in_gaap_rent
     , units_in_landlord_payments
+    , cash_rent
   )
   ORDER BY 1, 3
 )
@@ -221,6 +227,7 @@ SELECT m.forecast_versions
   , m.unit_refresh::float AS unit_refresh
   , m.lead_time::float AS lead_time
   , m.burn_days::float AS burn_days
+  , m.revenue_provision::float AS revenue_provision
   , m.revenue::float AS revenue
   , m.gaap_rent::float AS gaap_rent
   , m.ffe_financing::float AS ffe_financing
@@ -230,6 +237,7 @@ SELECT m.forecast_versions
   , m.channel_fees::float AS channel_fees
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
+  , m.cash_rent::float AS cash_rent
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions

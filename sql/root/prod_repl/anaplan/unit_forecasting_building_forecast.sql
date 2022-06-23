@@ -62,6 +62,7 @@ uf.forecast_versions
 , SUM(uf.unit_refresh) AS unit_refresh
 , SUM(uf.lead_time) AS lead_time
 , SUM(uf.burn_days) AS burn_days
+, SUM(uf.revenue_provision) AS revenue_provision
 , SUM(uf.revenue) AS revenue
 , SUM(uf.gaap_rent) AS gaap_rent
 , SUM(uf.ffe_financing) AS ffe_financing
@@ -71,6 +72,7 @@ uf.forecast_versions
 , SUM(uf.channel_fees) AS channel_fees
 , SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
 , SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
+, SUM(uf.cash_rent) AS cash_rent
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
