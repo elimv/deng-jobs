@@ -79,6 +79,7 @@ WITH source_table AS (
       , 'Landlord Payments'
       , 'FF&E Allowance'
       , 'Refresh'
+      , 'Cash Rent'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
@@ -158,6 +159,7 @@ WITH source_table AS (
       , 'Landlord Payments'
       , 'FF&E Allowance'
       , 'Refresh'
+      , 'Cash Rent'
     )
   ) AS pvt (
     combined_versions
@@ -230,6 +232,7 @@ WITH source_table AS (
     , landlord_payments
     , ffe_allowance
     , refresh
+    , cash_rent
   )
   ORDER BY 1, 2, 3 --versions, unit, period
 )
@@ -353,6 +356,7 @@ WITH source_table AS (
     , m.landlord_payments::float AS landlord_payments
     , m.ffe_allowance::float AS ffe_allowance
     , m.refresh::float AS refresh
+    , m.cash_rent::float AS cash_rent
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN

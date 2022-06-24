@@ -13,4 +13,5 @@ data_items:
       bucket: anaplan-integration
       prefix: anaplan/working/net_suite_actuals
       suffix: csv
+      latest_file_prefix: anaplan/latest/net_suite_actuals
 

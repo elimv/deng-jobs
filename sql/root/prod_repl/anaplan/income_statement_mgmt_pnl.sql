@@ -72,6 +72,7 @@ WITH source_table AS (
       ,'Overhead'
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
+      ,'Cash Rent'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
@@ -144,6 +145,7 @@ WITH source_table AS (
       ,'Overhead'
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
+      ,'Cash Rent'
     )
   ) AS pvt (
      forecast_version
@@ -209,7 +211,7 @@ WITH source_table AS (
     ,overhead
     ,other_opex
     ,total_other_operating_costs_expoc
-
+    ,cash_rent
   )
   ORDER BY 1, 2, 3 --versions, cost centre, period
 )
@@ -296,6 +298,7 @@ WITH source_table AS (
     ,a.overhead::float AS overhead
     ,a.other_opex::float AS other_opex
     ,a.total_other_operating_costs_expoc::float AS total_other_operating_costs_expoc
+    ,a.cash_rent::float AS cash_rent
   FROM pivot_metrics AS a
   LEFT JOIN is_forecast_versions ver on ver.versions = a.forecast_version
   ORDER BY a.forecast_version, a.cost_center, TO_DATE(a.period, 'YYYY-MM')
