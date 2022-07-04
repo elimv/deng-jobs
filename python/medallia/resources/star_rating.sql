@@ -52,7 +52,6 @@ SELECT
   r.inquiry_id
   , a.first_name
   , a.last_name
-  , a.email
   , i.check_in_dt
   , i.check_out_dt
   , r.building_id
