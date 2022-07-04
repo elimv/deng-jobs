@@ -14,6 +14,7 @@ dag:
       command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload-type=push --file-type=star_rating --date={{ ts }}"'
   execution_order:
     - push_guest_file
+    - push_star_rating_file
   env:
     - SNOWFLAKE_SECRET_NAME : {{ env.snowflake_secret_name }}
     - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
