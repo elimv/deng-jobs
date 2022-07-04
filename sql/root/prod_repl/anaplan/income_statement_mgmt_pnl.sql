@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_4_cost_center
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_rep_mgmt_p_l')}} AS pnl
+  FROM {{ ref( 'incr_income_statement_mgmt_pnl')}} AS pnl
   WHERE pnl.line_item IN (
        'Markets live'
       ,'Signed Units in Month'
@@ -72,10 +72,10 @@ WITH source_table AS (
       ,'Overhead'
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
+      ,'Cash Rent'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
-    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE' 
 )
 
 , pivot_metrics AS (
@@ -145,6 +145,7 @@ WITH source_table AS (
       ,'Overhead'
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
+      ,'Cash Rent'
     )
   ) AS pvt (
      forecast_version
@@ -210,7 +211,7 @@ WITH source_table AS (
     ,overhead
     ,other_opex
     ,total_other_operating_costs_expoc
-
+    ,cash_rent
   )
   ORDER BY 1, 2, 3 --versions, cost centre, period
 )
@@ -297,6 +298,7 @@ WITH source_table AS (
     ,a.overhead::float AS overhead
     ,a.other_opex::float AS other_opex
     ,a.total_other_operating_costs_expoc::float AS total_other_operating_costs_expoc
+    ,a.cash_rent::float AS cash_rent
   FROM pivot_metrics AS a
   LEFT JOIN is_forecast_versions ver on ver.versions = a.forecast_version
   ORDER BY a.forecast_version, a.cost_center, TO_DATE(a.period, 'YYYY-MM')

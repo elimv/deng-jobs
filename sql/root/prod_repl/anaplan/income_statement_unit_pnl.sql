@@ -10,7 +10,7 @@ WITH source_table AS (
          , pnl.l_5_unit
          , pnl.period
          , pnl.value AS metric_value
-  FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+  FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
   WHERE pnl.line_item IN (
       'Signed Units in Month'
       , 'Signed Units'
@@ -79,10 +79,10 @@ WITH source_table AS (
       , 'Landlord Payments'
       , 'FF&E Allowance'
       , 'Refresh'
+      , 'Cash Rent'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
-    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE' 
 )
 
 , pivot_metrics AS (
@@ -159,6 +159,7 @@ WITH source_table AS (
       , 'Landlord Payments'
       , 'FF&E Allowance'
       , 'Refresh'
+      , 'Cash Rent'
     )
   ) AS pvt (
     combined_versions
@@ -231,6 +232,7 @@ WITH source_table AS (
     , landlord_payments
     , ffe_allowance
     , refresh
+    , cash_rent
   )
   ORDER BY 1, 2, 3 --versions, unit, period
 )
@@ -241,9 +243,8 @@ WITH source_table AS (
     SELECT pnl.line_item
            , pnl.l_5_unit
            , pnl.value AS metric_value
-    FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
-    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -258,9 +259,8 @@ WITH source_table AS (
            , pnl.ss_combined_versions_active_combined_versions
            , pnl.period
            , pnl.value AS metric_value
-    FROM {{source('anaplan', 'sonder_data_hub_income_statement_snowflake_export_unit_p_l')}} AS pnl
+    FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
     WHERE pnl.line_item IN ('Actual/Projection')
-    AND COALESCE(pnl._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
   )
   PIVOT(
     MAX(metric_value)
@@ -356,6 +356,7 @@ WITH source_table AS (
     , m.landlord_payments::float AS landlord_payments
     , m.ffe_allowance::float AS ffe_allowance
     , m.refresh::float AS refresh
+    , m.cash_rent::float AS cash_rent
   FROM pivot_metrics AS m
   LEFT JOIN pivot_building AS b ON b.unit = m.unit
   LEFT JOIN

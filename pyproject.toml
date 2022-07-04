@@ -32,7 +32,7 @@ pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
-deng-base = "^0.4.7"
+deng-base = "^0.4.10"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.2"
@@ -49,6 +49,7 @@ pytest-snowflake = "^0.1.8"
 ally-cli = "^0.3.1"
 responses = "^0.16.0"
 mypy-extensions = "^0.4.3"
+sqlfluff = "^0.13.2"
 
 [tool.poetry.scripts]
 merge-yaml = "python.utils.merge_yaml:main"

@@ -10,7 +10,7 @@ WITH source_table AS (
     , forecast.combined_unit
   , forecast.period
   , forecast.value AS metric_value
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE
     forecast.line_item IN ( 'Bookable Nights'
     , 'Occupied Nights'
@@ -33,6 +33,7 @@ WITH source_table AS (
     , 'Unit Refresh'
     , 'Lead Time'
     , 'Burn Days'
+    , 'Revenue Provision'
     , 'Revenue'
     , 'GAAP Rent'
     , 'FF&E Financing'
@@ -41,9 +42,9 @@ WITH source_table AS (
     , 'Credit Card Fees'
     , 'Channel Fees'
     , 'Units in GAAP Rent'
-    , 'Units in Landlord Payments')
+    , 'Units in Landlord Payments'
+    , 'Cash Rent')
     AND forecast.period <> 'All'
-    AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 )
 
 , pivot_metrics AS (
@@ -74,6 +75,7 @@ WITH source_table AS (
         , 'Unit Refresh'
         , 'Lead Time'
         , 'Burn Days'
+        , 'Revenue Provision'
         , 'Revenue'
         , 'GAAP Rent'
         , 'FF&E Financing'  
@@ -83,6 +85,7 @@ WITH source_table AS (
         , 'Channel Fees'
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
+        , 'Cash Rent'
       )
   ) AS pvt (
     forecast_versions
@@ -109,6 +112,7 @@ WITH source_table AS (
     , unit_refresh
     , lead_time
     , burn_days
+    , revenue_provision
     , revenue
     , gaap_rent
     , ffe_financing  
@@ -118,6 +122,7 @@ WITH source_table AS (
     , channel_fees
     , units_in_gaap_rent
     , units_in_landlord_payments
+    , cash_rent
   )
   ORDER BY 1, 3
 )
@@ -128,9 +133,8 @@ WITH source_table AS (
       SELECT forecast.line_item
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
-      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -145,9 +149,8 @@ WITH source_table AS (
         , forecast.combined_versions
         , forecast.combined_unit
         , forecast.value AS metric_value
-      FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+      FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
-      AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
     )
   PIVOT(
       MAX(metric_value)
@@ -160,12 +163,30 @@ WITH source_table AS (
   SELECT DISTINCT forecast.combined_versions
     , forecast.period
     , forecast.value AS actual_projection
-  FROM {{source('anaplan', 'sonder_finance_unit_forecasting_1_1_unit_forecasts_export')}} AS forecast
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
   WHERE forecast.line_item IN ('Actual/Projection')
-  AND COALESCE(forecast._FIVETRAN_DELETED,'FALSE') ilike 'FALSE'
 
 )
 
+
+-- ## Code block commentary:
+-- Adding this piece of code to extract Deal_Id for NEW deals (Not Signed or Existing deals)
+-- Deal ID format for new deals is always 'DEAL#0000Units', since thats how its maintained in Anaplan
+-- Utilizing Regular-Expressions to extract Deal ID
+-- Case statement ensures that we don't extract numbers that don't follow above format, since they're not New deals
+
+, new_deal_id AS (
+  SELECT DISTINCT
+      forecast.line_item
+    , forecast.combined_unit
+    , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
+  FROM {{ ref ( 'incr_unit_forecasting_unit_forecast') }} AS forecast
+  WHERE forecast.line_item IN ('Combined Unit Code')
+  AND forecast.value ILIKE 'deal%'
+
+)
+
+-- ## Commented code block ends
 
 , uf_forecast_versions AS (
   SELECT fc.versions
@@ -179,6 +200,7 @@ SELECT m.forecast_versions
   , ver.Created_Date AS version_date
   , m.combined_unit
   , b.combined_building
+  , id.deal_id
   , b.city
   , b.hotel_mf
   , s.unit_status
@@ -205,6 +227,7 @@ SELECT m.forecast_versions
   , m.unit_refresh::float AS unit_refresh
   , m.lead_time::float AS lead_time
   , m.burn_days::float AS burn_days
+  , m.revenue_provision::float AS revenue_provision
   , m.revenue::float AS revenue
   , m.gaap_rent::float AS gaap_rent
   , m.ffe_financing::float AS ffe_financing
@@ -214,6 +237,7 @@ SELECT m.forecast_versions
   , m.channel_fees::float AS channel_fees
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
+  , m.cash_rent::float AS cash_rent
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
@@ -221,4 +245,5 @@ LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
   AND s.combined_unit = m.combined_unit
 LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
   AND m.period = ap.period
+LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit
 ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf
