@@ -5,7 +5,15 @@
 }}
 
 WITH
- gds_inquiries_parent AS
+inquiry_revenue AS
+(
+    SELECT date_status_id as inquiry_id,
+    sum(base_rev_local) as base_rev_local
+    from {{ source('core_data_models','agg_unit_economics_daily_local')}}
+    where table_source='inquiries'
+    group by date_status_id
+)
+, gds_inquiries_parent AS
 (SELECT DISTINCT
     fact_inquiry.inquiry_id
     , TRIM(inquiries.name) as name
@@ -22,9 +30,11 @@ WITH
     , gds_booking_informations.channel
     , gds_booking_informations.agency_iata_number
         -- for late cancellation we need to send total_local else we will be sending room_local
-    , CASE WHEN fact_inquiry.cancelled_date IS NOT NULL
-           THEN fact_inquiry.total_local
-           ELSE fact_inquiry.room_local END AS room_local
+    , CASE WHEN fact_inquiry.cancelled_date IS NOT NULL THEN fact_inquiry.total_local
+           WHEN inquiries.check_out_dt<'2022-06-01' THEN fact_inquiry.room_local
+        -- fact_inquiry.room_local includes base fee, discounts and cleaning fees. Since we do not pay commissions on cleaning fees this needs to be removed.
+        --Asana task - https://app.asana.com/0/1202067375024154/1202446404034939/f
+           ELSE inquiry_revenue.base_rev_local END AS room_local
     , CASE WHEN fact_inquiry.state_derived = 'booked' THEN fact_inquiry.state_derived
                  WHEN fact_inquiry.cancelled_date IS NOT NULL THEN 'cancelled'
        ELSE fact_inquiry.state_derived END AS state_derived
@@ -33,9 +43,13 @@ WITH
   JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.external_booking_id = gds_booking_informations.channel_booking_id and inquiries.rental_site_id::varchar = onyx_codes.code_value
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
+  JOIN inquiry_revenue on inquiries.id = inquiry_revenue.inquiry_id
   WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
   -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
   AND inquiries.check_out_dt >='2021-08-01'
+  --filtering out all Hotelnet channel inquiries as we move away from Hotelnet. Related Asana Task - https://app.asana.com/0/1202067375024154/1202447586282881/f
+  --this filter was added in June 2022. Commissions for Hotelnet for June were manually adjusted by AP team
+  AND gds_booking_informations.channel!='Hotelnet'
   AND inquiries.external_booking_id is not null and inquiries.external_booking_id not in ('','0.00')
 ),
 --This CTE obtains the above information for specific child inquiries whose confirmation code is null
@@ -58,9 +72,11 @@ SELECT DISTINCT
     , gds_booking_informations.channel
     , gds_booking_informations.agency_iata_number
         -- for late cancellation we need to send total_local else we will be sending room_local
-    , CASE WHEN fact_inquiry.cancelled_date IS NOT NULL
-           THEN fact_inquiry.total_local
-           ELSE fact_inquiry.room_local END AS room_local
+    , CASE WHEN fact_inquiry.cancelled_date IS NOT NULL THEN fact_inquiry.total_local
+           WHEN inquiries.check_out_dt<'2022-06-01' THEN fact_inquiry.room_local
+        -- fact_inquiry.room_local includes base fee, discounts and cleaning fees. Since we do not pay commissions on cleaning fees this needs to be removed.
+        --Asana task - https://app.asana.com/0/1202067375024154/1202446404034939/f
+           ELSE inquiry_revenue.base_rev_local END AS room_local
     , CASE WHEN fact_inquiry.state_derived = 'booked' THEN fact_inquiry.state_derived
                  WHEN fact_inquiry.cancelled_date IS NOT NULL THEN 'cancelled'
        ELSE fact_inquiry.state_derived END AS state_derived
@@ -70,9 +86,14 @@ SELECT DISTINCT
   JOIN {{ source('flatbook','inquiries' )}} AS inquiries on inquiries.referring_inquiry_id = parent_inquiries.id and inquiries.rental_site_id = parent_inquiries.rental_site_id and (inquiries.external_booking_id is null or inquiries.external_booking_id in ('','0.00'))
   JOIN {{ source('core_data_models','fact_inquiry_adjustment')}} AS fact_inquiry_adjustment ON inquiries.id = fact_inquiry_adjustment.inquiry_id
   JOIN {{ source('core_data_models','fact_inquiry')}} AS fact_inquiry ON inquiries.id = fact_inquiry.inquiry_id
+  JOIN inquiry_revenue on inquiries.id = inquiry_revenue.inquiry_id
   WHERE inquiries.check_out_dt < TO_DATE('{{ var("run_date") }}', 'YYYYMMDD')
   -- In september we paid commission to Hotelnet manually, this filter will send all the checkouts starting August 2021
   AND inquiries.check_out_dt >='2021-08-01'
+   --filtering out all Hotelnet channel inquiries as we move away from Hotelnet. Related Asana Task - https://app.asana.com/0/1202067375024154/1202447586282881/f
+  --this filter was added in June 2022. Commissions for Hotelnet for June were manually adjusted by AP team
+  AND gds_booking_informations.channel!='Hotelnet'
+
 ),
 gds_inquiry_details AS
 (
