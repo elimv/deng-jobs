@@ -43,7 +43,7 @@ This job currently hardcodes the date with `current_date` in queries, but howeve
 This must be sent ASAP as it powers prod workflows
 
 The guest file and star rating file currently must be sent at 4AM PST / 12 UTC
-The sonder file currently must be sent at 3AM PST / 11 UTC
+The sonder and airbnb file currently must be sent at 3AM PST / 11 UTC
 
 ## Job failure
 
