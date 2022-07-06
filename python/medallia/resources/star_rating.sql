@@ -71,7 +71,7 @@ SELECT
   , accounts.phone
   , inquiry.state_derived AS reservation_status
   , inquiry.rental_site_name AS channel
-  , flatbook_ad_name.country AS country_of_origin
+  , countries.country AS country_of_origin
   , datediff('year', accounts.date_of_birth, inquiry.booked_at) AS age
   , CASE WHEN accounts.marketing_opt_in THEN TRUE ELSE FALSE END AS marketing_opt_in
   , inquiry.inquiry_type
@@ -91,7 +91,7 @@ INNER JOIN flatbook.inquiries AS inquiry_source ON inquiry_source.id = inquiry.i
 LEFT JOIN ts_check ON ts_check.inquiry_id = inquiry.inquiry_id
 LEFT JOIN listing_ad_name ON listing_ad_name.building_id =  unit.building_id
 LEFT JOIN flatbook_ad_name ON flatbook_ad_name.building_id =  unit.building_id
-LEFT JOIN countries ON flatbook_ad_name.account_id = accounts.id
+LEFT JOIN countries ON countries.account_id = accounts.id
 WHERE reviews.is_csat_survey
   AND inquiry.check_out_dt > '6/30/2021'
   AND reviews.feedback_date = dateadd('day', -1, current_date)
