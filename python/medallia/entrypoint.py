@@ -4,7 +4,7 @@ from dateutil import parser
 from python.medallia.driver import FileTransfer, FileTransferMeta
 
 VALID_WORK_LOADS = ["push", "pull"]
-VALID_FILE_TYPES = ["sonder", "guest", "airbnb"]
+VALID_FILE_TYPES = ["sonder", "guest", "airbnb", "star_rating"]
 
 
 @click.command()
