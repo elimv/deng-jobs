@@ -36,7 +36,10 @@ WITH get_month_dates AS (
     , dates.snapshot_date AS as_at_date
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals
   JOIN get_month_dates AS dates ON TO_DATE(deals.close_time) <= dates.snapshot_date
+  -- Below filters are used to get all the WON deals only
   WHERE status = 'won'
+  AND COALESCE(LOWER(dead_before_go_live),'') <> 'yes'
+  AND LOWER(renewal) <> 'yes'
 )
 
 , cuf_deals AS

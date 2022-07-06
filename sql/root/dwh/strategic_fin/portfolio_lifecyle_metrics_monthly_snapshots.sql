@@ -55,11 +55,13 @@ WITH get_month_dates AS (
     , u.bookable_at AS live_date
     , COUNT(DISTINCT u.id) AS contracted_units
   FROM {{ source('cdm_snapshots', 'dim_unit_snapshots') }} AS u
+  -- This is to get deal won date, which will be used in case sign date is NULL for contracted/not live unit
+  LEFT JOIN {{ source('core_data_models', 'dim_deal') }} AS deals on u.deal_id = deals.deal_id
   JOIN get_month_dates AS d ON d.snapshot_date = u.snapshot_date
   LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
    ((
-      d.month_end_date BETWEEN sign_date AND (
+      d.month_end_date BETWEEN COALESCE(sign_date,TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME))) AND (
         CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date
       )
     ) OR
