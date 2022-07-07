@@ -79,7 +79,7 @@ SELECT
   , reviews.feedback_date
   , reviews.survey_method
   , reviews.review_channel
-  , reviews.overall_score
+  , reviews.overall_score::int as overall_score
   , reviews.source
   , reviews.trust_and_safety_state
   , ts_check.ts_check_result
