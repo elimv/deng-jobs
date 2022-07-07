@@ -20,9 +20,12 @@ jobs:
             export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
             export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
 
-            poetry config virtualenvs.create false
+            python -m venv /home/circleci/project/deng-jobs/.venv --copies
+            echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
+
             poetry config experimental.new-installer false
-            poetry install
+            poetry config virtualenvs.in-project true
+            poetry install --remove-untracked
       - run:
           name: Run code validation
           working_directory: ~/project/deng-jobs
