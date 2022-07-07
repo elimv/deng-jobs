@@ -29,7 +29,7 @@ jobs:
           command: |
             python -m isort --check .
             python -m black --check .
-            pythno -m flake8 --statistics .
+            python -m flake8 --statistics .
       - run:
           name: Setup Code Climate test-reporter # download test reporter as a static binary
           command: |
