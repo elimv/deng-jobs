@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: routing_table_launch_dates
-    scheduler_interval: '0 19 * * 1'  # At 20 UTC ( 12 PM PDT) every Monday
+    scheduler_interval: '0 19 * * 1'  # At 19 UTC ( 12 PM PDT) every Monday
     description: "OTAInsight comp set to sonder building mapping ingestion"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
