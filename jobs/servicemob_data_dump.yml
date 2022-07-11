@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: ServiceMob_data_dump
-    scheduler_interval: '0 16 * * *'  # At 16:00:00 UTC every Monday = 9:00:00 PDT every Monday
+    scheduler_interval: '0 16 * * *'  # At 16:00:00 UTC every day = 9:00:00 PDT every day
     description: "Extract data from snowflake for delivery to Service Mob"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
