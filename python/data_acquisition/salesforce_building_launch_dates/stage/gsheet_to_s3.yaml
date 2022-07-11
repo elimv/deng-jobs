@@ -1,0 +1,18 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  routing_building_launch_dates:
+    source:
+      spreadsheet_document: 1k7z3cM6ZmpLAC9kNP5qoSpxwaIQh12yJfsbeGirasWQ
+      worksheet_tab: 'data'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/routing_building_launch_dates
+      archive: gsheet/archive/routing_building_launch_dates
+      suffix: csv
+      
