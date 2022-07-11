@@ -1,0 +1,162 @@
+source:
+  name: snowflake
+target:
+  name: s3
+skip: false
+type: ingestion
+data_items:
+  stay:
+    source:
+      query: >-
+        select
+          inquiry_id,
+          booking_id,
+          guest_account_id,
+          inquiry_dt,
+          created_at,
+          updated_at,
+          unit_id,
+          check_in_dt,
+          check_out_dt,
+          length_of_stay,
+          cancelled_date,
+          state_derived as state,
+          rental_site_name,
+          rental_site_id,
+          total_local,
+          taxes_local,
+          cleaning_local,
+          channel_commission_local,
+          discounts_local,
+          incidentals_local,
+          base_local,
+          hospitality_discount_local,
+          room_local,
+          net_local,
+          total_rev,
+          room_rev,
+          net_rev
+          from prod_repl.core_data_models.fact_inquiry
+      delimiter: "\t"
+    target:
+      bucket: servicemob-data
+      prefix: from_sonder/stay
+      suffix: tsv
+      latest_file_prefix: from_sonder/latest/stay
+  property:
+    source:
+      query: >-
+        select
+            id,
+            internal_ref,
+            building_ref,
+            building_id,
+            building_name,
+            street_address,
+            city,
+            city_id,
+            postal_code,
+            country_name,
+            country_code,
+            timezone,
+            property_type,
+            bedroom_count,
+            bathroom_count,
+            sleeps,
+            life_status,
+            availability_start_date,
+            availability_end_date,
+            final_guest_ready_date,
+            bookable_at,
+            approx_dead_date,
+            contract_start_date,
+            contract_end_date,
+            updated_at
+        from prod_repl.core_data_models.dim_unit
+      delimiter: "\t"
+    target:
+      bucket: servicemob-data
+      prefix: from_sonder/property
+      suffix: tsv
+      latest_file_prefix: from_sonder/latest/property
+  qa:
+    source:
+      query: >-
+        select
+            qa.interaction_id,
+            qa.completed_at,
+            qa.autofailed,
+            qa.scorecard_name,
+            qa.section_name,
+            qa.question_text,
+            qa.answer_text,
+            qa.score,
+            qa.comments,
+            qa.overall_review_score,
+            u.id as employee_sfdc_id
+        from dwh.stella.qa as qa
+        left join prod_repl.salesforce.user as u
+            on lower(trim(qa.employee_email)) = lower(trim(u.username))
+      delimiter: "\t"
+    target:
+      bucket: servicemob-data
+      prefix: from_sonder/qa
+      suffix: tsv
+      latest_file_prefix: from_sonder/latest/qa
+  ssat:
+    source:
+      query: >-
+        select
+            external_interaction_id,
+            response_received_datetime_utc,
+            comments,
+            star_rating,
+            additional_question_text,
+            additional_question_response,
+            channel,
+            property_city,
+            property_internal_ref,
+            tags
+        from dwh.stella.response
+        where
+            star_rating is not null
+      delimiter: "\t"
+    target:
+      bucket: servicemob-data
+      prefix: from_sonder/ssat
+      suffix: tsv
+      latest_file_prefix: from_sonder/latest/ssat
+  csat:
+    source:
+      query: >-
+        select
+            i.inquiry_id,
+            i.rental_site_name as acquisition_channel,
+            r.building_id,
+            r.comments,
+            r.issue_experienced,
+            r.issues,
+            r.survey_method,
+            r.review_channel,
+            r.overall_score as csat_score,
+            r.feedback_date as csat_date,
+            r.source
+        from prod_repl.core_data_models.fact_inquiry i
+        left join prod_repl.flatbook.accounts a
+            on a.id = i.guest_account_id
+        inner join prod_repl.core_data_models.fact_reviews r
+            on r.inquiry_id = i.inquiry_id and r.is_csat_survey
+        where
+            i.table_source = 'inquiries'
+            and i.inquiry_type in ('GuestInquiry')
+            and (a.trust_and_safety_state in ('trusted', 'approved') or a.trust_and_safety_state is null)
+            and a.email not like '%sonder.com%'
+            and i.guest_account_id is not null
+            and i.state = 'booked'
+            and r.overall_score is not null
+      delimiter: "\t"
+    target:
+      bucket: servicemob-data
+      prefix: from_sonder/csat
+      suffix: tsv
+      latest_file_prefix: from_sonder/latest/csat
