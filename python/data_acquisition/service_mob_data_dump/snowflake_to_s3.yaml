@@ -133,7 +133,7 @@ data_items:
             i.inquiry_id,
             i.rental_site_name as acquisition_channel,
             r.building_id,
-            r.comments,
+            replace(replace(r.comments, '\n', ''), '\t', '') as comments,
             r.issue_experienced,
             r.issues,
             r.survey_method,
