@@ -1,10 +1,9 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     target: prod_repl_stage
-    anaplan_schema_name: anaplan
-    email_on_failure: False
-    page_on_failure: False
+    anaplan_schema_name: anaplan    
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
     s3_bucket: sonder-data-engg-dev
@@ -12,11 +11,10 @@ staging:
     role_name: SYSADMIN
 
 production:
+    priority_level: working_hours
     config_env: prod
     target: prod_repl
-    anaplan_schema_name: anaplan
-    email_on_failure: True
-    page_on_failure: True
+    anaplan_schema_name: anaplan        
     prod_repl_db: prod_repl
     dwh: dwh
     s3_bucket: sonder-datalake-prod

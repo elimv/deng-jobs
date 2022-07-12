@@ -7,11 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: True
-    pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: True
-    email:
-      - data-eng-alerts-all@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: run_bookingcom
       command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/ota_reviews/bookingcom.py"'

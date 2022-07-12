@@ -1,22 +1,19 @@
 ---
 development:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts
+    config_env: dev    
     dest_database: dwh_stage
     # When developing check against the prod bucket. This job performs a read-only operation.
     s3_bucket: sonder-datalake-prod
 
 staging:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts
+    config_env: dev    
     dest_database: dwh_stage
     s3_bucket: sonder-datalake-staging
 
 production:
-    page_on_failure: True
-    config_env: prod
-    email_on_failure: True
+    priority_level: working_hours
+    config_env: prod    
     dest_database: dwh
     s3_bucket: sonder-datalake-prod

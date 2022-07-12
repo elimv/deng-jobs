@@ -6,13 +6,10 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Revenue Management
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - data-eng-alerts-all@sonder.com
-      - georgia.mangham@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default      
   tasks:
     - task_name: build_models_for_revenue_dashboards
       command: '/bin/bash -c "cd sql && dbt run --model tag:revenue_dashboard --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name }} '' --profiles-dir .dbt --exclude tag:exclude"'

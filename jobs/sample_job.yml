@@ -7,12 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: True
-    pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: True
-    email:
-      - your_email@sonder.com
-      - another_email@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default  
   tasks:
     - task_name: sample_task1
       command: '/bin/bash -c "PYTHONPATH=. python python/your_python_project/your_python_program.py"'

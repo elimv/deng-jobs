@@ -9,12 +9,10 @@ dag:
     catchup: false
   default_args:
     owner: Data Engineering
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - data-eng-alerts-all@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: create_person_address_lookup_table
       command: '/bin/bash -c "python python/pipedrive/address_lookup.py create --environment {{ env.environment }}"'

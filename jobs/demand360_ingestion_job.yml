@@ -7,13 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 2
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - david.kang@sonder.com
-      - dhruv.tyagi@sonder.com
-      - data-eng-alerts-all@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: demand360_ingestion_sftp_to_s3
       command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/demand360/demand360_ingestion_sftp_to_s3.py"'

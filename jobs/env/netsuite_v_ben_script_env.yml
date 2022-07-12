@@ -1,8 +1,10 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     database: prod_repl_stage
 
 production:
+    priority_level: working_hours
     config_env: prod
     database: prod_repl

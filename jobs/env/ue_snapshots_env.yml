@@ -1,10 +1,12 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     target_env: prod_repl_stage
     schema_name: dashboards
 
 production:
+    priority_level: working_hours
     config_env: prod
     target_env: prod_repl
     schema_name: dashboards

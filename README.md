@@ -93,15 +93,16 @@ dag:
     scheduler_interval: '0 * * * *' # Dag runs on this cron schedule
     description: "This is a sample Ally job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:latest # This shouldn't change for deng-jobs repo
+  alerts:
+    # priority_level sets the notification priority level for our paging service (OpsGenie): 
+    # 'critical' - always notify failure
+    # 'working_hours' - delay notifications generated after 17:30 until 08:00 the next day
+    # 'no_alerts' - never generate notifications
+    priority_level: critical 
+    opsgenie_conn_id: opsgenie_default #the airflow connector id for opsgenie
   default_args:
     owner : Data Engineering
-    retries: 2
-    page_on_failure: True # Default is False. If True, you will receive a page on below pager_address when the job fails.*
-    pager_address: pagerduty-DataEngineering-Datadog # This pager address will get paged when job fails
-    email_on_failure: True # Default is False. This is send emails to below defined email list when the job fails**
-    email: #  Below two email address will get paged when job fails
-      - your_email@sonder.com
-      - another_email@sonder.com
+    retries: 2    
   tasks: # Think of a dag as a group of tasks which may or may not dependant on each other. We define the tasks below
     - task_name: sample_task1
       command: '/bin/bash -c "cd python/your_python_project && python your_python_program.py"'

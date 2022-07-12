@@ -7,6 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: push_sonder_file
       command: '/bin/bash -c "PYTHONPATH=. python -m python.medallia.entrypoint --workload-type=push --file-type=sonder --date={{ ts }}"'
@@ -24,6 +27,3 @@ dag:
     - SFTP_GUEST_REMOTE_HOST_PATH: {{ env.sftp_guest_remote_host_path }}
     - SFTP_AIRBNB_REMOTE_HOST_PATH: {{ env.sftp_airbnb_remote_host_path }}
     - SFTP_SONDER_REMOTE_HOST_PATH: {{ env.sftp_sonder_remote_host_path }}
-  alerts:
-    priority_level: {{ env.priority_level }}
-    pagerduty_conn_id: pagerduty_default

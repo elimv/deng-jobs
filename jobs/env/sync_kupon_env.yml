@@ -1,10 +1,12 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     s3_target_uri: s3://sonder-datalake-staging/kupon/
     s3_source_uri: s3://kupon-production-tables-export/backups/
 
 production:
+    priority_level: working_hours
     config_env: prod
     s3_target_uri: s3://sonder-datalake-prod/kupon/
     s3_source_uri: s3://kupon-production-tables-export/backups/
