@@ -8,7 +8,7 @@ dag:
     owner : Data Engineering
     retries: 1
   alerts:
-    priority_level: working_hours
+#    priority_level: working_hours
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: routing_table_launch_dates
