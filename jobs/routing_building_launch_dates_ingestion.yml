@@ -10,7 +10,7 @@ dag:
   alerts:
 #    priority_level: working_hours
     opsgenie_conn_id: opsgenie_default
-    priority_level: P1
+    priority_level: P3
   tasks:
     - task_name: routing_building_launch_dates
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/salesforce_building_launch_dates/{{env.config_env}}"'
