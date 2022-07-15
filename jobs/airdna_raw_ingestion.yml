@@ -7,7 +7,7 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-alerts:
+  alerts:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
   tasks:
