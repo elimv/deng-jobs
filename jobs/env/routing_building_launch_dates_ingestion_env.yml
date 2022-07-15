@@ -1,0 +1,13 @@
+---
+staging:
+    config_env: stage
+    target_schema: gsheet
+    target: dwh_stg
+    source_db: dwh_stage
+
+production:
+    config_env: production
+    email_on_failure: True
+    target_schema: gsheet
+    target: dwh
+    source_db: dwh
