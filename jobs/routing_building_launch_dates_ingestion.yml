@@ -1,0 +1,25 @@
+dag:
+  dag_args:
+    dag_name: routing_building_launch_dates
+    scheduler_interval: '0 * * * *'  # At 0 minute of every hour
+    description: "Salesforce routing building launch dates google sheet ingestion"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+#    priority_level: working_hours
+    opsgenie_conn_id: opsgenie_default
+    priority_level: P3
+  tasks:
+    - task_name: routing_building_launch_dates
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/salesforce_building_launch_dates/{{env.config_env}}"'
+    - task_name: routing_building_launch_dates_create_views
+      command: '/bin/bash -c "cd sql && dbt run -m dwh.gsheet --target {{ env.target }} --vars ''{ db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+  execution_order:
+    - routing_building_launch_dates >> routing_building_launch_dates_create_views
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}
