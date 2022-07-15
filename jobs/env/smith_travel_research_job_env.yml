@@ -1,5 +1,6 @@
 ---
 staging:
+    priority_level: no_alerts  
     config_env: dev
     dbt_profile_target: dwh_stg
     target_schema: smith_travel_research
@@ -7,6 +8,7 @@ staging:
     expectation_priority: HIGH
     
 production:
+    priority_level: working_hours  
     config_env: prod
     dbt_profile_target: dwh
     target_schema: smith_travel_research
