@@ -8,8 +8,8 @@ data_items:
   routing_building_launch_dates:
     source:
       bucket: sonder-datalake-staging
-      prefix: gsheet/working/routing_building_launch_dates
-      archive: gsheet/archive/routing_building_launch_dates
+      prefix: gsheet/working/routing_building_launch_dates_staging
+      archive: gsheet/archive/routing_building_launch_dates_staging
       suffix: csv
     target:
       schema: dwh.gsheet
