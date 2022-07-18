@@ -1,20 +1,18 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     target: prod_repl_stage
     target_schema_name: dashboards
-    email_on_failure: False
-    page_on_failure: False
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
     s3_bucket: sonder-data-engg-dev
 
 production:
+    priority_level: working_hours
     config_env: prod
     target: prod_repl
-    target_schema_name: dashboards
-    email_on_failure: True
-    page_on_failure: True
+    target_schema_name: dashboards    
     prod_repl_db: prod_repl
     dwh: dwh
     s3_bucket: sonder-datalake-prod

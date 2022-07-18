@@ -6,15 +6,10 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
-    retries: 1
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - data-eng-alerts-all@sonder.com
-      - kristin.sapelak@sonder.com
-      - binay.jena@sonder.com
-      - joe.zhou@sonder.com
+    retries: 1  
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default  
   tasks:
     - task_name: units_derived
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.units_derived --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'

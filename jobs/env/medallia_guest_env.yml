@@ -1,5 +1,6 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     snowflake_secret_name: staging/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-staging
@@ -11,9 +12,9 @@ staging:
     sftp_airbnb_remote_host_path: "/medallia_airbnb"
     sftp_sonder_remote_host_path: "/medallia_sonder"
     sftp_star_rating_remote_host_path: "/medallia_star_rating"
-    priority_level: P3
 
 production:
+    priority_level: working_hours
     config_env: prod
     snowflake_secret_name: prod/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-prod
@@ -25,4 +26,3 @@ production:
     sftp_airbnb_remote_host_path: "/"
     sftp_sonder_remote_host_path: "/"
     sftp_star_rating_remote_host_path: "/"
-    priority_level: P0

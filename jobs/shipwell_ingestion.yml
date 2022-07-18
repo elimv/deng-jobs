@@ -7,11 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - data-eng-alerts-all@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: onboard_data_ingestion
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/shipwell"'

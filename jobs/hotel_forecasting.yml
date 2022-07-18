@@ -6,12 +6,10 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
-    page_on_failure: False
-    pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
-    email_on_failure: True
-    email:
-      - erica.washington@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default         
   tasks:
     - task_name: str_hotel_participation
       command: '/bin/bash -c "PYTHONPATH=. python python/hotel_forecasting/str_hotel_participation.py"'

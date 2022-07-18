@@ -1,17 +1,15 @@
 ---
 staging:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts    
+    config_env: dev    
     database: prod_repl_stage
     investment_analysis_database: dwh_stage
     airdna_schema: airdna_staging
     s3_bucket: underwriting-data-staging
 
 production:
-    page_on_failure: True
-    config_env: prod
-    email_on_failure: True
+    priority_level: working_hours    
+    config_env: prod    
     database: prod_repl
     investment_analysis_database: dwh
     airdna_schema: airdna

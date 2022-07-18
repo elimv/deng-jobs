@@ -9,6 +9,9 @@ dag:
   default_args:
     owner: Data Engineering
     retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: load_seed_table
       command: >
@@ -36,6 +39,3 @@ dag:
     - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
     - SLACK_SECRET_NAME: {{ env.slack_secret_name }}
     - SLACK_CHANNEL_NAME: {{ env.slack_channel_name }}
-alerts:
-  priority_level: P3
-  pagerduty_conn_id: pagerduty_default
