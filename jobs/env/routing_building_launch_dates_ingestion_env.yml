@@ -1,13 +1,14 @@
 ---
 staging:
     config_env: stage
+    priority_level: no_alerts
     target_schema: gsheet
     target: dwh_stg
     source_db: dwh_stage
 
 production:
     config_env: production
-    email_on_failure: True
+    priority_level: working_hours
     target_schema: gsheet
     target: dwh
     source_db: dwh
