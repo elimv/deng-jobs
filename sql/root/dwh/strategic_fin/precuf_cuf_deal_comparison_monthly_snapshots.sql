@@ -34,6 +34,7 @@ WITH get_month_dates AS (
     , deals.LEASE_COMMENCEMENT_DATE AS PRECUF_LEASE_COMMENCEMENT_DATE
     , TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME)) AS WON_DATE
     , dates.snapshot_date AS as_at_date
+    , deals.deal_type
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals
   JOIN get_month_dates AS dates ON TO_DATE(deals.close_time) <= dates.snapshot_date
   -- Below filters are used to get all the WON deals only
@@ -75,6 +76,7 @@ SELECT COALESCE(won_deals.as_at_date, cuf.as_at_date) AS as_at_date
   , won_deals.precuf_lease_commencement_date
   , cuf.cuf_lease_commencement_date
   , cuf.live_date
+  , won_deals.deal_type
 FROM won_deals AS won_deals
 FULL OUTER JOIN cuf_deals AS cuf ON won_deals.deal_id = cuf.deal_id
 )
@@ -92,6 +94,7 @@ SELECT DISTINCT as_at_date
 , precuf_lease_commencement_date
 , max(cuf_lease_commencement_date) as cuf_lease_commencement_date
 , max(live_date) as live_date
+, deal_type
 from all_deals_information
 
 {% if is_incremental() %}
@@ -112,3 +115,4 @@ from all_deals_information
         , product
         , num_of_units_in_deal
         , precuf_lease_commencement_date
+        , deal_type

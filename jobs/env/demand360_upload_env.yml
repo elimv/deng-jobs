@@ -1,12 +1,10 @@
 ---
 staging:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts    
+    config_env: dev    
     s3_bucket: sonder-ds-team
 
 production:
-    page_on_failure: True
-    config_env: prod
-    email_on_failure: True
+    priority_level: working_hours    
+    config_env: prod    
     s3_bucket: sonder-ds-team

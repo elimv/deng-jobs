@@ -9,6 +9,9 @@ dag:
   default_args:
     owner: Data Engineering
     retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: pull_reject_file
       command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=pull --file-type=RJ --date={{ ds }} {{ env.force }}"'
@@ -29,6 +32,3 @@ dag:
     - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
     - SLACK_SECRET_NAME: {{ env.slack_secret_name }}
     - SLACK_CHANNEL_NAME: {{ env.slack_channel_name }}
-alerts:
-  priority_level: P3
-  pagerduty_conn_id: pagerduty_default

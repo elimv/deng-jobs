@@ -7,8 +7,9 @@ dag:
   default_args:
     owner : Data Engineering
     retries: 1
-    page_on_failure: True
-    pager_address: pagerduty-DataEngineering-Datadog
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: search_rank_entries
       command: '/bin/bash -c "python -m python.search_rank_entries.cli bookingcom"'
