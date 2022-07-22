@@ -1,24 +1,21 @@
 ---
 development:
+    priority_level: no_alerts
     data_ingestion_environment: dev
     target: pd_sf_migration_dev
-    target_schema_name: pipedrive
-    email_on_failure: False
-    page_on_failure: False
+    target_schema_name: pipedrive        
     environment: development
 
 staging:
+    priority_level: no_alerts
     data_ingestion_environment: stage
     target: pd_sf_migration_stage
-    target_schema_name: pipedrive
-    email_on_failure: False
-    page_on_failure: False
+    target_schema_name: pipedrive    
     environment: staging
 
 production:
+    priority_level: working_hours
     data_ingestion_environment: production
     target: pd_sf_migration
-    target_schema_name: pipedrive
-    email_on_failure: False
-    page_on_failure: False
+    target_schema_name: pipedrive    
     environment: production

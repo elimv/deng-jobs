@@ -1,8 +1,7 @@
 ---
 staging:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts    
+    config_env: dev    
     rmp_rds_host: sonder-pricing-staging.cuvrzqaoldzk.us-east-1.rds.amazonaws.com
     rmp_rds_db: sonder_pricing_staging
     s3_bucket: sonder-data-engg-dev
@@ -12,9 +11,8 @@ staging:
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:
-    page_on_failure: True
-    config_env: prod
-    email_on_failure: True
+    priority_level: working_hours    
+    config_env: prod    
     rmp_rds_host: pricing-master-db.prod.sndr.to
     rmp_rds_db: sonder_pricing_production
     s3_bucket: sonder-datalake-prod

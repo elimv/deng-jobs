@@ -9,12 +9,10 @@ dag:
     catchup: false
   default_args:
     owner: Data Engineering
-    page_on_failure: {{ env.page_on_failure }}
-    pager_address: pagerduty-DataEngineering-Datadog
     retries: 1
-    email_on_failure: {{ env.email_on_failure }}
-    email:
-      - data-eng-alerts-all@sonder.com
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default         
   tasks:
     - task_name: download_files_from_pipedrive
       command: '/bin/bash -c "python -m python.neuraflash.extract_pipedrive_files move_files_to_s3 --environment {{ env.environment }}"'

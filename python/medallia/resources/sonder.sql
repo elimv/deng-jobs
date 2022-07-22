@@ -46,7 +46,7 @@ group by 1
     m.region AS region, 
     m.territory AS territory, 
     m.general_manager AS general_manager, 
-    CASE WHEN u.hotel_product THEN 'hotel' ELSE 'mf' END AS product_type, 
+    CASE WHEN u.property_type = 'hotel' THEN 'hotel' ELSE 'mf' END AS product_type, 
     date_trunc('quarter', min(u.bookable_at))::date AS launch_quarter, 
     REVIEWS_URL AS trip_advisor_link 
   FROM 

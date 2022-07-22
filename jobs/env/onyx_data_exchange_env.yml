@@ -1,10 +1,9 @@
 ---
 staging:
+    priority_level: no_alerts
     config_env: dev
     target: prod_repl_stage
-    target_schema_name: onyx
-    email_on_failure: False
-    page_on_failure: False
+    target_schema_name: onyx        
     prod_repl_db: prod_repl_stage
     dwh: dwh_stage
     sftp_secret_name: staging/sftp/onyx
@@ -18,11 +17,10 @@ staging:
     force: "--force"
 
 production:
+    priority_level: working_hours
     config_env: prod
     target: prod_repl
-    target_schema_name: onyx
-    email_on_failure: True
-    page_on_failure: True
+    target_schema_name: onyx        
     prod_repl_db: prod_repl
     dwh: dwh
     sftp_secret_name: prod/sftp/onyx

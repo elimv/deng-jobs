@@ -1,18 +1,15 @@
 ---
 development:
-    data_ingestion_environment: dev
-    email_on_failure: False
-    page_on_failure: False
+    priority_level: no_alerts
+    data_ingestion_environment: dev        
     environment: development
 
 staging:
-    data_ingestion_environment: stage
-    email_on_failure: False
-    page_on_failure: False
+    priority_level: no_alerts
+    data_ingestion_environment: stage        
     environment: staging
 
 production:
-    data_ingestion_environment: production
-    email_on_failure: False
-    page_on_failure: False
+    priority_level: working_hours
+    data_ingestion_environment: production        
     environment: production

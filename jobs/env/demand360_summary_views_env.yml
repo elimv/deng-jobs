@@ -1,12 +1,10 @@
 ---
 staging:
-    page_on_failure: False
-    config_env: dev
-    email_on_failure: False
+    priority_level: no_alerts    
+    config_env: dev    
     dmd360_db_name: dwh_stage
 
 production:
-    page_on_failure: True
-    config_env: prod
-    email_on_failure: True
+    priority_level: working_hours    
+    config_env: prod    
     dmd360_db_name: dwh
