@@ -109,7 +109,7 @@ data_items:
         select
             external_interaction_id,
             response_received_datetime_utc,
-            comments,
+            replace(replace(comments, '\n', ''), '\t', '') as comments,
             star_rating,
             additional_question_text,
             additional_question_response,
