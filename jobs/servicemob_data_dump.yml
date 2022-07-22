@@ -1,0 +1,25 @@
+dag:
+  dag_args:
+    dag_name: ServiceMob_data_dump
+    scheduler_interval: '0 16 * * *'  # At 16:00:00 UTC every day = 9:00:00 PDT every day
+    description: "Extract data from snowflake for delivery to Service Mob"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: servicemob_data_dump
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/service_mob_data_dump"'
+      resources:
+        request_memory: '8Gi'
+        request_cpu: '1000m'
+        limit_memory: '12Gi'
+  execution_order:
+    - servicemob_data_dump
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
