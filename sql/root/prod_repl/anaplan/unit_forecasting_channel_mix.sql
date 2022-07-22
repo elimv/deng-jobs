@@ -5,11 +5,12 @@
 }}
 
 SELECT 
-	  LIVE_VERSION as Version
-	, CITY
-	, CHANNEL
+	  live_version as version
+	, city
+	, channel
 	, to_date(PERIOD, 'YYYY-MM') AS month 
-	, VALUE::decimal(7,4) AS channel_mix 
-FROM PROD_REPL.ANAPLAN.SONDER_PROD_1_UNIT_FORECASTING_1_1_SNOWFLAKE_CHANNEL_MIX
-WHERE LINE_ITEM = 'Channel Mix'
+	, value::decimal(7,4) AS channel_mix 
+FROM 
+	{{ source('anaplan', 'sonder_prod_1_unit_forecasting_1_1_snowflake_channel_mix') }}
+WHERE line_item = 'Channel Mix'
 AND {{ remove_fivetran_deleted_rows() }}
