@@ -1,0 +1,8 @@
+---
+staging:
+    config_env: stage
+    priority_level: no_alerts
+
+production:
+    config_env: production
+    priority_level: working_hours
