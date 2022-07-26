@@ -43,7 +43,10 @@ WITH source_table AS (
     , 'Channel Fees'
     , 'Units in GAAP Rent'
     , 'Units in Landlord Payments'
-    , 'Cash Rent')
+    , 'Cash Rent'
+    , 'GAAP Rent (Forecast Only)'
+    , 'Lease Termination (Active) - Building Level'
+    , 'Lease Termination in Month (Active) - Building Level')
     AND forecast.period <> 'All'
 )
 
@@ -86,6 +89,9 @@ WITH source_table AS (
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
         , 'Cash Rent'
+        , 'GAAP Rent (Forecast Only)'
+        , 'Lease Termination (Active) - Building Level'
+        , 'Lease Termination in Month (Active) - Building Level'
       )
   ) AS pvt (
     forecast_versions
@@ -123,6 +129,9 @@ WITH source_table AS (
     , units_in_gaap_rent
     , units_in_landlord_payments
     , cash_rent
+    , gaap_rent_forecast_only 
+    , lease_termination_active_building_level 
+    , lease_termination_in_month_active_building_level 
   )
   ORDER BY 1, 3
 )
@@ -238,6 +247,9 @@ SELECT m.forecast_versions
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
   , m.cash_rent::float AS cash_rent
+  , m.gaap_rent_forecast_only::float AS gaap_rent_forecast_only
+  , m.lease_termination_active_building_level::float AS lease_termination_active_building_level
+  , m.lease_termination_in_month_active_building_level::float AS lease_termination_in_month_active_building_level
 FROM pivot_metrics AS m
 LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions

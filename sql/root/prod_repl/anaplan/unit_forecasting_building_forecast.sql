@@ -73,6 +73,9 @@ uf.forecast_versions
 , SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
 , SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
 , SUM(uf.cash_rent) AS cash_rent
+, SUM(uf.gaap_rent_forecast_only) AS gaap_rent_forecast_only
+, SUM(uf.lease_termination_active_building_level) AS lease_termination_active_building_level
+, SUM(uf.lease_termination_in_month_active_building_level) AS lease_termination_in_month_active_building_level
 FROM {{ ref('unit_forecasting_unit_forecast') }} AS uf
 LEFT JOIN building_status AS bs ON bs.combined_building = uf.combined_building AND bs.forecast_versions = uf.forecast_versions
 GROUP BY uf.forecast_versions
