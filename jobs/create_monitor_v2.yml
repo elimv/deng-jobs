@@ -6,7 +6,7 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
-    
+    retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
