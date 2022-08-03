@@ -86,10 +86,7 @@ def _clean_datetime_field(
 
 
 def _clean_text_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> str:
-    value = str(data.value)
-    if not isinstance(value, str):
-        raise InvalidValueError(f"Unexpected data type for text field: {type(value)}!")
-    return value
+    return str(data.value)
 
 
 def _clean_url_field(data: Cell, *, configurations: Optional[Dict[str, Any]] = None) -> str:
