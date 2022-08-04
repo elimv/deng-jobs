@@ -1249,3 +1249,234 @@ configurations:
     - name: Window Coverings
       type: float
       database_column_name: window_coverings_cost
+    - name: GM Stakeholder Initials
+      type: text
+      database_column_name: gm_stakeholder_initials
+    - name: GM Last Reviewed Date
+      type: date
+      database_column_name: gm_last_reviewed_date
+    - name: Hard Resolution Score
+      type: float
+      database_column_name: hard_resolution_score
+    - name: Networking Hardware Cost
+      type: float
+      database_column_name: networking_hardware_cost
+    - name: Networking Installation Cost
+      type: float
+      database_column_name: networking_installation_cost
+    - name: Unit Unadjusted LAC Budget
+      type: float
+      database_column_name: unit_unadjusted_location_acquisition_cost_budget
+    - name: Unit Existing FF&E
+      type: float
+      database_column_name: unit_existing_ffe
+    - name: Unit Budget Adjustments
+      type: float
+      database_column_name: unit_budget_adjustments
+    - name: Unit Adjusted Budget
+      type: float
+      database_column_name: unit_adjusted_budget
+    - name: Unit Landlord Direct Funding
+      type: float
+      database_column_name: unit_landlord_direct_funding
+    - name: Unit Landlord Allowance
+      type: float
+      database_column_name: unit_landlord_allowance
+    - name: Unit Landlord Financing
+      type: float
+      database_column_name: unit_landlord_financing
+    - name: Unit Sonder Rental
+      type: float
+      database_column_name: unit_sonder_rental
+    - name: Unit Sonder CAPEX
+      type: float
+      database_column_name: unit_sonder_capex
+    - name: Unit Sonder Funding
+      type: float
+      database_column_name: unit_sonder_funding
+    - name: Building Unadjusted LAC Budget
+      type: float
+      database_column_name: building_unadjusted_location_acquisition_cost_budget
+    - name: Building Existing FF&E
+      type: float
+      database_column_name: building_existing_ffe
+    - name: Building Budget Adjustments
+      type: float
+      database_column_name: building_budget_adjustments
+    - name: Building Adjusted Budget
+      type: float
+      database_column_name: building_adjusted_budget
+    - name: Building Landlord Direct Funding
+      type: float
+      database_column_name: building_landlord_direct_funding
+    - name: Building Landlord Allowance
+      type: float
+      database_column_name: building_landlord_allowance
+    - name: Building Landlord Financing
+      type: float
+      database_column_name: building_landlord_financing
+    - name: Building Sonder Rental
+      type: float
+      database_column_name: building_sonder_rental
+    - name: Building Sonder CAPEX
+      type: float
+      database_column_name: building_sonder_capex
+    - name: Building Sonder Funding
+      type: float
+      database_column_name: building_sonder_funding
+    - name: Total Unadjusted LAC Budget
+      type: float
+      database_column_name: total_unadjusted_location_acquisition_cost_budget
+    - name: Total Existing FF&E
+      type: float
+      database_column_name: total_existing_ffe
+    - name: Total Budget Adjustments
+      type: float
+      database_column_name: total_budget_adjustments
+    - name: Total Adjusted Budget
+      type: float
+      database_column_name: total_adjusted_budget
+    - name: Total Landlord Direct Funding
+      type: float
+      database_column_name: total_landlord_direct_funding
+    - name: Total Landlord Allowance
+      type: float
+      database_column_name: total_landlord_allowance
+    - name: Total Landlord Financing
+      type: float
+      database_column_name: total_landlord_financing
+    - name: Total Sonder Rental
+      type: float
+      database_column_name: total_sonder_rental
+    - name: Total Sonder CAPEX
+      type: float
+      database_column_name: total_sonder_capex
+    - name: Total Sonder Funding
+      type: float
+      database_column_name: total_sonder_funding
+    - name: Estimated Brand Segment
+      type: text
+      database_column_name: estimated_brand_segment
+    - name: Maintenance Risk
+      type: text
+      database_column_name: maintenance_risk
+    - name: Crime Risk
+      type: text
+      database_column_name: crime_risk
+    - name: Front Desk All In Wage
+      type: float
+      database_column_name: front_desk_all_in_wage
+    - name: Back of House / HSAs All In Wage
+      type: float
+      database_column_name: back_of_house_all_in_wage
+    - name: Maintenance Techs All In Wage
+      type: float
+      database_column_name: maintenance_techs_all_in_wage
+    - name: Security Personnel All In Wage
+      type: float
+      database_column_name: security_personnel_all_in_wage
+    - name: Front Desk Daily Hours
+      type: float
+      database_column_name: front_desk_daily_hours
+    - name: Back of House / HSAs Daily Hours
+      type: float
+      database_column_name: back_of_house_daily_hours
+    - name: Maintenance Techs Daily Hours
+      type: float
+      database_column_name: maintenance_techs_daily_hours
+    - name: Security Personnel Daily Hours
+      type: float
+      database_column_name: security_personnel_daily_hours
+    - name: Monthly FOH Cost
+      type: float
+      database_column_name: monthly_front_of_house_cost
+    - name: Monthly BOH Cost
+      type: float
+      database_column_name: monthly_back_of_house_cost
+    - name: Monthly Maintenance Staffing Cost
+      type: float
+      database_column_name: monthly_maintenance_staffing_cost
+    - name: Monthly Security Staffing Cost
+      type: float
+      database_column_name: monthly_security_staffing_cost
+    - name: Total Monthly Staffing Cost
+      type: float
+      database_column_name: total_monthly_staffing_cost
+    - name: Annual FCF 1 Amount
+      type: float
+      database_column_name: annual_free_cash_flow_1_amount
+    - name: Annual FCF 2 Amount
+      type: float
+      database_column_name: annual_free_cash_flow_2_amount
+    - name: Annual Cumulative FCF 1 Amount
+      type: float
+      database_column_name: annual_cumulative_free_cash_flow_1_amount
+    - name: Annual Cumulative FCF 2 Amount
+      type: float
+      database_column_name: annual_cumulative_free_cash_flow_2_amount
+    - name: Quarterly FCF 1 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_1_amount
+    - name: Quarterly FCF 2 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_2_amount
+    - name: Quarterly FCF 3 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_3_amount
+    - name: Quarterly FCF 4 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_4_amount
+    - name: Quarterly FCF 5 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_5_amount
+    - name: Quarterly FCF 6 Amount
+      type: float
+      database_column_name: quarterly_free_cash_flow_6_amount
+    - name: Quarterly Cumulative FCF 1 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_1_amount
+    - name: Quarterly Cumulative FCF 2 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_2_amount
+    - name: Quarterly Cumulative FCF 3 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_3_amount
+    - name: Quarterly Cumulative FCF 4 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_4_amount
+    - name: Quarterly Cumulative FCF 5 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_5_amount
+    - name: Quarterly Cumulative FCF 6 Amount
+      type: float
+      database_column_name: quarterly_cumulative_free_cash_flow_6_amount
+    - name: Annual FCF 1 Year
+      type: text
+      database_column_name: annual_free_cash_flow_1_year
+    - name: Annual FCF 2 Year
+      type: text
+      database_column_name: annual_free_cash_flow_2_year
+    - name: Quarterly FCF 1 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_1_quarter
+    - name: Quarterly FCF 2 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_2_quarter
+    - name: Quarterly FCF 3 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_3_quarter
+    - name: Quarterly FCF 4 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_4_quarter
+    - name: Quarterly FCF 5 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_5_quarter
+    - name: Quarterly FCF 6 Quarter
+      type: text
+      database_column_name: quarterly_free_cash_flow_6_quarter
+    - name: EMEA Last Mile FFE
+      type: float
+      database_column_name: emea_last_mile_ffe
+    - name: EMEA Merchandising
+      type: float
+      database_column_name: emea_merchandising
