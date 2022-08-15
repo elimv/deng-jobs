@@ -1,0 +1,56 @@
+{
+    "mapping": {
+      "CITY_ID": {
+        "column_name": "city_id",
+        "type": "number",
+        "index" : 1
+      },
+      "city": {
+        "column_name": "city_name",
+        "type": "string",
+        "index": 2
+      },
+      "SEGMENT_SIZE_LOWER": {
+        "column_name": "segment_size_lower",
+        "type": "number",
+        "index": 3
+      },
+      "SEGMENT_SIZE_UPPER" : {
+        "column_name": "segment_size_upper",
+        "type": "number",
+        "index": 4
+      },
+      "DBA_LOWER" : {
+        "column_name": "dba_lower",
+        "type": "number",
+        "index" : 5
+      },
+      "DBA_UPPER" : {
+       "column_name": "dba_upper",
+       "type": "number",
+       "index": 6
+      },
+      "PICKUP_LOWER": {
+        "column_name": "pickup_lower",
+        "type": "float",
+        "index": 7
+      },
+      "PICKUP_UPPER": {
+       "column_name": "pickup_upper",
+       "type": "float",
+       "index": 8
+      },
+      "PRICE_CHANGE_LOWER": {
+        "column_name": "price_change_lower",
+        "type": "float",
+        "index": 9
+      },
+      "PRICE_CHANGE_UPPER": {
+        "column_name": "price_change_upper",
+        "type": "float",
+        "index": 10
+      }
+    }
+}
+
+
