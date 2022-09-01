@@ -46,7 +46,7 @@ SELECT
          when lower(trim(markets)) = 'seattle wa'       then 'Seattle'
          when lower(trim(markets)) = 'toronto'          then 'Toronto'
          when lower(trim(markets)) = 'vancouver'        then 'Vancouver'
-         when lower(trim(markets)) = 'venice Area'      then 'Venice'
+         when lower(trim(markets)) = 'venice area'      then 'Venice'
          when lower(trim(markets)) = 'washington dc'    then 'Washington D.C.'
          when lower(trim(markets)) = 'washington dc-md-va' then 'Washington D.C.' else NULL end as sonder_city
 FROM {{source('str', 'hotel_market_daily')}}
