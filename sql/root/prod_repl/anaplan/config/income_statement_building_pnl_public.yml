@@ -109,8 +109,8 @@ models:
       - name: ha
         description: "Costs associated with front line HA hours including supervisors and maintenance techs. Based on timesheets and allocations of hours spent on 'Direct' tasks."
 
-      - name: cgs_cost
-        description: "Costs for central guest services allocated to the city based on the Cities % of total Sonder Revenue."
+      - name: ggs_cost
+        description: "Costs for global guest services allocated to the city based on the Cities % of total Sonder Revenue."
 
       - name: guest_satisfaction
         description: "Costs from guest appreciation like small gifts upon arrival."
@@ -173,7 +173,7 @@ models:
         description: "The sum of Channel Fees, Customer Service, Turnover, Property Maintenance, Utilities & Insurance"
 
       - name: customer_service
-        description: "Under Property Level Costs. This P&L line item encompasses the following sub-line items: HA Cost, CGS Cost, Guest Satisfaction"
+        description: "Under Property Level Costs. This P&L line item encompasses the following sub-line items: HA Cost, GGS Cost, Guest Satisfaction"
 
       - name: turnover
         description: "Under Property Level Costs. This P&L line item encompasses the following sub-line items: Cleaning - OPEX, Laundry, Consumables"
