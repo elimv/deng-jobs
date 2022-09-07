@@ -39,7 +39,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.HA) AS HA
     , sum(upnl.FOH) AS FOH
     , sum(upnl.HA_FOH_cost) AS HA_FOH_cost
-    , sum(upnl.CGS_cost) AS CGS_cost
+    , sum(upnl.GGS_cost) AS GGS_cost
     , sum(upnl.guest_satisfaction) AS guest_satisfaction
     , sum(upnl.cleaning_OPEX) AS cleaning_OPEX
     , sum(upnl.laundry) AS laundry
