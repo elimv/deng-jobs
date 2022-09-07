@@ -11,7 +11,7 @@ SELECT upnl.forecast_versions
     , upnl.city
     , c.geo
     , c.region
-    , max(upnl.deal_id) AS deal_id, 
+    , max(upnl.deal_id) AS deal_id
     , forecast.building_status
     , forecast.hotel_mf
     , upnl.actual_projection
