@@ -98,7 +98,7 @@ data_items:
         left join prod_repl.salesforce.user as u
             on lower(trim(qa.employee_email)) = lower(trim(u.username))
       delimiter: "\t"
-      quoting_option: non_numerical
+      quoting_option: nonnumeric
     target:
       bucket: servicemob-data
       prefix: from_sonder/qa
@@ -122,7 +122,7 @@ data_items:
         where
             star_rating is not null
       delimiter: "\t"
-      quoting_option: non_numerical
+      quoting_option: nonnumeric
     target:
       bucket: servicemob-data
       prefix: from_sonder/ssat
@@ -157,7 +157,7 @@ data_items:
             and i.state = 'booked'
             and r.overall_score is not null
       delimiter: "\t"
-      quoting_option: non_numerical
+      quoting_option: nonnumeric
     target:
       bucket: servicemob-data
       prefix: from_sonder/csat
