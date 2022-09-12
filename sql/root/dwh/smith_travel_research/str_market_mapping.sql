@@ -31,6 +31,7 @@ SELECT
          when lower(trim(markets)) = 'nashville tn'     then 'Nashville'
          when lower(trim(markets)) = 'new orleans la'   then 'New Orleans'
          when lower(trim(markets)) = 'new york ny'      then 'New York City'
+         when lower(trim(markets)) = 'nice'             then 'Nice'
          when lower(trim(markets)) = 'ottawa-gatineau'  then 'Ottawa'
          when lower(trim(markets)) = 'orlando fl'       then 'Orlando'
          when lower(trim(markets)) = 'palm springs ca'  then 'Palm Springs'
