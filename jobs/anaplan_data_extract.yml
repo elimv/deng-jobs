@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: Anaplan_data_extract
-    scheduler_interval: '0 14 * * 1'  # At 14:00:00 UTC every Monday = 7:00:00 PDT every Monday
+    scheduler_interval: '0 10 * * *'  # At 10:00:00 UTC = 3:00:00 PDT everyday
     description: "Extract data from snowflake for ingestion into Anaplan"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:

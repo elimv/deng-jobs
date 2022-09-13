@@ -35,7 +35,7 @@ WITH source_table AS (
       , 'HA'
       , 'FOH'
       , 'HA & FOH Cost'
-      , 'CGS Cost'
+      , 'GGS Cost'
       , 'Guest Satisfaction'
       , 'Cleaning - OPEX'
       , 'Laundry'
@@ -115,7 +115,7 @@ WITH source_table AS (
       , 'HA'
       , 'FOH'
       , 'HA & FOH Cost'
-      , 'CGS Cost'
+      , 'GGS Cost'
       , 'Guest Satisfaction'
       , 'Cleaning - OPEX'
       , 'Laundry'
@@ -188,7 +188,7 @@ WITH source_table AS (
     , HA
     , FOH
     , HA_FOH_cost
-    , CGS_cost
+    , GGS_cost
     , guest_satisfaction
     , cleaning_OPEX
     , laundry
@@ -312,7 +312,7 @@ WITH source_table AS (
     , m.HA::float AS HA
     , m.FOH::float AS FOH
     , m.HA_FOH_cost::float AS HA_FOH_cost
-    , m.CGS_cost::float AS CGS_cost
+    , m.GGS_cost::float AS GGS_cost
     , m.guest_satisfaction::float AS guest_satisfaction
     , m.cleaning_OPEX::float AS cleaning_OPEX
     , m.laundry::float AS laundry
