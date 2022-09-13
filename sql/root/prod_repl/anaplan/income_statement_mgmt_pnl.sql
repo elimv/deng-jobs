@@ -34,7 +34,7 @@ WITH source_table AS (
       ,'Channel Fees'
       ,'Customer Service'
       ,'HA Cost'
-      ,'CGS Cost'
+      ,'GGS Cost'
       ,'Guest Satisfaction'
       ,'Turnover'
       ,'Cleaning - OPEX'
@@ -107,7 +107,7 @@ WITH source_table AS (
       ,'Channel Fees'
       ,'Customer Service'
       ,'HA Cost'
-      ,'CGS Cost'
+      ,'GGS Cost'
       ,'Guest Satisfaction'
       ,'Turnover'
       ,'Cleaning - OPEX'
@@ -173,7 +173,7 @@ WITH source_table AS (
     ,channel_fees
     ,customer_service
     ,ha_cost
-    ,cgs_cost
+    ,ggs_cost
     ,guest_satisfaction
     ,turnover
     ,cleaning_opex
@@ -257,7 +257,7 @@ WITH source_table AS (
     ,a.channel_fees::float AS channel_fees
     ,a.customer_service::float AS customer_service
     ,a.ha_cost::float AS ha_cost
-    ,a.cgs_cost::float AS cgs_cost
+    ,a.ggs_cost::float AS ggs_cost
     ,a.guest_satisfaction::float AS guest_satisfaction
     ,a.turnover::float AS turnover
     ,a.cleaning_opex::float AS cleaning_opex
