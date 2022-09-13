@@ -11,7 +11,7 @@ SELECT upnl.forecast_versions
     , upnl.city
     , c.geo
     , c.region
-    , upnl.deal_id
+    , max(upnl.deal_id) AS deal_id
     , forecast.building_status
     , forecast.hotel_mf
     , upnl.actual_projection
@@ -86,7 +86,8 @@ SELECT upnl.forecast_versions
     , sum(upnl.cash_rent) AS cash_rent
     FROM {{ref('income_statement_unit_pnl')}} AS upnl
     LEFT JOIN {{ref('unit_forecasting_city_mapping')}} AS c ON  c.city = upnl.city
-    LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = upnl.forecast_versions
+    LEFT JOIN {{ref('is_forecast_versions')}} AS v ON v.versions = upnl.forecast_versions -- UPDATED
+    LEFT JOIN {{ref('unit_forecasting_building_forecast')}} AS forecast ON forecast.forecast_versions = v.unit_forecasting_key 
         AND forecast.combined_building = upnl.building AND forecast.month = upnl.month
 GROUP BY upnl.forecast_versions
     , upnl.version_type
@@ -95,7 +96,6 @@ GROUP BY upnl.forecast_versions
     , upnl.city
     , c.geo
     , c.region
-    , upnl.deal_id
     , forecast.building_status
     , forecast.hotel_mf
     , upnl.actual_projection
