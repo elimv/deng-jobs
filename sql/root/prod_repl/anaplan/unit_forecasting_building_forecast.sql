@@ -67,6 +67,7 @@ uf.forecast_versions
 , SUM(uf.gaap_rent) AS gaap_rent
 , SUM(uf.ffe_financing) AS ffe_financing
 , SUM(uf.landlord_payments) AS landlord_payments
+, SUM(uf.landlord_payments_forecast_only) AS landlord_payments_forecast_only
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
