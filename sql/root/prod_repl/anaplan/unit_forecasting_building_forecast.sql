@@ -74,6 +74,7 @@ uf.forecast_versions
 , SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
 , SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
 , SUM(uf.cash_rent) AS cash_rent
+, SUM(uf.cash_rent_forecast_only) AS cash_rent_forecast_only
 , SUM(uf.gaap_rent_forecast_only) AS gaap_rent_forecast_only
 , SUM(uf.lease_termination_active_building_level) AS lease_termination_active_building_level
 , SUM(uf.lease_termination_in_month_active_building_level) AS lease_termination_in_month_active_building_level
