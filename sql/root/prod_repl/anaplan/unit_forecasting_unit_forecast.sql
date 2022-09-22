@@ -45,6 +45,7 @@ WITH source_table AS (
     , 'Units in GAAP Rent'
     , 'Units in Landlord Payments'
     , 'Cash Rent'
+    , 'Cash Rent (Forecast Only)'
     , 'GAAP Rent (Forecast Only)'
     , 'Lease Termination (Active) - Building Level'
     , 'Lease Termination in Month (Active) - Building Level')
@@ -91,6 +92,7 @@ WITH source_table AS (
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
         , 'Cash Rent'
+        , 'Cash Rent (Forecast Only)'
         , 'GAAP Rent (Forecast Only)'
         , 'Lease Termination (Active) - Building Level'
         , 'Lease Termination in Month (Active) - Building Level'
@@ -132,6 +134,7 @@ WITH source_table AS (
     , units_in_gaap_rent
     , units_in_landlord_payments
     , cash_rent
+    , cash_rent_forecast_only
     , gaap_rent_forecast_only 
     , lease_termination_active_building_level 
     , lease_termination_in_month_active_building_level 
@@ -251,6 +254,7 @@ SELECT m.forecast_versions
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
   , m.cash_rent::float AS cash_rent
+  , m.cash_rent_forecast_only::float AS cash_rent_forecast_only
   , m.gaap_rent_forecast_only::float AS gaap_rent_forecast_only
   , m.lease_termination_active_building_level::float AS lease_termination_active_building_level
   , m.lease_termination_in_month_active_building_level::float AS lease_termination_in_month_active_building_level
