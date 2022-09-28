@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: Price decrease sheet ingestion
+    dag_name: low_velocity_automation
     scheduler_interval: '0 20 * * 1'  # At 20 UTC ( 1 PM PDT) every Monday
     description: "Price reduction automation"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
