@@ -1,0 +1,14 @@
+---
+staging:
+    priority_level: no_alerts    
+    config_env: stage    
+    target_schema: rm_platform
+    target: rmp_stg_rmp
+    source_db: dwh_stage
+
+production:
+    priority_level: working_hours    
+    config_env: production    
+    target_schema: rm_platform
+    target: rmp_rmp
+    source_db: dwh

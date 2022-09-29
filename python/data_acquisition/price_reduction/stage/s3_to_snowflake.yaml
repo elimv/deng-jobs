@@ -1,0 +1,23 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  Price_Decreases:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Price_Decreases_stage
+      archive: gsheet/archive/Price_Decreases_stage
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      schema_file: schema/schema.json
+      format: csv
+      table_name: low_velocity_automation
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
