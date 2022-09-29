@@ -72,7 +72,7 @@ jobs:
       - persist_to_workspace:
           root: deng-jobs
           paths:
-            - jobs_rendered
+            - deng-jobs
 
   deploy_to_s3_staging:
     docker:
@@ -95,7 +95,7 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
             export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
 
-            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
 
 
   deploy_to_s3_prod:
@@ -119,7 +119,7 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
             export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
 
-            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
 
 
   publish_venv:
