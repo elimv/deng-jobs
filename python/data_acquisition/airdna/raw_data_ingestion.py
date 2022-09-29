@@ -41,7 +41,8 @@ def run_job(
     )
 
     job_spec = (
-        PySparkJobSpec(step)
+        PySparkJobSpec()
+        .set_pyspark_job_step(step)
         .set_spark_conf("spark.sql.shuffle.partitions", 200)
         .set_spark_conf("spark.executor.cores", "2")
         .set_spark_conf("spark.executor.memory", "10g")
@@ -50,8 +51,9 @@ def run_job(
         .set_spark_conf("spark.executor.instances", 80)
     )
 
+    cluster_id = "unknown"
+    emr = Emr()
     try:
-        emr = Emr()
         cluster_id, _ = emr.start_cluster(
             cluster_name, "s3://aws-logs-emr-us-east-1/elasticmapreduce/", cluster_config
         )
