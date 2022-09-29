@@ -8,3 +8,4 @@ sql/logs/*
 *.env
 .git
 .mypy_cache
+.venv
