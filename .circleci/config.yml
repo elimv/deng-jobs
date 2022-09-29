@@ -70,7 +70,7 @@ jobs:
             fi
             find deng-jobs/sql/root deng-jobs/jobs_rendered -name '*.yml' | xargs deng-jobs/validate_yml.py
       - persist_to_workspace:
-          root: deng-jobs
+          root: ~/project
           paths:
             - deng-jobs
 
