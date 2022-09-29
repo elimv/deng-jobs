@@ -1,7 +1,9 @@
 import argparse
+import json
 import logging
 import pyspark.sql.functions as F
 import re
+from dengbase.aws.secrets_manager import SecretsManager
 from pyspark.sql import Window
 from pyspark.sql.functions import input_file_name
 from pyspark.sql.types import *
@@ -26,8 +28,11 @@ s3_bucket = args.s3_bucket
 database = args.database
 role = args.role
 warehouse = args.warehouse
-database_user = args.snowflake_user
-database_password = args.snowflake_password
+
+secrets_manager = SecretsManager()
+secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
+database_user = secret.get("SNOWFLAKE_USER")
+database_password = secret.get("SNOWFLAKE_PASSWORD")
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 

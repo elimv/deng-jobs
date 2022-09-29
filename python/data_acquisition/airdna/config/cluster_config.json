@@ -1,0 +1,57 @@
+{
+    "KeepJobFlowAliveWhenNoSteps": true,
+    "master": {
+        "Name": "MASTER__1__r5.2xlarge",
+        "Market": "ON_DEMAND",
+        "InstanceRole": "MASTER",
+        "InstanceCount": 1,
+        "InstanceType": "r5.2xlarge",
+        "EbsConfiguration": {
+            "EbsBlockDeviceConfigs": [
+                {
+                    "VolumeSpecification": {
+                        "SizeInGB": 64,
+                        "VolumeType": "gp2"
+                    },
+                    "VolumesPerInstance": 4
+                }
+            ]
+        }
+    },
+    "core": {
+        "Name": "CORE__2__r5.2xlarge",
+        "Market": "ON_DEMAND",
+        "InstanceRole": "CORE",
+        "InstanceCount": 2,
+        "InstanceType": "r5.2xlarge",
+        "EbsConfiguration": {
+            "EbsBlockDeviceConfigs": [
+                {
+                    "VolumeSpecification": {
+                        "SizeInGB": 64,
+                        "VolumeType": "gp2"
+                    },
+                    "VolumesPerInstance": 4
+                }
+            ]
+        }
+    },
+    "task": {
+        "Name": "TASK__6__r5.2xlarge",
+        "Market": "SPOT",
+        "InstanceRole": "TASK",
+        "InstanceCount": 4,
+        "InstanceType": "r5.2xlarge",
+        "EbsConfiguration": {
+            "EbsBlockDeviceConfigs": [
+                {
+                    "VolumeSpecification": {
+                        "SizeInGB": 64,
+                        "VolumeType": "gp2"
+                    },
+                    "VolumesPerInstance": 4
+                }
+            ]
+        }
+    }
+}
