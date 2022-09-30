@@ -65,14 +65,12 @@ airdna_dwh_monitoring_connection = dict(
 )
 
 # JUST PROPERTY
-EXTENDED_PROPERTIES_WORKING_KEY = (
-    f"dbfs:/mnt/{s3_bucket}/airdna/working/monthly_extended_properties/"
-)
+EXTENDED_PROPERTIES_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/monthly_extended_properties/"
 EXTENDED_PROPERTIES_CURATED_KEY = (
-    f"dbfs:/mnt/{s3_bucket}/airdna/test_curated/monthly_extended_properties/"
+    f"s3://{s3_bucket}/airdna/test_curated/monthly_extended_properties/"
 )
 EXTENDED_PROPERTIES_RAW_ARCHIVE_KEY = (
-    f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/monthly_extended_properties"
+    f"s3://{s3_bucket}/airdna/archive/raw/monthly_extended_properties"
 )
 
 property_data_col_mapper = {

@@ -43,9 +43,9 @@ property_latest_table_name = "daily_properties_new_latest"
 market_table_name = "markets"
 log_data_history_table_name = "data_job_history"
 
-PROPERTIES_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_properties_new/"
-PROPERTIES_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_properties_new/"
-PROPERTIES_RAW_ARCHIVE_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/daily_properties_new"
+PROPERTIES_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/daily_properties_new/"
+PROPERTIES_CURATED_KEY = f"s3://{s3_bucket}/airdna/curated/daily_properties_new/"
+PROPERTIES_RAW_ARCHIVE_KEY = f"s3://{s3_bucket}/airdna/archive/raw/daily_properties_new"
 
 property_data_col_mapper = {
     "Property ID": "property_id",

@@ -45,9 +45,9 @@ log_data_history_table_name = "data_job_history"
 
 # just calendar
 
-CALENDAR_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_calendars_new/"
-CALENDAR_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_calendars_new/"
-CALENDAR_RAW_ARCHIVE_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/daily_calendars_new"
+CALENDAR_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/daily_calendars_new/"
+CALENDAR_CURATED_KEY = f"s3://{s3_bucket}/airdna/curated/daily_calendars_new/"
+CALENDAR_RAW_ARCHIVE_KEY = f"s3://{s3_bucket}/airdna/archive/raw/daily_calendars_new"
 
 calendar_data_col_mapper = {
     "Property ID": "property_id",

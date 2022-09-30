@@ -221,11 +221,13 @@ class AirDNAEndToEndTest:
                 error += 1
         return error
 
-    def execute_py_file(self):
+    def execute_py_file(self, branch: str, data_name: str):
         completed_process = subprocess.run(
             [
                 "python",
                 "python/data_acquisition/airdna/raw_data_ingestion.py",
+                f"--branch={branch}",
+                f"--data_name={data_name}",
                 f"--script-to-run={self.python_filename}",
                 f"--bucket={S3_BUCKET}",
                 f"--database={self.test_database_name}",
@@ -235,12 +237,12 @@ class AirDNAEndToEndTest:
         )
         completed_process.check_returncode()
 
-    def run(self):
+    def run(self, branch: str, data_name: str):
         exit_code = 0
         last_exception = None
         try:
             self.prepare_test_environment()
-            self.execute_py_file()
+            self.execute_py_file(branch, data_name)
             exit_code = self.validate()
         except Exception as e:
             logger.error(str(e))

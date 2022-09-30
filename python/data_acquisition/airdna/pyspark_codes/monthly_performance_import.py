@@ -65,10 +65,8 @@ airdna_dwh_monitoring_connection = dict(
     sfRole=role,
 )
 
-MONTHLY_PERFORMANCE_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/monthly_performance/"
-MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY = (
-    f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/monthly_performance"
-)
+MONTHLY_PERFORMANCE_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/monthly_performance/"
+MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY = f"s3://{s3_bucket}/airdna/archive/raw/monthly_performance"
 
 monthly_performance_col_mapper = {
     "Property ID": "property_id",
