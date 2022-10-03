@@ -4,7 +4,7 @@ import logging
 import pyspark.sql.functions as F
 import re
 from pyspark.sql import Window
-from pyspark.sql.functions import input_file_name
+from pyspark.sql.functions import from_json, input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
@@ -455,6 +455,10 @@ def create_latest_properties_df(df, airdna_dwh_connection):
         .options(**airdna_dwh_connection)
         .option("query", query)
         .load()
+    )
+
+    property_snapshot = property_snapshot.withColumn(
+        "parsed_amenity", from_json(F.col("parsed_amenity"), schema)
     )
 
     property_snapshot = property_snapshot.toDF(*[c.lower() for c in property_snapshot.columns])
