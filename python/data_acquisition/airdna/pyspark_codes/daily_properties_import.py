@@ -528,6 +528,8 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         query = f"select * from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
         sf_data = read_from_snowflake(sf_options, query)
 
+        sf_data = sf_data.withColumn("parsed_amenity", from_json(F.col("parsed_amenity"), schema))
+
         sf_data = sf_data.toDF(*[c.lower() for c in sf_data.columns])
         daily_properties_new = daily_properties_new.select(
             *[F.col(c.name).cast(c.dataType) for c in sf_data.schema]
@@ -582,7 +584,9 @@ def load_into_df():
         [F.col(c).alias(property_data_col_mapper.get(c, c)) for c in load_csv.columns]
     )
     load_csv = load_csv.withColumn("file_path", input_file_name())
-    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path))
+    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path)).filter(
+        'market != "orangecounty"'
+    )
     load_csv = load_csv.withColumn("report_date", get_property_report_date_udf(load_csv.file_path))
     load_csv = load_csv.withColumn("snapshot_date", load_csv.report_date)
     load_csv = load_csv.withColumn("parsed_amenity", get_amenity_status_udf(load_csv.amenities))
