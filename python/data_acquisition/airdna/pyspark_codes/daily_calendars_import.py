@@ -161,7 +161,9 @@ def load_into_df():
     load_csv = load_csv.withColumn("booked_date", F.to_date(F.col("booked_date")))
     load_csv = load_csv.withColumn("snapshot_date", load_csv.report_date)
     load_csv = load_csv.filter(F.col("status").isin("R", "A", "B")).filter(~F.isnull("property_id"))
-    load_csv = load_csv.withColumn("market", get_calendar_city_udf(load_csv.file_path))
+    load_csv = load_csv.withColumn("market", get_calendar_city_udf(load_csv.file_path)).filter(
+        'market != "orangecounty"'
+    )
 
     # filter out simple duplicates and invalid price_usd
     load_csv = load_csv.dropDuplicates(

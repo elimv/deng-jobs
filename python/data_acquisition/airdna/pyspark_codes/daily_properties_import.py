@@ -4,7 +4,7 @@ import logging
 import pyspark.sql.functions as F
 import re
 from pyspark.sql import Window
-from pyspark.sql.functions import input_file_name
+from pyspark.sql.functions import from_json, input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
@@ -457,6 +457,10 @@ def create_latest_properties_df(df, airdna_dwh_connection):
         .load()
     )
 
+    property_snapshot = property_snapshot.withColumn(
+        "parsed_amenity", from_json(F.col("parsed_amenity"), schema)
+    )
+
     property_snapshot = property_snapshot.toDF(*[c.lower() for c in property_snapshot.columns])
     max_property = df.select(*[F.col(c.name).cast(c.dataType) for c in property_snapshot.schema])
 
@@ -524,6 +528,8 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         query = f"select * from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
         sf_data = read_from_snowflake(sf_options, query)
 
+        sf_data = sf_data.withColumn("parsed_amenity", from_json(F.col("parsed_amenity"), schema))
+
         sf_data = sf_data.toDF(*[c.lower() for c in sf_data.columns])
         daily_properties_new = daily_properties_new.select(
             *[F.col(c.name).cast(c.dataType) for c in sf_data.schema]
@@ -578,7 +584,9 @@ def load_into_df():
         [F.col(c).alias(property_data_col_mapper.get(c, c)) for c in load_csv.columns]
     )
     load_csv = load_csv.withColumn("file_path", input_file_name())
-    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path))
+    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path)).filter(
+        'market != "orangecounty"'
+    )
     load_csv = load_csv.withColumn("report_date", get_property_report_date_udf(load_csv.file_path))
     load_csv = load_csv.withColumn("snapshot_date", load_csv.report_date)
     load_csv = load_csv.withColumn("parsed_amenity", get_amenity_status_udf(load_csv.amenities))
