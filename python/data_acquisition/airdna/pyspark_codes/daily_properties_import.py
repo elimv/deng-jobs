@@ -529,7 +529,8 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
             f"\n\nData already exists in {database}.{airdna_schema}.{property_table_name} for {report_dates_str}: count = {count}"
         )
 
-        query = f"select * from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
+        # query data from final table, dedup and append to staging table
+        query = f"select * from {database}.{airdna_schema}.{property_table_name} where report_date in ({report_dates_str})"
         sf_data = read_from_snowflake(sf_options, query)
 
         sf_data = sf_data.withColumn("parsed_amenity", from_json(F.col("parsed_amenity"), schema))
@@ -538,6 +539,8 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         daily_properties_new = daily_properties_new.select(
             *[F.col(c.name).cast(c.dataType) for c in sf_data.schema]
         )
+
+        sf_data.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(300)
 
         # remove those data in staging table
         remove_sql = f"delete from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
@@ -553,6 +556,9 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         combined_df = combined_df.withColumn("rank", F.row_number().over(window))
         combined_df = combined_df.where(combined_df.rank == 1).select(*daily_properties_new_cols)
 
+        combined_df.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(
+            300
+        )
         copy_to_snowflake(combined_df, f"{property_table_name}_staging", sf_options)
     else:
         copy_to_snowflake(daily_properties_new, f"{property_table_name}_staging", sf_options)
