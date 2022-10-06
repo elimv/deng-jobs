@@ -584,9 +584,7 @@ def load_into_df():
         [F.col(c).alias(property_data_col_mapper.get(c, c)) for c in load_csv.columns]
     )
     load_csv = load_csv.withColumn("file_path", input_file_name())
-    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path)).filter(
-        'market != "orangecounty"'
-    )
+    load_csv = load_csv.withColumn("market", get_property_city_udf(load_csv.file_path))
     load_csv = load_csv.withColumn("report_date", get_property_report_date_udf(load_csv.file_path))
     load_csv = load_csv.withColumn("snapshot_date", load_csv.report_date)
     load_csv = load_csv.withColumn("parsed_amenity", get_amenity_status_udf(load_csv.amenities))
