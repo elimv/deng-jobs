@@ -754,6 +754,7 @@ if all_properties_files and PROPERTIES_WORKING_KEY in all_properties_files:
     all_properties_files.remove(PROPERTIES_WORKING_KEY)
 
 if not all_properties_files:
+    logger.info(f"No files under s3://{s3_bucket}/{PROPERTIES_WORKING_KEY}")
     exit(0)
 
 # # load data

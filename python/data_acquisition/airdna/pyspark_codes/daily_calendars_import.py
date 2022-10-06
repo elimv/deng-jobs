@@ -2,6 +2,7 @@ import argparse
 import datetime
 import json
 import logging
+import os
 import pyspark.sql.functions as F
 import re
 from dengbase.aws.s3_hook import S3Hook
@@ -12,6 +13,8 @@ from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 from urllib.parse import urlparse
+
+os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -51,7 +54,7 @@ log_data_history_table_name = "data_job_history"
 
 CALENDAR_WORKING_KEY = "airdna/working/daily_calendars_new/"
 CALENDAR_CURATED_KEY = f"s3://{s3_bucket}/airdna/curated/daily_calendars_new/"
-CALENDAR_RAW_ARCHIVE_KEY = f"airdna/archive/raw/daily_calendars_new"
+CALENDAR_RAW_ARCHIVE_KEY = f"airdna/archive/raw/daily_calendars_new/"
 
 calendar_data_col_mapper = {
     "Property ID": "property_id",
@@ -392,6 +395,7 @@ finally:
 
 all_calendar_files = get_all_calendar_files()
 if not all_calendar_files:
+    logger.info(f"No files under s3://{s3_bucket}/{CALENDAR_WORKING_KEY}")
     exit(0)
 
 # # load data

@@ -67,12 +67,12 @@ def run_job(
             cluster_name, "s3://aws-logs-emr-us-east-1/elasticmapreduce/", cluster_config
         )
         LOG.info(f"Wait for cluster {cluster_name} [{cluster_id}] to be running")
-        poll_interval = random.randrange(180)
+        poll_interval = random.randrange(60, 180)
         LOG.info(f"Wait for cluster to run, polling every {poll_interval} seconds")
         emr.wait_for_cluster_to_run(cluster_id, poll_interval=poll_interval)
         LOG.info("Submit job to cluster")
         step = emr.submit_spark_job_to_cluster(cluster_id, [job_spec])
-        poll_interval = random.randrange(180)
+        poll_interval = random.randrange(60, 180)
         LOG.info(f"Wait for job to finish, polling every {poll_interval} seconds")
         emr.wait_for_job_to_finish(cluster_id, step[0], poll_interval=poll_interval)
     except WaiterError as w_error:

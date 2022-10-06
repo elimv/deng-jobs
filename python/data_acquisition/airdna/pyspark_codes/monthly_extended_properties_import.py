@@ -1,14 +1,19 @@
 import argparse
 import json
 import logging
+import os
 import pyspark.sql.functions as F
 import re
+from dengbase.aws.s3_hook import S3Hook
 from dengbase.aws.secrets_manager import SecretsManager
-from pyspark.sql import Window
-from pyspark.sql.functions import input_file_name
+from pyspark.sql import Row, SparkSession, Window
+from pyspark.sql.functions import from_json, input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
+from urllib.parse import urlparse
+
+os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -27,6 +32,7 @@ database = args.database
 role = args.role
 warehouse = args.warehouse
 
+s3hook = S3Hook()
 secrets_manager = SecretsManager()
 secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
 database_user = secret.get("SNOWFLAKE_USER")
@@ -65,13 +71,13 @@ airdna_dwh_monitoring_connection = dict(
 )
 
 # JUST PROPERTY
-EXTENDED_PROPERTIES_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/monthly_extended_properties/"
+EXTENDED_PROPERTIES_WORKING_KEY = f"airdna/working/monthly_extended_properties/"
 EXTENDED_PROPERTIES_CURATED_KEY = (
     f"s3://{s3_bucket}/airdna/test_curated/monthly_extended_properties/"
 )
-EXTENDED_PROPERTIES_RAW_ARCHIVE_KEY = (
-    f"s3://{s3_bucket}/airdna/archive/raw/monthly_extended_properties"
-)
+EXTENDED_PROPERTIES_RAW_ARCHIVE_KEY = f"airdna/archive/raw/monthly_extended_properties/"
+
+spark = SparkSession.builder.getOrCreate()
 
 property_data_col_mapper = {
     "Property ID": "property_id",
@@ -572,7 +578,11 @@ def get_all_received_markets(df):
 
 def load_into_df():
     load_csv = spark.read.csv(
-        EXTENDED_PROPERTIES_WORKING_KEY, header=True, quote='"', escape='"', multiLine=True
+        f"s3://{s3_bucket}/{EXTENDED_PROPERTIES_WORKING_KEY}",
+        header=True,
+        quote='"',
+        escape='"',
+        multiLine=True,
     )
     load_csv = load_csv.select(
         [F.col(c).alias(property_data_col_mapper.get(c, c)) for c in load_csv.columns]
@@ -644,6 +654,8 @@ def merge_with_existing(df):
 
     existing_df = existing_df.toDF(*[c.lower() for c in existing_df.columns])
 
+    existing_df.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(300)
+
     df = df.select(*[F.col(c.name).cast(c.dataType) for c in existing_df.schema])
 
     existing_df = existing_df.withColumn("ds_marker", F.lit(0))
@@ -654,6 +666,8 @@ def merge_with_existing(df):
     window = Window.partitionBy("property_id", "report_date").orderBy(F.col("ds_marker").desc())
     return_df = return_df.withColumn("rank", F.row_number().over(window))
     return_df = return_df.where(return_df.rank == 1).select(extended_properties_new_cols)
+
+    return_df.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(300)
 
     return return_df
 
@@ -668,8 +682,15 @@ def archive_file(paths):
             + path["file_path"].split("/")[-1]
         )
         if not testing:
-            dbutils.fs.mv(path["file_path"].replace("%20", " "), archive_key.replace("%20", " "))
-        logger.info("Move {} to {}".format(path["file_path"], archive_key))
+            logger.info(f"Parsing {path['file_path']}")
+            res = urlparse(path["file_path"])
+            logger.info(f"scheme = {res.scheme}, bucket = {res.netloc}, path = {res.path}")
+
+            # remove the beginning '/'"
+            source_file_key = res.path[1:]
+            s3hook.copy_object(source_file_key, archive_key, s3_bucket, s3_bucket)
+            s3hook.delete_objects(s3_bucket, source_file_key)
+            logger.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
@@ -762,19 +783,12 @@ def save_df_to_snowflake(monthly_properties_new, monthly_properties_new_latest, 
 
 
 def get_all_properties_files():
-    properties_files = dbutils.fs.ls(EXTENDED_PROPERTIES_WORKING_KEY)
-    all_properties_files = []
 
-    for properties_file in properties_files:
-        all_properties_files.append(
-            {
-                "file_path": properties_file.path,
-                "file_name": properties_file.name,
-                "file_size": properties_file.size,
-            }
-        )
+    properties_files = s3hook.list_keys(s3_bucket, EXTENDED_PROPERTIES_WORKING_KEY)
+    if properties_files and EXTENDED_PROPERTIES_WORKING_KEY in properties_files:
+        properties_files.remove(EXTENDED_PROPERTIES_WORKING_KEY)
 
-    return all_properties_files
+    return properties_files
 
 
 get_property_city_udf = F.udf(get_property_city, StringType())
@@ -842,7 +856,8 @@ logger.info(city_list)
 
 all_properties_files = get_all_properties_files()
 if not all_properties_files:
-    dbutils.notebook.exit("No files to process")
+    logger.info(f"No files under s3://{s3_bucket}/{EXTENDED_PROPERTIES_WORKING_KEY}")
+    exit(0)
 
 logger.info(all_properties_files)
 
