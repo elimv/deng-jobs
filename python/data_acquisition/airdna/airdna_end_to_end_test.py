@@ -120,8 +120,8 @@ class AirDNAEndToEndTest:
         table = latest_table.split(".")
         df = pd.read_csv(latest_data)
         df.columns = df.columns.str.upper()
-        if "PARSED_AMENITY" in df.columns:
-            df = df.drop("PARSED_AMENITY", 1)
+        # if "PARSED_AMENITY" in df.columns:
+        #     df = df.drop("PARSED_AMENITY", 1)
         conn = self.sonder_snowflake.ctx
         pandas_tools.write_pandas(
             conn,
@@ -130,6 +130,10 @@ class AirDNAEndToEndTest:
             schema=table[1].upper(),
             table_name=table[2].upper(),
             chunk_size=200,
+        )
+        self.sonder_snowflake.execute(
+            "update IDENTIFIER(%(table)s) SET parsed_amenity=parse_json(parsed_amenity)",
+            {"table": f"{self.test_database_name}.airdna.daily_properties_new_latest"},
         )
 
     def _generate_test_markets(self):

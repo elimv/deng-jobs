@@ -4,12 +4,14 @@ import json
 import logging
 import pyspark.sql.functions as F
 import re
+from dengbase.aws.s3_hook import S3Hook
 from dengbase.aws.secrets_manager import SecretsManager
-from pyspark.sql import Window
+from pyspark.sql import Row, SparkSession, Window
 from pyspark.sql.functions import input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
+from urllib.parse import urlparse
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -28,6 +30,8 @@ database = args.database
 role = args.role
 warehouse = args.warehouse
 
+
+s3 = S3Hook()
 secrets_manager = SecretsManager()
 secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
 database_user = secret.get("SNOWFLAKE_USER")
@@ -45,9 +49,9 @@ log_data_history_table_name = "data_job_history"
 
 # just calendar
 
-CALENDAR_WORKING_KEY = f"s3://{s3_bucket}/airdna/working/daily_calendars_new/"
+CALENDAR_WORKING_KEY = "airdna/working/daily_calendars_new/"
 CALENDAR_CURATED_KEY = f"s3://{s3_bucket}/airdna/curated/daily_calendars_new/"
-CALENDAR_RAW_ARCHIVE_KEY = f"s3://{s3_bucket}/airdna/archive/raw/daily_calendars_new"
+CALENDAR_RAW_ARCHIVE_KEY = f"airdna/archive/raw/daily_calendars_new"
 
 calendar_data_col_mapper = {
     "Property ID": "property_id",
@@ -91,7 +95,8 @@ daily_calendars_new_latest_cols = [
     "snapshot_date",
 ]
 
-MOUNT_NAME = "sonder-datalake-prod"
+
+spark = SparkSession.builder.getOrCreate()
 
 today = datetime.datetime.now().strftime("%Y-%m-%d")
 
@@ -103,17 +108,10 @@ def copy_to_snowflake(dataset, table_name, options):
 
 
 def get_all_calendar_files():
-    calendar_files = dbutils.fs.ls(CALENDAR_WORKING_KEY)
-    all_calendar_files = []
 
-    for calendar_file in calendar_files:
-        all_calendar_files.append(
-            {
-                "file_path": calendar_file.path,
-                "file_name": calendar_file.name,
-                "file_size": calendar_file.size,
-            }
-        )
+    all_calendar_files = s3.list_keys(s3_bucket, CALENDAR_WORKING_KEY)
+    if all_calendar_files and CALENDAR_WORKING_KEY in all_calendar_files:
+        all_calendar_files.remove(CALENDAR_WORKING_KEY)
 
     return all_calendar_files
 
@@ -153,7 +151,11 @@ def get_subscribed_calendar(df, markets):
 
 def load_into_df():
     load_csv = spark.read.csv(
-        CALENDAR_WORKING_KEY, header=True, quote='"', escape='"', multiLine=True
+        f"s3://{s3_bucket}/{CALENDAR_WORKING_KEY}",
+        header=True,
+        quote='"',
+        escape='"',
+        multiLine=True,
     )
 
     load_csv = load_csv.select(
@@ -165,9 +167,7 @@ def load_into_df():
     load_csv = load_csv.withColumn("booked_date", F.to_date(F.col("booked_date")))
     load_csv = load_csv.withColumn("snapshot_date", load_csv.report_date)
     load_csv = load_csv.filter(F.col("status").isin("R", "A", "B")).filter(~F.isnull("property_id"))
-    load_csv = load_csv.withColumn("market", get_calendar_city_udf(load_csv.file_path)).filter(
-        'market != "orangecounty"'
-    )
+    load_csv = load_csv.withColumn("market", get_calendar_city_udf(load_csv.file_path))
 
     # filter out simple duplicates and invalid price_usd
     load_csv = load_csv.dropDuplicates(
@@ -326,8 +326,16 @@ def archive_file(paths):
             + path["file_path"].split("/")[-1]
         )
         if not testing:
-            dbutils.fs.mv(path["file_path"], archive_key)
-        logger.info("Move {} to {}".format(path["file_path"], archive_key))
+
+            logger.info(f"Parsing {path['file_path']}")
+            res = urlparse(path["file_path"])
+            logger.info(f"scheme = {res.scheme}, bucket = {res.netloc}, path = {res.path}")
+
+            # remove the beginning '/'"
+            source_file_key = res.path[1:]
+            s3.copy_object(source_file_key, archive_key, s3_bucket, s3_bucket)
+            s3.delete_objects(s3_bucket, source_file_key)
+            logger.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 get_calendar_city_udf = F.udf(get_calendar_city, StringType())
@@ -384,7 +392,7 @@ finally:
 
 all_calendar_files = get_all_calendar_files()
 if not all_calendar_files:
-    dbutils.notebook.exit("No files to process")
+    exit(0)
 
 # # load data
 daily_calendars_new = load_into_df()

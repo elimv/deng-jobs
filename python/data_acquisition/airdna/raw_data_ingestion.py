@@ -1,4 +1,5 @@
 import click
+import random
 from botocore.waiter import WaiterError
 from datetime import datetime
 from dengbase.aws.emr.cluster_config import ClusterConfig
@@ -25,7 +26,7 @@ def run_job(
 
     archive = f"s3://deng-jobs/venv/{branch}/deng_jobs.tar.gz#environment"
 
-    pyspark_script = f"s3://deng-jobs/venv/{branch}/{python_filename}"
+    pyspark_script = f"s3://deng-jobs/scripts/{branch}/{python_filename}"
 
     cluster_config = ClusterConfig.instance_from_config_file(
         config_file=Path(__file__).parent / "config/cluster_config.json"
@@ -38,6 +39,10 @@ def run_job(
         .set_pyspark_script(pyspark_script)
         .set_spark_args(pyspark_script_params)
         .set_archives(archive)
+        .set_packages(
+            "net.snowflake:snowflake-jdbc:3.13.22,"
+            "net.snowflake:spark-snowflake_2.12:2.11.0-spark_3.3"
+        )
     )
 
     job_spec = (
@@ -51,18 +56,25 @@ def run_job(
         .set_spark_conf("spark.executor.instances", 80)
     )
 
+    LOG.info(f"job_spec = {job_spec.to_aws()}")
+
     cluster_id = "unknown"
     emr = Emr()
+
+    random.seed()
     try:
         cluster_id, _ = emr.start_cluster(
             cluster_name, "s3://aws-logs-emr-us-east-1/elasticmapreduce/", cluster_config
         )
         LOG.info(f"Wait for cluster {cluster_name} [{cluster_id}] to be running")
-        emr.wait_for_cluster_to_run(cluster_id)
+        poll_interval = random.randrange(180)
+        LOG.info(f"Wait for cluster to run, polling every {poll_interval} seconds")
+        emr.wait_for_cluster_to_run(cluster_id, poll_interval=poll_interval)
         LOG.info("Submit job to cluster")
         step = emr.submit_spark_job_to_cluster(cluster_id, [job_spec])
-        LOG.info("Wait for job to finish")
-        emr.wait_for_job_to_finish(cluster_id, step[0])
+        poll_interval = random.randrange(180)
+        LOG.info(f"Wait for job to finish, polling every {poll_interval} seconds")
+        emr.wait_for_job_to_finish(cluster_id, step[0], poll_interval=poll_interval)
     except WaiterError as w_error:
         raise ValueError(
             f"Failed to wait on cluster or step {cluster_name}:{cluster_id}"
