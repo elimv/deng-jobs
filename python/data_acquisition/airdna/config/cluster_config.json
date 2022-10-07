@@ -1,12 +1,12 @@
 {
-    "KeepJobFlowAliveWhenNoSteps": true,
+    "KeepJobFlowAliveWhenNoSteps": false,
     "InstanceGroups" : {
         "master": {
-            "Name": "MASTER__1__r5.2xlarge",
+            "Name": "MASTER__1__r6g.2xlarge",
             "Market": "ON_DEMAND",
             "InstanceRole": "MASTER",
             "InstanceCount": 1,
-            "InstanceType": "r5.2xlarge",
+            "InstanceType": "r6g.2xlarge",
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {
@@ -20,11 +20,11 @@
             }
         },
         "core": {
-            "Name": "CORE__2__r5.2xlarge",
+            "Name": "CORE__2__r6g.2xlarge",
             "Market": "ON_DEMAND",
             "InstanceRole": "CORE",
             "InstanceCount": 2,
-            "InstanceType": "r5.2xlarge",
+            "InstanceType": "r6g.2xlarge",
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {
@@ -38,11 +38,11 @@
             }
         },
         "task": {
-            "Name": "TASK__6__r5.2xlarge",
+            "Name": "TASK__6__r6g.2xlarge",
             "Market": "SPOT",
             "InstanceRole": "TASK",
-            "InstanceCount": 4,
-            "InstanceType": "r5.2xlarge",
+            "InstanceCount": 6,
+            "InstanceType": "r6g.2xlarge",
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {

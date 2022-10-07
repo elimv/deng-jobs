@@ -378,7 +378,6 @@ def archive_file(paths):
     for path in paths:
         archive_key = (
             MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY
-            + "/"
             + str(path["report_date"])
             + "/"
             + path["file_path"].split("/")[-1]

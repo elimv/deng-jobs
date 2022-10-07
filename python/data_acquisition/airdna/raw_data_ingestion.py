@@ -48,12 +48,13 @@ def run_job(
     job_spec = (
         PySparkJobSpec()
         .set_pyspark_job_step(step)
+        .set_action_on_failure("TERMINATE_CLUSTER")
         .set_spark_conf("spark.sql.shuffle.partitions", 200)
-        .set_spark_conf("spark.executor.cores", "2")
-        .set_spark_conf("spark.executor.memory", "10g")
+        .set_spark_conf("spark.executor.cores", "3")
+        .set_spark_conf("spark.executor.memory", "24g")
         .set_spark_conf("spark.sql.adaptive.join.enabled", "true")
         .set_spark_conf("spark.sql.sources.partitionOverwriteMode", "dynamic")
-        .set_spark_conf("spark.executor.instances", 80)
+        .set_spark_conf("spark.executor.instances", 12)
     )
 
     LOG.info(f"job_spec = {job_spec.to_aws()}")
@@ -64,17 +65,19 @@ def run_job(
     random.seed()
     try:
         cluster_id, _ = emr.start_cluster(
-            cluster_name, "s3://aws-logs-emr-us-east-1/elasticmapreduce/", cluster_config
+            cluster_name,
+            "s3://aws-logs-emr-us-east-1/elasticmapreduce/",
+            cluster_config,
+            [job_spec],
         )
-        LOG.info(f"Wait for cluster {cluster_name} [{cluster_id}] to be running")
+
+        LOG.info(f"Wait for cluster {cluster_name} [{cluster_id}] to terminate after step")
         poll_interval = random.randrange(60, 180)
-        LOG.info(f"Wait for cluster to run, polling every {poll_interval} seconds")
-        emr.wait_for_cluster_to_run(cluster_id, poll_interval=poll_interval)
-        LOG.info("Submit job to cluster")
-        step = emr.submit_spark_job_to_cluster(cluster_id, [job_spec])
-        poll_interval = random.randrange(60, 180)
-        LOG.info(f"Wait for job to finish, polling every {poll_interval} seconds")
-        emr.wait_for_job_to_finish(cluster_id, step[0], poll_interval=poll_interval)
+
+        emr.wait_for_cluster_to_terminate(
+            cluster_id, poll_interval=poll_interval, max_wait_time=18000
+        )
+
     except WaiterError as w_error:
         raise ValueError(
             f"Failed to wait on cluster or step {cluster_name}:{cluster_id}"
