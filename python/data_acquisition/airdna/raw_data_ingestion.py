@@ -116,7 +116,8 @@ def run_job(
     "--script-to-run",
     type=str,
     required=True,
-    help="Specify python filename that will be sent to databricks",
+    help="Specify python filename to run on emr. The file should already be in "
+    "s3://deng-jobs/script",
 )
 @click.option(
     "--branch",
@@ -163,7 +164,7 @@ def main(
     role: str,
     warehouse: str,
 ):
-    LOG.info("About to start databricks for {}".format(script_to_run))
+    LOG.info(f"Start job for {script_to_run}")
     run_job(script_to_run, branch, data_name, bucket, database, role, warehouse)
 
 
