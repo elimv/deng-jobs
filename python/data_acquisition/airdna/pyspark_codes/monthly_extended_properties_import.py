@@ -687,7 +687,12 @@ def archive_file(paths):
 
             # remove the beginning '/'"
             source_file_key = res.path[1:]
-            s3hook.copy_object(source_file_key, archive_key, s3_bucket, s3_bucket)
+            s3hook.copy_object(
+                source_file_key.replace("%20", " "),
+                archive_key.replace("%20", " "),
+                s3_bucket,
+                s3_bucket,
+            )
             s3hook.delete_objects(s3_bucket, source_file_key)
             logger.info("Move {} to {}".format(path["file_path"], archive_key))
 

@@ -1,4 +1,5 @@
 import click
+import json
 import random
 from botocore.waiter import WaiterError
 from datetime import datetime
@@ -57,7 +58,8 @@ def run_job(
         .set_spark_conf("spark.executor.instances", 12)
     )
 
-    LOG.info(f"job_spec = {job_spec.to_aws()}")
+    LOG.info("Pyspark Job Spec: ")
+    LOG.info((json.dumps(json.loads(str(job_spec)), indent=4)))
 
     cluster_id = "unknown"
     emr = Emr()
@@ -71,8 +73,12 @@ def run_job(
             [job_spec],
         )
 
-        LOG.info(f"Wait for cluster {cluster_name} [{cluster_id}] to terminate after step")
         poll_interval = random.randrange(60, 180)
+
+        LOG.info(
+            f"Wait for cluster {cluster_name} [{cluster_id}] to terminate after step, "
+            f"polling every {poll_interval} seconds"
+        )
 
         emr.wait_for_cluster_to_terminate(
             cluster_id, poll_interval=poll_interval, max_wait_time=18000
@@ -85,6 +91,7 @@ def run_job(
     except Exception as error:
         raise ValueError(f"Failed to run code on emr {cluster_name}:{cluster_id}") from error
     finally:
+        LOG.info(f"Stop cluster {cluster_id}")
         emr.stop_cluster([cluster_id])
 
 
