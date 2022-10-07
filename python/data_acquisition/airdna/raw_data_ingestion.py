@@ -95,32 +95,6 @@ def run_job(
         emr.stop_cluster([cluster_id])
 
 
-# def run_job(python_filename: str, s3_bucket: str, database: str, role: str, warehouse: str):
-#     dbh = DatabricksHook(
-#         databricks_host=DATABRICKS_HOST,
-#         databricks_login=DATABRICKS_LOGIN,
-#         databricks_password=DATABRICKS_PASSWORD,
-#         databricks_token=DATABRICKS_TOKEN,
-#     )
-#     filepath = os.path.join(os.path.dirname(__file__))
-#     script_file = os.path.join(filepath, "pyspark_codes", python_filename)
-#     if not os.path.exists(script_file):
-#         raise FileNotFoundError(f"file {script_file} doesn't exist")
-#     snowflake_user = os.getenv("SNOWFLAKE_USER", None)
-#     snowflake_password = os.getenv("SNOWFLAKE_PASSWORD", None)
-#     if not snowflake_password or not snowflake_user:
-#         raise ValueError("Missing environment variables SNOWFLAKE_USER or SNOWFLAKE_PASSWORD")
-#     params = [s3_bucket, database, role, warehouse, snowflake_user, snowflake_password]
-#     dbh.submit_run_on_cluster_like(
-#         script_file,
-#         DATABRICKS_CLUSTER_NAME,
-#         "",
-#         libs=["snowflake-sqlalchemy"],
-#         existing_cluster=True,
-#         parameters=params,
-#     )
-
-
 @click.command("AirDNA data ingestion command")
 @click.option(
     "--script-to-run",
