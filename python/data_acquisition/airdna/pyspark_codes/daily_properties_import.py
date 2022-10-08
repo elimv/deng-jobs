@@ -1,13 +1,20 @@
 import argparse
 import datetime
+import json
 import logging
+import os
 import pyspark.sql.functions as F
 import re
-from pyspark.sql import Window
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.aws.secrets_manager import SecretsManager
+from pyspark.sql import Row, SparkSession, Window
 from pyspark.sql.functions import from_json, input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
+from urllib.parse import urlparse
+
+os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -19,16 +26,19 @@ parser.add_argument("s3_bucket")
 parser.add_argument("database")
 parser.add_argument("role")
 parser.add_argument("warehouse")
-parser.add_argument("snowflake_user")
-parser.add_argument("snowflake_password")
 
 args = parser.parse_args()
 s3_bucket = args.s3_bucket
 database = args.database
 role = args.role
 warehouse = args.warehouse
-database_user = args.snowflake_user
-database_password = args.snowflake_password
+
+s3 = S3Hook()
+secrets_manager = SecretsManager()
+secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
+database_user = secret.get("SNOWFLAKE_USER")
+database_password = secret.get("SNOWFLAKE_PASSWORD")
+
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
@@ -39,9 +49,9 @@ property_latest_table_name = "daily_properties_new_latest"
 market_table_name = "markets"
 log_data_history_table_name = "data_job_history"
 
-PROPERTIES_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/daily_properties_new/"
-PROPERTIES_CURATED_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/curated/daily_properties_new/"
-PROPERTIES_RAW_ARCHIVE_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/daily_properties_new"
+PROPERTIES_WORKING_KEY = "airdna/working/daily_properties_new/"
+PROPERTIES_CURATED_KEY = f"s3://{s3_bucket}/airdna/curated/daily_properties_new/"
+PROPERTIES_RAW_ARCHIVE_KEY = "airdna/archive/raw/daily_properties_new/"
 
 property_data_col_mapper = {
     "Property ID": "property_id",
@@ -347,6 +357,8 @@ daily_properties_new_latest_cols = [
     "parsed_amenity",
 ]
 
+spark = SparkSession.builder.getOrCreate()
+
 field_name = []
 amenity_list = []
 for k, v in field_name_mapping.items():
@@ -358,9 +370,9 @@ schema = StructType([StructField(name, BooleanType(), True) for name in (field_n
 
 # Helper functions
 def copy_to_snowflake(dataset, table_name, options):
-    dataset.write.format("snowflake").options(**options).option("dbtable", table_name).mode(
-        "append"
-    ).save()
+    dataset.write.format("net.snowflake.spark.snowflake").options(**options).option(
+        "dbtable", table_name
+    ).mode("append").save()
 
 
 extract_amenity = (
@@ -395,22 +407,6 @@ def get_property_report_date(file_name):
         return datetime.datetime.strptime(res.group(1), "%Y-%m-%d").date()
 
 
-def get_all_properties_files():
-    properties_files = dbutils.fs.ls(PROPERTIES_WORKING_KEY)
-    all_properties_files = []
-
-    for properties_file in properties_files:
-        all_properties_files.append(
-            {
-                "file_path": properties_file.path,
-                "file_name": properties_file.name,
-                "file_size": properties_file.size,
-            }
-        )
-
-    return all_properties_files
-
-
 def filter_empty_markets(df):
     empty_markets = df.where(df.market.isNull())
     empty_markets_list = empty_markets.select("file_path").collect()
@@ -438,20 +434,26 @@ def archive_file(paths):
     for path in paths:
         archive_key = (
             PROPERTIES_RAW_ARCHIVE_KEY
-            + "/"
             + str(path["report_date"])
             + "/"
             + path["file_path"].split("/")[-1]
         )
         if not testing:
-            dbutils.fs.mv(path["file_path"], archive_key)
-        logger.info("Move {} to {}".format(path["file_path"], archive_key))
+            logger.info(f"Parsing {path['file_path']}")
+            res = urlparse(path["file_path"])
+            logger.info(f"scheme = {res.scheme}, bucket = {res.netloc}, path = {res.path}")
+
+            # remove the beginning '/'"
+            source_file_key = res.path[1:]
+            s3.copy_object(source_file_key, archive_key, s3_bucket, s3_bucket)
+            s3.delete_objects(s3_bucket, source_file_key)
+            logger.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 def create_latest_properties_df(df, airdna_dwh_connection):
     query = f"select * from {database}.{airdna_schema}.{property_latest_table_name}"
     property_snapshot = (
-        spark.read.format("snowflake")
+        spark.read.format("net.snowflake.spark.snowflake")
         .options(**airdna_dwh_connection)
         .option("query", query)
         .load()
@@ -479,7 +481,12 @@ def create_latest_properties_df(df, airdna_dwh_connection):
 
 
 def read_from_snowflake(connection, sql):
-    df = spark.read.format("snowflake").options(**connection).option("query", sql).load()
+    df = (
+        spark.read.format("net.snowflake.spark.snowflake")
+        .options(**connection)
+        .option("query", sql)
+        .load()
+    )
 
     return df
 
@@ -519,13 +526,16 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
     create_staging_sql = f"create or replace table {database}.{airdna_schema}.{property_table_name}_staging clone {database}.{airdna_schema}.{property_table_name} copy grants"
     spark._jvm.net.snowflake.spark.snowflake.Utils.runQuery(sf_options, create_staging_sql)
 
+    logger.info(f"count of properties for report dates {report_dates_str}")
+
     # If the same cities and report_dates have been ingested before, we need to dedup them
     if count > 0:
         logger.info(
             f"\n\nData already exists in {database}.{airdna_schema}.{property_table_name} for {report_dates_str}: count = {count}"
         )
 
-        query = f"select * from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
+        # query data from final table, dedup and append to staging table
+        query = f"select * from {database}.{airdna_schema}.{property_table_name} where report_date in ({report_dates_str})"
         sf_data = read_from_snowflake(sf_options, query)
 
         sf_data = sf_data.withColumn("parsed_amenity", from_json(F.col("parsed_amenity"), schema))
@@ -534,6 +544,8 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         daily_properties_new = daily_properties_new.select(
             *[F.col(c.name).cast(c.dataType) for c in sf_data.schema]
         )
+
+        sf_data.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(300)
 
         # remove those data in staging table
         remove_sql = f"delete from {database}.{airdna_schema}.{property_table_name}_staging where report_date in ({report_dates_str})"
@@ -549,6 +561,9 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
         combined_df = combined_df.withColumn("rank", F.row_number().over(window))
         combined_df = combined_df.where(combined_df.rank == 1).select(*daily_properties_new_cols)
 
+        combined_df.groupBy(["city", "report_date"]).count().orderBy(["report_date", "city"]).show(
+            300
+        )
         copy_to_snowflake(combined_df, f"{property_table_name}_staging", sf_options)
     else:
         copy_to_snowflake(daily_properties_new, f"{property_table_name}_staging", sf_options)
@@ -578,7 +593,11 @@ def save_df_to_snowflake(daily_properties_new, daily_properties_new_latest, sf_o
 
 def load_into_df():
     load_csv = spark.read.csv(
-        PROPERTIES_WORKING_KEY, header=True, quote='"', escape='"', multiLine=True
+        f"s3://{s3_bucket}/{PROPERTIES_WORKING_KEY}",
+        header=True,
+        quote='"',
+        escape='"',
+        multiLine=True,
     )
     load_csv = load_csv.select(
         [F.col(c).alias(property_data_col_mapper.get(c, c)) for c in load_csv.columns]
@@ -591,6 +610,9 @@ def load_into_df():
     load_csv = load_csv.withColumn("amenity", load_csv.parsed_amenity)
     load_csv = load_csv.withColumn("business_ready", F.lit(None).cast(BooleanType()))
     load_csv = load_csv.withColumn("last_scraped_date", F.to_date(F.col("last_scraped_date")))
+
+    load_csv = load_csv.dropDuplicates(subset=["report_date", "property_id", "city"])
+
     load_csv = load_csv.filter(~F.isnull("property_id"))
 
     return load_csv
@@ -726,9 +748,13 @@ finally:
 
 logger.info(city_list)
 
-all_properties_files = get_all_properties_files()
+all_properties_files = s3.list_keys(s3_bucket, PROPERTIES_WORKING_KEY)
+if all_properties_files and PROPERTIES_WORKING_KEY in all_properties_files:
+    all_properties_files.remove(PROPERTIES_WORKING_KEY)
+
 if not all_properties_files:
-    dbutils.notebook.exit("No files to process")
+    logger.info(f"No files under s3://{s3_bucket}/{PROPERTIES_WORKING_KEY}")
+    exit(0)
 
 # # load data
 daily_properties_new = load_into_df()

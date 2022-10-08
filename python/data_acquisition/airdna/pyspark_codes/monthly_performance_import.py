@@ -1,12 +1,19 @@
 import argparse
+import json
 import logging
+import os
 import pyspark.sql.functions as F
 import re
-from pyspark.sql import Window
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.aws.secrets_manager import SecretsManager
+from pyspark.sql import Row, SparkSession, Window
 from pyspark.sql.functions import input_file_name
 from pyspark.sql.types import *
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
+from urllib.parse import urlparse
+
+os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -18,16 +25,18 @@ parser.add_argument("s3_bucket")
 parser.add_argument("database")
 parser.add_argument("role")
 parser.add_argument("warehouse")
-parser.add_argument("snowflake_user")
-parser.add_argument("snowflake_password")
 
 args = parser.parse_args()
 s3_bucket = args.s3_bucket
 database = args.database
 role = args.role
 warehouse = args.warehouse
-database_user = args.snowflake_user
-database_password = args.snowflake_password
+
+s3hook = S3Hook()
+secrets_manager = SecretsManager()
+secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
+database_user = secret.get("SNOWFLAKE_USER")
+database_password = secret.get("SNOWFLAKE_PASSWORD")
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")
 
@@ -37,6 +46,10 @@ monthly_performance_table_name = "monthly_performance_new"
 monthly_performance_latest_table_name = "monthly_performance_new_latest"
 market_table_name = "markets"
 log_data_history_table_name = "data_job_history"
+
+
+spark = SparkSession.builder.getOrCreate()
+
 
 # Move the secrets to env variables when migrating this job to pronto.
 # For now, deciding to use keep it this way
@@ -60,10 +73,8 @@ airdna_dwh_monitoring_connection = dict(
     sfRole=role,
 )
 
-MONTHLY_PERFORMANCE_WORKING_KEY = f"dbfs:/mnt/{s3_bucket}/airdna/working/monthly_performance/"
-MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY = (
-    f"dbfs:/mnt/{s3_bucket}/airdna/archive/raw/monthly_performance"
-)
+MONTHLY_PERFORMANCE_WORKING_KEY = "airdna/working/monthly_performance/"
+MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY = "airdna/archive/raw/monthly_performance/"
 
 monthly_performance_col_mapper = {
     "Property ID": "property_id",
@@ -178,19 +189,12 @@ def copy_to_snowflake(dataset, table_name, options):
 
 
 def get_all_performance_files():
-    performance_files = dbutils.fs.ls(MONTHLY_PERFORMANCE_WORKING_KEY)
-    all_performance_files = []
 
-    for performance_file in performance_files:
-        all_performance_files.append(
-            {
-                "file_path": performance_file.path,
-                "file_name": performance_file.name,
-                "file_size": performance_file.size,
-            }
-        )
+    performance_files = s3hook.list_keys(s3_bucket, MONTHLY_PERFORMANCE_WORKING_KEY)
+    if performance_files and MONTHLY_PERFORMANCE_WORKING_KEY in performance_files:
+        performance_files.remove(MONTHLY_PERFORMANCE_WORKING_KEY)
 
-    return all_performance_files
+    return performance_files
 
 
 def get_subscribed_performance(df, city_list):
@@ -223,7 +227,11 @@ def get_property_report_date(file_name):
 
 def load_into_df():
     load_csv = spark.read.csv(
-        MONTHLY_PERFORMANCE_WORKING_KEY, header=True, quote='"', escape='"', multiLine=True
+        f"s3://{s3_bucket}/{MONTHLY_PERFORMANCE_WORKING_KEY}",
+        header=True,
+        quote='"',
+        escape='"',
+        multiLine=True,
     )
     load_csv = load_csv.select(
         [F.col(c).alias(monthly_performance_col_mapper.get(c, c)) for c in load_csv.columns]
@@ -370,14 +378,25 @@ def archive_file(paths):
     for path in paths:
         archive_key = (
             MONTHLY_PERFORMANCE_RAW_ARCHIVE_KEY
-            + "/"
             + str(path["report_date"])
             + "/"
             + path["file_path"].split("/")[-1]
         )
         if not testing:
-            dbutils.fs.mv(path["file_path"].replace("%20", " "), archive_key.replace("%20", " "))
-        logger.info("Move {} to {}".format(path["file_path"], archive_key))
+            logger.info(f"Parsing {path['file_path']}")
+            res = urlparse(path["file_path"])
+            logger.info(f"scheme = {res.scheme}, bucket = {res.netloc}, path = {res.path}")
+
+            # remove the beginning '/'"
+            source_file_key = res.path[1:]
+            s3hook.copy_object(
+                source_file_key.replace("%20", " "),
+                archive_key.replace("%20", " "),
+                s3_bucket,
+                s3_bucket,
+            )
+            s3hook.delete_objects(s3_bucket, source_file_key)
+            logger.info("Move {} to {}".format(path["file_path"], archive_key))
 
 
 get_property_city_udf = F.udf(get_property_city, StringType())
@@ -424,7 +443,8 @@ logger.info(f"List of cities subscribed to for calendar data: {city_list}")
 
 all_performance_files = get_all_performance_files()
 if not all_performance_files:
-    dbutils.notebook.exit("No files to process")
+    logger.info(f"No files under s3://{s3_bucket}/{MONTHLY_PERFORMANCE_WORKING_KEY}")
+    exit(0)
 
 monthly_performance = load_into_df()
 
