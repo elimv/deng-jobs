@@ -141,12 +141,12 @@ jobs:
           command: |
             pip install awscli
       - run:
-          name: Build application Docker image
+          name: Build zipped environment
           command: |
 
             DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD} -t deng_jobs_venv  --output . .
       - run:
-          name: Build and copy
+          name: Copy files
           command: |
             export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
