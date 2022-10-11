@@ -1,10 +1,16 @@
 version: 2.1
+
+parameters:
+  image-tag:
+    type: string
+    default: 3.7.13
+
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
 jobs:
   build_and_test:
     docker:
-      - image: cimg/python:3.7.13
+      - image: cimg/python:<< pipeline.parameters.image-tag >>
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -64,13 +70,13 @@ jobs:
             fi
             find deng-jobs/sql/root deng-jobs/jobs_rendered -name '*.yml' | xargs deng-jobs/validate_yml.py
       - persist_to_workspace:
-          root: deng-jobs
+          root: ~/project
           paths:
-            - jobs_rendered
+            - deng-jobs
 
   deploy_to_s3_staging:
     docker:
-      - image: circleci/python:3.7
+      - image: cimg/python:<< pipeline.parameters.image-tag >>
     environment:
       AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
       AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
@@ -81,7 +87,7 @@ jobs:
           name: Install Dependencies
           working_directory: /
           command: |
-            sudo pip install awscli
+            pip install awscli
       - run:
           name: Copy deng-jobs.yml to s3 -- Ally v2
           command: |
@@ -89,12 +95,12 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
             export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
 
-            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs_staging/deng-jobs/ --delete
 
 
   deploy_to_s3_prod:
     docker:
-      - image: circleci/python:3.7
+      - image: cimg/python:<< pipeline.parameters.image-tag >>
     environment:
       AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
       AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
@@ -105,7 +111,7 @@ jobs:
           name: Install Dependencies
           working_directory: /
           command: |
-            sudo pip install awscli
+            pip install awscli
       - run:
           name: Copy deng-jobs.yml to s3 -- Ally v2
           command: |
@@ -113,7 +119,45 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
             export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
 
-            aws s3 sync ~/workspace/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-job-scheduler/ally/v2_jobs/deng-jobs/ --delete
+
+
+  publish_venv:
+    docker:
+      - image: cimg/python:<< pipeline.parameters.image-tag >>
+    working_directory: ~/project/deng-jobs
+    environment:
+      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
+      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
+    steps:
+      - setup_remote_docker:
+          version: 20.10.14
+          docker_layer_caching: true
+      - attach_workspace:
+          at: ~/project
+      - run:
+          name: Install Dependencies
+          working_directory: /
+          command: |
+            pip install awscli
+      - run:
+          name: Build zipped environment
+          command: |
+
+            DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD} -t deng_jobs_venv  --output . .
+      - run:
+          name: Copy files
+          command: |
+            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
+            export AWS_ACCESS_KEY_ID=$AWS_ECR_ACCESS_KEY_ID
+            export AWS_SECRET_ACCESS_KEY=$AWS_ECR_SECRET_ACCESS_KEY
+
+            aws s3 cp deng_jobs.tar.gz s3://deng-jobs/venv/$CIRCLE_BRANCH/deng_jobs.tar.gz
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_calendars_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/daily_calendars_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/daily_properties_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/monthly_extended_properties_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/monthly_performance_import.py
+
 
 workflows:
   version: 2
@@ -177,3 +221,8 @@ workflows:
             branches:
               only:
                 - master
+      - publish_venv:
+          context:
+            - dockerization
+          requires:
+            - build_and_test

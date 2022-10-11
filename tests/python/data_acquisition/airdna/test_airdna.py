@@ -77,7 +77,7 @@ def _run_test_cli(job_name: str):
     runner = click.testing.CliRunner()
     result = runner.invoke(
         test_airdna_command.test,
-        [job_name],
+        [job_name, "test_branch"],
     )
     return result
 

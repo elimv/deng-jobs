@@ -186,7 +186,7 @@ monthly_performance_config = {
 }
 
 
-def daily_property_test(database_name: str):
+def daily_property_test(database_name: str, branch: str):
     daily = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="daily_properties_new",
@@ -194,10 +194,10 @@ def daily_property_test(database_name: str):
         config=daily_property_config,
         python_filename="daily_properties_import.py",
     )
-    daily.run()
+    daily.run(branch, "daily_properties")
 
 
-def daily_calendar_test(database_name: str):
+def daily_calendar_test(database_name: str, branch: str):
     calendar = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="daily_calendars_new",
@@ -205,10 +205,10 @@ def daily_calendar_test(database_name: str):
         config=daily_calendar_config,
         python_filename="daily_calendars_import.py",
     )
-    calendar.run()
+    calendar.run(branch, "daily_calendar")
 
 
-def monthly_extended_test(database_name: str):
+def monthly_extended_test(database_name: str, branch: str):
     monthly_extended = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="monthly_extended_properties",
@@ -216,10 +216,10 @@ def monthly_extended_test(database_name: str):
         config=monthly_extended_config,
         python_filename="monthly_extended_properties_import.py",
     )
-    monthly_extended.run()
+    monthly_extended.run(branch, "monthly_extended")
 
 
-def monthly_performance_test(database_name: str):
+def monthly_performance_test(database_name: str, branch: str):
     monthly_performance = AirDNAEndToEndTest(
         database_name=database_name,
         file_type="monthly_performance",
@@ -227,7 +227,7 @@ def monthly_performance_test(database_name: str):
         config=monthly_performance_config,
         python_filename="monthly_performance_import.py",
     )
-    monthly_performance.run()
+    monthly_performance.run(branch, "monthly_performance")
 
 
 JOB_TESTER_FUNCTIONS = {
@@ -243,10 +243,11 @@ JOB_TESTER_FUNCTIONS = {
     "job_name",
     type=click.Choice(sorted(JOB_TESTER_FUNCTIONS.keys())),
 )
-def test(job_name: str):
+@click.argument("branch", type=str)
+def test(job_name: str, branch: str):
     job = JOB_TESTER_FUNCTIONS[job_name]
     database_name = get_test_database_name()
-    job(database_name)
+    job(database_name, branch)
 
 
 if __name__ == "__main__":
