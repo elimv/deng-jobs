@@ -33,7 +33,9 @@ WITH source_table AS (
     , 'Unit Refresh'
     , 'Lead Time'
     , 'Burn Days'
+    , 'Room Revenue'
     , 'Revenue Provision'
+    , 'Cancel Revenue'
     , 'Revenue'
     , 'GAAP Rent'
     , 'FF&E Financing'
@@ -80,7 +82,9 @@ WITH source_table AS (
         , 'Unit Refresh'
         , 'Lead Time'
         , 'Burn Days'
+        , 'Room Revenue'
         , 'Revenue Provision'
+        , 'Cancel Revenue'
         , 'Revenue'
         , 'GAAP Rent'
         , 'FF&E Financing'  
@@ -122,7 +126,9 @@ WITH source_table AS (
     , unit_refresh
     , lead_time
     , burn_days
+    , room_revenue
     , revenue_provision
+    , cancel_revenue
     , revenue
     , gaap_rent
     , ffe_financing  
@@ -242,7 +248,9 @@ SELECT m.forecast_versions
   , m.unit_refresh::float AS unit_refresh
   , m.lead_time::float AS lead_time
   , m.burn_days::float AS burn_days
+  , m.room_revenue::float AS room_revenue
   , m.revenue_provision::float AS revenue_provision
+  , m.cancel_revenue::float AS cancel_revenue
   , m.revenue::float AS revenue
   , m.gaap_rent::float AS gaap_rent
   , m.ffe_financing::float AS ffe_financing
