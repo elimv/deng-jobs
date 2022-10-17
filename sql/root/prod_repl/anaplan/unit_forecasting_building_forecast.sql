@@ -69,12 +69,14 @@ uf.forecast_versions
 , SUM(uf.gaap_rent) AS gaap_rent
 , SUM(uf.ffe_financing) AS ffe_financing
 , SUM(uf.landlord_payments) AS landlord_payments
+, SUM(uf.landlord_payments_forecast_only) AS landlord_payments_forecast_only
 , SUM(uf.partnership_payments) AS partnership_payments
 , SUM(uf.credit_card_fees) AS credit_card_fees
 , SUM(uf.channel_fees) AS channel_fees
 , SUM(uf.units_in_gaap_rent) AS units_in_gaap_rent
 , SUM(uf.units_in_landlord_payments) AS units_in_landlord_payments
 , SUM(uf.cash_rent) AS cash_rent
+, SUM(uf.cash_rent_forecast_only) AS cash_rent_forecast_only
 , SUM(uf.gaap_rent_forecast_only) AS gaap_rent_forecast_only
 , SUM(uf.lease_termination_active_building_level) AS lease_termination_active_building_level
 , SUM(uf.lease_termination_in_month_active_building_level) AS lease_termination_in_month_active_building_level

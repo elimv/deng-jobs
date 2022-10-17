@@ -40,12 +40,14 @@ WITH source_table AS (
     , 'GAAP Rent'
     , 'FF&E Financing'
     , 'Landlord Payments'
+    , 'Landlord Payments (Forecast Only)'
     , 'Partnership Payments'
     , 'Credit Card Fees'
     , 'Channel Fees'
     , 'Units in GAAP Rent'
     , 'Units in Landlord Payments'
     , 'Cash Rent'
+    , 'Cash Rent (Forecast Only)'
     , 'GAAP Rent (Forecast Only)'
     , 'Lease Termination (Active) - Building Level'
     , 'Lease Termination in Month (Active) - Building Level')
@@ -87,12 +89,14 @@ WITH source_table AS (
         , 'GAAP Rent'
         , 'FF&E Financing'  
         , 'Landlord Payments'
+        , 'Landlord Payments (Forecast Only)'
         , 'Partnership Payments'
         , 'Credit Card Fees'
         , 'Channel Fees'
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
         , 'Cash Rent'
+        , 'Cash Rent (Forecast Only)'
         , 'GAAP Rent (Forecast Only)'
         , 'Lease Termination (Active) - Building Level'
         , 'Lease Termination in Month (Active) - Building Level'
@@ -129,12 +133,14 @@ WITH source_table AS (
     , gaap_rent
     , ffe_financing  
     , landlord_payments
+    , landlord_payments_forecast_only
     , partnership_payments
     , credit_card_fees
     , channel_fees
     , units_in_gaap_rent
     , units_in_landlord_payments
     , cash_rent
+    , cash_rent_forecast_only
     , gaap_rent_forecast_only 
     , lease_termination_active_building_level 
     , lease_termination_in_month_active_building_level 
@@ -249,12 +255,14 @@ SELECT m.forecast_versions
   , m.gaap_rent::float AS gaap_rent
   , m.ffe_financing::float AS ffe_financing
   , m.landlord_payments::float AS landlord_payments
+  , m.landlord_payments_forecast_only::float AS landlord_payments_forecast_only
   , m.partnership_payments::float AS partnership_payments
   , m.credit_card_fees::float AS credit_card_fees
   , m.channel_fees::float AS channel_fees
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
   , m.cash_rent::float AS cash_rent
+  , m.cash_rent_forecast_only::float AS cash_rent_forecast_only
   , m.gaap_rent_forecast_only::float AS gaap_rent_forecast_only
   , m.lease_termination_active_building_level::float AS lease_termination_active_building_level
   , m.lease_termination_in_month_active_building_level::float AS lease_termination_in_month_active_building_level
