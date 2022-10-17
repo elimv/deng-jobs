@@ -1,0 +1,17 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Price_Decreases:
+    source:
+      spreadsheet_document: 1T6ai2MF6o7O6kmTVvVSmOxQTY6CIgUU96kRnXpIXtVA
+      worksheet_tab: 'Price Decreases - EXPORT_TAB_FINAL'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/Price_Decreases_stage
+      archive: gsheet/archive/Price_Decreases_stage
+      suffix: csv

@@ -1,43 +1,98 @@
 import click
-import os
-from dengbase.databricks_hook import DatabricksHook
+import json
+import random
+from botocore.waiter import WaiterError
+from datetime import datetime
+from dengbase.aws.emr.cluster_config import ClusterConfig
+from dengbase.aws.emr.emr import Emr
+from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
+from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 from dengbase.util import Util
+from pathlib import Path
 
 LOG = Util.get_logger(__name__)
 
 
-DATABRICKS_HOST = "dbc-e73e91a3-52bb.cloud.databricks.com"
-DATABRICKS_LOGIN = os.environ.get("DATABRICKS_LOGIN")
-DATABRICKS_PASSWORD = os.environ.get("DATABRICKS_PASSWORD")
-DATABRICKS_TOKEN = os.environ.get("DATABRICKS_TOKEN")
+def run_job(
+    python_filename: str,
+    branch: str,
+    data_name: str,
+    s3_bucket: str,
+    database: str,
+    role: str,
+    warehouse: str,
+):
+    utc_time = datetime.utcnow().strftime("%Y-%m-%d_%H_%M_%S")
+    cluster_name = f"airdna_{data_name}_{utc_time}"
 
-DATABRICKS_CLUSTER_NAME = "airdna_ingestion_cluster"
+    archive = f"s3://deng-jobs/venv/{branch}/deng_jobs.tar.gz#environment"
 
+    pyspark_script = f"s3://deng-jobs/scripts/{branch}/{python_filename}"
 
-def run_job(python_filename: str, s3_bucket: str, database: str, role: str, warehouse: str):
-    dbh = DatabricksHook(
-        databricks_host=DATABRICKS_HOST,
-        databricks_login=DATABRICKS_LOGIN,
-        databricks_password=DATABRICKS_PASSWORD,
-        databricks_token=DATABRICKS_TOKEN,
+    cluster_config = ClusterConfig.instance_from_config_file(
+        config_file=Path(__file__).parent / "config/cluster_config.json"
     )
-    filepath = os.path.join(os.path.dirname(__file__))
-    script_file = os.path.join(filepath, "pyspark_codes", python_filename)
-    if not os.path.exists(script_file):
-        raise FileNotFoundError(f"file {script_file} doesn't exist")
-    snowflake_user = os.getenv("SNOWFLAKE_USER", None)
-    snowflake_password = os.getenv("SNOWFLAKE_PASSWORD", None)
-    if not snowflake_password or not snowflake_user:
-        raise ValueError("Missing environment variables SNOWFLAKE_USER or SNOWFLAKE_PASSWORD")
-    params = [s3_bucket, database, role, warehouse, snowflake_user, snowflake_password]
-    dbh.submit_run_on_cluster_like(
-        script_file,
-        DATABRICKS_CLUSTER_NAME,
-        "",
-        libs=["snowflake-sqlalchemy"],
-        existing_cluster=True,
-        parameters=params,
+
+    pyspark_script_params = [s3_bucket, database, role, warehouse]
+
+    step = (
+        PySparkStepArguments()
+        .set_pyspark_script(pyspark_script)
+        .set_spark_args(pyspark_script_params)
+        .set_archives(archive)
+        .set_packages(
+            "net.snowflake:snowflake-jdbc:3.13.22,"
+            "net.snowflake:spark-snowflake_2.12:2.11.0-spark_3.3"
+        )
     )
+
+    job_spec = (
+        PySparkJobSpec()
+        .set_pyspark_job_step(step)
+        .set_action_on_failure("TERMINATE_CLUSTER")
+        .set_spark_conf("spark.sql.shuffle.partitions", 200)
+        .set_spark_conf("spark.executor.cores", "3")
+        .set_spark_conf("spark.executor.memory", "24g")
+        .set_spark_conf("spark.sql.adaptive.join.enabled", "true")
+        .set_spark_conf("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        .set_spark_conf("spark.executor.instances", 12)
+    )
+
+    LOG.info("Pyspark Job Spec: ")
+    LOG.info((json.dumps(json.loads(str(job_spec)), indent=4)))
+
+    cluster_id = "unknown"
+    emr = Emr()
+
+    random.seed()
+    try:
+        cluster_id, _ = emr.start_cluster(
+            cluster_name,
+            "s3://aws-logs-emr-us-east-1/elasticmapreduce/",
+            cluster_config,
+            [job_spec],
+        )
+
+        poll_interval = random.randrange(60, 180)
+
+        LOG.info(
+            f"Wait for cluster {cluster_name} [{cluster_id}] to terminate after step, "
+            f"polling every {poll_interval} seconds"
+        )
+
+        emr.wait_for_cluster_to_terminate(
+            cluster_id, poll_interval=poll_interval, max_wait_time=18000
+        )
+
+    except WaiterError as w_error:
+        raise ValueError(
+            f"Failed to wait on cluster or step {cluster_name}:{cluster_id}"
+        ) from w_error
+    except Exception as error:
+        raise ValueError(f"Failed to run code on emr {cluster_name}:{cluster_id}") from error
+    finally:
+        LOG.info(f"Stop cluster {cluster_id}")
+        emr.stop_cluster([cluster_id])
 
 
 @click.command("AirDNA data ingestion command")
@@ -45,7 +100,20 @@ def run_job(python_filename: str, s3_bucket: str, database: str, role: str, ware
     "--script-to-run",
     type=str,
     required=True,
-    help="Specify python filename that will be sent to databricks",
+    help="Specify python filename to run on emr. The file should already be in "
+    "s3://deng-jobs/script",
+)
+@click.option(
+    "--branch",
+    type=str,
+    help="Specify the branch of the spark code",
+    required=True,
+)
+@click.option(
+    "--data_name",
+    type=str,
+    help="Specify the name of the airdna data",
+    required=True,
 )
 @click.option(
     "--bucket",
@@ -71,9 +139,17 @@ def run_job(python_filename: str, s3_bucket: str, database: str, role: str, ware
     default="DATA",
     help="Specify snowflake warehouse to use for data ingestion",
 )
-def main(script_to_run: str, bucket: str, database: str, role: str, warehouse: str):
-    LOG.info("About to start databricks for {}".format(script_to_run))
-    run_job(script_to_run, bucket, database, role, warehouse)
+def main(
+    script_to_run: str,
+    branch: str,
+    data_name: str,
+    bucket: str,
+    database: str,
+    role: str,
+    warehouse: str,
+):
+    LOG.info(f"Start job for {script_to_run}")
+    run_job(script_to_run, branch, data_name, bucket, database, role, warehouse)
 
 
 if __name__ == "__main__":

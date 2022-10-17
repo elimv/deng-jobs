@@ -1,0 +1,67 @@
+FROM --platform=linux/amd64 amazonlinux:2 AS base
+
+ARG USERNAME="sonder"
+ARG GROUP="sonder"
+ARG USERID="10001"
+ARG GROUPID="10001"
+
+ARG POETRY_HTTP_BASIC_SONDER_USERNAME
+ARG POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+ENV HOME=/home/$USERNAME
+
+ENV BUILD_DEPS="freetds-dev libkrb5-dev libsasl2-dev libssl-dev libffi-dev libpq-dev git"
+
+RUN yum install -y python3
+RUN yum -y install \
+    $BUILD_DEPS \
+    freetds-bin \
+    build-essential \
+    default-libmysqlclient-dev \
+    apt-utils \
+    vim \
+    curl \
+    rsync \
+    netcat \
+    sudo \
+    unzip \
+    jq \
+    locales
+
+RUN yum -y clean all  && rm -rf /var/cache
+
+
+RUN groupadd --gid $GROUPID $GROUP \
+    && useradd --create-home --no-user-group --gid $GROUPID --uid $USERID $USERNAME
+
+
+# Upgrade pip
+ARG PIP_VERSION=21.2.4
+RUN pip3 install --upgrade pip==${PIP_VERSION}
+
+
+WORKDIR $HOME/deng-jobs
+COPY . $HOME/deng-jobs
+
+RUN mkdir /venv_output
+RUN chown -R $USERNAME $HOME/deng-jobs && chown -R $USERNAME /venv_output
+
+USER $USERNAME
+
+# Install poetry
+RUN curl -sSL https://install.python-poetry.org | python3 -
+ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
+ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
+
+
+# Install python dependencies
+RUN poetry config virtualenvs.in-project true \
+    && poetry env use /usr/bin/python3 \
+    && source .venv/bin/activate \
+    && poetry install --remove-untracked --no-dev --no-root \
+    && pip3 install venv-pack
+
+RUN source .venv/bin/activate && venv-pack -o /venv_output/deng_jobs.tar.gz
+
+FROM scratch AS export
+COPY --from=base /venv_output/deng_jobs.tar.gz .

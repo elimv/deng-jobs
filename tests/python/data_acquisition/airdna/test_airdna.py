@@ -77,7 +77,7 @@ def _run_test_cli(job_name: str):
     runner = click.testing.CliRunner()
     result = runner.invoke(
         test_airdna_command.test,
-        [job_name],
+        [job_name, "test_branch"],
     )
     return result
 
@@ -156,6 +156,7 @@ def test_end_to_end_flow_daily_properties(
         [
             "sonder_detroit_property_extended_2022-04-18.csv",
             "sonder_victoria_property_extended_2022-04-18.csv",
+            "sonder_orangecounty_property_extended_2022-10-02.csv",
         ],
         "daily_properties_new",
     )

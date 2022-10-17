@@ -14,13 +14,13 @@ dag:
     - task_name: move_from_landing_to_staging_and_archive
       command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/move_to_archive_and_working.py"'
     - task_name: run_airdna_daily_properties_job
-      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=daily_properties_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=daily_properties_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}} --branch={{env.branch}} --data_name=daily_properties"'
     - task_name: run_airdna_daily_calendars_job
-      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=daily_calendars_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=daily_calendars_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}} --branch={{env.branch}} --data_name=daily_calendars"'
     - task_name: run_airdna_extended_properties
-      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=monthly_extended_properties_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=monthly_extended_properties_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}} --branch={{env.branch}} --data_name=extended_properties"'
     - task_name: run_airdna_monthly_performance
-      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=monthly_performance_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}}"'
+      command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/raw_data_ingestion.py --script-to-run=monthly_performance_import.py --bucket={{env.s3_bucket}} --database={{env.dest_database}} --branch={{env.branch}} --data_name=monthly_performance"'
     - task_name: run_airdna_monthly_historic_booking
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.historic_bookings_ingestion --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
     - task_name: run_file_check
