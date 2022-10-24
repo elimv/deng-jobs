@@ -34,6 +34,7 @@ WITH source_table AS (
       , 'SST Offboarding Date'
       , 'Final Sign Date'
       , 'Final Takeover Date'
+      , 'Final Takeover Date GAAP: Non-Dead'
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
@@ -72,6 +73,7 @@ WITH source_table AS (
       , 'SST Offboarding Date'
       , 'Final Sign Date'
       , 'Final Takeover Date'
+      , 'Final Takeover Date GAAP: Non-Dead'
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
@@ -104,6 +106,7 @@ WITH source_table AS (
     , SST_Offboarding
     , final_sign_date
     , final_takeover_date
+    , final_handover_date_adjusted
     , final_live_date
     , final_drop_date
     , burn_days
@@ -138,6 +141,7 @@ SELECT forecast_versions
     , SST_Offboarding::date AS SST_Offboarding_date
     , final_sign_date::date AS final_sign_date
     , final_takeover_date::date AS final_takeover_date
+    , final_handover_date_adjusted::date AS final_handover_date_adjusted
     , final_live_date::date AS final_live_date
     , final_drop_date::date AS final_drop_date
     , burn_days::int AS burn_days
