@@ -96,7 +96,7 @@ dag:
   alerts:
     # priority_level sets the notification priority level for our paging service (OpsGenie): 
     # 'critical' - always notify failure
-    # 'working_hours' - delay notifications generated after 17:30 until 08:00 the next day
+    # 'work_hours' - delay notifications generated after 17:30 until 08:00 the next day
     # 'no_alerts' - never generate notifications
     priority_level: critical 
     opsgenie_conn_id: opsgenie_default #the airflow connector id for opsgenie
