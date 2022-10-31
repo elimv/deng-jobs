@@ -17,7 +17,7 @@ staging:
     force: "--force"
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     target: prod_repl
     target_schema_name: onyx        

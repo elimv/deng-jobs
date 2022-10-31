@@ -11,7 +11,7 @@ staging:
     d_eng_monitor: RM_PLATFORM.TABLE_LOAD_STAT
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: prod    
     rmp_rds_host: pricing-master-db.prod.sndr.to
     rmp_rds_db: sonder_pricing_production

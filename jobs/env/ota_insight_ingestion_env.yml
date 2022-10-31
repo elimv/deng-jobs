@@ -5,6 +5,6 @@ staging:
     
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: production
     

@@ -6,7 +6,7 @@ staging:
     s3_source_uri: s3://summa-production-events-collect
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     s3_target_uri: s3://sonder-datalake-prod/summa/
     s3_source_uri: s3://summa-production-events-collect

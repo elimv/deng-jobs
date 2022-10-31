@@ -8,7 +8,7 @@ staging:
     expectation_priority: HIGH
     
 production:
-    priority_level: working_hours  
+    priority_level: work_hours  
     config_env: prod
     dbt_profile_target: dwh
     target_schema: smith_travel_research

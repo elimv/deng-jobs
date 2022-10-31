@@ -8,7 +8,7 @@ staging:
 
 production:
     config_env: production
-    priority_level: working_hours
+    priority_level: work_hours
     target_schema: gsheet
     target: dwh
     source_db: dwh

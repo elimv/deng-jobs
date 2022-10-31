@@ -6,7 +6,7 @@ staging:
     schema_name: dashboards
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     target_env: prod_repl
     schema_name: dashboards
