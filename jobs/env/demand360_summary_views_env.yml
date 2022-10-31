@@ -5,6 +5,6 @@ staging:
     dmd360_db_name: dwh_stage
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: prod    
     dmd360_db_name: dwh

@@ -7,7 +7,7 @@ staging:
     source_db: dwh_stage
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: production    
     target_schema: procore
     target: dwh
