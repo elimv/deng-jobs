@@ -95,8 +95,8 @@ models:
         description: "For months that are actualized, room_revenue will equal revenue (net). For months that are projections, room revenue = revenue (net) - cancel revenue - revenue provision."
 
       - name: revenue_provision
-        description: ""For months that are actualized, revenue_provision will be 0. Anaplan does not yet have the ability to drill down into revenue provision actuals. We are currently only forecasting for it. 
-        The forecasted revenue provision is attempting to capture the amount in write-offs that accounting will need to book each month due to tech errors in the BEN (i.e., revenue that should not have been recognized as revenue). This number will decrease room revenue.""
+        description: "For months that are actualized, revenue_provision will be 0. Anaplan does not yet have the ability to drill down into revenue provision actuals. We are currently only forecasting for it. 
+        The forecasted revenue provision is attempting to capture the amount in write-offs that accounting will need to book each month due to tech errors in the BEN (i.e., revenue that should not have been recognized as revenue). This number will decrease room revenue."
 
       - name: cancel_revenue
         description: "For months that are actualized, cancel_revenue will be 0. Anaplan does not yet have the ability to drill down into cancellation revenue actuals. We are currently only forecasting for it. The forecasted cancellation revenue is attempting to capture revenue from dead (aka canceled or relocated) bookings. This number will increase room revenue."
