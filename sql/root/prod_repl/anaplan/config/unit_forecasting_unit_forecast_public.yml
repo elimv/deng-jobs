@@ -94,11 +94,18 @@ models:
       - name: burn_days
         description: "The length of time between the Takeover Date and the Live Date, representing the time it takes Sonder to complete a building opening. This is the period in which Sonder is paying rent (or utilizing pre negotiated abatement) but is not yet able to generate revenue from the building."
 
+      - name: room_revenue
+        description: "For months that are actualized, room_revenue will equal revenue (net). For months that are projections, room revenue = revenue (net) - cancel revenue - revenue provision."
+
       - name: revenue_provision
-        description: "The forecasted Revenue Reserve that Accounting will book at the end of each month to account for errors in the BEN (i.e. revenue that should not be recorded as actual revenue)"
+        description: ""For months that are actualized, revenue_provision will be 0. Anaplan does not yet have the ability to drill down into revenue provision actuals. We are currently only forecasting for it. 
+        The forecasted revenue provision is attempting to capture the amount in write-offs that accounting will need to book each month due to tech errors in the BEN (i.e., revenue that should not have been recognized as revenue). This number will decrease room revenue.""
+
+      - name: cancel_revenue
+        description: "For months that are actualized, cancel_revenue will be 0. Anaplan does not yet have the ability to drill down into cancellation revenue actuals. We are currently only forecasting for it. The forecasted cancellation revenue is attempting to capture revenue from dead (aka canceled or relocated) bookings. This number will increase room revenue."
 
       - name: revenue
-        description: "All income generated from the sale of room nights and associated services that were stayed in the respective period"
+        description: "All income generated from the sale of room nights and associated services that were stayed in the respective period. Revenue = Room Revenue + Cancel Revenue + Revenue Provision."
 
       - name: gaap_rent
         description: "P&L rent expense that equals the net sum of property rent that is expected to be paid (and received) during the life of the lease divided by the total number of months of the lease."
