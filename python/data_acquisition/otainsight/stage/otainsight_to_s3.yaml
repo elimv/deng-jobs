@@ -31,6 +31,21 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/bookingdotcom_rates
       suffix: json
+  expedia_rates:
+    source:
+      url: https://api.otainsight.com/v3/rates
+      dependency:
+        hotels: subscription_id
+      params:
+        ota: [ "expedia" ]
+        los: [ 1 ]
+        compsetIds: [ 1,2 ]
+        shopLength: [ 90 ]
+        subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/expedia_rates
+      suffix: json
   marketinsight:
     source:
       url: https://api.otainsight.com/v3/marketinsight

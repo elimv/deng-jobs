@@ -37,6 +37,19 @@ data_items:
       table_name: rates
       format_options:
         strip_outer_array: True
+  expedia_rates:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/expedia_rates
+      archive: otainsight/archive/expedia_rates
+      suffix: json
+    target:
+      schema_file: schema/rates.json
+      schema: dwh.otainsight
+      format: json
+      table_name: rates
+      format_options:
+        strip_outer_array: True
   market_insights:
     source:
       bucket: sonder-datalake-staging
