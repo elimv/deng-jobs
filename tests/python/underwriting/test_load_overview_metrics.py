@@ -1,3 +1,4 @@
+import copy
 import datetime
 import gzip
 import io
@@ -65,6 +66,39 @@ def raw_overview_metrics_data_missing_abatement_schedule_fields():
         row for row in data if not row[1]["formattedValue"].startswith("Abatement_Schedule")
     ]
     return data_without_abatement_schedule
+
+
+@pytest.fixture
+def raw_overview_metrics_data_with_invalid_date():
+    cashflows_json_gzipped = RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets.json.gz"
+    with gzip.open(cashflows_json_gzipped, "r") as ff:
+        data = json.load(ff)
+
+    data_with_invalid_date = copy.deepcopy(data)
+
+    incorrectly_inputted_date_string = "10/12/0222"
+    incorrectly_inputted_date_integer = -612591
+    gm_review_date_row = [
+        {
+            "effectiveValue": {"stringValue": "Administrative"},
+            "formattedValue": "Administrative",
+            "userEnteredValue": {"stringValue": "Administrative"},
+        },
+        {
+            "effectiveValue": {"stringValue": "GM Last Reviewed Date"},
+            "formattedValue": "GM Last Reviewed Date",
+            "userEnteredValue": {"stringValue": "GM Last Reviewed Date"},
+        },
+        {
+            "effectiveValue": {"numberValue": incorrectly_inputted_date_integer},
+            "formattedValue": incorrectly_inputted_date_string,
+            "userEnteredValue": {"numberValue": incorrectly_inputted_date_integer},
+        },
+    ]
+
+    data_with_invalid_date.append(gm_review_date_row)
+
+    return data_with_invalid_date
 
 
 @pytest.fixture
@@ -636,3 +670,75 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
     # None and NaT values get read in as nan
     df = kwargs["df"].replace({None: np.nan, pd.NaT: np.nan})
     pd.testing.assert_frame_equal(df, expected_df)
+
+
+def test_end_to_end_skips_sheets_containing_invalid_dates(
+    s3_connection,
+    mocked_sonder_snowflake,
+    mock_google_sheets,
+    mock_google_drive,
+    mocker,
+    freezer,
+    datadog,
+    deals_with_no_previous_metrics_extraction,
+    previous_extracted_sheet_updated_datetime,
+    raw_overview_metrics_data_with_invalid_date,
+    test_bucket_name,
+    test_iadb_database_name,
+):
+    timestamp = "2021-06-21T14:00:00"
+    freezer.move_to(timestamp)
+    drive_folder_id = "drive-folder-id"
+
+    mocked_sonder_snowflake.allow_non_registered_queries = True
+    mocked_sonder_snowflake.register_query_from_dataframe(
+        query=underwriting_queries.UNDERWRITING_DEALS_SQL,
+        dataframe=deals_with_no_previous_metrics_extraction,
+        params=(f"{test_iadb_database_name}.IA_FORECASTING.UNDERWRITING_MODEL_OVERVIEW_METRICS",),
+    )
+
+    mock_google_sheets.register(
+        spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",
+        worksheet_tab_name=OverviewMetrics.data_tab_name,
+        data=raw_overview_metrics_data_with_invalid_date,
+    )
+    mock_load_csv_from_s3 = mocker.patch(
+        "dengbase.sonder_snowflake.SonderSnowflake.load_csv_from_s3"
+    )
+    mocker.patch("time.sleep")
+
+    google_drive_file_data = [
+        [
+            {
+                "id": "unique-spreadsheet-key",
+                "webViewLink": "spreadsheet-url",
+                "modifiedTime": previous_extracted_sheet_updated_datetime.isoformat(),
+            }
+        ]
+    ]
+    mock_google_drive.register(drive_id=drive_folder_id, file_data=google_drive_file_data)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        load_underwriting_data.main,
+        ["--underwriting-data", "Overview Metrics", "--drive-id", drive_folder_id],
+        catch_exceptions=False,
+    )
+
+    assert result.exit_code == 0
+
+    assert datadog.send_event.call_count == 1
+    call_args, call_kwargs = datadog.send_event.call_args_list[0]
+    assert call_kwargs["title"] == "Error extracting Underwriting Data"
+    assert re.match(
+        r"The Underwriting model [^ ]+ contains an invalid value in field "
+        r"'GM Last Reviewed Date':.*",
+        call_kwargs["description"],
+    )
+
+    # Check S3 bucket
+    response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
+    assert response["KeyCount"] == 0
+
+    # Verify no S3 files were loaded to snowflake
+    mock_load_csv_from_s3.assert_not_called()
