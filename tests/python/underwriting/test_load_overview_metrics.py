@@ -76,6 +76,8 @@ def raw_overview_metrics_data_with_invalid_date():
 
     data_with_invalid_date = copy.deepcopy(data)
 
+    incorrectly_inputted_date_string = "10/12/0222"
+    incorrectly_inputted_date_integer = -612591
     gm_review_date_row = [
         {
             "effectiveValue": {"stringValue": "Administrative"},
@@ -88,9 +90,9 @@ def raw_overview_metrics_data_with_invalid_date():
             "userEnteredValue": {"stringValue": "GM Last Reviewed Date"},
         },
         {
-            "effectiveValue": {"numberValue": -612591},
-            "formattedValue": "10/12/0222",
-            "userEnteredValue": {"numberValue": -612591},
+            "effectiveValue": {"numberValue": incorrectly_inputted_date_integer},
+            "formattedValue": incorrectly_inputted_date_string,
+            "userEnteredValue": {"numberValue": incorrectly_inputted_date_integer},
         },
     ]
 
