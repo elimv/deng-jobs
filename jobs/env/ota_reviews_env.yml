@@ -8,7 +8,7 @@ staging:
     airbnb_schema: airbnb
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     review_bucket: bookingcom-data
     airbnb_review_bucket: ota-reviews-data

@@ -6,7 +6,7 @@ staging:
     target: dwh_stg
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: production
     target_schema: deloitte
     target: dwh

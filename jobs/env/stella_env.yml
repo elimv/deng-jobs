@@ -5,6 +5,6 @@ staging:
     destination_database: dwh_stage
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: production    
     destination_database: dwh

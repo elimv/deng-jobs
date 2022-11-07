@@ -5,6 +5,6 @@ staging:
     database: prod_repl_stage
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     database: prod_repl

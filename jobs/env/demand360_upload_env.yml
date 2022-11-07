@@ -5,6 +5,6 @@ staging:
     s3_bucket: sonder-ds-team
 
 production:
-    priority_level: working_hours    
+    priority_level: work_hours    
     config_env: prod    
     s3_bucket: sonder-ds-team

@@ -14,7 +14,7 @@ staging:
     environment: staging
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     data_ingestion_environment: production
     target: pd_sf_migration
     target_schema_name: pipedrive    

@@ -12,7 +12,7 @@ staging:
     sftp_sonder_remote_host_path: "/medallia_sonder"
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     snowflake_secret_name: prod/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-prod
     sftp_guest_secret_name: prod/sftp/medallia_guest

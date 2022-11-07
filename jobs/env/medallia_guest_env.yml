@@ -14,7 +14,7 @@ staging:
     sftp_star_rating_remote_host_path: "/medallia_star_rating"
 
 production:
-    priority_level: working_hours
+    priority_level: work_hours
     config_env: prod
     snowflake_secret_name: prod/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-prod
