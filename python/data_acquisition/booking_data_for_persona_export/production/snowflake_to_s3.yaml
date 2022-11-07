@@ -1,0 +1,79 @@
+source:
+  name: snowflake
+target:
+  name: s3
+skip: false
+type: ingestion
+data_items:
+  booking-data:
+    source:
+      query: >-
+        select
+            GUEST_ACCOUNT_ID
+            , CITY
+            , PARENT_INQUIRY_ID
+            , INQUIRY_ID
+            , CHILD_INQUIRY_CREATED
+            , BANNED_INQUIRY_CREATED
+            , BANNED_INQUIRY_PARENT_BOOKED_AT
+            , PARENT_INQUIRY_BOOKED
+            , PARENT_BOOKED_AT_LOCAL
+            , PARENT_CHECK_IN
+            , PARENT_CHECK_OUT
+            , PARENT_CHECK_IN_W_TIME
+            , PARENT_CHECK_OUT_W_TIME
+            , PARENT_DBA
+            , PARENT_LOS
+            , STATE_DERIVED
+            , RENTAL_SITE_NAME
+            , INQUIRY_DT_LOCAL
+            , CANCELLED_DATE
+            , coalesce(PARENT_NET_REV, 0) as PARENT_NET_REV
+            , coalesce(PARENT_NET_ADR, 0) as PARENT_NET_ADR
+            , ORIGINAL_INTERNAL_REF
+            , ORIGINAL_BUILDING_REF
+            , ORIGINAL_UNIT_BEDROOM_COUNT
+            , ORIGINAL_UNIT_SLEEPS
+            , INTERNAL_REF
+            , BEDROOM_COUNT
+            , SLEEPS
+            , BUILDING_REF
+            , TRUST_AND_SAFETY_STATE
+            , TS_CHECK_RESULT
+            , TS_FLAGS
+            , LATEST_BAN_CREATED
+            , LATEST_BAN_CREATED_LOCAL
+            , BANNED_TIMEFRAME_PARENT
+            , REASON_BANNED
+            , coalesce(DAMAGES_AMOUNT_CLAIMED, 0) as DAMAGES_AMOUNT_CLAIMED
+            , coalesce(DAMAGES_AMOUNT_RECEIVED, 0) as DAMAGES_AMOUNT_RECEIVED
+            , DAMAGES_DATETIME_CREATED
+            , REVIEWER
+            , DECISIONED_DATE
+            , CURRENT_SIGN_IN_IP
+            , LAST_SIGN_IN_IP
+            , BOOKED_DAY_OF_WEEK
+            , REASON_BANNED_CATEGORY
+            , STRIPE_RISK_SCORE
+            , DATE_OF_BIRTH
+            , coalesce(AGE_AT_CHECK_IN, -1) as AGE_AT_CHECK_IN
+            , coalesce(PREVIOUS_BOOKED_STAYS, 0) as PREVIOUS_BOOKED_STAYS
+        from prod_repl.dashboards.tas_persona_risk_analysis_export
+        where
+            lower(trust_and_safety_state) = 'verification_needs_review'
+            and (
+                state_derived = 'booked'
+                OR (state_derived = 'dead' and parent_inquiry_id != inquiry_id)
+            )
+            and lower(city) not in ('amsterdam', 'rome', 'venice', 'milan', 'nice', 'madrid', 'barcelona', 'paris')
+            and not lower(ts_flags) ilike any ('%require_chekin%', '%background_check_required%')
+            and parent_check_in > dateadd(day, 3, current_date())
+            and not (lower(ts_flags) ilike '%long_booking%' and (lower(rental_site_name) ilike '%sonder direct%' OR lower(rental_site_name) ilike '%sonder website%' ))
+            and not parent_inquiry_booked >= dateadd(hour, -24, current_timestamp())
+            and not lower(ts_flags) ilike any ('%rejected_account%', '%banned_name%', '%banned_phone%', '%banned_email%')
+      delimiter: ","
+    target:
+      bucket: sonder-persona-sonder-prod-data
+      prefix: sonder-persona/working/booking-data
+      suffix: csv
+      latest_file_prefix: sonder-persona/latest/booking-data
