@@ -5,11 +5,11 @@ dag:
     description: "Export a query of booking data for Persona to S3 bucket"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
-    owner: GASP and Concierge
+    owner: GASP
     retries: 0
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
+    opsgenie_conn_id: opsgenie_gasp_team
   tasks:
     - task_name: booking_data_for_persona_export
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/booking_data_for_persona_export/{{env.config_env}}"'
