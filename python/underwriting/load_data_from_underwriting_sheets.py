@@ -246,7 +246,7 @@ def get_underwriting_deals_from_snowflake(
             message = (
                 f"The Underwriting model {deal_info['link_to_underwriting']} "
                 f"contains an invalid value in field '{exc.field}': {exc.value} "
-                f"(type={type(exc.value)})"
+                f"(type={type(exc.value)}): {exc}"
             )
             _handle_underwriting_extraction_error(
                 message, underwriting_data_type, deal_info=deal_info
