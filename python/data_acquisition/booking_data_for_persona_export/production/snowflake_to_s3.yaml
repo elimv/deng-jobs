@@ -8,11 +8,24 @@ data_items:
   booking-data:
     source:
       query: >-
+        with
+        id_mapping as (
+            select
+                pi.persona_inquiry_id,
+                rr.inquiry_id as sonder_inquiry_id
+            from prod_repl.hodor_public.persona_inquiry pi
+            join prod_repl.hodor_public.persona_check pc on pi.persona_check_id = pc.id
+            join prod_repl.hodor_public.verification_processes vp on pc.verification_process_id = vp.id
+            join prod_repl.hodor_public.risk_analyses ra on vp.risk_analysis_id = ra.id
+            join prod_repl.flatbook.tas_risk_reports as rr on ra.id = rr.hodor_risk_analysis_id
+            qualify row_number() over(partition by rr.inquiry_id order by pi.created_at desc) = 1
+        )
         select
             GUEST_ACCOUNT_ID
             , CITY
             , PARENT_INQUIRY_ID
             , INQUIRY_ID
+            , IM.PERSONA_INQUIRY_ID
             , CHILD_INQUIRY_CREATED
             , BANNED_INQUIRY_CREATED
             , BANNED_INQUIRY_PARENT_BOOKED_AT
@@ -58,7 +71,9 @@ data_items:
             , DATE_OF_BIRTH
             , coalesce(AGE_AT_CHECK_IN, -1) as AGE_AT_CHECK_IN
             , coalesce(PREVIOUS_BOOKED_STAYS, 0) as PREVIOUS_BOOKED_STAYS
-        from prod_repl.dashboards.tas_persona_risk_analysis_export
+        from prod_repl.dashboards.tas_persona_risk_analysis_export as rae
+        left join id_mapping as im
+            on rae.inquiry_id = im.sonder_inquiry_id
         where
             lower(trust_and_safety_state) = 'verification_needs_review'
             and (
