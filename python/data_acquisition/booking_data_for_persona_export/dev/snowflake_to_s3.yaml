@@ -72,7 +72,7 @@ data_items:
             , coalesce(AGE_AT_CHECK_IN, -1) as AGE_AT_CHECK_IN
             , coalesce(PREVIOUS_BOOKED_STAYS, 0) as PREVIOUS_BOOKED_STAYS
         from prod_repl.dashboards.tas_persona_risk_analysis_export as rae
-        left join id_mapping as im
+        inner join id_mapping as im
             on rae.inquiry_id = im.sonder_inquiry_id
         where
             lower(trust_and_safety_state) = 'verification_needs_review'
@@ -86,6 +86,9 @@ data_items:
             and not (lower(ts_flags) ilike '%long_booking%' and (lower(rental_site_name) ilike '%sonder direct%' OR lower(rental_site_name) ilike '%sonder website%' ))
             and not parent_inquiry_booked >= dateadd(hour, -24, current_timestamp())
             and not lower(ts_flags) ilike any ('%rejected_account%', '%banned_name%', '%banned_phone%', '%banned_email%')
+            and date(parent_check_in) > current_date()
+        qualify
+            count(1) over(partition by guest_account_id) = 1
       delimiter: ","
     target:
       bucket: sonder-persona-sonder-staging
