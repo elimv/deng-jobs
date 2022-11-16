@@ -7,7 +7,7 @@ type: ingestion
 data_items:
   hotels:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: otainsight/working/hotels
       archive: otainsight/archive/hotels
       suffix: json
@@ -24,29 +24,16 @@ data_items:
         table_name: hotel_comp_set
         format_options:
           strip_outer_array: True
-  rates:
+  bookingdotcom_rates:
     source:
-      bucket: sonder-datalake-prod
-      prefix: otainsight/working/rates
-      archive: otainsight/archive/rates
+      bucket: sonder-datalake-production
+      prefix: otainsight/working/bookingdotcom_rates
+      archive: otainsight/archive/bookingdotcom_rates
       suffix: json
     target:
       schema_file: schema/rates.json
       schema: dwh.otainsight
       format: json
       table_name: rates
-      format_options:
-        strip_outer_array: True
-  market_insights:
-    source:
-      bucket: sonder-datalake-prod
-      prefix: otainsight/working/market_insights
-      archive: otainsight/archive/market_insights
-      suffix: json
-    target:
-      schema_file: schema/market_insights.json
-      schema: dwh.otainsight
-      format: json
-      table_name: market_insights
       format_options:
         strip_outer_array: True

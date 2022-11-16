@@ -83,6 +83,14 @@
     "param_los": {
       "column_name": "param_los",
       "type": "number"
+    },
+    "param_shopLength": {
+      "column_name": "param_shop_length",
+      "type": "number"
+    },
+    "param_compsetIds": {
+      "column_name": "param_comp_set_id",
+      "type": "number"
     }
   }
 }

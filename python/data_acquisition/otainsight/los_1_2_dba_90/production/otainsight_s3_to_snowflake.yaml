@@ -24,11 +24,24 @@ data_items:
         table_name: hotel_comp_set
         format_options:
           strip_outer_array: True
-  rates:
+  bookingdotcom_rates:
     source:
       bucket: sonder-datalake-production
-      prefix: otainsight/working/rates
-      archive: otainsight/archive/rates
+      prefix: otainsight/working/bookingdotcom_rates
+      archive: otainsight/archive/bookingdotcom_rates
+      suffix: json
+    target:
+      schema_file: schema/rates.json
+      schema: dwh.otainsight
+      format: json
+      table_name: rates
+      format_options:
+        strip_outer_array: True
+  expedia_rates:
+    source:
+      bucket: sonder-datalake-production
+      prefix: otainsight/working/expedia_rates
+      archive: otainsight/archive/expedia_rates
       suffix: json
     target:
       schema_file: schema/rates.json
