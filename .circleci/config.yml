@@ -95,7 +95,7 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
 
-            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-ally-job-specs/ally/v2_jobs_staging/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/ally/v2_jobs_staging/deng-jobs/ --delete
 
 
   deploy_to_s3_prod:
@@ -119,7 +119,7 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
 
-            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://sonder-airflow-ally-job-specs/ally/v2_jobs/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/ally/v2_jobs/deng-jobs/ --delete
 
 
   publish_venv:
