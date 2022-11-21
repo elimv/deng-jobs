@@ -74,12 +74,15 @@ jobs:
           paths:
             - deng-jobs
 
-  deploy_to_s3_staging:
+  deploy_to_s3:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
-    environment:
-      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
-      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
+    parameters:
+      environment:
+        description: Target environment (i.e. "staging" or "production")
+        default: staging
+        type: enum
+        enum: [ "staging", "production" ]
     steps:
       - attach_workspace:
           at: ~/workspace
@@ -91,44 +94,23 @@ jobs:
       - run:
           name: Copy deng-jobs.yml to s3 -- Ally v2
           command: |
-            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
 
-            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/ally/v2_jobs_staging/deng-jobs/ --delete
+            if [ "<< parameters.environment >>" == "production" ]
+            then
+              prefix="ally/v2_jobs/deng-jobs/"
+            else
+              prefix="ally/v2_jobs_staging/deng-jobs/"
+            fi
 
-
-  deploy_to_s3_prod:
-    docker:
-      - image: cimg/python:<< pipeline.parameters.image-tag >>
-    environment:
-      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
-      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
-    steps:
-      - attach_workspace:
-          at: ~/workspace
-      - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            pip install awscli
-      - run:
-          name: Copy deng-jobs.yml to s3 -- Ally v2
-          command: |
-            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
-            export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
-            export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
-
-            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/ally/v2_jobs/deng-jobs/ --delete
+            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/${prefix} --delete
 
 
   publish_venv:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
     working_directory: ~/project/deng-jobs
-    environment:
-      AWS_ACCESS_KEY_ID: $AWS_ECR_ACCESS_KEY_ID
-      AWS_SECRET_ACCESS_KEY: $AWS_ECR_SECRET_ACCESS_KEY
     steps:
       - setup_remote_docker:
           version: 20.10.14
@@ -148,7 +130,6 @@ jobs:
       - run:
           name: Copy files
           command: |
-            export AWS_DEFAULT_REGION=$AWS_REGION_ENV_VAR_NAME
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
 
@@ -165,9 +146,10 @@ workflows:
     jobs:
       - build_and_test:
           context: dockerization
-      - deploy_to_s3_staging:
+      - deploy_to_s3:
           context: dockerization
           name: "Deploy to S3 - Staging"
+          environment: staging
           requires:
             - build_and_test
             - ecr_push_staging
@@ -175,9 +157,10 @@ workflows:
             branches:
               only:
                 - staging
-      - deploy_to_s3_prod:
+      - deploy_to_s3:
           context: dockerization
           name: "Deploy to S3 - Production"
+          environment: production
           requires:
             - build_and_test
             - ecr_push_prod
