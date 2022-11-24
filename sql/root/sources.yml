@@ -803,3 +803,4 @@ sources:
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master_010422
       - name: sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information_010422
       - name: sonder_prod_2_income_statement_snowflake_export_cost_center_hierarchy
+      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule
