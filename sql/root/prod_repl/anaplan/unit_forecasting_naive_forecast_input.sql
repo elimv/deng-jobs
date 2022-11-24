@@ -18,7 +18,7 @@ WITH source_table AS (
          , src.building
          , src.period
          , src.value AS metric_value
-  FROM {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule')}} AS src
+  FROM {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap')}} AS src
   WHERE src.line_item IN (
           'Naive Forecast Month'
           ,'OR% Naive Forecast'
