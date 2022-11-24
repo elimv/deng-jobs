@@ -67,7 +67,7 @@ WITH source_table AS (
       m.snapshot_version as forecast_versions
     , m.building
     , TO_DATE(m.period, 'YYYY-MM') AS month
-    , m.naive_forecast_month::float as naive_forecast_month
+    , m.naive_forecast_month as naive_forecast_month
     , m.or_naitve_forecast::float as or_naitve_forecast
     , m.or_overrides::float as or_overrides
     , m.revpar_naive_forecast::float as revpar_naive_forecast
