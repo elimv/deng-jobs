@@ -61,8 +61,7 @@ class PMFileType(FileType):
 
 
 class RejectFileType(FileType):
-    FILE_TYPE = "SOC"
-    SEQUENCE_NUM = "000"
+    FILE_TYPE = "RJSO"
     RECORD_TYPES = [RejectRecordType]  # type: ignore
 
 
