@@ -1,4 +1,3 @@
-import os
 from abc import ABC
 from datetime import datetime
 from typing import List
@@ -12,7 +11,7 @@ from python.onyx.record_type import (
     RecordTypeMixin,
     RejectRecordType,
 )
-from python.onyx.utils import get_sftp_inbound_path, get_sftp_outbound_path
+from python.onyx.utils import NoDefinedFileName, get_sftp_inbound_path, get_sftp_outbound_path
 
 
 class FileType(ABC):
@@ -70,6 +69,7 @@ class FileMeta(ABC):
     external_hotel_chain_code: str = NotImplemented
     date_format = "%y%m%d%H%M"
     file_extension = "in"
+    is_matched_using_regex = False
 
     def __init__(self, dt: datetime, file_type: FileType):
         self.dt = dt
@@ -81,28 +81,30 @@ class FileMeta(ABC):
 
     @property
     def file_name(self) -> str:
-        return (
-            f"{self.file_type.FILE_TYPE}{self.internal_hotel_chain_code}"
-            f"{self.formatted_date}.{self.file_extension}"
-        )
+        if not self.is_matched_using_regex:
+            return (
+                f"{self.file_type.FILE_TYPE}{self.internal_hotel_chain_code}"
+                f"{self.formatted_date}.{self.file_extension}"
+            )
+        else:
+            raise NoDefinedFileName(
+                f"No Filename for {self.file_type}. Use file_name_regex to match"
+            )
 
     @property
-    def local_file_path(self) -> str:
-        return self.file_name
+    def file_name_regex(self) -> str:
+        raise NotImplementedError
 
     @property
     def sftp_file_directory(self) -> str:
-        return get_sftp_inbound_path()
-
-    @property
-    def sftp_file_path(self) -> str:
-        return os.path.join(self.sftp_file_directory, self.file_name)
+        raise NotImplementedError
 
 
 class InboundFileMeta(FileMeta):
     internal_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
     external_hotel_chain_code = ONYX_CODE
     file_extension = "in"
+    is_matched_using_regex = False
 
     @property
     def sftp_file_directory(self) -> str:
@@ -114,11 +116,12 @@ class OutboundFileMeta(FileMeta):
     external_hotel_chain_code = SONDER_HOTEL_CHAIN_CODE
     file_extension = "out"
     date_format = "%Y%m%d"
-
-    @property
-    def file_name(self) -> str:
-        return f"{self.file_type.FILE_TYPE}" f"{self.formatted_date}000.{self.file_extension}"
+    is_matched_using_regex = True
 
     @property
     def sftp_file_directory(self) -> str:
         return get_sftp_outbound_path()
+
+    @property
+    def file_name_regex(self) -> str:
+        return f"^{self.file_type.FILE_TYPE}{self.formatted_date}[0-9]*.{self.file_extension}$"
