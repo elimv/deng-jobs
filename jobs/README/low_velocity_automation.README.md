@@ -12,5 +12,5 @@ types. For example, a column may have mixed floating point number or percentage 
 Make sure to check this google sheet to make sure all values have consistent types in each column. 
   
 After making sure all columns have consistent values or fixing any incorrect data types, do the following
-1) Delete all the data under the "working" prefix under s3://sonder-datalake-prod/gsheet/working/Price_Decreases
+1) Delete all the data under the "working" prefix under s3://sonder-datalake-production/gsheet/working/Price_Decreases
 2) Clear the failed job on airflow to restart the ingestion.
