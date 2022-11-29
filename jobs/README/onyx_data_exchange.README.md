@@ -37,8 +37,8 @@ We store a copy of each file we send Onyx in our datalake under `onyx/` suffixed
 
 ### S3 Backups for Auditing
 
-- On Staging: `sonder-datalake-staging (382627676829)`
-- On Prod: `sonder-datalake-production (382627676829)`
+- On Staging: `sonder-datalake-staging (078794231609)`
+- On Prod: `sonder-datalake-production (078794231609)`
 
 ### SFTP
 

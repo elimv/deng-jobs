@@ -56,7 +56,7 @@ This job is for ingestion of D360 datasets. Broadly this job ingests 6 different
 
 ## Artifacts
 * Intermediate data files are written to and read from S3 while these are moved between Snowflake -> RMP RDS -> Snowflake `RM_PLATFORM.RDS_SYNC.<tables>` 
-    * AWS Account: `sonder-master (382627676829)`
+    * AWS Account: `sonder-prod-data (078794231609)`
     * Role: `okta-aws-engineer-read-write`
     * Bucket: `sonder-datalake-production`
     * Sub-directory: `demand360`

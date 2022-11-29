@@ -12,7 +12,7 @@ This job assumes that files landed in the event data sink are immutable
 
 ## Target
 
-- the s3 bucket; `sonder-datalake-production` or `sonder-datalake-staging` depending on the execution environment, both of which are on the master account (382627676829).
+- the s3 bucket; `sonder-datalake-production` or `sonder-datalake-staging` depending on the execution environment, both of which are on the Prod-data account (078794231609).
 
 ## Idempotency
 
