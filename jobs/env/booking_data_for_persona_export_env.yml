@@ -1,0 +1,12 @@
+---
+development:
+    priority_level: no_alerts
+    config_env: dev
+
+staging:
+    priority_level: no_alerts
+    config_env: stage
+
+production:
+    priority_level: critical
+    config_env: production

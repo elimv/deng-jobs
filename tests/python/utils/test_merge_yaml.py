@@ -38,9 +38,9 @@ def test_merge_dictionary_dicts():
         "staging": {
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
-        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-prod"},
+        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-production"},
     }
     dict_other = {
         "staging": {"page_on_failure": False, "config_env": "dev"},
@@ -53,14 +53,14 @@ def test_merge_dictionary_dicts():
             "config_env": "dev",
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
         "production": {
             "page_on_failure": True,
             "config_env": "prod",
             "email_on_failure": True,
             "dest_database": "dwh",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
         "dev": {"page_on_failure": False, "config_env": "dev"},
     }
@@ -74,17 +74,17 @@ def test_merge_dictionary_empty_dict():
         "staging": {
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
-        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-prod"},
+        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-production"},
     }
     dict_expected = {
         "staging": {
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
-        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-prod"},
+        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-production"},
     }
     dict_merged = merge_dictionary(dict_main, dict_other)
     assert dict_expected == dict_merged
@@ -95,9 +95,9 @@ def test_merge_yamls(tmp_path):
         "staging": {
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
-        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-prod"},
+        "production": {"dest_database": "dwh", "s3_bucket": "sonder-datalake-production"},
     }
     dict_other = {
         "staging": {"page_on_failure": False, "config_env": "dev"},
@@ -110,14 +110,14 @@ def test_merge_yamls(tmp_path):
             "config_env": "dev",
             "email_on_failure": False,
             "dest_database": "dwh_stage",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
         "production": {
             "page_on_failure": True,
             "config_env": "prod",
             "email_on_failure": True,
             "dest_database": "dwh",
-            "s3_bucket": "sonder-datalake-prod",
+            "s3_bucket": "sonder-datalake-production",
         },
         "dev": {"page_on_failure": False, "config_env": "dev"},
     }

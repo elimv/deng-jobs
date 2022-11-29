@@ -11,7 +11,7 @@ data_items:
       worksheet_tab: 'EXPORT_TAB_FINAL'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Otai_mapping
       archive: gsheet/archive/Otai_mapping
       suffix: csv

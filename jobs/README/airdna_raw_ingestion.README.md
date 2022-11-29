@@ -7,11 +7,11 @@ downstream process consumption. As of this writing we receive from airdna
 2. Monthly performance, bookings and properties files.   
 
 Airdna periodically drop files in the designated S3 bucket. This job 
-runs every 6 hours to move the new files (if they exist) from those buckets to sonder-datalake-prod
+runs every 6 hours to move the new files (if they exist) from those buckets to sonder-datalake-production
 bucket's airdna/working prefix and start ingesting these files. 
 
 ## Source
-TLDR: All Airdna data are placed in sonder-datalake-prod bucket, prefixed with one of the following, 
+TLDR: All Airdna data are placed in sonder-datalake-production bucket, prefixed with one of the following, 
 depending on the nature of the data: airdna/working/daily_properties_new, airdna/working/daily_calendars_new, 
 airdna/working/monthly_performance,  airdna/working/monthly_historic_bookings, 
 and airdna/working/monthly_extended_properties. 
@@ -48,8 +48,8 @@ can be found [here](#daily-files)
 ## Daily files
 Every day around 0 hr UTC ( 4pm PDT / 5pm PST) airdna drops the daily
 files in bucket s3://airdna-data-feed/ with the Raw_data_stream_dc prefix. This job picks up those 
-files and copies them to s3://sonder-datalake-prod/airdna/working/daily_properties_new/YYYY-MM-dd and 
-s3://sonder-datalake-prod/airdna/working/daily_calendars_new/YYYY-MM-dd prefix, where
+files and copies them to s3://sonder-datalake-production/airdna/working/daily_properties_new/YYYY-MM-dd and 
+s3://sonder-datalake-production/airdna/working/daily_calendars_new/YYYY-MM-dd prefix, where
 YYYY-MM-dd represents the UTC date for the files. 
 
 ## Daily Calendar files
@@ -64,7 +64,7 @@ Daily calendar files should be named with the following pattern:
 
 For example: `sonder_neworleans_forward_2019-11-01.csv`
 
-After the files are copied to the sonder-datalake-prod bucket, the ingestion job starts a databricks
+After the files are copied to the sonder-datalake-production bucket, the ingestion job starts a databricks
 job associated with the notebook in Workspace/production_jobs/airdna_job/daily_calendars_import. 
 The calendar data import job has an ID of 3143. 
 
@@ -89,7 +89,7 @@ We currently have 3 types of monthly files. The setup of the ingestion mechanism
 similar to the daily files, except that these files arrive on a monthly basis. The actual
 date when these files arrive are not fixed and files can arrive via multiple day spans. 
 Like daily files, the monthly files first arrive in the s3://airdna-data-feed/ with the Raw_data_stream_dc prefix. 
-The ingestion job copies them to the working folder in sonder-datalake-prod bucket. 
+The ingestion job copies them to the working folder in sonder-datalake-production bucket. 
 
 The 3 types of files are monthly_extended_properties, monthly_performance and monthly_historic_booking. 
 The first 2 data types also rely on the notebooks on databricks for ingestion. The databricks

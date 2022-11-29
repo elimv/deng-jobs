@@ -32,7 +32,7 @@ This job is for ingestion of D360 datasets. Broadly this job ingests 6 different
 
 ## Target
 * `Task 1` `demand360-ingestion-sftp-to-s3` **S3 path** 
-  * `s3://sonder-datalake-prod/demand360/<dataset>`
+  * `s3://sonder-datalake-production/demand360/<dataset>`
 * `Task 2` `demand360-ingestion-s3-to-snowflake` **Snowflake** *db.schema.table*
   * `DWH.DEMAND360.CAPACITY`  
   * `DWH.DEMAND360.COMPSET`
@@ -56,12 +56,12 @@ This job is for ingestion of D360 datasets. Broadly this job ingests 6 different
 
 ## Artifacts
 * Intermediate data files are written to and read from S3 while these are moved between Snowflake -> RMP RDS -> Snowflake `RM_PLATFORM.RDS_SYNC.<tables>` 
-    * AWS Account: `sonder-master (382627676829)`
+    * AWS Account: `sonder-prod-data (078794231609)`
     * Role: `okta-aws-engineer-read-write`
-    * Bucket: `sonder-datalake-prod`
+    * Bucket: `sonder-datalake-production`
     * Sub-directory: `demand360`
 * `Task 1` `demand360-ingestion-sftp-to-s3` 
-    * copy files from sftp host to S3 target `s3://sonder-datalake-prod/demand360/<files>`
+    * copy files from sftp host to S3 target `s3://sonder-datalake-production/demand360/<files>`
 * `Task 2` `demand360-ingestion-s3-to-snowflake` 
     * copy files S3 to Snowflake tables `DWH.DEMAND360.<tables>`
 * `Task 3` `demand360-update-snowflake-capacity-format-date` 

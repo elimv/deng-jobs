@@ -11,7 +11,7 @@ data_items:
       worksheet_tab: 'data'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/routing_building_launch_dates
       archive: gsheet/archive/routing_building_launch_dates
       suffix: csv

@@ -37,8 +37,8 @@ We store a copy of each file we send Onyx in our datalake under `onyx/` suffixed
 
 ### S3 Backups for Auditing
 
-- On Staging: `sonder-datalake-staging (382627676829)`
-- On Prod: `sonder-datalake-prod (382627676829)`
+- On Staging: `sonder-datalake-staging (078794231609)`
+- On Prod: `sonder-datalake-production (078794231609)`
 
 ### SFTP
 
@@ -46,7 +46,7 @@ We store a copy of each file we send Onyx in our datalake under `onyx/` suffixed
 - On Staging; We don't run the job in staging as per specific schedule. 
     Staging job is set to send file to Onyx test location and can be run to send any test file to Onyx.
 
-We also take backup of the files in S3 bucket `sonder-datalake-prod`. 
+We also take backup of the files in S3 bucket `sonder-datalake-production`. 
 The contents can be validated on S3 Bucket `sonder-deng-sftp-staging (382627676829)` or directly by connecting to the SFTP Server.  
 
 Onyx credentials for sftp can be found under the secret manager `staging/sftp/onyx_*` and `prod/sftp/onyx` on the prod data account 
@@ -65,7 +65,7 @@ Same date is also used in dbt model to get all the completed bookings which need
 ## Idempotency
 - This job is not idempotent.
 - Rerunning the job with the same airflow execution date will replace the files in Onyx's SFTP and in S3
-- As part of this job we are taking backup of the file in S3 bucket: sonder-datalake-prod folder: /incoming. If we run the job with same date 
+- As part of this job we are taking backup of the file in S3 bucket: sonder-datalake-production folder: /incoming. If we run the job with same date 
     after file was sent then job will fail in push-pr/pm-record step. If we want to resend the files then we need to rename/delete the file 
     from this backup folder.
 - Snapshots task checks for the snapshot date and delete exiting records in case it is already present with same day to avoid any duplication.

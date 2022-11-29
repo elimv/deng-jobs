@@ -27,7 +27,7 @@ production:
     inbound_sftp_path: "/incoming"
     outbound_sftp_path: "/outgoing"
     snowflake_secret_name: prod/snowflake/onyx
-    s3_backup_bucket_name: sonder-datalake-prod
+    s3_backup_bucket_name: sonder-datalake-production
     expectation_priority: HIGH
     slack_secret_name: "prod/onyx/slack"
     slack_channel_name: "onyx-alert-prod"
