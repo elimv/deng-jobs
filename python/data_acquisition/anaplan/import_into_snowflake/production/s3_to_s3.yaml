@@ -12,7 +12,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/{{date.date}}/{{date.date_time}}/units_master
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/units_master
       suffix: csv
   is_version_information:
@@ -22,7 +22,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/is_version_information/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/is_version_information
       suffix: csv
   pipedrive_deals:
@@ -32,7 +32,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/pipedrive_deals/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/pipedrive_deals
       suffix: csv
   uf_version_information:
@@ -42,7 +42,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/uf_version_information/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/uf_version_information
       suffix: csv
   cost_center_hierearchy:
@@ -52,7 +52,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/cost_center_hierearchy/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/cost_center_hierearchy
       suffix: csv
   unit_pnl:
@@ -62,7 +62,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/unit_pnl
       suffix: csv
   rep_mgmt_pnl:
@@ -72,7 +72,7 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/rep_mgmt_pnl/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/rep_mgmt_pnl
       suffix: csv
   unit_forecast_export:
@@ -82,6 +82,36 @@ data_items:
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_forecast_export/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: anaplan/working/unit_forecast_export
+      suffix: csv
+  building_rent_schedule:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Building Rent Schedule.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/building_rent_schedule/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/building_rent_schedule
+      suffix: csv
+  rep_mgbuilding_overrides_naive_forecast_snapshotmt_pnl:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Building Overrides Naive Fcst Snap.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/building_overrides_naive_forecast_snapshot/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/building_overrides_naive_forecast_snapshot
+      suffix: csv
+   map_channel_max_snapshot:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: MAP Channel Mix - Snapshots.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/map_channel_max_snapshot/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/map_channel_max_snapshot
       suffix: csv

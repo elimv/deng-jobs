@@ -133,3 +133,51 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  building_rent_schedule:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/building_rent_schedule
+      archive: anaplan/archive/building_rent_schedule
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/building_rent_schedule.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  building_overrides_naive_forecast_snapshot:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/building_overrides_naive_forecast_snapshot
+      archive: anaplan/archive/building_overrides_naive_forecast_snapshot
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/building_overrides_naive_forecast_snapshot.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  map_channel_max_snapshot:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/map_channel_max_snapshot
+      archive: anaplan/archive/map_channel_max_snapshot
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/map_channel_max_snapshot.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''

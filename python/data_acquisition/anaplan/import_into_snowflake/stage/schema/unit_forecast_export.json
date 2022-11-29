@@ -5,20 +5,25 @@
         "type": "string",
         "index" : 1
       },
-      "Live Version": {
-        "column_name": "Combined_Versions",
+      "Combined Versions": {
+        "column_name": "combined_versions",
         "type": "string",
         "index": 2
       },
-      "City": {
-        "column_name": "Unit",
+      "Combined Unit": {
+        "column_name": "combined_unit",
         "type": "string",
         "index": 3
+      },
+      "Period": {
+        "column_name": "period",
+        "type": "string",
+        "index": 4
       },
       "Value" : {
        "column_name": "Value",
        "type": "string",
-       "index": 4
+       "index": 5
       }
     }
 }

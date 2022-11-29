@@ -1,0 +1,36 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Snapshot Version": {
+        "column_name": "snapshot_version",
+        "type": "string",
+        "index": 2
+      },
+      "City": {
+        "column_name": "city",
+        "type": "string",
+        "index": 3
+      },
+      "Channel" : {
+       "column_name": "channel",
+       "type": "string",
+       "index": 4
+      }
+    },
+      "Period" : {
+       "column_name": "period",
+       "type": "string",
+       "index": 5
+      }
+    },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 6
+      }
+    }
+}

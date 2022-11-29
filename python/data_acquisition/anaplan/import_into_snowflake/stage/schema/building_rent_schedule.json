@@ -1,0 +1,31 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Building": {
+        "column_name": "building",
+        "type": "string",
+        "index": 2
+      },
+      "Snapshot Version": {
+        "column_name": "snapshot_version",
+        "type": "string",
+        "index": 3
+      },
+      "Period" : {
+       "column_name": "period",
+       "type": "string",
+       "index": 4
+      }
+    },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 5
+      }
+    }
+}
+Line Item,Building,Snapshot Version,Period,Value

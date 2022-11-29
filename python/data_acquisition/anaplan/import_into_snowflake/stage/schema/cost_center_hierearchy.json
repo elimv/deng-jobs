@@ -1,24 +1,19 @@
 {
     "mapping": {
       "Line Item": {
-        "column_name": "Line_Item",
+        "column_name": "line_item",
         "type": "string",
         "index" : 1
       },
-      "Live Version": {
-        "column_name": "Combined_Versions",
+      "L4 Cost Center": {
+        "column_name": "l4_cost_center",
         "type": "string",
         "index": 2
       },
-      "City": {
-        "column_name": "Unit",
-        "type": "string",
-        "index": 3
-      },
       "Value" : {
-       "column_name": "Value",
+       "column_name": "value",
        "type": "string",
-       "index": 4
+       "index": 3
       }
     }
 }
