@@ -12,7 +12,7 @@ os.environ["CONFIG_ENV"] = "dev"
 
 
 def import_log(s3, sf_engine, db, path, type):
-    files = s3.list_keys("sonder-datalake-prod", prefix=path)
+    files = s3.list_keys("sonder-datalake-production", prefix=path)
 
     print(db)
 
@@ -22,7 +22,7 @@ def import_log(s3, sf_engine, db, path, type):
             res = re.search("^(.*/)([^/]*)$", each_file)
             if res.group is not None:
                 download_file = res.group(2)
-                s3.download_file("sonder-datalake-prod", each_file, download_file)
+                s3.download_file("sonder-datalake-production", each_file, download_file)
                 with open("{}".format(download_file), mode="rb") as f:
                     df = pd.read_csv(f, escapechar="\\")
                     for index, row in df.iterrows():
@@ -49,10 +49,10 @@ def import_log(s3, sf_engine, db, path, type):
                     s3.copy_object(
                         each_file,
                         each_file.replace("logging", "archive/logging"),
-                        "sonder-datalake-prod",
-                        "sonder-datalake-prod",
+                        "sonder-datalake-production",
+                        "sonder-datalake-production",
                     )
-                    s3.delete_objects("sonder-datalake-prod", each_file)
+                    s3.delete_objects("sonder-datalake-production", each_file)
             else:
                 raise Exception("Unable to parse {}".format(each_file))
         else:
@@ -60,10 +60,10 @@ def import_log(s3, sf_engine, db, path, type):
             s3.copy_object(
                 each_file,
                 each_file.replace("logging", "archive/logging"),
-                "sonder-datalake-prod",
-                "sonder-datalake-prod",
+                "sonder-datalake-production",
+                "sonder-datalake-production",
             )
-            s3.delete_objects("sonder-datalake-prod", each_file)
+            s3.delete_objects("sonder-datalake-production", each_file)
 
 
 def main():

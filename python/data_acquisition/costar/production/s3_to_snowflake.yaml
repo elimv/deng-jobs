@@ -7,7 +7,7 @@ skip: false
 data_items:
   forecast:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/forecast/
       archive: costar/archive/forecast/
       suffix: xlsx
@@ -27,7 +27,7 @@ data_items:
         SKIP_HEADER: 1
   building:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/building/
       archive: costar/archive/building/
       suffix: csv
@@ -43,7 +43,7 @@ data_items:
         SKIP_HEADER : 1
   expense:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/expense/
       archive: costar/archive/expense/
       suffix: csv
@@ -59,7 +59,7 @@ data_items:
         SKIP_HEADER: 1
   lease:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/lease/
       archive: costar/archive/lease/
       suffix: csv
@@ -75,7 +75,7 @@ data_items:
         SKIP_HEADER: 1
   option_charges:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/option_charges/
       archive: costar/archive/option_charges/
       suffix: csv
@@ -92,7 +92,7 @@ data_items:
         SKIP_HEADER: 1
   option_detail:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/option_detail/
       archive: costar/archive/option_detail/
       suffix: csv

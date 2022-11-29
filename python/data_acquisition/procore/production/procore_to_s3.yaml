@@ -12,7 +12,7 @@ data_items:
       params:
         company_id: [562949953425320]
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: procore/working/project_list
       suffix: json
   project_submittal_list:
@@ -23,7 +23,7 @@ data_items:
       params:
         with_custom_fields: [true]
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: procore/working/project_submittal_list
       suffix: json
   project_submittal:
@@ -35,7 +35,7 @@ data_items:
       params:
         with_custom_fields: [true]
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: procore/working/project_submittal
       suffix: json
   workflow:
@@ -47,7 +47,7 @@ data_items:
       params:
         with_custom_fields: [true]
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: procore/working/workflow
       suffix: json
   project_dates:
@@ -58,7 +58,7 @@ data_items:
       params:
         project_id: ["{{field.project_list_id}}"]
     target:
-        bucket: sonder-datalake-prod
+        bucket: sonder-datalake-production
         prefix: procore/working/project_dates
         suffix: json
   project_details:
@@ -70,6 +70,6 @@ data_items:
         company_id: [562949953425320]
         with_custom_fields: [true]
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: procore/working/project_details
       suffix: json
