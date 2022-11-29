@@ -1,0 +1,29 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "Line_Item",
+        "type": "string",
+        "index" : 1
+      },
+      "SS Combined Versions_Active Combined Versions": {
+        "column_name": "SS_Combined_Versions",
+        "type": "string",
+        "index": 2
+      },
+      "L5 Unit": {
+        "column_name": "L5 Unit",
+        "type": "string",
+        "index": 3
+      },
+      "Period": {
+        "column_name": "Period",
+        "type": "string",
+        "index": 4
+      },
+      "Value" : {
+       "column_name": "Value",
+       "type": "string",
+       "index": 5
+      }
+    }
+}

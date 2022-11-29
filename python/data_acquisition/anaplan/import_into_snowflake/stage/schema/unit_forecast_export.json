@@ -1,0 +1,24 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "Line_Item",
+        "type": "string",
+        "index" : 1
+      },
+      "Live Version": {
+        "column_name": "Combined_Versions",
+        "type": "string",
+        "index": 2
+      },
+      "City": {
+        "column_name": "Unit",
+        "type": "string",
+        "index": 3
+      },
+      "Value" : {
+       "column_name": "Value",
+       "type": "string",
+       "index": 4
+      }
+    }
+}
