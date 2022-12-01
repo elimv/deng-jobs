@@ -259,8 +259,8 @@ class PaymentProcessingRecordType(RecordTypeMixin, Base):
 
 class RejectRecordType(RecordTypeMixin, Base):
     RECORD_PREFIX = "RJ"
-    HAS_RECORD_END = False
-    HAS_RECORD_FINAL_DELIMITER = True
+    HAS_RECORD_END = True
+    HAS_RECORD_FINAL_DELIMITER = False
 
     __tablename__ = "RJ_REJECTS"
     __table_args__ = {"schema": "ONYX"}
