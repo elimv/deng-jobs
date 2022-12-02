@@ -202,8 +202,8 @@ class Batch:
 
             self.records[record_type.RECORD_PREFIX] = records
 
-    def retrieve_records_from_file(self):
-        batch_file_generator = self.get_batch_file_content_generator()
+    def retrieve_records_from_file(self, filename: str = None):
+        batch_file_generator = self.get_batch_file_content_generator(filename)
 
         _records = DefaultDict(list)
 
@@ -231,5 +231,6 @@ class Batch:
 
         return batch_trailer
 
-    def get_batch_file_content_generator(self) -> FileReaderContainer:
-        return FileReaderContainer(file_path=self.file_meta.local_file_path)
+    def get_batch_file_content_generator(self, filename: str = None) -> FileReaderContainer:
+        filepath = filename or self.file_meta.file_name
+        return FileReaderContainer(file_path=filepath)
