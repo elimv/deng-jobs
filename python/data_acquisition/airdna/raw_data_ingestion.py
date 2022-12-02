@@ -91,8 +91,9 @@ def run_job(
     except Exception as error:
         raise ValueError(f"Failed to run code on emr {cluster_name}:{cluster_id}") from error
     finally:
-        LOG.info(f"Stop cluster {cluster_id}")
-        emr.stop_cluster([cluster_id])
+        if not cluster_config.to_aws()["KeepJobFlowAliveWhenNoSteps"]:
+            LOG.info(f"Stop cluster {cluster_id}")
+            emr.stop_cluster([cluster_id])
 
 
 @click.command("AirDNA data ingestion command")
