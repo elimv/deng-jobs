@@ -34,15 +34,15 @@ Investment Analysts query the view from the JypyterHub interface:
 
 ## Artifacts
 Intermediate data files are written to and read from S3
-* AWS Account: sonder-master (382627676829)
+* AWS Account: sonder-prod-data (078794231609)
 * Role: okta-aws-engineer-read-write
 
 Trailing twelve month performance of Airbnb properties, one file per city
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/airbnb_forecasting/job-run_<job-run-timestamp>/<city>-airbnb-performance.csv
 
 Airbnb property data augmented with reviews, property details, third-party data, one file per city
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/airbnb_forecasting/job-run_<job-run-timestamp>/<city>-augmented-airbnb-data.csv
 
 ## Idempotency
