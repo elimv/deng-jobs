@@ -7,7 +7,7 @@ skip: false
 data_items:
   Commitment:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Commitment
       archive: gsheet/archive/Commitment
       suffix: csv

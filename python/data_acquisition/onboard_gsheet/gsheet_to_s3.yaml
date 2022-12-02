@@ -11,7 +11,7 @@ data_items:
       worksheet_tab: 'Push to Tableau'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Onboarding_SSOT_Time
       archive: gsheet/archive/Onboarding_SSOT_Time
       suffix: csv

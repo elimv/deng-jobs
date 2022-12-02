@@ -15,4 +15,4 @@ production:
     target_schema_name: strategic_fin        
     prod_repl_db: prod_repl
     dwh: dwh
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production

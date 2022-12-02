@@ -11,7 +11,7 @@ data_items:
       pattern:  .*_Evaluation\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/evaluation
       suffix: csv
   property:
@@ -20,7 +20,7 @@ data_items:
       pattern: .*_Property\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/property
       suffix: csv
   scores:
@@ -29,7 +29,7 @@ data_items:
       pattern: .*_Scores\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/scores
       suffix: csv
   standard_result_comments:
@@ -38,7 +38,7 @@ data_items:
       pattern: .*_StandardResultComments\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/standard_result_comments
       suffix: csv
   standard_results:
@@ -47,7 +47,7 @@ data_items:
       pattern: .*_StandardResults\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/standard_results
       suffix: csv
   tags:
@@ -56,6 +56,6 @@ data_items:
       pattern: .*_Tags\.csv
       archive_dir: Archive
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/tags
       suffix: csv
