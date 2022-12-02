@@ -38,19 +38,19 @@ Investment Analysts query the view from the JupyterHub interface:
 
 ## Artifacts
 Intermediate data files are written to and read from S3
-* AWS Account: sonder-master (382627676829)
+* AWS Account: sonder-prod-data (078794231609)
 * Role: okta-aws-engineer-read-write
 
 Trailing twelve month performance of Sonder units (all cities)
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/sonder_forecasting/sonder-unit-performance.csv
 
 Trailing twelve month performance of Sonder units aggregated by building-bed-sleep (all cities)
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation.csv
 
 Sonder building-bed-sleep data augmented with reviews, property details, third-party data (all cities)
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/sonder_forecasting/sonder-building-bed-sleep-aggregation-with-additional-features.csv
 
 ## Idempotency

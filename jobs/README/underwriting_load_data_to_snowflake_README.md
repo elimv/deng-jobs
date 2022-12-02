@@ -26,10 +26,10 @@ Overview Metrics:
 
 ## Artifacts
 The extracted data are written to CSV format and saved in S3 
-* AWS Account: sonder-master (382627676829)
+* AWS Account: sonder-prod-data (078794231609)
 * Role: okta-aws-engineer-read-write
 
-* Bucket: `underwriting-data` (production), `underwriting-data-staging` (staging)
+* Bucket: `underwriting-data-production` (production), `underwriting-data-staging` (staging)
 * Key: `underwriting_models/results/deal-id_<deal ID>`
 * Filenames: 
   * Monthly cash flows: `monthly_cashflows_by_floorplan_<deal ID>_{extraction datetime}.csv`

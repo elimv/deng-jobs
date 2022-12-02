@@ -24,11 +24,13 @@ The job has the following stages:
 ## Source
 Data come from several sources:
 * Smith Travel Research hotel performance data (S3):
-  * Bucket: underwriting-data (production), underwriting-data-staging (staging)
+  * AWS Account: sonder-prod-data (078794231609)
+  * Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
   * Base key: `investment_analyst_database/hotel_forecasting/smith_travel_research`
   * Files: `str_hotel_compset_performance.csv`, `str_compset_hotel_listing.xlsx`
 * Kalibri hotel performance data (S3):
-  * Bucket: underwriting-data (production), underwriting-data-staging (staging)
+  * AWS Account: sonder-prod-data (078794231609)
+  * Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
   * Base key: `investment_analyst_database/hotel_forecasting/kalibri`
   * Files: `kalibri_hotel_compset_data.xlsx`
 * Smith Travel Search hotel Census data:
@@ -51,19 +53,19 @@ Investment Analysts query the view from the JypyterHub interface:
 
 ## Artifacts
 Intermediate data files are written to and read from S3
-* AWS Account: sonder-master (382627676829)
+* AWS Account: sonder-prod-data (078794231609)
 * Role: okta-aws-engineer-read-write
 
 Trailing twelve month performance of Smith Travel Research hotel compsets
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: `investment_analyst_database/hotel_forecasting/smith_travel_research/smith-travel-research-hotel-performance.csv`
 
 Trailing twelve month performance of Kalibri hotel compsets
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: `investment_analyst_database/hotel_forecasting/kalibri/kalibri-hotel-performance.csv`
 
 Hotel data augmented with property details, third-party data
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: `investment_analyst_database/hotel_forecasting/smith_travel_research/smith-travel-research-hotel-performance-with-additional-features.csv`
 
 ## Idempotency
