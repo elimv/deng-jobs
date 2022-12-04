@@ -11,7 +11,7 @@ WITH source_table AS (
          , src.building
          , src.period
          , src.value AS metric_value
-  FROM {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule')}} AS src
+  FROM {{ ref ( 'incr_unit_forecasting_building_rent_schedule')}} AS src
   WHERE src.line_item IN (
           '# of Buildings in Lease'
         , '51101 | Other Expenses'
