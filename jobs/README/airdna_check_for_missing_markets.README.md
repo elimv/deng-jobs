@@ -13,7 +13,7 @@ If any file names are incorrect, we need to correct the names according to the n
 In addition, the precheck also checks that we have received data for all markets ingested.
 
 ## Source
-TLDR: All Airdna data are placed in sonder-datalake-prod bucket, prefixed with one of the following, 
+TLDR: All Airdna data are placed in sonder-datalake-production bucket, prefixed with one of the following, 
 depending on the nature of the data: airdna/working/daily_properties_new, airdna/working/daily_calendars_new, 
 airdna/working/monthly_performance,  airdna/working/monthly_historic_bookings, 
 and airdna/working/monthly_extended_properties. 

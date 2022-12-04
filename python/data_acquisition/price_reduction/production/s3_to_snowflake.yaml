@@ -7,7 +7,7 @@ skip: false
 data_items:
   Price_Decreases:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Price_Decreases
       archive: gsheet/archive/Price_Decreases
       suffix: csv

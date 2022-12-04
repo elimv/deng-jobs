@@ -15,7 +15,7 @@ production:
     config_env: prod    
     rmp_rds_host: pricing-master-db.prod.sndr.to
     rmp_rds_db: sonder_pricing_production
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production
     dwh_db: dwh
     rmp_db: rm_platform
     prod_repl_db: prod_repl

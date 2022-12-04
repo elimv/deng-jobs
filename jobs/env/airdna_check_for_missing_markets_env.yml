@@ -4,7 +4,7 @@ development:
     config_env: dev    
     dest_database: dwh_stage
     # When developing check against the prod bucket. This job performs a read-only operation.
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production
 
 staging:
     priority_level: no_alerts
@@ -16,4 +16,4 @@ production:
     priority_level: work_hours
     config_env: prod    
     dest_database: dwh
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production

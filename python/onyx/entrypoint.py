@@ -1,5 +1,6 @@
 import click
 from dateutil import parser
+from dengbase.logger import logger
 
 from python.onyx.alert import alert
 from python.onyx.db import initialize
@@ -41,7 +42,11 @@ def cli_entrypoint(workload_type: str, file_type: str, date: str, force: bool):
         file_transfer.pull(force=force)
     else:
         outbound_file_meta = OutboundFileMeta(file_type=file_type_kls, dt=parsed_date)
-        alert(file_meta=outbound_file_meta)
+        file_transfer = FileTransfer(file_meta=outbound_file_meta)
+        if file_transfer.exists_file_sftp():
+            alert(file_meta=outbound_file_meta)
+        else:
+            logger.info(f"No file matchin {file_transfer.file_meta.file_name_regex} found on SFTP")
 
 
 if __name__ == "__main__":

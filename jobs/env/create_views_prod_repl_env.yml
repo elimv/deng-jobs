@@ -16,5 +16,5 @@ production:
     backbone_schema_name: backbone_public
     prod_repl_db: prod_repl
     dwh: dwh
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production
     expectation_priority: HIGH

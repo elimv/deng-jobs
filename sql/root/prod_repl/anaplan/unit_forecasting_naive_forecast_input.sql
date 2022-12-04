@@ -52,7 +52,7 @@ WITH source_table AS (
     , building
     , period
     , naive_forecast_month
-    , or_naitve_forecast
+    , or_naive_forecast
     , or_overrides
     , revpar_naive_forecast
     , revpar_overrides
@@ -68,7 +68,7 @@ WITH source_table AS (
     , m.building
     , TO_DATE(m.period, 'YYYY-MM') AS month
     , m.naive_forecast_month as naive_forecast_month
-    , m.or_naitve_forecast::float as or_naitve_forecast
+    , m.or_naive_forecast::float as or_naive_forecast
     , m.or_overrides::float as or_overrides
     , m.revpar_naive_forecast::float as revpar_naive_forecast
     , m.revpar_overrides::float as revpar_overrides
