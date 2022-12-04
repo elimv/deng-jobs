@@ -21,12 +21,15 @@ WITH source_table AS (
         , '51101 | Rent to Landlord'
         , '51101 | Rent to Landlord [Cash]'
         , '51102 | Parking Rent to Landlord'
+        , '51102 | Parking Rent to Landlord [Cash]'
         , '51103 | Operating Short Term'
         , '51103 | Operating Short Term [Cash]'
         , '51104 | Rent Abatement - Relief'
         , '51104 | Rent Abatement - Relief [Cash]'
         , '51104 | Variable Rent'
+        , '51104 | Variable Rent [Cash]'
         , '51105 | Operating FF&E'
+        , '51105 | Operating FF&E [Cash]'
         , 'Cash Rent (Directus Extension)'
         , 'Cash Rent (Directus)'
         , 'Cash Rent (Manual Plug)'
@@ -69,12 +72,15 @@ WITH source_table AS (
         , '51101 | Rent to Landlord'
         , '51101 | Rent to Landlord [Cash]'
         , '51102 | Parking Rent to Landlord'
+        , '51102 | Parking Rent to Landlord [Cash]'
         , '51103 | Operating Short Term'
         , '51103 | Operating Short Term [Cash]'
         , '51104 | Rent Abatement - Relief'
         , '51104 | Rent Abatement - Relief [Cash]'
         , '51104 | Variable Rent'
+        , '51104 | Variable Rent [Cash]'
         , '51105 | Operating FF&E'
+        , '51105 | Operating FF&E [Cash]'
         , 'Cash Rent (Directus Extension)'
         , 'Cash Rent (Directus)'
         , 'Cash Rent (Manual Plug)'
@@ -110,12 +116,15 @@ WITH source_table AS (
     , _51101_rent_to_landlord
     , _51101_rent_to_landlord_cash
     , _51102_parking_rent_to_landlord
+    , _51102_parking_rent_to_landlord_cash
     , _51103_operating_short_term
     , _51103_operating_short_term_cash
     , _51104_rent_abatement_relief
     , _51104_rent_abatement_relief_cash
     , _51104_variable_rent
+    , _51104_variable_rent_cash
     , _51105_operating_ffe
+    , _51105_operating_ffe_cash
     , cash_rent_directus_extension
     , cash_rent_directus
     , cash_rent_manual_plug
@@ -155,12 +164,15 @@ WITH source_table AS (
     , m._51101_rent_to_landlord::float as _51101_rent_to_landlord
     , m._51101_rent_to_landlord_cash::float as _51101_rent_to_landlord_cash
     , m._51102_parking_rent_to_landlord::float as _51102_parking_rent_to_landlord
+    , m._51102_parking_rent_to_landlord_cash::float as _51102_parking_rent_to_landlord_cash
     , m._51103_operating_short_term::float as _51103_operating_short_term
     , m._51103_operating_short_term_cash::float as _51103_operating_short_term_cash
     , m._51104_rent_abatement_relief::float as _51104_rent_abatement_relief
     , m._51104_rent_abatement_relief_cash::float as _51104_rent_abatement_relief_cash
     , m._51104_variable_rent::float as _51104_variable_rent
+    , m._51104_variable_rent_cash::float as _51104_variable_rent_cash
     , m._51105_operating_ffe::float as _51105_operating_ffe
+    , m._51105_operating_ffe_cash::float as _51105_operating_ffe_cash
     , m.cash_rent_directus_extension::float as cash_rent_directus_extension
     , m.cash_rent_directus::float as cash_rent_directus
     , m.cash_rent_manual_plug::float as cash_rent_manual_plug
