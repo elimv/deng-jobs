@@ -7,7 +7,7 @@ skip: false
 data_items:
   comp_set_mapping:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Otai_mapping
       archive: gsheet/archive/Otai_mapping
       suffix: csv

@@ -33,7 +33,7 @@ EXISTING_DATA_QUERY = os.path.join(os.path.dirname(__file__), "existing_data_kal
 AWS_CREDS = AwsHook().get_credentials(region_name="us-east-1")
 S3_KEY = "investment_analyst_database/hotel_forecasting/kalibri"
 S3_KEY2 = "{}/kalibri_hotel_participation.csv".format(S3_KEY)
-BUCKET = "underwriting-data"
+BUCKET = "underwriting-data-production"
 FINAL_COLUMNS = [
     "hotel_id",
     "compset_id",

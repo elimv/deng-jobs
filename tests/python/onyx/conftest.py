@@ -1,10 +1,12 @@
 import pytest
 from datetime import datetime
 from textwrap import dedent
+from unittest.mock import Mock
 
 from python.onyx import db
-from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta, PRFileType
-from python.onyx.record_type import PaymentRecordRecordType
+from python.onyx.file_meta import InboundFileMeta, OutboundFileMeta, PRFileType, RejectFileType
+from python.onyx.record_type import PaymentRecordRecordType, RejectRecordType
+from python.onyx.transfer import FileTransfer
 
 
 @pytest.fixture
@@ -18,13 +20,28 @@ def pr_file_type():
 
 
 @pytest.fixture
+def reject_file_type():
+    return RejectFileType()
+
+
+@pytest.fixture
 def inbound_file_meta(dt, pr_file_type):
     return InboundFileMeta(file_type=pr_file_type, dt=dt)
 
 
 @pytest.fixture
-def outbound_file_meta(dt, pr_file_type):
-    return OutboundFileMeta(file_type=pr_file_type, dt=dt)
+def inbound_file_transfer(inbound_file_meta):
+    return FileTransfer(inbound_file_meta)
+
+
+@pytest.fixture
+def outbound_file_meta(dt, reject_file_type):
+    return OutboundFileMeta(file_type=reject_file_type, dt=dt)
+
+
+@pytest.fixture
+def outbound_file_transfer(outbound_file_meta):
+    return FileTransfer(outbound_file_meta)
 
 
 @pytest.fixture
@@ -70,6 +87,19 @@ def pr_record():
 
 
 @pytest.fixture
+def reject_record():
+    return RejectRecordType(
+        record_type="RJ",
+        brand_code="SO",
+        payment_record_number="000002873641",
+        property_id="16856",
+        record_type_flag="PA",
+        error_code="64706765",
+        snapshot_date="2011-02-03",
+    )
+
+
+@pytest.fixture
 def pr_record_string():
     record_string = (
         "PR|01|A|12680010|XX|ABC|OTH|06671355|||||11617270|HOLZHAMMER|BRAIN||||1||20090424|"
@@ -79,8 +109,18 @@ def pr_record_string():
 
 
 @pytest.fixture
-def batch_body_contents(pr_record_string):
+def reject_record_string():
+    record_string = "RJ|SO|000002873641|16856|PA|64706765||"
+    return record_string
 
+
+@pytest.fixture
+def reject_record_in_file(reject_record_string):
+    return reject_record_string + "\n"
+
+
+@pytest.fixture
+def batch_body_contents(pr_record_string):
     contents = (
         f"{pr_record_string}\n"
         "PA|12680010|XX|Agent Travel|123 Front Street|||Columbus|OH|US|12345|6141232000|USD||\n"
@@ -139,5 +179,16 @@ def mocked_session(mocker):
 
 @pytest.fixture(autouse=True)
 def mocked_engine(mocker):
-    mocked_session = mocker.patch.object(db, "engine")
-    return mocked_session
+    mocked_engine = mocker.patch.object(db, "engine")
+    return mocked_engine
+
+
+@pytest.fixture
+def mock_sftp_hook(mocker):
+    mock_sftp_hook = Mock()
+    sftp = Mock()
+    mock_sftp_hook.ssh_hook.get_conn().open_sftp().__enter__ = sftp
+    mock_sftp_hook.ssh_hook.get_conn().open_sftp().__exit__ = Mock()
+    sftp.stat.return_value = True
+    mocker.patch("python.onyx.transfer.get_sftp_hook_from_secret", return_value=mock_sftp_hook)
+    return mock_sftp_hook

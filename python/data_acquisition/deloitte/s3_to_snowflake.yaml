@@ -7,7 +7,7 @@ skip: false
 data_items:
   standard_result_comments:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/standard_result_comments
       archive: deloitte/archive/standard_result_comments
       suffix: csv
@@ -24,7 +24,7 @@ data_items:
         RECORD_DELIMITER: '''@#$'''
   evaluation:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/evaluation
       archive: deloitte/archive/evaluation
       suffix: csv
@@ -41,7 +41,7 @@ data_items:
         RECORD_DELIMITER: '''@#$'''
   property:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/property
       archive: deloitte/archive/property
       suffix: csv
@@ -58,7 +58,7 @@ data_items:
         RECORD_DELIMITER: '''@#$'''
   standard_results:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/standard_results
       archive: deloitte/archive/standard_results
       suffix: csv
@@ -75,7 +75,7 @@ data_items:
         RECORD_DELIMITER: '''@#$'''
   scores:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/scores
       archive: deloitte/archive/scores
       suffix: csv
@@ -92,7 +92,7 @@ data_items:
         RECORD_DELIMITER: '''@#$'''
   tags:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: deloitte/working/tags
       archive: deloitte/archive/tags
       suffix: csv

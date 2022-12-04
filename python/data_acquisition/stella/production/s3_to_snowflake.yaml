@@ -7,7 +7,7 @@ type: ingestion
 data_items:
   response:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: stella/working/response
       archive: stella/archive/response
       suffix: json
@@ -20,7 +20,7 @@ data_items:
         strip_outer_array: True
   qa:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: stella/working/qa
       archive: stella/archive/qa
       suffix: json

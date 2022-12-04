@@ -13,7 +13,7 @@ data_items:
 #      params:
 #        after: [0]
     target:
-        bucket: sonder-datalake-prod
+        bucket: sonder-datalake-production
         prefix: stella/working/response
         suffix: json
   qa:
@@ -23,6 +23,6 @@ data_items:
 #      params:
 #        after: [0]
     target:
-        bucket: sonder-datalake-prod
+        bucket: sonder-datalake-production
         prefix: stella/working/qa
         suffix: json

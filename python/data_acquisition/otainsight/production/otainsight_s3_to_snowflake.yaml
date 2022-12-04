@@ -7,7 +7,7 @@ type: ingestion
 data_items:
   hotels:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: otainsight/working/hotels
       archive: otainsight/archive/hotels
       suffix: json
@@ -26,7 +26,7 @@ data_items:
           strip_outer_array: True
   rates:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: otainsight/working/rates
       archive: otainsight/archive/rates
       suffix: json
@@ -39,7 +39,7 @@ data_items:
         strip_outer_array: True
   market_insights:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: otainsight/working/market_insights
       archive: otainsight/archive/market_insights
       suffix: json
