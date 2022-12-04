@@ -17,6 +17,6 @@ production:
     anaplan_schema_name: anaplan        
     prod_repl_db: prod_repl
     dwh: dwh
-    s3_bucket: sonder-datalake-prod
+    s3_bucket: sonder-datalake-production
     expectation_priority: HIGH
     role_name: SYSADMIN

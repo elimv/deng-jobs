@@ -40,3 +40,7 @@ class FileReaderContainer:
     def __iter__(self):
         with self.file_path.open("r") as f:
             yield from f
+
+
+class NoDefinedFileName(Exception):
+    """Raised when the FileMeta has no defined File name"""

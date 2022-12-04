@@ -1,16 +1,16 @@
 ---
 staging:
-    priority_level: no_alerts    
-    config_env: dev    
+    priority_level: no_alerts
+    config_env: dev
     database: prod_repl_stage
     investment_analysis_database: dwh_stage
     airdna_schema: airdna_staging
     s3_bucket: underwriting-data-staging
 
 production:
-    priority_level: work_hours    
-    config_env: prod    
+    priority_level: work_hours
+    config_env: prod
     database: prod_repl
     investment_analysis_database: dwh
     airdna_schema: airdna
-    s3_bucket: underwriting-data
+    s3_bucket: underwriting-data-production

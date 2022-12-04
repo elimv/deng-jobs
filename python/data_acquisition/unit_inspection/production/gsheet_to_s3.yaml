@@ -11,7 +11,7 @@ data_items:
       worksheet_tab: 'Form Responses 1'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Unit_inspection
       archive: gsheet/archive/Unit_inspection
       suffix: csv
@@ -21,7 +21,7 @@ data_items:
       worksheet_tab: 'Form Responses 1'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Maintenance_inspection
       archive: gsheet/archive/Maintenance_inspection
       suffix: csv
@@ -31,7 +31,7 @@ data_items:
       worksheet_tab: 'Form Responses 1'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/Design_product_inspection
       archive: gsheet/archive/Design_product_inspection
       suffix: csv

@@ -11,7 +11,7 @@ data_items:
       worksheet_tab: 'Shipwell Invoice Report'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/shipwell_invoice
       archive: gsheet/archive/shipwell_invoice
       suffix: csv
@@ -21,7 +21,7 @@ data_items:
       worksheet_tab: 'Flexport Invoice Report'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/flexport_invoice
       archive: gsheet/archive/flexport_invoice
       suffix: csv
@@ -31,7 +31,7 @@ data_items:
       worksheet_tab: 'Flexport Products Report'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/flexport_products_report
       archive: gsheet/archive/flexport_products_report
       suffix: csv
@@ -41,7 +41,7 @@ data_items:
       worksheet_tab: 'Primo Invoice Report'
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/primo_invoice_report
       archive: gsheet/archive/primo_invoice_report
       suffix: csv

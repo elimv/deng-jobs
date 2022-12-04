@@ -7,7 +7,7 @@ skip: false
 data_items:
   shipwell_invoice:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/shipwell_invoice
       archive: gsheet/archive/shipwell_invoice
       suffix: csv
@@ -21,7 +21,7 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
   flexport_invoice:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/flexport_invoice
       archive: gsheet/archive/flexport_invoice
       suffix: csv
@@ -35,7 +35,7 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
   flexport_products_report:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/flexport_products_report
       archive: gsheet/archive/flexport_products_report
       suffix: csv
@@ -49,7 +49,7 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
   primo_invoice_report:
     source:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: gsheet/working/primo_invoice_report
       archive: gsheet/archive/primo_invoice_report
       suffix: csv

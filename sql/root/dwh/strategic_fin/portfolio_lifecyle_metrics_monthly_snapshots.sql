@@ -61,7 +61,7 @@ WITH get_month_dates AS (
   LEFT JOIN {{ source('flatbook', 'unit_lifecycles') }} AS ul ON u.id = ul.unit_id
   WHERE
    ((
-      d.month_end_date BETWEEN COALESCE(sign_date,TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME))) AND (
+      d.month_end_date BETWEEN COALESCE(sign_date,TO_DATE(convert_timezone('America/Los_Angeles',deals.won_date))) AND (
         CONVERT_TIMEZONE('UTC', u.timezone, u.bookable_at::timestamp_ntz)::date
       )
     ) OR
