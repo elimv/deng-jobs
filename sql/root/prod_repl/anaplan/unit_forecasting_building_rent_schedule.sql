@@ -11,7 +11,7 @@ WITH source_table AS (
          , src.building
          , src.period
          , src.value AS metric_value
-  FROM {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule')}} AS src
+  FROM {{ ref ( 'incr_unit_forecasting_building_rent_schedule')}} AS src
   WHERE src.line_item IN (
           '# of Buildings in Lease'
         , '51101 | Other Expenses'
@@ -21,12 +21,15 @@ WITH source_table AS (
         , '51101 | Rent to Landlord'
         , '51101 | Rent to Landlord [Cash]'
         , '51102 | Parking Rent to Landlord'
+        , '51102 | Parking Rent to Landlord [Cash]'
         , '51103 | Operating Short Term'
         , '51103 | Operating Short Term [Cash]'
         , '51104 | Rent Abatement - Relief'
         , '51104 | Rent Abatement - Relief [Cash]'
         , '51104 | Variable Rent'
+        , '51104 | Variable Rent [Cash]'
         , '51105 | Operating FF&E'
+        , '51105 | Operating FF&E [Cash]'
         , 'Cash Rent (Directus Extension)'
         , 'Cash Rent (Directus)'
         , 'Cash Rent (Manual Plug)'
@@ -69,12 +72,15 @@ WITH source_table AS (
         , '51101 | Rent to Landlord'
         , '51101 | Rent to Landlord [Cash]'
         , '51102 | Parking Rent to Landlord'
+        , '51102 | Parking Rent to Landlord [Cash]'
         , '51103 | Operating Short Term'
         , '51103 | Operating Short Term [Cash]'
         , '51104 | Rent Abatement - Relief'
         , '51104 | Rent Abatement - Relief [Cash]'
         , '51104 | Variable Rent'
+        , '51104 | Variable Rent [Cash]'
         , '51105 | Operating FF&E'
+        , '51105 | Operating FF&E [Cash]'
         , 'Cash Rent (Directus Extension)'
         , 'Cash Rent (Directus)'
         , 'Cash Rent (Manual Plug)'
@@ -110,12 +116,15 @@ WITH source_table AS (
     , _51101_rent_to_landlord
     , _51101_rent_to_landlord_cash
     , _51102_parking_rent_to_landlord
+    , _51102_parking_rent_to_landlord_cash
     , _51103_operating_short_term
     , _51103_operating_short_term_cash
     , _51104_rent_abatement_relief
     , _51104_rent_abatement_relief_cash
     , _51104_variable_rent
+    , _51104_variable_rent_cash
     , _51105_operating_ffe
+    , _51105_operating_ffe_cash
     , cash_rent_directus_extension
     , cash_rent_directus
     , cash_rent_manual_plug
@@ -155,19 +164,24 @@ WITH source_table AS (
     , m._51101_rent_to_landlord::float as _51101_rent_to_landlord
     , m._51101_rent_to_landlord_cash::float as _51101_rent_to_landlord_cash
     , m._51102_parking_rent_to_landlord::float as _51102_parking_rent_to_landlord
+    , m._51102_parking_rent_to_landlord_cash::float as _51102_parking_rent_to_landlord_cash
     , m._51103_operating_short_term::float as _51103_operating_short_term
     , m._51103_operating_short_term_cash::float as _51103_operating_short_term_cash
     , m._51104_rent_abatement_relief::float as _51104_rent_abatement_relief
     , m._51104_rent_abatement_relief_cash::float as _51104_rent_abatement_relief_cash
     , m._51104_variable_rent::float as _51104_variable_rent
+    , m._51104_variable_rent_cash::float as _51104_variable_rent_cash
     , m._51105_operating_ffe::float as _51105_operating_ffe
+    , m._51105_operating_ffe_cash::float as _51105_operating_ffe_cash
     , m.cash_rent_directus_extension::float as cash_rent_directus_extension
     , m.cash_rent_directus::float as cash_rent_directus
     , m.cash_rent_manual_plug::float as cash_rent_manual_plug
     , m.cash_rent_monthly::float as cash_rent_monthly
     , m.cash_rent_revshare::float as cash_rent_revshare
     , m.ffe_collection::float as ffe_collection
-    , m.ffe_collection_due_date::date as ffe_collection_due_date
+    , CASE WHEN m.ffe_collection_due_date = ''
+    		THEN NULL
+    		ELSE m.ffe_collection_due_date::date END as ffe_collection_due_date
     , m.ffe_collection_override_amount::float as ffe_collection_override_amount
     , m.final_cash_rent::float as final_cash_rent
     , m.final_landlord_payments::float as final_landlord_payments

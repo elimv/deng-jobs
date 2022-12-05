@@ -18,7 +18,7 @@ WITH source_table AS (
          , src.building
          , src.period
          , src.value AS metric_value
-  FROM {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap')}} AS src
+  FROM {{ ref ( 'incr_unit_forecasting_naive_forecast_input')}} AS src
   WHERE src.line_item IN (
           'Naive Forecast Month'
           ,'OR% Naive Forecast'
@@ -75,4 +75,6 @@ WITH source_table AS (
     , m.los_naive_forecast::float as los_naive_forecast
     , m.los_overrides::float as los_overrides
   FROM pivot_metrics AS m
+  WHERE naive_forecast_month = 'true'
+    AND COALESCE(or_naive_forecast, or_overrides, revpar_naive_forecast, revpar_overrides, los_naive_forecast,los_overrides) IS NOT NULL
   ORDER BY m.snapshot_version, m.building, m.period
