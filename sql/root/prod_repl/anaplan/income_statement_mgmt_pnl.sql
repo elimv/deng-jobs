@@ -21,6 +21,8 @@ WITH source_table AS (
       ,'Total Portfolio'
       ,'Bookable Nights'
       ,'Occupied Nights'
+      ,'Handovers in Month'
+      ,'Units in GAAP Rent'
       ,'Checkouts'
       ,'Revenue'
       ,'Cost of Revenue'
@@ -94,6 +96,8 @@ WITH source_table AS (
       ,'Total Portfolio'
       ,'Bookable Nights'
       ,'Occupied Nights'
+      ,'Handovers in Month'
+      ,'Units in GAAP Rent'
       ,'Checkouts'
       ,'Revenue'
       ,'Cost of Revenue'
@@ -160,6 +164,8 @@ WITH source_table AS (
     ,total_portfolio
     ,bookable_nights
     ,occupied_nights
+    ,handovers_in_month
+    ,units_in_gaap_rent
     ,checkouts
     ,revenue
     ,cost_of_revenue
@@ -238,6 +244,8 @@ WITH source_table AS (
     ,a.total_portfolio::float AS total_portfolio
     ,a.bookable_nights::float AS bookable_nights
     ,a.occupied_nights::float AS occupied_nights
+    ,a.handovers_in_month::float AS handovers_in_month
+    ,a.units_in_gaap_rent::float AS units_in_gaap_rent
     ,a.checkouts::float AS checkouts
     ,(DIV0(a.occupied_nights::float,a.checkouts::float))::float AS length_of_stay
     ,(DIV0(a.occupied_nights::float,a.bookable_nights::float))::float AS occupancy_rate
