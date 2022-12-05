@@ -179,7 +179,9 @@ WITH source_table AS (
     , m.cash_rent_monthly::float as cash_rent_monthly
     , m.cash_rent_revshare::float as cash_rent_revshare
     , m.ffe_collection::float as ffe_collection
-    , m.ffe_collection_due_date::date as ffe_collection_due_date
+    , CASE WHEN m.ffe_collection_due_date = ''
+    		THEN NULL
+    		ELSE m.ffe_collection_due_date::date END as ffe_collection_due_date
     , m.ffe_collection_override_amount::float as ffe_collection_override_amount
     , m.final_cash_rent::float as final_cash_rent
     , m.final_landlord_payments::float as final_landlord_payments
