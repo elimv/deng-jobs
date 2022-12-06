@@ -5,6 +5,7 @@ from typing import List
 from python.onyx.constants import ONYX_CODE, SONDER_HOTEL_CHAIN_CODE
 from python.onyx.record_type import (
     AgencyInformationRecordType,
+    DetailedPaymentRecordType,
     PaymentProcessingRecordType,
     PaymentRecordRecordType,
     PropertyMaintenanceRecordType,
@@ -38,6 +39,8 @@ class FileType(ABC):
             kls = PMFileType  # type: ignore
         elif file_type == "RJ":
             kls = RejectFileType  # type: ignore
+        elif file_type == "DP":
+            kls = DetailedPaymentFileType  # type: ignore
         else:
             raise ValueError("FileType not supported")
         return kls()
@@ -62,6 +65,11 @@ class PMFileType(FileType):
 class RejectFileType(FileType):
     FILE_TYPE = "RJSO"
     RECORD_TYPES = [RejectRecordType]  # type: ignore
+
+
+class DetailedPaymentFileType(FileType):
+    FILE_TYPE = "SOC"
+    RECORD_TYPES = [DetailedPaymentRecordType]  # type: ignore
 
 
 class FileMeta(ABC):
