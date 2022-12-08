@@ -1,6 +1,12 @@
 import pytest  # noqa
 
-from python.onyx.file_meta import FileType, PMFileType, PRFileType, RejectFileType
+from python.onyx.file_meta import (
+    DetailedPaymentFileType,
+    FileType,
+    PMFileType,
+    PRFileType,
+    RejectFileType,
+)
 from python.onyx.utils import NoDefinedFileName
 
 
@@ -26,7 +32,12 @@ def test_from_file_type_raises_value_error():
 
 @pytest.mark.parametrize(
     "file_type_input, file_type_expected",
-    [("PR", PRFileType), ("PM", PMFileType), ("RJ", RejectFileType)],
+    [
+        ("PR", PRFileType),
+        ("PM", PMFileType),
+        ("RJ", RejectFileType),
+        ("DP", DetailedPaymentFileType),
+    ],
 )
 def test_from_file_type(file_type_input, file_type_expected):
     file_type = FileType.from_file_type(file_type_input)

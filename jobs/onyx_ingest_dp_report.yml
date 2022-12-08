@@ -1,0 +1,29 @@
+
+dag:
+  dag_args:
+    dag_name: onyx_ingest_dp_report
+    scheduler_interval: '20 18 * * *'
+    description: "Ingest DP report from Onyx SFTP"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    catchup: false
+  default_args:
+    owner: Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: pull_dp_report
+      command: '/bin/bash -c "PYTHONPATH=. python -m python.onyx.entrypoint --workload-type=pull --file-type=DP --date={{ ds }} {{ env.force }}"'
+  execution_order:
+    - pull_dp_report
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - DWH_DB: {{ env.dwh }}
+    - SFTP_ONYX_SECRET_NAME: {{ env.sftp_secret_name }}
+    - SFTP_ONYX_OUTBOUND_PATH: {{ env.outbound_sftp_path }}
+    - SNOWFLAKE_SECRET_NAME: {{ env.snowflake_secret_name }}
+    - S3_BACKUP_BUCKET_NAME: {{ env.s3_backup_bucket_name }}
