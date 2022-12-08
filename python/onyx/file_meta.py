@@ -40,7 +40,7 @@ class FileType(ABC):
             file_type_class = file_type_dict[file_type]
         except KeyError:
             raise ValueError("FileType not supported")
-        return file_type_class  # type: ignore
+        return file_type_class()  # type: ignore
 
 
 class PRFileType(FileType):
