@@ -8,7 +8,7 @@ from python.onyx.file_meta import FileType, InboundFileMeta, OutboundFileMeta
 from python.onyx.transfer import FileTransfer
 
 VALID_WORK_LOADS = ["push", "pull", "alert"]
-VALID_FILE_TYPES = ["PR", "PM", "RJ"]
+VALID_FILE_TYPES = ["PR", "PM", "RJ", "DP"]
 
 
 @click.command()
