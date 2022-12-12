@@ -28,6 +28,8 @@ FIELD_TYPE_TO_CONVERTERS = {
     "url": lambda series: series.astype("object"),
 }
 
+OVERVIEW_METRIC_CONFIGURATIONS_YAML_PATH = Path(__file__).parent / "overview_metric_configs.yml"
+
 
 @register("Overview Metrics")
 class OverviewMetrics(BaseUnderwritingData):
@@ -38,10 +40,14 @@ class OverviewMetrics(BaseUnderwritingData):
     create_table_sql: str = queries.CREATE_OVERVIEW_METRICS_TABLE_SQL
 
     def __init__(self, *args, **kwargs):
-        with open(Path(__file__).parent / "overview_metric_configs.yml", "r") as ff:
-            contents = yaml.safe_load(ff)
-        self.configurations = OverviewMetricConfigurations(**contents["configurations"])
         super().__init__(*args, **kwargs)
+        self.configurations = self._read_configurations()
+
+    @staticmethod
+    def _read_configurations():
+        with open(OVERVIEW_METRIC_CONFIGURATIONS_YAML_PATH, "r") as ff:
+            contents = yaml.safe_load(ff)
+        return OverviewMetricConfigurations(**contents["configurations"])
 
     def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
         header_row = cells[0]
