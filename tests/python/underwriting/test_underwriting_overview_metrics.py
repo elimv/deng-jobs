@@ -1,36 +1,14 @@
 import datetime
-import gzip
-import json
 import pathlib
 import pytest
-from typing import List
 from unittest.mock import MagicMock
 
 from python.underwriting.errors import DataValidationError
 from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types import OverviewMetrics
+from tests.python.underwriting.utils import read_cells_from_gzip
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
-
-
-def _read_cells_from_gzip(path: pathlib.Path) -> List[List[Cell]]:
-    with gzip.open(path, "r") as ff:
-        data = json.load(ff)
-
-    cells = []
-    for raw_row in data:
-        cell_row = []
-        for cell_data in raw_row:
-            cell = Cell(
-                value=list(cell_data["effectiveValue"].values())[0],
-                formatted_value=cell_data["formattedValue"],
-                link=None,
-                error=None,
-            )
-            cell_row.append(cell)
-        cells.append(cell_row)
-
-    return cells
 
 
 @pytest.fixture
@@ -38,7 +16,7 @@ def overview_metrics_data():
     overview_metrics_json_gzipped = (
         RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets.json.gz"
     )
-    return _read_cells_from_gzip(overview_metrics_json_gzipped)
+    return read_cells_from_gzip(overview_metrics_json_gzipped)
 
 
 @pytest.fixture
@@ -46,7 +24,7 @@ def overview_metrics_data_with_duplicated_field():
     overview_metrics_json_gzipped = (
         RESOURCES_DIRECTORY / "raw_overview_metrics_from_google_sheets_with_duplicate.json.gz"
     )
-    return _read_cells_from_gzip(overview_metrics_json_gzipped)
+    return read_cells_from_gzip(overview_metrics_json_gzipped)
 
 
 def test_creating_overview_metrics_from_google_sheet_raises_error_if_duplicated_field(
