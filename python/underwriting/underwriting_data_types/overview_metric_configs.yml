@@ -678,17 +678,30 @@ configurations:
       null_values: ["NM", "-"]
     - name: IA Base - MCCFA
       type: float
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount
+    - name: IA Base - MCCFA Security Burdened Before G&A
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Base - Deal Month MCCFA
       type: integer
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_deal_month
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
+    - name: IA Base - MCCFA Security Burdened Before G&A Deal Month
+      type: integer
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Base - MCCFA/Unit
       type: float
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_per_unit
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
+    - name: IA Base - MCCFA Security Burdened Before G&A Per Unit
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
+      null_values: [ "-" ]
     - name: IA Base - Payback(Mos)
       type: float
-      database_column_name: ia_base_case_payback_months
+      database_column_name: ia_base_case_payback_before_g_and_a_months
+    - name: IA Base - Payback Before G&A (Mos)
+      type: float
+      database_column_name: ia_base_case_payback_before_g_and_a_months
     - name: IA Base - EBITDA %
       type: float
       database_column_name: ia_base_case_ebitda_margin
@@ -697,7 +710,10 @@ configurations:
       database_column_name: ia_base_case_ebitda_margin_per_unit
     - name: IA Base - All in Payback (LAC + Security + G&A) (Mos)
       type: float
-      database_column_name: ia_base_case_all_in_payback_months
+      database_column_name: ia_base_case_payback_after_g_and_a_months
+    - name: IA Base - Payback After G&A (Mos)
+      type: float
+      database_column_name: ia_base_case_payback_after_g_and_a_months
     - name: IA Upside - Mature GM
       type: float
       database_column_name: ia_upside_case_mature_gross_margin
@@ -735,17 +751,30 @@ configurations:
       null_values: ["NM", "-"]
     - name: IA Upside - MCCFA
       type: float
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount
+    - name: IA Upside - MCCFA Security Burdened Before G&A
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Upside - Deal Month MCCFA
       type: integer
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_deal_month
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
+    - name: IA Upside - MCCFA Security Burdened Before G&A Deal Month
+      type: integer
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Upside - MCCFA/Unit
       type: float
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_per_unit
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
+      null_values: ["-"]
+    - name: IA Upside - MCCFA Security Burdened Before G&A Per Unit
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: IA Upside - Payback(Mos)
       type: float
-      database_column_name: ia_upside_case_payback_months
+      database_column_name: ia_upside_case_payback_before_g_and_a_months
+    - name: IA Upside - Payback Before G&A (Mos)
+      type: float
+      database_column_name: ia_upside_case_payback_before_g_and_a_months
     - name: IA Upside - EBITDA %
       type: float
       database_column_name: ia_upside_case_ebitda_margin
@@ -754,7 +783,10 @@ configurations:
       database_column_name: ia_upside_case_ebitda_margin_per_unit
     - name: IA Upside - All in Payback (LAC + Security + G&A) (Mos)
       type: float
-      database_column_name: ia_upside_case_all_in_payback_months
+      database_column_name: ia_upside_case_payback_after_g_and_a_months
+    - name: IA Upside - Payback After G&A (Mos)
+      type: float
+      database_column_name: ia_upside_case_payback_after_g_and_a_months
     - name: BD - Mature GM
       type: float
       database_column_name: bd_case_mature_gross_margin
@@ -792,17 +824,30 @@ configurations:
       null_values: ["NM", "-"]
     - name: BD - MCCFA
       type: float
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount
+    - name: BD - MCCFA Security Burdened Before G&A
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: BD - Deal Month MCCFA
       type: integer
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_deal_month
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
+    - name: BD - MCCFA Security Burdened Before G&A Deal Month
+      type: integer
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: BD - MCCFA/Unit
       type: float
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_per_unit
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
+      null_values: ["-"]
+    - name: BD - MCCFA Security Burdened Before G&A Per Unit
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: BD - Payback(Mos)
       type: float
-      database_column_name: bd_case_payback_months
+      database_column_name: bd_case_payback_before_g_and_a_months
+    - name: BD - Payback Before G&A (Mos)
+      type: float
+      database_column_name: bd_case_payback_before_g_and_a_months
     - name: BD - EBITDA %
       type: float
       database_column_name: bd_case_ebitda_margin
@@ -811,7 +856,10 @@ configurations:
       database_column_name: bd_case_ebitda_margin_per_unit
     - name: BD - All in Payback (LAC + Security + G&A) (Mos)
       type: float
-      database_column_name: bd_case_all_in_payback_months
+      database_column_name: bd_case_payback_after_g_and_a_months
+    - name: BD - Payback After G&A (Mos)
+      type: float
+      database_column_name: bd_case_payback_after_g_and_a_months
     - name: Total Unit Level LAC [Unadjusted]
       type: float
       database_column_name: total_unadjusted_location_acquisition_cost_for_units
@@ -1480,3 +1528,69 @@ configurations:
     - name: EMEA Merchandising
       type: float
       database_column_name: emea_merchandising
+    - name: IA Base - MCCFA Capital Light After G&A
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_light_amount
+    - name: IA Base - MCCFA/Unit Capital Light After G&A
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_light_amount_per_unit
+    - name: IA Base - Payback Capital Light After G&A (Mos)
+      type: float
+      database_column_name: ia_base_case_payback_capital_light_months
+    - name: IA Base - Deal Is Capital Light
+      type: boolean
+      database_column_name: ia_base_case_deal_is_capital_light
+    - name: IA Base - MCCFA Security Burdened After G&A
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount
+    - name: IA Base - MCCFA Security Burdened After G&A Deal Month
+      type: integer
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_deal_month
+    - name: IA Base - MCCFA/Unit Security Burdened After G&A
+      type: float
+      database_column_name: ia_base_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_per_unit
+    - name: IA Upside - MCCFA Capital Light After G&A
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_light_amount
+    - name: IA Upside - MCCFA/Unit Capital Light After G&A
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_light_amount_per_unit
+    - name: IA Upside - Payback Capital Light After G&A (Mos)
+      type: float
+      database_column_name: ia_upside_case_payback_capital_light_months
+    - name: IA Upside - Deal Is Capital Light
+      type: boolean
+      database_column_name: ia_upside_case_deal_is_capital_light
+    - name: IA Upside - MCCFA Security Burdened After G&A
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount
+    - name: IA Upside - MCCFA Security Burdened After G&A Deal Month
+      type: integer
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_deal_month
+    - name: IA Upside - MCCFA/Unit Security Burdened After G&A
+      type: float
+      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_per_unit
+    - name: BD - MCCFA Capital Light After G&A
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_light_amount
+    - name: BD - MCCFA/Unit Capital Light After G&A
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_capital_light_amount_per_unit
+    - name: BD - Payback Capital Light After G&A (Mos)
+      type: float
+      database_column_name: bd_case_payback_capital_light_months
+    - name: BD - Deal Is Capital Light
+      type: boolean
+      database_column_name: bd_case_deal_is_capital_light
+    - name: BD - MCCFA Security Burdened After G&A
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount
+    - name: BD - MCCFA Security Burdened After G&A Deal Month
+      type: integer
+      database_column_name: bd_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_deal_month
+    - name: BD - MCCFA/Unit Security Burdened After G&A
+      type: float
+      database_column_name: bd_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_per_unit
+    - name: Payback After G&A Hurdle
+      type: float
+      database_column_name: payback_after_g_and_a_hurdle
