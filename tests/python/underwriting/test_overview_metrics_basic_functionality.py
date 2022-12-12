@@ -1,6 +1,7 @@
 import datetime
 import pandas as pd
 import pytest
+import typing
 from typing import Any, Callable, Dict, List
 from unittest.mock import MagicMock
 
@@ -12,6 +13,11 @@ from python.underwriting.underwriting_data_types.overview_metric_configs import 
     OverviewMetricConfigurations,
 )
 from tests.python.underwriting.utils import read_cells_from_data
+
+
+class Mapping(typing.NamedTuple):
+    field_name: str
+    database_column_name: str
 
 
 def _generate_overview_metrics_cells(
@@ -50,10 +56,14 @@ def _generate_overview_metrics_row(field_name: str, field_value: str) -> List[Di
     return row
 
 
-def _generate_overview_metric_configurations(overview_metrics_mapping):
+def _generate_overview_metric_configurations(
+    overview_metrics_mappings: List[Mapping],
+) -> OverviewMetricConfigurations:
     fields = [
-        Field(name=field_name, type="text", database_column_name=column_name)
-        for field_name, column_name in overview_metrics_mapping.items()
+        Field(
+            name=mapping.field_name, type="text", database_column_name=mapping.database_column_name
+        )
+        for mapping in overview_metrics_mappings
     ]
     overview_metrics_configurations = OverviewMetricConfigurations(
         field_types=[FieldType(name="text")], fields=fields
@@ -62,8 +72,12 @@ def _generate_overview_metric_configurations(overview_metrics_mapping):
 
 
 @pytest.fixture
-def overview_metrics_creator(mocker) -> Callable[[Dict[str, str], Dict[str, str]], OverviewMetrics]:
-    def creator(overview_metrics_mapping, overview_metrics_sheet_data) -> OverviewMetrics:
+def overview_metrics_creator(
+    mocker,
+) -> Callable[[List[Mapping], Dict[str, str]], OverviewMetrics]:
+    def creator(
+        overview_metrics_mappings: List[Mapping], overview_metrics_sheet_data: Dict[str, str]
+    ) -> OverviewMetrics:
         deal_id = 100
         sheet_url = "url"
         update_datetime = datetime.datetime(2022, 3, 16, 12, 9, 45)
@@ -73,7 +87,7 @@ def overview_metrics_creator(mocker) -> Callable[[Dict[str, str], Dict[str, str]
             _generate_overview_metrics_cells(overview_metrics_sheet_data)
         )
         overview_metrics_configurations = _generate_overview_metric_configurations(
-            overview_metrics_mapping
+            overview_metrics_mappings
         )
         mocker.patch.object(
             OverviewMetrics, "_read_configurations", return_value=overview_metrics_configurations
@@ -105,10 +119,28 @@ def _assert_extracted_values_are_as_expected(
 
 
 def test_overview_metrics_are_mapped_according_to_configurations(overview_metrics_creator):
-    overview_metrics_mapping = {"A": "X", "B": "Y"}
+    overview_metrics_mappings = [Mapping("A", "X"), Mapping("B", "Y")]
     overview_metrics_sheet_data = {"A": "value for A", "B": "value for B"}
 
     expected_values = {"X": "value for A", "Y": "value for B"}
+
+    overview_metrics = overview_metrics_creator(
+        overview_metrics_mappings, overview_metrics_sheet_data
+    )
+    _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
+
+
+@pytest.mark.parametrize(
+    "overview_metrics_sheet_data,expected_values",
+    [
+        ({"A": "value for A"}, {"X": "value for A"}),
+        ({"B": "value for B"}, {"X": "value for B"}),
+    ],
+)
+def test_overview_metrics_supports_alternative_field_names_with_same_destination_in_configurations(
+    overview_metrics_creator, overview_metrics_sheet_data, expected_values
+):
+    overview_metrics_mapping = [Mapping("A", "X"), Mapping("B", "X")]
 
     overview_metrics = overview_metrics_creator(
         overview_metrics_mapping, overview_metrics_sheet_data
