@@ -794,7 +794,7 @@ sources:
           - not_null
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_units_master
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_channel_mix
+      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
       - name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
       - name: sonder_prod_2_income_statement_snowflake_export_rep_mgmt_p_l
       - name: sonder_prod_2_income_statement_snowflake_export_combined_versions_information
