@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: otainsight_data_ingestion
+    dag_name: otainsight_data_ingestion_daily
     scheduler_interval: '0 16 * * *'  # At 9 am PDT every day
     description: "OTAInsight Data Ingestion Job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
