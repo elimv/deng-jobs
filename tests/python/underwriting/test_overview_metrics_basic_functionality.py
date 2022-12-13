@@ -146,3 +146,15 @@ def test_overview_metrics_supports_alternative_field_names_with_same_destination
         overview_metrics_mapping, overview_metrics_sheet_data
     )
     _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
+
+
+def test_overview_metrics_supports_writing_field_to_multiple_destinations(overview_metrics_creator):
+    overview_metrics_mapping = [Mapping("A", "X"), Mapping("A", "Y")]
+    overview_metrics_sheet_data = {"A": "value for A", "B": "value for B"}
+
+    expected_values = {"X": "value for A", "Y": "value for A"}
+
+    overview_metrics = overview_metrics_creator(
+        overview_metrics_mapping, overview_metrics_sheet_data
+    )
+    _assert_extracted_values_are_as_expected(expected_values, overview_metrics)

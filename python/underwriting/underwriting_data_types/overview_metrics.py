@@ -2,6 +2,7 @@ import datetime
 import pandas as pd
 import yaml
 from collections import Counter
+from dengbase.logger import logger
 from functools import partial
 from pathlib import Path
 from typing import List, Optional, Union
@@ -83,7 +84,9 @@ class OverviewMetrics(BaseUnderwritingData):
         field_cell.update(value=field_name)
         return field_name
 
-    def does_row_contain_valid_metric(self, category_cell: Cell, data_cell: Cell, field_name: str):
+    def does_row_contain_valid_metric(
+        self, category_cell: Cell, data_cell: Cell, field_name: str
+    ) -> bool:
         if not category_cell.value:
             return False
 
@@ -109,39 +112,34 @@ class OverviewMetrics(BaseUnderwritingData):
         data_cell.update(value=value)
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
-        transposed_df = data.set_index("Field").transpose().reset_index(drop=True)
-        transposed_df.columns.name = None
-
-        column_name_mapping = self.configurations.get_database_column_name_mapping()
-
-        export_columns_df = self._drop_fields_without_database_column_name(
-            column_name_mapping, transposed_df
-        )
-        standardized_df = export_columns_df.rename(columns=column_name_mapping)
-
-        field_type_mapping = self.configurations.get_field_type_name_mapping()
         converted_data = {}
-        for field_name, field_type in field_type_mapping.items():
-            converter = FIELD_TYPE_TO_CONVERTERS[field_type]
-            column_name = column_name_mapping[field_name]
-            if column_name in standardized_df:
+        for overview_metric in data.itertuples(name="OverviewMetric"):
+            fields = self.configurations.get_fields_by_name(overview_metric.Field)
+            if not fields:
+                logger.info(
+                    f"Overview Metrics field '{overview_metric.Field}' "
+                    f"is not included in YAML file. Skipping it..."
+                )
+                continue
+            if not [field for field in fields if field.database_column_name]:
+                logger.info(
+                    f"Overview Metrics field '{overview_metric.Field}' "
+                    f"has no target database column. Skipping it..."
+                )
+                continue
+            for field in fields:
+                converter = FIELD_TYPE_TO_CONVERTERS[field.type]
+                series = pd.Series([overview_metric.Data])
                 try:
-                    converted_data[column_name] = converter(standardized_df[column_name])
+                    converted_data[field.database_column_name] = converter(series)
                 except Exception as exc:
                     raise DataCellCleaningError(
-                        f"Can't standardize data for {field_type} field '{field_name}'!",
-                        field=field_name,
-                        value=standardized_df[column_name][0],
+                        f"Can't standardize data for {field.type} field '{field.name}'!",
+                        field=field.name,
+                        value=overview_metric.Data,
                     ) from exc
-        converted_df = pd.DataFrame(data=converted_data)
+        converted_df = pd.DataFrame(converted_data)
         return converted_df
-
-    @staticmethod
-    def _drop_fields_without_database_column_name(column_name_mapping, transposed_df):
-        column_names = set(transposed_df.columns)
-        columns_to_drop = column_names.difference(column_name_mapping.keys())
-        export_columns_df = transposed_df.drop(columns=columns_to_drop)
-        return export_columns_df
 
     def _validate_cells(self, cells: List[List[Cell]]) -> None:
         column_name_mapping = self.configurations.get_database_column_name_mapping()
