@@ -5,6 +5,7 @@ import typing
 from typing import Any, Callable, Dict, List
 from unittest.mock import MagicMock
 
+from python.underwriting.errors import DataValidationError
 from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types import OverviewMetrics
 from python.underwriting.underwriting_data_types.overview_metric_configs import (
@@ -204,3 +205,16 @@ def test_overview_metrics_only_loads_fields_that_have_a_matching_configuration(
         overview_metrics_mappings, overview_metrics_sheet_data
     )
     _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
+
+
+def test_overview_metrics_raises_if_multiple_provided_fields_have_same_destination_configured(
+    overview_metrics_creator,
+):
+    overview_metrics_mappings = [
+        Mapping("field A", "database column X"),
+        Mapping("field B", "database column X"),
+    ]
+    overview_metrics_sheet_data = {"field A": "value for field A", "field B": "value for field B"}
+
+    with pytest.raises(DataValidationError):
+        _ = overview_metrics_creator(overview_metrics_mappings, overview_metrics_sheet_data)

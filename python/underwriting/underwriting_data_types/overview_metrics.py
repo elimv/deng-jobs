@@ -89,6 +89,7 @@ class OverviewMetrics(BaseUnderwritingData):
                 ]
 
                 clean_cells.append(clean_row)
+            self._validate_database_columns_are_not_used_multiple_times(clean_cells)
         return clean_cells
 
     @staticmethod
@@ -148,6 +149,21 @@ class OverviewMetrics(BaseUnderwritingData):
             value = cleaner(data_cell, configurations=field.configurations)
         clean_cell = Cell(value=value, error=data_cell.error, link=data_cell.link)
         return clean_cell
+
+    @staticmethod
+    def _validate_database_columns_are_not_used_multiple_times(cells: List[List[Cell]]) -> None:
+        database_column_cells = (row[1] for row in cells)
+        counter = Counter(cell.value for cell in database_column_cells)
+        reused_database_column_names = [
+            database_column_name
+            for (database_column_name, count) in counter.most_common()
+            if count > 1
+        ]
+        if len(reused_database_column_names) > 0:
+            raise DataValidationError(
+                f"Found {len(reused_database_column_names)} database columns that "
+                f"are used multiple times: {reused_database_column_names}"
+            )
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         """Convert data types, and discard unnecessary metadata (field name, and field type)
