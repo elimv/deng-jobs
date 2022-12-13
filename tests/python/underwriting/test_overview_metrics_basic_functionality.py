@@ -173,3 +173,34 @@ def test_overview_metrics_supports_writing_field_to_multiple_destinations(overvi
         overview_metrics_mapping, overview_metrics_sheet_data
     )
     _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
+
+
+def test_overview_metrics_ignores_fields_in_sheet_without_destination_configured(
+    overview_metrics_creator,
+):
+    overview_metrics_mapping = [Mapping("field A", "database column X")]
+    overview_metrics_sheet_data = {"field A": "value for field A", "field B": "value for field B"}
+
+    expected_values = {"database column X": "value for field A"}
+
+    overview_metrics = overview_metrics_creator(
+        overview_metrics_mapping, overview_metrics_sheet_data
+    )
+    _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
+
+
+def test_overview_metrics_only_loads_fields_that_have_a_matching_configuration(
+    overview_metrics_creator,
+):
+    overview_metrics_mappings = [
+        Mapping("field A", "database column X"),
+        Mapping("field B", "database column Y"),
+    ]
+    overview_metrics_sheet_data = {"field A": "value for field A"}
+
+    expected_values = {"database column X": "value for field A"}
+
+    overview_metrics = overview_metrics_creator(
+        overview_metrics_mappings, overview_metrics_sheet_data
+    )
+    _assert_extracted_values_are_as_expected(expected_values, overview_metrics)
