@@ -12,6 +12,7 @@ from python.underwriting.errors import DataCellCleaningError, DataValidationErro
 from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types.base_underwriting_data import BaseUnderwritingData
 from python.underwriting.underwriting_data_types.overview_metric_configs import (
+    Field,
     OverviewMetricConfigurations,
 )
 from python.underwriting.underwriting_data_types.overview_metric_data_cleaning import (
@@ -51,12 +52,16 @@ class OverviewMetrics(BaseUnderwritingData):
         return OverviewMetricConfigurations(**contents["configurations"])
 
     def _clean_cells(self, cells: List[List[Cell]]) -> List[List[Cell]]:
-        header_row = cells[0]
-        category_header, field_header, data_header = header_row[:3]
+        header_row = [
+            Cell(value="field"),
+            Cell(value="database_column_name"),
+            Cell(value="value"),
+            Cell(value="type"),
+        ]
 
-        clean_cells = [[field_header, data_header]]
-
-        for row in cells[1:]:
+        clean_cells = [header_row]
+        non_header_rows = cells[1:]
+        for row in non_header_rows:
             category_cell, field_cell, data_cell = row[:3]
 
             field_name = self._clean_field_cell(field_cell)
@@ -64,14 +69,33 @@ class OverviewMetrics(BaseUnderwritingData):
             if not self.does_row_contain_valid_metric(category_cell, data_cell, field_name):
                 continue
 
-            try:
-                self._clean_data_cell(data_cell, field_name)
-            except InvalidValueError as exc:
-                raise DataCellCleaningError(
-                    f"Can't clean '{field_name}'!", field=field_name, value=data_cell.value
-                ) from exc
+            fields = self.configurations.get_fields_by_name(field_name)
+            if not fields:
+                logger.info(
+                    f"Overview Metrics field '{field_name}' "
+                    f"is not included in YAML file. Skipping it..."
+                )
+                continue
+            if not [field for field in fields if field.database_column_name]:
+                logger.info(
+                    f"Overview Metrics field '{field_name}' "
+                    f"has no target database column. Skipping it..."
+                )
+                continue
 
-            clean_cells.append([field_cell, data_cell])
+            for field in fields:
+                try:
+                    clean_cell = self._clean_data_cell_for_field(data_cell, field)
+                except InvalidValueError as exc:
+                    raise DataCellCleaningError(
+                        f"Can't clean '{field_name}' "
+                        f"for database destination '{field.database_column_name}'!",
+                        field=field_name,
+                        value=data_cell.value,
+                    ) from exc
+                database_column_cell = self._create_database_column_cell(field)
+                type_cell = Cell(value=field.type)
+                clean_cells.append([field_cell, database_column_cell, clean_cell, type_cell])
         return clean_cells
 
     @staticmethod
@@ -83,6 +107,26 @@ class OverviewMetrics(BaseUnderwritingData):
         field_name = field_cell.value.strip()
         field_cell.update(value=field_name)
         return field_name
+
+    def _clean_data_cell_for_field(self, data_cell: Cell, field: Field) -> Cell:
+        value: Optional[Union[str, bool, int, float, datetime.datetime]]
+
+        if (
+            (data_cell.value is None)
+            or (data_cell.value == "")
+            or (data_cell.value in self.configurations.get_null_values_for_field(field))
+        ):
+            value = None
+        else:
+            cleaner = get_cleaner_function_for_field_type(field.type)
+            value = cleaner(data_cell, configurations=field.configurations)
+        clean_cell = Cell(value=value, error=data_cell.error, link=data_cell.link)
+        return clean_cell
+
+    @staticmethod
+    def _create_database_column_cell(field: Field) -> Cell:
+        database_column_cell = Cell(value=field.database_column_name)
+        return database_column_cell
 
     def does_row_contain_valid_metric(
         self, category_cell: Cell, data_cell: Cell, field_name: str
@@ -97,54 +141,41 @@ class OverviewMetrics(BaseUnderwritingData):
 
         return True
 
-    def _clean_data_cell(self, data_cell: Cell, field_name: str) -> None:
-        field_type = self.configurations.get_field_type(field_name)
-        field_configurations = self.configurations.get_field_configurations(field_name)
-        null_values = self.configurations.get_null_values_for_field(field_name)
-
-        value: Optional[Union[str, bool, int, float, datetime.datetime]]
-
-        if (data_cell.value is None) or (data_cell.value == "") or (data_cell.value in null_values):
-            value = None
-        else:
-            cleaner = get_cleaner_function_for_field_type(field_type.name)
-            value = cleaner(data_cell, configurations=field_configurations)
-        data_cell.update(value=value)
-
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
+        """Convert data types, and discard unnecessary metadata (field name, and field type)
+
+        :param data: A pandas dataframe containing overview metrics data
+            that need to be standardized. Columns should be:
+            - field: the field name of the entry in the Google sheet
+            - database_column_name: the name of the database column in which to insert the value
+            - value: the value
+            - type: the name of the FieldType. This is used to convert the value to the appropriate
+                pandas data type
+
+        :return: A pandas dataframe consisting of one row of values. The column names are the
+            name of the database columns in which to insert the values
+        """
         converted_data = {}
         for overview_metric in data.itertuples(name="OverviewMetric"):
-            fields = self.configurations.get_fields_by_name(overview_metric.Field)
-            if not fields:
-                logger.info(
-                    f"Overview Metrics field '{overview_metric.Field}' "
-                    f"is not included in YAML file. Skipping it..."
-                )
-                continue
-            if not [field for field in fields if field.database_column_name]:
-                logger.info(
-                    f"Overview Metrics field '{overview_metric.Field}' "
-                    f"has no target database column. Skipping it..."
-                )
-                continue
-            for field in fields:
-                converter = FIELD_TYPE_TO_CONVERTERS[field.type]
-                series = pd.Series([overview_metric.Data])
-                try:
-                    converted_data[field.database_column_name] = converter(series)
-                except Exception as exc:
-                    raise DataCellCleaningError(
-                        f"Can't standardize data for {field.type} field '{field.name}'!",
-                        field=field.name,
-                        value=overview_metric.Data,
-                    ) from exc
+            converter = FIELD_TYPE_TO_CONVERTERS[overview_metric.type]
+            series = pd.Series([overview_metric.value])
+            try:
+                converted_data[overview_metric.database_column_name] = converter(series)
+            except Exception as exc:
+                raise DataCellCleaningError(
+                    f"Can't standardize data for {overview_metric.type} "
+                    f"field '{overview_metric.field}' / "
+                    f"database column '{overview_metric.database_column_name}!",
+                    field=overview_metric.field,
+                    value=overview_metric.value,
+                ) from exc
         converted_df = pd.DataFrame(converted_data)
         return converted_df
 
     def _validate_cells(self, cells: List[List[Cell]]) -> None:
-        column_name_mapping = self.configurations.get_database_column_name_mapping()
-
-        counter = Counter(row[1].value for row in cells if row[1].value in column_name_mapping)
+        counter = Counter(
+            row[1].value for row in cells if row[1].value in self.configurations.field_names
+        )
         duplicated_fields = [field for (field, count) in counter.most_common() if count > 1]
         if len(duplicated_fields) > 0:
             raise DataValidationError(

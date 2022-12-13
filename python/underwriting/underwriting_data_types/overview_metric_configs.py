@@ -19,12 +19,10 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
     field_types: List[FieldType]
     fields: List[Field]
 
-    def get_database_column_name_mapping(self) -> Dict[str, str]:
-        return {
-            field.name: field.database_column_name
-            for field in self.fields
-            if field.database_column_name is not None
-        }
+    @property
+    def field_names(self) -> List[str]:
+        field_names = [field.name for field in self.fields]
+        return field_names
 
     def is_field_expected(self, field_name: str) -> bool:
         number_of_matching_fields = len(self.get_fields_by_name(field_name))
@@ -39,7 +37,8 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
         return field.configurations
 
     def get_fields_by_name(self, field_name: str) -> List[Field]:
-        return [field for field in self.fields if field.name == field_name]
+        fields = [field for field in self.fields if field.name == field_name]
+        return fields
 
     def _get_field_by_name(self, field_name: str) -> Field:
         fields = self._get_fields()
@@ -49,9 +48,8 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
         fields = {field.name: field for field in self.fields}
         return fields
 
-    def get_null_values_for_field(self, field_name: str) -> List[str]:
-        field = self._get_field_by_name(field_name)
-        field_type = self.get_field_type(field_name)
+    def get_null_values_for_field(self, field: Field) -> List[str]:
+        field_type = self.get_field_type(field.name)
 
         null_values = ["NULL"] + field.null_values + field_type.null_values
         return null_values
