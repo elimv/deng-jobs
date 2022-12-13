@@ -64,51 +64,77 @@ class OverviewMetrics(BaseUnderwritingData):
         for row in non_header_rows:
             category_cell, field_cell, data_cell = row[:3]
 
-            field_name = self._clean_field_cell(field_cell)
+            self._clean_field_cell(field_cell)
 
-            if not self.does_row_contain_valid_metric(category_cell, data_cell, field_name):
+            if self._should_row_be_skipped(category_cell, field_cell, data_cell):
                 continue
 
-            fields = self.configurations.get_fields_by_name(field_name)
-            if not fields:
-                logger.info(
-                    f"Overview Metrics field '{field_name}' "
-                    f"is not included in YAML file. Skipping it..."
-                )
-                continue
-            if not [field for field in fields if field.database_column_name]:
-                logger.info(
-                    f"Overview Metrics field '{field_name}' "
-                    f"has no target database column. Skipping it..."
-                )
-                continue
-
+            fields = self.configurations.get_fields_by_name(field_cell.value)
             for field in fields:
                 try:
-                    clean_cell = self._clean_data_cell_for_field(data_cell, field)
+                    clean_cell = self._clean_data_cell_for_a_specific_field(data_cell, field)
                 except InvalidValueError as exc:
                     raise DataCellCleaningError(
-                        f"Can't clean '{field_name}' "
+                        f"Can't clean '{field.name}' "
                         f"for database destination '{field.database_column_name}'!",
-                        field=field_name,
+                        field=field.name,
                         value=data_cell.value,
                     ) from exc
-                database_column_cell = self._create_database_column_cell(field)
-                type_cell = Cell(value=field.type)
-                clean_cells.append([field_cell, database_column_cell, clean_cell, type_cell])
+
+                clean_row = [
+                    field_cell,
+                    Cell(value=field.database_column_name),
+                    clean_cell,
+                    Cell(value=field.type),
+                ]
+
+                clean_cells.append(clean_row)
         return clean_cells
 
     @staticmethod
-    def _clean_field_cell(field_cell: Cell) -> str:
+    def _clean_field_cell(field_cell: Cell) -> None:
         # Ensure there is no leading/trailing whitespace in field names
         if not isinstance(field_cell.value, str):
             raise ValueError(f"Field names must be strings! Got {type(field_cell.value)}")
 
         field_name = field_cell.value.strip()
         field_cell.update(value=field_name)
-        return field_name
 
-    def _clean_data_cell_for_field(self, data_cell: Cell, field: Field) -> Cell:
+    def _should_row_be_skipped(
+        self, category_cell: Cell, field_cell: Cell, data_cell: Cell
+    ) -> bool:
+        if not self.does_row_contain_valid_metric(category_cell, data_cell, field_cell):
+            return True
+
+        fields = self.configurations.get_fields_by_name(field_cell.value)
+        if not fields:
+            logger.info(
+                f"Overview Metrics field '{field_cell.value}' "
+                f"is not included in YAML file. Skipping it..."
+            )
+            return True
+        if not [field for field in fields if field.database_column_name]:
+            logger.info(
+                f"Overview Metrics field '{field_cell.value}' "
+                f"has no target database column. Skipping it..."
+            )
+            return True
+        return False
+
+    def does_row_contain_valid_metric(
+        self, category_cell: Cell, data_cell: Cell, field_cell: Cell
+    ) -> bool:
+        if not category_cell.value:
+            return False
+
+        data_cell.raise_for_error()
+
+        if not self.configurations.is_field_expected(field_cell.value):
+            return False
+
+        return True
+
+    def _clean_data_cell_for_a_specific_field(self, data_cell: Cell, field: Field) -> Cell:
         value: Optional[Union[str, bool, int, float, datetime.datetime]]
 
         if (
@@ -122,24 +148,6 @@ class OverviewMetrics(BaseUnderwritingData):
             value = cleaner(data_cell, configurations=field.configurations)
         clean_cell = Cell(value=value, error=data_cell.error, link=data_cell.link)
         return clean_cell
-
-    @staticmethod
-    def _create_database_column_cell(field: Field) -> Cell:
-        database_column_cell = Cell(value=field.database_column_name)
-        return database_column_cell
-
-    def does_row_contain_valid_metric(
-        self, category_cell: Cell, data_cell: Cell, field_name: str
-    ) -> bool:
-        if not category_cell.value:
-            return False
-
-        data_cell.raise_for_error()
-
-        if not self.configurations.is_field_expected(field_name):
-            return False
-
-        return True
 
     def _standardize_data(self, data: pd.DataFrame) -> pd.DataFrame:
         """Convert data types, and discard unnecessary metadata (field name, and field type)

@@ -28,28 +28,12 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
         number_of_matching_fields = len(self.get_fields_by_name(field_name))
         return bool(number_of_matching_fields)
 
-    def get_field_type(self, field_name: str) -> FieldType:
-        field = self._get_field_by_name(field_name)
-        return self._get_field_type_by_name(field.type)
-
-    def get_field_configurations(self, field_name: str) -> Dict[str, Any]:
-        field = self._get_field_by_name(field_name)
-        return field.configurations
-
     def get_fields_by_name(self, field_name: str) -> List[Field]:
         fields = [field for field in self.fields if field.name == field_name]
         return fields
 
-    def _get_field_by_name(self, field_name: str) -> Field:
-        fields = self._get_fields()
-        return fields[field_name]
-
-    def _get_fields(self) -> Dict[str, Field]:
-        fields = {field.name: field for field in self.fields}
-        return fields
-
     def get_null_values_for_field(self, field: Field) -> List[str]:
-        field_type = self.get_field_type(field.name)
+        field_type = self._get_field_type_by_name(field.type)
 
         null_values = ["NULL"] + field.null_values + field_type.null_values
         return null_values
