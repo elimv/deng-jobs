@@ -119,10 +119,16 @@ def _assert_extracted_values_are_as_expected(
 
 
 def test_overview_metrics_are_mapped_according_to_configurations(overview_metrics_creator):
-    overview_metrics_mappings = [Mapping("A", "X"), Mapping("B", "Y")]
-    overview_metrics_sheet_data = {"A": "value for A", "B": "value for B"}
+    overview_metrics_mappings = [
+        Mapping("field A", "database column X"),
+        Mapping("field B", "database column Y"),
+    ]
+    overview_metrics_sheet_data = {"field A": "value for field A", "field B": "value for field B"}
 
-    expected_values = {"X": "value for A", "Y": "value for B"}
+    expected_values = {
+        "database column X": "value for field A",
+        "database column Y": "value for field B",
+    }
 
     overview_metrics = overview_metrics_creator(
         overview_metrics_mappings, overview_metrics_sheet_data
@@ -133,14 +139,17 @@ def test_overview_metrics_are_mapped_according_to_configurations(overview_metric
 @pytest.mark.parametrize(
     "overview_metrics_sheet_data,expected_values",
     [
-        ({"A": "value for A"}, {"X": "value for A"}),
-        ({"B": "value for B"}, {"X": "value for B"}),
+        ({"field A": "value for field A"}, {"database column X": "value for field A"}),
+        ({"field B": "value for field B"}, {"database column X": "value for field B"}),
     ],
 )
 def test_overview_metrics_supports_alternative_field_names_with_same_destination_in_configurations(
     overview_metrics_creator, overview_metrics_sheet_data, expected_values
 ):
-    overview_metrics_mapping = [Mapping("A", "X"), Mapping("B", "X")]
+    overview_metrics_mapping = [
+        Mapping("field A", "database column X"),
+        Mapping("field B", "database column X"),
+    ]
 
     overview_metrics = overview_metrics_creator(
         overview_metrics_mapping, overview_metrics_sheet_data
@@ -149,10 +158,16 @@ def test_overview_metrics_supports_alternative_field_names_with_same_destination
 
 
 def test_overview_metrics_supports_writing_field_to_multiple_destinations(overview_metrics_creator):
-    overview_metrics_mapping = [Mapping("A", "X"), Mapping("A", "Y")]
-    overview_metrics_sheet_data = {"A": "value for A", "B": "value for B"}
+    overview_metrics_mapping = [
+        Mapping("field A", "database column X"),
+        Mapping("field A", "database column Y"),
+    ]
+    overview_metrics_sheet_data = {"field A": "value for field A", "field B": "value for field B"}
 
-    expected_values = {"X": "value for A", "Y": "value for A"}
+    expected_values = {
+        "database column X": "value for field A",
+        "database column Y": "value for field A",
+    }
 
     overview_metrics = overview_metrics_creator(
         overview_metrics_mapping, overview_metrics_sheet_data
