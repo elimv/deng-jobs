@@ -1318,7 +1318,7 @@ virtualenv = ">=20.0.8"
 
 [[package]]
 name = "prefixed"
-version = "0.5.0"
+version = "0.4.2"
 description = "Prefixed alternative numeric library"
 category = "main"
 optional = false
@@ -1842,7 +1842,7 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
 
 [[package]]
 name = "slack-sdk"
-version = "3.19.5"
+version = "3.19.3"
 description = "The Slack API Platform SDK for Python"
 category = "main"
 optional = false
@@ -1882,7 +1882,7 @@ secure-local-storage = ["keyring (!=16.1.0,<24.0.0)"]
 
 [[package]]
 name = "snowflake-sqlalchemy"
-version = "1.4.4"
+version = "1.4.3"
 description = "Snowflake SQLAlchemy Dialect"
 category = "main"
 optional = false

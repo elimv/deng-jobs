@@ -1,0 +1,44 @@
+{
+  "mapping": {
+    "id": {
+      "column_name": "sonder_id",
+      "type": "bigint"
+    },
+    "subscription_id": {
+      "column_name": "subscription_id",
+      "type": "bigint"
+    },
+    "name": {
+      "column_name": "sonder_name",
+      "type": "string"
+    },
+    "stars": {
+      "column_name": "stars",
+      "type": "number"
+    },
+    "brand_code": {
+      "column_name": "brand_code",
+      "type": "string"
+    },
+    "competitors->id": {
+      "column_name": "competitor_id",
+      "type": "number"
+    },
+    "competitors->name": {
+      "column_name": "competitor_name",
+      "type": "string"
+    },
+    "competitors->stars": {
+      "column_name": "competitor_stars",
+      "type": "number"
+    },
+    "competitor_sets": {
+      "column_name": "comp_sets",
+      "type": "variant"
+    },
+    "subscribed_features": {
+      "column_name": "subscribed_features",
+      "type": "variant"
+    }
+  }
+}

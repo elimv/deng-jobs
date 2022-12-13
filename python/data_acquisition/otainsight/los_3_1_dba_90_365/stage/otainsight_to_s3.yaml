@@ -1,0 +1,49 @@
+source:
+  name: Webapi
+  connector: otainsight
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  hotels:
+    source:
+      url: https://api.otainsight.com/v3/hotels
+      params:
+        page: [1]
+        per_page: [100]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/hotels
+      suffix: json
+  bookingdotcom_rates_los_3:
+    source:
+      url: https://api.otainsight.com/v3/rates
+      dependency:
+        hotels: subscription_id
+      params:
+        ota: ["bookingdotcom"]
+        los: [3]
+        compsetIds: [1,2]
+        shopLength: [90]
+        subscriptionId: ["{{ field.hotels_subscription_id }}"]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/bookingdotcom_rates
+      suffix: json
+  bookingdotcom_rates_los_1:
+    source:
+      url: https://api.otainsight.com/v3/rates
+      dependency:
+        hotels: subscription_id
+      params:
+        ota: [ "bookingdotcom" ]
+        los: [ 1 ]
+        compsetIds: [ 1,2 ]
+        shopLength: [ 365 ]
+        subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
+    target:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/bookingdotcom_rates
+      suffix: json
+
