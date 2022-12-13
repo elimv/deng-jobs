@@ -42,6 +42,7 @@ COLUMN_NAME_MAPPING = {
     "COVID Seasonalized Recovery RevPAR Index": "covid_seasonalized_recovery_revpar_index",
     "Scenario RevPAR Index (Baseline = 100%)": "scenario_revpar_index",
     "Inflation Index": "inflation_index",
+    "Inflation Index [RevPAR]": "inflation_index",
     "Ramp RevPAR Index": "ramp_revpar_index",
     "Seasonalized RevPAR": "building_seasonalized_revpar",
     "Seasonalized Occupancy": "seasonalized_occupancy",
