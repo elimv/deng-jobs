@@ -1,0 +1,39 @@
+source:
+  name: s3
+target:
+  name: snowflake
+skip: false
+type: ingestion
+data_items:
+  hotels:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/hotels
+      archive: otainsight/archive/hotels
+      suffix: json
+    target:
+      - schema_file: schema/hotels.json
+        schema: dwh.otainsight
+        format: json
+        table_name: hotels
+        format_options:
+          strip_outer_array: True
+      - schema_file: schema/hotel_comp_set.json
+        schema: dwh.otainsight
+        format: json
+        table_name: hotel_comp_set
+        format_options:
+          strip_outer_array: True
+  bookingdotcom_rates:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: otainsight/working/bookingdotcom_rates
+      archive: otainsight/archive/bookingdotcom_rates
+      suffix: json
+    target:
+      schema_file: schema/rates.json
+      schema: dwh.otainsight
+      format: json
+      table_name: rates
+      format_options:
+        strip_outer_array: True
