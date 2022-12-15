@@ -24,11 +24,12 @@ This job can be re-run in case of any failure as it truncates and reload the dat
 Any night time failure can be handled later in the day.
 
 ## SLA times
-The job is scheduled to run every six hours.
+The job is scheduled to run once at 8 AM EST i.e 1 PM UTC
 
 Job failure:
 * Many financial reporting and forecasting will depend upon accuracy of these tables and hence we need to fix
  ASAP to maintain the freshness of the data.
+* Point of contact for this data is the FP&A team(Hossein Atlasi & Ravi Prakash)
 
 ## Dependencies
 This job is not dependent on any other job.

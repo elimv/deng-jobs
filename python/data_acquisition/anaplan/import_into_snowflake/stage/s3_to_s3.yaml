@@ -9,7 +9,7 @@ data_items:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Units Master.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/{{date.date}}/{{date.date_time}}/units_master
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/units_master/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-staging
@@ -95,7 +95,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/building_rent_schedule
       suffix: csv
-  rep_mgbuilding_overrides_naive_forecast_snapshotmt_pnl:
+  building_overrides_naive_forecast_snapshot:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Building Overrides Naive Fcst Snap.csv"
@@ -105,7 +105,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/building_overrides_naive_forecast_snapshot
       suffix: csv
-   map_channel_max_snapshot:
+  map_channel_max_snapshot:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: MAP Channel Mix - Snapshots.csv"

@@ -19,14 +19,12 @@
        "column_name": "channel",
        "type": "string",
        "index": 4
-      }
-    },
+      },
       "Period" : {
        "column_name": "period",
        "type": "string",
        "index": 5
-      }
-    },
+      },
       "Value" : {
        "column_name": "value",
        "type": "string",

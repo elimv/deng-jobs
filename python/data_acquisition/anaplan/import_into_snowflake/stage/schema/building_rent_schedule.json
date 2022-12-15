@@ -19,8 +19,7 @@
        "column_name": "period",
        "type": "string",
        "index": 4
-      }
-    },
+      },
       "Value" : {
        "column_name": "value",
        "type": "string",
@@ -28,4 +27,3 @@
       }
     }
 }
-Line Item,Building,Snapshot Version,Period,Value
