@@ -1,4 +1,11 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    database: prod_repl_dev
+    investment_analysis_database: dwh_dev
+    s3_bucket: underwriting-data-development
+
 staging:
     priority_level: no_alerts
     config_env: dev
