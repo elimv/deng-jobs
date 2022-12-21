@@ -33,7 +33,5 @@ dag:
     - ANAPLAN_SCHEMA_NAME: {{ env.anaplan_schema_name }}
     - CONFIG_ENV: {{ env.config_env }}
     - PROD_REPL_DB : {{ env.prod_repl_db }}
-    - DWH_DB: {{ env.dwh }}
-    - S3_BUCKET: {{ env.s3_bucket }}
     - ROLE_NAME: {{ env.role_name }}
     - SNOWFLAKE_ROLE: {{ env.role_name }}
