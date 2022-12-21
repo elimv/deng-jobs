@@ -12,7 +12,7 @@ data_items:
       archive: costar/archive/forecast/{{date.date}}/{{date.date_time}}/Accounting Schedule.xlsx
       suffix: xlsx
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/forecast
       suffix: xlsx
   building:
@@ -22,7 +22,7 @@ data_items:
       archive: costar/archive/building/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_BUILDING.CSV
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/building
       suffix: csv
   lease:
@@ -32,7 +32,7 @@ data_items:
       archive: costar/archive/lease/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_LEASE.CSV
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/lease
       suffix: csv
   expense:
@@ -42,7 +42,7 @@ data_items:
       archive: costar/archive/expense/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_EXPENSES.CSV
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/expense
       suffix: csv
   option_charges:
@@ -52,7 +52,7 @@ data_items:
       archive: costar/archive/option_charges/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_CHARGES.CSV
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/option_charges
       suffix: csv
   option_detail:
@@ -62,6 +62,6 @@ data_items:
       archive: costar/archive/option_detail/{{date.date}}/{{date.date_time}}/COSTAR_SONDER_OPTION_DETAIL.CSV
       suffix: csv
     target:
-      bucket: sonder-datalake-prod
+      bucket: sonder-datalake-production
       prefix: costar/working/option_detail
       suffix: csv

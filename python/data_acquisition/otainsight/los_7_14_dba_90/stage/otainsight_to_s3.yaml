@@ -16,31 +16,20 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/hotels
       suffix: json
-  rates:
+  bookingdotcom_rates:
     source:
       url: https://api.otainsight.com/v3/rates
       dependency:
         hotels: subscription_id
       params:
-        ota: ["bookingdotcom", "expedia"]
-        los: [1,2,3]
+        ota: ["bookingdotcom"]
+        los: [7,14]
         compsetIds: [1,2]
-        shopLength: [365]
+        shopLength: [90]
         subscriptionId: ["{{ field.hotels_subscription_id }}"]
     target:
       bucket: sonder-datalake-staging
-      prefix: otainsight/working/rates
-      suffix: json
-  marketinsight:
-    source:
-      url: https://api.otainsight.com/v3/marketinsight/
-      dependency:
-        hotels: subscription_id
-      params:
-        subscriptionId: [ "{{ field.hotels_subscription_id }}" ]
-    target:
-      bucket: sonder-datalake-staging
-      prefix: otainsight/working/market_insights
+      prefix: otainsight/working/bookingdotcom_rates
       suffix: json
 
 

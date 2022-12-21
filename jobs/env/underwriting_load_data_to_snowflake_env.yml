@@ -1,14 +1,21 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    database: prod_repl_dev
+    investment_analysis_database: dwh_dev
+    s3_bucket: underwriting-data-development
+
 staging:
-    priority_level: no_alerts    
-    config_env: de    
+    priority_level: no_alerts
+    config_env: dev
     database: prod_repl_stage
     investment_analysis_database: dwh_stage
     s3_bucket: underwriting-data-staging
 
 production:
-    priority_level: work_hours    
-    config_env: prod    
+    priority_level: work_hours
+    config_env: prod
     database: prod_repl
     investment_analysis_database: dwh
-    s3_bucket: underwriting-data
+    s3_bucket: underwriting-data-production

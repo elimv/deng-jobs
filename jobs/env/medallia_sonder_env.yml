@@ -14,7 +14,7 @@ staging:
 production:
     priority_level: work_hours
     snowflake_secret_name: prod/snowflake/medallia
-    s3_backup_bucket_name: sonder-datalake-prod
+    s3_backup_bucket_name: sonder-datalake-production
     sftp_guest_secret_name: prod/sftp/medallia_guest
     sftp_airbnb_secret_name: prod/sftp/medallia_airbnb
     sftp_sonder_secret_name: prod/sftp/medallia_sonder

@@ -42,9 +42,9 @@ class CouldNotAccessSheetError(GoogleSheetsError):
 @dataclasses.dataclass
 class Cell:
     value: Optional[Union[str, bool, int, float, datetime.datetime]]
-    formatted_value: Optional[str]
-    link: Optional[str]
-    error: Optional[Dict[str, str]]
+    formatted_value: Optional[str] = None
+    link: Optional[str] = None
+    error: Optional[Dict[str, str]] = None
 
     @property
     def is_hyperlink(self) -> bool:

@@ -32,7 +32,7 @@ WITH get_month_dates AS (
     , CASE WHEN deals.PROPERTY_TYPE = 'hotel' THEN 'hotel' ELSE 'MF' END AS MF_Hotel
     , deals.NUM_units_deal AS num_of_units_in_deal
     , deals.LEASE_COMMENCEMENT_DATE AS PRECUF_LEASE_COMMENCEMENT_DATE
-    , TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_TIME)) AS WON_DATE
+    , TO_DATE(convert_timezone('America/Los_Angeles',deals.WON_DATE)) AS WON_DATE
     , dates.snapshot_date AS as_at_date
     , deals.deal_type
   FROM {{ source('core_data_models', 'dim_deal') }} AS deals

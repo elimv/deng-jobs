@@ -16,7 +16,7 @@ secrets manager (secret name: prod/ally/env) in the prod-data account.
 ## Target
 
 The data flows through the ingestion framework and a copy of the data is saved in the prefix
-"working" of sonder-datalake-prod bucket in S3. After it's ingested into the snowflake db, the
+"working" of sonder-datalake-production bucket in S3. After it's ingested into the snowflake db, the
 data is moved to the prefix "archive"
 
 The google sheet data is stored in the DWH.GSHEET.ONBOARDING_SSOT_TIME table. ProCore data

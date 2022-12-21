@@ -259,8 +259,8 @@ class PaymentProcessingRecordType(RecordTypeMixin, Base):
 
 class RejectRecordType(RecordTypeMixin, Base):
     RECORD_PREFIX = "RJ"
-    HAS_RECORD_END = False
-    HAS_RECORD_FINAL_DELIMITER = True
+    HAS_RECORD_END = True
+    HAS_RECORD_FINAL_DELIMITER = False
 
     __tablename__ = "RJ_REJECTS"
     __table_args__ = {"schema": "ONYX"}
@@ -271,4 +271,42 @@ class RejectRecordType(RecordTypeMixin, Base):
     property_id = Column(String(10))
     record_type_flag = Column(String(2))
     error_code = Column(String(16))
+    snapshot_date = Column(Date, primary_key=True)
+
+
+class DetailedPaymentRecordType(RecordTypeMixin, Base):
+    RECORD_PREFIX = "DP"
+    HAS_RECORD_END = False
+    HAS_RECORD_FINAL_DELIMITER = True
+
+    __tablename__ = "DETAILED_PAYMENT_RECORDS"
+    __table_args__ = {"schema": "ONYX"}
+
+    record_type = Column(String)
+    payment_record_number = Column(String, primary_key=True)
+    brand_code = Column(String)
+    property_id = Column(String)
+    period_ending_date = Column(String, primary_key=True)
+    confirmation_number = Column(String)
+    record_status_code = Column(String)
+    arrival_date = Column(String)
+    departure_date = Column(String)
+    net_due = Column(String)
+    paid_commission_amount = Column(String)
+    transaction_currency_code = Column(String)
+    payment_currency_code = Column(String)
+    method_of_payment = Column(String)
+    date_of_payment = Column(String)
+    total_payment_amount = Column(String)
+    usd_total_payment_amount = Column(String)
+    payment_id = Column(String)
+    bank_routing_number = Column(String)
+    onyx_statement_number = Column(String)
+    booking_source = Column(String)
+    pr_type = Column(String)
+    total_revenue_usd = Column(String)
+    total_revenue_local_currency = Column(String)
+    total_tax_usd = Column(String)
+    total_tax_local = Column(String)
+    surrogate_number = Column(String)
     snapshot_date = Column(Date, primary_key=True)

@@ -9,7 +9,8 @@ Source data files are Excel (.xlsx) files provided by STR. These files
 need to be loaded manually to S3.
 
 The Excel data files should be uploaded to:
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* AWS Account: sonder-prod-data (078794231609)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/hotel_forecasting/smith_travel_research/census/raw_data/new
 
 ## Target
@@ -23,15 +24,15 @@ Data are loaded into the Snowflake tables. Each "census_group" is loaded into a 
 
 ## Artifacts
 Intermediate data files are written to and read from S3
-* AWS Account: sonder-master (382627676829)
+* AWS Account: sonder-prod-data (078794231609)
 * Role: okta-aws-engineer-read-write
 
 Raw data files that have already been extracted are moved to a "done" folder:
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/hotel_forecasting/smith_travel_research/census/raw_data/done
 
 Extracted data files:
-* Bucket: underwriting-data (production), underwriting-data-staging (staging)
+* Bucket: underwriting-data-production (production), underwriting-data-staging (staging)
 * Key: investment_analyst_database/hotel_forecasting/smith_travel_research/census/csv_extract/<census-group>
 
 ## Idempotency

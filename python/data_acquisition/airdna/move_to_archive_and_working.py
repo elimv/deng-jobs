@@ -79,7 +79,7 @@ class AirdnaDispatcher:
             archive_path = source_key.replace(self.source_prefix, "archive_dc")
             destination_key_archive = f"s3://{self.source_bucket_name}/{archive_path}"
             destination_key_new_working = (
-                f"s3://sonder-datalake-prod/"
+                f"s3://sonder-datalake-production/"
                 f"{self.destination_key_type}/working/{destination_key_prefix}/"
                 f"{actual_file_name}"
             )
