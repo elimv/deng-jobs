@@ -1,0 +1,19 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "L4 Cost Center": {
+        "column_name": "l4_cost_center",
+        "type": "string",
+        "index": 2
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 3
+      }
+    }
+}
