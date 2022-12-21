@@ -36,3 +36,4 @@ dag:
     - DWH_DB: {{ env.dwh }}
     - S3_BUCKET: {{ env.s3_bucket }}
     - ROLE_NAME: {{ env.role_name }}
+    - SNOWFLAKE_ROLE: {{ env.role_name }}
