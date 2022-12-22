@@ -12,7 +12,7 @@ dag:
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: anaplan_data_ingestion
-      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/anaplan/import_into_snowflake/{{env.config_env}}"'
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.data_ingestion_environment}} python/data_acquisition/anaplan/import_into_snowflake/{{env.data_ingestion_environment}}"'
     - task_name: create_seed_tables
       command: >
           /bin/bash -c "cd sql && dbt seed --select anaplan --target {{ env.target }}
@@ -25,7 +25,7 @@ dag:
           --vars '{ schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} }'
           --profiles-dir .dbt"
   execution_order:
-    - anaplan_data_ingestion >> load_anaplan_tables
+    - anaplan_data_ingestion
     - create_seed_tables >> load_anaplan_tables
   env:
     - SNOWFLAKE_USER
