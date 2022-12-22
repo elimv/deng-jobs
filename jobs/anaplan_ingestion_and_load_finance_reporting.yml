@@ -25,7 +25,7 @@ dag:
           --vars '{ schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} }'
           --profiles-dir .dbt"
   execution_order:
-    - anaplan_data_ingestion >> load_anaplan_tables
+    - anaplan_data_ingestion
     - create_seed_tables >> load_anaplan_tables
   env:
     - SNOWFLAKE_USER
