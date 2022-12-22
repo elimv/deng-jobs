@@ -1,22 +1,20 @@
 ---
 staging:
     priority_level: no_alerts
-    config_env: dev
+    config_env: stage
+    data_ingestion_environment: stage
     target: prod_repl_stage
-    anaplan_schema_name: anaplan    
+    anaplan_schema_name: anaplan
     prod_repl_db: prod_repl_stage
-    dwh: dwh_stage
-    s3_bucket: sonder-data-engg-dev
     expectation_priority: LOW
     role_name: SYSADMIN
 
 production:
-    priority_level: critical
+    priority_level: work_hours
     config_env: prod
+    data_ingestion_environment: production
     target: prod_repl
-    anaplan_schema_name: anaplan        
+    anaplan_schema_name: anaplan
     prod_repl_db: prod_repl
-    dwh: dwh
-    s3_bucket: sonder-datalake-production
     expectation_priority: HIGH
     role_name: SYSADMIN

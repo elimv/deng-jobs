@@ -1,0 +1,183 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  units_master:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/units_master
+      archive: anaplan/archive/units_master
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/units_master.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_units_master
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  is_version_information:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/is_version_information
+      archive: anaplan/archive/is_version_information
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/is_version_information.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_combined_versions_information
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  pipedrive_deals:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/pipedrive_deals
+      archive: anaplan/archive/pipedrive_deals
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/pipedrive_deals.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_pipedrive_deals
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  uf_version_information:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/uf_version_information
+      archive: anaplan/archive/uf_version_information
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/uf_version_information.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  cost_center_hierearchy:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/cost_center_hierearchy
+      archive: anaplan/archive/cost_center_hierearchy
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/cost_center_hierearchy.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_cost_center_hierarchy
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  unit_pnl:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/unit_pnl
+      archive: anaplan/archive/unit_pnl
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/unit_pnl.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  rep_mgmt_pnl:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/rep_mgmt_pnl
+      archive: anaplan/archive/rep_mgmt_pnl
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/rep_mgmt_pnl.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_rep_mgmt_p_l
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  unit_forecast_export:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/unit_forecast_export
+      archive: anaplan/archive/unit_forecast_export
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/unit_forecast_export.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_unit_forecasts_export
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  building_rent_schedule:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/building_rent_schedule
+      archive: anaplan/archive/building_rent_schedule
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/building_rent_schedule.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  building_overrides_naive_forecast_snapshot:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/building_overrides_naive_forecast_snapshot
+      archive: anaplan/archive/building_overrides_naive_forecast_snapshot
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/building_overrides_naive_forecast_snapshot.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  map_channel_max_snapshot:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/map_channel_max_snapshot
+      archive: anaplan/archive/map_channel_max_snapshot
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/map_channel_max_snapshot.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
