@@ -5,7 +5,7 @@
 }}
 
 SELECT 
-	  SNAPSHOT_VERSION as version
+	  snapshot_version as version
 	, city
 	, channel
 	, to_date(PERIOD, 'YYYY-MM') AS month 
