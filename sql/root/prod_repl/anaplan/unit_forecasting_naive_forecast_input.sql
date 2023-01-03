@@ -4,13 +4,6 @@
     )
 }}
 
--- 'Naive Forecast Month'
--- ,'OR% Naive Forecast'
--- ,'OR% Overrides'
--- ,'RevPAR Naive Forecast'
--- ,'RevPAR Overrides'
--- ,'LOS Naive Forecast'
--- ,'LOS Overrides'
 
 WITH source_table AS (
   SELECT   src.line_item
