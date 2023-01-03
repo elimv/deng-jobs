@@ -60,7 +60,7 @@ WITH source_table AS (
       m.snapshot_version as forecast_versions
     , m.building
     , TO_DATE(m.period, 'YYYY-MM') AS month
-    , m.naive_forecast_month as naive_forecast_month
+    , m.naive_forecast_month::boolean as is_naive_forecast_month
     , m.or_naive_forecast::float as or_naive_forecast
     , m.or_overrides::float as or_overrides
     , m.revpar_naive_forecast::float as revpar_naive_forecast
@@ -68,6 +68,6 @@ WITH source_table AS (
     , m.los_naive_forecast::float as los_naive_forecast
     , m.los_overrides::float as los_overrides
   FROM pivot_metrics AS m
-  WHERE naive_forecast_month = 'true'
+  WHERE is_naive_forecast_month
     AND COALESCE(or_naive_forecast, or_overrides, revpar_naive_forecast, revpar_overrides, los_naive_forecast,los_overrides) IS NOT NULL
   ORDER BY m.snapshot_version, m.building, m.period
