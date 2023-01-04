@@ -1,0 +1,28 @@
+{
+  "mapping": {
+    "summaries->stay_date": {
+      "column_name": "stay_date",
+      "type": "date"
+    },
+    "summaries->price_level": {
+      "column_name": "price_level",
+      "type": "number"
+    },
+    "summaries->demand_index": {
+      "column_name": "demand_index",
+      "type": "number"
+    },
+    "summaries->demand_raw": {
+      "column_name": "demand_raw",
+      "type": "number"
+    },
+    "summaries->message": {
+      "column_name": "message",
+      "type": "string"
+    },
+    "param_subscriptionId": {
+      "column_name": "subscription_id",
+      "type": "number"
+    }
+  }
+}

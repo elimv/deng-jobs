@@ -448,7 +448,7 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.5.3"
+version = "0.5.4"
 description = ""
 category = "main"
 optional = false
@@ -1882,7 +1882,7 @@ secure-local-storage = ["keyring (!=16.1.0,<24.0.0)"]
 
 [[package]]
 name = "snowflake-sqlalchemy"
-version = "1.4.4"
+version = "1.4.5"
 description = "Snowflake SQLAlchemy Dialect"
 category = "main"
 optional = false
@@ -2208,7 +2208,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-flake8", "pytest-
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.7.1,<4.0"
-content-hash = "a78652e859500a92550f011cc1159598eb5dd769b6afb0374518f514a4a4d3df"
+content-hash = "650cb7f24c1b4d11017f7be06c4aa76f85ad3616b979183ddacca5e8f050c537"
 
 [metadata.files]
 agate = []
@@ -2250,8 +2250,8 @@ dbt-extractor = []
 dbt-snowflake = []
 decorator = []
 deng-base = [
-    {file = "deng-base-0.5.3.tar.gz", hash = "sha256:db8f6862f6e7a48d191931949f53b60cd0ded45c1d8b148b885642c84db69338"},
-    {file = "deng_base-0.5.3-py3-none-any.whl", hash = "sha256:af56d2737d371bd32c51a8d66709336ba34b64ab3250abf59fccf30d8f4be3bc"},
+    {file = "deng-base-0.5.4.tar.gz", hash = "sha256:e140f648245923b23ac3ec065c6ff8449a78f9935f11d7d1aecc0d13abf39673"},
+    {file = "deng_base-0.5.4-py3-none-any.whl", hash = "sha256:a7f9ce50664549d94f96b2c984ee930f03ef0717770e38b380e9a46991ef243e"},
 ]
 diff-cover = []
 distlib = []

@@ -1,0 +1,29 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "Line_Item",
+        "type": "string",
+        "index" : 1
+      },
+      "SS Combined Versions_Active Combined Versions": {
+        "column_name": "ss_combined_versions_active_combined_versions",
+        "type": "string",
+        "index": 2
+      },
+      "L4 Cost Center": {
+        "column_name": "l4_cost_center",
+        "type": "string",
+        "index": 3
+      },
+      "Period": {
+        "column_name": "period",
+        "type": "string",
+        "index": 3
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 4
+      }
+    }
+}
