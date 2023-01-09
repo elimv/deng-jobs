@@ -94,4 +94,3 @@ data_items:
       bucket: sonder-persona-sonder-staging
       prefix: sonder-persona/working/booking-data
       suffix: csv
-      latest_file_prefix: sonder-persona/latest/booking-data
