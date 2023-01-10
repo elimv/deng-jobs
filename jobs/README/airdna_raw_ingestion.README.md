@@ -11,7 +11,10 @@ runs every 6 hours to move the new files (if they exist) from those buckets to s
 bucket's airdna/working prefix and start ingesting these files. 
 
 ## Source
-TLDR: All Airdna data are placed in sonder-datalake-production bucket, prefixed with one of the following, 
+TLDR: When AirDNA delivers the data files, they place them under the Raw_data_stream_dc prefix in the
+airdna-data-feed bucket (in Master account). Before file ingestion begins, the job runs the 
+move_to_working command to move the files to either sonder-datalake_production or sonder-datalake-staging 
+bucket, depending on the environment where this job runs. All Airdna data are prefixed with one of the following, 
 depending on the nature of the data: airdna/working/daily_properties_new, airdna/working/daily_calendars_new, 
 airdna/working/monthly_performance,  airdna/working/monthly_historic_bookings, 
 and airdna/working/monthly_extended_properties. 

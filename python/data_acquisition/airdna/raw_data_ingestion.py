@@ -7,6 +7,7 @@ from dengbase.aws.emr.cluster_config import ClusterConfig
 from dengbase.aws.emr.emr import Emr
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
+from dengbase.aws.s3_hook import S3Hook
 from dengbase.util import Util
 from pathlib import Path
 
@@ -24,6 +25,22 @@ def run_job(
 ):
     utc_time = datetime.utcnow().strftime("%Y-%m-%d_%H_%M_%S")
     cluster_name = f"airdna_{data_name}_{utc_time}"
+
+    # Check if files exist in the S3 bucket:
+    s3 = S3Hook()
+    prefix = f"airdna/working/{data_name}/"
+    keys = s3.list_keys(s3_bucket, prefix)
+
+    LOG.info(f"Keys under {prefix} in {s3_bucket}: {keys}")
+    # If the only key under the prefix is itself, return
+    if keys and len(keys) == 1:
+        if keys[0] == prefix:
+            LOG.info(f"Only key in {prefix} is {keys[0]}. Exiting. ")
+            return
+    # If there are no keys in the prefix, return
+    elif not keys:
+        LOG.info(f"No keys under {prefix} in {s3_bucket}. Exiting.")
+        return
 
     archive = f"s3://deng-jobs/venv/{branch}/deng_jobs.tar.gz#environment"
 
