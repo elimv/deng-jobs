@@ -17,14 +17,14 @@ WITH listing_ad_name AS (
     LEFT JOIN otautomate_public.representations r ON r.collection_id = collections.id 
     LEFT JOIN otautomate_public.listables ON listables.id = r.listable_id 
     LEFT JOIN title_listing tl ON tl.listing_id = listings.id 
-  WHERE 
-    listings.active = 'TRUE' 
-    AND collections.active = 'TRUE' 
-    AND listables.active = 'TRUE'
-    AND listings._FIVETRAN_DELETED is null 
-    AND cl._FIVETRAN_DELETED is null 
-    AND collections._FIVETRAN_DELETED is null 
-    AND listables._FIVETRAN_DELETED is null 
+  WHERE
+    listings.active = TRUE
+    AND collections.active = TRUE
+    AND listables.active = TRUE
+    AND COALESCE(listings._fivetran_deleted,FALSE) = FALSE
+    AND COALESCE(cl._fivetran_deleted,FALSE) = FALSE
+    AND COALESCE(collections._fivetran_deleted,FALSE) = FALSE
+    AND COALESCE(listables._fivetran_deleted,FALSE) = FALSE
   GROUP BY 1
 )
 
