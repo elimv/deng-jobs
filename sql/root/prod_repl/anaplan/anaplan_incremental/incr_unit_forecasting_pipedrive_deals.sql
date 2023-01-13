@@ -13,6 +13,7 @@ SELECT
     line_item,
     combined_versions,
     pipedrive_deal_id,
+    pipedrive_deal_id_code,
     value,
     current_timestamp AS load_date
 FROM
