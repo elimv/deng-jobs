@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: medallia_regional_mapping_data_ingestion
+    scheduler_interval: '0 0 * * 1'   # run once a week Monday morning
+    description: "Medallia Regional Mapping Data Ingestion Job"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: medallia_regional_mapping_data_ingestion
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/medallia_regional_mapping"'
+  execution_order:
+    - medallia_regional_mapping_data_ingestion
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}

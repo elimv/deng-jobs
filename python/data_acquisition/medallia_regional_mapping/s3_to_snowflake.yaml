@@ -1,0 +1,21 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  medallia_regional_mapping:
+    source:
+      bucket: sonder-datalake-production
+      prefix: gsheet/working/medallia_regional_mapping
+      archive: gsheet/archive/medallia_regional_mapping
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      table_name: city_region_gm_mapping
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
