@@ -1,0 +1,17 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  medallia_regional_mapping:
+    source:
+      spreadsheet_document: 1V2UIuZj9UcpzoCuZZSTk89ZhfVfJYaPUirXoGVz6EdI
+      worksheet_tab: 'Medallia region and GM mapping'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/medallia_regional_mapping
+      archive: gsheet/archive/medallia_regional_mapping
+      suffix: csv
