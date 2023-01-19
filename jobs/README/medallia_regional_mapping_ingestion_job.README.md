@@ -2,7 +2,7 @@
 
 ## Description
 This job helps maintain a dataset that maps all markets to territories and their General Managers and Regional General Managers.
-This jobs ingests the data from the gsheet into S3 and then from s# to Snowflake.
+This jobs ingests the data from the gsheet into S3 and then from s3 to Snowflake.
 
 ## Source
 Gsheet
@@ -16,7 +16,8 @@ The data flows through the ingestion framework and a copy of the data is saved i
 "working" of sonder-datalake-production bucket in S3. After it's ingested into the snowflake db, the
 data is moved to the prefix "archive"
 
-The google sheet data is stored in the `DWH.GHSEET.CITY_REGION_GM_MAPPING`. This table is used in sonder.sql script in medallia_sonder job to generate the sonder file that is sent to Medallia daily.
+The google sheet data is stored in the `DWH.GHSEET.CITY_REGION_GM_MAPPING`. 
+This table is used in sonder.sql script in medallia_sonder job to generate the sonder file that is sent to Medallia daily.
 
 
 ## Idempotency
