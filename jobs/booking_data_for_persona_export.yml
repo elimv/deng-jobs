@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: booking_data_for_persona_export
-    scheduler_interval: '0 0 * * *' # Run once a day at midnight
+    scheduler_interval: '0 14 * * *' # At 14:00:00 UTC every day = 9:00:00 EST every day
     description: "Export a query of booking data for Persona to S3 bucket"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
