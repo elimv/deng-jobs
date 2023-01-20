@@ -677,88 +677,34 @@ configurations:
       database_column_name: ia_base_case_cash_on_cash
       null_values: ["NM", "-"]
     - name: IA Base - MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
-    - name: IA Base - MCCFA Security Burdened Before G&A
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount
-    - name: IA Base - MCCFA
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Base - MCCFA Security Burdened Before G&A
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Base - Deal Month MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: IA Base - MCCFA Security Burdened Before G&A Deal Month
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: IA Base - Deal Month MCCFA
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Base - MCCFA Security Burdened Before G&A Deal Month
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Base - MCCFA/Unit
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_per_unit
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      null_values: ["-"]
-    - name: IA Base - MCCFA Security Burdened Before G&A Per Unit
-      type: float
-      database_column_name: ia_base_case_minimum_cumulative_cash_flow_amount_per_unit
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      null_values: ["-"]
-    - name: IA Base - MCCFA/Unit
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: IA Base - MCCFA Security Burdened Before G&A Per Unit
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: IA Base - Payback(Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_payback_months
-    - name: IA Base - Payback Before G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_payback_months
-    - name: IA Base - Payback(Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_payback_before_g_and_a_months
     - name: IA Base - Payback Before G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_payback_before_g_and_a_months
     - name: IA Base - EBITDA %
       type: float
@@ -767,24 +713,11 @@ configurations:
       type: float
       database_column_name: ia_base_case_ebitda_margin_per_unit
     - name: IA Base - All in Payback (LAC + Security + G&A) (Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_all_in_payback_months
-    - name: IA Base - Payback After G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_base_case_all_in_payback_months
-    - name: IA Base - All in Payback (LAC + Security + G&A) (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_payback_after_g_and_a_months
     - name: IA Base - Payback After G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_base_case_payback_after_g_and_a_months
     - name: IA Upside - Mature GM
       type: float
@@ -822,87 +755,34 @@ configurations:
       database_column_name: ia_upside_case_cash_on_cash
       null_values: ["NM", "-"]
     - name: IA Upside - MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
-    - name: IA Upside - MCCFA Security Burdened Before G&A
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount
-    - name: IA Upside - MCCFA
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Upside - MCCFA Security Burdened Before G&A
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: IA Upside - Deal Month MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: IA Upside - MCCFA Security Burdened Before G&A Deal Month
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: IA Upside - Deal Month MCCFA
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Upside - MCCFA Security Burdened Before G&A Deal Month
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: IA Upside - MCCFA/Unit
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_per_unit
-      null_values: ["-"]
-    - name: IA Upside - MCCFA Security Burdened Before G&A Per Unit
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_minimum_cumulative_cash_flow_amount_per_unit
-    - name: IA Upside - MCCFA/Unit
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: IA Upside - MCCFA Security Burdened Before G&A Per Unit
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: IA Upside - Payback(Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_payback_months
-    - name: IA Upside - Payback Before G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_payback_months
-    - name: IA Upside - Payback(Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_payback_before_g_and_a_months
     - name: IA Upside - Payback Before G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_payback_before_g_and_a_months
     - name: IA Upside - EBITDA %
       type: float
@@ -911,24 +791,11 @@ configurations:
       type: float
       database_column_name: ia_upside_case_ebitda_margin_per_unit
     - name: IA Upside - All in Payback (LAC + Security + G&A) (Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_all_in_payback_months
-    - name: IA Upside - Payback After G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: ia_upside_case_all_in_payback_months
-    - name: IA Upside - All in Payback (LAC + Security + G&A) (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_payback_after_g_and_a_months
     - name: IA Upside - Payback After G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: ia_upside_case_payback_after_g_and_a_months
     - name: BD - Mature GM
       type: float
@@ -966,88 +833,34 @@ configurations:
       database_column_name: bd_case_cash_on_cash
       null_values: ["NM", "-"]
     - name: BD - MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount
-    - name: BD - MCCFA Security Burdened Before G&A
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount
-    - name: BD - MCCFA
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: BD - MCCFA Security Burdened Before G&A
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount
     - name: BD - Deal Month MCCFA
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: BD - MCCFA Security Burdened Before G&A Deal Month
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_deal_month
-    - name: BD - Deal Month MCCFA
-      type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: BD - MCCFA Security Burdened Before G&A Deal Month
       type: integer
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
     - name: BD - MCCFA/Unit
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_per_unit
-      null_values: ["-"]
-    - name: BD - MCCFA Security Burdened Before G&A Per Unit
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_minimum_cumulative_cash_flow_amount_per_unit
-      null_values: ["-"]
-    - name: BD - MCCFA/Unit
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: BD - MCCFA Security Burdened Before G&A Per Unit
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
       null_values: ["-"]
     - name: BD - Payback(Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_payback_months
-    - name: BD - Payback Before G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_payback_months
-    - name: BD - Payback(Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_payback_before_g_and_a_months
     - name: BD - Payback Before G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_payback_before_g_and_a_months
     - name: BD - EBITDA %
       type: float
@@ -1056,24 +869,11 @@ configurations:
       type: float
       database_column_name: bd_case_ebitda_margin_per_unit
     - name: BD - All in Payback (LAC + Security + G&A) (Mos)
+      # Patrick Lazarus (Jan 18, 2023): Maintain support for old field name
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_all_in_payback_months
-    - name: BD - Payback After G&A (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # As we migrate queries, maintain support for old database column name
-      database_column_name: bd_case_all_in_payback_months
-    - name: BD - All in Payback (LAC + Security + G&A) (Mos)
-      type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_payback_after_g_and_a_months
     - name: BD - Payback After G&A (Mos)
       type: float
-      # Patrick Lazarus (Dec 15, 2022):
-      # In order to migrate queries, introduce support for new database column name
       database_column_name: bd_case_payback_after_g_and_a_months
     - name: Total Unit Level LAC [Unadjusted]
       type: float
