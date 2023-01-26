@@ -8,7 +8,7 @@
 
 SELECT
   n.forecast_versions,
-  v.created_date,
+  v.created_date::date as created_date,
   v.type,
   n.building,
   n.month,
