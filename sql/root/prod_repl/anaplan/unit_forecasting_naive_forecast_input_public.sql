@@ -7,7 +7,7 @@
 }}
 
 SELECT
-  n.forecast_versions
+  n.forecast_versions,
   v.created_date,
   v.type,
   n.building,
