@@ -143,11 +143,10 @@ class OverviewMetrics(BaseUnderwritingData):
             or (data_cell.value == "")
             or (data_cell.value in self.configurations.get_null_values_for_field(field))
         ):
-            value = None
+            clean_cell = Cell(value=None, error=data_cell.error, link=data_cell.link)
         else:
             cleaner = get_cleaner_function_for_field_type(field.type)
-            value = cleaner(data_cell, configurations=field.configurations)
-        clean_cell = Cell(value=value, error=data_cell.error, link=data_cell.link)
+            clean_cell = cleaner(data_cell, configurations=field.configurations)
         return clean_cell
 
     @staticmethod
