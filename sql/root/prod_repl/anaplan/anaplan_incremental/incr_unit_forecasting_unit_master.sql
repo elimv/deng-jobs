@@ -13,7 +13,6 @@ SELECT
     line_item,
     combined_versions,
     unit,
-    unit_code,
     value,
     current_timestamp AS load_date
 FROM
