@@ -8,7 +8,6 @@ WITH source_table AS (
   SELECT forecast.line_item
          , forecast.combined_versions
     , forecast.combined_unit
-    , forecast.combined_unit_code
   , forecast.period
   , forecast.value AS metric_value
   FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
@@ -105,7 +104,6 @@ WITH source_table AS (
   ) AS pvt (
     forecast_versions
     , combined_unit
-    , combined_unit_code
     , period
     , bookable_nights
     , occupied_nights
@@ -155,7 +153,6 @@ WITH source_table AS (
   FROM (
       SELECT forecast.line_item
         , forecast.combined_unit
-        , forecast.combined_unit_code
         , forecast.value AS metric_value
       FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Combined Building', 'City', 'Hotel/MF')
@@ -163,7 +160,7 @@ WITH source_table AS (
   PIVOT(
       MAX(metric_value)
       FOR line_item IN ('Combined Building', 'City', 'Hotel/MF')
-  ) AS pvt_building (combined_unit, combined_unit_code, combined_building, city, hotel_mf)
+  ) AS pvt_building (combined_unit, combined_building, city, hotel_mf)
 )
 
 , pivot_status AS (
@@ -172,7 +169,6 @@ WITH source_table AS (
       SELECT forecast.line_item
         , forecast.combined_versions
         , forecast.combined_unit
-        , forecast.combined_unit_code
         , forecast.value AS metric_value
       FROM {{ ref ( 'incr_unit_forecasting_unit_forecast')}} AS forecast
       WHERE forecast.line_item IN ('Unit Status')
@@ -180,7 +176,7 @@ WITH source_table AS (
   PIVOT(
       MAX(metric_value)
       FOR line_item IN ('Unit Status')
-  ) AS pvt_status (forecast_versions, combined_unit, combined_unit_code, unit_status)
+  ) AS pvt_status (forecast_versions, combined_unit, unit_status)
 )
 
 
@@ -204,7 +200,6 @@ WITH source_table AS (
   SELECT DISTINCT
       forecast.line_item
     , forecast.combined_unit
-    , forecast.combined_unit_code
     , REGEXP_SUBSTR(forecast.value, '\\d+') AS deal_id -- Regular expression extracts consecutive digits with length of 1 or greater
   FROM {{ ref ( 'incr_unit_forecasting_unit_forecast') }} AS forecast
   WHERE forecast.line_item IN ('Combined Unit Code')
@@ -225,7 +220,6 @@ SELECT m.forecast_versions
   , ver.Type AS version_type
   , ver.Created_Date AS version_date
   , m.combined_unit
-  , m.combined_unit_code
   , b.combined_building
   , id.deal_id
   , b.city
@@ -273,11 +267,11 @@ SELECT m.forecast_versions
   , m.lease_termination_active_building_level::float AS lease_termination_active_building_level
   , m.lease_termination_in_month_active_building_level::float AS lease_termination_in_month_active_building_level
 FROM pivot_metrics AS m
-LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit and b.combined_unit_code = m.combined_unit_code
+LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
-  AND s.combined_unit = m.combined_unit AND s.combined_unit_code = m.combined_unit_code
+  AND s.combined_unit = m.combined_unit
 LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
   AND m.period = ap.period
-LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit and m.combined_unit_code = id.combined_unit_code
-ORDER BY m.forecast_versions, m.combined_unit, m.combined_unit_code, b.combined_building, b.hotel_mf
+LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit
+ORDER BY m.forecast_versions, m.combined_unit, b.combined_building, b.hotel_mf
