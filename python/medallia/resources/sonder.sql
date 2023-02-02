@@ -48,7 +48,16 @@ group by 1
     m.general_manager AS general_manager, 
     CASE WHEN u.property_type = 'hotel' THEN 'hotel' ELSE 'mf' END AS product_type, 
     date_trunc('quarter', min(u.bookable_at))::date AS launch_quarter, 
-    REVIEWS_URL AS trip_advisor_link 
+    REVIEWS_URL AS trip_advisor_link,
+    m.VOICES_FULL_NAME_1,
+    m.VOICES_EMAIL_1,
+    m.VOICES_TITLE_1,
+    m.VOICES_FULL_NAME_2,
+    m.VOICES_EMAIL_2,
+    m.VOICES_TITLE_2,
+    m.VOICES_FULL_NAME_3,
+    m.VOICES_EMAIL_3,
+    m.VOICES_TITLE_3
   FROM 
     core_data_models.dim_unit u 
     LEFT JOIN dwh.gsheet.city_region_gm_mapping m ON m.city_id = u.city_id 
@@ -69,5 +78,14 @@ group by 1
     territory, 
     general_manager, 
     product_type, 
-    trip_advisor_link
+    trip_advisor_link,
+    m.VOICES_FULL_NAME_1,
+    m.VOICES_EMAIL_1,
+    m.VOICES_TITLE_1,
+    m.VOICES_FULL_NAME_2,
+    m.VOICES_EMAIL_2,
+    m.VOICES_TITLE_2,
+    m.VOICES_FULL_NAME_3,
+    m.VOICES_EMAIL_3,
+    m.VOICES_TITLE_3
   ORDER BY 1 ASC
