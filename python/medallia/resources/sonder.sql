@@ -36,7 +36,7 @@ group by 1
 )
 
   SELECT 
-    DISTINCT u.building_id, 
+    u.building_id, 
     u.building_ref, 
     coalesce(ba.building_ad_name, fa.building_ad_name) as ad_name, 
     concat(u.STREET_ADDRESS, ', ', u.city, ', ', u.country_name, ', ', u.postal_code) AS bldg_address, 
