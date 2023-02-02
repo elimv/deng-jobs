@@ -19,42 +19,21 @@ class OverviewMetricConfigurations(pydantic.BaseModel):
     field_types: List[FieldType]
     fields: List[Field]
 
-    def get_database_column_name_mapping(self) -> Dict[str, str]:
-        return {
-            field.name: field.database_column_name
-            for field in self.fields
-            if field.database_column_name is not None
-        }
-
-    def get_field_type_name_mapping(self) -> Dict[str, str]:
-        return {
-            field.name: field.type
-            for field in self.fields
-            if field.database_column_name is not None
-        }
+    @property
+    def field_names(self) -> List[str]:
+        field_names = [field.name for field in self.fields]
+        return field_names
 
     def is_field_expected(self, field_name: str) -> bool:
-        return field_name in self._get_fields()
+        number_of_matching_fields = len(self.get_fields_by_name(field_name))
+        return bool(number_of_matching_fields)
 
-    def get_field_type(self, field_name: str) -> FieldType:
-        field = self._get_field_by_name(field_name)
-        return self._get_field_type_by_name(field.type)
-
-    def get_field_configurations(self, field_name: str) -> Dict[str, Any]:
-        field = self._get_field_by_name(field_name)
-        return field.configurations
-
-    def _get_field_by_name(self, field_name: str) -> Field:
-        fields = self._get_fields()
-        return fields[field_name]
-
-    def _get_fields(self) -> Dict[str, Field]:
-        fields = {field.name: field for field in self.fields}
+    def get_fields_by_name(self, field_name: str) -> List[Field]:
+        fields = [field for field in self.fields if field.name == field_name]
         return fields
 
-    def get_null_values_for_field(self, field_name: str) -> List[str]:
-        field = self._get_field_by_name(field_name)
-        field_type = self.get_field_type(field_name)
+    def get_null_values_for_field(self, field: Field) -> List[str]:
+        field_type = self._get_field_type_by_name(field.type)
 
         null_values = ["NULL"] + field.null_values + field_type.null_values
         return null_values
