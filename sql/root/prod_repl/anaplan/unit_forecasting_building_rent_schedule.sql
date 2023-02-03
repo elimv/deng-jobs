@@ -151,7 +151,6 @@ WITH source_table AS (
     , revshare_rent
     , variable_rent
   )
-  ORDER BY snapshot_version, building, period
 )
 
 
