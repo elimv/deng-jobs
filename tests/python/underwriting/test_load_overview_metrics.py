@@ -13,6 +13,7 @@ from unittest.mock import MagicMock
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
+from python.underwriting.google_sheets import Cell
 from python.underwriting.underwriting_data_types.overview_metrics import OverviewMetrics
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
@@ -742,3 +743,36 @@ def test_end_to_end_skips_sheets_containing_invalid_dates(
 
     # Verify no S3 files were loaded to snowflake
     mock_load_csv_from_s3.assert_not_called()
+
+
+def test_overview_metrics_cleans_url_in_model_version_text_field_by_extracting_hyperlink_label(
+    mocker,
+):
+    cells = [
+        [
+            Cell(value="Category", formatted_value="Category", link=None, error=None),
+            Cell(value="Field", formatted_value="Field", link=None, error=None),
+            Cell(value="Data", formatted_value="Data", link=None, error=None),
+        ],
+        [
+            Cell(
+                value="Model Maintenance",
+                formatted_value="Model Maintenance",
+                link=None,
+                error=None,
+            ),
+            Cell(value="Model Version", formatted_value="Model Version", link=None, error=None),
+            Cell(value="V 1.66", formatted_value="V 1.66", link="#gid=667945256", error=None),
+        ],
+    ]
+
+    overview_metrics = OverviewMetrics(
+        deal_id=1,
+        spreadsheet_url="url",
+        last_updated_datetime=datetime.datetime(2023, 1, 1, 0, 0, 0),
+    )
+    mocker.patch.object(overview_metrics, "from_google_sheet")
+
+    overview_metrics.load_data_from_cells(cells)
+    df = overview_metrics.to_dataframe()
+    assert df["model_version"][0] == "V 1.66"
