@@ -1,29 +1,44 @@
 version: 2
 
 models:
-  - name: unit_forecasting_unit_forecast_public
-    description: "This table contains the key metrics and revenue forecasts from the FP&A team. Metrics can be queried at the unit level (i.e., you can query the forecasted bookable nights for a single unit for the forecast locked on January 26, 2022). This table has rows of data associated with each forecast version and each month, so when querying data or building reports, please specify only one forecast version for accurate results, as well as the time range in months that you are interested in. Not doing so will result in aggregating metrics from multiple forecast versions or months. "
+  - name: unit_forecasting_naive_forecast_input_public
+    description: "This table will be mainly used by RMs. It is an export of initial and overriden OR, RevPAR, and LOS values for each forecast version."
     columns:
       - name: forecast_versions
         description: "The names of each forecast version that FP&A runs in Anaplan. Only specify a single forecast version when querying data."
 
-      - name: version_date
-        description: "This is the date that the forecast was locked."
+      - name: created_date
+        description: "The date that the forecast version was published."
 
-      - name: combined_unit
-        description: "For Live & Signed Not Live units, this is the internal_ref from the CUF. For New units, this is the deal name."
+      - name: type
+        description: "The type of revenue forecast."
+        tests:
+          - accepted_values:
+              values: ['Revenue Forecast', 'Revenue Hedged Forecast']
 
-      - name: combined_building
-        description: "For Live & Signed Not Live buildings, this is the building_ref from the CUF. For New buildings, this is the deal name."
-
-      - name: city
-        description: "This indicates the City of the unit."
-
-      - name: hotel_mf
-        description: "This indicates whether the unit is a Hotel or MF."
+      - name: building
+        description: "The live or signed not live building_ref."
 
       - name: month
-        description: "The month and year of the forecast (or actuals if actualized). Format: YYYY-MM-01"
+        description: "The forecast month."
 
-      - name: bookable_nights
-        description: "The total number of days available for stays in a given period across all Live Units. This excludes days lost to full building closures greater than 30 days and includes days lost to unit offline periods that are not part of a full building hold for longer than 30 days (e.g., one unit unavailable to guests for five nights due to regular maintenance)"
+      - name: is_naive_forecast_month
+        description: "Always defaults to TRUE."
+
+      - name: or_naive_forecast
+        description: "The initial OR Naive Forecast loaded into Anaplan for RM review."
+
+      - name: or_overrides
+        description: "The final OR overrides used and locked in each published forecast version."
+
+      - name: revpar_naive_forecast
+        description: "The initial room RevPAR Naive Forecast loaded into Anaplan for RM review."
+
+      - name: revpar_overrides
+        description: "The final room RevPAR overrides used and locked in each published forecast version."
+
+      - name: los_naive_forecast
+        description: "The initial LOS Naive Forecast loaded into Anaplan for RM review."
+
+      - name: los_overrides
+        description: "The final LOS overrides used and locked in each published forecast version."
