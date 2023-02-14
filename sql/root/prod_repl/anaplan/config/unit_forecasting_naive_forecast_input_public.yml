@@ -17,13 +17,13 @@ models:
               values: ['Revenue Forecast', 'Revenue Hedged Forecast']
 
       - name: building
-        description: "The live or signed not live building_ref."
+        description: "The 'live' or 'signed not live' building_ref identifier."
 
       - name: month
         description: "The forecast month."
 
       - name: is_naive_forecast_month
-        description: "Always defaults to TRUE."
+        description: "Indicates that the month includes override values for this specific forecast."
 
       - name: or_naive_forecast
         description: "The initial OR Naive Forecast loaded into Anaplan for RM review."
