@@ -18,12 +18,12 @@
       "Period": {
         "column_name": "period",
         "type": "string",
-        "index": 3
+        "index": 4
       },
       "Value" : {
-       "column_name": "value",
-       "type": "string",
-       "index": 4
+        "column_name": "value",
+        "type": "string",
+        "index": 5
       }
     }
 }
