@@ -8,6 +8,7 @@ WITH source_table AS (
   SELECT um.line_item
          , um.combined_versions
     , um.unit
+    , um.unit_code
   , um.value AS metric_value
   FROM {{ ref ( 'incr_unit_forecasting_unit_master')}} AS um
   WHERE
@@ -84,6 +85,7 @@ WITH source_table AS (
   ) AS pvt (
     forecast_versions
     , internal_ref
+    , unit_code
     , unit_id
     , lead_id
     , building_ref
@@ -119,6 +121,7 @@ WITH source_table AS (
 
 SELECT forecast_versions
     , internal_ref
+    , unit_code
     , unit_id
     , lead_id
     , building_ref
