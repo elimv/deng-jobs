@@ -55,15 +55,25 @@ data_items:
       bucket: sonder-datalake-production
       prefix: anaplan/working/cost_center_hierearchy
       suffix: csv
-  unit_pnl:
+  unit_pnl_actuals:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Unit P&L.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/unit_pnl/{{date.date}}/{{date.date_time}}
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Unit P&L ACTUALS.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/unit_pnl_actuals/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-production
-      prefix: anaplan/working/unit_pnl
+      prefix: anaplan/working/unit_pnl_actuals
+      suffix: csv
+  unit_pnl_planning:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Unit P&L Planning.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/unit_pnl_planning/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/unit_pnl_planning
       suffix: csv
   rep_mgmt_pnl:
     source:
@@ -114,4 +124,14 @@ data_items:
     target:
       bucket: sonder-datalake-production
       prefix: anaplan/working/map_channel_max_snapshot
+      suffix: csv
+  uf_sys_city:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: SYS City.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/uf_sys_city/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/uf_sys_city
       suffix: csv

@@ -88,24 +88,8 @@ data_items:
   unit_pnl_actuals:
     source:
       bucket: sonder-datalake-staging
-      prefix: anaplan/working/unit_pnl
-      archive: anaplan/archive/unit_pnl
-      suffix: csv
-    target:
-      schema: prod_repl.anaplan_ingestion
-      format: csv
-      is_truncate_required: TRUE
-      schema_file: schema/unit_pnl_actuals.json
-      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_planning
-      format_options:
-        EMPTY_FIELD_AS_NULL: TRUE
-        SKIP_HEADER : 1
-        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
-  unit_pnl_planning:
-    source:
-      bucket: sonder-datalake-staging
-      prefix: anaplan/working/unit_pnl
-      archive: anaplan/archive/unit_pnl
+      prefix: anaplan/working/unit_pnl_actuals
+      archive: anaplan/archive/unit_pnl_actuals
       suffix: csv
     target:
       schema: prod_repl.anaplan_ingestion
@@ -113,6 +97,22 @@ data_items:
       is_truncate_required: TRUE
       schema_file: schema/unit_pnl_actuals.json
       table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_actuals
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  unit_pnl_planning:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/unit_pnl_planning
+      archive: anaplan/archive/unit_pnl_planning
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/unit_pnl_planning.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_planning
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
@@ -193,6 +193,22 @@ data_items:
       is_truncate_required: TRUE
       schema_file: schema/map_channel_max_snapshot.json
       table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  uf_sys_city:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/uf_sys_city
+      archive: anaplan/archive/uf_sys_city
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/uf_sys_city.json
+      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_sys_city
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1

@@ -59,21 +59,21 @@ data_items:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit P&L ACTUALS.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl/{{date.date}}/{{date.date_time}}
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl_actuals/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-staging
-      prefix: anaplan/working/unit_pnl
+      prefix: anaplan/working/unit_pnl_actuals
       suffix: csv
   unit_pnl_planning:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit P&L Planning.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl/{{date.date}}/{{date.date_time}}
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl_planning/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-staging
-      prefix: anaplan/working/unit_pnl
+      prefix: anaplan/working/unit_pnl_planning
       suffix: csv
   rep_mgmt_pnl:
     source:
