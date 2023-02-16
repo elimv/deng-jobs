@@ -8,7 +8,7 @@ data_items:
   units_master:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Units Master.csv"
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Units Master - subset.csv"
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/units_master/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
@@ -55,10 +55,20 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/cost_center_hierearchy
       suffix: csv
-  unit_pnl:
+  unit_pnl_actuals:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit P&L.csv"
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit P&L ACTUALS.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/unit_pnl
+      suffix: csv
+  unit_pnl_planning:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit P&L Planning.csv"
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_pnl/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
@@ -78,7 +88,7 @@ data_items:
   unit_forecast_export:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Unit forecasts export.csv"
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: Unit Forecasting - subset.csv"
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/unit_forecast_export/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
@@ -114,4 +124,14 @@ data_items:
     target:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/map_channel_max_snapshot
+      suffix: csv
+  uf_sys_city:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: SYS City.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/uf_sys_city/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/uf_sys_city
       suffix: csv

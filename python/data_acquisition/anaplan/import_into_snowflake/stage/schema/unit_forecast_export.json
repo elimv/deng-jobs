@@ -15,15 +15,20 @@
         "type": "string",
         "index": 3
       },
+      "Combined Unit Code": {
+        "column_name": "combined_unit_code",
+        "type": "string",
+        "index": 4
+      },
       "Period": {
         "column_name": "period",
         "type": "string",
-        "index": 4
+        "index": 5
       },
       "Value" : {
        "column_name": "Value",
        "type": "string",
-       "index": 5
+       "index": 6
       }
     }
 }

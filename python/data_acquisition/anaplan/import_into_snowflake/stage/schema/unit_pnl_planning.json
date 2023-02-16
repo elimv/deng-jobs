@@ -5,8 +5,8 @@
         "type": "string",
         "index" : 1
       },
-      "SS Combined Versions_Active Combined Versions": {
-        "column_name": "ss_combined_versions_active_combined_versions",
+      "Combined Versions Planning": {
+        "column_name": "combined_versions_planning",
         "type": "string",
         "index": 2
       },
@@ -15,15 +15,20 @@
         "type": "string",
         "index": 3
       },
+      "L5 Unit Code": {
+        "column_name": "l5_unit_code",
+        "type": "string",
+        "index": 4
+      },
       "Period": {
         "column_name": "period",
         "type": "string",
-        "index": 4
+        "index": 5
       },
       "Value" : {
        "column_name": "value",
        "type": "string",
-       "index": 5
+       "index": 6
       }
     }
 }

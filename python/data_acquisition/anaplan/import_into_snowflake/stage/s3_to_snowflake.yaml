@@ -85,7 +85,7 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
-  unit_pnl:
+  unit_pnl_actuals:
     source:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/unit_pnl
@@ -95,8 +95,24 @@ data_items:
       schema: prod_repl.anaplan_ingestion
       format: csv
       is_truncate_required: TRUE
-      schema_file: schema/unit_pnl.json
-      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
+      schema_file: schema/unit_pnl_actuals.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_planning
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  unit_pnl_planning:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/unit_pnl
+      archive: anaplan/archive/unit_pnl
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/unit_pnl_actuals.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_actuals
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
