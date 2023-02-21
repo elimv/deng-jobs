@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: unit_forecasting_naive_forecast_input_public
+    description: "This table will be mainly used by RMs. It is an export of initial and overriden OR, RevPAR, and LOS values for each forecast version."
+    columns:
+      - name: forecast_versions
+        description: "The names of each forecast version that FP&A runs in Anaplan. Only specify a single forecast version when querying data."
+
+      - name: created_date
+        description: "The date that the forecast version was published."
+
+      - name: type
+        description: "The type of revenue forecast."
+        tests:
+          - accepted_values:
+              values: ['Revenue Forecast', 'Revenue Hedged Forecast']
+
+      - name: building
+        description: "The 'live' or 'signed not live' building_ref identifier."
+
+      - name: month
+        description: "The forecast month."
+
+      - name: is_naive_forecast_month
+        description: "Indicates that the month includes override values for this specific forecast."
+
+      - name: or_naive_forecast
+        description: "The initial OR Naive Forecast loaded into Anaplan for RM review."
+
+      - name: or_overrides
+        description: "The final OR overrides used and locked in each published forecast version."
+
+      - name: revpar_naive_forecast
+        description: "The initial room RevPAR Naive Forecast loaded into Anaplan for RM review."
+
+      - name: revpar_overrides
+        description: "The final room RevPAR overrides used and locked in each published forecast version."
+
+      - name: los_naive_forecast
+        description: "The initial LOS Naive Forecast loaded into Anaplan for RM review."
+
+      - name: los_overrides
+        description: "The final LOS overrides used and locked in each published forecast version."

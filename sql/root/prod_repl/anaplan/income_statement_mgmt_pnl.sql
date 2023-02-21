@@ -75,6 +75,12 @@ WITH source_table AS (
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
       ,'Cash Rent'
+      ,'- Performance Marketing Budget'
+      ,'- Performance Marketing Forecast'
+      ,'- Sales and Marketing G&A Budget'
+      ,'- Sales and Marketing G&A Forecast'
+      ,'Total Customer Acquisition Costs - Budget'
+      ,'Total Customer Acquisition Costs - Forecast'
     )
     AND pnl.period NOT ilike 'fy%'
     AND pnl.period NOT ilike 'all%'
@@ -150,6 +156,12 @@ WITH source_table AS (
       ,'Other OpEx'
       ,'Total Other Operating Costs ex. POC'
       ,'Cash Rent'
+      ,'- Performance Marketing Budget'
+      ,'- Performance Marketing Forecast'
+      ,'- Sales and Marketing G&A Budget'
+      ,'- Sales and Marketing G&A Forecast'
+      ,'Total Customer Acquisition Costs - Budget'
+      ,'Total Customer Acquisition Costs - Forecast'
     )
   ) AS pvt (
      forecast_version
@@ -218,6 +230,12 @@ WITH source_table AS (
     ,other_opex
     ,total_other_operating_costs_expoc
     ,cash_rent
+    ,performance_marketing_budget
+    ,performance_marketing_forecast
+    ,sales_and_marketing_ga_budget
+    ,sales_and_marketing_ga_forecast
+    ,total_customer_acq_costs_budget
+    ,total_customer_acq_costs_forecast
   )
   ORDER BY 1, 2, 3 --versions, cost centre, period
 )
@@ -307,6 +325,12 @@ WITH source_table AS (
     ,a.other_opex::float AS other_opex
     ,a.total_other_operating_costs_expoc::float AS total_other_operating_costs_expoc
     ,a.cash_rent::float AS cash_rent
+    ,a.performance_marketing_budget::float as performance_marketing_budget
+    ,a.performance_marketing_forecast::float as performance_marketing_forecast
+    ,a.sales_and_marketing_ga_budget::float as sales_and_marketing_ga_budget
+    ,a.sales_and_marketing_ga_forecast::float as sales_and_marketing_ga_forecast
+    ,a.total_customer_acq_costs_budget::float as total_customer_acq_costs_budget
+    ,a.total_customer_acq_costs_forecast::float as total_customer_acq_costs_forecast
   FROM pivot_metrics AS a
   LEFT JOIN is_forecast_versions ver on ver.versions = a.forecast_version
   ORDER BY a.forecast_version, a.cost_center, TO_DATE(a.period, 'YYYY-MM')
