@@ -113,6 +113,7 @@ DISTINCT c.building_id
   , r.OVERALL_SCORE AS overall_rating
   , r.feedback AS private_feedback
   , r.content AS public_review
+  , concat('https://admin.sonder.com/inquiries/',i.id) as inquiry_link
 FROM
   collections AS c
 JOIN ota_reviews_pivot AS r ON r.listing_id = c.listing_id
