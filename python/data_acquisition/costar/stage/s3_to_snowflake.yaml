@@ -51,6 +51,7 @@ data_items:
       suffix: csv
     target:
       schema: dwh.costar
+      schema_file: schema/expense.json
       format: csv
       table_name: costar_sonder_expense
       format_options:
