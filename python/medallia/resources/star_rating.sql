@@ -83,6 +83,7 @@ SELECT
   , reviews.source
   , reviews.trust_and_safety_state
   , ts_check.ts_check_result
+  , concat('https://admin.sonder.com/inquiries/',reviews.inquiry_id) as inquiry_link
 FROM core_data_models.guest_experience.fact_review AS reviews
 INNER JOIN core_data_models.fact_inquiry AS inquiry ON reviews.inquiry_id = inquiry.inquiry_id
 INNER JOIN flatbook.accounts ON accounts.id = inquiry.guest_account_id
