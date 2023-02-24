@@ -1,7 +1,0 @@
-packages:
-  - git: "https://github.com/Flatbook/core_data_model.git"
-    subdirectory: "core_data_models_legacy"
-    revision: master
-
-  - git: "https://github.com/Flatbook/rm_platform.git"
-    revision: master

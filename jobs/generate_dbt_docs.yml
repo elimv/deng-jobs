@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: generate_dbt_docs
+    dag_name: generate_dbt_docs_deng_jobs
     scheduler_interval: '0 7 * * *'  # At 7:00:00am UTC every day
-    description: "Pulling core_data_model and rm_platform repo to generate dbt documentation"
+    description: "Generate dbt documentation for deng_jobs"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
