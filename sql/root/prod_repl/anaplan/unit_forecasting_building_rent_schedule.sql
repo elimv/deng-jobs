@@ -159,22 +159,22 @@ WITH source_table AS (
     , m.building
     , TO_DATE(m.period, 'YYYY-MM') AS month
     , m.buildings_in_lease::float as buildings_in_lease
-    , m._51101_other_expenses::float as _51101_other_expenses
-    , m._51101_other_expenses_cash::float as _51101_other_expenses_cash
-    , m._51101_rent_abatement::float as _51101_rent_abatement
-    , m._51101_rent_abatement_cash::float as _51101_rent_abatement_cash
-    , m._51101_rent_to_landlord::float as _51101_rent_to_landlord
-    , m._51101_rent_to_landlord_cash::float as _51101_rent_to_landlord_cash
-    , m._51102_parking_rent_to_landlord::float as _51102_parking_rent_to_landlord
-    , m._51102_parking_rent_to_landlord_cash::float as _51102_parking_rent_to_landlord_cash
-    , m._51103_operating_short_term::float as _51103_operating_short_term
-    , m._51103_operating_short_term_cash::float as _51103_operating_short_term_cash
-    , m._51104_rent_abatement_relief::float as _51104_rent_abatement_relief
-    , m._51104_rent_abatement_relief_cash::float as _51104_rent_abatement_relief_cash
-    , m._51104_variable_rent::float as _51104_variable_rent
-    , m._51104_variable_rent_cash::float as _51104_variable_rent_cash
-    , m._51105_operating_ffe::float as _51105_operating_ffe
-    , m._51105_operating_ffe_cash::float as _51105_operating_ffe_cash
+    , m._51101_other_expenses::float as "51101_other_expenses"
+    , m._51101_other_expenses_cash::float as "51101_other_expenses_cash"
+    , m._51101_rent_abatement::float as "51101_rent_abatement"
+    , m._51101_rent_abatement_cash::float as "51101_rent_abatement_cash"
+    , m._51101_rent_to_landlord::float as "51101_rent_to_landlord"
+    , m._51101_rent_to_landlord_cash::float as "51101_rent_to_landlord_cash"
+    , m._51102_parking_rent_to_landlord::float as "51102_parking_rent_to_landlord"
+    , m._51102_parking_rent_to_landlord_cash::float as "51102_parking_rent_to_landlord_cash"
+    , m._51103_operating_short_term::float as "51103_operating_short_term"
+    , m._51103_operating_short_term_cash::float as "51103_operating_short_term_cash"
+    , m._51104_rent_abatement_relief::float as "51104_rent_abatement_relief"
+    , m._51104_rent_abatement_relief_cash::float as "51104_rent_abatement_relief_cash"
+    , m._51104_variable_rent::float as "51104_variable_rent"
+    , m._51104_variable_rent_cash::float as "51104_variable_rent_cash"
+    , m._51105_operating_ffe::float as "51105_operating_ffe"
+    , m._51105_operating_ffe_cash::float as "51105_operating_ffe_cash"
     , m.cash_rent_directus_extension::float as cash_rent_directus_extension
     , m.cash_rent_directus::float as cash_rent_directus
     , m.cash_rent_manual_plug::float as cash_rent_manual_plug
