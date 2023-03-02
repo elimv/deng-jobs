@@ -6,7 +6,7 @@
         "index" : 1
       },
       "Combined Versions Planning": {
-        "column_name": "combined_versions_planning",
+        "column_name": "combined_versions",
         "type": "string",
         "index": 2
       },

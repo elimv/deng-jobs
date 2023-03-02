@@ -6,7 +6,7 @@
         "index" : 1
       },
       "Combined Versions Actuals": {
-        "column_name": "combined_versions_actuals",
+        "column_name": "combined_versions",
         "type": "string",
         "index": 2
       },
