@@ -31,7 +31,7 @@ vars:
   run_date:   
 
 on-run-start:
-    - "create table if not exists dwh._dbt.audit (event_name text, event_timestamp timestamp, event_database text, event_schema text, event_table text)"
+  - "{{ create_audit_table() }}"
 
 on-run-end: "{{ on_run_end_grant_privileges(target.schema) }}"
 
@@ -45,8 +45,8 @@ on-run-end: "{{ on_run_end_grant_privileges(target.schema) }}"
 models:
   #transient: false
   ally:
-      pre-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_database, event_schema, event_table) values ( 'starting model deployment', current_date(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')"
-      post-hook: "insert into dwh._dbt.audit (event_name, event_timestamp, event_database, event_schema, event_table) values ( 'completed model deployment', current_date(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')"
+      pre-hook: "{{ audit_event(this, 'starting model deployment') }}"
+      post-hook: "{{ audit_event(this, 'completed model deployment') }}"
       dwh_dev:
         tag: exclude
       dwh:
