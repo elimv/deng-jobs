@@ -1,0 +1,39 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Combined Versions Active": {
+        "column_name": "combined_versions",
+        "type": "string",
+        "index": 2
+      },
+      "L4 Cost Center": {
+        "column_name": "l4_cost_center",
+        "type": "string",
+        "index": 3
+      },
+      "L3 Expense Sub Type": {
+        "column_name": "l3_expense_subtype",
+        "type": "string",
+        "index": 4
+      },
+      "Functional Area" : {
+       "column_name": "functional_area",
+       "type": "string",
+       "index": 5
+      },
+      "Period" : {
+       "column_name": "period",
+       "type": "string",
+       "index": 6
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 7
+      }
+    }
+}

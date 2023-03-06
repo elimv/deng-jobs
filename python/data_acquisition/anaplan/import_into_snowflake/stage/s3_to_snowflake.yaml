@@ -213,3 +213,35 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  is_overhead_expense:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/is_overhead_expense
+      archive: anaplan/archive/is_overhead_expense
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/is_overhead_expense.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_overhead_expense
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  user_access_control:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/user_access_control
+      archive: anaplan/archive/user_access_control
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/user_access_control.json
+      table_name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''

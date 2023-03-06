@@ -135,3 +135,23 @@ data_items:
       bucket: sonder-datalake-production
       prefix: anaplan/working/uf_sys_city
       suffix: csv
+  is_overhead_expense:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Overhead Expense.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/is_overhead_expense/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/is_overhead_expense
+      suffix: csv
+  user_access_control:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: User Access Control.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/user_access_control/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/user_access_control
+      suffix: csv
