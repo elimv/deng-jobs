@@ -1,19 +1,23 @@
 This file contains the details around jobs that were redudnant and hence removed from the code.
-List of jobs that are no longer running in production. Out of them only the ones marked remove are being removed.
-demand360_pipeline_upload_sftp - remove
-demand360_create_summary_views - remove
-demand360_ingestion - remove
-deloitte_audit_data_ingestion - remove
+The following jobs have been confirmed by the data eng team that these are no longer being used.
+Date on which the files associated with the following jobs were delted: 13th March 2023.
+Commit hash just prior to them being removed: 3fa5f07e3b399ad187c2bc0d43b644b428af57f4
+demand360_pipeline_upload_sftp
+demand360_create_summary_views
+demand360_ingestion
+deloitte_audit_data_ingestion
+pipedrive_to_salesforce
+pipedrive_file_attachments_to_salesforce
+pipedrive_deals_change_log_job
+sync_summa_events_to_s3_datalake
+smith_travel_research_census_data_loader
+
+Note:
+The following jobs have been turned off in production for more than 3+ months:
 daily_files_s3_monitoring
-pipedrive_to_salesforce - remove
-pipedrive_file_attachments_to_salesforce - remove
-pipedrive_deals_change_log_job - remove
 ota_reviews
 revenue_dashboards
 sync_kupon_events_to_s3_datalake
-sync_summa_events_to_s3_datalake - remove
 trustyou_reviews
-smith_travel_research_census_data_loader - remove
 listing_uptime_sf
 import_check
-Commit hash just prior to them being removed - 3fa5f07e3b399ad187c2bc0d43b644b428af57f4
