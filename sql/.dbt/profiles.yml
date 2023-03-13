@@ -103,17 +103,6 @@ sonder-snowflake-db:
       schema: netsuite_modeled
       threads: 4
       client_session_keep_alive: True
-    dwh_d360:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: dwh
-      warehouse: data_etl
-      schema: demand360
-      threads: 4
-      client_session_keep_alive: True
     rmp_rmp:
       type: snowflake
       account: yq44389.us-east-1
@@ -145,39 +134,6 @@ sonder-snowflake-db:
       database: rm_platform_staging
       warehouse: data_etl
       schema: rm_platform
-      threads: 4
-      client_session_keep_alive: True
-    rmp_stg_prod_sync:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: rm_platform_staging
-      warehouse: data_etl
-      schema: prod_sync
-      threads: 4
-      client_session_keep_alive: True
-    local_rmp:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
-      authenticator: externalbrowser
-      role: DATA
-      database: rm_platform_dev
-      warehouse: data_etl
-      schema: rm_platform
-      threads: 4
-      client_session_keep_alive: True
-    local_d360:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
-      authenticator: externalbrowser
-      role: DATA
-      database: dwh_dev
-      warehouse: data_etl
-      schema: demand360
       threads: 4
       client_session_keep_alive: True
     local:
@@ -243,38 +199,5 @@ sonder-snowflake-db:
       database: dwh_stage
       warehouse: data
       schema: "{{ var('schema_name', 'core_data_models') }}"
-      threads: 4
-      client_session_keep_alive: True
-    pd_sf_migration_dev:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
-      authenticator: externalbrowser
-      role: DATA
-      database: salesforce_migration_dev
-      warehouse: data
-      schema: "{{ var('schema_name', 'pipedrive') }}"
-      threads: 4
-      client_session_keep_alive: True
-    pd_sf_migration_stage:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: salesforce_migration_stage
-      warehouse: data
-      schema: "{{ var('schema_name', 'pipedrive') }}"
-      threads: 4
-      client_session_keep_alive: True
-    pd_sf_migration:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: salesforce_migration
-      warehouse: data
-      schema: "{{ var('schema_name', 'pipedrive') }}"
       threads: 4
       client_session_keep_alive: True
