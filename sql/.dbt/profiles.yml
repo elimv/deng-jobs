@@ -37,37 +37,15 @@ sonder-snowflake-db:
       schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
-    staging:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: prod_repl
-      warehouse: data
-      schema: dashboards_staging
-      threads: 4
-      client_session_keep_alive: True
-    dwh_dev:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: dwh_dev
-      warehouse: data
-      schema: "{{ var('schema_name', 'core_data_models') }}"
-      threads: 4
-      client_session_keep_alive: True
-    cdm_dev:
+    fpa_local:
       type: snowflake
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
       authenticator: externalbrowser
-      role: "{{ var('role_name', 'DATA') }}"
+      role: FPA
       database: prod_repl_dev
       warehouse: data
-      schema: "{{ env_var('TARGET_SCHEMA') }}"
+      schema: anaplan
       threads: 4
       client_session_keep_alive: True
     dwh:
@@ -81,39 +59,6 @@ sonder-snowflake-db:
       schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
-    cdm:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: prod_repl
-      warehouse: data
-      schema: core_data_models
-      threads: 4
-      client_session_keep_alive: True
-    netsuite_modeled:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: prod_repl_dev
-      warehouse: data
-      schema: netsuite_modeled
-      threads: 4
-      client_session_keep_alive: True
-    dwh_d360:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: dwh
-      warehouse: data_etl
-      schema: demand360
-      threads: 4
-      client_session_keep_alive: True
     rmp_rmp:
       type: snowflake
       account: yq44389.us-east-1
@@ -125,17 +70,6 @@ sonder-snowflake-db:
       schema: rm_platform
       threads: 4
       client_session_keep_alive: True
-    rmp_prod_sync:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: "{{ var('rmp_database', 'rm_platform') }}"
-      warehouse: data_etl
-      schema: prod_sync
-      threads: 4
-      client_session_keep_alive: True
     rmp_stg_rmp:
       type: snowflake
       account: yq44389.us-east-1
@@ -145,39 +79,6 @@ sonder-snowflake-db:
       database: rm_platform_staging
       warehouse: data_etl
       schema: rm_platform
-      threads: 4
-      client_session_keep_alive: True
-    rmp_stg_prod_sync:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: rm_platform_staging
-      warehouse: data_etl
-      schema: prod_sync
-      threads: 4
-      client_session_keep_alive: True
-    local_rmp:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
-      authenticator: externalbrowser
-      role: DATA
-      database: rm_platform_dev
-      warehouse: data_etl
-      schema: rm_platform
-      threads: 4
-      client_session_keep_alive: True
-    local_d360:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER_EMAIL') }}"
-      authenticator: externalbrowser
-      role: DATA
-      database: dwh_dev
-      warehouse: data_etl
-      schema: demand360
       threads: 4
       client_session_keep_alive: True
     local:
@@ -201,28 +102,6 @@ sonder-snowflake-db:
       schema: CIRCLECI_TEST_SCHEMA
       threads: 4
       client_session_keep_alive: False
-    revenue:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: "{{ var('database', 'dwh_dev') }}"
-      warehouse: data
-      schema: revenue
-      threads: 4
-      client_session_keep_alive: True
-    revcore_staging:
-      type: snowflake
-      account: yq44389.us-east-1
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
-      database: prod_repl
-      warehouse: data
-      schema: revcore_staging_public
-      threads: 4
-      client_session_keep_alive: True
     onyx_dev:
       type: snowflake
       account: yq44389.us-east-1
