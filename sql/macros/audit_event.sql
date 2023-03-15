@@ -11,7 +11,7 @@
 {% if not var('is_testing', false) %}
   insert into dwh._dbt.audit
     (event_name, event_timestamp, event_database, event_schema, event_table)
-    values (message, current_timestamp(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')
+    values ('{{message}}', current_timestamp(), '{{target.database}}', '{{this.schema}}', '{{this.name}}')
 {% endif %}
 
 {% endmacro %}
