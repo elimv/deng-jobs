@@ -60,8 +60,8 @@
         "type": "string",
         "index": 12
       },
-      "EventEffectiveDate" : {
-        "column_name": "event_effective_date",
+      "EventEndDate" : {
+        "column_name": "event_end_date",
         "type": "string",
         "index" : 13
       },
