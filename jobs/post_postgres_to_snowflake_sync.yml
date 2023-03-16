@@ -21,30 +21,17 @@ dag:
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_economic_transactions --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: unit_calendars
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_calendars --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: unit_calendars_old
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_calendars_old --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: daily_unit_economics
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.daily_unit_economics --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: daily_unit_economics_old
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.daily_unit_economics_old --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: monthly_unit_economics
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.monthly_unit_economics --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: monthly_unit_economics_old
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.monthly_unit_economics_old --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: ue_model_hybrid
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.ue_model_hybrid --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: unit_economics_model
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_economics_model --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
     - task_name: occupancy_revenue
       command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.occupancy_revenue --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: raw_lac_data
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.raw_lac_data --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: raw_derived_me
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.raw_derived_me --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: otb_dashboard
-      command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/create_dashboards.py"'
   execution_order:
-    - units_derived >> inquiries_derived >> unit_economic_transactions_stage >> unit_economic_transactions >> unit_calendars >> unit_calendars_old >> daily_unit_economics >> daily_unit_economics_old >> monthly_unit_economics >> monthly_unit_economics_old >> raw_derived_me >> ue_model_hybrid >> unit_economics_model >> occupancy_revenue >> otb_dashboard >> raw_lac_data
+    - units_derived
+    - inquiries_derived
+    - occupancy_revenue
+    - unit_economic_transactions_stage >> unit_economic_transactions >> unit_calendars >>  daily_unit_economics >>  monthly_unit_economics
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
