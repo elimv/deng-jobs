@@ -273,11 +273,11 @@ SELECT m.forecast_versions
   , m.lease_termination_active_building_level::float AS lease_termination_active_building_level
   , m.lease_termination_in_month_active_building_level::float AS lease_termination_in_month_active_building_level
 FROM pivot_metrics AS m
-LEFT JOIN pivot_building AS b ON b.combined_unit = m.combined_unit and b.combined_unit_code = m.combined_unit_code
+LEFT JOIN pivot_building AS b ON b.combined_unit_code = m.combined_unit_code
 LEFT JOIN uf_forecast_versions AS ver ON ver.versions = m.forecast_versions
 LEFT JOIN pivot_status AS s ON s.forecast_versions = m.forecast_versions
-  AND s.combined_unit = m.combined_unit AND s.combined_unit_code = m.combined_unit_code
+  AND s.combined_unit_code = m.combined_unit_code
 LEFT JOIN value_type AS ap ON m.forecast_versions = ap.combined_versions
   AND m.period = ap.period
-LEFT JOIN new_deal_id as id ON m.combined_unit = id.combined_unit and m.combined_unit_code = id.combined_unit_code
+LEFT JOIN new_deal_id as id ON m.combined_unit_code = id.combined_unit_code
 ORDER BY m.forecast_versions, m.combined_unit, m.combined_unit_code, b.combined_building, b.hotel_mf
