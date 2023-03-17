@@ -53,6 +53,7 @@ data_items:
       schema: dwh.costar
       schema_file: schema/expense.json
       format: csv
+      is_truncate_required: TRUE
       table_name: costar_sonder_expense
       format_options:
         TRIM_SPACE: TRUE
