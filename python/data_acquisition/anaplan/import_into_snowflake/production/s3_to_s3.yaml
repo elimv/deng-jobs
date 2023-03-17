@@ -8,7 +8,7 @@ data_items:
   units_master:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Units Master.csv"
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Units Master - subset.csv"
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN/units_master/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
@@ -88,7 +88,7 @@ data_items:
   unit_forecast_export:
     source:
       bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Unit forecasts export.csv"
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Unit Forecasting - subset.csv"
       archive: anaplan/archive/EXPORT_FROM_ANAPLAN/unit_forecast_export/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
@@ -115,15 +115,15 @@ data_items:
       bucket: sonder-datalake-production
       prefix: anaplan/working/building_overrides_naive_forecast_snapshot
       suffix: csv
-  map_channel_max_snapshot:
+  map_channel_mix_snapshot:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: MAP Channel Mix - Snapshots.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/map_channel_max_snapshot/{{date.date}}/{{date.date_time}}
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/map_channel_mix_snapshot/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-production
-      prefix: anaplan/working/map_channel_max_snapshot
+      prefix: anaplan/working/map_channel_mix_snapshot
       suffix: csv
   uf_sys_city:
     source:

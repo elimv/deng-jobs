@@ -96,7 +96,7 @@ data_items:
       format: csv
       is_truncate_required: TRUE
       schema_file: schema/unit_pnl_actuals.json
-      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_actuals
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
@@ -112,7 +112,7 @@ data_items:
       format: csv
       is_truncate_required: TRUE
       schema_file: schema/unit_pnl_planning.json
-      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
+      table_name: sonder_prod_2_income_statement_snowflake_export_unit_p_l_planning
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
@@ -181,17 +181,17 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
-  map_channel_max_snapshot:
+  map_channel_mix_snapshot:
     source:
       bucket: sonder-datalake-production
-      prefix: anaplan/working/map_channel_max_snapshot
-      archive: anaplan/archive/map_channel_max_snapshot
+      prefix: anaplan/working/map_channel_mix_snapshot
+      archive: anaplan/archive/map_channel_mix_snapshot
       suffix: csv
     target:
       schema: prod_repl.anaplan_ingestion
       format: csv
       is_truncate_required: TRUE
-      schema_file: schema/map_channel_max_snapshot.json
+      schema_file: schema/map_channel_mix_snapshot.json
       table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
