@@ -21,6 +21,8 @@ Below is the list of models currently being loaded.
 - occupancy_revenue
 
 List of models decommissioned in March 2023.
+PR for decommissioning - https://github.com/Flatbook/deng-jobs/pull/1615
+
 - unit_calendars_old
 - daily_unit_economics_old
 - monthly_unit_economics_old
