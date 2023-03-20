@@ -12,7 +12,7 @@
       },
       "GLAccountCode": {
         "column_name": "general_ledger_account_code",
-        "type": "number",
+        "type": "string",
         "index": 3
       },
       "GLAccountName" : {
@@ -52,17 +52,17 @@
       },
       "Amount": {
         "column_name": "amount",
-        "type": "number",
+        "type": "float",
         "index": 11
       },
       "EventBeginDate" : {
         "column_name": "event_begin_date",
-        "type": "datetime",
+        "type": "string",
         "index": 12
       },
-      "EventEffectiveDate" : {
-        "column_name": "event_effective_date",
-        "type": "datetime",
+      "EventEndDate" : {
+        "column_name": "event_end_date",
+        "type": "string",
         "index" : 13
       },
       "IsProrated": {
@@ -82,12 +82,12 @@
       },
       "FirstPaymentAmount": {
         "column_name": "first_payment_amount",
-        "type": "number",
+        "type": "float",
         "index": 17
       },
       "LastPaymentAmount": {
         "column_name": "last_payment_amount",
-        "type": "number",
+        "type": "float",
         "index": 18
       },
       "ProrationName": {
@@ -102,7 +102,7 @@
       },
       "CreatedDate": {
         "column_name": "created_date",
-        "type": "datetime",
+        "type": "string",
         "index": 21
       },
       "LastModifiedBy": {
@@ -112,7 +112,7 @@
       },
       "LastModifiedDate": {
        "column_name": "last_modified_date",
-       "type": "datetime",
+       "type": "string",
        "index": 23
       },
       "IsActive" : {
