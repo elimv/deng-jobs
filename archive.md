@@ -17,7 +17,7 @@ The following jobs have been confirmed by the data eng team that these are no lo
 
 
 ### Note:
-The following jobs have been turned off in production for more than 3+ months:
+The following jobs have been turned off in production for more than 3+ months (as of March 16, 2023):
 1. daily_files_s3_monitoring
 2. ota_reviews
 3. revenue_dashboards
