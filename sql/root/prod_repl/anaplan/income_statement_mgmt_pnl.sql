@@ -47,6 +47,8 @@ WITH source_table AS (
       ,'Checkout Driven R&M'
       ,'Security Expenses'
       ,'Utilities & Insurance'
+      ,'Replacement Items'
+      ,'Other Direct Costs'
       ,'Energy'
       ,'Telecom'
       ,'Water/Sewage'
@@ -128,6 +130,8 @@ WITH source_table AS (
       ,'Checkout Driven R&M'
       ,'Security Expenses'
       ,'Utilities & Insurance'
+      ,'Replacement Items'
+      ,'Other Direct Costs'
       ,'Energy'
       ,'Telecom'
       ,'Water/Sewage'
@@ -202,6 +206,8 @@ WITH source_table AS (
     ,checkout_driven_rm
     ,security_expenses
     ,utilities_and_insurance
+    ,replacement_items
+    ,other_direct_costs
     ,energy
     ,telecom
     ,water_sewage
@@ -294,6 +300,8 @@ WITH source_table AS (
     ,a.checkout_driven_rm::float AS checkout_driven_rm
     ,a.security_expenses::float AS security_expenses
     ,a.utilities_and_insurance::float AS utilities_and_insurance
+    ,a.replacement_items::float AS replacement_items
+    ,a.other_direct_costs::float AS other_direct_costs
     ,a.energy::float AS energy
     ,a.telecom::float AS telecom
     ,a.water_sewage::float AS water_sewage
