@@ -57,6 +57,11 @@ WITH countries AS (
   GROUP BY building_id
 )
 
+, building_display_name as 
+(
+select id as building_id, display_name as building_display_name  from flatbook.buildings
+)
+
 SELECT
   reviews.inquiry_id
   , accounts.first_name
@@ -64,7 +69,7 @@ SELECT
   , inquiry.check_in_dt
   , inquiry.check_out_dt
   , reviews.building_id
-  , coalesce(listing_ad_name.building_ad_name, flatbook_ad_name.building_ad_name) AS ad_name
+  , coalesce(listing_ad_name.building_ad_name, flatbook_ad_name.building_ad_name, building_display_name.building_display_name) AS ad_name
   , inquiry_source.confirmation_code
   , inquiry.unit_id
   , unit.internal_ref
@@ -93,6 +98,7 @@ LEFT JOIN ts_check ON ts_check.inquiry_id = inquiry.inquiry_id
 LEFT JOIN listing_ad_name ON listing_ad_name.building_id =  unit.building_id
 LEFT JOIN flatbook_ad_name ON flatbook_ad_name.building_id =  unit.building_id
 LEFT JOIN countries ON countries.account_id = accounts.id
+LEFT JOIN building_display_name on building_display_name.building_id = unit.building_id 
 WHERE reviews.is_csat_survey
   AND inquiry.check_out_dt > '6/30/2021'
   AND reviews.feedback_date = dateadd('day', -1, current_date)
