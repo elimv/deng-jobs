@@ -37,5 +37,4 @@ dag:
     - SNOWFLAKE_PASSWORD
     - CONFIG_ENV: {{ env.config_env }}
     - PROD_REPL_DB : {{ env.prod_repl_db }}
-    - RMP_DB: {{ env.rmp_db }}
     - D_ENG_MONITOR: {{ env.d_eng_monitor }}
