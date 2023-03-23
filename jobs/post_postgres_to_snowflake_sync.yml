@@ -11,27 +11,15 @@ dag:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default  
   tasks:
-    - task_name: units_derived
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.units_derived --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: inquiries_derived
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.inquiries_derived --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: unit_economic_transactions_stage
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_economic_transactions_stage --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: unit_economic_transactions
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_economic_transactions --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: unit_calendars
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.unit_calendars --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: daily_unit_economics
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.daily_unit_economics --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: monthly_unit_economics
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.monthly_unit_economics --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
-    - task_name: occupancy_revenue
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.dashboards.occupancy_revenue --target {{ env.target }} --vars '' schema_name: {{ env.target_schema_name}} '' --profiles-dir .dbt --exclude tag:exclude"'
+    - task_name: load_prod_repl_dashboard_tables
+      command: >
+          /bin/bash -c "cd sql && dbt run -m dwh.dashboards
+          --target {{ env.target }}
+          --vars ' schema_name: {{ env.target_schema_name }} '
+          --profiles-dir .dbt"
+
   execution_order:
-    - units_derived
-    - inquiries_derived
-    - occupancy_revenue
-    - unit_economic_transactions_stage >> unit_economic_transactions >> unit_calendars >>  daily_unit_economics >>  monthly_unit_economics
+    - load_prod_repl_dashboard_tables
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
