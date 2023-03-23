@@ -79,6 +79,11 @@ select  building_id , max(BOOKING_COM_AD_NAME) as building_ad_name from flatbook
 group by 1 
 )
 
+, building_display_name as 
+(
+select id as building_id, display_name as building_display_name  from flatbook.buildings
+)
+
 select i.inquiry_id
     , a.first_name
     , a.last_name
@@ -86,7 +91,7 @@ select i.inquiry_id
     , i.check_in_dt
     , i.check_out_dt
     , u.building_id
-    , coalesce(ba.building_ad_name, fa.building_ad_name) as ad_name
+    , coalesce(ba.building_ad_name, fa.building_ad_name, building_display_name.building_display_name) as ad_name
     , inq.confirmation_code
     , i.unit_id
     , u.internal_ref
@@ -112,6 +117,7 @@ from core_data_models.fact_inquiry i
     left join ts_check ts on ts.inquiry_id = i.inquiry_id
     left join listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
+    LEFT JOIN building_display_name on building_display_name.building_id = u.building_id 
 where i.table_source in ('inquiries','lease_inquiries')
     and i.check_out_dt = dateadd('day', -1, current_date)
     and i.inquiry_type in ('GuestInquiry', 'corporate')

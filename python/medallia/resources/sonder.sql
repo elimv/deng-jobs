@@ -35,10 +35,15 @@ select  building_id , max(BOOKING_COM_AD_NAME) as building_ad_name from flatbook
 group by 1 
 )
 
+, building_display_name as 
+(
+select id as building_id, display_name as building_display_name  from flatbook.buildings
+)
+
   SELECT 
     u.building_id, 
     u.building_ref, 
-    coalesce(ba.building_ad_name, fa.building_ad_name) as ad_name, 
+    coalesce(ba.building_ad_name, fa.building_ad_name, building_display_name.building_display_name) as ad_name, 
     concat(u.STREET_ADDRESS, ', ', u.city, ', ', u.country_name, ', ', u.postal_code) AS bldg_address, 
     count(DISTINCT u.internal_ref) AS live_units, 
     'live' AS BUILDING_LIFE_STATUS,
@@ -63,7 +68,8 @@ group by 1
     LEFT JOIN dwh.gsheet.city_region_gm_mapping m ON m.city_id = u.city_id 
     LEFT JOIN dwh.gsheet.TRIPADVISOR_LISTING tal ON tal.building_id = u.building_id 
     LEFT JOIN listing_ad_name ba ON ba.building_id = u.building_id 
-    left join flatbook_ad_name fa on fa.building_id = u.building_id 
+    LEFT JOIN flatbook_ad_name fa on fa.building_id = u.building_id
+    LEFT JOIN building_display_name on building_display_name.building_id = u.building_id 
   WHERE 
   approx_dead_date > CURRENT_DATE 
   AND u.bookable_at <= CURRENT_DATE
@@ -72,6 +78,7 @@ group by 1
     u.building_id, 
     ba.building_ad_name, 
     fa.building_ad_name,
+    building_display_name.building_display_name,
     bldg_address, 
     region, 
     u.city, 
