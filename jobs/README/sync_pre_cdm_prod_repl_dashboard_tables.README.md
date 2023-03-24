@@ -1,4 +1,4 @@
-# post_postgres_to_snowflake_sync
+# sync_pre_cdm_prod_repl_dashboard_tables
 
 ## Description
 This job load the data from flatbook tables into prod_repl.dashboards schema. 
@@ -36,4 +36,7 @@ PR for decommissioning - https://github.com/Flatbook/deng-jobs/pull/1615
 ## Job Failure
 In event of failure, the job can be safely rerun.   
 
+
+## SLA
+Units derived is used in RM, hence the SLA is 24 hours. It should run successfully once daily. 
 

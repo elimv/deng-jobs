@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: post_postgres_to_snowflake_sync
+    dag_name: sync_pre_cdm_prod_repl_dashboard_tables
     scheduler_interval: '30 17 * * *' # run every day
     description: "Job running after postgres to snowflake sync"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
