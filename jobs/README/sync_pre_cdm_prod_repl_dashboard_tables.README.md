@@ -38,5 +38,5 @@ In event of failure, the job can be safely rerun.
 
 
 ## SLA
-Units derived is used in RM, hence the SLA is 24 hours. It should run successfully once daily. 
+Units derived and inquiries derived is used in RMP, hence the SLA is 24 hours. It should run successfully once daily. 
 
