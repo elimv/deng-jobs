@@ -5,7 +5,6 @@ staging:
     target: prod_repl_stage
     target_schema_name: dashboards        
     prod_repl_db: PROD_REPL_STAGE
-    rmp_db: RM_PLATFORM_STAGING
     d_eng_monitor: DWH_STAGE.DATA_JOB_MONITORING.DASHBOARDS
 
 production:
@@ -14,5 +13,4 @@ production:
     target: prod_repl
     target_schema_name: dashboards        
     prod_repl_db: PROD_REPL
-    rmp_db: RM_PLATFORM
     d_eng_monitor: DWH.DATA_JOB_MONITORING.DASHBOARDS
