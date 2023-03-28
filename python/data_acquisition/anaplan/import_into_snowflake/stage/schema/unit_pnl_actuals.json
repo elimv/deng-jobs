@@ -1,0 +1,34 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Combined Versions Actuals": {
+        "column_name": "combined_versions",
+        "type": "string",
+        "index": 2
+      },
+      "L5 Unit": {
+        "column_name": "l5_unit",
+        "type": "string",
+        "index": 3
+      },
+      "L5 Unit Code": {
+        "column_name": "l5_unit_code",
+        "type": "string",
+        "index": 4
+      },
+      "Period": {
+        "column_name": "period",
+        "type": "string",
+        "index": 5
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 6
+      }
+    }
+}

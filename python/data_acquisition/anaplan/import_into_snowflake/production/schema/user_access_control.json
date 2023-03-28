@@ -5,18 +5,18 @@
         "type": "string",
         "index" : 1
       },
-      "SS Combined Versions_Active Combined Versions": {
-        "column_name": "ss_combined_versions_active_combined_versions",
+      "Global Users": {
+        "column_name": "users",
         "type": "string",
         "index": 2
       },
-      "L5 Unit": {
-        "column_name": "l5_unit",
+      "Selection Items": {
+        "column_name": "selection_items",
         "type": "string",
         "index": 3
       },
-      "Period": {
-        "column_name": "period",
+      "L4 Cost Center / City": {
+        "column_name": "l4_cost_center",
         "type": "string",
         "index": 4
       },

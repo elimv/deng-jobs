@@ -5,20 +5,25 @@
         "type": "string",
         "index" : 1
       },
-      "Combined Versions": {
-        "column_name": "combined_versions",
+      "Snapshot Version": {
+        "column_name": "snapshot_version",
         "type": "string",
         "index": 2
       },
-      "Unit": {
-        "column_name": "unit",
+      "Building": {
+        "column_name": "building",
         "type": "string",
         "index": 3
+      },
+      "Period" : {
+       "column_name": "period",
+       "type": "string",
+       "index": 4
       },
       "Value" : {
        "column_name": "value",
        "type": "string",
-       "index": 4
+       "index": 5
       }
     }
 }
