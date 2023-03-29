@@ -178,6 +178,12 @@ models:
       - name: utilities_insurance
         description: "Under Property Level Costs. This P&L line item encompasses the following sub-line items: Energy, Telecom, Water/Sewage, Insurance."
 
+      - name: replacement_items
+        description: "Costs related to replacement of low-value non-consumable items within a unit."
+
+      - name: other_direct_costs
+        description: "Used during budgeting to capture expenses/adjustments that do not fall into other expense categories."
+
       - name: property_level_profit
         description: "Calculated as Rent Margin - Property Level Costs."
 

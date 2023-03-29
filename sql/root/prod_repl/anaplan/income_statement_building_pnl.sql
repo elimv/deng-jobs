@@ -65,6 +65,8 @@ SELECT upnl.forecast_versions
     , sum(upnl.turnover) AS turnover
     , sum(upnl.property_maintenance) AS property_maintenance
     , sum(upnl.utilities_insurance) AS utilities_insurance
+    , sum(upnl.replacement_items) AS replacement_items
+    , sum(upnl.other_direct_costs) AS other_direct_costs
     , sum(upnl.property_level_profit) AS property_level_profit
     , DIV0(sum(upnl.property_level_profit),sum(upnl.revenue)) AS PLP_margin
     , sum(upnl.other_operating_expenses) AS other_operating_expenses

@@ -62,6 +62,8 @@ WITH source_table AS (
       , 'Turnover'
       , 'Property Maintenance'
       , 'Utilities & Insurance'
+      , 'Replacement Items'
+      , 'Other Direct Costs'
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
@@ -142,6 +144,8 @@ WITH source_table AS (
       , 'Turnover'
       , 'Property Maintenance'
       , 'Utilities & Insurance'
+      , 'Replacement Items'
+      , 'Other Direct Costs'
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
@@ -216,6 +220,8 @@ WITH source_table AS (
     , turnover
     , property_maintenance
     , utilities_insurance
+    , replacement_items
+    , other_direct_costs
     , property_level_profit
     , PLP_margin
     , other_operating_expenses
@@ -341,6 +347,8 @@ WITH source_table AS (
     , m.turnover::float AS turnover
     , m.property_maintenance::float AS property_maintenance
     , m.utilities_insurance::float AS utilities_insurance
+    , m.replacement_items::float AS replacement_items
+    , m.other_direct_costs::float AS other_direct_costs
     , m.property_level_profit::float AS property_level_profit
     , (DIV0(m.property_level_profit::float,m.revenue::float))::float AS PLP_margin
     , m.other_operating_expenses::float AS other_operating_expenses
