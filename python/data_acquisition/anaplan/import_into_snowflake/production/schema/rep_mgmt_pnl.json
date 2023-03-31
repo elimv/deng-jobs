@@ -5,8 +5,8 @@
         "type": "string",
         "index" : 1
       },
-      "SS Combined Versions_Active Combined Versions": {
-        "column_name": "ss_combined_versions_active_combined_versions",
+      "Combined Versions": {
+        "column_name": "combined_versions",
         "type": "string",
         "index": 2
       },
@@ -18,12 +18,12 @@
       "Period": {
         "column_name": "period",
         "type": "string",
-        "index": 3
+        "index": 4
       },
       "Value" : {
-       "column_name": "value",
-       "type": "string",
-       "index": 4
+        "column_name": "value",
+        "type": "string",
+        "index": 5
       }
     }
 }

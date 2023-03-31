@@ -15,10 +15,15 @@
         "type": "string",
         "index": 3
       },
+      "Unit Code": {
+        "column_name": "unit_code",
+        "type": "string",
+        "index": 4
+      },
       "Value" : {
        "column_name": "value",
        "type": "string",
-       "index": 4
+       "index": 5
       }
     }
 }

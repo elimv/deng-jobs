@@ -15,10 +15,15 @@
         "type": "string",
         "index": 3
       },
+      "Pipedrive Deal Code": {
+        "column_name": "pipedrive_deal_id_code",
+        "type": "string",
+        "index": 4
+      },
       "Value" : {
        "column_name": "value",
        "type": "string",
-       "index": 4
+       "index": 5
       }
     }
 }

@@ -1,0 +1,28 @@
+dag:
+  dag_args:
+    dag_name: sync_pre_cdm_prod_repl_dashboard_tables
+    scheduler_interval: '30 17 * * *' # run every day
+    description: "Job running after postgres to snowflake sync"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Data Engineering
+    retries: 1  
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default  
+  tasks:
+    - task_name: load_prod_repl_dashboard_tables
+      command: >
+          /bin/bash -c "cd sql && dbt run -m dwh.dashboards
+          --target {{ env.target }}
+          --vars ' schema_name: {{ env.target_schema_name }} '
+          --profiles-dir .dbt"
+
+  execution_order:
+    - load_prod_repl_dashboard_tables
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
+    - PROD_REPL_DB : {{ env.prod_repl_db }}
+    - D_ENG_MONITOR: {{ env.d_eng_monitor }}

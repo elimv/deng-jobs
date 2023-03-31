@@ -8,6 +8,7 @@ WITH source_table AS (
   SELECT pnl.line_item
          , pnl.ss_combined_versions_active_combined_versions
          , pnl.l_5_unit
+         , pnl.l_5_unit_code
          , pnl.period
          , pnl.value AS metric_value
   FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
@@ -61,6 +62,8 @@ WITH source_table AS (
       , 'Turnover'
       , 'Property Maintenance'
       , 'Utilities & Insurance'
+      , 'Replacement Items'
+      , 'Other Direct Costs'
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
@@ -141,6 +144,8 @@ WITH source_table AS (
       , 'Turnover'
       , 'Property Maintenance'
       , 'Utilities & Insurance'
+      , 'Replacement Items'
+      , 'Other Direct Costs'
       , 'Property Level Profit'
       , 'PLP Margin %'
       , 'Other Operating Expenses'
@@ -164,6 +169,7 @@ WITH source_table AS (
   ) AS pvt (
     combined_versions
     , unit
+    , unit_id
     , period
     , signed_units_in_month
     , signed_units
@@ -214,6 +220,8 @@ WITH source_table AS (
     , turnover
     , property_maintenance
     , utilities_insurance
+    , replacement_items
+    , other_direct_costs
     , property_level_profit
     , PLP_margin
     , other_operating_expenses
@@ -242,14 +250,15 @@ WITH source_table AS (
   FROM (
     SELECT pnl.line_item
            , pnl.l_5_unit
+           , pnl.l_5_unit_code
            , pnl.value AS metric_value
     FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
-    WHERE pnl.line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
+    WHERE pnl.line_item IN ('Building', 'City', 'Deal ID')
   )
   PIVOT(
     MAX(metric_value)
-    FOR line_item IN ('Building', 'City', 'Unit ID', 'Deal ID')
-  ) AS pvt_building (unit, building, city, unit_id, deal_id)
+    FOR line_item IN ('Building', 'City', 'Deal ID')
+  ) AS pvt_building (unit, unit_id, building, city, deal_id)
 )
 
 , pivot_actual_projection AS (
@@ -283,7 +292,7 @@ WITH source_table AS (
     , m.unit -- in group by clause
     , b.building
     , b.city
-    , b.unit_id
+    , m.unit_id
     , b.deal_id -- in group by clause
     , forecast.unit_status
     , forecast.hotel_mf
@@ -338,6 +347,8 @@ WITH source_table AS (
     , m.turnover::float AS turnover
     , m.property_maintenance::float AS property_maintenance
     , m.utilities_insurance::float AS utilities_insurance
+    , m.replacement_items::float AS replacement_items
+    , m.other_direct_costs::float AS other_direct_costs
     , m.property_level_profit::float AS property_level_profit
     , (DIV0(m.property_level_profit::float,m.revenue::float))::float AS PLP_margin
     , m.other_operating_expenses::float AS other_operating_expenses
@@ -358,7 +369,7 @@ WITH source_table AS (
     , m.refresh::float AS refresh
     , m.cash_rent::float AS cash_rent
   FROM pivot_metrics AS m
-  LEFT JOIN pivot_building AS b ON b.unit = m.unit
+  LEFT JOIN pivot_building AS b ON b.unit_id = m.unit_id
   LEFT JOIN
     pivot_actual_projection AS a ON
       a.combined_versions = m.combined_versions AND a.month_period = m.period

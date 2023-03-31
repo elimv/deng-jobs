@@ -8,6 +8,7 @@ WITH source_table AS (
   SELECT deals.line_item
          , deals.combined_versions
     , deals.pipedrive_deal_id AS deal_name
+    , deals.pipedrive_deal_id_code AS deal_code
   , deals.value AS metric_value
   FROM {{ ref ( 'incr_unit_forecasting_pipedrive_deals')}} AS deals
   WHERE
@@ -48,6 +49,7 @@ WITH source_table AS (
   ) AS pvt (
     forecast_versions
     , deal_name
+    , deal_code
     , deal_id
     , city
     , product_type
@@ -65,6 +67,7 @@ WITH source_table AS (
 
 SELECT forecast_versions
     , deal_name
+    , deal_code
     , deal_id
     , city
     , product_type

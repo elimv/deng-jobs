@@ -51,6 +51,8 @@ WITH source_table AS (
       ,'Telecom'
       ,'Water/Sewage'
       ,'Insurance'
+      ,'Replacement Items'
+      ,'Other Direct Costs'
       ,'Property Level Profit'
       ,'Other Operating Expenses'
       ,'Research & Development'
@@ -132,6 +134,8 @@ WITH source_table AS (
       ,'Telecom'
       ,'Water/Sewage'
       ,'Insurance'
+      ,'Replacement Items'
+      ,'Other Direct Costs'
       ,'Property Level Profit'
       ,'Other Operating Expenses'
       ,'Research & Development'
@@ -206,6 +210,8 @@ WITH source_table AS (
     ,telecom
     ,water_sewage
     ,insurance
+    ,replacement_items
+    ,other_direct_costs
     ,property_level_profit
     ,other_operating_expenses
     ,research_development
@@ -298,6 +304,8 @@ WITH source_table AS (
     ,a.telecom::float AS telecom
     ,a.water_sewage::float AS water_sewage
     ,a.insurance::float AS insurance
+    ,a.replacement_items::float AS replacement_items
+    ,a.other_direct_costs::float AS other_direct_costs
     ,a.property_level_profit::float AS property_level_profit
     ,(DIV0(a.property_level_profit::float,a.revenue::float))::float AS plp_margin_perc
     ,a.other_operating_expenses::float AS other_operating_expenses
