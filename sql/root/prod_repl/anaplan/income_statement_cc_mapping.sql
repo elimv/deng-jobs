@@ -9,11 +9,10 @@
 with source_table as (
 SELECT
 	 upper(line_item) as group_level
-	,l_4_cost_center as cost_center
+	,l4_cost_center as cost_center
 	,value as level_value
-FROM {{source('anaplan', 'sonder_prod_2_income_statement_snowflake_export_cost_center_hierarchy')}}
-WHERE COALESCE(_fivetran_deleted, FALSE) = FALSE
-AND upper(line_item) IN ('L1','L2','L3'))
+FROM {{source('anaplan-airflow', 'sonder_prod_2_income_statement_snowflake_export_cost_center_hierarchy')}}
+WHERE upper(line_item) IN ('L1','L2','L3'))
 
 , pivot_data as (
 	SELECT *

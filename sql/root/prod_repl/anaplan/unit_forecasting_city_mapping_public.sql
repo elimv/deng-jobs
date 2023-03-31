@@ -9,6 +9,7 @@
 SELECT
 CITY,
 GEO,
-REGION
+REGION,
+CODE
 
 FROM {{ref('unit_forecasting_city_mapping')}}

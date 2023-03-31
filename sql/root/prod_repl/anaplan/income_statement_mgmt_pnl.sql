@@ -7,7 +7,7 @@
 WITH source_table AS (
   SELECT pnl.line_item
          , pnl.ss_combined_versions_active_combined_versions
-         , pnl.l_4_cost_center
+         , pnl.l4_cost_center
          , pnl.period
          , pnl.value AS metric_value
   FROM {{ ref( 'incr_income_statement_mgmt_pnl')}} AS pnl
@@ -340,5 +340,5 @@ WITH source_table AS (
     ,a.total_customer_acq_costs_budget::float as total_customer_acq_costs_budget
     ,a.total_customer_acq_costs_forecast::float as total_customer_acq_costs_forecast
   FROM pivot_metrics AS a
-  LEFT JOIN is_forecast_versions ver on ver.versions = a.forecast_version
+  LEFT JOIN {{ref('is_forecast_versions')}} ver on ver.versions = a.forecast_version
   ORDER BY a.forecast_version, a.cost_center, TO_DATE(a.period, 'YYYY-MM')

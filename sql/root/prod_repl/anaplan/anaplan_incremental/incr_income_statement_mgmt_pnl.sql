@@ -9,13 +9,11 @@
 }}
 
 SELECT
-    model_id,
     ss_combined_versions_active_combined_versions,
-    l_4_cost_center,
+    l4_cost_center,
     period,
     value,
     line_item,
-    current_timestamp AS load_date
+    ingestion_timestamp as load_date
 FROM
-    {{ source('anaplan', 'sonder_prod_2_income_statement_snowflake_export_rep_mgmt_p_l') }}
-WHERE {{ remove_fivetran_deleted_rows() }}
+    {{ source('anaplan-airflow', 'sonder_prod_2_income_statement_snowflake_export_rep_mgmt_p_l') }}
