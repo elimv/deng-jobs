@@ -6,9 +6,9 @@
 
 WITH source_table AS (
   SELECT pnl.line_item
-         , pnl.ss_combined_versions_active_combined_versions
-         , pnl.l_5_unit
-         , pnl.l_5_unit_code
+         , pnl.combined_versions
+         , pnl.l5_unit
+         , pnl.l5_unit_code
          , pnl.period
          , pnl.value AS metric_value
   FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl

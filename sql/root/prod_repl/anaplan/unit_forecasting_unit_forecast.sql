@@ -53,6 +53,7 @@ WITH source_table AS (
     , 'Lease Termination (Active) - Building Level'
     , 'Lease Termination in Month (Active) - Building Level')
     AND forecast.period <> 'All'
+    AND forecast.period ilike '%-%'
 )
 
 , pivot_metrics AS (
