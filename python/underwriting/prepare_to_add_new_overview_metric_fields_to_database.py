@@ -9,7 +9,7 @@ from python.underwriting.underwriting_data_types.overview_metric_configs import 
     OverviewMetricConfigurations,
 )
 
-DATABASE_FOR_ENVIRONMENT = {"prod": "DWH", "staging": "DWH_STAGE"}
+DATABASE_FOR_ENVIRONMENT = {"prod": "DWH", "staging": "DWH_STAGE", "development": "DWH_DEV"}
 DATABASE_DATA_TYPE = {
     "integer": "NUMBER(38, 0)",
     "float": "FLOAT",
@@ -76,7 +76,11 @@ def print_alter_table_statements(alter_table_statements: List[str]) -> None:
 
 
 @click.command()
-@click.option("--environment", default="stage", type=click.Choice(["prod", "staging"]))
+@click.option(
+    "--environment",
+    default="development",
+    type=click.Choice(sorted(DATABASE_FOR_ENVIRONMENT.keys())),
+)
 def main(environment: str):
     configuration = load_overview_metric_configs()
     database_column_names = get_database_column_names(environment)
