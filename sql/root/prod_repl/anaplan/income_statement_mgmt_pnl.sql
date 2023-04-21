@@ -6,7 +6,7 @@
 
 WITH source_table AS (
   SELECT pnl.line_item
-         , pnl.ss_combined_versions_active_combined_versions
+         , pnl.combined_versions
          , pnl.l4_cost_center
          , pnl.period
          , pnl.value AS metric_value

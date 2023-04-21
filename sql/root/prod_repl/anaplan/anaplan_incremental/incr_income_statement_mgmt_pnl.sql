@@ -2,14 +2,14 @@
     config(
         materialized='incremental'
         ,incremental_strategy='delete+insert'
-        ,unique_key='ss_combined_versions_active_combined_versions'
+        ,unique_key='combined_versions'
         ,on_schema_change='append_new_columns'
         ,schema='incremental'
     )
 }}
 
 SELECT
-    ss_combined_versions_active_combined_versions,
+    combined_versions,
     l4_cost_center,
     period,
     value,
