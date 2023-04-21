@@ -1,3 +1,15 @@
+"""
+This script is used to get the SQL to add new fields to the underwriting model
+overview metrics table.
+
+It will compare the fields in the overview_metric_configs.yml file to the current table
+in Snowflake.
+
+Example usage:
+python python/underwriting/prepare_to_add_new_overview_metric_fields_to_database.py \
+        --environment=staging
+"""
+
 import click
 import yaml
 from pathlib import Path
