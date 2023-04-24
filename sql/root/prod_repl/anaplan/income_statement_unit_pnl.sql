@@ -265,7 +265,7 @@ WITH source_table AS (
   SELECT *
   FROM (
     SELECT pnl.line_item
-           , pnl.ss_combined_versions_active_combined_versions
+           , pnl.combined_versions
            , pnl.period
            , pnl.value AS metric_value
     FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
