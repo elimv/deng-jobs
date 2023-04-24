@@ -249,8 +249,8 @@ WITH source_table AS (
   SELECT *
   FROM (
     SELECT pnl.line_item
-           , pnl.l_5_unit
-           , pnl.l_5_unit_code
+           , pnl.l5_unit
+           , pnl.l5_unit_code
            , pnl.value AS metric_value
     FROM {{ ref ( 'incr_income_statement_unit_pnl')}} AS pnl
     WHERE pnl.line_item IN ('Building', 'City', 'Deal ID')
