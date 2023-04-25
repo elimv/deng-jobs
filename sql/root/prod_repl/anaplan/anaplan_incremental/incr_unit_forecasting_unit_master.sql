@@ -10,7 +10,7 @@
 
 SELECT
     line_item,
-    combined_versions,
+    ifnull(combined_versions,'') as combined_versions,
     unit,
     unit_code,
     value,

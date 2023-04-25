@@ -10,7 +10,7 @@
 
 SELECT
     line_item,
-    combined_versions,
+    IFNULL(combined_versions,'') as combined_versions,
     l5_unit,
     l5_unit_code,
     period,
@@ -23,7 +23,7 @@ union all
 
 SELECT
     line_item,
-    combined_versions,
+    IFNULL(combined_versions,'') as combined_versions,
     l5_unit,
     l5_unit_code,
     period,

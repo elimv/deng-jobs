@@ -9,7 +9,7 @@
 }}
 
 SELECT
-    combined_versions,
+    IFNULL( combined_versions , '') as combined_versions,
     l4_cost_center,
     period,
     value,
