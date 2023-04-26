@@ -807,7 +807,7 @@ sources:
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap
 
   - name: anaplan-airflow
-    database: "{{ var('db_name', 'prod_repl_stage') }}"
+    database: "{{ var('db_name', 'prod_repl') }}"
     schema: anaplan_ingestion
     loader: ally-airflow # informational only (free text)
     loaded_at_field: ingestion_timestamp # configure for all sources
