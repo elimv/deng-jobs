@@ -1609,3 +1609,216 @@ configurations:
     - name: Payback After G&A Hurdle
       type: float
       database_column_name: payback_after_g_and_a_hurdle
+    - name: Year 6 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year6
+    - name: Year 7 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year7
+    - name: Year 8 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year8
+    - name: Year 9 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year9
+    - name: Year 10 Lease Type [basic]
+      type: text
+      database_column_name: lease_type_year10
+    - name: Year 6 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year6_details
+    - name: Year 7 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year7_details
+    - name: Year 8 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year8_details
+    - name: Year 9 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year9_details
+    - name: Year 10 Lease Type [detailed]
+      type: text
+      database_column_name: lease_type_year10_details
+    - name: "Renewal(s) at Sonder's Sole Option"
+      type: boolean
+      database_column_name: renewals_at_sonders_sole_option
+    - name: NPV Commissions Dynamic
+      type: float
+      database_column_name: npv_commissions_dynamic
+    - name: NPV Commissions Frozen
+      type: float
+      database_column_name: npv_commissions_frozen
+    - name: NPV Commissions Per Unit Dynamic
+      type: float
+      database_column_name: npv_commissions_per_unit_dynamic
+    - name: NPV Commissions Per Unit Frozen
+      type: float
+      database_column_name: npv_commissions_per_unit_frozen
+    - name: NPV Commissions Discount Rate Dynamic
+      type: float
+      database_column_name: npv_commissions_discount_rate_dynamic
+    - name: NPV Commissions Discount Rate Frozen
+      type: float
+      database_column_name: npv_commissions_discount_rate_frozen
+    - name: NPV Commissions Present Value Date Dynamic
+      type: date
+      database_column_name: npv_commissions_present_value_date_dynamic
+    - name: NPV Commissions Present Value Date Frozen
+      type: date
+      database_column_name: npv_commissions_present_value_date_frozen
+    - name: NPV Commissions Initial Term Length For Discount Rate Dynamic
+      type: float
+      database_column_name: npv_commissions_initial_term_length_for_discount_rate_dynamic
+    - name: NPV Commissions Initial Term Length For Discount Rate Frozen
+      type: float
+      database_column_name: npv_commissions_initial_term_length_for_discount_rate_frozen
+    - name: NPV Commissions Total Term Length For NPV Calculation Dynamic
+      type: float
+      database_column_name: npv_commissions_total_term_length_for_npv_calculation_dynamic
+    - name: NPV Commissions Total Term Length For NPV Calculation Frozen
+      type: float
+      database_column_name: npv_commissions_total_term_length_for_npv_calculation_frozen
+    - name: NPV Commissions Locked
+      type: boolean
+      database_column_name: npv_commissions_locked
+    - name: NPV Commissions Lock User
+      type: text
+      database_column_name: npv_commissions_lock_user
+    - name: NPV Commissions Date Locked
+      type: datetime
+      database_column_name: npv_commissions_date_locked
+    - name: Link to PLC
+      type: url
+      database_column_name: link_to_prelease_checklist
+    - name: Interest Only Active
+      type: boolean
+      database_column_name: is_interest_only_term_used_in_model
+    - name: Interest Only Term
+      type: float
+      database_column_name: interest_only_term_value_in_number_of_months
+    - name: IA Downside - Mature GM
+      type: float
+      database_column_name: ia_downside_case_mature_gross_margin
+    - name: IA Downside - Mature CM
+      type: float
+      database_column_name: ia_downside_case_mature_contribution_margin
+    - name: IA Downside - Mature CM Hurdle
+      type: float
+      database_column_name: ia_downside_case_mature_contribution_margin_hurdle
+    - name: IA Downside - Mature CM/Unit
+      type: float
+      database_column_name: ia_downside_case_mature_contribution_margin_per_unit
+    - name: IA Downside - Mature CM/Unit Hurdle
+      type: float
+      database_column_name: ia_downside_case_mature_contribution_margin_per_unit_hurdle
+    - name: IA Downside - NPV
+      type: float
+      database_column_name: ia_downside_case_net_present_value
+    - name: IA Downside - Cumulative Cash Flow
+      type: float
+      database_column_name: ia_downside_case_cumulative_cash_flow_total
+    - name: IA Downside - Year 1 Cumulative Cash Flow
+      type: float
+      database_column_name: ia_downside_case_cumulative_cash_flow_year1
+    - name: IA Downside - Year 1 Cumulative Cash Flow / Unit
+      type: float
+      database_column_name: ia_downside_case_cumulative_cash_flow_year1_per_unit
+    - name: IA Downside - Cash on Cash
+      type: float
+      database_column_name: ia_downside_case_cash_on_cash
+    - name: IA Downside - MCCFA Security Burdened Before G&A
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_capital_heavy_amount
+    - name: IA Downside - MCCFA Security Burdened Before G&A Deal Month
+      type: integer
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_capital_heavy_amount_deal_month
+    - name: IA Downside - MCCFA Security Burdened Before G&A Per Unit
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_capital_heavy_amount_per_unit
+    - name: IA Downside - Payback Before G&A (Mos)
+      type: float
+      database_column_name: ia_downside_case_payback_before_g_and_a_months
+    - name: IA Downside - EBITDA %
+      type: float
+      database_column_name: ia_downside_case_ebitda_margin
+    - name: IA Downside - EBITDA $ / Unit
+      type: float
+      database_column_name: ia_downside_case_ebitda_margin_per_unit
+    - name: IA Downside - Payback After G&A (Mos)
+      type: float
+      database_column_name: ia_downside_case_payback_after_g_and_a_months
+    - name: IA Downside - MCCFA Capital Light After G&A
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_light_amount
+    - name: IA Downside - MCCFA/Unit Capital Light After G&A
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_capital_light_amount_per_unit
+    - name: IA Downside - Payback Capital Light After G&A (Mos)
+      type: float
+      database_column_name: ia_downside_case_payback_capital_light_months
+    - name: IA Downside - Deal Is Capital Light
+      type: boolean
+      database_column_name: ia_downside_case_deal_is_capital_light
+    - name: IA Downside - MCCFA Security Burdened After G&A
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount
+    - name: IA Downside - MCCFA Security Burdened After G&A Deal Month
+      type: integer
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_deal_month
+    - name: IA Downside - MCCFA/Unit Security Burdened After G&A
+      type: float
+      database_column_name: ia_downside_case_minimum_cumulative_cash_flow_security_burdened_after_g_and_a_amount_per_unit
+    - name: Baseline RevPAR Date
+      type: date
+      database_column_name: baseline_revpar_date
+    - name: Baseline RevPAR as of Reference Forecast Year 0BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_0br
+    - name: Baseline RevPAR as of Reference Forecast Year 1BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_1br
+    - name: Baseline RevPAR as of Reference Forecast Year 2BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_2br
+    - name: Baseline RevPAR as of Reference Forecast Year 3BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_3br
+    - name: Baseline RevPAR as of Reference Forecast Year 4BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_4br
+    - name: Baseline RevPAR as of Reference Forecast Year 5BR
+      type: float
+      database_column_name: baseline_revpar_as_of_reference_forecast_year_5br
+    - name: Mature RevPAR Date
+      type: date
+      database_column_name: mature_revpar_date
+    - name: Mature RevPAR as of Reference Forecast Year 0BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_0br
+    - name: Mature RevPAR as of Reference Forecast Year 1BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_1br
+    - name: Mature RevPAR as of Reference Forecast Year 2BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_2br
+    - name: Mature RevPAR as of Reference Forecast Year 3BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_3br
+    - name: Mature RevPAR as of Reference Forecast Year 4BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_4br
+    - name: Mature RevPAR as of Reference Forecast Year 5BR
+      type: float
+      database_column_name: mature_revpar_as_of_reference_forecast_year_5br
+    - name: Underwriting Zip Code
+      type: text
+      database_column_name: underwriting_zip_code
+    - name: Growth Curve Geography Name
+      type: text
+      database_column_name: growth_curve_geography_name
+    - name: Mature T12 Growth Curve Index
+      type: float
+      database_column_name: mature_trailing_12_month_growth_curve_index
+    - name: Mature T12 Inflation Index
+      type: float
+      database_column_name: mature_trailing_12_month_inflation_index
