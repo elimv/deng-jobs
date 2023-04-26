@@ -2,21 +2,32 @@
     config(
         materialized='incremental'
         ,incremental_strategy='delete+insert'
-        ,unique_key='ss_combined_versions_active_combined_versions'
+        ,unique_key='combined_versions'
         ,on_schema_change='append_new_columns'
         ,schema='incremental'
     )
 }}
 
 SELECT
-    model_id,
     line_item,
-    ss_combined_versions_active_combined_versions,
-    l_5_unit,
-    l_5_unit_code,
+    IFNULL(combined_versions,'') as combined_versions,
+    l5_unit,
+    l5_unit_code,
     period,
     value,
-    current_timestamp AS load_date
+    ingestion_timestamp AS load_date
 FROM
-    {{ source('anaplan', 'sonder_prod_2_income_statement_snowflake_export_unit_p_l') }}
-WHERE {{ remove_fivetran_deleted_rows() }}
+    {{ source('anaplan-airflow', 'sonder_prod_2_income_statement_snowflake_export_unit_p_l_actuals') }}
+
+union all 
+
+SELECT
+    line_item,
+    IFNULL(combined_versions,'') as combined_versions,
+    l5_unit,
+    l5_unit_code,
+    period,
+    value,
+    ingestion_timestamp AS load_date
+FROM
+    {{ source('anaplan-airflow', 'sonder_prod_2_income_statement_snowflake_export_unit_p_l_planning') }}

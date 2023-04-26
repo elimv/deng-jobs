@@ -10,11 +10,10 @@
 
 SELECT
     line_item,
-    snapshot_version,
+    ifnull(snapshot_version,'') as snapshot_version,
     building,
     period,
     value,
-    current_timestamp AS load_date
+    ingestion_timestamp AS load_date
 FROM
-    {{ source ( 'anaplan','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap')}}
-WHERE {{ remove_fivetran_deleted_rows() }}
+    {{ source ( 'anaplan-airflow','sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap')}}

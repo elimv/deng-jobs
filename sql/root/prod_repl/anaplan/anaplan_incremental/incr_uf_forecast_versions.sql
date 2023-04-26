@@ -9,12 +9,9 @@
 }}
 
 SELECT
-    model_id,
     line_item,
     value,
-    combined_version,
-    current_timestamp AS load_date
+    IFNULL(combined_version,'') as combined_version,
+    ingestion_timestamp AS load_date
 FROM
-    {{ source('anaplan', 'sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}
-WHERE {{ remove_fivetran_deleted_rows() }}
-
+    {{ source('anaplan-airflow', 'sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}
