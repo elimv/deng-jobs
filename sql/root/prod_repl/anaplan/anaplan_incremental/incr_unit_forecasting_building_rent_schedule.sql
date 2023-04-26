@@ -9,7 +9,7 @@
 }}
 SELECT
     line_item,
-    snapshot_version,
+    ifnull(snapshot_version,'') as snapshot_version,
     building,
     period,
     value,

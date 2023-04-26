@@ -10,7 +10,7 @@
 
 SELECT
     line_item,
-    combined_versions,
+    IFNULL(combined_versions,'') as combined_versions,
     value,
     ingestion_timestamp AS load_date
 FROM

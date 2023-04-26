@@ -11,7 +11,7 @@
 SELECT
     line_item,
     value,
-    combined_version,
+    IFNULL(combined_version,'') as combined_version,
     ingestion_timestamp AS load_date
 FROM
     {{ source('anaplan-airflow', 'sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information') }}

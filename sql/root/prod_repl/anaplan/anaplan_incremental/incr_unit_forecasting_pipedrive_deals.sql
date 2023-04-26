@@ -10,7 +10,7 @@
 
 SELECT
     line_item,
-    combined_versions,
+    ifnull(combined_versions,'') as combined_versions,
     pipedrive_deal_id,
     pipedrive_deal_id_code,
     value,
