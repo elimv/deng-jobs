@@ -27,7 +27,7 @@ S3_ARCHIVE_PRIFIX = "airdna/archive/raw"
 WAREHOUSE = "AIRDNA_TESTING"
 ENVIRONMENT_CREATOR_ROLE = "airdna_test_environment_creator"
 AIRDNA_RUNNER_ROLE = "airdna_test_runner"
-TEST_MARKETS = ["detroit", "victoria"]  # smallest dataset
+TEST_MARKETS = ["detroit", "victoria", "orangecounty"]  # smallest dataset
 
 logger = Util.get_logger(__name__)
 
@@ -122,7 +122,7 @@ class AirDNAEndToEndTest:
         logger.info(df)
         df.columns = df.columns.str.upper()
         if "PARSED_AMENITY" in df.columns:
-            df = df.drop("PARSED_AMENITY", 1)
+            df = df.drop("PARSED_AMENITY", axis=1)
         conn = self.sonder_snowflake.ctx
         pandas_tools.write_pandas(
             conn,
