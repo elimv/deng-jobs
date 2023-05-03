@@ -5,6 +5,7 @@ import logging
 import os
 import pyspark.sql.functions as F
 import re
+import sys
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.aws.secrets_manager import SecretsManager
 from pyspark.sql import Row, SparkSession, Window
@@ -14,7 +15,8 @@ from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 from urllib.parse import urlparse
 
-os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
+# os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
+# os.environ["PYTHONPATH"] = os.environ['PYTHONPATH']
 
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
@@ -38,6 +40,12 @@ secrets_manager = SecretsManager()
 secret = json.loads(secrets_manager.get_secret("prod/ally/env"))
 database_user = secret.get("SNOWFLAKE_USER")
 database_password = secret.get("SNOWFLAKE_PASSWORD")
+
+logger.info(f"Current user home: {os.path.expanduser('~')}")
+logger.info(f"Python executable path: {sys.executable}")
+logger.info(f"Python version: {sys.version}")
+
+logger.info(f"env: {os.environ}")
 
 
 logger.info(f"Using database: {database} and s3 bucket: {s3_bucket}")

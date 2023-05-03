@@ -79,7 +79,7 @@ def run_job(
     LOG.info((json.dumps(json.loads(str(job_spec)), indent=4)))
 
     cluster_id = "unknown"
-    emr = Emr()
+    emr = Emr(release_label='emr-6.10.0')
 
     random.seed()
     try:
