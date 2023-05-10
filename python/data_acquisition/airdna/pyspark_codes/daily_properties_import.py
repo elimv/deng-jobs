@@ -15,9 +15,6 @@ from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
 from urllib.parse import urlparse
 
-# os.environ["PYSPARK_PYTHON"] = "./environment/bin/python"
-# os.environ["PYTHONPATH"] = os.environ['PYTHONPATH']
-
 testing = False
 logging.basicConfig(format="%(asctime)s:%(levelname)s:%(message)s", level=logging.INFO)
 logging.getLogger("py4j.java_gateway").setLevel(logging.ERROR)
