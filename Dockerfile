@@ -38,7 +38,7 @@ ARG PIP_VERSION=21.2.4
 RUN pip install --upgrade pip==${PIP_VERSION}
 
 # Install poetry
-ARG POETRY_VERSION=1.1.10
+ARG POETRY_VERSION=1.4.2
 RUN POETRY_VERSION=${POETRY_VERSION} curl -sSL https://install.python-poetry.org | python -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
