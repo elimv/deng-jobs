@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: incident_tracker_data_ingestion
-    scheduler_interval: '0 * * * *'  # At 0 minute of every hour
+    scheduler_interval: '0 7 * * *'  # At 07:00 UTC = 12:00am PDT everyday
     description: "Incident Tracker Data Ingestion Job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
