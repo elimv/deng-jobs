@@ -1,4 +1,4 @@
-FROM python:3.7-slim AS base
+FROM python:3.8.16-slim AS base
 
 ARG USERNAME="sonder"
 ARG GROUP="sonder"
