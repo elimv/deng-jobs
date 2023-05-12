@@ -12,8 +12,9 @@ ENV HOME=/home/$USERNAME
 
 ENV BUILD_DEPS="freetds-dev libkrb5-dev libsasl2-dev libssl-dev libffi-dev libpq-dev git"
 
-RUN yum install -y python3
-RUN yum -y install \
+RUN amazon-linux-extras enable python3.8 && \
+    yum install -y python38 python38-devel && \
+    yum -y install \
     $BUILD_DEPS \
     freetds-bin \
     build-essential \
@@ -26,9 +27,8 @@ RUN yum -y install \
     sudo \
     unzip \
     jq \
-    locales
-
-RUN yum -y clean all  && rm -rf /var/cache
+    locales && \
+    yum -y clean all  && rm -rf /var/cache
 
 
 RUN groupadd --gid $GROUPID $GROUP \
@@ -37,7 +37,7 @@ RUN groupadd --gid $GROUPID $GROUP \
 
 # Upgrade pip
 ARG PIP_VERSION=21.2.4
-RUN pip3 install --upgrade pip==${PIP_VERSION}
+RUN pip3.8 install --upgrade pip==${PIP_VERSION}
 
 
 WORKDIR $HOME/deng-jobs
@@ -49,17 +49,17 @@ RUN chown -R $USERNAME $HOME/deng-jobs && chown -R $USERNAME /venv_output
 USER $USERNAME
 
 # Install poetry
-RUN curl -sSL https://install.python-poetry.org | python3 -
+RUN curl -sSL https://install.python-poetry.org | python3.8 -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
-ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
+ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.8/site-packages
 
 
 # Install python dependencies
 RUN poetry config virtualenvs.in-project true \
-    && poetry env use /usr/bin/python3 \
+    && poetry env use /usr/bin/python3.8 \
     && source .venv/bin/activate \
     && poetry install --remove-untracked --no-dev --no-root \
-    && pip3 install venv-pack
+    && pip3.8 install venv-pack
 
 RUN source .venv/bin/activate && venv-pack -o /venv_output/deng_jobs.tar.gz
 
