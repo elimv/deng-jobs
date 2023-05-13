@@ -4,7 +4,7 @@ import random
 from botocore.waiter import WaiterError
 from datetime import datetime
 from dengbase.aws.emr.cluster_config import ClusterConfig
-from dengbase.aws.emr.emr import Emr
+from dengbase.aws.emr.emr import Emr, RetryParameters
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 from dengbase.aws.s3_hook import S3Hook
@@ -79,7 +79,7 @@ def run_job(
     LOG.info((json.dumps(json.loads(str(job_spec)), indent=4)))
 
     cluster_id = "unknown"
-    emr = Emr()
+    emr = Emr(release_label="emr-6.10.0")
 
     random.seed()
     try:
@@ -97,9 +97,9 @@ def run_job(
             f"polling every {poll_interval} seconds"
         )
 
-        emr.wait_for_cluster_to_terminate(
-            cluster_id, poll_interval=poll_interval, max_wait_time=18000
-        )
+        retry_param = RetryParameters(poll_interval, 10800)
+
+        emr.wait_for_cluster_to_terminate(cluster_id, retry_params=retry_param)
 
     except WaiterError as w_error:
         raise ValueError(
