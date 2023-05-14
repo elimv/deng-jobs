@@ -1,5 +1,8 @@
 FROM --platform=linux/amd64 amazonlinux:2 AS base
 
+ARG PYTHON_VERSION=3.8.16
+ARG PYTHON_INSTALL_PREFIX=/usr/local
+
 ARG USERNAME="sonder"
 ARG GROUP="sonder"
 ARG USERID="10001"
@@ -12,23 +15,14 @@ ENV HOME=/home/$USERNAME
 
 ENV BUILD_DEPS="freetds-dev libkrb5-dev libsasl2-dev libssl-dev libffi-dev libpq-dev git"
 
-RUN amazon-linux-extras enable python3.8 && \
-    yum install -y python38 python38-devel && \
-    yum -y install \
-    $BUILD_DEPS \
-    freetds-bin \
-    build-essential \
-    default-libmysqlclient-dev \
-    apt-utils \
-    vim \
-    curl \
-    rsync \
-    netcat \
-    sudo \
-    unzip \
-    jq \
-    locales && \
-    yum -y clean all  && rm -rf /var/cache
+# build python from source to have more control of lib file and locations, here we let the installer
+# install to the default location
+RUN yum install -y gcc openssl11-devel bzip2-devel libffi-devel tar gzip wget make shadow-utils.x86_64 && \
+    wget https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tgz && \
+    tar xzf Python-${PYTHON_VERSION}.tgz && \
+    cd Python-${PYTHON_VERSION} && \
+    ./configure --enable-optimizations && \
+    make install
 
 
 RUN groupadd --gid $GROUPID $GROUP \
@@ -51,17 +45,17 @@ USER $USERNAME
 # Install poetry
 RUN curl -sSL https://install.python-poetry.org | python3.8 -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
-ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.8/site-packages
 
 
 # Install python dependencies
 RUN poetry config virtualenvs.in-project true \
-    && poetry env use /usr/bin/python3.8 \
-    && source .venv/bin/activate \
-    && poetry install --remove-untracked --no-dev --no-root \
-    && pip3.8 install venv-pack
-
-RUN source .venv/bin/activate && venv-pack -o /venv_output/deng_jobs.tar.gz
+     && poetry config virtualenvs.options.always-copy true \
+     && poetry env use ${PYTHON_INSTALL_PREFIX}/bin/python3 \
+     && source .venv/bin/activate \
+     && poetry install --remove-untracked --no-dev --no-root \
+     && cp -r ${PYTHON_INSTALL_PREFIX}/lib/python3.8/* .venv/lib/python3.8/ \
+     && pip3.8 install venv-pack==0.2.0 \
+     && venv-pack  -o /venv_output/deng_jobs.tar.gz
 
 FROM scratch AS export
 COPY --from=base /venv_output/deng_jobs.tar.gz .
