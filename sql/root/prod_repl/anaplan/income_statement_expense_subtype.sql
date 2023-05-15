@@ -27,4 +27,3 @@ SELECT
 	,expense_type
 	,expense_subtype
 FROM pivot_data
-ORDER BY expense_group, expense_type, expense_subtype
