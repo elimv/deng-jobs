@@ -245,3 +245,19 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  expense_subtype:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/expense_subtype
+      archive: anaplan/archive/expense_subtype
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/expense_subtype.json
+      table_name: sonder_prod_2_income_statement_snowflake_export_expense_subtype
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
