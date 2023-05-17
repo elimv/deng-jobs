@@ -2,14 +2,14 @@
 development:
     priority_level: no_alerts    
     config_env: development
-    database: PROD_REPL_DEV    
+    prod_repl_db: PROD_REPL_DEV    
 
 staging:
     priority_level: no_alerts    
     config_env: stage
-    database: PROD_REPL_STAGE
+    prod_repl_db: PROD_REPL_STAGE
 
 production:
     priority_level: work_hours    
     config_env: production
-    database: PROD_REPL
+    prod_repl_db: PROD_REPL
