@@ -465,48 +465,48 @@ python-versions = ">=3.5"
 
 [[package]]
 name = "deng-base"
-version = "0.6.0"
+version = "0.6.1"
 description = ""
 category = "main"
 optional = false
-python-versions = ">=3.8.16,<4.0.0"
+python-versions = "^3.8.16"
+develop = true
 
 [package.dependencies]
-asana = ">=0.10.3,<0.11.0"
-asn1crypto = ">=1.4.0,<2.0.0"
-boto3 = ">=1.26.79,<2.0.0"
-botocore = ">=1.29.79,<2.0.0"
-coloredlogs = ">=15.0,<16.0"
-configparser = ">=5.0.1,<6.0.0"
-datadog = ">=0.39.0,<0.40.0"
-enlighten = ">=1.7.2,<2.0.0"
+asana = "^0.10.3"
+asn1crypto = "^1.4.0"
+boto3 = "^1.26.79"
+botocore = "^1.29.79"
+coloredlogs = "^15.0"
+configparser = "^5.0.1"
+datadog = "^0.39.0"
+enlighten = "^1.7.2"
 google-api-python-client = ">=1.12.8"
-httplib2 = ">=0.18.1,<0.19.0"
+httplib2 = "^0.18.1"
 Jinja2 = ">=2.11.0"
-jmespath = ">=1.0.1,<2.0.0"
-networkx = ">=2.6.2,<3.0.0"
-oauth2client = ">=4.1.3,<5.0.0"
-openpyxl = ">=3.0.5,<3.1.0"
-pandas = ">=1.1.3,<2.0.0"
-paramiko = ">=2.7.2,<3.0.0"
-psycopg2-binary = ">=2.8.6,<3.0.0"
-pygsheets = ">=2.0.5,<3.0.0"
+jmespath = "^1.0.1"
+networkx = "^2.6.2"
+oauth2client = "^4.1.3"
+openpyxl = "~3.0.5"
+pandas = "^1.1.3"
+paramiko = "^2.7.2"
+psycopg2-binary = "^2.8.6"
+pygsheets = "^2.0.5"
 PyJWT = "<2.0.0"
 PyYAML = ">=5.4.1"
-requests = ">=2.24.0,<3.0.0"
-simplejson = ">=3.17.2,<4.0.0"
-slack-sdk = ">=3.4.2,<4.0.0"
-snowflake-connector-python = ">=3.0.2,<4.0.0"
-snowflake-sqlalchemy = ">=1.4.7,<2.0.0"
-SQLAlchemy = ">=1.3.22,<2.0.0"
-sshtunnel = ">=0.4.0,<0.5.0"
+requests = "^2.24.0"
+simplejson = "^3.17.2"
+slack-sdk = "^3.4.2"
+snowflake-connector-python = "^3.0.2"
+snowflake-sqlalchemy = "^1.4.7"
+SQLAlchemy = "^1.3.22"
+sshtunnel = "^0.4.0"
 tenacity = ">=6.3.1"
-Unidecode = ">=1.1.2,<2.0.0"
+Unidecode = "^1.1.2"
 
 [package.source]
-type = "legacy"
-url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
-reference = "sonder"
+type = "directory"
+url = "../deng-base"
 
 [[package]]
 name = "diff-cover"
@@ -2226,7 +2226,7 @@ testing = ["func-timeout", "jaraco.itertools", "pytest (>=6)", "pytest-black (>=
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.8.16,<4.0"
-content-hash = "8d71e4e3a3fcee5d586ed20406bb6d1d90ef3ccc7143382612facc86204d94dd"
+content-hash = "91a4a56eb1cecf5c4188cab0e81f17598e7ef5bbc68da0afe6ef1ca7ae12346b"
 
 [metadata.files]
 agate = [
@@ -2532,10 +2532,7 @@ decorator = [
     {file = "decorator-5.1.1-py3-none-any.whl", hash = "sha256:b8c3f85900b9dc423225913c5aace94729fe1fa9763b38939a95226f02d37186"},
     {file = "decorator-5.1.1.tar.gz", hash = "sha256:637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330"},
 ]
-deng-base = [
-    {file = "deng_base-0.6.0-py3-none-any.whl", hash = "sha256:fb4b4aee072995d1ee9b654a61fcd8dd909cd17f1b6038dd764d327cb188d34e"},
-    {file = "deng_base-0.6.0.tar.gz", hash = "sha256:0fc233c7da91893a4a40065a30a3172b27ac40c23fe8b7917b217c6c4486434d"},
-]
+deng-base = []
 diff-cover = [
     {file = "diff_cover-6.5.0-py3-none-any.whl", hash = "sha256:fb54e906bf48fd7d4b85950b9dc5b483642213a1b2fb9ba0abcb9103d7c747c4"},
     {file = "diff_cover-6.5.0.tar.gz", hash = "sha256:3763b4fc2ef91063ba72b50214652224b2d0a9f31544d5504596f5c4a847cd7b"},
@@ -2731,6 +2728,7 @@ jsonschema = [
     {file = "jsonschema-3.0.2.tar.gz", hash = "sha256:8d4a2b7b6c2237e0199c8ea1a6d3e05bf118e289ae2b9d7ba444182a2959560d"},
 ]
 junit-xml = [
+    {file = "junit-xml-1.9.tar.gz", hash = "sha256:de16a051990d4e25a3982b2dd9e89d671067548718866416faec14d9de56db9f"},
     {file = "junit_xml-1.9-py2.py3-none-any.whl", hash = "sha256:ec5ca1a55aefdd76d28fcc0b135251d156c7106fa979686a4b48d62b761b4732"},
 ]
 keyring = [
