@@ -28,7 +28,6 @@ WITH source_table AS (
       , 'DEAD_DATE'
       , 'RED_PREDICTED_TAKEOVER'
       , 'RED_PREDICTED_LIVE'
-      , 'FPA_PREDICTED_LIVE'
       , 'FP&A LCD Override'
       , 'FP&A Live Override'
       , 'FP&A Drop Override'
@@ -67,7 +66,6 @@ WITH source_table AS (
       , 'DEAD_DATE'
       , 'RED_PREDICTED_TAKEOVER'
       , 'RED_PREDICTED_LIVE'
-      , 'FPA_PREDICTED_LIVE'
       , 'FP&A LCD Override'
       , 'FP&A Live Override'
       , 'FP&A Drop Override'
@@ -101,7 +99,6 @@ WITH source_table AS (
     , dead_date_CUF
     , RED_takeover
     , RED_live
-    , FPA_live
     , FPA_LCD_override
     , FPA_Live_override
     , FPA_Drop_override
@@ -137,7 +134,6 @@ SELECT forecast_versions
     , dead_date_CUF::date AS CUF_dead_date
     , RED_takeover::date AS RED_takeover_date
     , RED_live::date AS RED_live_date
-    , FPA_live::date AS FPA_live_date
     , FPA_LCD_override::date AS FPA_LCD_override_date
     , FPA_Live_override::date AS FPA_Live_override_date
     , FPA_Drop_override::date AS FPA_Drop_override_date
