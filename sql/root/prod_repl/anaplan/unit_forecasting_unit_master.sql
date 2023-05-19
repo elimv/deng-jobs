@@ -23,7 +23,6 @@ WITH source_table AS (
       , 'CITY'
       , 'Bookable Status'
       , 'SIGN_DATE'
-      , 'TAKEOVER_DATE_CUF'
       , 'Live_Date_CUF'
       , 'DEAD_DATE'
       , 'RED_PREDICTED_TAKEOVER'
@@ -61,7 +60,6 @@ WITH source_table AS (
       , 'CITY'
       , 'Bookable Status'
       , 'SIGN_DATE'
-      , 'TAKEOVER_DATE_CUF'
       , 'Live_Date_CUF'
       , 'DEAD_DATE'
       , 'RED_PREDICTED_TAKEOVER'
@@ -94,7 +92,6 @@ WITH source_table AS (
     , city
     , bookable_status
     , sign_date_CUF
-    , takeover_CUF
     , live_date_CUF
     , dead_date_CUF
     , RED_takeover
@@ -129,7 +126,6 @@ SELECT forecast_versions
     , city
     , bookable_status
     , sign_date_CUF::date AS CUF_sign_date
-    , takeover_CUF::date AS CUF_takeover_date
     , live_date_CUF::date AS CUF_live_date
     , dead_date_CUF::date AS CUF_dead_date
     , RED_takeover::date AS RED_takeover_date
