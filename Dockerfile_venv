@@ -43,7 +43,7 @@ RUN chown -R $USERNAME $HOME/deng-jobs && chown -R $USERNAME /venv_output
 USER $USERNAME
 
 # Install poetry
-RUN curl -sSL https://install.python-poetry.org | python3.8 -
+RUN curl -sSL https://install.python-poetry.org | python3.8 - --version 1.4.0
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 
 
