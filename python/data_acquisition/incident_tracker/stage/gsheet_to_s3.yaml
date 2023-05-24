@@ -1,0 +1,17 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  incident_tracker:
+    source:
+      spreadsheet_document: 1greC4e6qc5EU6Ob-ZA-Yceq26gYhApop3X387s7RyqM
+      worksheet_tab: 'clean'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/incident_tracker
+      archive: gsheet/archive/incident_tracker
+      suffix: csv
