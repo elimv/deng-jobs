@@ -49,5 +49,5 @@ UNITS_IN_LANDLORD_PAYMENTS
 FROM {{ref('unit_forecasting_building_forecast')}}
 
 WHERE
-VERSION_TYPE NOT IN ('Live Forecast','Live Budget','Live Strat Fin')
+FORECAST_VERSIONS NOT IN ('Live Forecast','Live Budget','Live Strat Fin')
 AND VERSION_TYPE NOT ILIKE '%DRAFT%'
