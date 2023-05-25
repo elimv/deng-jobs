@@ -23,19 +23,17 @@ WITH source_table AS (
       , 'CITY'
       , 'Bookable Status'
       , 'SIGN_DATE'
-      , 'TAKEOVER_DATE_CUF'
       , 'Live_Date_CUF'
       , 'DEAD_DATE'
-      , 'RED_PREDICTED_TAKEOVER'
-      , 'RED_PREDICTED_LIVE'
-      , 'FPA_PREDICTED_LIVE'
+      , 'Milestone Tracker LCD'
+      , 'Milestone Tracker Live'
       , 'FP&A LCD Override'
       , 'FP&A Live Override'
       , 'FP&A Drop Override'
       , 'SST Offboarding Date'
       , 'Final Sign Date'
       , 'Final Takeover Date'
-      , 'Final Takeover Date GAAP: Non-Dead'
+      , 'Final Handover Date - GAAP Rent: Non-Dead'
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
@@ -62,19 +60,17 @@ WITH source_table AS (
       , 'CITY'
       , 'Bookable Status'
       , 'SIGN_DATE'
-      , 'TAKEOVER_DATE_CUF'
       , 'Live_Date_CUF'
       , 'DEAD_DATE'
-      , 'RED_PREDICTED_TAKEOVER'
-      , 'RED_PREDICTED_LIVE'
-      , 'FPA_PREDICTED_LIVE'
+      , 'Milestone Tracker LCD'
+      , 'Milestone Tracker Live'
       , 'FP&A LCD Override'
       , 'FP&A Live Override'
       , 'FP&A Drop Override'
       , 'SST Offboarding Date'
       , 'Final Sign Date'
       , 'Final Takeover Date'
-      , 'Final Takeover Date GAAP: Non-Dead'
+      , 'Final Handover Date - GAAP Rent: Non-Dead'
       , 'Final Bookable Date'
       , 'Final Drop Date'
       , 'Burn Days Final'
@@ -96,19 +92,17 @@ WITH source_table AS (
     , city
     , bookable_status
     , sign_date_CUF
-    , takeover_CUF
     , live_date_CUF
     , dead_date_CUF
-    , RED_takeover
-    , RED_live
-    , FPA_live
+    , milestone_tracker_lcd
+    , milestone_tracker_live
     , FPA_LCD_override
     , FPA_Live_override
     , FPA_Drop_override
     , SST_Offboarding
     , final_sign_date
     , final_takeover_date
-    , final_handover_date_adjusted
+    , final_handover_date_gaap
     , final_live_date
     , final_drop_date
     , burn_days
@@ -132,19 +126,17 @@ SELECT forecast_versions
     , city
     , bookable_status
     , sign_date_CUF::date AS CUF_sign_date
-    , takeover_CUF::date AS CUF_takeover_date
     , live_date_CUF::date AS CUF_live_date
     , dead_date_CUF::date AS CUF_dead_date
-    , RED_takeover::date AS RED_takeover_date
-    , RED_live::date AS RED_live_date
-    , FPA_live::date AS FPA_live_date
+    , milestone_tracker_lcd::date AS milestone_tracker_lcd
+    , milestone_tracker_live::date AS milestone_tracker_live
     , FPA_LCD_override::date AS FPA_LCD_override_date
     , FPA_Live_override::date AS FPA_Live_override_date
     , FPA_Drop_override::date AS FPA_Drop_override_date
     , SST_Offboarding::date AS SST_Offboarding_date
     , final_sign_date::date AS final_sign_date
     , final_takeover_date::date AS final_takeover_date
-    , final_handover_date_adjusted::date AS final_handover_date_adjusted
+    , final_handover_date_gaap::date AS final_handover_date_gaap
     , final_live_date::date AS final_live_date
     , final_drop_date::date AS final_drop_date
     , burn_days::int AS burn_days

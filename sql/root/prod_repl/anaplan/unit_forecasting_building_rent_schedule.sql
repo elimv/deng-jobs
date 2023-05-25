@@ -146,7 +146,7 @@ WITH source_table AS (
     , landlord_payments_directus
     , landlord_payments_manual_plug
     , landlord_payments_uw_model
-    , manual_plug
+    , gaap_rent_manual_plug
     , operating_short_term_rent
     , revshare_rent
     , variable_rent
@@ -195,7 +195,7 @@ WITH source_table AS (
     , m.landlord_payments_directus::float as landlord_payments_directus
     , m.landlord_payments_manual_plug::float as landlord_payments_manual_plug
     , m.landlord_payments_uw_model::float as landlord_payments_uw_model
-    , m.manual_plug::float as manual_plug
+    , m.gaap_rent_manual_plug::float as gaap_rent_manual_plug
     , m.operating_short_term_rent::float as operating_short_term_rent
     , m.revshare_rent::float as revshare_rent
     , m.variable_rent::float as variable_rent
