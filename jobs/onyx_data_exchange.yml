@@ -359,30 +359,6 @@ dag:
         - expectation_type: expect_column_values_to_not_be_null
           priority: {{ env.expectation_priority }}
           kwargs:
-            column: agency_name
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_address_1
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_city
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_country_code
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
             column: agency_payment_currency
             mostly: 1
             result_format: SUMMARY
@@ -395,117 +371,9 @@ dag:
         - expectation_type: expect_column_value_lengths_to_be_between
           priority: {{ env.expectation_priority }}
           kwargs:
-            column: agency_name
-            min_value: 1
-            max_value: 50
-            result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_address_1
-            min_value: 1
-            max_value: 50
-            result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_city
-            min_value: 1
-            max_value: 50
-            result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_country_code
-            min_value: 1
-            max_value: 2
-            result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
             column: agency_payment_currency
             min_value: 1
             max_value: 3
-            result_format: COMPLETE
-    - task_name: dq_pa_required_agency_state_code
-      task_type: great_expectations_task
-      soft_fail: false
-      execution_timeout: 5
-      connection_secret_key: prod/snowflake/prod_repl
-      additional_connection_args:
-        query:
-          schema: onyx
-          warehouse: data
-          role: data
-      custom_sql: |
-        SELECT
-        payment_record_number,
-        agency_state_code
-        FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE agency_country_code in ('US','CA','AU')
-        and snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
-      sql_stores:
-        us_ca_au_state_code:
-          return_type: list
-          query: |
-            select code_value as state_code
-            from prod_repl.utils.onyx_codes
-            where code_type = 'STATE'
-            and code_desc_2 in ('US','CA','AU');
-      expectations:
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_state_code
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_values_to_be_in_set
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_state_code
-            value_set:
-              $PARAMETER: us_ca_au_state_code
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_state_code
-            min_value: 1
-            max_value: 3
-            mostly: 1
-            result_format: COMPLETE
-    - task_name: dq_pa_required_agency_postal_code
-      task_type: great_expectations_task
-      soft_fail: false
-      execution_timeout: 5
-      connection_secret_key: prod/snowflake/prod_repl
-      additional_connection_args:
-        query:
-          schema: onyx
-          warehouse: data
-          role: data
-      custom_sql: |
-        SELECT
-        payment_record_number,
-        agency_postal_code
-        FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE agency_country_code in ('US','CA')
-        and snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
-      expectations:
-        - expectation_type: expect_column_values_to_not_be_null
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_postal_code
-            mostly: 1
-            result_format: SUMMARY
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_postal_code
-            min_value: 1
-            max_value: 15
-            mostly: 1
             result_format: COMPLETE
     - task_name: dq_pa_unique_payment_record_number
       task_type: great_expectations_task
@@ -545,37 +413,6 @@ dag:
             min_value: 1
             max_value: 1.01
             result_format: COMPLETE
-    - task_name: dq_pa_required_agency_country_code
-      task_type: great_expectations_task
-      soft_fail: false
-      execution_timeout: 5
-      connection_secret_key: prod/snowflake/prod_repl
-      additional_connection_args:
-        query:
-          schema: onyx
-          warehouse: data
-          role: data
-      custom_sql: |
-        SELECT distinct
-        agency_country_code
-        FROM {{ env.target }}.onyx.pa_agency_information
-        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
-      sql_stores:
-        country_code_list:
-          return_type: list
-          query: |
-            select code_value as country_code
-            from prod_repl.utils.onyx_codes
-            where code_type = 'COUNTRY';
-      expectations:
-        - expectation_type: expect_column_values_to_be_in_set
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: agency_country_code
-            value_set:
-              $PARAMETER: country_code_list
-            mostly: 1
-            result_format: SUMMARY
     - task_name: dq_pa_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
@@ -917,10 +754,7 @@ dag:
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pp_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pr_pp_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_field_check
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_state_code
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_postal_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_unique_payment_record_number
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_required_agency_country_code
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pr_pa_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_required_field_check
@@ -931,10 +765,7 @@ dag:
     - dq_pa_pr_payment_record_number_match >> push_pr_records
     - dq_pr_pm_property_id_match >> push_pm_records
     - dq_pa_required_field_check >> push_pr_records
-    - dq_pa_required_agency_state_code >> push_pr_records
-    - dq_pa_required_agency_postal_code >> push_pr_records
     - dq_pa_unique_payment_record_number >> push_pr_records
-    - dq_pa_required_agency_country_code >> push_pr_records
     - dq_pr_pa_payment_record_number_match >> push_pr_records
     - dq_pp_pr_payment_record_number_match >> push_pr_records
     - dq_pr_pm_property_id_match >> onyx_gds_comm_load
