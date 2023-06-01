@@ -97,7 +97,8 @@ def run_job(
             f"polling every {poll_interval} seconds"
         )
 
-        retry_param = RetryParameters(poll_interval, 10800)
+        # Wait a maximum of 6 hours in case the job needs to process > 2 days of data
+        retry_param = RetryParameters(poll_interval, 21600)
 
         emr.wait_for_cluster_to_terminate(cluster_id, retry_params=retry_param)
 
