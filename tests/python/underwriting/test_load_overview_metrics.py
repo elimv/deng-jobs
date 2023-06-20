@@ -18,6 +18,24 @@ from python.underwriting.underwriting_data_types.overview_metrics import Overvie
 
 RESOURCES_DIRECTORY = pathlib.Path(__file__).parent / "resources"
 
+DATETIME_COLUMNS = [
+    "expected_lease_commencement_date",
+    "initial_term_expiration_date",
+    "floorplan1_lease_commencement_date",
+    "floorplan2_lease_commencement_date",
+    "floorplan3_lease_commencement_date",
+    "floorplan4_lease_commencement_date",
+    "floorplan5_lease_commencement_date",
+    "floorplan6_lease_commencement_date",
+    "floorplan7_lease_commencement_date",
+    "floorplan8_lease_commencement_date",
+    "floorplan9_lease_commencement_date",
+    "floorplan10_lease_commencement_date",
+    "curve_implementation_date",
+    "extracted_datetime",
+    "last_updated_datetime",
+]
+
 
 @pytest.fixture
 def raw_overview_metrics_data():
@@ -105,18 +123,7 @@ def raw_overview_metrics_data_with_invalid_date():
 @pytest.fixture
 def prepared_overview_metrics():
     metrics_csv = RESOURCES_DIRECTORY / "exported_overview_metrics.csv"
-    data = pd.read_csv(
-        metrics_csv,
-        comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
-    )
+    data = pd.read_csv(metrics_csv, comment="#", parse_dates=DATETIME_COLUMNS)
     return data
 
 
@@ -126,15 +133,7 @@ def prepared_overview_metrics_with_additional_ffe_fields():
     data = pd.read_csv(
         metrics_csv,
         comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "ffe_refresh_first_occurrence_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
+        parse_dates=DATETIME_COLUMNS + ["ffe_refresh_first_occurrence_date"],
     )
     return data
 
@@ -224,18 +223,7 @@ def test_end_to_end(
         Bucket=test_bucket_name,
         Key=csv_file_s3_key,
     )
-    retrieved_df = pd.read_csv(
-        retrieved_data["Body"],
-        comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
-    )
+    retrieved_df = pd.read_csv(retrieved_data["Body"], comment="#", parse_dates=DATETIME_COLUMNS)
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
 
     # Verify Snowflake
@@ -314,15 +302,7 @@ def test_end_to_end_with_additional_ffe_fields(
     retrieved_df = pd.read_csv(
         retrieved_data["Body"],
         comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "ffe_refresh_first_occurrence_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
+        parse_dates=DATETIME_COLUMNS + ["ffe_refresh_first_occurrence_date"],
     )
     pd.testing.assert_frame_equal(
         retrieved_df, prepared_overview_metrics_with_additional_ffe_fields
@@ -412,18 +392,7 @@ def test_end_to_end_with_null_value(
     )
     body = retrieved_data["Body"].read().decode("utf8")
     buffer = io.StringIO(body)
-    retrieved_df = pd.read_csv(
-        buffer,
-        comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
-    )
+    retrieved_df = pd.read_csv(buffer, comment="#", parse_dates=DATETIME_COLUMNS)
     pd.testing.assert_frame_equal(retrieved_df, prepared_overview_metrics)
 
     # Verify Snowflake
@@ -641,18 +610,7 @@ def test_end_to_end_tolerates_sheet_missing_field_in_overview_metrics_tab(
         Bucket=test_bucket_name,
         Key=csv_file_s3_key,
     )
-    retrieved_df = pd.read_csv(
-        retrieved_data["Body"],
-        comment="#",
-        parse_dates=[
-            "expected_lease_commencement_date",
-            "initial_term_expiration_date",
-            "floorplan1_lease_commencement_date",
-            "curve_implementation_date",
-            "extracted_datetime",
-            "last_updated_datetime",
-        ],
-    )
+    retrieved_df = pd.read_csv(retrieved_data["Body"], comment="#", parse_dates=DATETIME_COLUMNS)
 
     expected_columns = [
         col for col in prepared_overview_metrics.columns if not col.startswith("abatement_schedule")
