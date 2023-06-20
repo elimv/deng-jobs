@@ -12,7 +12,7 @@ url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
 [tool.poetry.dependencies]
 python = ">=3.8.16,<4.0"
 jsonschema = "3.0.2"
-pandas = "<1.2.0"
+pandas = "1.5.3"
 numpy = "^1.20.0"
 scipy = "^1.6.0"
 xlrd = "^2.0.1"
