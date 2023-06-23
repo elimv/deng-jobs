@@ -27,8 +27,8 @@ class KalibriCompsetData(HotelCompsetData):
                     "actualized_room_nights": "float64",
                     "guest_paid_revenue": "float64",
                 },
-                date_parser=lambda x: pd.to_datetime(x, format="%m/%d/%Y"),
             )
+            print(hotel_performance_data)
         except ValueError as exc:
             raise ValueError("Could not parse STR hotel performance CSV data!") from exc
 
