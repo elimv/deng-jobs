@@ -70,5 +70,5 @@ PLP_MARGIN
 FROM {{ref('income_statement_unit_pnl')}}
 
 WHERE
-VERSION_TYPE NOT ILIKE '%LIVE%'
+FORECAST_VERSIONS NOT IN ('Live Forecast','Live Budget','Live Strat Fin')
 AND VERSION_TYPE NOT ILIKE '%DRAFT%'

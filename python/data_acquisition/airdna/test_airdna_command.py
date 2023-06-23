@@ -25,14 +25,14 @@ daily_property_config = {
             "table_name": "daily_properties_new",
             "schema": "airdna",
             "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
-            "expected": 9876,
+            "expected": 9880,
         },
         {
             "name": "Validate total rows count in latest table",
             "table_name": "daily_properties_new_latest",
             "schema": "airdna",
             "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
-            "expected": 9877,
+            "expected": 9881,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
@@ -112,7 +112,7 @@ monthly_extended_config = {
             "table_name": "extended_properties",
             "schema": "airdna",
             "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
-            "expected": 1548,
+            "expected": 4,
         },
         {
             "name": "Validate total rows count in latest table "
@@ -120,7 +120,7 @@ monthly_extended_config = {
             "table_name": "extended_properties_latest",
             "schema": "airdna",
             "sql": "SELECT COUNT(*) as cnt FROM IDENTIFIER(%(target)s)",
-            "expected": 1549,
+            "expected": 5,
         },
         {
             "name": "Validate total rows count in latest table of fake property_id",
@@ -194,7 +194,7 @@ def daily_property_test(database_name: str, branch: str):
         config=daily_property_config,
         python_filename="daily_properties_import.py",
     )
-    daily.run(branch, "daily_properties")
+    daily.run(branch, "daily_properties_new")
 
 
 def daily_calendar_test(database_name: str, branch: str):
@@ -205,7 +205,7 @@ def daily_calendar_test(database_name: str, branch: str):
         config=daily_calendar_config,
         python_filename="daily_calendars_import.py",
     )
-    calendar.run(branch, "daily_calendar")
+    calendar.run(branch, "daily_calendars_new")
 
 
 def monthly_extended_test(database_name: str, branch: str):
@@ -216,7 +216,7 @@ def monthly_extended_test(database_name: str, branch: str):
         config=monthly_extended_config,
         python_filename="monthly_extended_properties_import.py",
     )
-    monthly_extended.run(branch, "monthly_extended")
+    monthly_extended.run(branch, "monthly_extended_properties")
 
 
 def monthly_performance_test(database_name: str, branch: str):

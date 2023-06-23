@@ -105,7 +105,7 @@ data_items:
       bucket: sonder-datalake-production
       prefix: anaplan/working/building_rent_schedule
       suffix: csv
-      building_overrides_naive_forecast_snapshot:
+  building_overrides_naive_forecast_snapshot:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Building Overrides Naive Fcst Snap.csv"
@@ -154,4 +154,14 @@ data_items:
     target:
       bucket: sonder-datalake-production
       prefix: anaplan/working/user_access_control
+      suffix: csv
+  expense_subtype:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: Expense Subtype.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/expense_subtype/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/expense_subtype
       suffix: csv

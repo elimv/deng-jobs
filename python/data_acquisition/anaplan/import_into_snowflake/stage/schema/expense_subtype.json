@@ -1,0 +1,29 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Expense Subtype": {
+        "column_name": "expense_subtype",
+        "type": "string",
+        "index": 2
+      },
+      "Expense Code" : {
+        "column_name": "expense_code",
+        "type": "string",
+        "index": 3
+      },
+      "Expense Account" : {
+        "column_name": "expense_account",
+        "type": "string",
+        "index": 4
+      },
+      "Value" : {
+        "column_name": "value",
+        "type": "string",
+        "index": 5
+      }
+    }
+}

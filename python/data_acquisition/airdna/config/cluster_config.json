@@ -7,6 +7,21 @@
             "InstanceRole": "MASTER",
             "InstanceCount": 1,
             "InstanceType": "r5.2xlarge",
+            "Configurations": [
+                {
+                    "Classification": "spark-env",
+                    "Properties": {},
+                    "Configurations": [
+                        {
+                            "Classification": "export",
+                            "Properties": {
+                                "PYSPARK_PYTHON": "./environment/bin/python",
+                                "PYTHONPATH": "./environment/lib/python3.8:./environment/lib/python3.8/site-packages:./environment/lib/python3.8/lib-dynload"
+                            }
+                        }
+                    ]
+                }
+            ],
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {
@@ -25,6 +40,21 @@
             "InstanceRole": "CORE",
             "InstanceCount": 2,
             "InstanceType": "r5.2xlarge",
+            "Configurations": [
+                {
+                    "Classification": "spark-env",
+                    "Properties": {},
+                    "Configurations": [
+                        {
+                            "Classification": "export",
+                            "Properties": {
+                                "PYSPARK_PYTHON": "./environment/bin/python",
+                                "PYTHONPATH": "./environment/lib/python3.8:./environment/lib/python3.8/site-packages:./environment/lib/python3.8/lib-dynload"
+                            }
+                        }
+                    ]
+                }
+            ],
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {
@@ -43,6 +73,21 @@
             "InstanceRole": "TASK",
             "InstanceCount": 6,
             "InstanceType": "r5.2xlarge",
+            "Configurations": [
+                {
+                    "Classification": "spark-env",
+                    "Properties": {},
+                    "Configurations": [
+                        {
+                            "Classification": "export",
+                            "Properties": {
+                                "PYSPARK_PYTHON": "./environment/bin/python",
+                                "PYTHONPATH": "./environment/lib/python3.8:./environment/lib/python3.8/site-packages:./environment/lib/python3.8/lib-dynload"
+                            }
+                        }
+                    ]
+                }
+            ],
             "EbsConfiguration": {
                 "EbsBlockDeviceConfigs": [
                     {

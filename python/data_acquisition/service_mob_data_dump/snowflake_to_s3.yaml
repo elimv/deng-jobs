@@ -43,6 +43,7 @@ data_items:
       prefix: from_sonder/stay
       suffix: tsv
       latest_file_prefix: from_sonder/latest/stay
+      move_existing_working_file: false
   property:
     source:
       query: >-
@@ -79,6 +80,7 @@ data_items:
       prefix: from_sonder/property
       suffix: tsv
       latest_file_prefix: from_sonder/latest/property
+      move_existing_working_file: false
   qa:
     source:
       query: >-
@@ -104,6 +106,7 @@ data_items:
       prefix: from_sonder/qa
       suffix: tsv
       latest_file_prefix: from_sonder/latest/qa
+      move_existing_working_file: false
   ssat:
     source:
       query: >-
@@ -128,6 +131,7 @@ data_items:
       prefix: from_sonder/ssat
       suffix: tsv
       latest_file_prefix: from_sonder/latest/ssat
+      move_existing_working_file: false
   csat:
     source:
       query: >-
@@ -163,3 +167,4 @@ data_items:
       prefix: from_sonder/csat
       suffix: tsv
       latest_file_prefix: from_sonder/latest/csat
+      move_existing_working_file: false
