@@ -90,8 +90,9 @@ jobs:
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
             export ALLY_JOBS_DIRECTORY=~/project/deng-jobs/jobs
-
-            poetry run ally push all --environment << parameters.environment >> --variables '{"commit_sha1" : "$CIRCLE_SHA1"}' --repo deng-jobs
+            
+            VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
             
   publish_venv:
     docker:
