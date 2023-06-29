@@ -9,6 +9,7 @@ orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
 jobs:
   build_and_test:
+    working_directory: ~/project/deng-jobs
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
     steps:
@@ -17,11 +18,14 @@ jobs:
             - "9d:45:0d:ff:c3:1f:55:cc:ce:08:f8:d1:f3:ac:56:83"
       - checkout:
           path: ~/project/deng-jobs
+      - restore_cache:
+          keys:
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}    
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-
       - setup_remote_docker:
           docker_layer_caching: true
       - run:
           name: Install Dependencies
-          working_directory: ~/project/deng-jobs
           command: |
             export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
             export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
@@ -32,6 +36,10 @@ jobs:
             poetry config experimental.new-installer false
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
+      - save_cache:
+          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}
+          paths:
+            - ~/project/deng-jobs/.venv           
       - run:
           name: Run code validation
           working_directory: ~/project/deng-jobs
@@ -59,16 +67,6 @@ jobs:
           name: Send code coverage report to Code Climate
           working_directory: ~/project/deng-jobs
           command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
-      - run:
-          name: Validate YAML files
-          command: |
-            if [ "${CIRCLE_BRANCH}" == "master" ];
-            then
-               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env production --git_sha ${CIRCLE_SHA1}
-            else
-               python deng-jobs/python/utils/envpack.py -P deng-jobs/jobs --build_env staging --git_sha ${CIRCLE_SHA1}
-            fi
-            find deng-jobs/sql/root deng-jobs/jobs_rendered -name '*.yml' | xargs deng-jobs/validate_yml.py
       - persist_to_workspace:
           root: ~/project
           paths:
@@ -77,36 +75,26 @@ jobs:
   deploy_to_s3:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
+    working_directory: ~/project/deng-jobs      
     parameters:
       environment:
         description: Target environment (i.e. "staging" or "production")
         default: staging
         type: enum
-        enum: [ "staging", "production" ]
+        enum: [ "development", "staging", "production" ]
     steps:
       - attach_workspace:
-          at: ~/workspace
+          at: ~/project
       - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            pip install awscli
-      - run:
-          name: Copy deng-jobs.yml to s3 -- Ally v2
+          name: Push job specs to S3
           command: |
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
-
-            if [ "<< parameters.environment >>" == "production" ]
-            then
-              prefix="ally/v2_jobs/deng-jobs/"
-            else
-              prefix="ally/v2_jobs_staging/deng-jobs/"
-            fi
-
-            aws s3 sync ~/workspace/deng-jobs/jobs_rendered s3://${ALLY_JOB_SPEC_S3_BUCKET}/${prefix} --delete
-
-
+            export ALLY_JOBS_DIRECTORY=~/project/deng-jobs/jobs
+            
+            VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+            
   publish_venv:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
@@ -148,6 +136,18 @@ workflows:
           context: dockerization
       - deploy_to_s3:
           context: dockerization
+          name: "Deploy to S3 - Development"
+          environment: development
+          requires:
+            - build_and_test
+            - ecr_push_development
+          filters:
+            branches:
+              ignore:
+                - staging
+                - master
+      - deploy_to_s3:
+          context: dockerization
           name: "Deploy to S3 - Staging"
           environment: staging
           requires:
@@ -168,6 +168,25 @@ workflows:
             branches:
               only:
                 - master
+      - aws-ecr/build-and-push-image:
+          name: ecr_push_development
+          context: dockerization
+          registry-id: AWS_ECR_REGISTRY_ID
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          dockerfile: Dockerfile
+          path: .
+          region: $AWS_REGION_ENV_VAR_NAME
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
+          repo: development/deng-jobs
+          tag: ${CIRCLE_SHA1}
+          requires:
+            - build_and_test
+          filters:
+            branches:
+              ignore:
+                - staging
+                - master  
       - aws-ecr/build-and-push-image:
           name: ecr_push_staging
           context: dockerization
