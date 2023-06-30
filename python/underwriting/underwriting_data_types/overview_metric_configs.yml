@@ -1294,7 +1294,10 @@ configurations:
     - name: Guest Experience Services
       type: float
       database_column_name: guest_experience_services_cost
-    - name: Entry/Lobby Signage
+    - name: Entry/Lobby Signage  # This was used historically and want to support old sheets
+      type: float
+      database_column_name: entry_signage_cost
+    - name: Entry Signage Cost  # This is the new alias for entry_signage_cost
       type: float
       database_column_name: entry_signage_cost
     - name: Lobby Experience
