@@ -233,3 +233,14 @@ class Lodging:
     city: str
     performance: pd.DataFrame
     bedroom_count: Optional[int] = None
+
+
+def convert_date_columns_to_pandas_datetime(raw_df: pd.DataFrame) -> pd.DataFrame:
+    converted_df = raw_df.copy(deep=True)
+
+    object_typed_columns = (col for col in converted_df.columns if converted_df[col].dtype)
+    for column_name in object_typed_columns:
+        if isinstance(converted_df[column_name][0], datetime.date):
+            converted_df[column_name] = pd.to_datetime(converted_df[column_name])
+
+    return converted_df

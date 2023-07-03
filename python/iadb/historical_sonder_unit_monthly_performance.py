@@ -13,6 +13,7 @@ from python.iadb.performance_calculation_tools import (
     is_month_usable,
 )
 from python.iadb.seasonality import select_seasonality_indices
+from python.iadb.utils import convert_date_columns_to_pandas_datetime
 
 COLUMNS_TO_RETURN = [
     "unit_id",
@@ -40,9 +41,7 @@ COLUMNS_TO_RETURN = [
 MINIMUM_ALTERNATIVE_BEDROOM_COUNT = 3
 
 
-def get_sonder_historical_monthly_performance(
-    sonder_snowflake: SonderSnowflake,
-) -> pd.DataFrame:
+def get_sonder_historical_monthly_performance(sonder_snowflake: SonderSnowflake) -> pd.DataFrame:
     """Query Snowflake database and create dataframe of results
 
     :param sonder_snowflake: A SonderSnowflake object with an open database connection
@@ -57,9 +56,11 @@ def get_sonder_historical_monthly_performance(
     if raw_df.empty:
         raise ValueError("Dataframe is empty! No data returned by query")
 
+    converted_df = convert_date_columns_to_pandas_datetime(raw_df)
+
     indices = ["unit_id", "month_date"]
     try:
-        prepared_df = raw_df.sort_values(indices).set_index(indices)
+        prepared_df = converted_df.sort_values(indices).set_index(indices)
     except KeyError as exc:
         expected = "', '".join(indices)
         raise ValueError(
