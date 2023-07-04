@@ -1,3 +1,4 @@
+import datetime
 import pandas as pd
 import pathlib
 import pytest
@@ -14,8 +15,13 @@ def sample_neworleans_airbnb_data() -> pd.DataFrame:
     csv_filename = "historical_airbnb_monthly_performance_neworleans_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["REPORTING_MONTH"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
@@ -24,8 +30,13 @@ def sample_montreal_airbnb_data() -> pd.DataFrame:
     csv_filename = "historical_airbnb_monthly_performance_montreal_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["REPORTING_MONTH"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
@@ -34,8 +45,13 @@ def bad_city_airbnb_data() -> pd.DataFrame:
     csv_filename = "bad_city_airbnb_monthly_performance_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["REPORTING_MONTH"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
@@ -44,8 +60,13 @@ def bad_bedroom_count_airbnb_data() -> pd.DataFrame:
     csv_filename = "bad_bedroom_count_airbnb_monthly_performance_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["REPORTING_MONTH"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
@@ -54,8 +75,13 @@ def airbnb_data_with_duplicates() -> pd.DataFrame:
     csv_filename = "airbnb_monthly_performance_data_with_duplicates.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["REPORTING_MONTH"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
