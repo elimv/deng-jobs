@@ -1,4 +1,13 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    database: prod_repl_dev
+    investment_analysis_database: dwh_dev
+    airdna_schema: airdna_staging
+    s3_bucket: underwriting-data-development
+    schedule: 'null'  # only run when manually triggered
+
 staging:
     priority_level: no_alerts
     config_env: dev
@@ -6,6 +15,7 @@ staging:
     investment_analysis_database: dwh_stage
     airdna_schema: airdna_staging
     s3_bucket: underwriting-data-staging
+    schedule: 'null'  # only run when manually triggered
 
 production:
     priority_level: work_hours
@@ -14,3 +24,4 @@ production:
     investment_analysis_database: dwh
     airdna_schema: airdna
     s3_bucket: underwriting-data-production
+    schedule: '0 2 1 * *' # run at 2am on first day of each month

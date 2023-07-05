@@ -21,8 +21,13 @@ def sample_data() -> pd.DataFrame:
     csv_filename = "historical_sonder_unit_monthly_performance_input_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return df
 
 
@@ -31,8 +36,13 @@ def data_with_some_bad_city(sample_data) -> pd.DataFrame:
     csv_filename = "historical_sonder_unit_monthly_performance_bad_city_data.csv"
     csv_file = RESOURCES_DIRECTORY / csv_filename
 
+    df = pd.read_csv(csv_file)
+
+    # In pandas 1.5.3 `pd.read_sql_query` returns datetimes as regular python `datetime.date`
+    # objects instead of pandas `datetime64[ns]` objects, so we replicate this behaviour here.
     datetime_columns = ["MONTH_DATE", "AVAILABILITY_START_DATE", "APPROX_DEAD_DATE"]
-    df = pd.read_csv(csv_file, parse_dates=datetime_columns)
+    for col in datetime_columns:
+        df[col] = [datetime.date.fromisoformat(val) for val in df[col]]
     return pd.concat([df, sample_data])
 
 
