@@ -1,4 +1,4 @@
-FROM python:3.8.16-slim AS base
+FROM python:3.11.4-slim AS base
 
 ARG USERNAME="sonder"
 ARG GROUP="sonder"
@@ -23,7 +23,6 @@ RUN apt-get update -yqq \
     vim \
     curl \
     rsync \
-    netcat \
     sudo \
     unzip \
     jq \
@@ -41,7 +40,7 @@ RUN pip install --upgrade pip==${PIP_VERSION}
 ARG POETRY_VERSION=1.4.2
 RUN POETRY_VERSION=${POETRY_VERSION} curl -sSL https://install.python-poetry.org | python -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
-ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.7/site-packages
+ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.11/site-packages
 
 # Configure poetry to not use virtual environments
 RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
