@@ -42,7 +42,7 @@ RUN POETRY_VERSION=${POETRY_VERSION} curl -sSL https://install.python-poetry.org
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 
 # Configure poetry to not use virtual environments
-RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
+RUN poetry config virtualenvs.create false
 
 WORKDIR /app
 COPY pyproject.toml poetry.lock /app/
