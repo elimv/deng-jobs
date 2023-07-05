@@ -40,7 +40,6 @@ RUN pip install --upgrade pip==${PIP_VERSION}
 ARG POETRY_VERSION=1.4.2
 RUN POETRY_VERSION=${POETRY_VERSION} curl -sSL https://install.python-poetry.org | python -
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
-ENV PYTHONPATH $PYTHONPATH:$HOME/.local/lib/python3.11/site-packages
 
 # Configure poetry to not use virtual environments
 RUN poetry config virtualenvs.create false && poetry config virtualenvs.create false
