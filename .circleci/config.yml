@@ -40,7 +40,6 @@ jobs:
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
 
-            poetry config experimental.new-installer false
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
       - save_cache:
