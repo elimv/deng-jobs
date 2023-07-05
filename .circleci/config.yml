@@ -3,11 +3,10 @@ version: 2.1
 parameters:
   image-tag:
     type: string
-    default: 3.8.16
+    default: 3.11.4
   airdna-image-tag:
     type: string
     default: 3.8.16
-
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
