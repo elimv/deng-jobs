@@ -1,4 +1,16 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    snowflake_secret_name: staging/snowflake/medallia
+    s3_backup_bucket_name: sonder-datalake-staging
+    sftp_guest_secret_name: staging/sftp/sonder_deng_user
+    sftp_airbnb_secret_name: staging/sftp/sonder_deng_user
+    sftp_sonder_secret_name: staging/sftp/sonder_deng_user
+    sftp_guest_remote_host_path: "/medallia_guest"
+    sftp_airbnb_remote_host_path: "/medallia_airbnb"
+    sftp_sonder_remote_host_path: "/medallia_sonder"
+
 staging:
     priority_level: no_alerts
     config_env: dev

@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: iadb_load_historical_hotel_monthly_performance
-    scheduler_interval: '0 1 7 * *' # run at 1am on 7th day of each month
+    scheduler_interval: {{ env.schedule }}
     description: "Load historical hotel performance to IADB"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -9,7 +9,7 @@ dag:
     retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default   
+    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: compute_str_hotel_trailing_twelve_month_performance
       command: >

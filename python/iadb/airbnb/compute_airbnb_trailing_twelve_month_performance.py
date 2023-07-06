@@ -21,7 +21,12 @@ from python.iadb.performance_calculation_tools import (
 )
 from python.iadb.queries import get_query
 from python.iadb.seasonality import select_seasonality_indices
-from python.iadb.utils import Lodging, get_first_non_null_value, validate_no_duplicates
+from python.iadb.utils import (
+    Lodging,
+    convert_date_columns_to_pandas_datetime,
+    get_first_non_null_value,
+    validate_no_duplicates,
+)
 
 CONFIGURATION_PATH = (
     Path(__file__).parent
@@ -238,7 +243,9 @@ def get_monthly_airbnb_data(city: str, sonder_snowflake: SonderSnowflake) -> pd.
     if property_performance_df.empty:
         raise ValueError("Dataframe is empty! No data returned by query")
 
-    return property_performance_df
+    converted_df = convert_date_columns_to_pandas_datetime(property_performance_df)
+
+    return converted_df
 
 
 def generate_performance_results_manifest(
