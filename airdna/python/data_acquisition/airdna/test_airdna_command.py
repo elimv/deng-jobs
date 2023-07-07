@@ -2,7 +2,7 @@ import click
 import functools
 import uuid
 
-from python.data_acquisition.airdna.airdna_end_to_end_test import AirDNAEndToEndTest
+from airdna.python.data_acquisition.airdna.airdna_end_to_end_test import AirDNAEndToEndTest
 
 TEST_DATABASE_PREFIX = "airdna_testing_"
 

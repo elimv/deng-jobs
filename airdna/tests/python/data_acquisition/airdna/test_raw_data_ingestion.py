@@ -1,13 +1,13 @@
 import click.testing
 
-import python.data_acquisition.airdna.raw_data_ingestion as raw_data_ingestion
+from airdna.python.data_acquisition.airdna import raw_data_ingestion
 
 
 def test_command_missing_option_bucket_fail(mocker):
     database_name = "test-db-name"
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
-    mocker.patch("python.data_acquisition.airdna.raw_data_ingestion.run_job")
+    mocker.patch("airdna.python.data_acquisition.airdna.raw_data_ingestion.run_job")
     result = runner.invoke(
         raw_data_ingestion.main,
         [
@@ -23,7 +23,9 @@ def test_command_success(mocker):
     database_name = "test-db-name"
     runner = click.testing.CliRunner()
     filename = "daily_calendars_import.py"
-    mocker.patch("python.data_acquisition.airdna.raw_data_ingestion.run_job", return_value=None)
+    mocker.patch(
+        "airdna.python.data_acquisition.airdna.raw_data_ingestion.run_job", return_value=None
+    )
     result = runner.invoke(
         raw_data_ingestion.main,
         [

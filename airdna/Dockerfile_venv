@@ -46,7 +46,6 @@ USER $USERNAME
 RUN curl -sSL https://install.python-poetry.org | python3.8 - --version 1.4.0
 ENV PATH $PATH:$HOME/.poetry/bin:$HOME/.local/bin
 
-
 # Install python dependencies
 RUN poetry config virtualenvs.in-project true \
      && poetry config virtualenvs.options.always-copy true \
@@ -54,8 +53,10 @@ RUN poetry config virtualenvs.in-project true \
      && source .venv/bin/activate \
      && poetry install --remove-untracked --no-dev --no-root \
      && cp -r ${PYTHON_INSTALL_PREFIX}/lib/python3.8/* .venv/lib/python3.8/ \
-     && pip3.8 install venv-pack==0.2.0 \
-     && venv-pack  -o /venv_output/deng_jobs.tar.gz
+     && pip3.8 install venv-pack==0.2.0
+
+# Package virtual environment
+RUN source .venv/bin/activate && venv-pack -o /venv_output/deng_jobs.tar.gz
 
 FROM scratch AS export
 COPY --from=base /venv_output/deng_jobs.tar.gz .

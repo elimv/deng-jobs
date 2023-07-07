@@ -3,7 +3,7 @@ dag:
     dag_name: airdna_missing_markets
     scheduler_interval: '0 18 * * *' # Run at 18h UTC
     description: "Check for missing markets in AirDNA data"
-    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{docker_image_tag}}
   default_args:
     owner : Data Engineering
     retries: 0
