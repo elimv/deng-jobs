@@ -1,0 +1,17 @@
+source:
+  name: s3
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  inventory:
+    source:
+      bucket: sonder-saddlecreek-sftp-production
+      prefix: saddlecreek_inbound/Accounting Schedule.txt
+      archive: archive/{{date.date}}/{{date.date_time}}/Accounting Schedule.txt
+      suffix: txt
+    target:
+      bucket: sonder-datalake-staging
+      prefix: saddlecreek/working
+      suffix: txt

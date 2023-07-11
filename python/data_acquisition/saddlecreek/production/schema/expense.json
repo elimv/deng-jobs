@@ -1,0 +1,204 @@
+{
+    "mapping": {
+      "GLEventID": {
+        "column_name": "general_ledger_event_id",
+        "type": "number",
+        "index" : 1
+      },
+      "ObjectID": {
+        "column_name": "object_id",
+        "type": "number",
+        "index": 2
+      },
+      "GLAccountCode": {
+        "column_name": "general_ledger_account_code",
+        "type": "string",
+        "index": 3
+      },
+      "GLAccountName" : {
+        "column_name": "general_ledger_account_name",
+        "type": "string",
+        "index": 4
+      },
+      "GLCategoryName": {
+        "column_name": "general_ledger_category_name",
+        "type": "string",
+        "index": 5
+      },
+      "GLEventName" : {
+        "column_name": "general_ledger_event_name",
+        "type": "string",
+        "index": 6
+      },
+      "GLParentEventID" : {
+        "column_name": "general_ledger_parent_event_id",
+        "type": "string",
+        "index": 7
+      },
+      "GLEventFrequencyName": {
+        "column_name": "general_ledger_event_frequency_name",
+        "type": "string",
+        "index": 8
+      },
+      "targetcurrency": {
+        "column_name": "target_currency",
+        "type": "string",
+        "index": 9
+      },
+      "Units": {
+        "column_name": "units",
+        "type": "number",
+        "index": 10
+      },
+      "Amount": {
+        "column_name": "amount",
+        "type": "float",
+        "index": 11
+      },
+      "EventBeginDate" : {
+        "column_name": "event_begin_date",
+        "type": "string",
+        "index": 12
+      },
+      "EventEndDate" : {
+        "column_name": "event_end_date",
+        "type": "string",
+        "index" : 13
+      },
+      "IsProrated": {
+        "column_name": "is_prorated",
+        "type": "number",
+        "index": 14
+      },
+      "IsNonCash": {
+        "column_name": "is_non_cash",
+        "type": "number",
+        "index": 15
+      },
+      "IsReconcilable": {
+        "column_name": "is_reconcilable",
+        "type": "number",
+        "index": 16
+      },
+      "FirstPaymentAmount": {
+        "column_name": "first_payment_amount",
+        "type": "float",
+        "index": 17
+      },
+      "LastPaymentAmount": {
+        "column_name": "last_payment_amount",
+        "type": "float",
+        "index": 18
+      },
+      "ProrationName": {
+        "column_name": "proration_name",
+        "type": "string",
+        "index": 19
+      },
+      "CreatedBy": {
+        "column_name": "created_by",
+        "type": "string",
+        "index": 20
+      },
+      "CreatedDate": {
+        "column_name": "created_date",
+        "type": "string",
+        "index": 21
+      },
+      "LastModifiedBy": {
+        "column_name": "last_modified_by",
+        "type": "string",
+        "index": 22
+      },
+      "LastModifiedDate": {
+       "column_name": "last_modified_date",
+       "type": "string",
+       "index": 23
+      },
+      "IsActive" : {
+       "column_name": "is_active",
+       "type": "number",
+       "index": 24
+      },
+      "IsRecurring": {
+        "column_name": "is_recurring",
+        "type": "number",
+        "index": 25
+      },
+      "IsRent" : {
+        "column_name": "is_rent",
+        "type": "number",
+        "index": 26
+      },
+      "IsSuspended" : {
+        "column_name": "is_suspended",
+        "type": "number",
+        "index": 27
+      },
+      "IsTaxable": {
+        "column_name": "is_taxable",
+        "type": "number",
+        "index": 28
+      },
+      "IsEstimated" : {
+        "column_name": "is_estimated",
+        "type": "number",
+        "index": 29
+      },
+      "VendorName" : {
+        "column_name" : "vendor_name",
+        "type": "string",
+        "index": 30
+      },
+      "VendorCode" : {
+        "column_name": "vendor_code",
+        "type": "string",
+        "index": 31
+      },
+      "VendorNotes" : {
+        "column_name": "vendor_notes",
+        "type": "string",
+        "index": 32
+      },
+      "VendorID" : {
+        "column_name": "vendor_id",
+        "type": "number",
+        "index": 33
+      },
+      "IsIncome": {
+        "column_name": "is_income",
+        "type": "number",
+        "index": 34
+      },
+      "GLEventProcessingStatus" :  {
+        "column_name": "general_ledger_event_processing_status",
+        "type": "string",
+        "index": 35
+      },
+      "IsPercentRent" : {
+        "column_name": "is_percent_rent",
+        "type": "number",
+        "index": 36
+      },
+      "ParentSalesTaxGLEventID": {
+        "column_name": "parent_sales_tax_general_ledger_event_id",
+        "type": "string",
+        "index": 37
+      },
+      "SalesTaxRateID" : {
+        "column_name":  "sales_tax_rate_id",
+        "type": "string",
+        "index": 38
+      },
+      "SourceImportID": {
+        "column_name": "source_import_id",
+        "type": "string",
+        "index": 39
+      },
+      "InvoiceNumber": {
+        "column_name": "invoice_number",
+        "type": "string",
+        "index": 40
+      }
+    }
+}
