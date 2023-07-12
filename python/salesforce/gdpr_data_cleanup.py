@@ -4,9 +4,9 @@ from dengbase.sonder_snowflake import SonderSnowflake
 
 
 def main():
-    PROD_REPL_DB = os.getenv("DATABASE_NAME")
-    SALESFORCE_SCHEMA = "salesforce"
-    TABLES_TO_CLEAN = ["case", "account", "messaging_session"]
+    prod_repl_db = os.getenv("DATABASE_NAME")
+    salesforce_schema = "salesforce"
+    tables_to_clean = ["case", "account", "messaging_session"]
 
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
@@ -14,13 +14,13 @@ def main():
         warehouse="PROD_ETL",
         account="yq44389.us-east-1",
         role="DATA",
-        database=PROD_REPL_DB,
-        schema=SALESFORCE_SCHEMA,
+        database=prod_repl_db,
+        schema=salesforce_schema,
     )
 
-    for table in TABLES_TO_CLEAN:
+    for table in tables_to_clean:
         delete_query = (
-            f"DELETE FROM {PROD_REPL_DB}.{SALESFORCE_SCHEMA}.{table} WHERE is_deleted = TRUE"
+            f"DELETE FROM {prod_repl_db}.{salesforce_schema}.{table} WHERE is_deleted = TRUE"
         )
         logger.info(f"removing deleted rows from salesforce table: {table}")
         sonder_snowflake.execute(delete_query)
