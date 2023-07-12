@@ -1,0 +1,25 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  forecast:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: saddlecreek/working/
+      archive: saddlecreek/archive/
+      suffix: txt
+    target:
+      schema: dwh.gsheet
+      format: excel
+      starting_column: 1
+      starting_row: 1
+      table_name: saddlecreek_inventory_data
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 0
