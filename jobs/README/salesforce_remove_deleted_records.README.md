@@ -14,7 +14,7 @@ Tables: CASE, ACCOUNT, MESSAGING_SESSION
 This job can be safely re-run 
 
 ## SLA times
-The job is scheduled to run every 6 hours. In the event of failture, the job has a priority of P3 and should be rerrun in 72/hrs
+The job is scheduled to run every 6 hours. In the event of failure, the job has a priority of P3 and should be fixed and successfully rerun within 72 hours.
 
 Job failure:
 In the event of a failure, the job can be rerun without impacting any previous load.
