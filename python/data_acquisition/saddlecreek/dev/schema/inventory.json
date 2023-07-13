@@ -1,0 +1,34 @@
+{
+    "mapping": {
+      "GLEventID": {
+        "column_name": "sku",
+        "type": "string",
+        "index" : 1
+      },
+      "ObjectID": {
+        "column_name": "lot08",
+        "type": "string",
+        "index": 2
+      },
+      "GLAccountCode": {
+        "column_name": "on_hand_quantity",
+        "type": "number",
+        "index": 3
+      },
+      "GLAccountName" : {
+        "column_name": "damaged_quantity",
+        "type": "number",
+        "index": 4
+      },
+      "GLCategoryName": {
+        "column_name": "on_hold_quantity",
+        "type": "number",
+        "index": 5
+      },
+      "GLEventName" : {
+        "column_name": "quantity_available_to_ship",
+        "type": "number",
+        "index": 6
+      }
+    }
+}
