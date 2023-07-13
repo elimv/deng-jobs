@@ -25,10 +25,24 @@ jobs:
       - setup_remote_docker:
           docker_layer_caching: true
       - run:
+          name: Install AWS CLI
+          command: |
+            pip install awscli
+      - run:
           name: Install Dependencies
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
+            curl -s -H "Authorization: Bearer $CIRCLE_OIDC_TOKEN" \
+              https://assume-role-server.prod-3.sndr.to/assumerole --data '{
+                              "role_arn": "arn:aws:iam::111664848662:role/code-artifact-read-only"
+                            }' > /tmp/assumerole-creds
+
+            export $(printf "AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s" \
+              $(jq -r ".AccessKeyId, .SecretAccessKey, .SessionToken" /tmp/assumerole-creds))
+
+            rm /tmp/assumerole-creds
+
+            export POETRY_HTTP_BASIC_SONDER_USERNAME=aws
+            export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)
 
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
@@ -75,7 +89,7 @@ jobs:
   deploy_to_s3:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
-    working_directory: ~/project/deng-jobs      
+    working_directory: ~/project/deng-jobs
     parameters:
       environment:
         description: Target environment (i.e. "staging" or "production")
@@ -94,7 +108,7 @@ jobs:
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
-            
+
   publish_venv:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
@@ -133,7 +147,9 @@ workflows:
   build_test_push:
     jobs:
       - build_and_test:
-          context: dockerization
+          context:
+            - dockerization
+            - OIDC
       - deploy_to_s3:
           context: dockerization
           name: "Deploy to S3 - Development"
@@ -186,7 +202,7 @@ workflows:
             branches:
               ignore:
                 - staging
-                - master  
+                - master
       - aws-ecr/build-and-push-image:
           name: ecr_push_staging
           context: dockerization
