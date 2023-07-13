@@ -226,7 +226,7 @@ class AirDNAEndToEndTest:
         completed_process = subprocess.run(
             [
                 "python",
-                "python/data_acquisition/airdna/raw_data_ingestion.py",
+                "airdna/python/data_acquisition/airdna/raw_data_ingestion.py",
                 f"--branch={branch}",
                 f"--data_name={data_name}",
                 f"--script-to-run={self.python_filename}",
