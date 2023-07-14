@@ -12,22 +12,22 @@
       },
       "quantity_on_hand": {
         "column_name": "quantity_on_hand",
-        "type": "interger",
+        "type": "number",
         "index": 3
       },
       "quantity_damaged" : {
         "column_name": "quantity_damaged",
-        "type": "interger",
+        "type": "number",
         "index": 4
       },
       "quantity_on_hold": {
         "column_name": "quantity_on_hold",
-        "type": "interger",
+        "type": "number",
         "index": 5
       },
       "quantity_available_to_ship" : {
         "column_name": "quantity_available_to_ship",
-        "type": "interger",
+        "type": "number",
         "index": 6
       }
     }
