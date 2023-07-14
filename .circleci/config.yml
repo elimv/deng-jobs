@@ -126,8 +126,7 @@ jobs:
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
 
   build_and_push_docker_image:
-    docker:
-      - image: cimg/python:<< pipeline.parameters.image-tag >>
+    executor: aws-ecr/default
     parameters:
       environment:
         description: Target environment (i.e. "staging" or "production")
