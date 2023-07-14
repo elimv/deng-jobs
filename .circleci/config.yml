@@ -48,10 +48,10 @@ jobs:
             - "9d:45:0d:ff:c3:1f:55:cc:ce:08:f8:d1:f3:ac:56:83"
       - checkout:
           path: ~/project/deng-jobs
-#      - restore_cache:
-#          keys:
-#            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}
-#            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-
+      - restore_cache:
+          keys:
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
       - setup_aws_codeartifact_reader_credentials
@@ -64,10 +64,10 @@ jobs:
             poetry config experimental.new-installer false
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
-#      - save_cache:
-#          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}
-#          paths:
-#            - ~/project/deng-jobs/.venv
+      - save_cache:
+          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
+          paths:
+            - ~/project/deng-jobs/.venv
       - run:
           name: Run code validation
           working_directory: ~/project/deng-jobs
