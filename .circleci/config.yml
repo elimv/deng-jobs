@@ -7,6 +7,30 @@ parameters:
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
+  aws-cli: circleci/aws-cli@4.0.0
+
+commands:
+  setup_aws_codeartifact_reader_credentials:
+    steps:
+      - run:
+          name: Set up function to get AWS CodeArtifact credentials
+          command: |
+            echo "function get_aws_codeartifact_credentials () {
+              curl -s -H \"Authorization: Bearer $CIRCLE_OIDC_TOKEN\" \
+                          https://assume-role-server.prod-3.sndr.to/assumerole \
+                          --data '{
+                              \"role_arn\": \"arn:aws:iam::111664848662:role/code-artifact-read-only\"
+                          }' | \
+              jq -r \".AccessKeyId, .SecretAccessKey, .SessionToken\" | \
+              xargs -- printf \"AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s\n\"
+            }" >> ${BASH_ENV}
+      - aws-cli/install
+      - run:
+          name: Add Poetry CodeArtifact environment variables
+          command: |
+            export $(get_aws_codeartifact_credentials)
+            echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
+            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> ${BASH_ENV}
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
@@ -20,16 +44,14 @@ jobs:
           path: ~/project/deng-jobs
       - restore_cache:
           keys:
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}    
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
+      - setup_aws_codeartifact_reader_credentials
       - run:
           name: Install Dependencies
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
 
@@ -37,9 +59,9 @@ jobs:
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
       - save_cache:
-          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-{{ checksum "poetry.lock" }}
+          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
           paths:
-            - ~/project/deng-jobs/.venv           
+            - ~/project/deng-jobs/.venv
       - run:
           name: Run code validation
           working_directory: ~/project/deng-jobs
@@ -75,7 +97,7 @@ jobs:
   deploy_to_s3:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
-    working_directory: ~/project/deng-jobs      
+    working_directory: ~/project/deng-jobs
     parameters:
       environment:
         description: Target environment (i.e. "staging" or "production")
@@ -94,7 +116,28 @@ jobs:
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
-            
+
+  build_and_push_docker_image:
+    executor: aws-ecr/default
+    parameters:
+      environment:
+        description: Target environment (i.e. "staging" or "production")
+        default: staging
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    steps:
+      - setup_aws_codeartifact_reader_credentials
+      - aws-ecr/build-and-push-image:
+          registry-id: AWS_ECR_REGISTRY_ID
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          dockerfile: Dockerfile
+          path: .
+          region: $AWS_REGION_ENV_VAR_NAME
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
+          repo: << parameters.environment >>/deng-jobs
+          tag: ${CIRCLE_SHA1}
+
   publish_venv:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
@@ -105,16 +148,11 @@ jobs:
           docker_layer_caching: true
       - attach_workspace:
           at: ~/project
-      - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            pip install awscli
+      - setup_aws_codeartifact_reader_credentials
       - run:
           name: Build zipped environment
           command: |
-
-            DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD} -t deng_jobs_venv  --output . .
+            DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng_jobs_venv  --output . .
       - run:
           name: Copy files
           command: |
@@ -133,7 +171,9 @@ workflows:
   build_test_push:
     jobs:
       - build_and_test:
-          context: dockerization
+          context:
+            - dockerization
+            - OIDC
       - deploy_to_s3:
           context: dockerization
           name: "Deploy to S3 - Development"
@@ -168,55 +208,37 @@ workflows:
             branches:
               only:
                 - master
-      - aws-ecr/build-and-push-image:
+      - build_and_push_docker_image:
           name: ecr_push_development
-          context: dockerization
-          registry-id: AWS_ECR_REGISTRY_ID
-          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
-          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
-          dockerfile: Dockerfile
-          path: .
-          region: $AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-          repo: development/deng-jobs
-          tag: ${CIRCLE_SHA1}
+          context:
+            - dockerization
+            - OIDC
+          environment: development
           requires:
             - build_and_test
           filters:
             branches:
               ignore:
                 - staging
-                - master  
-      - aws-ecr/build-and-push-image:
+                - master
+      - build_and_push_docker_image:
           name: ecr_push_staging
-          context: dockerization
-          registry-id: AWS_ECR_REGISTRY_ID
-          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
-          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
-          dockerfile: Dockerfile
-          path: .
-          region: $AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-          repo: staging/deng-jobs
-          tag: ${CIRCLE_SHA1}
+          context:
+            - dockerization
+            - OIDC
+          environment: staging
           requires:
             - build_and_test
           filters:
             branches:
               only:
                 - staging
-      - aws-ecr/build-and-push-image:
+      - build_and_push_docker_image:
           name: ecr_push_prod
-          context: dockerization
-          registry-id: AWS_ECR_REGISTRY_ID
-          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
-          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
-          dockerfile: Dockerfile
-          path: .
-          region: $AWS_REGION_ENV_VAR_NAME
-          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER} --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-          repo: production/deng-jobs
-          tag: ${CIRCLE_SHA1}
+          context:
+            - dockerization
+            - OIDC
+          environment: production
           requires:
             - build_and_test
           filters:
