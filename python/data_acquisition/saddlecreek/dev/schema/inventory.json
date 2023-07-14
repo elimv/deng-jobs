@@ -1,33 +1,33 @@
 {
     "mapping": {
-      "GLEventID": {
-        "column_name": "sku",
+      "backbone_item_sku": {
+        "column_name": "backbone_item_sku",
         "type": "string",
         "index" : 1
       },
-      "ObjectID": {
-        "column_name": "lot08",
+      "purchase_order_number": {
+        "column_name": "purchase_order_number",
         "type": "string",
         "index": 2
       },
-      "GLAccountCode": {
-        "column_name": "on_hand_quantity",
-        "type": "number",
+      "quantity_on_hand": {
+        "column_name": "quantity_on_hand",
+        "type": "interger",
         "index": 3
       },
-      "GLAccountName" : {
-        "column_name": "damaged_quantity",
-        "type": "number",
+      "quantity_damaged" : {
+        "column_name": "quantity_damaged",
+        "type": "interger",
         "index": 4
       },
-      "GLCategoryName": {
-        "column_name": "on_hold_quantity",
-        "type": "number",
+      "quantity_on_hold": {
+        "column_name": "quantity_on_hold",
+        "type": "interger",
         "index": 5
       },
-      "GLEventName" : {
+      "quantity_available_to_ship" : {
         "column_name": "quantity_available_to_ship",
-        "type": "number",
+        "type": "interger",
         "index": 6
       }
     }

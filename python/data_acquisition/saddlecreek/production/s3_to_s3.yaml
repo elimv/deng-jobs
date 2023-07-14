@@ -5,13 +5,13 @@ target:
 type: landing
 skip: false
 data_items:
-  inventory:
+  saddlecreek_inventory_snapshot:
     source:
       bucket: sonder-saddlecreek-sftp-production
-      prefix: saddlecreek_inbound/Accounting Schedule.txt
-      archive: archive/{{date.date}}/{{date.date_time}}/Accounting Schedule.txt
-      suffix: txt
+      prefix: saddlecreek_inbound/SonderInventorySnapshotByPOTestData.txt
+      archive: archive/{{date.date}}/{{date.date_time}}/SonderInventorySnapshotByPOTestData.txt
+      suffix: csv
     target:
       bucket: sonder-datalake-production
       prefix: saddlecreek/working
-      suffix: txt
+      suffix: csv

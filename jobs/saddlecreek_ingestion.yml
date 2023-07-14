@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: saddlecreek_data_ingestion
-    scheduler_interval: '0 22 * * *'  # At 3pm PDT every day
+    scheduler_interval: {{ env.schedule }}
     description: "Saddlecreek Data Ingestion Job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:

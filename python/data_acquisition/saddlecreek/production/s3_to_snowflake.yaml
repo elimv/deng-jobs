@@ -5,22 +5,22 @@ target:
 type: ingestion
 skip: false
 data_items:
-  forecast:
+  saddlecreek_inventory_snapshot:
     source:
       bucket: sonder-datalake-production
       prefix: saddlecreek/working/
       archive: saddlecreek/archive/
-      suffix: txt
+      suffix: csv
     target:
-      schema: dwh.costar
-      format: excel
+      schema: dwh.saddlecreek
+      schema_file: schema/inventory.json
+      format: csv
       starting_column: 1
-      starting_row: 6
-      sheet_name: Forecast Report
-      table_name: costar_sonder_forecast
+      starting_row: 1
+      table_name: saddlecreek_inventory_snapshot
       format_options:
         TRIM_SPACE: TRUE
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
-        FIELD_DELIMITER: ''','''
-        SKIP_HEADER: 1
+        FIELD_DELIMITER: '''|'''
+        SKIP_HEADER: 0

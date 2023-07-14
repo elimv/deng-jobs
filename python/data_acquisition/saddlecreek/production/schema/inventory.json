@@ -1,0 +1,34 @@
+{
+    "mapping": {
+      "backbone_item_sku": {
+        "column_name": "backbone_item_sku",
+        "type": "string",
+        "index" : 1
+      },
+      "purchase_order_number": {
+        "column_name": "purchase_order_number",
+        "type": "string",
+        "index": 2
+      },
+      "quantity_on_hand": {
+        "column_name": "quantity_on_hand",
+        "type": "interger",
+        "index": 3
+      },
+      "quantity_damaged" : {
+        "column_name": "quantity_damaged",
+        "type": "interger",
+        "index": 4
+      },
+      "quantity_on_hold": {
+        "column_name": "quantity_on_hold",
+        "type": "interger",
+        "index": 5
+      },
+      "quantity_available_to_ship" : {
+        "column_name": "quantity_available_to_ship",
+        "type": "interger",
+        "index": 6
+      }
+    }
+}
