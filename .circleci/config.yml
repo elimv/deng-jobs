@@ -7,6 +7,28 @@ parameters:
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
+
+commands:
+  setup_aws_codeartifact_reader_credentials:
+    steps:
+      - run:
+          name: Set up AWS credentials
+          command: |
+            curl -s -H "Authorization: Bearer $CIRCLE_OIDC_TOKEN" \
+                          https://assume-role-server.prod-3.sndr.to/assumerole --data '{
+                                          "role_arn": "arn:aws:iam::111664848662:role/code-artifact-read-only"
+                                        }' | \
+            jq -r ".AccessKeyId, .SecretAccessKey, .SessionToken" | \
+            xargs -- printf "export AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s\n" >> ${BASH_ENV}
+      - run:
+          name: Install AWS CLI
+          command: |
+            pip install awscli
+      - run:
+          name: Add Poetry CodeArtifact environment variables
+          command: |
+            echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
+            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> ${BASH_ENV}
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
@@ -24,25 +46,10 @@ jobs:
 #            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v1-
       - setup_remote_docker:
           docker_layer_caching: true
-      - run:
-          name: Install AWS CLI
-          command: |
-            pip install awscli
-      - run:
-          name: Set up AWS credentials
-          command: |
-            curl -s -H "Authorization: Bearer $CIRCLE_OIDC_TOKEN" \
-                          https://assume-role-server.prod-3.sndr.to/assumerole --data '{
-                                          "role_arn": "arn:aws:iam::111664848662:role/code-artifact-read-only"
-                                        }' | \
-            jq -r ".AccessKeyId, .SecretAccessKey, .SessionToken" | \
-            xargs -- printf "export AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s\n" >> ${BASH_ENV}
+      - setup_aws_codeartifact_reader_credentials
       - run:
           name: Install Dependencies
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=aws
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)
-
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
 
@@ -123,12 +130,10 @@ jobs:
           working_directory: /
           command: |
             pip install awscli
+      - setup_aws_codeartifact_reader_credentials
       - run:
           name: Build zipped environment
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=aws
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)
-
             DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng_jobs_venv  --output . .
       - run:
           name: Copy files
@@ -186,9 +191,10 @@ workflows:
               only:
                 - master
       - aws-ecr/build-and-push-image:
-          attach-workspace: true
           name: ecr_push_development
-          context: dockerization
+          context:
+            - dockerization
+            - OIDC
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
           aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
@@ -206,9 +212,10 @@ workflows:
                 - staging
                 - master
       - aws-ecr/build-and-push-image:
-          attach-workspace: true
           name: ecr_push_staging
-          context: dockerization
+          context:
+            - dockerization
+            - OIDC
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
           aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
@@ -225,9 +232,10 @@ workflows:
               only:
                 - staging
       - aws-ecr/build-and-push-image:
-          attach-workspace: true
           name: ecr_push_prod
-          context: dockerization
+          context:
+            - dockerization
+            - OIDC
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
           aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
