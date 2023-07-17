@@ -46,7 +46,7 @@ PyYAML = ">=5.4.1"
 
 [package.source]
 type = "legacy"
-url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -67,7 +67,7 @@ typing-extensions = ">=3.7.4"
 
 [package.source]
 type = "legacy"
-url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -323,6 +323,11 @@ s3transfer = ">=0.6.0,<0.7.0"
 [package.extras]
 crt = ["botocore[crt] (>=1.21.0,<2.0a0)"]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "botocore"
 version = "1.29.115"
@@ -341,6 +346,11 @@ urllib3 = ">=1.25.4,<1.27"
 
 [package.extras]
 crt = ["awscrt (==0.16.9)"]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "cachetools"
@@ -436,6 +446,11 @@ files = [
     {file = "cfgv-3.3.1-py2.py3-none-any.whl", hash = "sha256:c6a0883f3917a037485059700b9e75da2464e6c27051014ad85ba6aaa5884426"},
     {file = "cfgv-3.3.1.tar.gz", hash = "sha256:f5a830efb9ce7a445376bb66ec94c638a9787422f96264c98edc6bdeed8ab736"},
 ]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "cfn-lint"
@@ -777,7 +792,7 @@ Unidecode = ">=1.1.2,<2.0.0"
 
 [package.source]
 type = "legacy"
-url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -1064,6 +1079,11 @@ files = [
     {file = "graphlib_backport-1.0.3.tar.gz", hash = "sha256:7bb8fc7757b8ae4e6d8000a26cd49e9232aaa9a3aa57edb478474b8424bfaae2"},
 ]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "greenlet"
 version = "1.1.2"
@@ -1313,6 +1333,11 @@ files = [
     {file = "jmespath-1.0.1-py3-none-any.whl", hash = "sha256:02e2e4cc71b5bcab88332eebf907519190dd9e6e82107fa7f83b1003a6252980"},
     {file = "jmespath-1.0.1.tar.gz", hash = "sha256:90261b206d6defd58fdd5e85f478bf633a2901798906be2ad389150c5c60edbe"},
 ]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "jsondiff"
@@ -2156,6 +2181,11 @@ files = [
     {file = "py-1.11.0.tar.gz", hash = "sha256:51c75c4126074b472f746a24399ad32f6053d1b34b68d2fa41e558e6f4a98719"},
 ]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "pyasn1"
 version = "0.4.8"
@@ -2202,6 +2232,11 @@ files = [
     {file = "pycparser-2.21-py2.py3-none-any.whl", hash = "sha256:8ee45429555515e1f6b185e78100aea234072576aa43ab53aefcae078162fca9"},
     {file = "pycparser-2.21.tar.gz", hash = "sha256:e644fdec12f7872f86c58ff790da456218b10f863970249516d60a5eaca77206"},
 ]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "pycryptodomex"
@@ -2469,6 +2504,11 @@ toml = "*"
 [package.extras]
 testing = ["argcomplete", "hypothesis (>=3.56)", "mock", "nose", "requests", "xmlschema"]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "pytest-cov"
 version = "2.12.1"
@@ -2488,6 +2528,11 @@ toml = "*"
 [package.extras]
 testing = ["fields", "hunter", "process-tests", "pytest-xdist", "six", "virtualenv"]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "pytest-freezegun"
 version = "0.4.2"
@@ -2502,6 +2547,11 @@ files = [
 [package.dependencies]
 freezegun = ">0.3"
 pytest = ">=3.0.0"
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "pytest-mock"
@@ -2539,7 +2589,7 @@ snowflake-connector-python = ">=3.0.2,<4.0.0"
 
 [package.source]
 type = "legacy"
-url = "https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
 reference = "sonder"
 
 [[package]]
@@ -2556,6 +2606,11 @@ files = [
 [package.dependencies]
 six = ">=1.5"
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "python-dotenv"
 version = "0.15.0"
@@ -2569,6 +2624,11 @@ files = [
 
 [package.extras]
 cli = ["click (>=5.0)"]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "python-jose"
@@ -3062,6 +3122,11 @@ files = [
     {file = "six-1.16.0.tar.gz", hash = "sha256:1e61c37477a1626458e36f7b1d82aa5c9b094fa4802892072e49de9c60c4c926"},
 ]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "slack-sdk"
 version = "3.21.3"
@@ -3355,6 +3420,11 @@ files = [
     {file = "toml-0.10.2.tar.gz", hash = "sha256:b3bda1d108d5dd99f4a20d24d9c348e91c4db7ab1b749200bded2f839ccbe68f"},
 ]
 
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
+
 [[package]]
 name = "tomli"
 version = "2.0.1"
@@ -3365,6 +3435,11 @@ files = [
     {file = "tomli-2.0.1-py3-none-any.whl", hash = "sha256:939de3e7a6161af0c887ef91b7d41a53e7c5a1ca976325f429cb46ea9bc30ecc"},
     {file = "tomli-2.0.1.tar.gz", hash = "sha256:de526c12914f0c550d15924c62d72abc48d6fe7364aa87328337a31007fe8a4f"},
 ]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "tqdm"
@@ -3424,6 +3499,11 @@ files = [
     {file = "typed_ast-1.4.3-cp39-cp39-win_amd64.whl", hash = "sha256:9c6d1a54552b5330bc657b7ef0eae25d00ba7ffe85d9ea8ae6540d2197a3788c"},
     {file = "typed_ast-1.4.3.tar.gz", hash = "sha256:fb1bbeac803adea29cedd70781399c99138358c26d05fcbd23c13016b7f5ec65"},
 ]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "typing-extensions"
@@ -3494,6 +3574,11 @@ six = ">=1.9.0,<2"
 [package.extras]
 docs = ["proselint (>=0.10.2)", "sphinx (>=3)", "sphinx-argparse (>=0.2.5)", "sphinx-rtd-theme (>=0.4.3)", "towncrier (>=21.3)"]
 testing = ["coverage (>=4)", "coverage-enable-subprocess (>=1)", "flaky (>=3)", "packaging (>=20.0)", "pytest (>=4)", "pytest-env (>=0.6.2)", "pytest-freezegun (>=0.4.1)", "pytest-mock (>=2)", "pytest-randomly (>=1)", "pytest-timeout (>=1)"]
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "wcwidth"
@@ -3641,4 +3726,4 @@ testing = ["func-timeout", "jaraco.itertools", "pytest (>=6)", "pytest-black (>=
 [metadata]
 lock-version = "2.0"
 python-versions = ">=3.8.16,<4.0"
-content-hash = "7f7006b8d4dd289dc32d70df1443188ce70039df4675c75a6f624d1151a6dea4"
+content-hash = "1979a29d35cc8d6d52b45b6e0fdd23fb7acb5622a545e7c2f4554059e579c4f2"
