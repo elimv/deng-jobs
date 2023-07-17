@@ -840,4 +840,5 @@ sources:
       - name: sonder_prod_2_income_statement_snowflake_export_overhead_expense
       - name: sonder_prod_2_income_statement_snowflake_export_expense_subtype
       - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control
-      - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_building_level
+      - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_overhead
+      - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_pnl

@@ -15,8 +15,8 @@
         "type": "string",
         "index": 3
       },
-      "L5 Building": {
-        "column_name": "l5_building",
+      "L4 Cost Center / City": {
+        "column_name": "l4_cost_center",
         "type": "string",
         "index": 4
       },
