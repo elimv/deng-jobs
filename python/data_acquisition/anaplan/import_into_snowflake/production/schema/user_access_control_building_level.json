@@ -1,0 +1,29 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Global Users": {
+        "column_name": "users",
+        "type": "string",
+        "index": 2
+      },
+      "Selection Items": {
+        "column_name": "selection_items",
+        "type": "string",
+        "index": 3
+      },
+      "L5 Building": {
+        "column_name": "l5_building",
+        "type": "string",
+        "index": 4
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 5
+      }
+    }
+}

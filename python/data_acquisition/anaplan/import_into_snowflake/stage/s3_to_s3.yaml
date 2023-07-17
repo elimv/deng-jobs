@@ -155,6 +155,16 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/user_access_control
       suffix: csv
+  user_access_control_building_level:
+    source:
+      bucket: anaplan-integration
+      prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: User Access Control Building Level.csv"
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/user_access_control_building_level/{{date.date}}/{{date.date_time}}
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/user_access_control_building_level
+      suffix: csv
   expense_subtype:
     source:
       bucket: anaplan-integration

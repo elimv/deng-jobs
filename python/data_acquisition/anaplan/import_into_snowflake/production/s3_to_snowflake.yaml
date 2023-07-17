@@ -245,6 +245,22 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  user_access_control_building_level:
+    source:
+      bucket: sonder-datalake-production
+      prefix: anaplan/working/user_access_control_building_level
+      archive: anaplan/archive/user_access_control_building_level
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/user_access_control_building_level.json
+      table_name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_building_level
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
   expense_subtype:
     source:
       bucket: sonder-datalake-production
