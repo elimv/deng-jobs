@@ -12,29 +12,21 @@ parameters:
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
+  sonder: sonder/common-build@1.0.4
 
 commands:
-  setup_aws_codeartifact_reader_credentials:
+  codeartifact-login:
     steps:
-      - run:
-          name: Set up function to get AWS CodeArtifact credentials
-          command: |
-            echo "function get_aws_codeartifact_credentials () {
-              curl -s -H \"Authorization: Bearer $CIRCLE_OIDC_TOKEN\" \
-                          https://assume-role-server.prod-3.sndr.to/assumerole \
-                          --data '{
-                              \"role_arn\": \"arn:aws:iam::111664848662:role/code-artifact-read-only\"
-                          }' | \
-              jq -r \".AccessKeyId, .SecretAccessKey, .SessionToken\" | \
-              xargs -- printf \"AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s\n\"
-            }" >> ${BASH_ENV}
       - aws-cli/install
+      - sonder/assume-role:
+          role-name: code-artifact-read-only
       - run:
-          name: Add Poetry CodeArtifact environment variables
+          name: Configure CodeArtifact auth
           command: |
-            export $(get_aws_codeartifact_credentials)
             echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
-            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> ${BASH_ENV}
+            POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)
+            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=${POETRY_HTTP_BASIC_SONDER_PASSWORD}" >> ${BASH_ENV}
+
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
@@ -52,7 +44,7 @@ jobs:
             - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
-      - setup_aws_codeartifact_reader_credentials
+      - codeartifact-login
       - run:
           name: Install Dependencies
           command: |
@@ -130,7 +122,7 @@ jobs:
         type: enum
         enum: [ "development", "staging", "production" ]
     steps:
-      - setup_aws_codeartifact_reader_credentials
+      - codeartifact-login
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
@@ -158,7 +150,7 @@ jobs:
             - python-<< pipeline.parameters.image-tag >>-airdna-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
-      - setup_aws_codeartifact_reader_credentials
+      - codeartifact-login
       - run:
           name: Install Dependencies
           command: |
@@ -202,7 +194,7 @@ jobs:
           docker_layer_caching: true
       - attach_workspace:
           at: ~/project
-      - setup_aws_codeartifact_reader_credentials
+      - codeartifact-login
       - run:
           name: Build zipped environment
           command: |
@@ -257,7 +249,7 @@ jobs:
         type: enum
         enum: [ "development", "staging", "production" ]
     steps:
-      - setup_aws_codeartifact_reader_credentials
+      - codeartifact-login
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
