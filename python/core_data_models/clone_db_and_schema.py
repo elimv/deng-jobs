@@ -46,9 +46,9 @@ def inspect_grants(
 
 def filter_grants(grants: List[dict]) -> List[dict]:
     """
-    Snowflake has a syntax inconsistency in showing grants versus actually granting them, thus
-    breaking this entire script. Rather than add special handling for those grants. This method removes
-    them. It is unlikely they'll be used.
+    Snowflake has a syntax inconsistency in showing grants versus actually granting them,
+    thus breaking this entire script. Rather than add special handling for those grants.
+    This method removes them.
     https://docs.snowflake.com/en/sql-reference/sql/grant-privilege
     """
     BROKEN_GRANT_KEYWORDS = ["FORECAST", "ANOMALY_DETECTION"]
