@@ -40,8 +40,25 @@ def inspect_grants(
     load_grant_sql = load_grant_sql
     LOG.info("Executing schema... %s", load_grant_sql)
     grants = snowflake.ret_query(load_grant_sql)
-
+    grants = filter_grants(grants)
     return grants
+
+
+def filter_grants(grants: List[dict]) -> List[dict]:
+    """
+    Snowflake has a syntax inconsistency in showing grants versus actually granting them, thus
+    breaking this entire script. Rather than add special handling for those grants. This method removes
+    them. It is unlikely they'll be used.
+    https://docs.snowflake.com/en/sql-reference/sql/grant-privilege
+    """
+    BROKEN_GRANT_KEYWORDS = ["FORECAST", "ANOMALY_DETECTION"]
+    filtered_grants = []
+    for grant in grants:
+        if any([keyword in grant["privilege"] for keyword in BROKEN_GRANT_KEYWORDS]):
+            continue
+        else:
+            filtered_grants.append(grant)
+    return filtered_grants
 
 
 def clone_operations(snowflake: SonderSnowflake, clone_sql: str) -> None:
