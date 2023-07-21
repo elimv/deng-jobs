@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: create_staging_databases
-    scheduler_interval: '0 0 * * 5' # runs at 00:00 on Fridays
+    scheduler_interval: 'null'
     description: "Job running to create PROD_REPL_STAGE and DWH_STAGE and cone schemas from PROD_REPL and DWH respectively. Also provide same grants as PROD_REPL and DWH"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
