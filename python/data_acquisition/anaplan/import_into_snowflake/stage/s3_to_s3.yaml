@@ -145,15 +145,15 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: anaplan/working/is_overhead_expense
       suffix: csv
-  user_access_control_overhed:
+  user_access_control_overhead:
     source:
       bucket: anaplan-integration
       prefix: "anaplan/EXPORT_FROM_ANAPLAN_DEV/Snowflake Export: User Access Control Overhead.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/user_access_control_overhed/{{date.date}}/{{date.date_time}}
+      archive: anaplan/archive/EXPORT_FROM_ANAPLAN_DEV/user_access_control_overhead/{{date.date}}/{{date.date_time}}
       suffix: csv
     target:
       bucket: sonder-datalake-staging
-      prefix: anaplan/working/user_access_control_overhed
+      prefix: anaplan/working/user_access_control_overhead
       suffix: csv
   user_access_control_pnl:
     source:
