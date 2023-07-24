@@ -226,7 +226,7 @@ def main():
                 CREATE OR REPLACE SCHEMA {schema['cloned_db']}.{schema['schema_name']}
                 CLONE {schema['source_db']}.{schema['schema_name']}""",
         )
-        # schema_grant_revoke_operations(snowflake, "PROD_REPL_DEV", schema_name=schema_nm)
+
         grant_ownership(snowflake, schema["source_db"], schema["cloned_db"], schema["schema_name"])
 
         grants = inspect_grants(
