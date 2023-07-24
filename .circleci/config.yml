@@ -12,24 +12,18 @@ parameters:
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
-  sonder: sonder/common-build@1.0.4
+  sonder: sonder/common-build@dev:1.2.0
 
 commands:
   codeartifact-login:
     steps:
-      - aws-cli/install
-      - sonder/assume-role:
+      - sonder/codeartifact-token:
           role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Configure CodeArtifact auth
           command: |
             echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
-            POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)
-            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=${POETRY_HTTP_BASIC_SONDER_PASSWORD}" >> ${BASH_ENV}
-      - run:
-          name: Unset AWS session token (no longer needed)
-          command: |
-            echo "unset AWS_SESSION_TOKEN" >> ${BASH_ENV}
 
 jobs:
   build_and_test:
