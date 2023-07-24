@@ -179,6 +179,7 @@ def main():
     cloned_suffx = "_STAGE"
 
     schema_list = [
+        "ANAPLAN",
         "CORE_DATA_MODELS",
         "CORE_DATA_MODELS_STAGING",
         "CDM_SNAPSHOTS",
@@ -192,8 +193,8 @@ def main():
         "NETSUITE_MODELED",
         "BACKBONE_PUBLIC",
         "OTAUTOMATE_PUBLIC",
+        "SALESFORCE",
         "UTILS",
-        "ANAPLAN",
     ]
 
     schema_names = [
