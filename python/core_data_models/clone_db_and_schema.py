@@ -47,7 +47,8 @@ def inspect_grants(
 def filter_grants(grants: List[dict]) -> List[dict]:
     """
     Snowflake has a syntax inconsistency in showing ML class grants versus actually
-    granting them, thus breaking this entire script. Rather than add special handling for those grants.
+    granting them, thus breaking this entire script. Rather than add special handling
+    for those grants.
     This method removes them. Also, some grants have changed in functionality.
     https://docs.snowflake.com/en/sql-reference/sql/grant-privilege
     https://tinyurl.com/4cwu5h6e
@@ -178,21 +179,21 @@ def main():
     cloned_suffx = "_STAGE"
 
     schema_list = [
-        # "CORE_DATA_MODELS",
-        # "CORE_DATA_MODELS_STAGING",
-        # "CDM_SNAPSHOTS",
-        # "CDM_SNAPSHOTS_STAGING",
-        # "DASHBOARDS",
-        # "DASHBOARDS_STAGING",
-        # "FLATBOOK",
-        # "FLATBOOK_PUBLIC",
-        # "NETSUITE",
-        # "NETSUITE_PUBLIC",
-        # "NETSUITE_MODELED",
-        # "BACKBONE_PUBLIC",
-        # "OTAUTOMATE_PUBLIC",
-        # "UTILS",
-        # "ANAPLAN",
+        "CORE_DATA_MODELS",
+        "CORE_DATA_MODELS_STAGING",
+        "CDM_SNAPSHOTS",
+        "CDM_SNAPSHOTS_STAGING",
+        "DASHBOARDS",
+        "DASHBOARDS_STAGING",
+        "FLATBOOK",
+        "FLATBOOK_PUBLIC",
+        "NETSUITE",
+        "NETSUITE_PUBLIC",
+        "NETSUITE_MODELED",
+        "BACKBONE_PUBLIC",
+        "OTAUTOMATE_PUBLIC",
+        "UTILS",
+        "ANAPLAN",
     ]
 
     schema_names = [
