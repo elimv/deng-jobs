@@ -8,8 +8,8 @@ data_items:
   saddlecreek_inventory_snapshot:
     source:
       bucket: sonder-saddlecreek-sftp-production
-      prefix: saddlecreek_inbound/SonderInventorySnapshotByPOTestData.txt
-      archive: archive/{{date.date}}/{{date.date_time}}/SonderInventorySnapshotByPOTestData.txt
+      prefix: saddlecreek_inbound/Sonder_InventorySnapshotSFTP.txt
+      archive: archive/{{date.date}}/{{date.date_time}}/Sonder_InventorySnapshotSFTP.txt
       suffix: csv
     target:
       bucket: sonder-datalake-production
