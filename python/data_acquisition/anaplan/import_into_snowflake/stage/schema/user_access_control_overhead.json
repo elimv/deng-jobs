@@ -1,0 +1,29 @@
+{
+    "mapping": {
+      "Line Item": {
+        "column_name": "line_item",
+        "type": "string",
+        "index" : 1
+      },
+      "Global Users": {
+        "column_name": "users",
+        "type": "string",
+        "index": 2
+      },
+      "Selection Items": {
+        "column_name": "selection_items",
+        "type": "string",
+        "index": 3
+      },
+      "L4 Cost Center / City": {
+        "column_name": "l4_cost_center",
+        "type": "string",
+        "index": 4
+      },
+      "Value" : {
+       "column_name": "value",
+       "type": "string",
+       "index": 5
+      }
+    }
+}

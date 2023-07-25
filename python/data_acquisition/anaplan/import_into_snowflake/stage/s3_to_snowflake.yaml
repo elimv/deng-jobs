@@ -229,18 +229,34 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
-  user_access_control:
+  user_access_control_overhead:
     source:
       bucket: sonder-datalake-staging
-      prefix: anaplan/working/user_access_control
-      archive: anaplan/archive/user_access_control
+      prefix: anaplan/working/user_access_control_overhead
+      archive: anaplan/archive/user_access_control_overhead
       suffix: csv
     target:
       schema: prod_repl.anaplan_ingestion
       format: csv
       is_truncate_required: TRUE
-      schema_file: schema/user_access_control.json
-      table_name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control
+      schema_file: schema/user_access_control_overhead.json
+      table_name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_overhead
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        SKIP_HEADER : 1
+        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
+  user_access_control_pnl:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: anaplan/working/user_access_control_pnl
+      archive: anaplan/archive/user_access_control_pnl
+      suffix: csv
+    target:
+      schema: prod_repl.anaplan_ingestion
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/user_access_control_pnl.json
+      table_name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_pnl
       format_options:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
