@@ -10,9 +10,9 @@ from snowflake.connector import pandas_tools
 from snowflake.connector.connection import EXTERNAL_BROWSER_AUTHENTICATOR
 from typing import Any, Dict, List
 
-from python.data_acquisition.airdna import queries
-from python.data_acquisition.airdna.display import display_validation_results
-from python.data_acquisition.airdna.validator import (
+from airdna.python.data_acquisition.airdna import queries
+from airdna.python.data_acquisition.airdna.display import display_validation_results
+from airdna.python.data_acquisition.airdna.validator import (
     DataValidation,
     ValidationOutcome,
     ValidationResult,
@@ -226,7 +226,7 @@ class AirDNAEndToEndTest:
         completed_process = subprocess.run(
             [
                 "python",
-                "python/data_acquisition/airdna/raw_data_ingestion.py",
+                "airdna/python/data_acquisition/airdna/raw_data_ingestion.py",
                 f"--branch={branch}",
                 f"--data_name={data_name}",
                 f"--script-to-run={self.python_filename}",

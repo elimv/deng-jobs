@@ -9,9 +9,8 @@ from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
 from typing import Dict
 
-import python.data_acquisition.airdna.test_airdna_command as test_airdna_command
-from python.data_acquisition.airdna import queries
-from python.data_acquisition.airdna.airdna_end_to_end_test import (
+from airdna.python.data_acquisition.airdna import queries, test_airdna_command
+from airdna.python.data_acquisition.airdna.airdna_end_to_end_test import (
     AIRDNA_RUNNER_ROLE,
     DATE_MATCH_PATTERN,
     S3_ARCHIVE_PRIFIX,
@@ -20,7 +19,7 @@ from python.data_acquisition.airdna.airdna_end_to_end_test import (
     TEST_MARKETS,
     AirDNAEndToEndTest,
 )
-from python.data_acquisition.airdna.test_airdna_command import (
+from airdna.python.data_acquisition.airdna.test_airdna_command import (
     daily_calendar_config,
     daily_property_config,
     get_test_database_name,

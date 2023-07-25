@@ -4,38 +4,23 @@ parameters:
   image-tag:
     type: string
     default: 3.8.16
+  airdna-image-tag:
+    type: string
+    default: 3.8.16
+
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
+  sonder: sonder/common-build@dev:1.2.0
 
-commands:
-  setup_aws_codeartifact_reader_credentials:
-    steps:
-      - run:
-          name: Set up function to get AWS CodeArtifact credentials
-          command: |
-            echo "function get_aws_codeartifact_credentials () {
-              curl -s -H \"Authorization: Bearer $CIRCLE_OIDC_TOKEN\" \
-                          https://assume-role-server.prod-3.sndr.to/assumerole \
-                          --data '{
-                              \"role_arn\": \"arn:aws:iam::111664848662:role/code-artifact-read-only\"
-                          }' | \
-              jq -r \".AccessKeyId, .SecretAccessKey, .SessionToken\" | \
-              xargs -- printf \"AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s\n\"
-            }" >> ${BASH_ENV}
-      - aws-cli/install
-      - run:
-          name: Add Poetry CodeArtifact environment variables
-          command: |
-            export $(get_aws_codeartifact_credentials)
-            echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
-            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> ${BASH_ENV}
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -48,7 +33,9 @@ jobs:
             - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
-      - setup_aws_codeartifact_reader_credentials
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Install Dependencies
           command: |
@@ -125,8 +112,12 @@ jobs:
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
-      - setup_aws_codeartifact_reader_credentials
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
@@ -138,33 +129,145 @@ jobs:
           repo: << parameters.environment >>/deng-jobs
           tag: ${CIRCLE_SHA1}
 
-  publish_venv:
+  airdna_build_and_test:
+    working_directory: ~/project/deng-jobs/airdna
     docker:
-      - image: cimg/python:<< pipeline.parameters.image-tag >>
-    working_directory: ~/project/deng-jobs
+      - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
+    steps:
+      - add_ssh_keys:
+          fingerprints:
+            - "9d:45:0d:ff:c3:1f:55:cc:ce:08:f8:d1:f3:ac:56:83"
+      - checkout:
+          path: ~/project/deng-jobs
+      - restore_cache:
+          keys:
+            - python-<< pipeline.parameters.image-tag >>-airdna-deng-jobs-v2-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-airdna-deng-jobs-v2-
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+      - run:
+          name: Install Dependencies
+          command: |
+            python -m venv /home/circleci/project/deng-jobs/airdna/.venv --copies
+            echo "source /home/circleci/project/deng-jobs/airdna/.venv/bin/activate" >> ${BASH_ENV}
+
+            poetry config experimental.new-installer false
+            poetry config virtualenvs.in-project true
+            poetry install --remove-untracked
+      - save_cache:
+          key: python-<< pipeline.parameters.image-tag >>-airdna-deng-jobs-v2-{{ checksum "poetry.lock" }}
+          paths:
+            - ~/project/deng-jobs/airdna/.venv
+      - run:
+          name: Run code validation
+          working_directory: ~/project/deng-jobs/airdna
+          command: |
+            python -m isort --check .
+            python -m black --check .
+            python -m flake8 --statistics .
+      - run:
+          name: Run tests
+          working_directory: ~/project/deng-jobs/airdna
+          command: |
+            pytest tests/
+          environment:
+            PYTHONPATH: .
+            CONFIG_ENV: dev
+      - persist_to_workspace:
+          root: ~/project
+          paths:
+            - deng-jobs/airdna
+
+  airdna_publish_venv:
+    docker:
+      - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
+    working_directory: ~/project/deng-jobs/airdna
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - setup_remote_docker:
           version: 20.10.14
           docker_layer_caching: true
       - attach_workspace:
           at: ~/project
-      - setup_aws_codeartifact_reader_credentials
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Build zipped environment
           command: |
-            DOCKER_BUILDKIT=1 docker build -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng_jobs_venv  --output . .
+            DOCKER_BUILDKIT=1 docker build --progress=plain -f Dockerfile_venv  --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng_jobs_venv  --output . .
       - run:
           name: Copy files
           command: |
             export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
             export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
 
-            aws s3 cp deng_jobs.tar.gz s3://deng-jobs/venv/$CIRCLE_BRANCH/deng_jobs.tar.gz
-            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_calendars_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/daily_calendars_import.py
-            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/daily_properties_import.py
-            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/monthly_extended_properties_import.py
-            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/$CIRCLE_BRANCH/monthly_performance_import.py
+            if [ "${CIRCLE_BRANCH}" == "staging" -o "${CIRCLE_BRANCH}" == "master" ];
+            then
+              export ENVIRONMENT=${CIRCLE_BRANCH}
+            else
+              export ENVIRONMENT=development
+            fi
 
+            aws s3 cp deng_jobs.tar.gz s3://deng-jobs/venv/${ENVIRONMENT}/deng_jobs.tar.gz
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_calendars_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/daily_calendars_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/daily_properties_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_extended_properties_import.py
+            aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_performance_import.py
+
+  airdna_deploy_to_s3:
+    docker:
+      - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
+    working_directory: ~/project/deng-jobs/airdna
+    parameters:
+      environment:
+        description: Target environment (i.e. "development", "staging" or "production")
+        default: staging
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    steps:
+      - attach_workspace:
+          at: ~/project
+      - run:
+          name: Push job specs to S3
+          command: |
+            export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC
+            export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC
+
+            export ALLY_JOBS_DIRECTORY=~/project/deng-jobs/airdna/jobs
+            
+            VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{docker_image_tag : ("airdna-" + $circle_sha1)}')
+            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+  airdna_build_and_push_docker_image:
+    executor: aws-ecr/default
+    parameters:
+      environment:
+        description: Target environment (i.e. "staging" or "production")
+        default: staging
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
+    steps:
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+      - aws-ecr/build-and-push-image:
+          registry-id: AWS_ECR_REGISTRY_ID
+          aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
+          aws-secret-access-key: AWS_ECR_SECRET_ACCESS_KEY
+          dockerfile: Dockerfile
+          path: airdna/
+          region: $AWS_REGION_ENV_VAR_NAME
+          extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
+          repo: << parameters.environment >>/deng-jobs
+          tag: airdna-${CIRCLE_SHA1}
 
 workflows:
   version: 2
@@ -245,8 +348,86 @@ workflows:
             branches:
               only:
                 - master
-      - publish_venv:
+  airdna_build_test_push:
+    jobs:
+      - airdna_build_and_test:
           context:
             - dockerization
+            - OIDC
+      - airdna_publish_venv:
+          context:
+            - dockerization
+            - OIDC
           requires:
-            - build_and_test
+            - airdna_build_and_test
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Development"
+          environment: development
+          requires:
+            - airdna_ecr_push_development
+            - airdna_publish_venv
+          filters:
+            branches:
+              ignore:
+                - staging
+                - master
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Staging"
+          environment: staging
+          requires:
+            - airdna_ecr_push_staging
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - staging
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Production"
+          environment: production
+          requires:
+            - airdna_ecr_push_prod
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - master
+      - airdna_build_and_push_docker_image:
+          name: airdna_ecr_push_development
+          context:
+            - dockerization
+            - OIDC
+          environment: development
+          requires:
+            - airdna_build_and_test
+          filters:
+            branches:
+              ignore:
+                - staging
+                - master
+      - airdna_build_and_push_docker_image:
+          name: airdna_ecr_push_staging
+          context:
+            - dockerization
+            - OIDC
+          environment: staging
+          requires:
+            - airdna_build_and_test
+          filters:
+            branches:
+              only:
+                - staging
+      - airdna_build_and_push_docker_image:
+          name: airdna_ecr_push_prod
+          context:
+            - dockerization
+            - OIDC
+          environment: production
+          requires:
+            - airdna_build_and_test
+          filters:
+            branches:
+              only:
+                - master
