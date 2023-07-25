@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 from moto import mock_s3
 from pytest_snowflake.mock_snowflake import MockSnowflake
 
-from python.data_acquisition.airdna.precheck import ARCHIVE_PREFIX, WORKING_PREFIX
-from python.data_acquisition.airdna.precheck import main as pre_check_command
+from airdna.python.data_acquisition.airdna.precheck import ARCHIVE_PREFIX, WORKING_PREFIX
+from airdna.python.data_acquisition.airdna.precheck import main as pre_check_command
 
 S3_BUCKET = "test_bucket_name"
 DEST_DATABASE = "test_database"

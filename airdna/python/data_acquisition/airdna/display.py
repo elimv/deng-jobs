@@ -2,7 +2,7 @@ import click
 import textwrap
 from typing import List
 
-from python.data_acquisition.airdna.validator import ValidationOutcome, ValidationResult
+from airdna.python.data_acquisition.airdna.validator import ValidationOutcome, ValidationResult
 
 
 def display_validation_results(validation_results: List[ValidationResult]) -> None:
