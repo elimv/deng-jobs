@@ -14,17 +14,6 @@ orbs:
   aws-cli: circleci/aws-cli@4.0.0
   sonder: sonder/common-build@dev:1.2.0
 
-commands:
-  codeartifact-login:
-    steps:
-      - sonder/codeartifact-token:
-          role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
-      - run:
-          name: Configure CodeArtifact auth
-          command: |
-            echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
-
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
