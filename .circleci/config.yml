@@ -12,15 +12,13 @@ parameters:
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
-  sonder: sonder/common-build@dev:1.2.0
+  sonder: sonder/common-build@1.2.0
 
 jobs:
   build_and_test:
     working_directory: ~/project/deng-jobs
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
-    environment:
-      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -35,7 +33,8 @@ jobs:
           docker_layer_caching: true
       - sonder/codeartifact-token:
           role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+          username-env-var-name: POETRY_HTTP_BASIC_SONDER_USERNAME
+          token-env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Install Dependencies
           command: |
@@ -112,12 +111,11 @@ jobs:
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
-    environment:
-      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - sonder/codeartifact-token:
           role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+          username-env-var-name: POETRY_HTTP_BASIC_SONDER_USERNAME
+          token-env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
@@ -133,8 +131,6 @@ jobs:
     working_directory: ~/project/deng-jobs/airdna
     docker:
       - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
-    environment:
-      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -149,7 +145,8 @@ jobs:
           docker_layer_caching: true
       - sonder/codeartifact-token:
           role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+          username-env-var-name: POETRY_HTTP_BASIC_SONDER_USERNAME
+          token-env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Install Dependencies
           command: |
@@ -187,8 +184,6 @@ jobs:
     docker:
       - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
     working_directory: ~/project/deng-jobs/airdna
-    environment:
-      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - setup_remote_docker:
           version: 20.10.14
@@ -197,7 +192,8 @@ jobs:
           at: ~/project
       - sonder/codeartifact-token:
           role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+          username-env-var-name: POETRY_HTTP_BASIC_SONDER_USERNAME
+          token-env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Build zipped environment
           command: |
@@ -252,12 +248,11 @@ jobs:
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
-    environment:
-      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - sonder/codeartifact-token:
           role-name: code-artifact-read-only
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+          username-env-var-name: POETRY_HTTP_BASIC_SONDER_USERNAME
+          token-env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
