@@ -30,6 +30,8 @@ jobs:
     working_directory: ~/project/deng-jobs
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -42,7 +44,9 @@ jobs:
             - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
-      - codeartifact-login
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Install Dependencies
           command: |
@@ -119,8 +123,12 @@ jobs:
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
-      - codeartifact-login
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
@@ -136,6 +144,8 @@ jobs:
     working_directory: ~/project/deng-jobs/airdna
     docker:
       - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - add_ssh_keys:
           fingerprints:
@@ -148,7 +158,9 @@ jobs:
             - python-<< pipeline.parameters.image-tag >>-airdna-deng-jobs-v2-
       - setup_remote_docker:
           docker_layer_caching: true
-      - codeartifact-login
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Install Dependencies
           command: |
@@ -186,13 +198,17 @@ jobs:
     docker:
       - image: cimg/python:<< pipeline.parameters.airdna-image-tag >>
     working_directory: ~/project/deng-jobs/airdna
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
       - setup_remote_docker:
           version: 20.10.14
           docker_layer_caching: true
       - attach_workspace:
           at: ~/project
-      - codeartifact-login
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - run:
           name: Build zipped environment
           command: |
@@ -247,8 +263,12 @@ jobs:
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
+    environment:
+      POETRY_HTTP_BASIC_SONDER_USERNAME: aws
     steps:
-      - codeartifact-login
+      - sonder/codeartifact-token:
+          role-name: code-artifact-read-only
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
       - aws-ecr/build-and-push-image:
           registry-id: AWS_ECR_REGISTRY_ID
           aws-access-key-id: AWS_ECR_ACCESS_KEY_ID
