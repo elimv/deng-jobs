@@ -94,7 +94,7 @@ def grant_revoke_operations(
             snowflake.execute(revoke_sql)
 
 
-def grant_operations(
+def grant_operations_on_schema(
     snowflake: SonderSnowflake,
     grants: List[Any],
     target_database_name: str,
@@ -103,25 +103,31 @@ def grant_operations(
 
     for grant in grants:
         if grant["privilege"].upper() != "OWNERSHIP":
-            if grant["granted_on"] == "SCHEMA":
-                grant_sql = f"""
-                    GRANT {grant['privilege']} ON {grant['granted_on']}
-                        {target_database_name}.{schema_name}
-                    TO {grant['granted_to']} {grant['grantee_name']}
-                """
-            elif grant["granted_on"] == "DATABASE":
-                grant_sql = f"""
-                    GRANT {grant['privilege']} ON {grant['granted_on']}
-                        {target_database_name}
-                    TO {grant['granted_to']} {grant['grantee_name']}
-                """
-            else:
-                raise ValueError(f"grant privileges on {grant['granted_on']} is not supported")
+            grant_sql = f"""
+                GRANT {grant['privilege']} ON {grant['granted_on']}
+                    {target_database_name}.{schema_name}
+                TO {grant['granted_to']} {grant['grantee_name']}
+            """
             LOG.info("Executing... %s", grant_sql)
             snowflake.execute(grant_sql)
 
 
-def grant_future_operations(
+def grant_operations_on_database(
+    snowflake: SonderSnowflake, grants: List[Any], target_database_name: str
+) -> None:
+
+    for grant in grants:
+        if grant["privilege"].upper() != "OWNERSHIP":
+            grant_sql = f"""
+                GRANT {grant['privilege']} ON {grant['granted_on']}
+                    {target_database_name}
+                TO {grant['granted_to']} {grant['grantee_name']}
+            """
+            LOG.info("Executing... %s", grant_sql)
+            snowflake.execute(grant_sql)
+
+
+def grant_future_operations_on_schema(
     snowflake: SonderSnowflake,
     grants: List[Any],
     target_database_name: str,
@@ -135,19 +141,31 @@ def grant_future_operations(
 
             grant_target_pluralized = f"{grant['grant_on']}S"
 
-            if grant_target_pluralized == "SCHEMAS" or not schema_name:
-                grant_sql = f"""
-                    GRANT {grant['privilege']} ON FUTURE {grant_target_pluralized}
-                    IN DATABASE {target_database_name}
-                    TO {grant['grant_to']} {grant['grantee_name']}
-                """
-            else:
-                grant_sql = f"""
-                    GRANT {grant['privilege']} ON FUTURE {grant_target_pluralized}
-                    IN SCHEMA {target_database_name}.{schema_name}
-                    TO {grant['grant_to']} {grant['grantee_name']}
-                """
+            grant_sql = f"""
+                GRANT {grant['privilege']} ON FUTURE {grant_target_pluralized}
+                IN SCHEMA {target_database_name}.{schema_name}
+                TO {grant['grant_to']} {grant['grantee_name']}
+            """
+            LOG.info("Executing... %s", grant_sql)
+            snowflake.execute(grant_sql)
 
+
+def grant_future_operations_on_database(
+    snowflake: SonderSnowflake, grants: List[Any], target_database_name: str
+) -> None:
+
+    for grant in grants:
+        if grant["privilege"].upper() != "OWNERSHIP":
+            if grant["grant_on"] == "EXTERNAL_TABLE":
+                grant["grant_on"] = "EXTERNAL TABLE"
+
+            grant_target_pluralized = f"{grant['grant_on']}S"
+
+            grant_sql = f"""
+                GRANT {grant['privilege']} ON FUTURE {grant_target_pluralized}
+                IN DATABASE {target_database_name}
+                TO {grant['grant_to']} {grant['grantee_name']}
+            """
             LOG.info("Executing... %s", grant_sql)
             snowflake.execute(grant_sql)
 
@@ -234,7 +252,9 @@ def main():
             SCHEMA_SHOW_GRANT_SQL.format(schema["source_db"], schema["schema_name"]),
             LOAD_GRANT_SQL,
         )
-        grant_operations(snowflake, grants, schema["cloned_db"], schema_name=schema["schema_name"])
+        grant_operations_on_schema(
+            snowflake, grants, schema["cloned_db"], schema_name=schema["schema_name"]
+        )
 
         grants = inspect_grants(
             snowflake,
@@ -244,7 +264,7 @@ def main():
             ),
             LOAD_FUTURE_GRANT_SQL,
         )
-        grant_future_operations(
+        grant_future_operations_on_schema(
             snowflake, grants, schema["cloned_db"], schema_name=schema["schema_name"]
         )
 
@@ -256,14 +276,14 @@ def main():
         grants = inspect_grants(
             snowflake, f"show grants on database {database['source_db']}", LOAD_GRANT_SQL
         )
-        grant_operations(snowflake, grants, database["cloned_db"], "")
+        grant_operations_on_database(snowflake, grants, database["cloned_db"])
 
         grants = inspect_grants(
             snowflake,
             f"show future grants in database {database['source_db']}",
             LOAD_FUTURE_GRANT_SQL,
         )
-        grant_future_operations(snowflake, grants, database["cloned_db"], "")
+        grant_future_operations_on_database(snowflake, grants, database["cloned_db"])
 
     LOG.info("All Done. ")
 
