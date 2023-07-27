@@ -18,6 +18,12 @@ The data stored in the `DWH.SADDLECREEK.SADDLECREEK_INVENTORY_SNAPSHOT`.
 
 
 ## Job Failure
-In event of failure, the job can be safely rerun.   
+In event of failure, we need to check the if the file exists in the working folder or the sftp source location.
+If yes, the job can be re-run safely.  Job should be run at least once successfully in 24 hours.
 
+## Contacts
+
+David Cortino (Manager Integration Support) / David.Cortino@SCLOGISTICS.COM
+Mason Kuhl (Associate Integrations Analyst) / Mason.Kuhl@SCLOGISTICS.COM
+Charu Nanda (Data PM)/ Charu.Nanda@SONDER.COM
 
