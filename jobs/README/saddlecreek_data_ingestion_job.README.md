@@ -23,7 +23,7 @@ If yes, the job can be re-run safely.  Job should be run at least once successfu
 
 ## Contacts
 
-David Cortino (Manager Integration Support) / David.Cortino@SCLOGISTICS.COM
-Mason Kuhl (Associate Integrations Analyst) / Mason.Kuhl@SCLOGISTICS.COM
-Charu Nanda (Data PM)/ Charu.Nanda@SONDER.COM
+- David Cortino (Manager Integration Support) / David.Cortino@SCLOGISTICS.COM
+- Mason Kuhl (Associate Integrations Analyst) / Mason.Kuhl@SCLOGISTICS.COM
+- Charu Nanda (Data PM)/ Charu.Nanda@SONDER.COM
 
