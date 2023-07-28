@@ -26,8 +26,8 @@ jobs:
           path: ~/project/deng-jobs
       - restore_cache:
           keys:
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-
       - setup_remote_docker:
           docker_layer_caching: true
       - sonder/codeartifact-token:
@@ -43,7 +43,7 @@ jobs:
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
       - save_cache:
-          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
+          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-{{ checksum "poetry.lock" }}
           paths:
             - ~/project/deng-jobs/.venv
       - run:
