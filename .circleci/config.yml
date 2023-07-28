@@ -40,8 +40,9 @@ jobs:
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
 
+            poetry config installer.parallel false
             poetry config virtualenvs.in-project true
-            poetry install --remove-untracked
+            poetry install --sync --no-interaction --no-ansi
       - save_cache:
           key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-{{ checksum "poetry.lock" }}
           paths:
