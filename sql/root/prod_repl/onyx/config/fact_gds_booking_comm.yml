@@ -200,7 +200,6 @@ models:
 
         - name: ACTUAL_HOTELNET_COMMISSION
           description: This is the actual commission amount paid to hotelnet by Onyx. We populate this field using detailed payment record file from Onyx
-          tests:
 
         - name: TMC_PAID_COMMISSION
           description: This is the actual commission amount paid to TMC by Onyx
