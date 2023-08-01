@@ -1,4 +1,21 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    target: prod_repl_dev
+    target_schema_name: onyx        
+    prod_repl_db: prod_repl_dev
+    dwh: dwh_dev
+    sftp_secret_name: staging/sftp/onyx
+    inbound_sftp_path: "/test"
+    outbound_sftp_path: "/outgoing"
+    snowflake_secret_name: staging/snowflake/onyx
+    s3_backup_bucket_name: sonder-datalake-staging
+    expectation_priority: LOW
+    slack_secret_name: "staging/onyx/slack"
+    slack_channel_name: "onyx-alert-staging"
+    force: "--force"
+
 staging:
     priority_level: no_alerts
     config_env: dev
