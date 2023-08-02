@@ -3,6 +3,10 @@
 ## Description
 This job clone DWH_STAGE database from DWH and Clone list of schemas from PROD_REPL to PROD_REPL_STAGE. This runs every friday night to make sure that staging databases are upto date with transactions happened in production. This job have two stages:
 
+## Note:
+This job has been updated to ignore the grants in the ML category since their `SHOW` vs `GRANT` syntax is broken.
+Rather than making a special case for handling them, they are being removed sicne they are not being used.
+
 1. create_prod_repl_stage: This clones schemas from PROD_REPL to PROD_REPL_STAGE. It also makes sure that all the grants for schemas are same as production schema grants.
 2. create_dwh_stage: This clones DWH database to DWH_STAGE. It also makes sure that DWH_STAGE have same grants and privileges as DWH.
 3. Off in staging airflow

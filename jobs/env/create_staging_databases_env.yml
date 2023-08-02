@@ -1,4 +1,8 @@
 ---
+development:
+    priority_level: no_alerts    
+    config_env: dev
+
 staging:
     priority_level: no_alerts    
     config_env: dev
