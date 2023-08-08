@@ -3,11 +3,10 @@ version: 2.1
 parameters:
   image-tag:
     type: string
-    default: 3.8.16
+    default: 3.11.4
   airdna-image-tag:
     type: string
     default: 3.8.16
-
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
@@ -27,8 +26,8 @@ jobs:
           path: ~/project/deng-jobs
       - restore_cache:
           keys:
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
-            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-
       - setup_remote_docker:
           docker_layer_caching: true
       - sonder/codeartifact-token:
@@ -41,11 +40,11 @@ jobs:
             python -m venv /home/circleci/project/deng-jobs/.venv --copies
             echo "source /home/circleci/project/deng-jobs/.venv/bin/activate" >> ${BASH_ENV}
 
-            poetry config experimental.new-installer false
+            poetry config installer.parallel false
             poetry config virtualenvs.in-project true
-            poetry install --remove-untracked
+            poetry install --sync --no-interaction --no-ansi
       - save_cache:
-          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v2-{{ checksum "poetry.lock" }}
+          key: python-<< pipeline.parameters.image-tag >>-deng-jobs-v3-{{ checksum "poetry.lock" }}
           paths:
             - ~/project/deng-jobs/.venv
       - run:
