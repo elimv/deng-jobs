@@ -16,6 +16,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/hotels
       suffix: json
+      move_existing_working_file: false
   bookingdotcom_rates:
     source:
       url: https://api.otainsight.com/v3/rates
@@ -31,6 +32,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/bookingdotcom_rates
       suffix: json
+      move_existing_working_file: false
   expedia_rates:
     source:
       url: https://api.otainsight.com/v3/rates
@@ -46,6 +48,7 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/expedia_rates
       suffix: json
+      move_existing_working_file: false
   marketinsight:
     source:
       url: https://api.otainsight.com/v3/marketinsight
@@ -57,5 +60,6 @@ data_items:
       bucket: sonder-datalake-staging
       prefix: otainsight/working/market_insights
       suffix: json
+      move_existing_working_file: false
 
 
