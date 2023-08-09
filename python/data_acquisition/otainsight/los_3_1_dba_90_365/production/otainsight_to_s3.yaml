@@ -16,6 +16,7 @@ data_items:
       bucket: sonder-datalake-production
       prefix: otainsight/working/hotels
       suffix: json
+      move_existing_working_file: false
   bookingdotcom_rates_los_3:
     source:
       url: https://api.otainsight.com/v3/rates
@@ -31,6 +32,7 @@ data_items:
       bucket: sonder-datalake-production
       prefix: otainsight/working/bookingdotcom_rates
       suffix: json
+      move_existing_working_file: false
   bookingdotcom_rates_los_1:
     source:
       url: https://api.otainsight.com/v3/rates
@@ -46,4 +48,5 @@ data_items:
       bucket: sonder-datalake-production
       prefix: otainsight/working/bookingdotcom_rates
       suffix: json
+      move_existing_working_file: false
 
