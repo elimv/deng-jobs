@@ -32,7 +32,7 @@ WITH source_table AS (
       , 'Other - COGS'
       , 'Partnership  Payout'
       , 'Channel Fees'
-      , 'Credit Card Fees'
+      , 'Payment Provider Fees'
       , 'HA'
       , 'FOH'
       , 'HA & FOH Cost'
@@ -114,7 +114,7 @@ WITH source_table AS (
       , 'Other - COGS'
       , 'Partnership  Payout'
       , 'Channel Fees'
-      , 'Credit Card Fees'
+      , 'Payment Provider Fees'
       , 'HA'
       , 'FOH'
       , 'HA & FOH Cost'
@@ -190,7 +190,7 @@ WITH source_table AS (
     , other_COGS
     , partnership_payout
     , channel_fees
-    , credit_card_fees
+    , payment_provider_fees
     , HA
     , FOH
     , HA_FOH_cost
@@ -317,7 +317,7 @@ WITH source_table AS (
     , m.other_COGS::float AS other_COGS
     , m.partnership_payout::float AS partnership_payout
     , m.channel_fees::float AS channel_fees
-    , m.credit_card_fees::float AS credit_card_fees
+    , m.payment_provider_fees::float AS payment_provider_fees
     , m.HA::float AS HA
     , m.FOH::float AS FOH
     , m.HA_FOH_cost::float AS HA_FOH_cost

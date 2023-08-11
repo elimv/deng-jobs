@@ -35,7 +35,7 @@ SELECT upnl.forecast_versions
     , sum(upnl.other_COGS) AS other_COGS
     , sum(upnl.partnership_payout) AS partnership_payout
     , sum(upnl.channel_fees) AS channel_fees
-    , sum(upnl.credit_card_fees) AS credit_card_fees
+    , sum(upnl.payment_provider_fees) AS payment_provider_fees
     , sum(upnl.HA) AS HA
     , sum(upnl.FOH) AS FOH
     , sum(upnl.HA_FOH_cost) AS HA_FOH_cost

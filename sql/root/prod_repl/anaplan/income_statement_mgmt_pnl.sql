@@ -28,7 +28,7 @@ WITH source_table AS (
       ,'Cost of Revenue'
       ,'GAAP Rent'
       ,'Cleaning'
-      ,'Credit Card Fees'
+      ,'Payment Provider Fees'
       ,'Partnership Payments'
       ,'Other'
       ,'Rent Margin'
@@ -111,7 +111,7 @@ WITH source_table AS (
       ,'Cost of Revenue'
       ,'GAAP Rent'
       ,'Cleaning'
-      ,'Credit Card Fees'
+      ,'Payment Provider Fees'
       ,'Partnership Payments'
       ,'Other'
       ,'Rent Margin'
@@ -187,7 +187,7 @@ WITH source_table AS (
     ,cost_of_revenue
     ,gaap_rent
     ,cleaning
-    ,credit_card_fees
+    ,payment_provider_fees
     ,partnership_payments
     ,other
     ,rent_margin
@@ -280,7 +280,7 @@ WITH source_table AS (
     ,a.cost_of_revenue::float AS cost_of_revenue
     ,a.gaap_rent::float AS gaap_rent
     ,a.cleaning::float AS cleaning
-    ,a.credit_card_fees::float AS credit_card_fees
+    ,a.payment_provider_fees::float AS payment_provider_fees
     ,a.partnership_payments::float AS partnership_payments
     ,a.other::float AS other
     ,a.rent_margin::float AS rent_margin
