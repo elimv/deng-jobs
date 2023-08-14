@@ -1,0 +1,20 @@
+---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    target_env: prod_repl_dev
+    schema_name: google_sheets
+    schedule: 'null'  # only run when manually triggered
+staging:
+    priority_level: no_alerts
+    config_env: stage
+    target_env: prod_repl_stage
+    schema_name: google_sheets
+    schedule: 'null'  # only run when manually triggered
+
+production:
+    priority_level: work_hours
+    config_env: prod
+    target_env: prod_repl
+    schema_name: google_sheets
+    schedule: '0 13 * * *'
