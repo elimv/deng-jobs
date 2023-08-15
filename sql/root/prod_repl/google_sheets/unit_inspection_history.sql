@@ -1,10 +1,9 @@
 {{
     config(
         materialized='incremental'
-        ,incremental_strategy='append'
         ,unique_key='row_id'
         ,on_schema_change='append_new_columns'
-        ,schema='incremental'
+        ,schema='google_sheets'
     )
 }}
 
@@ -42,4 +41,6 @@ SELECT
     , _fivetran_synced AS _fivetran_synced
 FROM
     {{ source('google_sheets', 'unit_inspection_new') }}
-WHERE TO_DATE(timestamp) = TO_DATE(SYSDATE()-1)
+{% if is_incremental() %}
+WHERE _fivetran_synced > (SELECT MAX(_fivetran_synced) FROM {{ this }})
+{% endif %}
