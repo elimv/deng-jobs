@@ -1,5 +1,41 @@
 # For more information on how to configure this file, please see:
 # https://docs.getdbt.com/docs/profile
+anaplan:
+  target: prod_repl_dev
+  outputs:
+    prod_repl_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: SYSADMIN
+      database: prod_repl_dev
+      warehouse: data
+      schema: anaplan
+      threads: 4
+      client_session_keep_alive: True
+    prod_repl_stage:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: SYSADMIN
+      database: prod_repl_stage
+      warehouse: data
+      schema: anaplan
+      threads: 4
+      client_session_keep_alive: True
+    prod_repl:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: SYSADMIN
+      database: prod_repl
+      warehouse: data
+      schema: anaplan
+      threads: 4
+      client_session_keep_alive: True
 
 sonder-snowflake-db:
   target: local
