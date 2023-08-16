@@ -3,7 +3,7 @@
 anaplan:
   target: prod_repl_dev
   outputs:
-    prod_repl_dev:
+    development:
       type: snowflake
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"
@@ -14,7 +14,7 @@ anaplan:
       schema: anaplan
       threads: 4
       client_session_keep_alive: True
-    prod_repl_stage:
+    staging:
       type: snowflake
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"
@@ -25,7 +25,7 @@ anaplan:
       schema: anaplan
       threads: 4
       client_session_keep_alive: True
-    prod_repl:
+    production:
       type: snowflake
       account: yq44389.us-east-1
       user: "{{ env_var('SNOWFLAKE_USER') }}"

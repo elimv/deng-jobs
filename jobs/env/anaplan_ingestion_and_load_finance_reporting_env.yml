@@ -3,7 +3,7 @@ development:
     priority_level: no_alerts
     config_env: stage
     data_ingestion_environment: stage
-    target: prod_repl_dev
+    target: development
     anaplan_schema_name: anaplan
     prod_repl_db: prod_repl_dev
     expectation_priority: LOW
@@ -14,7 +14,7 @@ staging:
     priority_level: no_alerts
     config_env: stage
     data_ingestion_environment: stage
-    target: prod_repl_stage
+    target: staging
     anaplan_schema_name: anaplan
     prod_repl_db: prod_repl_stage
     expectation_priority: LOW
@@ -25,7 +25,7 @@ production:
     priority_level: work_hours
     config_env: prod
     data_ingestion_environment: production
-    target: prod_repl
+    target: production
     anaplan_schema_name: anaplan
     prod_repl_db: prod_repl
     expectation_priority: HIGH
