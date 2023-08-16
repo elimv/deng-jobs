@@ -1,5 +1,6 @@
 ---
 development:
+    schedule: 'null'
     priority_level: no_alerts
     config_env: stage
     data_ingestion_environment: stage
@@ -11,6 +12,7 @@ development:
     config_folder: stage
 
 staging:
+    schedule: 'null'
     priority_level: no_alerts
     config_env: stage
     data_ingestion_environment: stage
@@ -22,6 +24,7 @@ staging:
     config_folder: stage
 
 production:
+    schedule: '0 13 * * *'
     priority_level: work_hours
     config_env: prod
     data_ingestion_environment: production

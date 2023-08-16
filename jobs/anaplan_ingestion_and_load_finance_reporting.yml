@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: anaplan_finance_reporting_load
-    scheduler_interval: '0 13 * * *'
+    scheduler_interval: {{ env.config_env }}
     description: "Job to ingest Anaplan data from s3 and create tables in PROD_REPL.ANAPLAN schema for financial reporting"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
