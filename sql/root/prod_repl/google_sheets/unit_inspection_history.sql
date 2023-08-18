@@ -1,7 +1,7 @@
 {{
     config(
         materialized='incremental'
-        ,unique_key='row_id'
+        ,unique_key=['timestamp', 'cleaning_id']
         ,on_schema_change='append_new_columns'
     )
 }}
@@ -41,5 +41,5 @@ SELECT
 FROM
     {{ source('google_sheets', 'unit_inspection_new') }}
 {% if is_incremental() %}
-WHERE _fivetran_synced > (SELECT MAX(_fivetran_synced) FROM {{ this }})
+WHERE timestamp::timestamp > (SELECT MAX(timestamp::timestamp) FROM {{ this }})
 {% endif %}
