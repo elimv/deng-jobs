@@ -116,8 +116,8 @@ models:
       - name: partnership_payments
         description: "The fee paid to landlords for units operating under the partnership model."
 
-      - name: credit_card_fees
-        description: "The credit card processing fees for the OTAs in which Sonder is the Merchant of Record"
+      - name: payment_provider
+        description: "The payment processing fees for the OTAs in which Sonder is the Merchant of Record"
 
       - name: channel_fees
         description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."

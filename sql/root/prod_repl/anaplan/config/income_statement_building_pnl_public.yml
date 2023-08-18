@@ -103,8 +103,8 @@ models:
       - name: channel_fees
         description: "The commission fees charged to Sonder by the various OTA distribution channels in which Sonder has listings."
 
-      - name: credit_card_fees
-        description: "The credit card processing fees for the OTAs in which Sonder is the Merchant of Record"
+      - name: payment_provider_fees
+        description: "The payment processing fees for the OTAs in which Sonder is the Merchant of Record"
 
       - name: ha
         description: "Costs associated with front line HA hours including supervisors and maintenance techs. Based on timesheets and allocations of hours spent on 'Direct' tasks."
@@ -149,7 +149,7 @@ models:
         description: "All income generated from the sale of room nights and associated services that were stayed in the respective period"
 
       - name: cost_of_revenue
-        description: "This is the sum of Rent (GAAP), Partnership Payments, Cleaning, Credit Card Fees, Other"
+        description: "This is the sum of Rent (GAAP), Partnership Payments, Cleaning, Payment Processing Fees, Other"
 
       - name: rent
         description: "Under Cost of Revenue. This P&L line item is rent booked in accordance with GAAP standards - ASC 840 (pre 2022) and ASC 842 (2022 onward). GAAP rent is calculated as the net sum of property rent that is expected to be paid (and received) during the life of the lease divided by the total number of months of the lease."
