@@ -2,12 +2,13 @@
 development:
     schedule: 'null'
     priority_level: no_alerts
-    config_env: stage
+    config_env: dev
     target: development
     anaplan_schema_name: anaplan
     prod_repl_db: prod_repl_dev
     expectation_priority: LOW
     role_name: SYSADMIN
+    config_folder: stage
 
 staging:
     schedule: 'null'
@@ -18,6 +19,7 @@ staging:
     prod_repl_db: prod_repl_stage
     expectation_priority: LOW
     role_name: SYSADMIN
+    config_folder: stage
 
 production:
     schedule: '0 13 * * *'
@@ -28,3 +30,4 @@ production:
     prod_repl_db: prod_repl
     expectation_priority: HIGH
     role_name: SYSADMIN
+    config_folder: production
