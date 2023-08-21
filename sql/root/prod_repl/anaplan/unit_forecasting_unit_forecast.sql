@@ -43,7 +43,7 @@ WITH source_table AS (
     , 'Landlord Payments'
     , 'Landlord Payments (Forecast Only)'
     , 'Partnership Payments'
-    , 'Credit Card Fees'
+    , 'Payment Provider Fees'
     , 'Channel Fees'
     , 'Units in GAAP Rent'
     , 'Units in Landlord Payments'
@@ -93,7 +93,7 @@ WITH source_table AS (
         , 'Landlord Payments'
         , 'Landlord Payments (Forecast Only)'
         , 'Partnership Payments'
-        , 'Credit Card Fees'
+        , 'Payment Provider Fees'
         , 'Channel Fees'
         , 'Units in GAAP Rent'
         , 'Units in Landlord Payments'
@@ -138,7 +138,7 @@ WITH source_table AS (
     , landlord_payments
     , landlord_payments_forecast_only
     , partnership_payments
-    , credit_card_fees
+    , payment_provider_fees
     , channel_fees
     , units_in_gaap_rent
     , units_in_landlord_payments
@@ -264,7 +264,7 @@ SELECT m.forecast_versions
   , m.landlord_payments::float AS landlord_payments
   , m.landlord_payments_forecast_only::float AS landlord_payments_forecast_only
   , m.partnership_payments::float AS partnership_payments
-  , m.credit_card_fees::float AS credit_card_fees
+  , m.payment_provider_fees::float AS payment_provider_fees
   , m.channel_fees::float AS channel_fees
   , m.units_in_gaap_rent::float AS units_in_gaap_rent
   , m.units_in_landlord_payments::float AS units_in_landlord_payments
