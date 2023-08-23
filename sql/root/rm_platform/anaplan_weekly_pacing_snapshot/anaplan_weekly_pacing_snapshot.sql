@@ -36,7 +36,7 @@ SELECT
     REVENUE_PROVISION,
     CANCEL_REVENUE,
     REVENUE,
-    CREDIT_CARD_FEES,
+    PAYMENT_PROVIDER_FEES,
     CHANNEL_FEES
 FROM {{ref('unit_forecasting_building_forecast')}}
 WHERE FORECAST_VERSIONS = 'Live Pacing'
