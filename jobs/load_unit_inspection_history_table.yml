@@ -13,7 +13,7 @@ dag:
   tasks:
     - task_name: unit_inspection_history
       command: >
-        /bin/bash -c "cd sql && dbt run -m prod_repl.google_sheets.unit_inspection_history --target {{ env.target_env}}
+        /bin/bash -c "cd sql && dbt run --select +prod_repl.google_sheets.unit_inspection_history --target {{ env.target_env}}
         --vars '{ schema_name: {{ env.schema_name }} }' 
         --profiles-dir .dbt"
   execution_order:

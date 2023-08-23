@@ -1,8 +1,6 @@
 {{
     config(
-        materialized='incremental'
-        ,unique_key=['timestamp', 'internal_ref']
-        ,on_schema_change='append_new_columns'
+        materialized='table'
     )
 }}
 
@@ -39,7 +37,5 @@ SELECT
     , _23_kitchen_is_the_dishwasher_empty_and_clean_ AS kitchen_is_the_dishwasher_empty_and_clean
     , _fivetran_synced AS _fivetran_synced
 FROM
-    {{ source('google_sheets', 'unit_inspection_new') }}
-{% if is_incremental() %}
-WHERE timestamp::timestamp > (SELECT MAX(timestamp_est) FROM {{ this }})
-{% endif %}
+    {{ ref('unit_inspection_incremental') }}
+WHERE internal_ref in (SELECT DISTINCT internal_ref FROM {{ source('core_data_models', 'dim_unit') }})
