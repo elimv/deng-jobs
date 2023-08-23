@@ -1,7 +1,7 @@
 {{
     config(
         materialized='incremental'
-        ,unique_key=['timestamp', 'internal_ref']
+        ,unique_key=['timestamp', 'cleaning_id']
         ,on_schema_change='append_new_columns'
         ,full_refresh = false
     )
