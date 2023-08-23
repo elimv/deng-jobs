@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: anaplan_revenue_management_live_pacing_snapshot
-    scheduler_interval: '0 17 * * 3' # 17 UTC - Every Wednesday
+    scheduler_interval: {{ env.schedule }}
     description: "Job to ingest Anaplan Live Pacing data from unit_forecasting table and append to another table used by Revenue Management"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -14,8 +14,8 @@ dag:
     - task_name: live_pacing_snapshot
       command: >
           /bin/bash -c "cd sql && dbt run -m rm_platform.anaplan_weekly_pacing_snapshot
+          --profile anaplan
           --target {{ env.target }}
-          --vars '{ db_name: {{ env.prod_repl_db }}, schema_name: {{ env.anaplan_schema_name }}, role_name: {{ env.role_name }} }'
           --profiles-dir .dbt"
   execution_order:
     - live_pacing_snapshot
