@@ -841,3 +841,15 @@ sources:
       - name: sonder_prod_2_income_statement_snowflake_export_expense_subtype
       - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_overhead
       - name: sonder_data_hub_sonder_data_hub_snowflake_export_user_access_control_pnl
+
+  - name: google_sheets
+    database: prod_repl
+    schema: google_sheets
+    loader: fivetran # informational only (free text)
+    loaded_at_field: timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: unit_inspection_new

@@ -1,0 +1,41 @@
+{{
+    config(
+        materialized='table'
+    )
+}}
+
+SELECT
+    _row AS row_id
+    , timestamp::timestamp AS timestamp_est
+    , email_address AS email_address
+    , score AS score
+    , cleaning_id AS cleaning_id
+    , unit_internal_ref AS internal_ref
+    , _1_general_are_all_lights_and_wifi_working_properly_ AS general_are_all_lights_and_wifi_working_properly
+    , _2_general_is_the_air_conditioning_heating_functioning_correctly_and_set_up_at_the_correct_temperature_ AS general_is_the_air_conditioning_heating_functioning_correctly_and_set_up_at_the_correct_temperature
+    , _3_general_are_the_windows_clean_and_free_of_smudges_or_streaks_ AS general_are_the_windows_clean_and_free_of_smudges_or_streaks
+    , _4_general_are_the_walls_and_furniture_in_good_condition_with_no_visible_damage_ AS general_are_the_walls_and_furniture_in_good_condition_with_no_visible_damage
+    , _5_general_is_the_ceiling_ceiling_fan_free_from_dust_cobwebs_and_visible_stains_ AS general_is_the_ceiling_ceiling_fan_free_from_dust_cobwebs_and_visible_stains
+    , _6_floors_are_the_floors_clean_and_free_of_debris_ AS floors_are_the_floors_clean_and_free_of_debris
+    , _7_floors_is_the_carpet_vacuumed_and_free_of_stains_ AS floors_is_the_carpet_vacuumed_and_free_of_stains
+    , _8_bedrooms_are_the_beds_neatly_made_with_clean_linens_ AS bedrooms_are_the_beds_neatly_made_with_clean_linens
+    , _9_bedrooms_are_the_pillows_clean_fluffed_and_in_good_condition_ AS bedrooms_are_the_pillows_clean_fluffed_and_in_good_condition
+    , _10_bedrooms_are_the_sheets_blankets_and_pillowcases_free_from_stains_and_hair_ AS bedrooms_are_the_sheets_blankets_and_pillowcases_free_from_stains_and_hair
+    , _11_bedrooms_are_the_surfaces_including_furniture_and_fixtures_well_maintained_with_no_noticeable_hairs_or_dust_moreover_is_there_nothing_present_under_the_bed_ AS bedrooms_are_the_surfaces_including_furniture_and_fixtures_well_maintained_with_no_noticeable_hairs_or_dust_moreover_is_there_nothing_present_under_the_bed
+    , _12_bedrooms_are_the_walls_doors_and_furniture_free_from_scuff_marks_or_stains_ AS bedrooms_are_the_walls_doors_and_furniture_free_from_scuff_marks_or_stains
+    , _13_bedrooms_are_the_trash_bins_empty_and_clean_ AS bedrooms_are_the_trash_bins_empty_and_clean
+    , _14_bathrooms_is_the_bathroom_clean_and_free_from_odors_ AS bathrooms_is_the_bathroom_clean_and_free_from_odors
+    , _15_bathrooms_are_the_sink_toilet_and_bathtub_shower_clean_and_free_of_visible_stains_or_hair_ AS bathrooms_are_the_sink_toilet_and_bathtub_shower_clean_and_free_of_visible_stains_or_hair
+    , _16_bathrooms_are_mirrors_and_glass_surfaces_free_from_smudges_and_streaks_ AS bathrooms_are_mirrors_and_glass_surfaces_free_from_smudges_and_streaks
+    , _17_bathrooms_are_towels_clean_neatly_folded_and_properly_hung_ AS bathrooms_are_towels_clean_neatly_folded_and_properly_hung
+    , _18_patio_balcony_are_the_furniture_clean_and_free_of_dust_ AS patio_balcony_are_the_furniture_clean_and_free_of_dust
+    , does_the_property_have_a_kitchen_ AS does_the_property_have_a_kitchen
+    , _19_kitchen_is_the_kitchen_area_clean_and_tidy_ AS kitchen_is_the_kitchen_area_clean_and_tidy
+    , _20_kitchen_are_countertops_sinks_and_backsplashes_free_from_dirt_grime_and_stains_ AS kitchen_are_countertops_sinks_and_backsplashes_free_from_dirt_grime_and_stains
+    , _21_kitchen_are_the_appliances_stove_oven_microwave_refrigerator_clean_inside_and_out_ AS kitchen_are_the_appliances_stove_oven_microwave_refrigerator_clean_inside_and_out
+    , _22_kitchen_are_utensils_pots_pans_and_dishes_clean_and_properly_stored_ AS kitchen_are_utensils_pots_pans_and_dishes_clean_and_properly_stored
+    , _23_kitchen_is_the_dishwasher_empty_and_clean_ AS kitchen_is_the_dishwasher_empty_and_clean
+    , _fivetran_synced AS _fivetran_synced
+FROM
+    {{ ref('unit_inspection_incremental') }}
+WHERE internal_ref in (SELECT DISTINCT internal_ref FROM {{ source('core_data_models', 'dim_unit') }})
