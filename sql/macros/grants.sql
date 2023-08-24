@@ -16,7 +16,7 @@
     {% elif target_schema.lower() == 'google_sheets' %}
         {{ log("Setting grants for google_sheets", info=True) }}
         grant usage on schema {{ target_schema }} to role data;
-        {% for role_name in ['readonly_general', 'prod_readonly', 'metabase_readonly'] %}
+        {% for role_name in ['readonly_general', 'prod_readonly', 'metabase_readonly', 'dwh_writeread', 'prod_writeread'] %}
             grant usage on schema {{ target_schema }} to role {{ role_name }};
             grant select on all tables in schema {{ target_schema }} to role {{ role_name }};
             grant select on all views in schema {{ target_schema }} to role {{ role_name }};
