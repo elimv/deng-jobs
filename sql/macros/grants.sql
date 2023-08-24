@@ -1,10 +1,18 @@
 {% macro on_run_end_grant_privileges(target_schema) %}
     {% if  target_schema.lower() == 'anaplan' %}
-          {% for schema in schemas %}
-               grant usage on schema {{ schema }} to role readonly_privileged;
-               grant select on all tables in schema {{ schema }} to role readonly_privileged;
-               grant select on all views in schema {{ schema }} to role readonly_privileged;
-          {% endfor %}
+        {% for schema in schemas %}
+             grant usage on schema {{ schema }} to role readonly_privileged;
+             grant select on all tables in schema {{ schema }} to role readonly_privileged;
+             grant select on all views in schema {{ schema }} to role readonly_privileged;
+        {% endfor %}
+    {% elif target_schema.lower() == 'backbone_public' %}
+        {{ log("Setting grants for backbone_public", info=True) }}
+        grant usage, create view on schema {{ target_schema }} to role data;
+        {% for role_name in ['readonly_general', 'prod_readonly', 'metabase_readonly', 'dwh_writeread', 'prod_writeread'] %}
+            grant usage on schema {{ target_schema }} to role {{ role_name }};
+            grant select on all tables in schema {{ target_schema }} to role {{ role_name }};
+            grant select on all views in schema {{ target_schema }} to role {{ role_name }};
+        {% endfor %}
     {% else %}
          grant usage on schema {{ target_schema }} to role readonly_general;
          grant all privileges on schema {{ target_schema }} to role data;

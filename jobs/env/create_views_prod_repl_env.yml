@@ -1,5 +1,17 @@
 ---
+development:
+    schedule: 'null'
+    priority_level: no_alerts
+    config_env: dev
+    target: prod_repl_dev
+    backbone_schema_name: backbone_public
+    prod_repl_db: prod_repl_dev
+    dwh: dwh_dev
+    s3_bucket: sonder-data-engg-dev
+    expectation_priority: LOW
+
 staging:
+    schedule: 'null'
     priority_level: no_alerts
     config_env: dev
     target: prod_repl_stage
@@ -10,6 +22,7 @@ staging:
     expectation_priority: LOW
 
 production:
+    schedule: '0 1/4 * * *'
     priority_level: work_hours
     config_env: prod
     target: prod_repl
