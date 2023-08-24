@@ -13,6 +13,14 @@
             grant select on all tables in schema {{ target_schema }} to role {{ role_name }};
             grant select on all views in schema {{ target_schema }} to role {{ role_name }};
         {% endfor %}
+    {% elif target_schema.lower() == 'google_sheets' %}
+        {{ log("Setting grants for google_sheets", info=True) }}
+        grant usage on schema {{ target_schema }} to role data;
+        {% for role_name in ['readonly_general', 'prod_readonly', 'metabase_readonly'] %}
+            grant usage on schema {{ target_schema }} to role {{ role_name }};
+            grant select on all tables in schema {{ target_schema }} to role {{ role_name }};
+            grant select on all views in schema {{ target_schema }} to role {{ role_name }};
+        {% endfor %}
     {% else %}
          grant usage on schema {{ target_schema }} to role readonly_general;
          grant all privileges on schema {{ target_schema }} to role data;
