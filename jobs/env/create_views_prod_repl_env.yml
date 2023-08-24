@@ -1,5 +1,6 @@
 ---
 development:
+    schedule: 'null'
     priority_level: no_alerts
     config_env: dev
     target: prod_repl_dev
@@ -10,6 +11,7 @@ development:
     expectation_priority: LOW
 
 staging:
+    schedule: 'null'
     priority_level: no_alerts
     config_env: dev
     target: prod_repl_stage
@@ -20,6 +22,7 @@ staging:
     expectation_priority: LOW
 
 production:
+    schedule: '0 1/4 * * *'
     priority_level: work_hours
     config_env: prod
     target: prod_repl

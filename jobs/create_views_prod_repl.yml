@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: create_views_prod_repl
-    scheduler_interval: '0 1/4 * * *'
+    scheduler_interval: {{ env.schedule }}
     description: "Job to create view in different schema in PROD_REPL"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
