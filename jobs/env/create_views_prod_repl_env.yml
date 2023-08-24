@@ -1,4 +1,14 @@
 ---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    target: prod_repl_dev
+    backbone_schema_name: backbone_public
+    prod_repl_db: prod_repl_dev
+    dwh: dwh_dev
+    s3_bucket: sonder-data-engg-dev
+    expectation_priority: LOW
+
 staging:
     priority_level: no_alerts
     config_env: dev
