@@ -1,27 +1,23 @@
-<!-- Include a descriptive title for this PR -->
+<!-- Include a descriptive title for this PR ☝️ -->
 
 <!-- Include the relevant Asana task -->
 **Asana task:**
 
-
 <!-- Include a short description of why you're making these changes -->
 
+## What does this PR do?
 
-<!-- Here's a checklist of things you may need to do before finalizing this PR -->
+### What still needs to be done?
 
-**Documentation**
-- [ ] README file is up-to-date
-- [ ] In-code documentation (comments, doctrings, etc)
-- [ ] Update [sonder.help](https://sonder.help/en/Engineering/data/documentation) wiki
-- [ ] Update the Data Engineering team's [On-Call runbook](https://sonder.help/en/Engineering/Data/docs/oncall)
+## How was this tested?
+**Automated tests:**
 
-**Code**
-- [ ] Readable and easy to follow
-- [ ] Descriptive variable names
+**Manual tests:**
 
-**Tests**
-- [ ] Unit tests
-- [ ] Integration tests
-
-**Other**
-- [ ] Anything else you still need to do?
+## Getting it Done-Done
+Review the [Definition of Done](https://sonder.help/en/Engineering/Data/Documentation/how-we-work/definition-of-done)
+and be certain this work meets the criteria.
+- [ ] Follow style conventions
+- [ ] Follow best practices
+- [ ] Documentation
+- [ ] Tested
