@@ -1,9 +1,16 @@
 ---
+development:
+    priority_level: no_alerts    
+    config_env: dev
+    schedule: 'null'
+
 staging:
     priority_level: no_alerts    
-    config_env: stage    
+    config_env: stage
+    schedule: 'null'  
 
 production:
     priority_level: work_hours    
     config_env: production
+    schedule: '0 10 * * *'
     
