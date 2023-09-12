@@ -18,7 +18,7 @@ dag:
     - task_name: otai_mapping_test
       command: '/bin/bash -c "cd sql && dbt test -m rm_platform.otai_mapping --target {{ env.target }} --vars ''{ db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - Otai_comp_set_sonder_building_mapping >> otai_mapping_create_views
+    - Otai_comp_set_sonder_building_mapping >> otai_mapping_create_views >> otai_mapping_test
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
