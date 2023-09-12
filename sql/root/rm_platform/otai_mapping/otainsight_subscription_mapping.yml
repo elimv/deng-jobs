@@ -1,0 +1,22 @@
+version: 2
+
+models:
+
+  - name: otainsight_subscription_mapping
+    columns:
+        - name: building_id
+          tests:
+            - not_null
+        - name: building_ref
+          tests:
+            - not_null
+        - name: subscription_building_id
+          tests:
+            - not_null
+        - name: subscription_building_name
+          tests:
+            - not_null
+        - name: comp_set_id
+          tests:
+            - not_null
+        
