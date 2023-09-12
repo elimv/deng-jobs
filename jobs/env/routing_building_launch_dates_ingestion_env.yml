@@ -1,4 +1,11 @@
 ---
+development:
+    config_env: dev
+    priority_level: no_alerts
+    target_schema: gsheet
+    target: dwh_dev
+    source_db: dwh_dev
+
 staging:
     config_env: stage
     priority_level: no_alerts
