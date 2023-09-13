@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: routing_building_launch_dates
-    scheduler_interval: '0 * * * *'  # At 0 minute of every hour
+    scheduler_interval: {{ env.schedule }}
     description: "Salesforce routing building launch dates google sheet ingestion"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -16,7 +16,7 @@ dag:
     - task_name: routing_building_launch_dates_create_views
       command: '/bin/bash -c "cd sql && dbt run -m dwh.gsheet --target {{ env.target }} --vars ''{ db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - routing_building_launch_dates >> routing_building_launch_dates_create_views
+    - routing_building_launch_dates # >> routing_building_launch_dates_create_views
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
