@@ -858,13 +858,13 @@ reference = "sonder"
 
 [[package]]
 name = "deng-base"
-version = "0.6.4"
+version = "0.7.0"
 description = ""
 optional = false
 python-versions = ">=3.8.16,<4.0.0"
 files = [
-    {file = "deng_base-0.6.4-py3-none-any.whl", hash = "sha256:831e9807ac153f54a890d8137c163b35c14e4bda9dab16b58113b025b2cd853f"},
-    {file = "deng_base-0.6.4.tar.gz", hash = "sha256:4374aa40860271adc67643641d75f57cde1508b516b2d630bc981b6c42e20b4c"},
+    {file = "deng_base-0.7.0-py3-none-any.whl", hash = "sha256:daa760f53596501e1069967262e1026dfadc836ace359d2a25389b67d2a46fd1"},
+    {file = "deng_base-0.7.0.tar.gz", hash = "sha256:d89c9f3a105c55739af549e5ad783c42bda057ecf5a460edf75c5f0bcf031575"},
 ]
 
 [package.dependencies]
@@ -4109,4 +4109,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11.4"
-content-hash = "bfbf1db8e2ccfbd48b3bebbdb1ac2f189f160919f778304762346699e20309f9"
+content-hash = "84a158154d31a401395c187fef1965ece56f91eb5d9d3595dae03133da7f0377"

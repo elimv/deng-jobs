@@ -160,3 +160,14 @@ sonder-snowflake-db:
       schema: "{{ var('schema_name', 'core_data_models') }}"
       threads: 4
       client_session_keep_alive: True
+    dwh_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: dwh_dev
+      warehouse: data
+      schema: "{{ var('schema_name', 'core_data_models') }}"
+      threads: 4
+      client_session_keep_alive: True
