@@ -1,5 +1,6 @@
 ---
 development:
+    schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     config_env: dev
     database: prod_repl_dev
@@ -7,6 +8,7 @@ development:
     s3_bucket: underwriting-data-development
 
 staging:
+    schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     config_env: dev
     database: prod_repl_stage
@@ -14,6 +16,7 @@ staging:
     s3_bucket: underwriting-data-staging
 
 production:
+    schedule: '0 16 * * *'  # Run at 4pm UTC
     priority_level: work_hours
     config_env: prod
     database: prod_repl
