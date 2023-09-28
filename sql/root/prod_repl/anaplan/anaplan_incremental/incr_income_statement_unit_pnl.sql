@@ -19,7 +19,7 @@ SELECT
 FROM
     {{ source('anaplan-airflow', 'sonder_prod_2_income_statement_snowflake_export_unit_p_l_actuals') }}
 
-union all 
+union
 
 SELECT
     line_item,
