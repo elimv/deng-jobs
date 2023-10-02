@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: jasoos_s3_to_snowflake_event_log_ingestion
+    scheduler_interval: '* * * * *'  # At 07:00 UTC = 12:00am PDT everyday
+    description: "Job to ingest Jasoos events from S3 into Snowflake"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie-default
+  tasks:
+    - task_name: jasoon_s3_to_snowflake
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/incident_tracker/{{env.config_env}}"'
+  execution_order:
+    - incident_tracker_data_ingestion
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}
