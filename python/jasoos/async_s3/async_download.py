@@ -8,7 +8,7 @@ from aiobotocore.session import ClientCreatorContext, get_session
 from dengbase.logger import logger
 from typing import Dict
 
-MAX_POOL_CONNECTIONS = 20
+MAX_POOL_CONNECTIONS = 100
 
 
 async def async_s3_key_downloader(
@@ -16,14 +16,15 @@ async def async_s3_key_downloader(
     s3_bucket: str,
     s3_key: str,
     semaphore: BoundedSemaphore,
-) -> Dict[str, bytes]:
+) -> Dict:
     async with semaphore:
         response = await s3_client.get_object(Bucket=s3_bucket, Key=s3_key)
         s3_object = await response["Body"].read()
-    return {"s3_key": s3_key, "bytes": s3_object}
+
+    return {"s3_key": s3_key, "bytes": s3_object, "last_modified": response["LastModified"]}
 
 
-async def async_s3_keys_downloader(s3_bucket: str, s3_keys: List[str]) -> Dict[str, bytes]:
+async def async_s3_keys_downloader(s3_bucket: str, s3_keys: List[str]) -> Dict:
     config = AioConfig(max_pool_connections=MAX_POOL_CONNECTIONS)
     session = get_session()
     semaphore = BoundedSemaphore(MAX_POOL_CONNECTIONS)
@@ -41,7 +42,7 @@ async def async_s3_keys_downloader(s3_bucket: str, s3_keys: List[str]) -> Dict[s
     return downloaded_s3_objects
 
 
-def async_download_s3_keys(s3_bucket: str, s3_keys: List[str]) -> List[Dict[str, bytes]]:
+def async_download_s3_keys(s3_bucket: str, s3_keys: List[str]) -> List[Dict]:
     loop = asyncio.get_event_loop()
     downloaded_s3_objects = loop.run_until_complete(
         async_s3_keys_downloader(s3_keys=s3_keys, s3_bucket=s3_bucket)
