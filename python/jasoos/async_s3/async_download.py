@@ -1,12 +1,9 @@
 import asyncio
-from asyncio import BoundedSemaphore
-from typing import List
-
 from aiobotocore.config import AioConfig
 from aiobotocore.session import ClientCreatorContext, get_session
-
+from asyncio import BoundedSemaphore
 from dengbase.logger import logger
-from typing import Dict
+from typing import Dict, List
 
 MAX_POOL_CONNECTIONS = 100
 

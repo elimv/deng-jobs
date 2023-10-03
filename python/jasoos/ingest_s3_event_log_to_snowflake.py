@@ -1,17 +1,18 @@
 import boto3
 import click
 import datetime as dt
-from dengbase.sonder_snowflake import SonderSnowflake
-from dengbase.logger import logger
-from typing import List, Dict
-from python.jasoos.async_s3.async_download import async_download_s3_keys
-from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
-from snowflake.connector.pandas_tools import write_pandas
+import json
 import os
 import pandas
-import json
 import pytz
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
+from snowflake.connector.pandas_tools import write_pandas
+from typing import Dict, List
+
+from python.jasoos.async_s3.async_download import async_download_s3_keys
+from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
 
 # The files that need to be ingested have the following S3 key path hierarchy:
 # bucket:[event]/[sub_event]/[date]/[files_to_be_ingested]
@@ -28,12 +29,19 @@ def convert_cutoff_to_utc(ctx, param, value):
     required=True,
     callback=convert_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
-    help='The date to be used when running the job for the first time since the Snowpipe ingestion did not write LastModified datetimes of the S3 objects to the DB. In the format "YYYY-MM-DDTHH:MM:SS"',
+    help=(
+        "The date to be used when running the job for the first time since the Snowpipe ingestion "
+        "did not write LastModified datetimes of the S3 objects to the DB. In the format "
+        "YYYY-MM-DDTHH:MM:SS"
+    ),
 )
 @click.option(
     "--testing",
     is_flag=True,
-    help="A flag used for testing which caps the number of prefixes to list files for for quick run times and debugging",
+    help=(
+        "A flag used for testing which caps the number of prefixes "
+        "to list files for for quick run times and debugging",
+    ),
 )
 def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> None:
     if testing:
@@ -71,7 +79,7 @@ def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> N
 
 def _get_snowflake_latest_loaded_datetime(snowpipe_cutoff_datetime: dt.datetime) -> dt.datetime:
     sonder_snowflake = _get_sonder_snowflake()
-    logger.info(f"Getting the most recent S3 LastModified timestamps from Snowflake...")
+    logger.info("Getting the most recent S3 LastModified timestamps from Snowflake...")
     sql = (
         f"SELECT MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATETIME "
         f"FROM {os.environ['SNOWFLAKE_TABLE']}"
@@ -106,7 +114,8 @@ def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]
         f"{reporter}/{topic}" for reporter, topics in reporters_topics.items() for topic in topics
     ]
     logger.info(
-        f"Getting reporters/topics/dates prefixes from S3 for {len(reporters_topics_prefixes)} reporters/topics..."
+        f"Getting reporters/topics/dates prefixes from S3 for {len(reporters_topics_prefixes)} "
+        "reporters/topics..."
     )
     reporters_topics_dates = async_list_s3_prefixes(
         s3_bucket=s3_bucket_name, s3_key_prefixes=reporters_topics_prefixes
@@ -136,11 +145,12 @@ def _generate_date_pruned_s3_prefixes_to_list(
 ):
     """
     This removes all but the most recently loaded date prefixes onwards.
-    We go back one hour out of precaution since the process that places the files in the prefixes likely
-    generates the prefix slightly before making the call to place the object into S3. This ensures we get files that might
+    We go back one hour out of precaution since the process that places
+    the files in the prefixes likely generates the prefix slightly before
+    making the call to place the object into S3. This ensures we get files that might
     have been placed in the previous date due to this potential latency around midnight.
     """
-    logger.info(f"Pruning date prefixes that are not needed...")
+    logger.info("Pruning date prefixes that are not needed...")
     prefixes_to_list = []
     for reporter_topic in reporters_topics_dates_s3.keys():
         reporter_prefixes_to_list = [
@@ -151,7 +161,8 @@ def _generate_date_pruned_s3_prefixes_to_list(
         ]
         prefixes_to_list.extend(reporter_prefixes_to_list)
     logger.info(
-        f"Discarded older date prefixes {len([date for dates in reporters_topics_dates_s3.values() for date in dates])} -> "
+        "Discarded older date prefixes "
+        f"{len([date for dates in reporters_topics_dates_s3.values() for date in dates])} -> "
         f"{len(prefixes_to_list)}"
     )
     return prefixes_to_list
