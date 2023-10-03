@@ -26,7 +26,8 @@ def convert_cutoff_to_utc(ctx, param, value):
 @click.option("--bucket", required=True, help="S3 bucket name")
 @click.option(
     "--snowpipe-cutoff-datetime",
-    required=True,
+    required=False,
+    default=dt.datetime.now() - dt.timedelta(hour=1),
     callback=convert_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
     help=(
