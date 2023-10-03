@@ -1,0 +1,12 @@
+---
+development:
+    priority_level: no_alerts
+    target_db_name: prod_repl_dev
+
+staging:
+    priority_level: no_alerts
+    target_db_name: prod_repl_stage
+
+production:
+    priority_level: no_alerts
+    target_db_name: prod_repl
