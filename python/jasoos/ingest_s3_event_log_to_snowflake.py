@@ -27,7 +27,7 @@ def convert_cutoff_to_utc(ctx, param, value):
 @click.option(
     "--snowpipe-cutoff-datetime",
     required=False,
-    default=dt.datetime.now() - dt.timedelta(hour=1),
+    default=dt.datetime.now() - dt.timedelta(hours=1),
     callback=convert_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
     help=(
@@ -41,7 +41,7 @@ def convert_cutoff_to_utc(ctx, param, value):
     is_flag=True,
     help=(
         "A flag used for testing which caps the number of prefixes "
-        "to list files for for quick run times and debugging",
+        "to list files for for quick run times and debugging"
     ),
 )
 def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> None:
