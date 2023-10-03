@@ -13,6 +13,11 @@ dag:
   tasks:
     - task_name: jasoos_s3_to_snowflake
       command: '/bin/bash -c "python -m python.jasoos.ingest_s3_event_log_to_snowflake --bucket jasoos-main-production"'
+      resources:
+        request_memory: "2Gi"
+        request_cpu: "1000m"
+        limit_memory: "8Gi"
+        limit_cpu: "2000m"
   execution_order:
     - jasoos_s3_to_snowflake
   env:

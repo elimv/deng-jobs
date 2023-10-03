@@ -72,5 +72,7 @@ def async_list_s3_prefixes(
     s3_keys = loop.run_until_complete(
         async_s3_prefixes_lister(s3_key_prefixes=s3_key_prefixes, s3_bucket=s3_bucket)
     )
-    logger.info(f"{len(s3_keys)} S3 objects found")
+    logger.info(
+        f"{len([value for values in s3_keys.values() for value in values])} S3 objects found"
+    )
     return s3_keys
