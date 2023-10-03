@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: routing_building_launch_dates
-    scheduler_interval: '0 * * * *'  # At 0 minute of every hour
+    scheduler_interval: {{ env.schedule }}
     description: "Salesforce routing building launch dates google sheet ingestion"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -20,5 +20,6 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_WAREHOUSE: DATA_XS
     - SERVICE_ACCOUNT_ENV_VAR
     - CONFIG_ENV: {{ env.config_env }}
