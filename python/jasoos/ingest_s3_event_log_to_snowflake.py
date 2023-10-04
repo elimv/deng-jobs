@@ -99,7 +99,8 @@ def _get_snowflake_latest_loaded_datetime(snowpipe_cutoff_datetime: dt.datetime)
 def _generate_s3_prefixes_to_list(
     latest_snowflake_record_datetime: dt.datetime,
     s3_bucket_name: str,
-):
+) -> List[str]:
+    """Generates a list of prefixes that contain the events that need to be listed"""
     logger.info("Generating S3 prefixes to list...")
     reporters_topics_dates_s3 = _get_reporters_topics_dates_s3(s3_bucket_name=s3_bucket_name)
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
@@ -110,6 +111,7 @@ def _generate_s3_prefixes_to_list(
 
 
 def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
+    """Get all the date prefixes for each of the reporter/topic prefixes"""
     reporters_topics = _get_reporters_topics_s3(s3_bucket_name=s3_bucket_name)
     reporters_topics_prefixes = [
         f"{reporter}/{topic}" for reporter, topics in reporters_topics.items() for topic in topics
@@ -125,7 +127,7 @@ def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]
 
 
 def _get_reporters_topics_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
-    """Get all the topic prefixes for all the report prefixes in the bucket"""
+    """Get all the topic prefixes for each of the reporter prefixes in the bucket"""
     reporters = _get_reporters_s3(s3_bucket_name=s3_bucket_name)
     logger.info(f"Getting reporters/topics prefixes from S3 for {len(reporters)} reporters...")
     reporter_topics = async_list_s3_prefixes(s3_bucket=s3_bucket_name, s3_key_prefixes=reporters)
