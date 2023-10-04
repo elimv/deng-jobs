@@ -24,7 +24,10 @@ async def async_s3_prefix_lister(
             if "Contents" in page:
                 s3_keys[s3_key_prefix].extend(
                     [
-                        {"key": item["Key"], "last_modified": item["LastModified"]}
+                        {
+                            "key": item["Key"],
+                            "last_modified": item["LastModified"],
+                        }
                         for item in page["Contents"]
                     ]
                 )
@@ -64,7 +67,7 @@ async def async_s3_prefixes_lister(s3_bucket: str, s3_key_prefixes: List[str]) -
 
 def async_list_s3_prefixes(
     s3_bucket: str, s3_key_prefixes: List[str], testing: bool = False
-) -> List:
+) -> Dict[str, List]:
     if testing:
         logger.info("Running in testing mode, using a sample subset of prefixes...")
         s3_key_prefixes = random.sample(s3_key_prefixes, min(10, len(s3_key_prefixes)))

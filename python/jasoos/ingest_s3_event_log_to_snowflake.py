@@ -1,6 +1,6 @@
 import boto3
 import click
-import datetime as dt
+from datetime import datetime, timezone, timedelta
 import json
 import os
 import pandas
@@ -18,7 +18,7 @@ from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
 # bucket:[event]/[sub_event]/[date]/[files_to_be_ingested]
 
 
-def convert_cutoff_to_utc(ctx, param, value):
+def localize_snowpipe_cutoff_to_utc(ctx, param, value):
     return pytz.utc.localize(value)
 
 
@@ -27,8 +27,8 @@ def convert_cutoff_to_utc(ctx, param, value):
 @click.option(
     "--snowpipe-cutoff-datetime",
     required=False,
-    default=dt.datetime.now() - dt.timedelta(hours=1),
-    callback=convert_cutoff_to_utc,
+    default=datetime.now(timezone.utc) - timedelta(hours=1),
+    callback=localize_snowpipe_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
     help=(
         "The date to be used when running the job for the first time since the Snowpipe ingestion "
@@ -44,16 +44,12 @@ def convert_cutoff_to_utc(ctx, param, value):
         "to list files for for quick run times and debugging"
     ),
 )
-def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> None:
+def main(bucket: str, snowpipe_cutoff_datetime: datetime, testing: bool) -> None:
     if testing:
         assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
 
-    latest_snowflake_record_datetime = _get_snowflake_latest_loaded_datetime(
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime
-    )
-
     s3_prefixes_to_list = _generate_s3_prefixes_to_list(
-        latest_snowflake_record_datetime=latest_snowflake_record_datetime, s3_bucket_name=bucket
+        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime, s3_bucket_name=bucket
     )
 
     logger.info(f"Getting list of keys from {len(s3_prefixes_to_list)} prefixes")
@@ -62,14 +58,19 @@ def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> N
         s3_bucket=bucket, s3_key_prefixes=s3_prefixes_to_list, testing=testing
     )
 
-    new_s3_keys_with_modified_date = {
-        key_property["key"]: key_property["last_modified"]
-        for prefix_key_properties in s3_keys_in_relevant_date_prefixes.values()
-        for key_property in prefix_key_properties
-        if key_property["last_modified"] >= latest_snowflake_record_datetime
-    }
+    s3_keys_to_download = []
+    for prefix, prefix_properties in s3_keys_in_relevant_date_prefixes.items():
+        reporter_topic = "/".join(prefix.split("/")[0:2])
+        prefix_keys_to_download = [
+            prefix_property["key"]
+            for prefix_property in prefix_properties
+            if prefix_property["last_modified"]
+            >= _get_latest_reporter_topic_snowflake_datetime(
+                reporter_topic, snowpipe_cutoff_datetime
+            )
+        ]
+        s3_keys_to_download.extend(prefix_keys_to_download)
 
-    s3_keys_to_download = [key for key in new_s3_keys_with_modified_date.keys()]
     logger.info(
         f"Found {len(s3_keys_to_download)} (mostly) new files in the date prefixes. Downloading..."
     )
@@ -78,26 +79,40 @@ def main(bucket: str, snowpipe_cutoff_datetime: dt.datetime, testing: bool) -> N
     _load_to_snowflake(dataframe=dataframe_to_load_to_snowflake)
 
 
-def _get_snowflake_latest_loaded_datetime(snowpipe_cutoff_datetime: dt.datetime) -> dt.datetime:
+def _get_latest_reporter_topic_snowflake_datetime(
+    reporter_topic: str, snowpipe_cuttoff_datetime: datetime
+) -> datetime:
+    snowflake_datetimes = _get_snowflake_latest_datetimes()
+    latest_reporter_topic_datetime = snowflake_datetimes.get(
+        reporter_topic, snowpipe_cuttoff_datetime
+    )
+    return latest_reporter_topic_datetime
+
+
+@lru_cache
+def _get_snowflake_latest_datetimes() -> Dict[str, datetime]:
     sonder_snowflake = _get_sonder_snowflake()
-    logger.info("Getting the most recent S3 LastModified timestamps from Snowflake...")
+    logger.info(
+        "Getting the most recent S3 timestamps of previous ingested topic events from Snowflake..."
+    )
     sql = (
-        f"SELECT MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATETIME "
-        f"FROM {os.environ['SNOWFLAKE_TABLE']}"
+        f"SELECT reporter, topic, version, MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATE "
+        f"FROM {os.environ['SNOWFLAKE_TABLE']} "
+        f"WHERE LAST_MODIFIED_S3_DATETIME_UTC IS NOT NULL "
+        f"GROUP BY reporter, topic, version"
     )
     snowflake_response = sonder_snowflake.ret_query(sql)
-    snowflake_last_datetime = snowflake_response[0]["MAX_DATETIME"]
-    if not snowflake_last_datetime:
-        logger.info(
-            f"Could not find S3 timestamp in Snowflake, will use {snowpipe_cutoff_datetime}"
-        )
-        return snowpipe_cutoff_datetime
-    else:
-        return pytz.utc.localize(snowflake_last_datetime)
+    reporter_topic_latest_datetime = {}
+    for row in snowflake_response:
+        reporter_topic_latest_datetime[
+            f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
+        ] = pytz.utc.localize(row["MAX_DATE"])
+
+    return reporter_topic_latest_datetime
 
 
 def _generate_s3_prefixes_to_list(
-    latest_snowflake_record_datetime: dt.datetime,
+    snowpipe_cutoff_datetime: datetime,
     s3_bucket_name: str,
 ) -> List[str]:
     """Generates a list of prefixes that contain the events that need to be listed"""
@@ -105,7 +120,7 @@ def _generate_s3_prefixes_to_list(
     reporters_topics_dates_s3 = _get_reporters_topics_dates_s3(s3_bucket_name=s3_bucket_name)
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
         reporters_topics_dates_s3=reporters_topics_dates_s3,
-        latest_snowflake_record_datetime=latest_snowflake_record_datetime,
+        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
     )
     return date_pruned_prefixes_to_list
 
@@ -144,7 +159,7 @@ def _get_reporters_s3(s3_bucket_name: str) -> List:
 
 
 def _generate_date_pruned_s3_prefixes_to_list(
-    reporters_topics_dates_s3: List[Dict[str, List]], latest_snowflake_record_datetime: dt.datetime
+    reporters_topics_dates_s3: List[Dict[str, List]], snowpipe_cutoff_datetime: datetime
 ):
     """
     This removes all but the most recently loaded date prefixes onwards.
@@ -159,8 +174,13 @@ def _generate_date_pruned_s3_prefixes_to_list(
         reporter_prefixes_to_list = [
             f"{reporter_topic}/{date}"
             for date in reporters_topics_dates_s3[reporter_topic]
-            if dt.datetime.strptime(date, "%Y-%m-%d").date()
-            >= (latest_snowflake_record_datetime - dt.timedelta(hours=1)).date()
+            if datetime.strptime(date, "%Y-%m-%d").date()
+            >= (
+                _get_latest_reporter_topic_snowflake_datetime(
+                    reporter_topic, snowpipe_cutoff_datetime
+                )
+                - timedelta(hours=1)
+            ).date()
         ]
         prefixes_to_list.extend(reporter_prefixes_to_list)
     logger.info(
