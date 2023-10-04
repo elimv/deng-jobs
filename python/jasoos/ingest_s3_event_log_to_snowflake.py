@@ -19,7 +19,10 @@ from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
 
 
 def localize_snowpipe_cutoff_to_utc(ctx, param, value):
-    return pytz.utc.localize(value)
+    if not value.tzinfo:
+        return pytz.utc.localize(value)
+    else:
+        return value
 
 
 @click.command()
