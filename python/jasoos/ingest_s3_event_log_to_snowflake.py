@@ -42,7 +42,7 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
 @click.option(
     "--data-interval-end",
     required=True,
-    type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
+    type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]),
     help=(
         "The datetime representing the maximum timestamp the data can have "
         "to ensure that we are scanning for data that has already landed in "
@@ -70,7 +70,6 @@ def main(
     )
 
     logger.info(f"Getting list of keys from {len(s3_prefixes_to_list)} prefixes")
-    breakpoint()
     s3_keys_in_relevant_date_prefixes = async_list_s3_prefixes(
         s3_bucket=bucket, s3_key_prefixes=s3_prefixes_to_list, testing=testing
     )
