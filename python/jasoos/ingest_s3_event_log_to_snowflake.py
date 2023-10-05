@@ -40,6 +40,18 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
     ),
 )
 @click.option(
+    "--data-interval-end",
+    required=True,
+    type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
+    help=(
+        "The datetime representing the maximum timestamp the data can have "
+        "to ensure that we are scanning for data that has already landed in "
+        "S3 prior to the start of the job. "
+        "Gets passed down as an Airflow variable {{ data_interval_end }}. "
+        "In the format YYYY-MM-DDTHH:MM:SS"
+    ),
+)
+@click.option(
     "--testing",
     is_flag=True,
     help=(
@@ -47,7 +59,9 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
         "to list files for for quick run times and debugging"
     ),
 )
-def main(bucket: str, snowpipe_cutoff_datetime: datetime, testing: bool) -> None:
+def main(
+    bucket: str, snowpipe_cutoff_datetime: datetime, data_interval_end: datetime, testing: bool
+) -> None:
     if testing:
         assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
 
@@ -56,7 +70,7 @@ def main(bucket: str, snowpipe_cutoff_datetime: datetime, testing: bool) -> None
     )
 
     logger.info(f"Getting list of keys from {len(s3_prefixes_to_list)} prefixes")
-
+    breakpoint()
     s3_keys_in_relevant_date_prefixes = async_list_s3_prefixes(
         s3_bucket=bucket, s3_key_prefixes=s3_prefixes_to_list, testing=testing
     )
@@ -71,6 +85,7 @@ def main(bucket: str, snowpipe_cutoff_datetime: datetime, testing: bool) -> None
             >= _get_latest_reporter_topic_snowflake_datetime(
                 reporter_topic, snowpipe_cutoff_datetime
             )
+            and prefix_property["last_modified"] < data_interval_end
         ]
         s3_keys_to_download.extend(prefix_keys_to_download)
 
