@@ -41,7 +41,8 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
 )
 @click.option(
     "--data-interval-end",
-    required=True,
+    required=False,
+    default=datetime.now(timezone.utc),
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]),
     help=(
         "The datetime representing the maximum timestamp the data can have "
@@ -73,27 +74,38 @@ def main(
     s3_keys_in_relevant_date_prefixes = async_list_s3_prefixes(
         s3_bucket=bucket, s3_key_prefixes=s3_prefixes_to_list, testing=testing
     )
-
-    s3_keys_to_download = []
-    for prefix, prefix_properties in s3_keys_in_relevant_date_prefixes.items():
-        reporter_topic = "/".join(prefix.split("/")[0:2])
-        prefix_keys_to_download = [
-            prefix_property["key"]
-            for prefix_property in prefix_properties
-            if prefix_property["last_modified"]
-            >= _get_latest_reporter_topic_snowflake_datetime(
-                reporter_topic, snowpipe_cutoff_datetime
-            )
-            and prefix_property["last_modified"] < data_interval_end
-        ]
-        s3_keys_to_download.extend(prefix_keys_to_download)
-
+    s3_keys_to_download = _filter_keys_to_download(
+        s3_keys_in_relevant_date_prefixes=s3_keys_in_relevant_date_prefixes,
+        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
+        data_interval_end=data_interval_end,
+    )
     logger.info(
         f"Found {len(s3_keys_to_download)} (mostly) new files in the date prefixes. Downloading..."
     )
     downloaded_s3_objects = async_download_s3_keys(s3_bucket=bucket, s3_keys=s3_keys_to_download)
     dataframe_to_load_to_snowflake = _generate_dataframe_from_downloads(downloaded_s3_objects)
     _load_to_snowflake(dataframe=dataframe_to_load_to_snowflake)
+
+
+def _filter_keys_to_download(
+    s3_keys_in_relevant_date_prefixes: Dict[str, list],
+    snowpipe_cutoff_datetime: datetime,
+    data_interval_end: datetime,
+) -> List[str]:
+    s3_keys_to_download = []
+    for prefix, children in s3_keys_in_relevant_date_prefixes.items():
+        reporter_topic = "/".join(prefix.split("/")[0:2])
+        prefix_keys_to_download = [
+            child["key"]
+            for child in children
+            if child["last_modified"]
+            >= _get_latest_reporter_topic_snowflake_datetime(
+                reporter_topic, snowpipe_cutoff_datetime
+            )
+            and child["last_modified"] < data_interval_end
+        ]
+        s3_keys_to_download.extend(prefix_keys_to_download)
+    return s3_keys_to_download
 
 
 def _get_latest_reporter_topic_snowflake_datetime(
