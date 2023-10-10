@@ -254,7 +254,7 @@ dag:
             value: 2
             result_format: COMPLETE
     - task_name: dbt_pr_pm_property_id_match
-      command: '/bin/bash -c ""cd sql && dbt test -s tag:pr_pm_property_id_match -s tag:pr_property_id_length --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} }'' --profiles-dir .dbt"''
+      command: '/bin/bash -c "cd sql && dbt test -s tag:pr_pm_property_id_match -s tag:pr_property_id_length --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} }'' --profiles-dir .dbt"'
     - task_name: dq_pp_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
