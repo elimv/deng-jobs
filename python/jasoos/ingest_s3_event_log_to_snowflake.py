@@ -34,8 +34,9 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
     callback=localize_snowpipe_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
     help=(
-        "The date to be used when running the job for the first time after the Snowpipe ingestion is turned off "
-        "This is to account for the lack of S3 timestamps in the already loaded data "
+        "The date to be used when running the job for the first time after the Snowpipe "
+        "ingestion is turned off. This is to account for the lack of S3 timestamps in "
+        "the data that has been already loaded"
         "YYYY-MM-DDTHH:MM:SS"
     ),
 )
@@ -47,8 +48,8 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
     help=(
         "Gets passed down as an Airflow variable {{ data_interval_end }}. "
         "Represents the maximum timestamp the data can have "
-        "to ensure that we are only downloading data that has already landed in "
-        "S3 prior to the start of the job. "
+        "to ensure that we are ignoring data that is arriving while the job is paginating "
+        "S3 prefix contents as this causes issues. "
         "In the format YYYY-MM-DDTHH:MM:SS"
     ),
 )
@@ -82,34 +83,6 @@ def main(
     downloaded_s3_objects = async_download_s3_keys(s3_bucket=bucket, s3_keys=s3_keys_to_download)
     dataframe_to_load_to_snowflake = _generate_dataframe_from_downloads(downloaded_s3_objects)
     _load_to_snowflake(dataframe=dataframe_to_load_to_snowflake)
-
-
-def _filter_keys_to_download(
-    s3_keys_in_relevant_date_prefixes: Dict[str, list],
-    data_interval_end: datetime,
-) -> List[str]:
-    s3_keys_to_download = []
-    for prefix, children in s3_keys_in_relevant_date_prefixes.items():
-        reporter_topic = "/".join(prefix.split("/")[0:2])
-        prefix_keys_to_download = [
-            child["key"]
-            for child in children
-            if _is_reporter_topic_event_new(reporter_topic, child["last_modified"])
-            and child["last_modified"] < data_interval_end
-        ]
-        s3_keys_to_download.extend(prefix_keys_to_download)
-    return s3_keys_to_download
-
-
-def _is_reporter_topic_event_new(reporter_topic: str, event_s3_last_modified: datetime):
-    snowflake_latest_datetimes = _get_latest_reporter_topic_snowflake_datetime()
-    if (
-        reporter_topic not in snowflake_latest_datetimes
-        or event_s3_last_modified >= snowflake_latest_datetimes[reporter_topic]
-    ):
-        return True
-    else:
-        return False
 
 
 def _generate_s3_prefixes_to_list(
@@ -190,6 +163,34 @@ def _generate_date_pruned_s3_prefixes_to_list(
         f"{len(prefixes_to_list)}"
     )
     return prefixes_to_list
+
+
+def _filter_keys_to_download(
+    s3_keys_in_relevant_date_prefixes: Dict[str, list],
+    data_interval_end: datetime,
+) -> List[str]:
+    s3_keys_to_download = []
+    for prefix, children in s3_keys_in_relevant_date_prefixes.items():
+        reporter_topic = "/".join(prefix.split("/")[0:2])
+        prefix_keys_to_download = [
+            child["key"]
+            for child in children
+            if _is_reporter_topic_event_new(reporter_topic, child["last_modified"])
+            and child["last_modified"] < data_interval_end
+        ]
+        s3_keys_to_download.extend(prefix_keys_to_download)
+    return s3_keys_to_download
+
+
+def _is_reporter_topic_event_new(reporter_topic: str, event_s3_last_modified: datetime):
+    snowflake_latest_datetimes = _get_latest_reporter_topic_snowflake_datetime()
+    if (
+        reporter_topic not in snowflake_latest_datetimes
+        or event_s3_last_modified >= snowflake_latest_datetimes[reporter_topic]
+    ):
+        return True
+    else:
+        return False
 
 
 @lru_cache
