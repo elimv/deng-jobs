@@ -19,7 +19,7 @@ from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
 
 
 def localize_snowpipe_cutoff_to_utc(ctx, param, value):
-    if not value.tzinfo:
+    if value and not value.tzinfo:
         return pytz.utc.localize(value)
     else:
         return value
@@ -30,12 +30,12 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
 @click.option(
     "--snowpipe-cutoff-datetime",
     required=False,
-    default=datetime.now(timezone.utc) - timedelta(hours=1),
+    default=datetime.now(timezone.utc) - timedelta(hours=2),
     callback=localize_snowpipe_cutoff_to_utc,
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
     help=(
-        "The date to be used when running the job for the first time since the Snowpipe ingestion "
-        "did not write LastModified datetimes of the S3 objects to the DB. In the format "
+        "The date to be used when running the job for the first time after the Snowpipe ingestion is turned off "
+        "This is to account for the lack of S3 timestamps in the already loaded data "
         "YYYY-MM-DDTHH:MM:SS"
     ),
 )
@@ -45,10 +45,10 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
     default=datetime.now(timezone.utc),
     type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]),
     help=(
-        "The datetime representing the maximum timestamp the data can have "
-        "to ensure that we are scanning for data that has already landed in "
-        "S3 prior to the start of the job. "
         "Gets passed down as an Airflow variable {{ data_interval_end }}. "
+        "Represents the maximum timestamp the data can have "
+        "to ensure that we are only downloading data that has already landed in "
+        "S3 prior to the start of the job. "
         "In the format YYYY-MM-DDTHH:MM:SS"
     ),
 )
@@ -76,12 +76,9 @@ def main(
     )
     s3_keys_to_download = _filter_keys_to_download(
         s3_keys_in_relevant_date_prefixes=s3_keys_in_relevant_date_prefixes,
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
         data_interval_end=data_interval_end,
     )
-    logger.info(
-        f"Found {len(s3_keys_to_download)} (mostly) new files in the date prefixes. Downloading..."
-    )
+    logger.info(f"Found {len(s3_keys_to_download)} new files in the date prefixes. Downloading...")
     downloaded_s3_objects = async_download_s3_keys(s3_bucket=bucket, s3_keys=s3_keys_to_download)
     dataframe_to_load_to_snowflake = _generate_dataframe_from_downloads(downloaded_s3_objects)
     _load_to_snowflake(dataframe=dataframe_to_load_to_snowflake)
@@ -89,7 +86,6 @@ def main(
 
 def _filter_keys_to_download(
     s3_keys_in_relevant_date_prefixes: Dict[str, list],
-    snowpipe_cutoff_datetime: datetime,
     data_interval_end: datetime,
 ) -> List[str]:
     s3_keys_to_download = []
@@ -98,46 +94,22 @@ def _filter_keys_to_download(
         prefix_keys_to_download = [
             child["key"]
             for child in children
-            if child["last_modified"]
-            >= _get_latest_reporter_topic_snowflake_datetime(
-                reporter_topic, snowpipe_cutoff_datetime
-            )
+            if _is_reporter_topic_event_new(reporter_topic, child["last_modified"])
             and child["last_modified"] < data_interval_end
         ]
         s3_keys_to_download.extend(prefix_keys_to_download)
     return s3_keys_to_download
 
 
-def _get_latest_reporter_topic_snowflake_datetime(
-    reporter_topic: str, snowpipe_cuttoff_datetime: datetime
-) -> datetime:
-    snowflake_datetimes = _get_snowflake_latest_datetimes()
-    latest_reporter_topic_datetime = snowflake_datetimes.get(
-        reporter_topic, snowpipe_cuttoff_datetime
-    )
-    return latest_reporter_topic_datetime
-
-
-@lru_cache
-def _get_snowflake_latest_datetimes() -> Dict[str, datetime]:
-    sonder_snowflake = _get_sonder_snowflake()
-    logger.info(
-        "Getting the most recent S3 timestamps of previous ingested topic events from Snowflake..."
-    )
-    sql = (
-        f"SELECT reporter, topic, version, MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATE "
-        f"FROM {os.environ['SNOWFLAKE_TABLE']} "
-        f"WHERE LAST_MODIFIED_S3_DATETIME_UTC IS NOT NULL "
-        f"GROUP BY reporter, topic, version"
-    )
-    snowflake_response = sonder_snowflake.ret_query(sql)
-    reporter_topic_latest_datetime = {}
-    for row in snowflake_response:
-        reporter_topic_latest_datetime[
-            f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
-        ] = pytz.utc.localize(row["MAX_DATE"])
-
-    return reporter_topic_latest_datetime
+def _is_reporter_topic_event_new(reporter_topic: str, event_s3_last_modified: datetime):
+    snowflake_latest_datetimes = _get_latest_reporter_topic_snowflake_datetime()
+    if (
+        reporter_topic not in snowflake_latest_datetimes
+        or event_s3_last_modified >= snowflake_latest_datetimes[reporter_topic]
+    ):
+        return True
+    else:
+        return False
 
 
 def _generate_s3_prefixes_to_list(
@@ -205,7 +177,7 @@ def _generate_date_pruned_s3_prefixes_to_list(
             for date in reporters_topics_dates_s3[reporter_topic]
             if datetime.strptime(date, "%Y-%m-%d").date()
             >= (
-                _get_latest_reporter_topic_snowflake_datetime(
+                _get_latest_reporter_topic_snowflake_datetime().get(
                     reporter_topic, snowpipe_cutoff_datetime
                 )
                 - timedelta(hours=1)
@@ -218,6 +190,28 @@ def _generate_date_pruned_s3_prefixes_to_list(
         f"{len(prefixes_to_list)}"
     )
     return prefixes_to_list
+
+
+@lru_cache
+def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
+    sonder_snowflake = _get_sonder_snowflake()
+    logger.info(
+        "Getting the most recent S3 timestamps of previous ingested topic events from Snowflake..."
+    )
+    sql = (
+        f"SELECT reporter, topic, version, MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATE "
+        f"FROM {os.environ['SNOWFLAKE_TABLE']} "
+        f"WHERE LAST_MODIFIED_S3_DATETIME_UTC IS NOT NULL "
+        f"GROUP BY reporter, topic, version"
+    )
+    snowflake_response = sonder_snowflake.ret_query(sql)
+    reporter_topic_latest_datetime = {}
+    for row in snowflake_response:
+        reporter_topic_latest_datetime[
+            f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
+        ] = pytz.utc.localize(row["MAX_DATE"])
+
+    return reporter_topic_latest_datetime
 
 
 def _generate_dataframe_from_downloads(downloaded_s3_objects: List[Dict]) -> List[Dict]:
@@ -266,7 +260,8 @@ def _load_to_snowflake(dataframe: pandas.DataFrame) -> None:
     insert_new_records_sql = (
         f"INSERT INTO {snowflake_table} "
         f"SELECT source.* FROM {snowflake_staging_table} AS source "
-        f"LEFT JOIN {snowflake_table} AS target ON source.message_id = target.message_id "
+        f"LEFT JOIN {snowflake_table} AS target "
+        "ON source.message_id = target.message_id "
         f"WHERE target.message_id IS NULL"
     )
     sonder_snowflake.execute(insert_new_records_sql)
