@@ -253,45 +253,8 @@ dag:
             column: brand_code
             value: 2
             result_format: COMPLETE
-    - task_name: dq_pr_pm_property_id_match
-      task_type: great_expectations_task
-      soft_fail: false
-      execution_timeout: 5
-      connection_secret_key: prod/snowflake/prod_repl
-      additional_connection_args:
-        query:
-          schema: onyx
-          warehouse: data
-          role: data
-      custom_sql: |
-        SELECT DISTINCT
-        property_id
-        FROM {{ env.target }}.onyx_snapshots.pr_payment_record_snapshots
-        WHERE snapshot_date = to_date('{{ next_ds_nodash }}','YYYYMMDD');
-      sql_stores:
-        pm_distinct_property_id:
-          return_type: list
-          query: |
-            SELECT DISTINCT
-            property_id
-            FROM {{ env.target }}.onyx_snapshots.pm_property_maintenance_snapshots;
-      expectations:
-        - expectation_type: expect_column_values_to_be_in_set
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: property_id
-            value_set:
-              $PARAMETER: pm_distinct_property_id
-            mostly: 1
-            result_format: COMPLETE
-        - expectation_type: expect_column_value_lengths_to_be_between
-          priority: {{ env.expectation_priority }}
-          kwargs:
-            column: property_id
-            min_value: 1
-            max_value: 10
-            mostly: 1
-            result_format: COMPLETE
+    - task_name: dbt_pr_pm_property_id_match
+      command: '/bin/bash -c "cd sql && dbt test -s tag:pr_pm_property_id_match -s tag:pr_property_id_length --target {{ env.target }} --vars ''{ schema_name: {{ env.target_schema_name }} }'' --profiles-dir .dbt"'
     - task_name: dq_pp_pr_payment_record_number_match
       task_type: great_expectations_task
       soft_fail: false
@@ -746,10 +709,10 @@ dag:
             mostly: 1
             result_format: SUMMARY                     
   execution_order:
-    - onyx_pm_report >> dq_pm_unique_property_id >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
-    - onyx_pm_report >> dq_pm_required_state_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
-    - onyx_pm_report >> dq_pm_required_postal_code >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
-    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_pm_property_id_match
+    - onyx_pm_report >> dq_pm_unique_property_id >> audit_track_updates >> onyx_snapshots >> dbt_pr_pm_property_id_match
+    - onyx_pm_report >> dq_pm_required_state_code >> audit_track_updates >> onyx_snapshots >> dbt_pr_pm_property_id_match
+    - onyx_pm_report >> dq_pm_required_postal_code >> audit_track_updates >> onyx_snapshots >> dbt_pr_pm_property_id_match
+    - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dbt_pr_pm_property_id_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_unique_payment_record_number
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pp_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pp_report >> dq_pr_pp_payment_record_number_match
@@ -758,17 +721,17 @@ dag:
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pa_pr_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> onyx_pa_report >> dq_pr_pa_payment_record_number_match
     - onyx_pm_report >> onyx_pr_report >> audit_track_updates >> onyx_snapshots >> dq_pr_required_field_check
-    - dq_pr_pm_property_id_match >> push_pr_records
+    - dbt_pr_pm_property_id_match >> push_pr_records
     - dq_pr_unique_payment_record_number >> push_pr_records
     - dq_pr_pp_payment_record_number_match >> push_pr_records
     - dq_pr_required_field_check >> push_pr_records
     - dq_pa_pr_payment_record_number_match >> push_pr_records
-    - dq_pr_pm_property_id_match >> push_pm_records
+    - dbt_pr_pm_property_id_match >> push_pm_records
     - dq_pa_required_field_check >> push_pr_records
     - dq_pa_unique_payment_record_number >> push_pr_records
     - dq_pr_pa_payment_record_number_match >> push_pr_records
     - dq_pp_pr_payment_record_number_match >> push_pr_records
-    - dq_pr_pm_property_id_match >> onyx_gds_comm_load
+    - dbt_pr_pm_property_id_match >> onyx_gds_comm_load
     - dq_pr_unique_payment_record_number >> onyx_gds_comm_load
     - dq_pr_pp_payment_record_number_match >> onyx_gds_comm_load
     - dq_pp_pr_payment_record_number_match >> onyx_gds_comm_load    
