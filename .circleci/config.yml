@@ -75,6 +75,10 @@ jobs:
           working_directory: ~/project/deng-jobs
           command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
       - run:
+          name: Install dbt packages
+          working_directory: ~/project/deng-jobs/sql
+          command: dbt deps
+      - run:
           name: Compile DBT
           working_directory: ~/project/deng-jobs/sql
           command: dbt compile --target=prod_repl_stage --profiles-dir=.dbt
