@@ -65,6 +65,7 @@ RUN apt-get purge --auto-remove -yqq $BUILD_DEPS \
 COPY . /app
 # Now that we've copied our project we can install it
 RUN poetry install --without=dev
+RUN cd sql && dbt deps
 
 RUN chown -R $USERNAME.$GROUP $HOME /app
 
