@@ -19,9 +19,6 @@ jobs:
     docker:
       - image: cimg/python:<< pipeline.parameters.image-tag >>
     steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "9d:45:0d:ff:c3:1f:55:cc:ce:08:f8:d1:f3:ac:56:83"
       - checkout:
           path: ~/project/deng-jobs
       - restore_cache:
@@ -74,6 +71,10 @@ jobs:
           name: Send code coverage report to Code Climate
           working_directory: ~/project/deng-jobs
           command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
+      - run:
+          name: Install dbt packages
+          working_directory: ~/project/deng-jobs/sql
+          command: dbt deps
       - run:
           name: Compile DBT
           working_directory: ~/project/deng-jobs/sql
