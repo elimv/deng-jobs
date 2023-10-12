@@ -1,0 +1,98 @@
+version: 2
+
+models:
+
+  - name: pr_payment_record
+    description: This table contains the commissions information for current processing cycle for GDS.
+
+    columns:
+        - name: record_type
+          description: This column is used by Onyx to determine the record type. This always will have 'PR' as constant value
+        - name: payment_record_type
+          description: This column is used by Onyx to determine the payment record type. This is always '01' which represents "Reported Commission"
+        - name: action_code
+          description: This is used by Onyx to determine the action taken on the booking (A -  Add, U - Update D - Delete). This is always 'A' for our files
+        - name: payment_record_number
+          description: This is the inquiry id for the GDS Booking, Since this must be unique at brand code level, hence we use inquiry id. This needs to be 12 characters long, hence we pad the inquiry id with leading zeros
+        - name: brand_code
+          description: This is like a company code and it is always 'S0' for SONDER
+        - name: property_id
+          description: This is Sonder Unit ID for the booking
+          tests:
+              - relationships:
+                  to: ref('pm_property_maintenance')
+                  field: property_id
+                  tags: [pr_pm_property_id_match]
+              - dbt_expectations.expect_column_value_lengths_to_be_between:
+                  min_value: 1
+                  max_value: 10
+                  tags: [pr_property_id_length]
+        - name: booking_source
+          description: This define the source of the booking, We only store the code for the specific booking source. Details of each booking source code is present in utils.onyx_codes
+        - name: primary_confirmation_number
+          description: Booking confirmation number coming from GDS reservation table - gds_booking_informations.
+        - name: secondary_confirmation_number
+          description: We only populate blanks for this field
+        - name: cancellation_number
+          description: We only populate blanks for this field
+        - name: cancellation_origination_code
+          description: We only populate blanks for this field
+        - name: corporate_id_number
+          description: We only populate blanks for this field
+        - name: agency_id
+          description: The IATA number of the agency. This comes from gds_booking_informations table - agency_iata_number. This is set to 00534184 for BAR Hotelnet bookings
+        - name: guest_last_name
+          description: This is the last name of the guest. This comes from inquiries table
+        - name: guest_first_name
+          description: This is the first name of the guest. This comes from inquiries table
+        - name: pnr_number
+          description: We only populate blanks for this field
+        - name: gnr_number
+          description: We only populate blanks for this field
+        - name: gnr_sequence
+          description: We only populate blanks for this field
+        - name: record_status_code
+          description: Indicates status of Payment Record. 4 - cancelled, 3 - non commissionable stay, 1 - fully commissionable stay, 2 - partially commissionable stay
+        - name: record_reason_code
+          description: We only populate blanks for this field
+        - name: arrival_date
+          description: Arrival date of the booking. This comes from inquiries
+        - name: departure_date
+          description: Departure date of the booking. This comes from inquiries
+        - name: booking_date
+          description: Booking date of the booking. This comes from inquiries
+        - name: room_type
+          description: We only populate blanks for this field
+        - name: number_of_nights
+          description: Number of nights for the booking. This comes from inquiries
+        - name: number_of_rooms
+          description: We only fill 1 for this field.
+        - name: total_revenue
+          description: >
+            Total commissionable revenue for the booking. The format specs are as follows:
+            The amount field can have a maximum of 15 positions with are noted below:
+            12 digits left of the decimalpoint
+            2 digits right of the decimalpoint
+            1 sign character (-) in the left most position for negative numbers.
+            If no sign is specified, the amount is considered to be a positive value.
+        - name: gross_commission_due
+          description: Total commission due on the booking
+        - name: adjustment_amount
+          description: We send only 0 for this field
+        - name: net_commission_due 
+          description: Total commission due on the booking
+        - name: commission_percentage
+          description: Commission percentage for the booking
+        - name: commission_flat_amount
+          description: We send only 0 for this field
+        - name: transaction_currency_code
+          description: This is the currency code for the booking. This comes from fact_inquiry table
+        - name: total_tax_records
+          description: We send only 0 for this field
+        - name: total_tax_amount
+          description: We send only 0 for this field
+        - name: rate_plan_code
+          description: We only populate blanks for this field
+        - name: promotion_code
+          description: We only populate blanks for this field                
+        
