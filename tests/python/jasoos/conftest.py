@@ -1,12 +1,11 @@
+from dataclasses import dataclass, field
+
+import boto3
 import moto
 import pytest
-import boto3
-from datetime import datetime, timezone
-import pytz
 import random
 import uuid
-import json
-from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 rnd = random.Random()
 rnd.seed("aBetterWayToStay")
