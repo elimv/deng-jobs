@@ -772,40 +772,6 @@ sources:
     tables:
       - name: routing_building_launch_dates
 
-  - name: anaplan
-    database: "{{ var('db_name', 'prod_repl') }}"
-    schema: anaplan
-    loader: ally-airflow # informational only (free text)
-    loaded_at_field: ingestion_timestamp # configure for all sources
-    quoting:
-      database: false
-      schema: false
-      identifier: false
-    tables:
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_pipedrive_deals
-        columns:
-        - name: combined_versions
-          tests:
-          - not_null
-      - name: sonder_prod_1_unit_forecasting_1_1_unit_forecasts_export
-        columns:
-        - name: combined_versions
-          tests:
-          - not_null
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_units_master
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
-      - name: sonder_prod_2_income_statement_snowflake_export_unit_p_l
-      - name: sonder_prod_2_income_statement_snowflake_export_rep_mgmt_p_l
-      - name: sonder_prod_2_income_statement_snowflake_export_combined_versions_information
-      - name: sonder_finance_unit_forecasting_1_1_unit_forecasts_export_010422
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_pipedrive_deals_010422
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_units_master_010422
-      - name: sonder_finance_unit_forecasting_1_1_snowflake_export_combined_versions_information_010422
-      - name: sonder_prod_2_income_statement_snowflake_export_cost_center_hierarchy
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap
-
   - name: anaplan-airflow
     database: "{{ var('db_name', 'prod_repl') }}"
     schema: anaplan_ingestion
