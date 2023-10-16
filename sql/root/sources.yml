@@ -794,7 +794,6 @@ sources:
           - not_null
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_units_master
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_combined_versions_information
-      - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_rent_schedule
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_building_overrides_naive_fcst_snap
       - name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_sys_city

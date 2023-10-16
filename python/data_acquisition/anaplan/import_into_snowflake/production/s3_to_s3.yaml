@@ -115,16 +115,6 @@ data_items:
       bucket: sonder-datalake-production
       prefix: anaplan/working/building_overrides_naive_forecast_snapshot
       suffix: csv
-  map_channel_mix_snapshot:
-    source:
-      bucket: anaplan-integration
-      prefix: "anaplan/EXPORT_FROM_ANAPLAN/Snowflake Export: MAP Channel Mix - Snapshots.csv"
-      archive: anaplan/archive/EXPORT_FROM_ANAPLAN/map_channel_mix_snapshot/{{date.date}}/{{date.date_time}}
-      suffix: csv
-    target:
-      bucket: sonder-datalake-production
-      prefix: anaplan/working/map_channel_mix_snapshot
-      suffix: csv
   uf_sys_city:
     source:
       bucket: anaplan-integration
