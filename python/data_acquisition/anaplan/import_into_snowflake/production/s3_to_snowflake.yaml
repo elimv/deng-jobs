@@ -181,22 +181,6 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         SKIP_HEADER : 1
         FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
-  map_channel_mix_snapshot:
-    source:
-      bucket: sonder-datalake-production
-      prefix: anaplan/working/map_channel_mix_snapshot
-      archive: anaplan/archive/map_channel_mix_snapshot
-      suffix: csv
-    target:
-      schema: prod_repl.anaplan_ingestion
-      format: csv
-      is_truncate_required: TRUE
-      schema_file: schema/map_channel_mix_snapshot.json
-      table_name: sonder_prod_1_unit_forecasting_1_1_snowflake_export_map_channel_mix_snapshots
-      format_options:
-        EMPTY_FIELD_AS_NULL: TRUE
-        SKIP_HEADER : 1
-        FIELD_OPTIONALLY_ENCLOSED_BY:  '''\"'''
   uf_sys_city:
     source:
       bucket: sonder-datalake-production
