@@ -4,7 +4,8 @@ from aiobotocore.session import ClientCreatorContext, get_session
 from asyncio import BoundedSemaphore, Queue
 from dengbase.logger import logger
 from typing import Dict, List
-from utils.s3_filter import JasoosS3Filter
+
+from python.jasoos.utils.s3_filter import JasoosS3Filter
 
 MAX_POOL_CONNECTIONS = 500
 
