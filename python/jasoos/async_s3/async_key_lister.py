@@ -16,6 +16,7 @@ async def async_list_keys_in_prefixes_to_queue(
     download_queue: Queue,
     s3_filter: JasoosS3Filter,
 ) -> Dict[str, List]:
+    logger.info("Starting async S3 key lister")
     await _async_list_keys_in_prefixes(
         s3_bucket=s3_bucket,
         s3_key_prefixes=s3_key_prefixes,

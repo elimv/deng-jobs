@@ -4,6 +4,7 @@ dag:
     scheduler_interval: '0 * * * *'  # Everyhour
     description: "Job to ingest Jasoos events from S3 into Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    catchup: false
   default_args:
     owner : Data Engineering
     retries: 1
