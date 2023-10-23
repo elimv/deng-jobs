@@ -1,0 +1,60 @@
+import asyncio
+import json
+import os
+import pandas as pd
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
+from snowflake.connector.pandas_tools import write_pandas
+
+BATCH_SIZE = 100000
+
+
+async def async_load_to_snowflake_from_queue(
+    snowflake_queue: asyncio.Queue, sonder_snowflake: SonderSnowflake
+) -> None:
+    batch = []
+    num_of_files = 0
+    while True:
+        item = await snowflake_queue.get()
+        if item is None:
+            logger.info("All items processed, stopping Snowflake loader.")
+            if batch:
+                num_of_files += len(batch)
+                logger.info(f"Flushing final batch of {len(batch)} to Snowflake")
+                await _load_batch_to_snowflake(batch, sonder_snowflake)
+            break
+
+        batch.append(item)
+
+        if len(batch) >= BATCH_SIZE:
+            num_of_files += len(batch)
+            logger.info(f"Flushing batch of {len(batch)} to Snowflake")
+            logger.info(f"{num_of_files} loaded to Snowflake so far")
+            await _load_batch_to_snowflake(batch, sonder_snowflake)
+            batch = []
+
+    logger.info(f"{num_of_files} total files loaded to Snowflake")
+
+
+async def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> None:
+    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
+    snowflake_staging_table = f"{snowflake_table}_STAGING"
+    dataframe_records = []
+    for item in batch:
+        json_event = json.loads(item["bytes"])
+        dataframe_records.append(
+            {
+                "FILE_NAME": item["s3_key"],
+                "MESSAGE_ID": json_event["messageId"],
+                "TIMESTAMP": json_event["timestamp"],
+                "TOPIC": json_event["topic"],
+                "REPORTER": json_event["reporter"],
+                "TAGS": json.dumps(json_event["tags"]),
+                "VERSION": json_event["version"],
+                "PAYLOAD": json.dumps(json.loads(json_event["details"])),
+                "LAST_MODIFIED_S3_DATETIME_UTC": item["last_modified"],
+            }
+        )
+    dataframe = pd.DataFrame.from_records(dataframe_records)
+    write_pandas(df=dataframe, conn=sonder_snowflake.ctx, table_name=snowflake_staging_table)
+    logger.info(f"Loaded {len(batch)} records to Snowflake.")

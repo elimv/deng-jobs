@@ -1,21 +1,22 @@
+import asyncio
 import boto3
 import click
-import json
 import os
-import pandas
 import pytz
 from datetime import datetime, timedelta, timezone
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
-from snowflake.connector.pandas_tools import write_pandas
 from typing import Dict, List
 
-from python.jasoos.async_s3.async_download import async_download_s3_keys
-from python.jasoos.async_s3.async_list_objects import async_list_s3_prefixes
+from python.jasoos.async_s3.async_key_downloader import async_download_keys_to_queue
+from python.jasoos.async_s3.async_key_lister import async_list_keys_in_prefixes_to_queue
+from python.jasoos.async_s3.async_prefix_lister import async_list_prefixes_in_prefixes
+from python.jasoos.async_snowflake.async_snowflake_loader import async_load_to_snowflake_from_queue
+from python.jasoos.utils.s3_filter import JasoosS3Filter
 
 # The files that need to be ingested have the following S3 key path hierarchy:
-# bucket:[event]/[sub_event]/[date]/[files_to_be_ingested]
+# bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
 
 
 def localize_snowpipe_cutoff_to_utc(ctx, param, value):
@@ -64,34 +65,65 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
 def main(
     bucket: str, snowpipe_cutoff_datetime: datetime, data_interval_end: datetime, testing: bool
 ) -> None:
+    asyncio.run(async_main(bucket, snowpipe_cutoff_datetime, data_interval_end, testing))
+
+
+async def async_main(
+    bucket: str, snowpipe_cutoff_datetime: datetime, data_interval_end: datetime, testing: bool
+) -> None:
     if testing:
         assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
 
-    s3_prefixes_to_list = _generate_s3_prefixes_to_list(
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime, s3_bucket_name=bucket
+    s3_prefixes_to_list = await _generate_s3_prefixes_to_list(
+        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime, s3_bucket_name=bucket, testing=testing
     )
 
-    logger.info(f"Getting list of keys from {len(s3_prefixes_to_list)} prefixes")
-    s3_keys_in_relevant_date_prefixes = async_list_s3_prefixes(
-        s3_bucket=bucket, s3_key_prefixes=s3_prefixes_to_list, testing=testing
-    )
-    s3_keys_to_download = _filter_keys_to_download(
-        s3_keys_in_relevant_date_prefixes=s3_keys_in_relevant_date_prefixes,
+    _create_staging_table()
+    download_queue = asyncio.Queue(maxsize=1000)
+    snowflake_queue = asyncio.Queue()
+
+    latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
+
+    s3_filter = JasoosS3Filter(
+        snowflake_latest_datetimes=latest_reporter_topic_datetimes,
+        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
         data_interval_end=data_interval_end,
     )
-    logger.info(f"Found {len(s3_keys_to_download)} new files in the date prefixes. Downloading...")
-    downloaded_s3_objects = async_download_s3_keys(s3_bucket=bucket, s3_keys=s3_keys_to_download)
-    dataframe_to_load_to_snowflake = _generate_dataframe_from_downloads(downloaded_s3_objects)
-    _load_to_snowflake(dataframe=dataframe_to_load_to_snowflake)
+
+    list_s3_keys_task = asyncio.create_task(
+        async_list_keys_in_prefixes_to_queue(
+            s3_bucket=bucket,
+            s3_key_prefixes=s3_prefixes_to_list,
+            download_queue=download_queue,
+            s3_filter=s3_filter,
+        )
+    )
+
+    download_s3_keys_task = asyncio.create_task(
+        async_download_keys_to_queue(
+            s3_bucket=bucket, download_queue=download_queue, snowflake_queue=snowflake_queue
+        )
+    )
+
+    snowflake_loading_task = asyncio.create_task(
+        async_load_to_snowflake_from_queue(
+            snowflake_queue=snowflake_queue, sonder_snowflake=_get_sonder_snowflake()
+        )
+    )
+    tasks = [list_s3_keys_task, download_s3_keys_task, snowflake_loading_task]
+    await asyncio.gather(*tasks)
+
+    _insert_new_records_from_staging_table()
 
 
-def _generate_s3_prefixes_to_list(
-    snowpipe_cutoff_datetime: datetime,
-    s3_bucket_name: str,
+async def _generate_s3_prefixes_to_list(
+    snowpipe_cutoff_datetime: datetime, s3_bucket_name: str, testing: bool
 ) -> List[str]:
     """Generates a list of prefixes that contain the events that need to be listed"""
     logger.info("Generating S3 prefixes to list...")
-    reporters_topics_dates_s3 = _get_reporters_topics_dates_s3(s3_bucket_name=s3_bucket_name)
+    reporters_topics_dates_s3 = await _get_reporters_topics_dates_s3(
+        s3_bucket_name=s3_bucket_name, testing=testing
+    )
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
         reporters_topics_dates_s3=reporters_topics_dates_s3,
         snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
@@ -99,9 +131,13 @@ def _generate_s3_prefixes_to_list(
     return date_pruned_prefixes_to_list
 
 
-def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
+async def _get_reporters_topics_dates_s3(
+    s3_bucket_name: str, testing: bool
+) -> List[Dict[str, List]]:
     """Get all the date prefixes for each of the reporter/topic prefixes"""
-    reporters_topics = _get_reporters_topics_s3(s3_bucket_name=s3_bucket_name)
+    reporters_topics = await _get_reporters_topics_s3(
+        s3_bucket_name=s3_bucket_name, testing=testing
+    )
     reporters_topics_prefixes = [
         f"{reporter}/{topic}" for reporter, topics in reporters_topics.items() for topic in topics
     ]
@@ -109,17 +145,19 @@ def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]
         f"Getting reporters/topics/dates prefixes from S3 for {len(reporters_topics_prefixes)} "
         "reporters/topics..."
     )
-    reporters_topics_dates = async_list_s3_prefixes(
-        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters_topics_prefixes
+    reporters_topics_dates = await async_list_prefixes_in_prefixes(
+        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters_topics_prefixes, testing=testing
     )
     return reporters_topics_dates
 
 
-def _get_reporters_topics_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
+async def _get_reporters_topics_s3(s3_bucket_name: str, testing: str) -> List[Dict[str, List]]:
     """Get all the topic prefixes for each of the reporter prefixes in the bucket"""
     reporters = _get_reporters_s3(s3_bucket_name=s3_bucket_name)
     logger.info(f"Getting reporters/topics prefixes from S3 for {len(reporters)} reporters...")
-    reporter_topics = async_list_s3_prefixes(s3_bucket=s3_bucket_name, s3_key_prefixes=reporters)
+    reporter_topics = await async_list_prefixes_in_prefixes(
+        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters, testing=testing
+    )
     return reporter_topics
 
 
@@ -128,7 +166,9 @@ def _get_reporters_s3(s3_bucket_name: str) -> List:
     s3_client = _get_s3_client()
     logger.info("Getting reporter prefixes from S3...")
     result = s3_client.list_objects_v2(Bucket=s3_bucket_name, Delimiter="/")
-    reporter_prefixes = [event["Prefix"].rstrip("/") for event in result.get("CommonPrefixes", [])]
+    reporter_prefixes = [
+        reporter["Prefix"].rstrip("/") for reporter in result.get("CommonPrefixes", [])
+    ]
     return reporter_prefixes
 
 
@@ -165,35 +205,7 @@ def _generate_date_pruned_s3_prefixes_to_list(
     return prefixes_to_list
 
 
-def _filter_keys_to_download(
-    s3_keys_in_relevant_date_prefixes: Dict[str, list],
-    data_interval_end: datetime,
-) -> List[str]:
-    s3_keys_to_download = []
-    for prefix, children in s3_keys_in_relevant_date_prefixes.items():
-        reporter_topic = "/".join(prefix.split("/")[0:2])
-        prefix_keys_to_download = [
-            child["key"]
-            for child in children
-            if _is_reporter_topic_event_new(reporter_topic, child["last_modified"])
-            and child["last_modified"] < data_interval_end
-        ]
-        s3_keys_to_download.extend(prefix_keys_to_download)
-    return s3_keys_to_download
-
-
-def _is_reporter_topic_event_new(reporter_topic: str, event_s3_last_modified: datetime):
-    snowflake_latest_datetimes = _get_latest_reporter_topic_snowflake_datetime()
-    if (
-        reporter_topic not in snowflake_latest_datetimes
-        or event_s3_last_modified >= snowflake_latest_datetimes[reporter_topic]
-    ):
-        return True
-    else:
-        return False
-
-
-@lru_cache
+@lru_cache()
 def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
     sonder_snowflake = _get_sonder_snowflake()
     logger.info(
@@ -215,43 +227,24 @@ def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
     return reporter_topic_latest_datetime
 
 
-def _generate_dataframe_from_downloads(downloaded_s3_objects: List[Dict]) -> List[Dict]:
-    dataframe_records = []
-    for item in downloaded_s3_objects:
-        json_event = json.loads(item["bytes"])
-        dataframe_records.append(
-            {
-                "FILE_NAME": item["s3_key"],
-                "MESSAGE_ID": json_event["messageId"],
-                "TIMESTAMP": json_event["timestamp"],
-                "TOPIC": json_event["topic"],
-                "REPORTER": json_event["reporter"],
-                "TAGS": json.dumps(json_event["tags"]),
-                "VERSION": json_event["version"],
-                "PAYLOAD": json.dumps(json.loads(json_event["details"])),
-                "LAST_MODIFIED_S3_DATETIME_UTC": item["last_modified"],
-            }
-        )
-    dataframe = pandas.DataFrame.from_records(dataframe_records)
-    return dataframe
-
-
-def _load_to_snowflake(dataframe: pandas.DataFrame) -> None:
-    """Boto3 S3's methods return the LastModified datetime only accurate down to the second.
-    Since we get ~ 17 events per second, there is an issue with duplication. This method
-    creates a staging table and inserts only new records to the live table.
-    """
-    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
-    snowflake_staging_table = f'{os.getenv("SNOWFLAKE_TABLE").upper()}_STAGING'
+def _create_staging_table() -> None:
     sonder_snowflake = _get_sonder_snowflake()
-
+    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
+    snowflake_staging_table = f"{snowflake_table}_STAGING"
     create_staging_table_sql = (
         f"CREATE OR REPLACE TABLE {snowflake_staging_table} LIKE {snowflake_table} COPY GRANTS"
     )
     sonder_snowflake.execute(create_staging_table_sql)
 
-    write_pandas(df=dataframe, conn=sonder_snowflake.ctx, table_name=snowflake_staging_table)
 
+def _insert_new_records_from_staging_table() -> None:
+    """Boto3 S3's methods return the LastModified datetime only accurate down to the second.
+    Since we get ~ 17 events per second, there is an issue with duplication. This method
+    creates a staging table and inserts only new records to the live table.
+    """
+    sonder_snowflake = _get_sonder_snowflake()
+    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
+    snowflake_staging_table = f"{snowflake_table}_STAGING"
     parse_json_sql = (
         f"UPDATE {snowflake_staging_table} SET "
         "tags = parse_json(tags), payload = parse_json(payload)"
@@ -268,7 +261,7 @@ def _load_to_snowflake(dataframe: pandas.DataFrame) -> None:
     sonder_snowflake.execute(insert_new_records_sql)
 
 
-@lru_cache
+@lru_cache()
 def _get_sonder_snowflake():
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
@@ -282,7 +275,7 @@ def _get_sonder_snowflake():
     return sonder_snowflake
 
 
-@lru_cache
+@lru_cache()
 def _get_s3_client():
     s3_client = boto3.client("s3")
     return s3_client
