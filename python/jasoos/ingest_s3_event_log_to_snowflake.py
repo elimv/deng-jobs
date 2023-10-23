@@ -79,8 +79,8 @@ async def async_main(
     )
 
     _create_staging_table()
-    download_queue = asyncio.Queue(maxsize=1000)
-    snowflake_queue = asyncio.Queue()
+    download_queue = asyncio.Queue(maxsize=3000)
+    snowflake_queue = asyncio.Queue(maxsize=3000)
 
     latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
 

@@ -21,7 +21,7 @@ async def async_load_to_snowflake_from_queue(
             if batch:
                 num_of_files += len(batch)
                 logger.info(f"Flushing final batch of {len(batch)} to Snowflake")
-                await _load_batch_to_snowflake(batch, sonder_snowflake)
+                _load_batch_to_snowflake(batch, sonder_snowflake)
             break
 
         batch.append(item)
@@ -30,13 +30,13 @@ async def async_load_to_snowflake_from_queue(
             num_of_files += len(batch)
             logger.info(f"Flushing batch of {len(batch)} to Snowflake")
             logger.info(f"{num_of_files} loaded to Snowflake so far")
-            await _load_batch_to_snowflake(batch, sonder_snowflake)
+            _load_batch_to_snowflake(batch, sonder_snowflake)
             batch = []
 
     logger.info(f"{num_of_files} total files loaded to Snowflake")
 
 
-async def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> None:
+def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> None:
     snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
     snowflake_staging_table = f"{snowflake_table}_STAGING"
     dataframe_records = []
