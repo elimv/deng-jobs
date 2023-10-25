@@ -15,11 +15,11 @@ class JasoosS3Filter:
 
     def is_s3_key_new(self, s3_key: str, s3_key_lastmodified: datetime) -> bool:
         reporter_topic = self._get_reporter_topic_from_s3_key(s3_key)
-        if (
-            self._is_reporter_topic_event_new(
-                reporter_topic=reporter_topic, event_s3_last_modified=s3_key_lastmodified
-            )
-            or s3_key_lastmodified >= self.snowflake_latest_datetimes[reporter_topic]
+        if self._is_reporter_topic_event_new(
+            reporter_topic=reporter_topic, event_s3_last_modified=s3_key_lastmodified
+        ) or (
+            s3_key_lastmodified >= self.snowflake_latest_datetimes[reporter_topic]
+            and s3_key_lastmodified <= self.data_interval_end
         ):
             return True
         else:

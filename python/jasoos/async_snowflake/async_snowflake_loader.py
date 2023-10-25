@@ -17,7 +17,6 @@ async def async_load_to_snowflake_from_queue(
     while True:
         item = await snowflake_queue.get()
         if item is None:
-            logger.info("All items processed, stopping Snowflake loader.")
             if batch:
                 num_of_files += len(batch)
                 logger.info(f"Flushing final batch of {len(batch)} to Snowflake")
@@ -33,6 +32,7 @@ async def async_load_to_snowflake_from_queue(
             _load_batch_to_snowflake(batch, sonder_snowflake)
             batch = []
 
+    logger.info("All items processed, stopping Snowflake loader.")
     logger.info(f"{num_of_files} total files loaded to Snowflake")
 
 
