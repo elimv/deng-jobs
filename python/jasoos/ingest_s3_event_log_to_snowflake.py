@@ -19,28 +19,8 @@ from python.jasoos.utils.s3_filter import JasoosS3Filter
 # bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
 
 
-def localize_snowpipe_cutoff_to_utc(ctx, param, value):
-    if value and not value.tzinfo:
-        return pytz.utc.localize(value)
-    else:
-        return value
-
-
 @click.command()
 @click.option("--bucket", required=True, help="S3 bucket name")
-@click.option(
-    "--snowpipe-cutoff-datetime",
-    required=False,
-    default=datetime.now(timezone.utc) - timedelta(hours=2),
-    callback=localize_snowpipe_cutoff_to_utc,
-    type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S"]),
-    help=(
-        "The date to be used when running the job for the first time after the Snowpipe "
-        "ingestion is turned off. This is to account for the lack of S3 timestamps in "
-        "the data that has been already loaded"
-        "YYYY-MM-DDTHH:MM:SS"
-    ),
-)
 @click.option(
     "--data-interval-end",
     required=False,
@@ -62,20 +42,16 @@ def localize_snowpipe_cutoff_to_utc(ctx, param, value):
         "to list files for for quick run times and debugging"
     ),
 )
-def main(
-    bucket: str, snowpipe_cutoff_datetime: datetime, data_interval_end: datetime, testing: bool
-) -> None:
-    asyncio.run(async_main(bucket, snowpipe_cutoff_datetime, data_interval_end, testing))
+def main(bucket: str, data_interval_end: datetime, testing: bool) -> None:
+    asyncio.run(async_main(bucket, data_interval_end, testing))
 
 
-async def async_main(
-    bucket: str, snowpipe_cutoff_datetime: datetime, data_interval_end: datetime, testing: bool
-) -> None:
+async def async_main(bucket: str, data_interval_end: datetime, testing: bool) -> None:
     if testing:
         assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
 
     s3_prefixes_to_list = await _generate_s3_prefixes_to_list(
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime, s3_bucket_name=bucket, testing=testing
+        s3_bucket_name=bucket, testing=testing
     )
 
     _create_staging_table()
@@ -86,7 +62,6 @@ async def async_main(
 
     s3_filter = JasoosS3Filter(
         snowflake_latest_datetimes=latest_reporter_topic_datetimes,
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
         data_interval_end=data_interval_end,
     )
 
@@ -116,17 +91,14 @@ async def async_main(
     _insert_new_records_from_staging_table()
 
 
-async def _generate_s3_prefixes_to_list(
-    snowpipe_cutoff_datetime: datetime, s3_bucket_name: str, testing: bool
-) -> List[str]:
+async def _generate_s3_prefixes_to_list(s3_bucket_name: str, testing: bool) -> List[str]:
     """Generates a list of prefixes that contain the events that need to be listed"""
     logger.info("Generating S3 prefixes to list...")
     reporters_topics_dates_s3 = await _get_reporters_topics_dates_s3(
         s3_bucket_name=s3_bucket_name, testing=testing
     )
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
-        reporters_topics_dates_s3=reporters_topics_dates_s3,
-        snowpipe_cutoff_datetime=snowpipe_cutoff_datetime,
+        reporters_topics_dates_s3=reporters_topics_dates_s3
     )
     return date_pruned_prefixes_to_list
 
@@ -172,9 +144,7 @@ def _get_reporters_s3(s3_bucket_name: str) -> List:
     return reporter_prefixes
 
 
-def _generate_date_pruned_s3_prefixes_to_list(
-    reporters_topics_dates_s3: List[Dict[str, List]], snowpipe_cutoff_datetime: datetime
-):
+def _generate_date_pruned_s3_prefixes_to_list(reporters_topics_dates_s3: List[Dict[str, List]]):
     """
     This removes all but the most recently loaded date prefixes onwards.
     We go back one hour out of precaution since the process that places
@@ -191,7 +161,7 @@ def _generate_date_pruned_s3_prefixes_to_list(
             if datetime.strptime(date, "%Y-%m-%d").date()
             >= (
                 _get_latest_reporter_topic_snowflake_datetime().get(
-                    reporter_topic, snowpipe_cutoff_datetime
+                    reporter_topic, datetime(1900, 1, 1)
                 )
                 - timedelta(hours=1)
             ).date()
