@@ -18,6 +18,14 @@ from python.jasoos.utils.s3_filter import JasoosS3Filter
 # The files that need to be ingested have the following S3 key path hierarchy:
 # bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
 
+# Ignore prefixes below this date.
+# Used for loading data into dev/staging tables to
+# avoid loading unnecessary large volume of data
+
+DATA_CUTOFF_DATE = pytz.utc.localize(
+    datetime.strptime(os.environ.get("DATA_CUTOFF_DATE", "2023-10-14"), "%Y-%m-%d")
+)
+
 
 @click.command()
 @click.option("--bucket", required=True, help="S3 bucket name")
@@ -161,7 +169,7 @@ def _generate_date_pruned_s3_prefixes_to_list(reporters_topics_dates_s3: List[Di
             if datetime.strptime(date, "%Y-%m-%d").date()
             >= (
                 _get_latest_reporter_topic_snowflake_datetime().get(
-                    reporter_topic, datetime(1900, 1, 1)
+                    reporter_topic, DATA_CUTOFF_DATE
                 )
                 - timedelta(hours=1)
             ).date()
@@ -193,7 +201,7 @@ def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
         reporter_topic_latest_datetime[
             f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
         ] = pytz.utc.localize(row["MAX_DATE"])
-
+    logger.info(f"Latest reporter/topics S3 datetimes: {reporter_topic_latest_datetime}")
     return reporter_topic_latest_datetime
 
 

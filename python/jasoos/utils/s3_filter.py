@@ -4,9 +4,7 @@ from typing import Dict
 
 class JasoosS3Filter:
     def __init__(
-        self,
-        snowflake_latest_datetimes: Dict[str, datetime],
-        data_interval_end: datetime,
+        self, snowflake_latest_datetimes: Dict[str, datetime], data_interval_end: datetime
     ):
         self.snowflake_latest_datetimes = snowflake_latest_datetimes
         self.data_interval_end = data_interval_end
