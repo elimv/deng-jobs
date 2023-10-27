@@ -36,25 +36,30 @@ async def async_load_to_snowflake_from_queue(
     logger.info(f"{num_of_files} total files loaded to Snowflake")
 
 
-def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> None:
+def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> int:
     snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
     snowflake_staging_table = f"{snowflake_table}_STAGING"
     dataframe_records = []
     for item in batch:
         json_event = json.loads(item["bytes"])
-        dataframe_records.append(
-            {
-                "FILE_NAME": item["s3_key"],
-                "MESSAGE_ID": json_event["messageId"],
-                "TIMESTAMP": json_event["timestamp"],
-                "TOPIC": json_event["topic"],
-                "REPORTER": json_event["reporter"],
-                "TAGS": json.dumps(json_event["tags"]),
-                "VERSION": json_event["version"],
-                "PAYLOAD": json.dumps(json.loads(json_event["details"])),
-                "LAST_MODIFIED_S3_DATETIME_UTC": item["last_modified"],
-            }
-        )
+        try:
+            dataframe_records.append(
+                {
+                    "FILE_NAME": item["s3_key"],
+                    "MESSAGE_ID": json_event.get("messageId", item["s3_key"].split("/")[-1]),
+                    "TIMESTAMP": json_event["timestamp"],
+                    "TOPIC": json_event["topic"],
+                    "REPORTER": json_event["reporter"],
+                    "TAGS": json.dumps(json_event["tags"]),
+                    "VERSION": json_event["version"],
+                    "PAYLOAD": json.dumps(json.loads(json_event["details"])),
+                    "LAST_MODIFIED_S3_DATETIME_UTC": item["last_modified"],
+                }
+            )
+        except Exception as e:
+            logger.error(f"Failed to parse json event: {json_event}")
+            raise e
     dataframe = pd.DataFrame.from_records(dataframe_records)
     write_pandas(df=dataframe, conn=sonder_snowflake.ctx, table_name=snowflake_staging_table)
     logger.info(f"Loaded {len(batch)} records to Snowflake.")
+    return len(dataframe)
