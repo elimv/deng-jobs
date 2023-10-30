@@ -12,7 +12,7 @@
     },
     "Corrected Volume": {
       "column_name": "corrected_volume",
-      "type": "integer",
+      "type": "number",
       "index": 3
     }
   }
