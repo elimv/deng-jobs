@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: wfm_volume_corrections_for_forecasting
+    scheduler_interval: {{ env.schedule }}
+    description: "WFM Volume Corrections for Forecasting"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie-data-analytics
+  tasks:
+    - task_name: wfm_volume_corrections_for_forecasting
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/wfm_volume_corrections_for_forecasting/{{env.config_folder}}"'
+  execution_order:
+    - wfm_volume_corrections_for_forecasting
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}
