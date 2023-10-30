@@ -3,7 +3,7 @@ development:
     config_env: dev
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
-    config_folder: dev
+    config_folder: stage
 
 staging:
     config_env: stage
