@@ -30,4 +30,4 @@ dag:
     - SNOWFLAKE_WAREHOUSE: DATA_XS
     - SNOWFLAKE_ROLE: DATA
     - SNOWFLAKE_DATABASE: {{ env.target_db_name }}
-
+    - DATA_CUTOFF_DATE: {{ env.data_cutoff_date }}

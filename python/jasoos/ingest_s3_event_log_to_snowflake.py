@@ -3,7 +3,7 @@ import boto3
 import click
 import os
 import pytz
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, date, timezone
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
@@ -15,20 +15,23 @@ from python.jasoos.async_s3.async_prefix_lister import async_list_prefixes_in_pr
 from python.jasoos.async_snowflake.async_snowflake_loader import async_load_to_snowflake_from_queue
 from python.jasoos.utils.s3_filter import JasoosS3Filter
 
-# The files that need to be ingested have the following S3 key path hierarchy:
+# The files that need to be ingested have the following S3 key prefix hierarchy:
 # bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
-
-# Ignore prefixes below this date.
-# Used for loading data into dev/staging tables to
-# avoid loading unnecessary large volume of data
-
-DATA_CUTOFF_DATE = pytz.utc.localize(
-    datetime.strptime(os.environ.get("DATA_CUTOFF_DATE", "2023-10-14"), "%Y-%m-%d")
-)
 
 
 @click.command()
 @click.option("--bucket", required=True, help="S3 bucket name")
+@click.option(
+    "--data-cutoff-date",
+    required=False,
+    default="2023-10-14",
+    type=click.DateTime(formats=["%Y-%m-%d"]),
+    help=(
+        "Used to ignore date prefixes lower than this value in the S3 bucket."
+        "if there are no record in the DWH for the reporter/topic."
+        "Useful to avoid large S3 scans in testing/development/staging."
+    ),
+)
 @click.option(
     "--data-interval-end",
     required=False,
@@ -50,28 +53,30 @@ DATA_CUTOFF_DATE = pytz.utc.localize(
         "to list files for for quick run times and debugging"
     ),
 )
-def main(bucket: str, data_interval_end: datetime, testing: bool) -> None:
-    asyncio.run(async_main(bucket, data_interval_end, testing))
+def main(bucket: str, data_cutoff_date: date, data_interval_end: datetime, testing: bool) -> None:
+    asyncio.run(async_main(bucket, data_cutoff_date, data_interval_end, testing))
 
 
-async def async_main(bucket: str, data_interval_end: datetime, testing: bool) -> None:
+async def async_main(
+    bucket: str, data_cutoff_date: date, data_interval_end: datetime, testing: bool
+) -> None:
     if testing:
         assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
 
+    latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
+    s3_filter = JasoosS3Filter(
+        snowflake_latest_datetimes=latest_reporter_topic_datetimes,
+        data_interval_end=data_interval_end,
+        data_cutoff_date=data_cutoff_date,
+    )
+
     s3_prefixes_to_list = await _generate_s3_prefixes_to_list(
-        s3_bucket_name=bucket, testing=testing
+        s3_bucket_name=bucket, s3_filter=s3_filter, testing=testing
     )
 
     _create_staging_table()
     download_queue = asyncio.Queue(maxsize=3000)
     snowflake_queue = asyncio.Queue(maxsize=3000)
-
-    latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
-
-    s3_filter = JasoosS3Filter(
-        snowflake_latest_datetimes=latest_reporter_topic_datetimes,
-        data_interval_end=data_interval_end,
-    )
 
     list_s3_keys_task = asyncio.create_task(
         async_list_keys_in_prefixes_to_queue(
@@ -99,14 +104,16 @@ async def async_main(bucket: str, data_interval_end: datetime, testing: bool) ->
     _insert_new_records_from_staging_table()
 
 
-async def _generate_s3_prefixes_to_list(s3_bucket_name: str, testing: bool) -> List[str]:
+async def _generate_s3_prefixes_to_list(
+    s3_bucket_name: str, s3_filter: JasoosS3Filter, testing: bool
+) -> List[str]:
     """Generates a list of prefixes that contain the events that need to be listed"""
     logger.info("Generating S3 prefixes to list...")
     reporters_topics_dates_s3 = await _get_reporters_topics_dates_s3(
         s3_bucket_name=s3_bucket_name, testing=testing
     )
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
-        reporters_topics_dates_s3=reporters_topics_dates_s3
+        reporters_topics_dates_s3=reporters_topics_dates_s3, s3_filter=s3_filter
     )
     return date_pruned_prefixes_to_list
 
@@ -152,7 +159,10 @@ def _get_reporters_s3(s3_bucket_name: str) -> List:
     return reporter_prefixes
 
 
-def _generate_date_pruned_s3_prefixes_to_list(reporters_topics_dates_s3: List[Dict[str, List]]):
+def _generate_date_pruned_s3_prefixes_to_list(
+    reporters_topics_dates_s3: List[Dict[str, List]],
+    s3_filter: JasoosS3Filter,
+):
     """
     This removes all but the most recently loaded date prefixes onwards.
     We go back one hour out of precaution since the process that places
@@ -160,19 +170,13 @@ def _generate_date_pruned_s3_prefixes_to_list(reporters_topics_dates_s3: List[Di
     making the call to place the object into S3. This ensures we get files that might
     have been placed in the previous date due to this potential latency around midnight.
     """
-    logger.info("Pruning date prefixes that are not needed...")
+    logger.info("Pruning date prefixes...")
     prefixes_to_list = []
     for reporter_topic in reporters_topics_dates_s3.keys():
         reporter_prefixes_to_list = [
             f"{reporter_topic}/{date}"
             for date in reporters_topics_dates_s3[reporter_topic]
-            if datetime.strptime(date, "%Y-%m-%d").date()
-            >= (
-                _get_latest_reporter_topic_snowflake_datetime().get(
-                    reporter_topic, DATA_CUTOFF_DATE
-                )
-                - timedelta(hours=1)
-            ).date()
+            if s3_filter.is_date_prefix_new(reporter_topic, date)
         ]
         prefixes_to_list.extend(reporter_prefixes_to_list)
     logger.info(
@@ -183,7 +187,6 @@ def _generate_date_pruned_s3_prefixes_to_list(reporters_topics_dates_s3: List[Di
     return prefixes_to_list
 
 
-@lru_cache()
 def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
     sonder_snowflake = _get_sonder_snowflake()
     logger.info(

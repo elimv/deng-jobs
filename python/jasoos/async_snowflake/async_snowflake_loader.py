@@ -11,7 +11,7 @@ BATCH_SIZE = 100000
 
 async def async_load_to_snowflake_from_queue(
     snowflake_queue: asyncio.Queue, sonder_snowflake: SonderSnowflake
-) -> None:
+) -> int:
     batch = []
     num_of_files = 0
     while True:
@@ -26,14 +26,14 @@ async def async_load_to_snowflake_from_queue(
         batch.append(item)
 
         if len(batch) >= BATCH_SIZE:
-            num_of_files += len(batch)
             logger.info(f"Flushing batch of {len(batch)} to Snowflake")
+            num_of_files += _load_batch_to_snowflake(batch, sonder_snowflake)
             logger.info(f"{num_of_files} loaded to Snowflake so far")
-            _load_batch_to_snowflake(batch, sonder_snowflake)
             batch = []
 
     logger.info("All items processed, stopping Snowflake loader.")
     logger.info(f"{num_of_files} total files loaded to Snowflake")
+    return num_of_files
 
 
 def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> int:
