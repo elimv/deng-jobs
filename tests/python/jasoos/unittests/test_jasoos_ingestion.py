@@ -1,14 +1,15 @@
-import pytest
-import moto
-import random
 import boto3
-from datetime import datetime
-from click.testing import CliRunner
-from python.jasoos import ingest_s3_event_log_to_snowflake
-from pytest_snowflake.mock_snowflake import MockSnowflake
+import moto
 import pandas as pd
-from tests.python.jasoos.conftest import JasoosEvent
+import pytest
+import random
+from click.testing import CliRunner
+from datetime import datetime
+from pytest_snowflake.mock_snowflake import MockSnowflake
 from typing import List
+
+from python.jasoos import ingest_s3_event_log_to_snowflake
+from tests.python.jasoos.conftest import JasoosEvent
 
 rnd = random.Random()
 rnd.seed("aBetterWayToStay")
