@@ -10,19 +10,19 @@ name = "sonder"
 url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple/"
 
 [tool.poetry.dependencies]
-python = "^3.11.4"
+python = ">=3.8.16,<4.0"
 jsonschema = "3.0.2"
 pandas = "1.5.3"
 numpy = "^1.20.0"
 scipy = "1.9.3"
 xlrd = "^2.0.1"
-PyYAML = "^6.0.1"
+PyYAML = "^5.4.1"
 click = "^8"
-Jinja2 = "^3.1.2"
+Jinja2 = "^2.11.2"
 tabulate = "^0.8.7"
 tenacity = "^6.3.1"
 requests = "^2.28.2"
-dbt-snowflake = "^1.6.0"
+dbt-snowflake = "^1.0.0"
 openpyxl = "^3.0.6"
 pydantic = "^1.7.3"
 python-dateutil = "^2.8.1"
@@ -31,30 +31,25 @@ pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
-aiobotocore = "^2.6.0"
-snowflake-connector-python = {extras = ["pandas"], version = "^3.2.1"}
-deng-base = "^0.7.0"
+deng-base = "^0.6.1"
+
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^7.4.3"
+pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
-moto = "^4.1.14"
+moto = "^1.3.16"
 pre-commit = "^2.10.0"
-mypy = "^1.4.1"
+mypy = "^0.800"
 black = "^22"
 isort = "^5.7.0"
 flake8 = "^3.8.4"
 pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
 responses = "^0.16.0"
-mypy-extensions = "^1.0.0"
+mypy-extensions = "^0.4.3"
 sqlfluff = "^0.13.2"
 ally-cli = "^0.8.0"
 pytest-snowflake = "^0.3.1"
-#The following is to fix error in Snowflake Python Connector detecting the version of libcrypto. 
-#issue occurs due to a combination of OpenSSL 3.0.10 or later 3.0.x (with x >= 10), and package oscrypto version 1.3.0 or earlier
-#We are pinning oscrypto to commit which fixes this, since there is no package of oscrypto>1.3.0. 
-oscrypto = { git = "https://github.com/wbond/oscrypto.git", rev = "1547f53" }
 
 [tool.poetry.scripts]
 merge-yaml = "python.utils.merge_yaml:main"
