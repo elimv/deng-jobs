@@ -179,7 +179,7 @@ def test_daily_files_check_success(
     assert result.exit_code == 0
 
 
-@pytest.mark.freeze_time("2022-01-02 10:00:00")
+@freeze_time("2022-01-02 10:00:00")
 def test_daily_files_check_when_add_new_market_success(
     create_mock_s3, prepare_environment, monkeypatch, snowfake, tmp_path
 ):

@@ -3,7 +3,7 @@ import boto3
 import click
 import os
 import pytz
-from datetime import datetime, date, timezone
+from datetime import date, datetime, timezone
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache

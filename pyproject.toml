@@ -36,7 +36,7 @@ snowflake-connector-python = {extras = ["pandas"], version = "^3.2.1"}
 deng-base = "^0.7.0"
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^6.2.2"
+pytest = "^7.4.3"
 pytest-mock = "^3.5.1"
 moto = "^4.1.14"
 pre-commit = "^2.10.0"
