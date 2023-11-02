@@ -6,16 +6,21 @@ This job replaces an expensive Snowpipe that used to ingest Jasoos events into S
 The events are continiously placed into the bucket `jasoos-main-production` on `sonder-prod`.
 
 The job performs the following tasks:
-* Looks up the latest S3 object timestamp for each reporter and topic from the Snowflake records
+* Retrieves the latest S3 object timestamp for each reporter and topic from the Snowflake records
 * Scans the source bucket to get the entire directory (prefix) tree
-* Constructs the correct prefixes to scan based on the current date or latest snowflake record for that reporter/topic since the events are saved in the following prefix hierarchy: {reporter}/{topic}/{date}/{event}
-* Lists all the keys in the prefixes
-* Removes keys with timestamp lower than the last timestamp for that reporter/topic
-* Download the contents of the keys
-* Create a dataframe
-* Load to staging table
-* Parse the variant columns as JSON
-* Insert into target table, removing duplicates that are caused by the fact that the S3 `LastModified` timestamp is only precise to the second and we load 17 records per second
+* Prunes the list of prefixes to scan based on the latest snowflake record for that reporter/topic since the events are saved in the following prefix hierarchy: {reporter}/{topic}/{date}/{event}
+* Starts 3 async tasks, with queues between them to process the S3 objects:
+   1) S3 Key Lister - scans the prefixes, ignoring S3 keys that are old or that landed in the bucket after the job start*, pushing keys to a download queue
+   2) S3 Key Downloader - downloads keys from the download queue and pushes them to snowflake queue
+   3) Snowflake Loader - batches downloaded files into lots of 100k and loads them to the staging table
+* Once all the keys have been downloaded, the staging table gets parsed and merged into the target table
+
+Notes: 
+1) Since the `LastModified` property of an S3 object is only accurate to the second, the job picks up the last set of previously loaded files for a given prefix and removes duplicates upon merging to the target tablesecond
+2) A `data_cutoff_date` parameter in the format of `YYYY-MM-DD` can be passed to the job to ignore prefixes lower than this date value and is usefull for running in `dev`/`staging` where there are large gaps of data that will result in long run times 
+3) *The Airflow parameter of `data_interval_end` is passed to the job to ensure that, as the paginator is listing the contents of the S3 bucket, files that are arriving into the bucket as it is being listed are ignored since this can cause files to be missed.
+
+
 
 ## Source
 S3: `jasoos-main-production`
@@ -23,9 +28,12 @@ Account: `sonder-prod`
 
 ## Target
 Snowflake:
-Database: `PROD_REPL`
+Database: `PROD_REPL`(_DEV, _STAGING)
+
 Schema: `JASOOS`
+
 Table: `TXN_EVENTS`
+
 
 ## Idempotency
 This job can be safely re-run, assuming all the steps are properly working.
