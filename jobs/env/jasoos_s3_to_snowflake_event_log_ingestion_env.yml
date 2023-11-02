@@ -7,9 +7,9 @@ development:
 staging:
     priority_level: no_alerts
     target_db_name: prod_repl_stage
-    data_cutoff_date: 2023-10-14
+    data_cutoff_date: 2023-11-03
 
 production:
     priority_level: no_alerts
     target_db_name: prod_repl
-    data_cutoff_date: 2023-10-14
+    data_cutoff_date: 2023-11-03
