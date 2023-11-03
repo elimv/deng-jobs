@@ -16,9 +16,6 @@ async def async_download_keys_to_queue(
             s3_key = await download_queue.get()
             if s3_key is None:
                 logger.info("All keys processed, stopping downloader.")
-                if tasks:
-                    await asyncio.gather(*tasks)
-                await snowflake_queue.put(None)
                 break
 
             task = asyncio.create_task(
@@ -37,6 +34,7 @@ async def async_download_keys_to_queue(
 
         if tasks:
             await asyncio.gather(*tasks)
+            await snowflake_queue.put(None)
 
 
 async def _async_key_downloader(
