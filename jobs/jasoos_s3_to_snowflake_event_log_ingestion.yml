@@ -5,6 +5,7 @@ dag:
     description: "Job to ingest Jasoos events from S3 into Snowflake"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     catchup: false
+    send_dag_success_event: true
   default_args:
     owner : Data Engineering
     retries: 1
