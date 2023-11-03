@@ -1,5 +1,4 @@
 import asyncio
-import random
 from aiobotocore.config import AioConfig
 from aiobotocore.session import ClientCreatorContext, get_session
 from asyncio import BoundedSemaphore
@@ -10,11 +9,8 @@ MAX_POOL_CONNECTIONS = 100
 
 
 async def async_list_prefixes_in_prefixes(
-    s3_bucket: str, s3_key_prefixes: List[str], testing: bool = False
+    s3_bucket: str, s3_key_prefixes: List[str]
 ) -> Dict[str, List]:
-    if testing:
-        logger.info("Running in testing mode, using a sample subset of prefixes...")
-        s3_key_prefixes = random.sample(s3_key_prefixes, min(10, len(s3_key_prefixes)))
     s3_keys = await _async_prefixes_in_prefixes_lister(
         s3_key_prefixes=s3_key_prefixes, s3_bucket=s3_bucket
     )

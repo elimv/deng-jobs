@@ -18,6 +18,8 @@ from python.jasoos.utils.s3_filter import JasoosS3Filter
 # The files that need to be ingested have the following S3 key prefix hierarchy:
 # bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
 
+QUEUE_SIZE = 3000
+
 
 @click.command()
 @click.option("--bucket", required=True, help="S3 bucket name")
@@ -27,8 +29,8 @@ from python.jasoos.utils.s3_filter import JasoosS3Filter
     default="2023-10-14",
     type=click.DateTime(formats=["%Y-%m-%d"]),
     help=(
-        "Used to ignore date prefixes lower than this value in the S3 bucket."
-        "if there are no record in the DWH for the reporter/topic."
+        "Used to ignore date prefixes lower than this value in the S3 bucket "
+        "if there are no records already loaded into Snowflake for the reporter/topic. "
         "Useful to avoid large S3 scans in testing/development/staging."
     ),
 )
@@ -45,24 +47,11 @@ from python.jasoos.utils.s3_filter import JasoosS3Filter
         "In the format YYYY-MM-DDTHH:MM:SS"
     ),
 )
-@click.option(
-    "--testing",
-    is_flag=True,
-    help=(
-        "A flag used for testing which caps the number of prefixes "
-        "to list files for for quick run times and debugging"
-    ),
-)
-def main(bucket: str, data_cutoff_date: date, data_interval_end: datetime, testing: bool) -> None:
-    asyncio.run(async_main(bucket, data_cutoff_date, data_interval_end, testing))
+def main(bucket: str, data_cutoff_date: date, data_interval_end: datetime) -> None:
+    asyncio.run(async_main(bucket, data_cutoff_date, data_interval_end))
 
 
-async def async_main(
-    bucket: str, data_cutoff_date: date, data_interval_end: datetime, testing: bool
-) -> None:
-    if testing:
-        assert os.getenv("ALLY_ENVIRONMENT") in ("development", "local")
-
+async def async_main(bucket: str, data_cutoff_date: date, data_interval_end: datetime) -> None:
     latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
     s3_filter = JasoosS3Filter(
         snowflake_latest_datetimes=latest_reporter_topic_datetimes,
@@ -71,12 +60,12 @@ async def async_main(
     )
 
     s3_prefixes_to_list = await _generate_s3_prefixes_to_list(
-        s3_bucket_name=bucket, s3_filter=s3_filter, testing=testing
+        s3_bucket_name=bucket, s3_filter=s3_filter
     )
 
     _create_staging_table()
-    download_queue = asyncio.Queue(maxsize=3000)
-    snowflake_queue = asyncio.Queue(maxsize=3000)
+    download_queue = asyncio.Queue(maxsize=QUEUE_SIZE)
+    snowflake_queue = asyncio.Queue(maxsize=QUEUE_SIZE)
 
     list_s3_keys_task = asyncio.create_task(
         async_list_keys_in_prefixes_to_queue(
@@ -105,26 +94,20 @@ async def async_main(
 
 
 async def _generate_s3_prefixes_to_list(
-    s3_bucket_name: str, s3_filter: JasoosS3Filter, testing: bool
+    s3_bucket_name: str, s3_filter: JasoosS3Filter
 ) -> List[str]:
     """Generates a list of prefixes that contain the events that need to be listed"""
     logger.info("Generating S3 prefixes to list...")
-    reporters_topics_dates_s3 = await _get_reporters_topics_dates_s3(
-        s3_bucket_name=s3_bucket_name, testing=testing
-    )
+    reporters_topics_dates_s3 = await _get_reporters_topics_dates_s3(s3_bucket_name=s3_bucket_name)
     date_pruned_prefixes_to_list = _generate_date_pruned_s3_prefixes_to_list(
         reporters_topics_dates_s3=reporters_topics_dates_s3, s3_filter=s3_filter
     )
     return date_pruned_prefixes_to_list
 
 
-async def _get_reporters_topics_dates_s3(
-    s3_bucket_name: str, testing: bool
-) -> List[Dict[str, List]]:
+async def _get_reporters_topics_dates_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
     """Get all the date prefixes for each of the reporter/topic prefixes"""
-    reporters_topics = await _get_reporters_topics_s3(
-        s3_bucket_name=s3_bucket_name, testing=testing
-    )
+    reporters_topics = await _get_reporters_topics_s3(s3_bucket_name=s3_bucket_name)
     reporters_topics_prefixes = [
         f"{reporter}/{topic}" for reporter, topics in reporters_topics.items() for topic in topics
     ]
@@ -133,17 +116,17 @@ async def _get_reporters_topics_dates_s3(
         "reporters/topics..."
     )
     reporters_topics_dates = await async_list_prefixes_in_prefixes(
-        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters_topics_prefixes, testing=testing
+        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters_topics_prefixes
     )
     return reporters_topics_dates
 
 
-async def _get_reporters_topics_s3(s3_bucket_name: str, testing: str) -> List[Dict[str, List]]:
+async def _get_reporters_topics_s3(s3_bucket_name: str) -> List[Dict[str, List]]:
     """Get all the topic prefixes for each of the reporter prefixes in the bucket"""
     reporters = _get_reporters_s3(s3_bucket_name=s3_bucket_name)
     logger.info(f"Getting reporters/topics prefixes from S3 for {len(reporters)} reporters...")
     reporter_topics = await async_list_prefixes_in_prefixes(
-        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters, testing=testing
+        s3_bucket=s3_bucket_name, s3_key_prefixes=reporters
     )
     return reporter_topics
 
@@ -242,7 +225,6 @@ def _insert_new_records_from_staging_table() -> None:
     sonder_snowflake.execute(insert_new_records_sql)
 
 
-@lru_cache()
 def _get_sonder_snowflake():
     sonder_snowflake = SonderSnowflake(
         user=os.environ["SNOWFLAKE_USER"],
