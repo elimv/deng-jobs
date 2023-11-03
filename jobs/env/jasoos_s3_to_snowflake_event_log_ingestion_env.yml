@@ -10,6 +10,6 @@ staging:
     data_cutoff_date: 2023-11-03
 
 production:
-    priority_level: no_alerts
+    priority_level: work_hours
     target_db_name: prod_repl
     data_cutoff_date: 2023-11-03
