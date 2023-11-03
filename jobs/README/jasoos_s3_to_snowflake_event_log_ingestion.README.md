@@ -16,9 +16,9 @@ The job performs the following tasks:
 * Once all the keys have been downloaded, the staging table gets parsed and merged into the target table
 
 Notes: 
-1) Since the `LastModified` property of an S3 object is only accurate to the second, the job picks up the last set of previously loaded files for a given prefix and removes duplicates upon merging to the target tablesecond
-2) A `data_cutoff_date` parameter in the format of `YYYY-MM-DD` can be passed to the job to ignore prefixes lower than this date value and is usefull for running in `dev`/`staging` where there are large gaps of data that will result in long run times 
-3) *The Airflow parameter of `data_interval_end` is passed to the job to ensure that, as the paginator is listing the contents of the S3 bucket, files that are arriving into the bucket as it is being listed are ignored since this can cause files to be missed.
+1) Since the `LastModified` property of an S3 object is only accurate to the second, the job always picks up the last set of previously loaded files for a given prefix since that timestamp can contain new files. The duplicates are removed upon merging to the target tables
+2) A `data_cutoff_date` parameter in the format of `YYYY-MM-DD` can be passed to the job to ignore prefixes lower than this date value and is usefull for running in `dev`/`staging` where there are large gaps of data that will result in long run times
+3) *Airflow passes the parameter `data_interval_end` to the job to ensure that, as the paginator is listing the contents of the S3 bucket (which is done by filename), files that are arriving into the bucket as it is being listed are ignored since this can cause files to be missed.
 
 
 
