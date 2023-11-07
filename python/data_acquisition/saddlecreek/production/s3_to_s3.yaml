@@ -9,9 +9,19 @@ data_items:
     source:
       bucket: sonder-saddlecreek-sftp-production
       prefix: saddlecreek_inbound/Sonder_InventorySnapshotSFTP.txt
-      archive: archive/{{date.date}}/{{date.date_time}}/Sonder_InventorySnapshotSFTP.txt
+      archive: archive/saddlecreek_inventory_snapshot/{{date.date}}/{{date.date_time}}/Sonder_InventorySnapshotSFTP.txt
       suffix: csv
     target:
       bucket: sonder-datalake-production
-      prefix: saddlecreek/working
+      prefix: saddlecreek/working/saddlecreek_inventory_snapshot
+      suffix: csv
+  saddlecreek_outbound_shipment_report:
+    source:
+      bucket: sonder-saddlecreek-sftp-production
+      prefix: saddlecreek_inbound/Sonder Outbound Summary with Lots.csv
+      archive: archive/saddlecreek_outbound_shipment_report/{{date.date}}/{{date.date_time}}/Sonder Outbound Summary.csv
+      suffix: csv
+    target:
+      bucket: sonder-datalake-production
+      prefix: saddlecreek/working/saddlecreek_outbound_shipment_report
       suffix: csv

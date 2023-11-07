@@ -41,3 +41,4 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: ''','''
         SKIP_HEADER: 3
+        ENCODING: 'UTF16'

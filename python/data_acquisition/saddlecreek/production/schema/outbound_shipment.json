@@ -1,0 +1,54 @@
+{
+  "mapping": {
+    "ship_date": {
+      "column_name": "ship_date",
+      "type": "string",
+      "index" : 1
+    },
+    "saddlecreek_internal_id": {
+      "column_name": "saddlecreek_internal_id",
+      "type": "string",
+      "index": 2
+    },
+    "shipment_number": {
+      "column_name": "shipment_number",
+      "type": "string",
+      "index": 3
+    },
+    "exteral_ponumber" : {
+      "column_name": "exteral_ponumber",
+      "type": "string",
+      "index": 4
+    },
+    "shipment_destination": {
+      "column_name": "shipment_destination",
+      "type": "string",
+      "index": 5
+    },
+    "backbone_item_sku" : {
+      "column_name": "backbone_item_sku",
+      "type": "string",
+      "index": 6
+    },
+    "description" : {
+      "column_name": "description",
+      "type": "string",
+      "index": 7
+    },
+    "purchase_order_number" : {
+      "column_name": "purchase_order_number",
+      "type": "string",
+      "index": 8
+    },
+    "metrics" : {
+      "column_name": "metrics",
+      "type": "string",
+      "index": 9
+    },
+    "quantity_shipped" : {
+      "column_name": "quantity_shipped",
+      "type": "string",
+      "index": 10
+    }
+  }
+}
