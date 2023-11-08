@@ -18,7 +18,7 @@ dag:
           /bin/bash -c "cd sql && dbt run -m dwh.saddlecreek
           --profile saddlecreek
           --target {{ env.target }}
-          --vars ''{ db_name: {{ env.target }} }''
+          --vars '{ db_name: {{ env.target }} }'
           --profiles-dir .dbt"
   execution_order:
     - saddlecreek_data_ingestion >> saddlecreek_create_views
