@@ -14,7 +14,12 @@ dag:
     - task_name: saddlecreek_data_ingestion
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/saddlecreek/{{env.config_folder}}"'
     - task_name: saddlecreek_create_views
-      command: '/bin/bash -c "cd sql && dbt run -m dwh.saddlecreek --target {{ env.target }} --vars ''{ db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+      command: >
+          /bin/bash -c "cd sql && dbt run -m dwh.saddlecreek
+          --profile saddlecreek
+          --target {{ env.target }}
+          --vars ''{ db_name: {{ env.target }} }''
+          --profiles-dir .dbt"
   execution_order:
     - saddlecreek_data_ingestion >> saddlecreek_create_views
   env:
