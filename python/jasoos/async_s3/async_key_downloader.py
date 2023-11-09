@@ -23,6 +23,7 @@ async def async_download_keys_to_queue(
                         snowflake_queue=snowflake_queue,
                     )
                 )
+        logger.info("All keys downloaded, stopping key downloader.")
         await snowflake_queue.put(None)
 
 
