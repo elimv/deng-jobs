@@ -1,7 +1,7 @@
 import asyncio
 from aiobotocore.session import ClientCreatorContext, get_session
-from dengbase.logger import logger
 from asyncio import BoundedSemaphore
+from dengbase.logger import logger
 
 MAX_CONCURRENT_DOWNLOADS = 500
 

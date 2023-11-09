@@ -14,26 +14,6 @@ from tests.python.jasoos.conftest import JasoosEvent
 LAST_MODIFIED_QUERY_COLUMNS = ["REPORTER", "TOPIC", "VERSION", "MAX_DATE"]
 
 
-def generate_dataframe_from_jasoos_events(jasoos_events: List[JasoosEvent]) -> pd.DataFrame:
-    dataframe_records = []
-    for event in jasoos_events:
-        dataframe_records.append(
-            {
-                "TIMESTAMPS": event.timestamp,
-                "MESSAGE_ID": event.message_id,
-                "REPORTER": event.reporter,
-                "TOPIC": event.topic,
-                "DATE_PREFIX": event.date_prefix,
-                "EVENT_STR": event.event_str,
-                "LAST_MODIFIED_S3_DATETIME_UTC": event.s3_last_modified,
-                "S3_KEY": event.s3_key,
-                "VERSION": event.version,
-            }
-        )
-    dataframe = pd.DataFrame.from_records(dataframe_records)
-    return dataframe
-
-
 def generate_latest_snowfake_dataframe_from_jasoos_events(jasoos_events: List[JasoosEvent]):
     dataframe_records = []
     for event in jasoos_events:
@@ -52,27 +32,6 @@ def generate_latest_snowfake_dataframe_from_jasoos_events(jasoos_events: List[Ja
         .reset_index()
     )
     return dataframe
-
-
-def find_bucket_events_with_same_timestamp_as_s3_events(
-    events_in_bucket: pd.DataFrame, events_to_load: pd.DataFrame
-) -> pd.DataFrame:
-    events_to_load_min_agg_df = (
-        events_to_load.groupby(["REPORTER", "TOPIC", "VERSION"])
-        .agg(MIN_DATE=("LAST_MODIFIED_S3_DATETIME_UTC", "min"))
-        .reset_index()
-    )
-    result_df = pd.DataFrame()
-    for _, row in events_to_load_min_agg_df.iterrows():
-        index_array = (
-            (events_in_bucket["REPORTER"] == row["REPORTER"])
-            & (events_in_bucket["TOPIC"] == row["TOPIC"])
-            & (events_in_bucket["VERSION"] == row["VERSION"])
-            & (events_in_bucket["LAST_MODIFIED_S3_DATETIME_UTC"] == row["MIN_DATE"])
-        )
-        overlapping_bucket_events = events_in_bucket[index_array]
-        result_df = pd.concat([result_df, overlapping_bucket_events])
-    return result_df
 
 
 def populate_bucket_with_events(

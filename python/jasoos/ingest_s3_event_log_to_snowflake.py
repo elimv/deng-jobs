@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import asyncio
 import boto3
 import click
@@ -8,7 +10,6 @@ from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
 from typing import Dict, List
-from dataclasses import dataclass
 
 from python.jasoos.async_s3.async_key_downloader import async_download_keys_to_queue
 from python.jasoos.async_s3.async_key_lister import async_list_keys_in_prefixes_to_queue
