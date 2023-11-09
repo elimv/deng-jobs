@@ -1,8 +1,8 @@
 import boto3
 import moto
+import os
 import pandas as pd
 import pytest
-import os
 from click.testing import CliRunner
 from datetime import datetime
 from pytest_snowflake.mock_snowflake import MockSnowflake
