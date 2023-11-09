@@ -37,6 +37,43 @@ anaplan:
       threads: 4
       client_session_keep_alive: True
 
+saddlecreek:
+  target: dwh_dev
+  outputs:
+    dwh_dev:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: dwh_dev
+      warehouse: data
+      schema: saddlecreek
+      threads: 4
+      client_session_keep_alive: True
+    dwh_stage:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: dwh_stage
+      warehouse: data
+      schema: saddlecreek
+      threads: 4
+      client_session_keep_alive: True
+    dwh:
+      type: snowflake
+      account: yq44389.us-east-1
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: DATA
+      database: dwh
+      warehouse: data
+      schema: saddlecreek
+      threads: 4
+      client_session_keep_alive: True
+
 sonder-snowflake-db:
   target: local
   outputs:

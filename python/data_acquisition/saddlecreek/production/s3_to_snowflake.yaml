@@ -8,8 +8,8 @@ data_items:
   saddlecreek_inventory_snapshot:
     source:
       bucket: sonder-datalake-production
-      prefix: saddlecreek/working/
-      archive: saddlecreek/archive/
+      prefix: saddlecreek/working/saddlecreek_inventory_snapshot
+      archive: saddlecreek/archive/saddlecreek_inventory_snapshot
       suffix: csv
     target:
       schema: dwh.saddlecreek
@@ -24,3 +24,21 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: '''|'''
         SKIP_HEADER: 0
+  saddlecreek_outbound_shipment_report:
+    source:
+      bucket: sonder-datalake-production
+      prefix: saddlecreek/working/saddlecreek_outbound_shipment_report
+      archive: saddlecreek/archive/saddlecreek_outbound_shipment_report
+      suffix: csv
+    target:
+      schema: dwh.saddlecreek
+      schema_file: schema/outbound_shipment.json
+      format: csv
+      table_name: saddlecreek_outbound_shipment_report
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 3
+        ENCODING: 'UTF16'

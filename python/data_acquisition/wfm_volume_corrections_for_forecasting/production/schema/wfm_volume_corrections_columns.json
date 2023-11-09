@@ -1,0 +1,19 @@
+{
+  "mapping": {
+    "Date": {
+      "column_name": "date",
+      "type": "date",
+      "index" : 1
+    },
+    "Channel": {
+      "column_name": "channel",
+      "type": "string",
+      "index": 2
+    },
+    "Corrected Volume": {
+      "column_name": "corrected_volume",
+      "type": "string",
+      "index": 3
+    }
+  }
+}

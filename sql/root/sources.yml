@@ -818,3 +818,16 @@ sources:
       identifier: false
     tables:
       - name: unit_inspection_new
+  
+  - name: saddlecreek
+    database: "{{ var('db_name', 'dwh') }}"
+    schema: saddlecreek
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: saddlecreek_inventory_snapshot
+      - name: saddlecreek_outbound_shipment_report
