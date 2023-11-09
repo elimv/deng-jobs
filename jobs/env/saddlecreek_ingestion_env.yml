@@ -4,15 +4,19 @@ development:
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     config_folder: stage
+    target: dwh_dev
+
 
 staging:
     config_env: stage
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     config_folder: stage
+    target: dwh_stage
 
 production:
     config_env: production
     schedule: '0 12 * * *'  # At 12:00:00 UTC every day = 8:00:00 EDT every day
     priority_level: work_hours
     config_folder: production
+    target: dwh
