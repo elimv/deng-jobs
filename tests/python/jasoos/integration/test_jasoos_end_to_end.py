@@ -22,7 +22,7 @@ def test_jasoos_ingestion_with_live_snowflake(
     set_up_testing_database,
     sonder_snowflake,
 ):
-    assert "JASOOS_TEST" in os.getenv("SNOWFLAKE_DATABASE")
+    assert os.getenv("SNOWFLAKE_DATABASE").startswith("JASOOS_TEST")
     all_jasoos_events = []
     jasoos_events = jasoos_event_list_generator_factory(
         datetime(2023, 10, 14, 0, 0, 0), datetime(2023, 10, 14, 1, 0, 0), 50

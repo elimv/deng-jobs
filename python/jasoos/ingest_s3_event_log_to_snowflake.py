@@ -8,6 +8,7 @@ from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
 from typing import Dict, List
+from dataclasses import dataclass
 
 from python.jasoos.async_s3.async_key_downloader import async_download_keys_to_queue
 from python.jasoos.async_s3.async_key_lister import async_list_keys_in_prefixes_to_queue
@@ -16,7 +17,7 @@ from python.jasoos.async_snowflake.async_snowflake_loader import async_load_to_s
 from python.jasoos.utils.s3_filter import JasoosS3Filter
 
 # The files that need to be ingested have the following S3 key prefix hierarchy:
-# bucket:[reporter]/[topic]/[date]/[files_to_be_ingested]
+# bucket:[reporter]/[topic]-[version]/[date]/[files_to_be_ingested]
 
 QUEUE_SIZE = 3000
 
@@ -24,7 +25,7 @@ QUEUE_SIZE = 3000
 @click.command()
 @click.option("--bucket", required=True, help="S3 bucket name")
 @click.option(
-    "--data-cutoff-date",
+    "--ignore-data-before-date",
     required=False,
     default="2023-10-14",
     type=click.DateTime(formats=["%Y-%m-%d"]),
@@ -47,22 +48,23 @@ QUEUE_SIZE = 3000
         "In the format YYYY-MM-DDTHH:MM:SS"
     ),
 )
-def main(bucket: str, data_cutoff_date: date, data_interval_end: datetime) -> None:
-    asyncio.run(async_main(bucket, data_cutoff_date, data_interval_end))
+def main(bucket: str, ignore_data_before_date: date, data_interval_end: datetime) -> None:
+    asyncio.run(async_main(bucket, ignore_data_before_date, data_interval_end))
 
 
-async def async_main(bucket: str, data_cutoff_date: date, data_interval_end: datetime) -> None:
+async def async_main(
+    bucket: str, ignore_data_before_date: date, data_interval_end: datetime
+) -> None:
     latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
     s3_filter = JasoosS3Filter(
         snowflake_latest_datetimes=latest_reporter_topic_datetimes,
         data_interval_end=data_interval_end,
-        data_cutoff_date=data_cutoff_date,
+        ignore_data_before_date=ignore_data_before_date,
     )
 
     s3_prefixes_to_list = await _generate_s3_prefixes_to_list(
         s3_bucket_name=bucket, s3_filter=s3_filter
     )
-
     _create_staging_table()
     download_queue = asyncio.Queue(maxsize=QUEUE_SIZE)
     snowflake_queue = asyncio.Queue(maxsize=QUEUE_SIZE)
@@ -172,33 +174,35 @@ def _generate_date_pruned_s3_prefixes_to_list(
 
 def _get_latest_reporter_topic_snowflake_datetime() -> Dict[str, datetime]:
     sonder_snowflake = _get_sonder_snowflake()
+    connection_params = _get_dwh_connection_params()
     logger.info(
         "Getting the most recent S3 timestamps of previous ingested topic events from Snowflake..."
     )
     sql = (
-        f"SELECT reporter, topic, version, MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATE "
-        f"FROM {os.environ['SNOWFLAKE_TABLE']} "
-        f"WHERE LAST_MODIFIED_S3_DATETIME_UTC IS NOT NULL "
-        f"GROUP BY reporter, topic, version"
+        "SELECT reporter, topic, version, MAX(last_modified_s3_datetime_utc) AS max_date "
+        "FROM IDENTIFIER(%s) "
+        "WHERE last_modified_s3_datetime_utc IS NOT NULL "
+        "GROUP BY reporter, topic, version"
     )
-    snowflake_response = sonder_snowflake.ret_query(sql)
+    snowflake_response = sonder_snowflake.ret_query(sql=sql, params=(connection_params.table,))
     reporter_topic_latest_datetime = {}
     for row in snowflake_response:
-        reporter_topic_latest_datetime[
-            f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
-        ] = pytz.utc.localize(row["MAX_DATE"])
+        reporter_topic = f"{row['REPORTER']}/{row['TOPIC']}-{row['VERSION']}"
+        reporter_topic_latest_datetime[reporter_topic] = pytz.utc.localize(row["MAX_DATE"])
     logger.info(f"Latest reporter/topics S3 datetimes: {reporter_topic_latest_datetime}")
     return reporter_topic_latest_datetime
 
 
 def _create_staging_table() -> None:
     sonder_snowflake = _get_sonder_snowflake()
-    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
-    snowflake_staging_table = f"{snowflake_table}_STAGING"
+    connection_params = _get_dwh_connection_params()
     create_staging_table_sql = (
-        f"CREATE OR REPLACE TABLE {snowflake_staging_table} LIKE {snowflake_table} COPY GRANTS"
+        "CREATE OR REPLACE TABLE IDENTIFIER(%s) LIKE IDENTIFIER(%s) COPY GRANTS"
     )
-    sonder_snowflake.execute(create_staging_table_sql)
+    sonder_snowflake.execute(
+        create_staging_table_sql,
+        sql_params=(connection_params.staging_table, connection_params.table),
+    )
 
 
 def _insert_new_records_from_staging_table() -> None:
@@ -207,26 +211,65 @@ def _insert_new_records_from_staging_table() -> None:
     creates a staging table and inserts only new records to the live table.
     """
     sonder_snowflake = _get_sonder_snowflake()
-    snowflake_table = os.getenv("SNOWFLAKE_TABLE").upper()
-    snowflake_staging_table = f"{snowflake_table}_STAGING"
+    connection_params = _get_dwh_connection_params()
     parse_json_sql = (
-        f"UPDATE {snowflake_staging_table} SET "
-        "tags = parse_json(tags), payload = parse_json(payload)"
+        "UPDATE IDENTIFIER(%s) SET " "tags = parse_json(tags), payload = parse_json(payload)"
     )
-    sonder_snowflake.execute(parse_json_sql)
+    sonder_snowflake.execute(
+        parse_json_sql,
+        sql_params=[
+            connection_params.staging_table,
+        ],
+    )
 
     insert_new_records_sql = (
-        f"INSERT INTO {snowflake_table} "
-        f"SELECT source.* FROM {snowflake_staging_table} AS source "
-        f"LEFT JOIN {snowflake_table} AS target "
+        "INSERT INTO IDENTIFIER(%s) "
+        "SELECT source.* FROM IDENTIFIER(%s) AS source "
+        "LEFT JOIN IDENTIFIER(%s) AS target "
         "ON source.message_id = target.message_id "
-        f"WHERE target.message_id IS NULL"
+        "WHERE target.message_id IS NULL "
+        "ORDER BY source.reporter, source.topic, "
+        "source.version, source.last_modified_s3_datetime_utc"
     )
-    sonder_snowflake.execute(insert_new_records_sql)
+    sonder_snowflake.execute(
+        insert_new_records_sql,
+        sql_params=[
+            connection_params.table,
+            connection_params.staging_table,
+            connection_params.table,
+        ],
+    )
 
 
 def _get_sonder_snowflake():
+    connection_params = _get_dwh_connection_params()
     sonder_snowflake = SonderSnowflake(
+        user=connection_params.user,
+        password=connection_params.password,
+        warehouse=connection_params.warehouse,
+        account=connection_params.account,
+        role=connection_params.role,
+        database=connection_params.database,
+        schema=connection_params.schema,
+    )
+    return sonder_snowflake
+
+
+@lru_cache()
+def _get_dwh_connection_params():
+    @dataclass
+    class JasoosConnectionParameters:
+        user: str
+        password: str
+        warehouse: str
+        account: str
+        role: str
+        database: str
+        schema: str
+        table: str
+        staging_table: str
+
+    return JasoosConnectionParameters(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
@@ -234,8 +277,9 @@ def _get_sonder_snowflake():
         role=os.environ["SNOWFLAKE_ROLE"],
         database=os.environ["SNOWFLAKE_DATABASE"],
         schema=os.environ["SNOWFLAKE_SCHEMA"],
+        table=os.environ["SNOWFLAKE_TABLE"],
+        staging_table=f"{os.environ['SNOWFLAKE_TABLE']}_STAGING",
     )
-    return sonder_snowflake
 
 
 @lru_cache()

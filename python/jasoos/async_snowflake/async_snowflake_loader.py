@@ -46,7 +46,7 @@ def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> 
             dataframe_records.append(
                 {
                     "FILE_NAME": item["s3_key"],
-                    "MESSAGE_ID": json_event.get("messageId", item["s3_key"].split("/")[-1]),
+                    "MESSAGE_ID": json_event.get("messageId", os.path.basename(item["s3_key"])),
                     "TIMESTAMP": json_event["timestamp"],
                     "TOPIC": json_event["topic"],
                     "REPORTER": json_event["reporter"],

@@ -9,6 +9,21 @@ RUNNER_ROLE = "JASOOS_INGESTION_INTEGRATION_TEST_RUNNER"
 
 
 @pytest.fixture()
+def clear_loggers():
+    """Remove handlers from all loggers
+    https://github.com/pytest-dev/pytest/issues/5502
+    """
+
+    import logging
+
+    loggers = [logging.getLogger()] + list(logging.Logger.manager.loggerDict.values())
+    for logger in loggers:
+        handlers = getattr(logger, "handlers", [])
+        for handler in handlers:
+            logger.removeHandler(handler)
+
+
+@pytest.fixture()
 def prepare_environment(monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_SCHEMA", "JASOOS")
     monkeypatch.setenv("SNOWFLAKE_ROLE", CREATOR_ROLE)
@@ -35,7 +50,7 @@ def sonder_snowflake(prepare_environment):
 
 
 @pytest.fixture()
-def set_up_testing_database(prepare_environment, sonder_snowflake, monkeypatch):
+def set_up_testing_database(prepare_environment, clear_loggers, sonder_snowflake, monkeypatch):
     database_name = os.environ["SNOWFLAKE_DATABASE"]
     schema_name = os.environ["SNOWFLAKE_SCHEMA"]
     table_name = os.environ["SNOWFLAKE_TABLE"]

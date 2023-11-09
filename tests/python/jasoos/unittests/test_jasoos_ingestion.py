@@ -2,7 +2,7 @@ import boto3
 import moto
 import pandas as pd
 import pytest
-import random
+import os
 from click.testing import CliRunner
 from datetime import datetime
 from pytest_snowflake.mock_snowflake import MockSnowflake
@@ -10,9 +10,6 @@ from typing import List
 
 from python.jasoos import ingest_s3_event_log_to_snowflake
 from tests.python.jasoos.conftest import JasoosEvent
-
-rnd = random.Random()
-rnd.seed("aBetterWayToStay")
 
 LAST_MODIFIED_QUERY_COLUMNS = ["REPORTER", "TOPIC", "VERSION", "MAX_DATE"]
 
@@ -94,7 +91,9 @@ def populate_bucket_with_events(
 @pytest.fixture()
 def snowfake_with_no_data(snowfake: MockSnowflake, last_modified_query):
     dataframe = pd.DataFrame(columns=LAST_MODIFIED_QUERY_COLUMNS)
-    snowfake.register_query_from_dataframe(last_modified_query, dataframe)
+    snowfake.register_query_from_dataframe(
+        query=last_modified_query, dataframe=dataframe, params=[os.environ["SNOWFLAKE_TABLE"]]
+    )
     return snowfake
 
 
@@ -120,7 +119,7 @@ def test_all_events_get_ingested_when_no_data_in_snowflake(
         ],
     )
     assert result.exit_code == 0
-    assert loader_spy.spy_return == 50
+    assert loader_spy.spy_return == len(jasoos_events)
 
 
 def test_events_with_eq_or_greater_timestamp_get_ingested_when_data_exists_in_snowflake(
@@ -131,18 +130,22 @@ def test_events_with_eq_or_greater_timestamp_get_ingested_when_data_exists_in_sn
     mocker,
     last_modified_query,
 ):
-    jasoos_events = jasoos_event_list_generator_factory(
+    jasoos_events: List[JasoosEvent] = jasoos_event_list_generator_factory(
         datetime(2023, 10, 20, 0, 0, 0), datetime(2023, 10, 20, 0, 0, 10), 500
     )
     bucket_event_populator(mock_s3_bucket, jasoos_events)
     latest_datetimes_dataframe = generate_latest_snowfake_dataframe_from_jasoos_events(
         jasoos_events
     )
-    jasoos_events_new = jasoos_event_list_generator_factory(
+    jasoos_events_new: List[JasoosEvent] = jasoos_event_list_generator_factory(
         datetime(2023, 10, 20, 0, 0, 10), datetime(2023, 10, 20, 0, 0, 20), 1000
     )
     bucket_event_populator(mock_s3_bucket, jasoos_events_new)
-    snowfake.register_query_from_dataframe(last_modified_query, latest_datetimes_dataframe)
+    snowfake.register_query_from_dataframe(
+        query=last_modified_query,
+        dataframe=latest_datetimes_dataframe,
+        params=[os.environ["SNOWFLAKE_TABLE"]],
+    )
     loader_spy = mocker.spy(ingest_s3_event_log_to_snowflake, "async_load_to_snowflake_from_queue")
 
     runner = CliRunner()
@@ -153,15 +156,20 @@ def test_events_with_eq_or_greater_timestamp_get_ingested_when_data_exists_in_sn
             "jasoos-main-production",
         ],
     )
-    same_timestamp_events = find_bucket_events_with_same_timestamp_as_s3_events(
-        generate_dataframe_from_jasoos_events(jasoos_events),
-        generate_dataframe_from_jasoos_events(jasoos_events_new),
-    )
+
+    # these are the events that get pickup up again from S3 because they have the same timestamp
+    same_timestamp_events = [
+        event
+        for event in jasoos_events
+        if (event.s3_last_modified, os.path.dirname(event.s3_key))
+        in [(event.s3_last_modified, os.path.dirname(event.s3_key)) for event in jasoos_events_new]
+    ]
+
     assert result.exit_code == 0
     assert loader_spy.spy_return == len(jasoos_events_new) + len(same_timestamp_events)
 
 
-def test_data_cutoff_date_prunes_date_prefixes(
+def test_ignore_data_before_date_prunes_date_prefixes(
     snowfake_with_no_data,
     bucket_event_populator,
     mock_s3_bucket,
@@ -180,7 +188,7 @@ def test_data_cutoff_date_prunes_date_prefixes(
     runner = CliRunner()
     result = runner.invoke(
         ingest_s3_event_log_to_snowflake.main,
-        ["--bucket", "jasoos-main-production", "--data-cutoff-date", "2023-10-20"],
+        ["--bucket", "jasoos-main-production", "--ignore-data-before-date", "2023-10-20"],
     )
     assert result.exit_code == 0
     assert loader_spy.spy_return == len(post_cutoff_events)
@@ -211,3 +219,29 @@ def test_s3_objects_landing_in_bucket_after_job_start_do_not_get_ingested(
     )
     assert result.exit_code == 0
     assert loader_spy.spy_return == len(jasoos_events_before_job_start)
+
+
+def test_snowflake_loader_flushes_partial_batch(
+    snowfake_with_no_data,
+    bucket_event_populator,
+    mock_s3_bucket,
+    jasoos_event_list_generator_factory,
+    mocker,
+    monkeypatch,
+):
+    jasoos_events = jasoos_event_list_generator_factory(
+        datetime(2023, 10, 20, 0, 0, 0), datetime(2023, 10, 20, 1, 0, 0), 50
+    )
+    monkeypatch.setattr("python.jasoos.async_snowflake.async_snowflake_loader.BATCH_SIZE", 35)
+    bucket_event_populator(mock_s3_bucket, jasoos_events)
+    loader_spy = mocker.spy(ingest_s3_event_log_to_snowflake, "async_load_to_snowflake_from_queue")
+    runner = CliRunner()
+    result = runner.invoke(
+        ingest_s3_event_log_to_snowflake.main,
+        [
+            "--bucket",
+            "jasoos-main-production",
+        ],
+    )
+    assert result.exit_code == 0
+    assert loader_spy.spy_return == len(jasoos_events)

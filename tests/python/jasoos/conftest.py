@@ -15,11 +15,6 @@ from datetime import datetime
 from typing import Callable, List
 from unittest.mock import MagicMock
 
-S3_BUCKET = "jasoos-main-production"
-
-rnd = random.Random()
-rnd.seed("aBetterWayToStay")
-
 
 @dataclass
 class JasoosEvent:
@@ -36,8 +31,13 @@ class JasoosEvent:
     version: int = field(init=False)
 
     def __post_init__(self):
+        # The job is concerned with LastModified S3 property, not the event timestamp
+        # Since we generate event dicts with the event's timestamp, we swap the timestamp
+        # with the LastModified field and adjust the timestamp to be 2 seconds earlier to simulate
+        # real world
         self.timestamp = self.event_dict["timestamp"] - 2
         self.s3_last_modified = datetime.fromtimestamp(self.event_dict["timestamp"])
+
         self.message_id = self.event_dict["messageId"]
         self.reporter = self.event_dict["reporter"]
         self.topic = self.event_dict["topic"]
@@ -65,7 +65,7 @@ class MockAWSResponse(aiobotocore.awsrequest.AioAWSResponse):
 
 class MockHttpClientResponse(aiohttp.client_reqrep.ClientResponse):
     def __init__(self, response: botocore.awsrequest.AWSResponse):
-        async def read(self, n: int = -1) -> bytes:
+        async def read(self) -> bytes:
             return response.content
 
         self.content = MagicMock(aiohttp.StreamReader)
@@ -78,6 +78,18 @@ class MockHttpClientResponse(aiohttp.client_reqrep.ClientResponse):
         return {
             k.encode("utf-8"): str(v).encode("utf-8") for k, v in self.response.headers.items()
         }.items()
+
+
+@pytest.fixture(scope="function")
+def random_seed():
+    rnd = random.Random()
+    rnd.seed("aBetterWayToStay")
+    return rnd
+
+
+@pytest.fixture
+def bucket_name():
+    yield "jasoos-main-production"
 
 
 @pytest.fixture(scope="function")
@@ -117,16 +129,16 @@ def mock_s3_client() -> boto3.resources.base.ServiceResource:
 
 @pytest.fixture
 def mock_s3_bucket(
-    set_aws_environment_variables, patch_aiobotocore
+    set_aws_environment_variables, patch_aiobotocore, bucket_name
 ) -> boto3.resources.base.ServiceResource:
     with moto.mock_s3():
         s3_resource = boto3.resource("s3")
         s3_client = boto3.client("s3")
-        s3_client.create_bucket(Bucket=S3_BUCKET)
-        yield s3_resource.Bucket(S3_BUCKET)
+        s3_client.create_bucket(Bucket=bucket_name)
+        yield s3_resource.Bucket(bucket_name)
 
 
-def event_dict_generator(start_datetime: datetime, end_datetime: datetime):
+def event_dict_generator(start_datetime: datetime, end_datetime: datetime, rnd: random.Random):
     def message_id_generator():
         while True:
             yield uuid.UUID(int=rnd.getrandbits(128), version=4)
@@ -151,12 +163,14 @@ def event_dict_generator(start_datetime: datetime, end_datetime: datetime):
 
 
 @pytest.fixture
-def jasoos_event_list_generator_factory() -> Callable:
+def jasoos_event_list_generator_factory(random_seed) -> Callable:
     def jasoos_event_list_generator(
         start_datetime: datetime, end_datetime: datetime, num_of_events: int
     ) -> List[JasoosEvent]:
         jasoos_event_list = []
-        event_dicts = event_dict_generator(start_datetime=start_datetime, end_datetime=end_datetime)
+        event_dicts = event_dict_generator(
+            start_datetime=start_datetime, end_datetime=end_datetime, rnd=random_seed
+        )
         for i in range(0, num_of_events):
             event_dict = next(event_dicts)
             jasoos_event = JasoosEvent(event_dict=event_dict)

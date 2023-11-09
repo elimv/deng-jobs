@@ -1,4 +1,3 @@
-import os
 import pytest
 
 
@@ -34,8 +33,8 @@ def prepare_environment(monkeypatch):
 @pytest.fixture
 def last_modified_query():
     return (
-        f"SELECT reporter, topic, version, MAX(LAST_MODIFIED_S3_DATETIME_UTC) AS MAX_DATE "
-        f"FROM {os.environ['SNOWFLAKE_TABLE']} "
-        f"WHERE LAST_MODIFIED_S3_DATETIME_UTC IS NOT NULL "
-        f"GROUP BY reporter, topic, version"
+        "SELECT reporter, topic, version, MAX(last_modified_s3_datetime_utc) AS max_date "
+        "FROM IDENTIFIER(%s) "
+        "WHERE last_modified_s3_datetime_utc IS NOT NULL "
+        "GROUP BY reporter, topic, version"
     )
