@@ -12,9 +12,9 @@ import pytest
 import random
 import uuid
 from datetime import datetime
+from dengbase.datadog_hook import DatadogHook
 from typing import Callable, List
 from unittest.mock import MagicMock
-from dengbase.datadog_hook import DatadogHook
 
 
 @dataclass
