@@ -14,6 +14,7 @@ import uuid
 from datetime import datetime
 from typing import Callable, List
 from unittest.mock import MagicMock
+from dengbase.datadog_hook import DatadogHook
 
 
 @dataclass
@@ -78,6 +79,11 @@ class MockHttpClientResponse(aiohttp.client_reqrep.ClientResponse):
         return {
             k.encode("utf-8"): str(v).encode("utf-8") for k, v in self.response.headers.items()
         }.items()
+
+
+@pytest.fixture(autouse=True)
+def patch_datadog(mocker):
+    mocker.patch.object(DatadogHook, "send_metric")
 
 
 @pytest.fixture(scope="function")
