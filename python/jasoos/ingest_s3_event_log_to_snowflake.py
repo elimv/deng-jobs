@@ -3,9 +3,12 @@ from dataclasses import dataclass
 import asyncio
 import boto3
 import click
+import json
 import os
 import pytz
+import time
 from datetime import date, datetime, timezone
+from dengbase.datadog_hook import DatadogHook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
@@ -56,6 +59,7 @@ def main(bucket: str, ignore_data_before_date: date, data_interval_end: datetime
 async def async_main(
     bucket: str, ignore_data_before_date: date, data_interval_end: datetime
 ) -> None:
+    start_time = time.monotonic()
     latest_reporter_topic_datetimes = _get_latest_reporter_topic_snowflake_datetime()
     s3_filter = JasoosS3Filter(
         snowflake_latest_datetimes=latest_reporter_topic_datetimes,
@@ -91,9 +95,16 @@ async def async_main(
         )
     )
     tasks = [list_s3_keys_task, download_s3_keys_task, snowflake_loading_task]
-    await asyncio.gather(*tasks)
+    task_results = await asyncio.gather(*tasks)
+    num_of_files_loaded_to_staging = task_results[2]
 
     _insert_new_records_from_staging_table()
+
+    end_time = time.monotonic()
+    elapsed_time = end_time - start_time
+    _send_datadog_metrics(
+        time_to_load=elapsed_time, number_of_files_loaded=num_of_files_loaded_to_staging
+    )
 
 
 async def _generate_s3_prefixes_to_list(
@@ -287,6 +298,34 @@ def _get_dwh_connection_params():
 def _get_s3_client():
     s3_client = boto3.client("s3")
     return s3_client
+
+
+def _send_datadog_metrics(time_to_load: int, number_of_files_loaded: int) -> None:
+    if os.getenv("ALLY_ENVIRONMENT", "local") == "local":
+        return
+    task_identifier = json.loads(os.getenv("ALLY__TASK_IDENTIFIER"))
+    job = task_identifier["dag"]
+    task = task_identifier["task"]
+    environment = task_identifier["environment"]
+    datadog_hook = DatadogHook(
+        api_key=os.getenv("DATA_ENG_DATADOG_API_KEY"),
+        app_key=os.getenv("DATA_ENG_DATADOG_APP_KEY"),
+    )
+    try:
+        datadog_hook.send_metric(
+            metric_name=f"airflow.jobs.{job}.{task}.seconds_to_load_to_snowflake",
+            datapoint=time_to_load,
+            tags=[f"environment:{environment}"],
+            type="count",
+        )
+        datadog_hook.send_metric(
+            metric_name=f"airflow.jobs.{job}.{task}.files_loaded",
+            datapoint=number_of_files_loaded,
+            tags=[f"environment:{environment}"],
+            type="count",
+        )
+    except Exception as e:
+        logger.error(f"Failed to send metrics to Datadog: {e}")
 
 
 if __name__ == "__main__":
