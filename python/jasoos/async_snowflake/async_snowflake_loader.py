@@ -15,7 +15,11 @@ async def async_load_to_snowflake_from_queue(
     batch = []
     num_of_files = 0
     while True:
-        item = await snowflake_queue.get()
+        try:
+            item = snowflake_queue.get_nowait()
+        except asyncio.QueueEmpty:
+            await asyncio.sleep(2)
+            continue
         if item is None:
             if batch:
                 num_of_files += len(batch)

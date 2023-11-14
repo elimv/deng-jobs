@@ -15,7 +15,11 @@ async def async_download_keys_to_queue(
     async with session.create_client("s3") as s3_client:
         tasks = []
         while True:
-            s3_key = await download_queue.get()
+            try:
+                s3_key = download_queue.get_nowait()
+            except asyncio.QueueEmpty:
+                await asyncio.sleep(2)
+                continue
             if s3_key is None:
                 logger.info("All keys processed, stopping downloader.")
                 break
@@ -50,6 +54,15 @@ async def _async_key_downloader(
     async with semaphore:
         response = await s3_client.get_object(Bucket=s3_bucket, Key=s3_key)
         s3_object = await response["Body"].read()
-        await snowflake_queue.put(
-            {"s3_key": s3_key, "bytes": s3_object, "last_modified": response["LastModified"]}
-        )
+        while s3_object:
+            try:
+                snowflake_queue.put_nowait(
+                    {
+                        "s3_key": s3_key,
+                        "bytes": s3_object,
+                        "last_modified": response["LastModified"],
+                    }
+                )
+                s3_object = None
+            except asyncio.QueueFull:
+                await asyncio.sleep(2)
