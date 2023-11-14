@@ -1,0 +1,17 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  wfm_volume_forecast_outputs:
+    source:
+      spreadsheet_document: 1uBKCbpmk2_I6LfbDLKsULy60p_ttTokMlhp2cne_1BU
+      worksheet_tab: 'data'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/wfm_volume_forecast_outputs
+      archive: gsheet/archive/wfm_volume_forecast_outputs
+      suffix: csv
