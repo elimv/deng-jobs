@@ -2,7 +2,7 @@
 dag:
   dag_args:
     dag_name: onyx_data_pipeline
-    scheduler_interval: '00 15 1 * *'
+    scheduler_interval: '00 13 1 * *'
     description: "support GDS Business Travel Onyx related process and stakeholders"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
     start_date: "2020-07-01"
