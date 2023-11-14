@@ -35,12 +35,14 @@ async def async_download_keys_to_queue(
             )
             tasks.append(task)
 
-            if len(tasks) >= MAX_CONCURRENT_DOWNLOADS:
+            if len(tasks) >= MAX_DOWNLOADER_TASKS:
                 await asyncio.gather(*tasks)
+                logger.info(f"Downloaded {len(tasks)} keys")
                 tasks = []
 
         if tasks:
             await asyncio.gather(*tasks)
+            logger.info(f"Downloaded {len(tasks)} keys")
             await snowflake_queue.put(None)
 
 
