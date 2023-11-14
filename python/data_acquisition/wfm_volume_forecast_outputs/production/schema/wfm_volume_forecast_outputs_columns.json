@@ -12,17 +12,17 @@
     },
     "Forecasted Contacts per Occupied Night": {
       "column_name": "forecasted_contacts_per_occupied_night",
-      "type": "number",
+      "type": "float",
       "index": 3
     },
     "Lower Interval Contacts per Occupied Night": {
       "column_name": "lower_interval_contacts_per_occupied_night",
-      "type": "number",
+      "type": "float",
       "index": 4
     },
     "Upper Interval Contacts per Occupied Night": {
       "column_name": "upper_interval_contacts_per_occupied_night",
-      "type": "number",
+      "type": "float",
       "index": 5
     }
   }
