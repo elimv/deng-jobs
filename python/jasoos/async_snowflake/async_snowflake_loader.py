@@ -14,30 +14,36 @@ async def async_load_to_snowflake_from_queue(
 ) -> int:
     batch = []
     num_of_files = 0
-    while True:
-        try:
-            item = snowflake_queue.get_nowait()
-        except asyncio.QueueEmpty:
-            await asyncio.sleep(2)
+    while item := await snowflake_queue.get():
+        if snowflake_queue.qsize() >= snowflake_queue.maxsize - 1:
+            batch += _drain_queue(snowflake_queue)
             continue
-        if item is None:
-            if batch:
-                num_of_files += len(batch)
-                logger.info(f"Flushing final batch of {len(batch)} to Snowflake")
-                _load_batch_to_snowflake(batch, sonder_snowflake)
-            break
-
         batch.append(item)
-
         if len(batch) >= BATCH_SIZE:
             logger.info(f"Flushing batch of {len(batch)} to Snowflake")
             num_of_files += _load_batch_to_snowflake(batch, sonder_snowflake)
             logger.info(f"{num_of_files} loaded to Snowflake so far")
             batch = []
 
+    if batch:
+        num_of_files += len(batch)
+        logger.info(f"Flushing final batch of {len(batch)} to Snowflake")
+        _load_batch_to_snowflake(batch, sonder_snowflake)
+
     logger.info("All items processed, stopping Snowflake loader.")
     logger.info(f"{num_of_files} total files loaded to Snowflake")
     return num_of_files
+
+
+def _drain_queue(queue: asyncio.Queue) -> list:
+    batch = []
+    while not queue.empty():
+        item = queue.get_nowait()
+        if not item:
+            queue.put_nowait(None)
+            break
+        batch.append(item)
+    return batch
 
 
 def _load_batch_to_snowflake(batch: list, sonder_snowflake: SonderSnowflake) -> int:
