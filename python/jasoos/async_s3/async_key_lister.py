@@ -70,17 +70,12 @@ async def _async_list_keys_in_prefix(
                 key_count += 1
                 if s3_filter.is_s3_key_new(item["Key"], item["LastModified"]):
                     new_key_count += 1
-                    while item:
-                        try:
-                            download_queue.put_nowait(
-                                {
-                                    "key": item["Key"],
-                                    "last_modified": item["LastModified"],
-                                }
-                            )
-                            item = None
-                        except asyncio.QueueFull:
-                            await asyncio.sleep(2)
+                    await download_queue.put(
+                        {
+                            "key": item["Key"],
+                            "last_modified": item["LastModified"],
+                        }
+                    )
 
     logger.info(
         f"{new_key_count}/{key_count} potentially new keys found in prefix '{s3_key_prefix}'"
