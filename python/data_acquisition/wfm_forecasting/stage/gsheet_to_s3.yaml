@@ -5,6 +5,16 @@ target:
 type: landing
 skip: false
 data_items:
+  wfm_volume_corrections_for_forecasting:
+    source:
+      spreadsheet_document: 1YQnFxos715Fnfg-5GlCWbfgFSDSHTi2Jy7Au5JCjork
+      worksheet_tab: 'data'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-staging
+      prefix: gsheet/working/wfm_volume_corrections_for_forecasting
+      archive: gsheet/archive/wfm_volume_corrections_for_forecasting
+      suffix: csv
   wfm_volume_forecast_outputs:
     source:
       spreadsheet_document: 1uBKCbpmk2_I6LfbDLKsULy60p_ttTokMlhp2cne_1BU
