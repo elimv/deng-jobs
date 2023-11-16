@@ -301,7 +301,7 @@ def _get_s3_client():
 
 
 def _send_datadog_metrics(time_to_load: int, number_of_files_loaded: int) -> None:
-    if os.getenv("ALLY_ENVIRONMENT", "local") == "local":
+    if not os.getenv("ALLY__TASK_IDENTIFIER"):
         return
     task_identifier = json.loads(os.getenv("ALLY__TASK_IDENTIFIER"))
     job = task_identifier["dag"]
