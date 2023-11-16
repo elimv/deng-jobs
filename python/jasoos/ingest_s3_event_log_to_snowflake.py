@@ -316,13 +316,13 @@ def _send_datadog_metrics(time_to_load: int, number_of_files_loaded: int) -> Non
             metric_name=f"airflow.jobs.{job}.{task}.seconds_to_load_to_snowflake",
             datapoint=time_to_load,
             tags=[f"environment:{environment}"],
-            type="count",
+            type_="count",
         )
         datadog_hook.send_metric(
             metric_name=f"airflow.jobs.{job}.{task}.files_loaded",
             datapoint=number_of_files_loaded,
             tags=[f"environment:{environment}"],
-            type="count",
+            type_="count",
         )
     except Exception as e:
         logger.error(f"Failed to send metrics to Datadog: {e}")
