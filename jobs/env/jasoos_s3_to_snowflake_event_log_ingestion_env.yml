@@ -1,0 +1,15 @@
+---
+development:
+    priority_level: no_alerts
+    target_db_name: prod_repl_dev
+    ignore_data_before_date: 2023-10-14
+
+staging:
+    priority_level: no_alerts
+    target_db_name: prod_repl_stage
+    ignore_data_before_date: 2023-11-17
+
+production:
+    priority_level: work_hours
+    target_db_name: prod_repl
+    ignore_data_before_date: 2023-11-17
