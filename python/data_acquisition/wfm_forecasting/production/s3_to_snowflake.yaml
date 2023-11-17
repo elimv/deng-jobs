@@ -21,3 +21,19 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER : 1
+  wfm_volume_forecast_outputs:
+    source:
+      bucket: sonder-datalake-production
+      prefix: gsheet/working/wfm_volume_forecast_outputs
+      archive: gsheet/archive/wfm_volume_forecast_outputs
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      format: csv
+      is_truncate_required: TRUE
+      schema_file: schema/wfm_volume_forecast_outputs_columns.json
+      table_name: wfm_volume_forecast_outputs
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
