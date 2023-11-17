@@ -30,9 +30,15 @@ class JasoosS3Filter:
 
     def _infer_reporter_topic_latest_date_prefix(self, reporter_topic: str) -> date:
         latest_previously_processed_datetime = self.snowflake_latest_datetimes.get(reporter_topic)
-        if not latest_previously_processed_datetime:
+        if latest_previously_processed_datetime is None:
             latest_previously_processed_datetime = self.ignore_data_before_date
         else:
+            # We dial back the latest previously processed datetime by 1 hour out of caution to
+            # account for a potential micro time gap between the process that generates the S3
+            # prefix and the actual placement of the S3 object into the bucket which could cause the
+            # date of the prefix to be 1 day behind the the date of the S3 object if this happens
+            # right around midnight UTC. This causes some excess re-scanning of date prefixes, but
+            # it is not significant.
             latest_previously_processed_datetime = latest_previously_processed_datetime - timedelta(
                 hours=1
             )

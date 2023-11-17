@@ -14,7 +14,7 @@ async def async_load_to_snowflake_from_queue(
 ) -> int:
     batch = []
     num_of_files = 0
-    while item := await snowflake_queue.get():
+    while (item := await snowflake_queue.get()) is not None:
         if snowflake_queue.qsize() >= snowflake_queue.maxsize - 1:
             batch += _drain_queue(snowflake_queue)
             continue
@@ -39,7 +39,7 @@ def _drain_queue(queue: asyncio.Queue) -> list:
     batch = []
     while not queue.empty():
         item = queue.get_nowait()
-        if not item:
+        if item is None:
             queue.put_nowait(None)
             break
         batch.append(item)

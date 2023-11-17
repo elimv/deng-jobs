@@ -302,6 +302,10 @@ def _get_s3_client():
 
 def _send_datadog_metrics(time_to_load: int, number_of_files_loaded: int) -> None:
     if not os.getenv("ALLY__TASK_IDENTIFIER"):
+        logger.warning(
+            "The absence of the environment variable 'ALLY__TASK_IDENTIFIER' implies that this "
+            "process is not running in Airflow. Skipping sending metrics to Datadog."
+        )
         return
     task_identifier = json.loads(os.getenv("ALLY__TASK_IDENTIFIER"))
     job = task_identifier["dag"]
