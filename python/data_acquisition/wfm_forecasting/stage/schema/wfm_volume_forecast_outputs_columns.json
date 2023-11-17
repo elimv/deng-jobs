@@ -1,0 +1,29 @@
+{
+  "mapping": {
+    "Month Forecast Created": {
+      "column_name": "month_forecast_created",
+      "type": "string",
+      "index" : 1
+    },
+    "Contact Date": {
+      "column_name": "contact_datae",
+      "type": "date",
+      "index": 2
+    },
+    "Forecasted Contacts per Occupied Night": {
+      "column_name": "forecasted_contacts_per_occupied_night",
+      "type": "float",
+      "index": 3
+    },
+    "Lower Interval Contacts per Occupied Night": {
+      "column_name": "lower_interval_contacts_per_occupied_night",
+      "type": "float",
+      "index": 4
+    },
+    "Upper Interval Contacts per Occupied Night": {
+      "column_name": "upper_interval_contacts_per_occupied_night",
+      "type": "float",
+      "index": 5
+    }
+  }
+}
