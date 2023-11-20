@@ -32,6 +32,8 @@ SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
 deng-base = "^0.7.0"
+aiobotocore = "^2.7.0"
+snowflake-connector-python = {extras = ["pandas"], version = "^3.3.1"}
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^6.2.2"

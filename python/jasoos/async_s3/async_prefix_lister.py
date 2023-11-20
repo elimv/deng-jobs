@@ -1,0 +1,67 @@
+import asyncio
+from aiobotocore.config import AioConfig
+from aiobotocore.session import ClientCreatorContext, get_session
+from asyncio import BoundedSemaphore
+from dengbase.logger import logger
+from typing import Dict, List
+
+MAX_POOL_CONNECTIONS = 100
+
+
+async def async_list_prefixes_in_prefixes(
+    s3_bucket: str, s3_key_prefixes: List[str]
+) -> Dict[str, List]:
+    s3_keys = await _async_prefixes_in_prefixes_lister(
+        s3_key_prefixes=s3_key_prefixes, s3_bucket=s3_bucket
+    )
+    logger.info(
+        f"{len([value for values in s3_keys.values() for value in values])} S3 objects found"
+    )
+    return s3_keys
+
+
+async def _async_prefixes_in_prefixes_lister(
+    s3_bucket: str, s3_key_prefixes: List[str]
+) -> Dict[str, List]:
+    config = AioConfig(max_pool_connections=MAX_POOL_CONNECTIONS)
+    session = get_session()
+    semaphore = BoundedSemaphore(MAX_POOL_CONNECTIONS)
+    async with session.create_client("s3", config=config) as s3_client:
+        tasks = [
+            _async_prefixes_in_prefix_lister(
+                s3_client=s3_client,
+                s3_bucket=s3_bucket,
+                s3_key_prefix=s3_key_prefix,
+                semaphore=semaphore,
+            )
+            for s3_key_prefix in s3_key_prefixes
+        ]
+        s3_keys_dict = {
+            prefix: children
+            for prefixes in await asyncio.gather(*tasks)
+            for prefix, children in prefixes.items()
+        }
+    return s3_keys_dict
+
+
+async def _async_prefixes_in_prefix_lister(
+    s3_client: ClientCreatorContext,
+    s3_bucket: str,
+    s3_key_prefix: str,
+    semaphore: BoundedSemaphore,
+) -> Dict[str, list]:
+    async with semaphore:
+        paginator = s3_client.get_paginator("list_objects_v2")
+        s3_keys = {s3_key_prefix: []}
+        async for page in paginator.paginate(
+            Bucket=s3_bucket, Prefix=s3_key_prefix.rstrip("/") + "/", Delimiter="/"
+        ):
+            if "CommonPrefixes" in page:
+                s3_keys[s3_key_prefix].extend(
+                    [
+                        item["Prefix"].split(f"{s3_key_prefix}/")[1].rstrip("/")
+                        for item in page["CommonPrefixes"]
+                    ]
+                )
+
+    return s3_keys
