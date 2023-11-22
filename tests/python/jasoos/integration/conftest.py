@@ -27,7 +27,7 @@ def clear_loggers():
 def prepare_environment(monkeypatch):
     monkeypatch.setenv("SNOWFLAKE_SCHEMA", "JASOOS")
     monkeypatch.setenv("SNOWFLAKE_ROLE", CREATOR_ROLE)
-    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_XS")
+    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "JASOOS_EVENT_LOG_INGESTION")
     monkeypatch.setenv("SNOWFLAKE_TABLE", "TXN_EVENTS")
     database_name = (
         f"{datetime.now().strftime('%Y%b%dT%Hh%Mm%Ss')}_{str(uuid.uuid4()).split('-')[-1]}"
