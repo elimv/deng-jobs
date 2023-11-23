@@ -14,14 +14,14 @@ The following jobs have been confirmed by the data eng team that these are no lo
 | sync_summa_events_to_s3_datalake     | March 16th 2023 | 3fa5f07e3b399ad187c2bc0d43b644b428af57f4 |
 | smith_travel_research_census_data_loader | March 16th 2023 | 3fa5f07e3b399ad187c2bc0d43b644b428af57f4 |
 | onboard-data-ingestion     | March 16th 2023 | 3fa5f07e3b399ad187c2bc0d43b644b428af57f4 |
+| revenue_dashboards     | Nov 22nd 2023 | 1447dea29c0e95afa7b2a4d17054009f98a710bf |
 
 
 ### Note:
 The following jobs have been turned off in production for more than 3+ months (as of March 16, 2023):
 1. daily_files_s3_monitoring
 2. ota_reviews
-3. revenue_dashboards
-4. sync_kupon_events_to_s3_datalake
-5. trustyou_reviews
-6. listing_uptime_sf
-7. import_check
+3. sync_kupon_events_to_s3_datalake
+4. trustyou_reviews
+5. listing_uptime_sf
+6. import_check
