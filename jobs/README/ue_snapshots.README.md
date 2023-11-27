@@ -3,6 +3,16 @@
 ## Description
 This is to load the snapshot tables related to Unit Economics Dashboards owned by FP&A
 
+Note:
+The following models have been removed from the job as they are no longer used or have any downstream dependency
+Date of deleteion: 27th November 2023
+Last commit hash: 
+
+1. ue_model_hybrid_snapshots
+2. unit_calendars_snapshots
+3. unit_economic_transactions_snapshots
+4. unit_economics_model_snapshots
+
 
 ## Source
 1. Snowflake: Flatbook tables `PROD_REPL.FLATBOOK.<tables>`
@@ -23,10 +33,6 @@ This is to load the snapshot tables related to Unit Economics Dashboards owned b
 ## Target
 UE Snapshot Tables 
     * `PROD_REPL.DASHBOARDS.DAILY_UNIT_ECONOMICS_SNAPSHOTS` 
-    * `PROD_REPL.DASHBOARDS.UE_MODEL_HYBRID_SNAPSHOTS` 
-    * `PROD_REPL.DASHBOARDS.UNIT_CALENDARS_SNAPSHOTS`
-    * `PROD_REPL.DASHBOARDS.UNIT_ECONOMIC_TRANSACTIONS_SNAPSHOTS`
-    * `PROD_REPL.DASHBOARDS.UNIT_ECONOMICS_MODEL_SNAPSHOTS`
 
 
 ## Artifacts
