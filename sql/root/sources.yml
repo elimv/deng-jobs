@@ -67,6 +67,8 @@ sources:
       - name: rent_schedule_monthly
       - name: city_regions
       - name: gcm_ramp_uw_data
+      - name: unit_economic_transactions
+      - name: unit_calendars
 
 
   - name: DWH_DEV

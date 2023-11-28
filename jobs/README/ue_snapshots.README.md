@@ -1,12 +1,16 @@
 # ue_snapshots
 
 ## Description
-This is to load the snapshot tables related to Unit Economics Dashboards owned by FP&A
+This is to load the snapshot tables related to Unit Economics Dashboards owned by FP&A.
+Dwonstream tableau reports that use the table `PROD_REPL.DASHBOARDS.DAILY_UNIT_ECONOMICS_SNAPSHOTS` are:
+Override Rate Categories
+Distribution Dashboard
+Internal Revenue Dashboards
 
 Note:
 The following models have been removed from the job as they are no longer used or have any downstream dependency
 Date of deleteion: 27th November 2023
-Last commit hash: 
+Last commit hash: 1108418160dbcef777b9989e0583786606bcf71e
 
 1. ue_model_hybrid_snapshots
 2. unit_calendars_snapshots
@@ -16,19 +20,8 @@ Last commit hash:
 
 ## Source
 1. Snowflake: Flatbook tables `PROD_REPL.FLATBOOK.<tables>`
-2. Snowflake: Tables from DASHBOARD schema `raw_derived_me`,`ue_model_netsuite_inputs_ltr`,`ue_model_netsuite_inputs_partnership`
-   * `dashboards.monthly_unit_economics_old` : monthly revenues in USD from the LET
-   * `dashboards.rent_schedule_monthly`: monthly rent payment schedule in local currency from the PAM
-   * `dashboards.currency_exchange_monthly` : daily currency exchange rates
-   * `dashboards.units_derived` : unit information (building, city, live date, dead date etc.) from the CUF
+2. Snowflake: Tables from DASHBOARD schema `unit_calendars`
    * `dashboards.unit_economic_transactions` : this is the consolidated output for unit economics transactions
-
-3. Snowflake: UTILS tables
-   
-   * `utils.temp_ramp_data` : ramp index for months 1-12
-   * `utils.temp_seasonality_index` : seasonality index by city and bedroom count
-   * `utils.temp_montreal_adj_rent`: hardcoded Montreal units that have discounted rent
-   * `utils.temp_seasonality_index_test` : seasonality index by city and bedroom count
 
 ## Target
 UE Snapshot Tables 
