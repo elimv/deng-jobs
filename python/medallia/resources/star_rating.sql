@@ -99,7 +99,7 @@ LEFT JOIN listing_ad_name ON listing_ad_name.building_id =  unit.building_id
 LEFT JOIN flatbook_ad_name ON flatbook_ad_name.building_id =  unit.building_id
 LEFT JOIN countries ON countries.account_id = accounts.id
 LEFT JOIN building_display_name on building_display_name.building_id = unit.building_id 
-WHERE reviews.is_csat_survey
+WHERE (reviews.is_csat_survey OR reviews.is_airbnb_as_csat)
   AND inquiry.check_out_dt > '6/30/2021'
   AND reviews.feedback_date = dateadd('day', -1, current_date)
   AND inquiry.table_source IN ('inquiries')
