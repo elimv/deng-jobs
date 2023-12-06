@@ -84,7 +84,10 @@ SELECT
   , reviews.feedback_date
   , reviews.survey_method
   , reviews.review_channel
-  , reviews.overall_score::int as overall_score
+  , CASE WHEN reviews.source = 'airbnb'
+    THEN reviews.overall_score/2 
+    ELSE reviews.overall_score
+    END AS overall_score
   , reviews.source
   , reviews.trust_and_safety_state
   , ts_check.ts_check_result
@@ -99,7 +102,7 @@ LEFT JOIN listing_ad_name ON listing_ad_name.building_id =  unit.building_id
 LEFT JOIN flatbook_ad_name ON flatbook_ad_name.building_id =  unit.building_id
 LEFT JOIN countries ON countries.account_id = accounts.id
 LEFT JOIN building_display_name on building_display_name.building_id = unit.building_id 
-WHERE reviews.is_csat_survey
+WHERE (reviews.is_csat_survey OR reviews.is_airbnb_as_csat)
   AND inquiry.check_out_dt > '6/30/2021'
   AND reviews.feedback_date = dateadd('day', -1, current_date)
   AND inquiry.table_source IN ('inquiries')

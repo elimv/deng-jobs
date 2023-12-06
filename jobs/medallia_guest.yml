@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: medallia_sftp_sync_guest
-    scheduler_interval: '0 12 * * *'
+    scheduler_interval: {{ env.schedule }}
     description: "Syncs Sonder with Medallia -- Guest File and Star Rating file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
