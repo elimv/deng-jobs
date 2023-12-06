@@ -2,6 +2,7 @@
 development:
     priority_level: no_alerts
     config_env: dev
+    schedule: 'null'
     snowflake_secret_name: staging/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-staging
     sftp_guest_secret_name: staging/sftp/sonder_deng_user
@@ -15,6 +16,7 @@ development:
 
 staging:
     priority_level: no_alerts
+    schedule: 'null'
     config_env: dev
     snowflake_secret_name: staging/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-staging
@@ -29,6 +31,7 @@ staging:
 
 production:
     priority_level: work_hours
+    schedule: '0 12 * * *'
     config_env: prod
     snowflake_secret_name: prod/snowflake/medallia
     s3_backup_bucket_name: sonder-datalake-production
