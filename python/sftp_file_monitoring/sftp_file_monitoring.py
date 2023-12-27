@@ -1,8 +1,14 @@
 import boto3
+import click
+import os
 from datetime import datetime, timedelta
+from dengbase.datadog_hook import DatadogHook
+
+DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
+DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
 
 
-def get_last_updated_datetime(bucket_name, folder_name, max_days):
+def get_last_updated_date(bucket_name, folder_name):
     # Create a Boto3 S3 client
     s3_client = boto3.client("s3")
 
@@ -15,32 +21,48 @@ def get_last_updated_datetime(bucket_name, folder_name, max_days):
         objects = sorted(response["Contents"], key=lambda obj: obj["LastModified"], reverse=True)
 
         # Get the last modified date of the first object (most recently modified)
-        last_updated_datetime = objects[0]["LastModified"]
+        last_updated_date = objects[0]["LastModified"].date()
 
-        # Calculate the maximum allowed date
-        max_allowed_datetime = datetime.now() - timedelta(days=max_days)
+        print(f"The last updated date is: {last_updated_date}")
 
-        # Check if the last updated date is older than the maximum allowed date
-        if last_updated_datetime < max_allowed_datetime:
-            raise ValueError(f"The last updated date and time is older than {max_days} days")
-
-        return last_updated_datetime
+        return last_updated_date
 
     else:
+        print("No objects found in the specified bucket and folder")
         return None
 
 
-# Specify the S3 bucket name, folder name, and maximum number of days
-bucket_name = "sonder-saddlecreek-sftp-production"
-folder_name = "archive/saddlecreek_outbound_shipment_report"
-max_days = 1
-
-try:
-    # Get the last updated date and time
-    last_updated_datetime = get_last_updated_datetime(bucket_name, folder_name, max_days)
+@click.command()
+@click.option("--bucket_name", required=True, help="The S3 bucket name")
+@click.option("--folder_name", required=True, help="The S3 folder name")
+@click.option(
+    "--max_days", required=True, help="The maximum number of days allowed for missing files"
+)
+def main(bucket_name, folder_name, max_days):
+    # Get the last updated date
+    last_updated_date = get_last_updated_date(bucket_name, folder_name)
 
     # Print the result
-    print(f"The last updated datetime is: {last_updated_datetime}")
+    print(f"The last updated date is: {last_updated_date}")
 
-except ValueError as e:
-    print(str(e))
+    # Calculate the maximum allowed date
+    max_allowed_date = datetime.now().date() - timedelta(days=int(max_days))
+
+    # Print the result
+    print(f"The threshold date is: {max_allowed_date}")
+
+    datadog_hook = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
+
+    # Check if the last updated date is older than the maximum allowed date
+    if last_updated_date < max_allowed_date:
+        # Send a failure event to Datadog
+        title = "SFTP File Monitoring Failure"
+        text = f"The file in {folder_name} was last updated on {last_updated_date}."
+        tags = ["sftp_file_monitoring", f"{folder_name}"]
+        datadog_hook.send_event(title=title, description=text, tags=tags, alert_type="error")
+    else:
+        print(f"The last updated date is: {last_updated_date}")
+
+
+if __name__ == "__main__":
+    main()
