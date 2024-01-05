@@ -13,9 +13,9 @@ dag:
     opsgenie_conn_id: opsgenie-default
   tasks:
     - task_name: outbound_sftp_file_monitoring
-      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name sonder-saddlecreek-sftp-production --folder_name archive_staging/saddlecreek_outbound_shipment_report --max_days 3"'
+      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name {{ env.bucket_name }} --folder_name {{ env.outbound_folder_name }} --max_days {{ env.outbound_max_days }}"'
     - task_name: inventory_sftp_file_monitoring
-      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name sonder-saddlecreek-sftp-production --folder_name archive_staging/saddlecreek_inventory_snapshot --max_days 1"'
+      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name {{ env.bucket_name }} --folder_name {{ env.inventory_folder_name }} --max_days {{ env.inventory_max_days }}"'
   execution_order:
     - outbound_sftp_file_monitoring
     - inventory_sftp_file_monitoring

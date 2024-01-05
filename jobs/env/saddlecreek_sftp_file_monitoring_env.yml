@@ -3,14 +3,29 @@ development:
     config_env: dev
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
+    bucket_name: sonder-saddlecreek-sftp-production
+    outbound_folder_name: archive_staging/saddlecreek_outbound_shipment_report
+    inventory_folder_name: archive_staging/saddlecreek_inventory_snapshot
+    outbound_max_days: 7
+    inventory_max_days: 1
 
 
 staging:
     config_env: stage
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
+    bucket_name: sonder-saddlecreek-sftp-production
+    outbound_folder_name: archive_staging/saddlecreek_outbound_shipment_report
+    inventory_folder_name: archive_staging/saddlecreek_inventory_snapshot
+    outbound_max_days: 7
+    inventory_max_days: 1
 
 production:
     config_env: production
     schedule: '0 14 * * *'  
     priority_level: work_hours
+    bucket_name: sonder-saddlecreek-sftp-production
+    outbound_folder_name: archive/saddlecreek_outbound_shipment_report
+    inventory_folder_name: archive/saddlecreek_inventory_snapshot
+    outbound_max_days: 7
+    inventory_max_days: 1

@@ -23,12 +23,9 @@ def get_last_updated_date(bucket_name, folder_name):
         # Get the last modified date of the first object (most recently modified)
         last_updated_date = objects[0]["LastModified"].date()
 
-        print(f"The last updated date is: {last_updated_date}")
-
         return last_updated_date
 
     else:
-        print("No objects found in the specified bucket and folder")
         return None
 
 
@@ -42,14 +39,8 @@ def main(bucket_name, folder_name, max_days):
     # Get the last updated date
     last_updated_date = get_last_updated_date(bucket_name, folder_name)
 
-    # Print the result
-    print(f"The last updated date is: {last_updated_date}")
-
     # Calculate the maximum allowed date
     max_allowed_date = datetime.now().date() - timedelta(days=int(max_days))
-
-    # Print the result
-    print(f"The threshold date is: {max_allowed_date}")
 
     datadog_hook = DatadogHook(api_key=DATADOG_API_KEY, app_key=DATADOG_APP_KEY)
 
@@ -60,8 +51,9 @@ def main(bucket_name, folder_name, max_days):
         text = f"The file in {folder_name} was last updated on {last_updated_date}."
         tags = ["sftp_file_monitoring", f"{folder_name}"]
         datadog_hook.send_event(title=title, description=text, tags=tags, alert_type="error")
+        print(text)
     else:
-        print(f"The last updated date is: {last_updated_date}")
+        print(f"The file in {folder_name} was last updated on {last_updated_date}.")
 
 
 if __name__ == "__main__":
