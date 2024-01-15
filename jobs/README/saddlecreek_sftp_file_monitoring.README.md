@@ -12,5 +12,5 @@ This job is to monitor the freshness of the file delivered by saddlecreek. Saddl
 A failure event is sent to datadog if the files are not received within the expected threshold. Datadog monitor will sent a notification to Charu and Eric.
 
 ## Contacts
-- Charu Nanda (Data PM)/ Charu.Nanda@SONDER.COM
+- Charu Nanda (Data PM)/ charu.nanda@sonder.com
 

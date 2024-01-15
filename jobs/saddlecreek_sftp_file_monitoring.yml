@@ -13,13 +13,12 @@ dag:
     opsgenie_conn_id: opsgenie-default
   tasks:
     - task_name: outbound_sftp_file_monitoring
-      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name {{ env.bucket_name }} --folder_name {{ env.outbound_folder_name }} --max_days {{ env.outbound_max_days }}"'
+      command: '/bin/bash -c "python -m python.s3_file_monitoring.s3_file_monitoring --bucket {{ env.bucket_name }} --prefix {{ env.outbound_folder_name }} --max_days {{ env.outbound_max_days }}"'
     - task_name: inventory_sftp_file_monitoring
-      command: '/bin/bash -c "python -m python.sftp_file_monitoring.sftp_file_monitoring --bucket_name {{ env.bucket_name }} --folder_name {{ env.inventory_folder_name }} --max_days {{ env.inventory_max_days }}"'
+      command: '/bin/bash -c "python -m python.s3_file_monitoring.s3_file_monitoring --bucket {{ env.bucket_name }} --prefix {{ env.inventory_folder_name }} --max_days {{ env.inventory_max_days }}"'
   execution_order:
     - outbound_sftp_file_monitoring
     - inventory_sftp_file_monitoring
   env:
-    - CONFIG_ENV: {{ env.config_env }}
     - DATA_ENG_DATADOG_API_KEY
     - DATA_ENG_DATADOG_APP_KEY
