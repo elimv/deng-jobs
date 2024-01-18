@@ -60,13 +60,13 @@ def load_data_to_snowflake(metadata):
         data=metadata,
         record_path="downstreamWorkbooks",
         meta=["id", "name", "query"],
-        record_prefix="downstreamWorkbooks_",
+        record_prefix="DOWNSTREAMWORKBOOKS_",
     )
     downstreamDatasources_df = pd.json_normalize(
         data=metadata,
         record_path="downstreamDatasources",
         meta=["id", "name", "query"],
-        record_prefix="downstreamDatasources_",
+        record_prefix="DOWNSTREAMDATASOURCES_",
     )
     merge_df = pd.merge(
         downstreamWorkbook_df, downstreamDatasources_df, how="outer", on=["id", "name", "query"]
