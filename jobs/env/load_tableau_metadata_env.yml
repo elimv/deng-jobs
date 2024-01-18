@@ -17,4 +17,4 @@ production:
     config_env: prod
     prod_repl_db: prod_repl
     tableau_schema_name: tableaudb
-    schedule: '0 13 * * *'
+    schedule: '00 10 * * 1'
