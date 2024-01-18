@@ -1,12 +1,9 @@
-import tableauserverclient as TSC
-import python.tableau_metadata.tableau_login as login
 import os
-from dengbase.sonder_snowflake import SonderSnowflake
-from python.utils.get_file_path import get_relative_file_path
-from dengbase.logger import logger
+import datetime
 import pandas as pd
-from datetime import datetime
-
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
+import python.tableau_metadata.tableau_login as login
 
 sonder_snowflake = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
@@ -34,15 +31,15 @@ def get_customsql_metadata(server, object_type="customSQLTables"):
                 name
                 query
                 downstreamWorkbooks {
-      	            luid
-        	        name
+                    luid
+                  name
                     uri
-      	        }
-      	        downstreamDatasources {
-      	            luid
+                }
+                downstreamDatasources {
+                    luid
                     name
                     uri
-      	        }
+                }
             }
         }
         """
@@ -56,22 +53,29 @@ def get_customsql_metadata(server, object_type="customSQLTables"):
     return result["data"][object_type]
 
 
-
 def load_data_to_snowflake(metadata):
     # split the result into two tables to normalize the data
-    downstreamWorkbook_df = pd.json_normalize(data=metadata, record_path='downstreamWorkbooks',meta=['id','name','query'], record_prefix='downstreamWorkbooks_')
-    downstreamDatasources_df = pd.json_normalize(data=metadata, record_path='downstreamDatasources',meta=['id','name','query'], record_prefix='downstreamDatasources_')
-    merge_df = pd.merge(downstreamWorkbook_df, downstreamDatasources_df, how='outer', on=['id','name','query'])
+    downstreamWorkbook_df = pd.json_normalize(data=metadata, record_path='downstreamWorkbooks'
+                                              , meta=['id', 'name', 'query']
+                                              , record_prefix='downstreamWorkbooks_')
+    downstreamDatasources_df = pd.json_normalize(data=metadata, record_path='downstreamDatasources'
+                                                 , meta=['id', 'name', 'query']
+                                                 , record_prefix='downstreamDatasources_')
+    merge_df = pd.merge(downstreamWorkbook_df, downstreamDatasources_df, how='outer'
+                        , on=['id', 'name', 'query'])
+    merge_df['upload_datetime_utc'] = datetime.now()
     sonder_snowflake.insert_from_df(
             df=merge_df,
             schema=connection_schema,
             if_exists="replace",
             override_database=True,
         )
-    
+
+
 def main():
     server = login.set_up_and_log_in()
     load_data_to_snowflake(get_customsql_metadata(server))
+
 
 if __name__ == "__main__":
     main()
