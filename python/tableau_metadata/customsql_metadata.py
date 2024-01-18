@@ -23,7 +23,7 @@ connection_schema = {
 
 
 def get_customsql_metadata(server, object_type="customSQLTables"):
-    # Execute the query
+    # Graphql query to get the custom sql metadata
     result = server.metadata.query(
         """
         query listCustomSQLTables {
@@ -33,7 +33,7 @@ def get_customsql_metadata(server, object_type="customSQLTables"):
                 query
                 downstreamWorkbooks {
                     luid
-                  name
+                    name
                     uri
                 }
                 downstreamDatasources {
@@ -55,13 +55,20 @@ def get_customsql_metadata(server, object_type="customSQLTables"):
 
 
 def load_data_to_snowflake(metadata):
-    # split the result into two tables to normalize the data
+    # split the result into two dataframes to flatten the nested object
+    # downstreamWorkbooks contains the list of tableau workbooks that
+    # has the custom sql query embedded in it
     downstreamWorkbook_df = pd.json_normalize(
         data=metadata,
         record_path="downstreamWorkbooks",
         meta=["id", "name", "query"],
         record_prefix="DOWNSTREAMWORKBOOKS_",
     )
+    # downstreamDatasources contains the list of tableau workbooks that
+    # has the custom sql query embedded in it
+    # if the custom sql query has details in both downstream datasource and workbook fields,
+    # it means that the workbook is embedded in the datasource
+    # and the datasource is referenced in the workbook
     downstreamDatasources_df = pd.json_normalize(
         data=metadata,
         record_path="downstreamDatasources",
