@@ -16,10 +16,10 @@ sonder_snowflake = SonderSnowflake(
     schema=os.environ["SNOWFLAKE_SCHEMA"],
 )
 connection_schema = {
-        "database": os.environ["SNOWFLAKE_DATABASE"],
-        "schema": os.environ["SNOWFLAKE_SCHEMA"],
-        "tablename": "customsql_metadata",
-    }
+    "database": os.environ["SNOWFLAKE_DATABASE"],
+    "schema": os.environ["SNOWFLAKE_SCHEMA"],
+    "tablename": "customsql_metadata",
+}
 
 
 def get_customsql_metadata(server, object_type="customSQLTables"):
@@ -56,21 +56,28 @@ def get_customsql_metadata(server, object_type="customSQLTables"):
 
 def load_data_to_snowflake(metadata):
     # split the result into two tables to normalize the data
-    downstreamWorkbook_df = pd.json_normalize(data=metadata, record_path='downstreamWorkbooks'
-                                              , meta=['id', 'name', 'query']
-                                              , record_prefix='downstreamWorkbooks_')
-    downstreamDatasources_df = pd.json_normalize(data=metadata, record_path='downstreamDatasources'
-                                                 , meta=['id', 'name', 'query']
-                                                 , record_prefix='downstreamDatasources_')
-    merge_df = pd.merge(downstreamWorkbook_df, downstreamDatasources_df, how='outer'
-                        , on=['id', 'name', 'query'])
-    merge_df['upload_datetime_utc'] = datetime.now()
+    downstreamWorkbook_df = pd.json_normalize(
+        data=metadata,
+        record_path="downstreamWorkbooks",
+        meta=["id", "name", "query"],
+        record_prefix="downstreamWorkbooks_",
+    )
+    downstreamDatasources_df = pd.json_normalize(
+        data=metadata,
+        record_path="downstreamDatasources",
+        meta=["id", "name", "query"],
+        record_prefix="downstreamDatasources_",
+    )
+    merge_df = pd.merge(
+        downstreamWorkbook_df, downstreamDatasources_df, how="outer", on=["id", "name", "query"]
+    )
+    merge_df["upload_datetime_utc"] = datetime.now()
     sonder_snowflake.insert_from_df(
-            df=merge_df,
-            schema=connection_schema,
-            if_exists="replace",
-            override_database=True,
-        )
+        df=merge_df,
+        schema=connection_schema,
+        if_exists="replace",
+        override_database=True,
+    )
 
 
 def main():

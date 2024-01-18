@@ -31,15 +31,19 @@ def _connect_to_server(conn):
     tableau_auth = TSC.PersonalAccessTokenAuth(
         token_name=conn.token_name, personal_access_token=token, site_id=conn.site
     )
-    logger.info("\nSigning in...\nServer: {}\nSite: {}\nToken name: {}"
-                .format(conn.server, conn.site, conn.token_name))
+    logger.info(
+        "\nSigning in...\nServer: {}\nSite: {}\nToken name: {}".format(
+            conn.server, conn.site, conn.token_name
+        )
+    )
 
     if not tableau_auth:
         raise TabError("Did not create authentication object. Check arguments.")
 
     check_ssl_certificate = True
-    server = TSC.Server(conn.server, use_server_version=True
-                        , http_options={"verify": check_ssl_certificate})
+    server = TSC.Server(
+        conn.server, use_server_version=True, http_options={"verify": check_ssl_certificate}
+    )
     server.auth.sign_in(tableau_auth)
     logger.info("Logged in successfully")
     return server
