@@ -110,5 +110,5 @@ WHERE (reviews.is_csat_survey OR reviews.is_airbnb_as_csat)
   AND (accounts.trust_and_safety_state IN ('trusted', 'approved')
     OR accounts.trust_and_safety_state IS NULL)
   AND inquiry.guest_account_id IS NOT NULL
-  AND accounts.email NOT LIKE '%sonder.com%'
+  AND (accounts.email NOT LIKE '%sonder.com%' OR accounts.email LIKE '%airbnb%')
   AND inquiry.state_derived = 'booked'
