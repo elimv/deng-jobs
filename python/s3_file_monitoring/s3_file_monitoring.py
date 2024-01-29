@@ -3,12 +3,15 @@ import click
 import os
 from datetime import datetime, timedelta
 from dengbase.datadog_hook import DatadogHook
+from typing import Optional
 
 DATADOG_API_KEY = os.environ.get("DATA_ENG_DATADOG_API_KEY")
 DATADOG_APP_KEY = os.environ.get("DATA_ENG_DATADOG_APP_KEY")
 
 
-def get_last_updated_date(bucket, prefix, max_allowed_date):
+def get_last_updated_date(
+    bucket: str, prefix: str, max_allowed_date: datetime
+) -> Optional[datetime]:
 
     # Create a Boto3 S3 client
     s3_client = boto3.client("s3")
