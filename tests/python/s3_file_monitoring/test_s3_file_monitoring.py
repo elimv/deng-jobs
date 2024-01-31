@@ -3,7 +3,6 @@ import moto
 import pytest
 from datetime import datetime, timezone
 from moto import mock_s3
-from typing import Any
 
 from python.s3_file_monitoring.s3_file_monitoring import get_last_updated_date
 
@@ -18,7 +17,7 @@ def s3_client():
         yield s3
 
 
-def test_get_last_updated_date(s3_client: Any):
+def test_get_last_updated_date(s3_client):
 
     # Create a test file
     file_content = "test content"
@@ -41,7 +40,7 @@ def test_get_last_updated_date(s3_client: Any):
     assert result == datetime(2024, 1, 20, tzinfo=timezone.utc)
 
 
-def test_get_last_updated_date_before_max_allowed_date(s3_client: Any):
+def test_get_last_updated_date_before_max_allowed_date(s3_client):
 
     # Create a test file
     file_content = "test content"
@@ -64,7 +63,7 @@ def test_get_last_updated_date_before_max_allowed_date(s3_client: Any):
     assert result is None
 
 
-def test_get_last_updated_date_no_objects(s3_client: Any):
+def test_get_last_updated_date_no_objects(s3_client):
 
     max_allowed_date = datetime(2024, 1, 15)
     # Call the function with the mocked S3 environment
