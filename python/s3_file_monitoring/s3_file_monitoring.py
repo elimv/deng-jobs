@@ -10,12 +10,15 @@ from typing import Optional
 @click.option("--bucket", required=True, help="The S3 bucket name")
 @click.option("--prefix", required=True, help="The S3 prefix")
 @click.option(
-    "--max_days", required=True, help="The maximum number of days allowed for missing files"
+    "--max_days",
+    required=True,
+    type=int,
+    help="The maximum number of days allowed for missing files",
 )
 def main(bucket: str, prefix: str, max_days: int):
 
     # Calculate the maximum allowed date
-    max_allowed_date = datetime.now() - timedelta(days=int(max_days))
+    max_allowed_date = datetime.now() - timedelta(days=max_days)
 
     # Get the last updated date
     last_updated_date = get_last_updated_date(bucket, prefix, max_allowed_date)
