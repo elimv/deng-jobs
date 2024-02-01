@@ -1,0 +1,24 @@
+dag:
+  dag_args:
+    dag_name: saddlecreek_sftp_file_monitoring
+    scheduler_interval: {{ env.schedule }}
+    description: "Job to check the latest file in S3"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+    catchup: false
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie-default
+  tasks:
+    - task_name: outbound_sftp_file_monitoring
+      command: '/bin/bash -c "python -m python.s3_file_monitoring.s3_file_monitoring --bucket {{ env.bucket_name }} --prefix {{ env.outbound_folder_name }} --max_days {{ env.outbound_max_days }}"'
+    - task_name: inventory_sftp_file_monitoring
+      command: '/bin/bash -c "python -m python.s3_file_monitoring.s3_file_monitoring --bucket {{ env.bucket_name }} --prefix {{ env.inventory_folder_name }} --max_days {{ env.inventory_max_days }}"'
+  execution_order:
+    - outbound_sftp_file_monitoring
+    - inventory_sftp_file_monitoring
+  env:
+    - DATA_ENG_DATADOG_API_KEY
+    - DATA_ENG_DATADOG_APP_KEY
