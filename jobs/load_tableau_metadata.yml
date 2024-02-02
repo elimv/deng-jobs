@@ -20,7 +20,7 @@ dag:
     - SNOWFLAKE_PASSWORD
     - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
     - SNOWFLAKE_DATABASE: {{ env.prod_repl_db }}
-    - SNOWFLAKE_SCHEMA: {{ env.tableau_schema_name }}
-    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_SCHEMA: TABLEAUDB
+    - SNOWFLAKE_WAREHOUSE: TABLEAU_WH
     - SNOWFLAKE_ROLE: DATA
     - CONFIG_ENV: {{ env.config_env }}

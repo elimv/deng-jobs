@@ -19,7 +19,11 @@ def set_up_and_log_in():
 
 def _get_tableau_auth_secret():
     secrets_manager = SecretsManager()
-    secret = json.loads(secrets_manager.get_secret("prod/tableau/pratiksha_pat"))
+    # Todo: Find alternative to using personal access token
+    # The personal access token expires after 15 days if not used consecutively
+    # else it will expire after a year i.e 1st Feb 2025
+    # Anyone with site admin privelleges can create a new token and update the secret
+    secret = json.loads(secrets_manager.get_secret("prod/tableau/tableau_access_token"))
     token_name = secret.get("personalAccessTokenName")
     token_value = secret.get("personalAccessTokenSecret")
     return token_name, token_value

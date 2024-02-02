@@ -9,10 +9,10 @@ import python.tableau_metadata.tableau_login as login
 sonder_snowflake = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
     password=os.environ["SNOWFLAKE_PASSWORD"],
-    warehouse="TABLEAU_WH",
-    account="yq44389.us-east-1",
-    role="DATA",
-    database=os.environ["SNOWFLAKE_DATABASE"],
+    warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+    account=os.environ["SNOWFLAKE_ACCOUNT"],
+    role=os.environ["SNOWFLAKE_ACCOUNT"],
+    database=os.environ["SNOWFLAKE_ROLE"],
     schema=os.environ["SNOWFLAKE_SCHEMA"],
 )
 connection_schema = {
