@@ -1,0 +1,57 @@
+source:
+  name: s3
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  abc:
+    source:
+      bucket: sonder-tmc-details
+      prefix: ABC Global Services IATA List.xlsx
+      archive: archive/{{date.date}}/ABC Global Services IATA List.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/abc
+      suffix: xlsx
+  bcd:
+    source:
+      bucket: sonder-tmc-details
+      prefix: BCDGlobalIATAListforSonder.xlsx
+      archive: archive/{{date.date}}/BCDGlobalIATAListforSonder.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/bcd
+      suffix: xlsx
+  internova:
+    source:
+      bucket: sonder-tmc-details
+      prefix: Agency List for Providers.xlsx
+      archive: archive/{{date.date}}/Agency List for Providers.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/internova
+      suffix: xlsx
+  hickory:
+    source:
+      bucket: sonder-tmc-details
+      prefix: HICKORY HOTEL IATA FILE.xlsx
+      archive: archive/{{date.date}}/HICKORY HOTEL IATA FILE.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/hickory
+      suffix: xlsx
+  flight_centre:
+    source:
+      bucket: sonder-tmc-details
+      prefix: IATA Masterlist Flight centre.xlsx
+      archive: archive/{{date.date}}/IATA Masterlist Flight centre.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/flight_centre
+      suffix: xlsx

@@ -1,0 +1,112 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  abc:
+    source:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/abc/
+      archive: tmc/archive/abc/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: TAIDS
+      table_name: abc
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  bcd:
+    source:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/bcd/
+      archive: tmc/archive/bcd/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: BCD
+      table_name: bcd
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  internova:
+    source:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/internova/
+      archive: tmc/archive/internova/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: Sheet1
+      table_name: internova
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  hickory:
+    source:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/hickory/
+      archive: tmc/archive/hickory/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: HICKORY
+      table_name: hickory
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  flight_centre:
+    source:
+      bucket: sonder-datalake-production
+      prefix: tmc/working/flight_centre/
+      archive: tmc/archive/flight_centre/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 5
+      ending_column: 6
+      starting_row: 1
+      sheet_name: MASTER IATA-FULL LIST-ACTIVE
+      table_name: flight_centre
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
