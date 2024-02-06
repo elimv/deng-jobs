@@ -19,7 +19,7 @@ from {{ source('tmc_details', 'bcd') }}
 UNION ALL
 
 select IATACODE as IATA
-, 'interova' as TMC
+, 'internova' as TMC
 , INGEST_DATE as upload_date
 from {{ source('tmc_details', 'internova') }}
 
