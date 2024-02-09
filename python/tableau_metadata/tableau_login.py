@@ -8,7 +8,7 @@ sonder_server = "https://10az.online.tableau.com"
 site = "sonder"
 
 
-def set_up_and_log_in():
+def set_up_and_log_in() -> tsc.Server:
     conn = tsc.ConnectionItem()
     conn.token_name, conn.token_value = _get_tableau_auth_secret()
     conn.server = os.environ["TABLEAU_SONDER_SERVER"]
@@ -17,7 +17,7 @@ def set_up_and_log_in():
     return server
 
 
-def _get_tableau_auth_secret():
+def _get_tableau_auth_secret() -> tuple[str, str]:
     secrets_manager = SecretsManager()
     # Todo: Find alternative to using personal access token
     # The personal access token expires after 15 days if not used consecutively
@@ -29,7 +29,7 @@ def _get_tableau_auth_secret():
     return token_name, token_value
 
 
-def _connect_to_server(conn):
+def _connect_to_server(conn: tsc.ConnectionItem) -> tsc.Server:
     tableau_auth = tsc.PersonalAccessTokenAuth(
         token_name=conn.token_name, personal_access_token=conn.token_value, site_id=conn.site
     )

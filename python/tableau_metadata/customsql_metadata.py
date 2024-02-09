@@ -2,10 +2,11 @@ import os
 import pandas as pd
 from datetime import datetime
 from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Any, Dict
 
 import python.tableau_metadata.tableau_login as login
 
-sonder_snowflake = SonderSnowflake(
+sonder_snowflake: Any = SonderSnowflake(
     user=os.environ["SNOWFLAKE_USER"],
     password=os.environ["SNOWFLAKE_PASSWORD"],
     warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
@@ -14,19 +15,19 @@ sonder_snowflake = SonderSnowflake(
     database=os.environ["SNOWFLAKE_DATABASE"],
     schema=os.environ["SNOWFLAKE_SCHEMA"],
 )
-connection_schema = {
+connection_schema: dict[str, str] = {
     "database": os.environ["SNOWFLAKE_DATABASE"],
     "schema": os.environ["SNOWFLAKE_SCHEMA"],
     "tablename": "customsql_metadata",
 }
 
-role_privileges = {
+role_privileges: dict[str, list[str]] = {
     "READONLY_GENERAL": ["select"],
     "DATA": ["all privileges"],
 }
 
 
-def _get_customsql_metadata(server):
+def _get_customsql_metadata(server: Any) -> Any:
     # Graphql query to get the custom sql metadata
     result = server.metadata.query(
         """
@@ -49,14 +50,14 @@ def _get_customsql_metadata(server):
         }
         """
     )
-    # Display warnings/errors (if any)
+    # Display warnings/errors
     if result.get("errors"):
         raise Exception(result["errors"])
 
     return result["data"]["customSQLTables"]
 
 
-def _format_graphql_query_reults(metadata):
+def _format_graphql_query_reults(metadata: Any) -> pd.DataFrame:
     # split the result into two dataframes to flatten the nested object
     # downstreamWorkbooks contains the list of tableau workbooks that
     # has the custom sql query embedded in it
@@ -84,7 +85,7 @@ def _format_graphql_query_reults(metadata):
     return merge_df
 
 
-def _load_data_to_snowflake(formated_customsql_result):
+def _load_data_to_snowflake(formated_customsql_result: pd.Dataframe) -> None:
     sonder_snowflake.insert_from_df(
         df=formated_customsql_result,
         schema=connection_schema,
@@ -93,7 +94,9 @@ def _load_data_to_snowflake(formated_customsql_result):
     )
 
 
-def _grant_table_permissions_to_roles(sonder_snowflake, conn, role_privileges):
+def _grant_table_permissions_to_roles(
+    sonder_snowflake: SonderSnowflake, conn: Dict, role_privileges: Dict
+) -> None:
     for role, privileges in role_privileges.items():
         for table_privilege in privileges:
             grant_permission = (
@@ -105,7 +108,7 @@ def _grant_table_permissions_to_roles(sonder_snowflake, conn, role_privileges):
             sonder_snowflake.execute(grant_permission)
 
 
-def main():
+def main() -> None:
     server = login.set_up_and_log_in()
     customsql = _get_customsql_metadata(server)
     # format the result to flatten nested objects
