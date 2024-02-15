@@ -833,3 +833,19 @@ sources:
     tables:
       - name: saddlecreek_inventory_snapshot
       - name: saddlecreek_outbound_shipment_report
+
+  - name: tmc_details
+    database: "{{ env_var('db_name', 'dwh_dev') }}"
+    schema: tmc_details
+    loader: ally-airflow # informational only (free text)
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: abc
+      - name: bcd
+      - name: internova
+      - name: hickory
+      - name: flight_centre
