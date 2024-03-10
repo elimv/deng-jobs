@@ -835,7 +835,7 @@ sources:
       - name: saddlecreek_outbound_shipment_report
 
   - name: tmc_details
-    database: "{{ env_var('db_name', 'dwh_dev') }}"
+    database: "{{ var('db_name', 'dwh_dev') }}"
     schema: tmc_details
     loader: ally-airflow # informational only (free text)
     loaded_at_field: ingestion_timestamp # configure for all sources
