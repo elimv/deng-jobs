@@ -24,7 +24,7 @@ The data is loaded in `PROD_REPL.TABLEAUDB.CUSTOMSQL_METADATA`
 
 ## Idempotency
 In the event of failure, this job can be re-run safely.
-If the failure is due to the personal access token being expired, anyone with site admin privileges can create their personal access token and update the secret in the secrets manager.
+If the failure is due to the personal access token being expired, anyone with Tableau site admin privileges can create a new access token and update the secret in the secrets manager (see the process above).
 
 ## SLA
 None

@@ -15,10 +15,11 @@ dag:
       command: '/bin/bash -c "python -m python.tableau_metadata.customsql_metadata --env={{ env.config_env }}"'
   execution_order:
     - load_custom_sql_metadata
+
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - TABLEAU_ACCESS_TOKEN: prod/tableau/tableau_access_token
+    - TABLEAU_ACCESS_TOKEN_SECRET_NAME: "prod/tableau/tableau_access_token"
     - TABLEAU_TOKEN_NAME: personalAccessTokenName
     - TABLEAU_TOKEN_VALUE: personalAccessTokenValue
     - TABLEAU_SONDER_SERVER: "https://10az.online.tableau.com"

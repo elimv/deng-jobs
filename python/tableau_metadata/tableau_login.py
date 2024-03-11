@@ -4,8 +4,9 @@ import tableauserverclient as tsc
 from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 
-sonder_server = "https://10az.online.tableau.com"
-site = "sonder"
+
+class TableauError(Exception):
+    pass
 
 
 def set_up_and_log_in() -> tsc.Server:
@@ -23,9 +24,9 @@ def _get_tableau_auth_secret() -> tuple[str, str]:
     # The personal access token expires after 15 days if not used consecutively
     # else it will expire after a year i.e 1st Feb 2025
     # Anyone with Tableau site admin privileges can create a new token and update the secret.
-    secret = json.loads(secrets_manager.get_secret(os.environ["TABLEAU_ACCESS_TOKEN"]))
-    token_name = secret.get(os.environ["TABLEAU_TOKEN_NAME"])
-    token_value = secret.get(os.environ["TABLEAU_TOKEN_VALUE"])
+    secret = json.loads(secrets_manager.get_secret(os.environ["TABLEAU_ACCESS_TOKEN_SECRET_NAME"]))
+    token_name = secret[os.environ["TABLEAU_TOKEN_NAME"]]
+    token_value = secret[os.environ["TABLEAU_TOKEN_VALUE"]]
     return token_name, token_value
 
 
@@ -38,9 +39,9 @@ def _connect_to_server(conn: tsc.ConnectionItem) -> tsc.Server:
             conn.server, conn.site, conn.token_name
         )
     )
-
+    logger.info("tableau_auth: {}".format(tableau_auth))
     if not tableau_auth:
-        raise Exception("Did not create authentication object. Check arguments.")
+        raise TableauError("Did not create authentication object. Check arguments.")
 
     check_ssl_certificate = True
     server = tsc.Server(
