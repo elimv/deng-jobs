@@ -1,0 +1,17 @@
+---
+development:
+    priority_level: no_alerts
+    config_env: dev
+    prod_repl_db: prod_repl_dev
+    schedule: 'null'  # only run when manually triggered
+staging:
+    priority_level: no_alerts
+    config_env: stage
+    prod_repl_db: prod_repl_stage
+    schedule: 'null'  # only run when manually triggered
+
+production:
+    priority_level: work_hours
+    config_env: prod
+    prod_repl_db: prod_repl
+    schedule: '00 16 * * 1' # run once a week to keep the personal access token active
