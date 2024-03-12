@@ -6,7 +6,7 @@ from python.onyx.file_meta import FileMeta
 from python.onyx.utils import get_slack_channel_name, get_slack_secret_name
 from python.utils.hook_adapter import get_slack_hook_from_secret
 
-SLACK_BLOCK_CHAR_LIMIT = 3000
+SLACK_BLOCK_CHAR_LIMIT = 2700
 
 
 def alert(file_meta: FileMeta):
@@ -44,12 +44,12 @@ def generate_header_block(batch: Batch) -> Dict:
 
 def generate_record_blocks_from_batch(batch: Batch) -> List[Dict]:
     record_blocks = []
-    block_text = ""
+    block_text = "\n"
     for record in batch.iter_records():
         record_string = record.to_string() + "\n"
         if len(block_text) + len(record_string) > SLACK_BLOCK_CHAR_LIMIT:
             record_blocks.append(generate_text_block(text=block_text))
-            block_text = ""
+            block_text = "\n"
         block_text += record_string
     record_blocks.append(generate_text_block(text=block_text))
     return record_blocks
