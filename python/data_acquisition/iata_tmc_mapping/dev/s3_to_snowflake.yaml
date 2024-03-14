@@ -101,7 +101,7 @@ data_items:
       starting_column: 5
       ending_column: 6
       starting_row: 1
-      sheet_name: MASTER IATA-FULL LIST-ACTIVE
+      sheet_name: MASTER IATA-FULL LIST_ACTIVE
       table_name: flight_centre
       is_truncate_required: TRUE
       format_options:
