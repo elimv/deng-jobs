@@ -204,17 +204,17 @@ reference = "sonder"
 
 [[package]]
 name = "ally-cli"
-version = "0.9.0b1"
+version = "0.9.0"
 description = "Command line interface for interacting with Ally jobs"
 optional = false
 python-versions = ">=3.7,<4.0"
 files = [
-    {file = "ally_cli-0.9.0b1-py3-none-any.whl", hash = "sha256:0300c63fcef777311bd84cf72dfcec9dc95e12fd9ac77aa6cb1cc049236e41bf"},
-    {file = "ally_cli-0.9.0b1.tar.gz", hash = "sha256:204708d965f7c46620ab999dec182acd5242b5f6acb9f432dace49741b65558f"},
+    {file = "ally_cli-0.9.0-py3-none-any.whl", hash = "sha256:7d4cac732a71694f9f686a52bf95117ab6868475512e6083db6ac45488eca201"},
+    {file = "ally_cli-0.9.0.tar.gz", hash = "sha256:69ca49f79fc953da174bf15f735f9ff67bdde7ba0758979cd718ab298b33218e"},
 ]
 
 [package.dependencies]
-ally-core = ">=0.6.4b1,<0.7.0"
+ally-core = ">=0.6.4,<0.7.0"
 click = ">=7.1.2"
 jinja2 = ">=2.11"
 MarkupSafe = ">=0.23,<2.1"
@@ -228,13 +228,13 @@ reference = "sonder"
 
 [[package]]
 name = "ally-core"
-version = "0.6.4b1"
+version = "0.6.4"
 description = "Core libraries for ally that are shared between the deployed airflow application and the ally CLI"
 optional = false
 python-versions = ">=3.7,<4.0"
 files = [
-    {file = "ally_core-0.6.4b1-py3-none-any.whl", hash = "sha256:071edf9a1a67917781d48f814df1aa082bd586ecabb7e094edda7a6cd0cb908f"},
-    {file = "ally_core-0.6.4b1.tar.gz", hash = "sha256:da822ec4ef0ce8107b9a7f764dd2e9e728e9431ed75fde00e2c8169a66219e37"},
+    {file = "ally_core-0.6.4-py3-none-any.whl", hash = "sha256:8c8e82c201483a4f1b935672c692535483ddd8a31ebc64236e2e8246740286d9"},
+    {file = "ally_core-0.6.4.tar.gz", hash = "sha256:fbccabf94ea674209e211ed7f779d35617d96f0723efcaee3efa729bc8fdbd6a"},
 ]
 
 [package.dependencies]
@@ -4736,4 +4736,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11.4"
-content-hash = "3c2bf5371c25671ecebd4008ee0443eddfd80e690980788b6f843f8c301bdea9"
+content-hash = "5bdd7a09d07331bf96ceb9fba63624b10577ce482c897cfd6c9fb6b9302ff252"
