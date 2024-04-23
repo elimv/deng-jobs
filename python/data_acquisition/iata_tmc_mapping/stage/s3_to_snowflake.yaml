@@ -110,3 +110,66 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         FIELD_DELIMITER: ''','''
         SKIP_HEADER: 1
+  ctm:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: tmc/working/ctm/
+      archive: tmc/archive/ctm/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: 2024 CTM IATAs
+      table_name: ctm
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  radius:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: tmc/working/radius/
+      archive: tmc/archive/radius/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: 2024 Radius IATAs
+      table_name: radius
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
+  direct_travel:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: tmc/working/direct_travel/
+      archive: tmc/archive/direct_travel/
+      suffix: xlsx
+    target:
+      schema: dwh.tmc_details
+      format: excel
+      starting_column: 1
+      ending_column: 2
+      starting_row: 1
+      sheet_name: Sheet1
+      table_name: direct_travel
+      is_truncate_required: TRUE
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        FIELD_DELIMITER: ''','''
+        SKIP_HEADER: 1
