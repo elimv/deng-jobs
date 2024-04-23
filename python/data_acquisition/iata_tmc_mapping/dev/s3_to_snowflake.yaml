@@ -164,7 +164,7 @@ data_items:
       starting_column: 1
       ending_column: 2
       starting_row: 1
-      sheet_name: Sheet1
+      sheet_name: Sheet2
       table_name: direct_travel
       is_truncate_required: TRUE
       format_options:
