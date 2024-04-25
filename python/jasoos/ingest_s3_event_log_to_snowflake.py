@@ -53,6 +53,7 @@ QUEUE_SIZE = 3000
     ),
 )
 def main(bucket: str, ignore_data_before_date: date, data_interval_end: datetime) -> None:
+    logger.info(f"Starting S3 event log ingestion to Snowflake...\nlocal variables: {locals()}")
     asyncio.run(async_main(bucket, ignore_data_before_date, data_interval_end))
 
 
