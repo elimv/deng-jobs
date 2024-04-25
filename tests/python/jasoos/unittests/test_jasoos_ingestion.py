@@ -174,7 +174,7 @@ def test_s3_objects_landing_in_bucket_after_job_start_do_not_get_ingested(
     runner = CliRunner()
     result = runner.invoke(
         ingest_s3_event_log_to_snowflake.main,
-        ["--bucket", "jasoos-main-production", "--data-interval-end", "2023-10-20T04:20:00+0000"],
+        ["--bucket", "jasoos-main-production", "--data-interval-end", "2023-10-20 04:20:00+0000"],
     )
     assert result.exit_code == 0
     assert loader_spy.spy_return == len(jasoos_events_before_job_start)
