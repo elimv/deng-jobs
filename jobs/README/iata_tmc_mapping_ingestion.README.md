@@ -8,6 +8,9 @@ This job loads the IATA codes for the following Travel management companies (TMC
 3. Hickory
 4. Internova
 5. Flight Centre
+6. CTM
+7. Radius
+8. Direct travel
 
 
 The IATA TMC mapping data will be used to generate IATA Monthly Reports.
@@ -21,12 +24,16 @@ The excel files need to be loaded to S3 bucket sonder-tmc-details in sonder-data
 3. Hickory (HICKORY HOTEL IATA FILE.xlsx)
 4. Internova (Agency List for Providers.xlsx)
 5. Flight Centre (IATA Masterlist Flight centre.xlsx)
+6. CTM (IATA GENERAL_CTM.xlsx)
+7. Radius (IATA GENERAL_Radius.xlsx)
+8. Direct travel (Direct Travel ARC ATA list.xlsx)
 
 
 Note: Update the column name in Hickory file from
-"PARTNER Agency Name-
+1. "PARTNER Agency Name-
 INTERNAL ONLY DO NOT DISTRIBUTE" to PARTNER Agency Name before loading it in S3.
 
+2. CTM and Radius are same company with different IATA information. Create a copy CTM and radius excel sheet and rename on of the sheet as IATA GENERAL_CTM.xlsx and other one as IATA GENERAL_Radius.xlsx. This is done as we cannot load 2 tabs from the same sheet.
 
 
 

@@ -55,3 +55,33 @@ data_items:
       bucket: sonder-datalake-development
       prefix: tmc/working/flight_centre
       suffix: xlsx
+  ctm:
+    source:
+      bucket: sonder-tmc-details
+      prefix: IATA GENERAL_CTM.xlsx
+      archive: archive/{{date.date}}/IATA GENERAL_CTM.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-development
+      prefix: tmc/working/ctm
+      suffix: xlsx
+  radius:
+    source:
+      bucket: sonder-tmc-details
+      prefix: IATA GENERAL_Radius.xlsx
+      archive: archive/{{date.date}}/IATA GENERAL_Radius.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-development
+      prefix: tmc/working/radius
+      suffix: xlsx
+  direct_travel:
+    source:
+      bucket: sonder-tmc-details
+      prefix: Direct Travel ARC ATA list.xlsx
+      archive: archive/{{date.date}}/Direct Travel ARC ATA list.xlsx
+      suffix: xlsx
+    target:
+      bucket: sonder-datalake-development
+      prefix: tmc/working/direct_travel
+      suffix: xlsx
