@@ -43,16 +43,17 @@ QUEUE_SIZE = 3000
     "--data-interval-end",
     required=False,
     default=datetime.now(timezone.utc),
-    type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]),
+    type=click.DateTime(formats=["%Y-%m-%d %H:%M:%S%z"]),
     help=(
         "Gets passed down as an Airflow variable {{ data_interval_end }}. "
         "Represents the maximum timestamp the data can have "
         "to ensure that we are ignoring data that is arriving while the job is paginating "
         "S3 prefix contents as this causes issues. "
-        "In the format YYYY-MM-DDTHH:MM:SS"
+        "In the format YYYY-MM-DD HH:MM:SSz"
     ),
 )
 def main(bucket: str, ignore_data_before_date: date, data_interval_end: datetime) -> None:
+    logger.info(f"Starting S3 event log ingestion to Snowflake...\nlocal variables: {locals()}")
     asyncio.run(async_main(bucket, ignore_data_before_date, data_interval_end))
 
 
