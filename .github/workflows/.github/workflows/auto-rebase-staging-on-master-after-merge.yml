@@ -1,0 +1,49 @@
+name: Auto Rebase Staging
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+
+jobs:
+  rebase-staging-on-master:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'master' && github.event.pull_request.head.ref == 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          token: ${{ secrets.REPO_ADMIN_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "Sonder GitHub Actions"
+          git config user.email ""
+
+      - name: Rebase staging on master
+        run: |
+          git fetch origin master
+          git rebase origin/master
+          git push origin staging
+
+      - name: Send slack message
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "message": "The ${{ github.repository }} `staging` branch has been rebased onto `master`."
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }} 
+      
+      - name: Notify Slack on Failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "message": "⚠️ Rebase of `staging` onto `master` in ${{ github.repository }} has failed ⚠️ Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }} 
