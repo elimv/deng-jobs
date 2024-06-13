@@ -1,0 +1,67 @@
+import json
+import os
+from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.logger import logger
+from typing import Any
+
+import python.tableau_metadata.tableau_login as login
+
+# Get list of snowflake users that need password rotation
+snowflake_user = os.environ["SNOWFLAKE_USER_FOR_TABLEAU"].split(", ")
+
+
+def _get_tableau_snowflake_credentials(secret_name) -> Any:
+    secret = json.loads(SecretsManager().get_secret(secret_name))
+    tableau_username = secret["username"]
+    tableau_password = secret["password"]
+    return tableau_username, tableau_password
+
+
+def _update_datasource_passwords(server: Any, tableau_username: str, tableau_password) -> None:
+    all_datasources, pagination_item = server.datasources.get()
+    for datasource in all_datasources:
+        server.datasources.populate_connections(datasource)
+        for connection in datasource.connections:
+            if (
+                connection.connection_type == "snowflake"
+                and connection.username == tableau_username
+            ):
+                connection.password = tableau_password
+                server.datasources.update_connection(datasource, connection)
+                logger.info(f"Updated password for published datasource {datasource.name}")
+
+
+def _update_embedded_datasource_passwords(
+    server: Any, tableau_username: str, tableau_password
+) -> None:
+    all_workbooks, pagination_item = server.workbooks.get()
+    for workbook in all_workbooks:
+        server.workbooks.populate_connections(workbook)
+        for connection in workbook.connections:
+            if (
+                connection.connection_type == "snowflake"
+                and connection.username == tableau_username
+            ):
+                connection.password = tableau_password
+                connection.embed_password = True
+                server.workbooks.update_connection(workbook, connection)
+                logger.info(
+                    f"Updated password for embedded datasource {connection.datasource_name}"
+                    f"in workbook {workbook.name}"
+                )
+
+
+def main():
+    server = login.set_up_and_log_in()
+    # Get tableau credentials for different snowflake_users from secrets manager
+    for user in snowflake_user:
+        tableau_username, tableau_password = _get_tableau_snowflake_credentials(
+            os.environ.get(user)
+        )
+        # Loop through all workbooks and data sources to update credntials for tableau_general
+        _update_datasource_passwords(server, tableau_username, tableau_password)
+        _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
+
+
+if __name__ == "__main__":
+    main()
