@@ -4,10 +4,10 @@ from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 from typing import Any
 
-import python.tableau_metadata.tableau_login as login
+import python.tableau.tableau_login as login
 
 # Get list of snowflake users that need password rotation
-snowflake_user = os.environ["SNOWFLAKE_USER_FOR_TABLEAU"].split(", ")
+snowflake_user = os.environ["SNOWFLAKE_USERS_FOR_TABLEAU"].split(", ")
 
 
 def _get_tableau_snowflake_credentials(secret_name) -> Any:

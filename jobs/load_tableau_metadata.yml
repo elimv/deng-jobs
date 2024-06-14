@@ -12,7 +12,7 @@ dag:
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: load_custom_sql_metadata
-      command: '/bin/bash -c "python -m python.tableau_metadata.customsql_metadata --env={{ env.config_env }}"'
+      command: '/bin/bash -c "python -m python.tableau.customsql_metadata --env={{ env.config_env }}"'
   execution_order:
     - load_custom_sql_metadata
 
