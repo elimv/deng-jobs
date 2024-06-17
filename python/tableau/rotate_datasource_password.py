@@ -55,6 +55,7 @@ def main():
     server = login.set_up_and_log_in()
     # Get tableau credentials for different snowflake_users from secrets manager
     for user in snowflake_user:
+        logger.info(f"Rotating credentials for {user}")
         tableau_username, tableau_password = _get_tableau_snowflake_credentials(
             os.environ.get(user)
         )
