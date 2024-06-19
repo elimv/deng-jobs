@@ -4,7 +4,7 @@ from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 from typing import Any
 
-import python.tableau.tableau_login as login
+# import python.tableau.tableau_login as login
 
 
 def _get_tableau_snowflake_users(secret_name) -> Any:
@@ -57,7 +57,7 @@ def _update_embedded_datasource_passwords(
 
 def main():
     print
-    server = login.set_up_and_log_in()
+    # server = login.set_up_and_log_in()
     snowflake_user = _get_tableau_snowflake_users()
     # Get tableau credentials for different snowflake_users from secrets manager
     for user in snowflake_user:
