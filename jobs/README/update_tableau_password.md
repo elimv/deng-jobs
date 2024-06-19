@@ -11,6 +11,8 @@ This will allow us to choose which user we want to update passwords for in table
 Passwords for the users needs to be first updated in snowflake and then in secrets manager.
 This job updates passwords for both embedded datasources and published datasources.
 
+NOTE: Format for storing tableau credentials in secrets manager is as follows-
+prod/tableau/<snowflake_username>
 
 Tableau uses personal access token for authentication.
 

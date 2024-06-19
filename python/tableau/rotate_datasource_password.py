@@ -6,8 +6,12 @@ from typing import Any
 
 import python.tableau.tableau_login as login
 
-# Get list of snowflake users that need password rotation
-snowflake_user = os.environ["SNOWFLAKE_USERS_FOR_TABLEAU"].split(", ")
+
+def _get_tableau_snowflake_users(secret_name) -> Any:
+    # Get list of snowflake users that need password rotation
+    snowflake_user = json.loads(os.environ["SNOWFLAKE_USERS_FOR_TABLEAU"])
+    print(snowflake_user)
+    return json.loads(os.environ["SNOWFLAKE_USERS_FOR_TABLEAU"])
 
 
 def _get_tableau_snowflake_credentials(secret_name) -> Any:
@@ -52,16 +56,18 @@ def _update_embedded_datasource_passwords(
 
 
 def main():
+    print
     server = login.set_up_and_log_in()
+    snowflake_user = _get_tableau_snowflake_users()
     # Get tableau credentials for different snowflake_users from secrets manager
     for user in snowflake_user:
         logger.info(f"Rotating credentials for {user}")
-        tableau_username, tableau_password = _get_tableau_snowflake_credentials(
-            os.environ.get(user)
-        )
+        aws_secret_name = "prod/tableau/" + {user.lower()}
+        tableau_username, tableau_password = _get_tableau_snowflake_credentials(aws_secret_name)
+        logger.info(f"tableau_username {tableau_username}, tableau_password {tableau_password}")
         # Loop through all workbooks and data sources to update credntials for tableau_general
-        _update_datasource_passwords(server, tableau_username, tableau_password)
-        _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
+        # _update_datasource_passwords(server, tableau_username, tableau_password)
+        # _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
 
 
 if __name__ == "__main__":
