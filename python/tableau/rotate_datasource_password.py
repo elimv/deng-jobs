@@ -65,6 +65,8 @@ def main():
             # Loop through all workbooks and data sources to update credntials for tableau_general
             _update_datasource_passwords(server, tableau_username, tableau_password)
             _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
+        else:
+            logger.info(f"Skipping password rotation for {user}")
 
 
 if __name__ == "__main__":

@@ -17,4 +17,4 @@ production:
     config_env: prod
     target_env: prod_repl
     schema_name: google_sheets
-    schedule: 'null'  # only run when manually triggered
+    schedule: '0 13 * * *'
