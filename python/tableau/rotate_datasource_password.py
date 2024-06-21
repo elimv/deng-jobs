@@ -57,13 +57,14 @@ def main():
     server = login.set_up_and_log_in()
     snowflake_user = _get_tableau_snowflake_users()
     # Get tableau credentials for different snowflake_users from secrets manager
-    for user in snowflake_user:
-        logger.info(f"Rotating credentials for {user}")
-        aws_secret_name = "prod/tableau/" + user.lower()
-        tableau_username, tableau_password = _get_tableau_snowflake_credentials(aws_secret_name)
-        # Loop through all workbooks and data sources to update credntials for tableau_general
-        _update_datasource_passwords(server, tableau_username, tableau_password)
-        _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
+    for user, should_update_password in snowflake_user.items():
+        if should_update_password:
+            logger.info(f"Rotating credentials for {user}")
+            aws_secret_name = "prod/tableau/" + user.lower()
+            tableau_username, tableau_password = _get_tableau_snowflake_credentials(aws_secret_name)
+            # Loop through all workbooks and data sources to update credntials for tableau_general
+            _update_datasource_passwords(server, tableau_username, tableau_password)
+            _update_embedded_datasource_passwords(server, tableau_username, tableau_password)
 
 
 if __name__ == "__main__":
