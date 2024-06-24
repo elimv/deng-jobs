@@ -58,7 +58,7 @@ def main():
     snowflake_user = _get_tableau_snowflake_users()
     # Get tableau credentials for different snowflake_users from secrets manager
     for user, should_update_password in snowflake_user.items():
-        if should_update_password:
+        if should_update_password.upper() == "TRUE":
             logger.info(f"Rotating credentials for {user}")
             aws_secret_name = "prod/tableau/" + user.lower()
             tableau_username, tableau_password = _get_tableau_snowflake_credentials(aws_secret_name)
