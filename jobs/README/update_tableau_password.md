@@ -5,9 +5,9 @@ This job is used to update the passwords for the snowflake users listed in envir
 1.  FPA_TABLEAU_CREATOR
 2.  TABLEAU_CREATOR
 3.  WORKDAY_READONLY_TABLEAU_CREATOR
-List of snowflake users can be set in the envrionment variable as part of a string as follows.
-'TABLEAU_CREATOR, FPA_TABLEAU_CREATOR, WORKDAY_READONLY_TABLEAU_CREATOR'
-This will allow us to choose which user we want to update passwords for in tableau.
+
+Passwords will be updated only for the users where the value is set to `true` in enable_password_update field in the respective environment.
+This will allow us to choose which user we want to update passwords for in tableau in each environment.
 Passwords for the users needs to be first updated in snowflake and then in secrets manager.
 This job updates passwords for both embedded datasources and published datasources.
 
