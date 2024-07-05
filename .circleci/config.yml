@@ -304,40 +304,6 @@ workflows:
           context:
             - dockerization
             - OIDC
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Development"
-          environment: development
-          requires:
-            - build_and_test
-            - ecr_push_development
-          filters:
-            branches:
-              ignore:
-                - staging
-                - master
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Staging"
-          environment: staging
-          requires:
-            - build_and_test
-            - ecr_push_staging
-          filters:
-            branches:
-              only:
-                - staging
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Production"
-          environment: production
-          requires:
-            - build_and_test
-            - ecr_push_prod
-          filters:
-            branches:
-              only:
-                - master
       - build_and_push_docker_image:
           name: ecr_push_development
           context:
@@ -349,8 +315,17 @@ workflows:
           filters:
             branches:
               ignore:
-                - staging
-                - master
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: "Deploy to S3 - Development"
+          environment: development
+          requires:
+            - ecr_push_development
+          filters:
+            branches:
+              ignore:
+                - main
       - build_and_push_docker_image:
           name: ecr_push_staging
           context:
@@ -362,7 +337,25 @@ workflows:
           filters:
             branches:
               only:
-                - staging
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: "Deploy to S3 - Staging"
+          environment: staging
+          requires:
+            - ecr_push_staging
+          filters:
+            branches:
+              only:
+                - main
+      - approve_push_to_production:
+          type: approval
+          requires:
+            - "Deploy to S3 - Staging"
+          filters:
+            branches:
+              only:
+                - main
       - build_and_push_docker_image:
           name: ecr_push_prod
           context:
@@ -370,11 +363,23 @@ workflows:
             - OIDC
           environment: production
           requires:
-            - build_and_test
+            - approve_push_to_production
           filters:
             branches:
               only:
-                - master
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: ecr_push_prod
+          environment: production
+          requires:
+            - build_and_test
+            - ecr_push_prod
+          filters:
+            branches:
+              only:
+                - main
+
   airdna_build_test_push:
     jobs:
       - airdna_build_and_test:
