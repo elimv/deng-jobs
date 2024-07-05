@@ -392,40 +392,6 @@ workflows:
             - OIDC
           requires:
             - airdna_build_and_test
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Development"
-          environment: development
-          requires:
-            - airdna_ecr_push_development
-            - airdna_publish_venv
-          filters:
-            branches:
-              ignore:
-                - staging
-                - master
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Staging"
-          environment: staging
-          requires:
-            - airdna_ecr_push_staging
-            - airdna_publish_venv
-          filters:
-            branches:
-              only:
-                - staging
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Production"
-          environment: production
-          requires:
-            - airdna_ecr_push_prod
-            - airdna_publish_venv
-          filters:
-            branches:
-              only:
-                - master
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_development
           context:
@@ -437,8 +403,18 @@ workflows:
           filters:
             branches:
               ignore:
-                - staging
-                - master
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Development"
+          environment: development
+          requires:
+            - airdna_ecr_push_development
+            - airdna_publish_venv
+          filters:
+            branches:
+              ignore:
+                - main
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_staging
           context:
@@ -450,7 +426,26 @@ workflows:
           filters:
             branches:
               only:
-                - staging
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Staging"
+          environment: staging
+          requires:
+            - airdna_ecr_push_staging
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - main
+      - airdna_approve_push_to_production:
+          type: approval
+          requires:
+            - "Deploy to S3 - Staging"
+          filters:
+            branches:
+              only:
+                - main
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_prod
           context:
@@ -458,8 +453,19 @@ workflows:
             - OIDC
           environment: production
           requires:
-            - airdna_build_and_test
+            - airdna_approve_push_to_production
           filters:
             branches:
               only:
-                - master
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Production"
+          environment: production
+          requires:
+            - airdna_ecr_push_prod
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - main
