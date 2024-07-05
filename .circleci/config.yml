@@ -79,6 +79,20 @@ jobs:
           name: Compile DBT
           working_directory: ~/project/deng-jobs/sql
           command: dbt compile --target=prod_repl_stage --profiles-dir=.dbt
+      - run:
+          name: Validate Ally Job Specs
+          command: |
+            for ENVIRONMENT in development staging production; do
+              echo "Rendering and validating job specs for ${ENVIRONMENT} environment"
+
+              mkdir -p ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
+
+              VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+              poetry run ally render all ~/project/deng-jobs/jobs --output-directory ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} 
+              poetry run ally validate all --verbose ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
+            done
+
+            echo "Job specs for all environments are valid"
       - persist_to_workspace:
           root: ~/project
           paths:
@@ -179,6 +193,20 @@ jobs:
           environment:
             PYTHONPATH: .
             CONFIG_ENV: dev
+      - run:
+          name: Validate Ally Job Specs
+          command: |
+            for ENVIRONMENT in development staging production; do
+              echo "Rendering and validating job specs for ${ENVIRONMENT} environment"
+
+              mkdir -p ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT}
+
+              VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+              poetry run ally render all ~/project/deng-jobs/airdna/jobs --output-directory ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} 
+              poetry run ally validate all --verbose ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT}
+            done
+
+            echo "Job specs for all environments are valid"
       - persist_to_workspace:
           root: ~/project
           paths:
