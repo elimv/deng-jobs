@@ -594,7 +594,7 @@ workflows:
             branches:
               only:
                 - main
-      - airdna_notify-slack-about-hold:
+      - airdna-notify-slack-about-hold:
           environment: staging
           requires:
             - "Deploy AirDNA jobs to S3 - Staging"
@@ -602,7 +602,7 @@ workflows:
           type: approval
           requires:
             - "Deploy AirDNA jobs to S3 - Staging"
-            - airdna_notify-slack-about-hold
+            - airdna-notify-slack-about-hold
           filters:
             branches:
               only:
