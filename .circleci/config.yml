@@ -90,7 +90,7 @@ jobs:
     working_directory: ~/project/deng-jobs
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
@@ -111,7 +111,7 @@ jobs:
     executor: aws-ecr/default
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
@@ -248,7 +248,7 @@ jobs:
     executor: aws-ecr/default
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
