@@ -17,6 +17,10 @@ orbs:
 
 commands:
   notify-slack-on-fail:
+    parameters:
+      project:
+        description: Name of the project
+        type: string
     steps:
       - slack/notify:
           event: fail
@@ -27,7 +31,7 @@ commands:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "The CircleCI build pipeline for `deng-jobs` has failed 😞"
+                    "text": "The CircleCI build pipeline for `<< parameters.project >>` has failed 😞"
                     }
                   },
                 {
@@ -41,6 +45,9 @@ commands:
             }
   notify-slack-on-deploy:
     parameters:
+      project:
+        description: Name of the project
+        type: string
       environment:
         description: Target environment (i.e. "development", "staging" or "production")
         default: development
@@ -64,7 +71,7 @@ commands:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "The `<< parameters.environment >>` Airflow job for `deng-jobs` has been successfully deployed 🚢"
+                    "text": "The `<< parameters.environment >>` Airflow job for `<< parameters.project >>` has been successfully deployed 🚢"
                     }
                   },
                 {
@@ -92,6 +99,9 @@ commands:
             }
   notify-slack-on-hold:
     parameters:
+      project:
+        description: Name of the project
+        type: string
       environment:
         description: Target environment (i.e. "development", "staging" or "production")
         default: development
@@ -115,7 +125,7 @@ commands:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "The CircleCI build pipeline for `deng-jobs` is on hold waiting for approval ⏸️"
+                    "text": "The CircleCI build pipeline for `<< parameters.project >>` is on hold waiting for approval ⏸️"
                   }
                 },
                 {
@@ -220,7 +230,8 @@ jobs:
           root: ~/project
           paths:
             - deng-jobs
-      - notify-slack-on-fail
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   deploy_to_s3:
     docker:
@@ -246,7 +257,9 @@ jobs:
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
       - notify-slack-on-deploy:
           environment: << parameters.environment >>
-      - notify-slack-on-fail
+          project: deng-jobs
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   build_and_push_docker_image:
     executor: aws-ecr/default
@@ -271,7 +284,8 @@ jobs:
           extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
           repo: << parameters.environment >>/deng-jobs
           tag: ${CIRCLE_SHA1}
-      - notify-slack-on-fail
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   airdna_build_and_test:
     working_directory: ~/project/deng-jobs/airdna
@@ -339,7 +353,8 @@ jobs:
           root: ~/project
           paths:
             - deng-jobs/airdna
-      - notify-slack-on-fail
+      - notify-slack-on-fail:
+          project: airdna
 
   airdna_publish_venv:
     docker:
@@ -377,7 +392,8 @@ jobs:
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/daily_properties_import.py
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_extended_properties_import.py
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_performance_import.py
-      - notify-slack-on-fail
+      - notify-slack-on-fail:
+          project: airdna
 
   airdna_deploy_to_s3:
     docker:
@@ -404,7 +420,9 @@ jobs:
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
       - notify-slack-on-deploy:
           environment: << parameters.environment >>
-      - notify-slack-on-fail
+          project: airdna
+      - notify-slack-on-fail:
+          project: airdna
 
   airdna_build_and_push_docker_image:
     executor: aws-ecr/default
@@ -429,13 +447,17 @@ jobs:
           extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
           repo: << parameters.environment >>/deng-jobs
           tag: airdna-${CIRCLE_SHA1}
-      - notify-slack-on-fail
+      - notify-slack-on-fail:
+          project: airdna
 
   notify-slack-about-hold:
     description: >-
       Send a notification to Slack announcing that the build pipeline will be on hold, waiting
       for human approval before continuing
     parameters:
+      project:
+        description: Name of the project
+        type: string
       environment:
         description: Target environment (i.e. "development", "staging" or "production")
         default: development
@@ -446,6 +468,7 @@ jobs:
     steps:
       - notify-slack-on-hold:
           environment: << parameters.environment >>
+          project: << parameters.project >>
 
 workflows:
   version: 2
@@ -501,6 +524,7 @@ workflows:
                 - main
       - notify-slack-about-hold:
           environment: staging
+          project: deng-jobs
           requires:
             - "Deploy to S3 - Staging"
       - approve_push_to_production:
@@ -594,15 +618,16 @@ workflows:
             branches:
               only:
                 - main
-      - airdna-notify-slack-about-hold:
+      - notify-slack-about-hold:
           environment: staging
+          project: airdna
           requires:
             - "Deploy AirDNA jobs to S3 - Staging"
       - airdna_approve_push_to_production:
           type: approval
           requires:
             - "Deploy AirDNA jobs to S3 - Staging"
-            - airdna-notify-slack-about-hold
+            - notify-slack-about-hold
           filters:
             branches:
               only:
