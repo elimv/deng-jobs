@@ -221,7 +221,7 @@ jobs:
               mkdir -p ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
 
               VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
-              poetry run ally render all ~/project/deng-jobs/jobs --output-directory ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} 
+              poetry run ally render all ~/project/deng-jobs/jobs --output-directory ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} --skip-missing-env 
               poetry run ally validate all --verbose ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
             done
 
