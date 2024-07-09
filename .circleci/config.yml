@@ -12,6 +12,139 @@ orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
   sonder: sonder/common-build@1.2.0
+  slack: circleci/slack@4.13.3
+
+
+commands:
+  notify-slack-on-fail:
+    parameters:
+      project:
+        description: Name of the project
+        type: string
+    steps:
+      - slack/notify:
+          event: fail
+          custom: |
+            {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "The CircleCI build pipeline for `<< parameters.project >>` has failed 😞"
+                    }
+                  },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "View build: <$CIRCLE_BUILD_URL|CircleCI>"
+                  }
+                }
+              ]
+            }
+  notify-slack-on-deploy:
+    parameters:
+      project:
+        description: Name of the project
+        type: string
+      environment:
+        description: Target environment (i.e. "development", "staging" or "production")
+        default: development
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    steps:
+      - run:
+          name: Configure environment variables
+          command: |
+            if [[ "<< parameters.environment >>" = "production" ]]; then
+                echo "export ALLY_WEBSERVER_URL=https://airflow-prod.data.sndr.to/" >> ${BASH_ENV}
+            else
+                echo "export ALLY_WEBSERVER_URL=https://airflow-<< parameters.environment >>.data.sndr.to/" >> ${BASH_ENV}
+            fi
+      - slack/notify:
+          event: pass
+          custom: |
+            {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "The `<< parameters.environment >>` Airflow job for `<< parameters.project >>` has been successfully deployed 🚢"
+                    }
+                  },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "View commit on GitHub: <https://github.com/Flatbook/deng-jobs/commit/$CIRCLE_SHA1|$CIRCLE_SHA1>"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "Open Airflow: <$ALLY_WEBSERVER_URL|<< parameters.environment >>>"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "View build: <$CIRCLE_BUILD_URL|CircleCI>"
+                  }
+                }
+              ]
+            }
+  notify-slack-on-hold:
+    parameters:
+      project:
+        description: Name of the project
+        type: string
+      environment:
+        description: Target environment (i.e. "development", "staging" or "production")
+        default: development
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    steps:
+      - run:
+          name: Configure environment variables
+          command: |
+            if [[ "<< parameters.environment >>" = "production" ]]; then
+                echo "export ALLY_WEBSERVER_URL=https://airflow-prod.data.sndr.to/" >> ${BASH_ENV}
+            else
+                echo "export ALLY_WEBSERVER_URL=https://airflow-<< parameters.environment >>.data.sndr.to/" >> ${BASH_ENV}
+            fi
+      - slack/notify:
+          event: pass
+          custom: |
+            {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "The CircleCI build pipeline for `<< parameters.project >>` is on hold waiting for approval ⏸️"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "Open Airflow: <$ALLY_WEBSERVER_URL|<< parameters.environment >>>"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "View build: <https://app.circleci.com/pipelines/github/Flatbook/deng-jobs/<< pipeline.number >>/workflows/$CIRCLE_WORKFLOW_ID|CircleCI>"
+                  }
+                }
+              ]
+            }
+
 
 jobs:
   build_and_test:
@@ -79,10 +212,26 @@ jobs:
           name: Compile DBT
           working_directory: ~/project/deng-jobs/sql
           command: dbt compile --target=prod_repl_stage --profiles-dir=.dbt
+      - run:
+          name: Validate Ally Job Specs
+          command: |
+            for ENVIRONMENT in development staging production; do
+              echo "Rendering and validating job specs for ${ENVIRONMENT} environment"
+
+              mkdir -p ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
+
+              VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+              poetry run ally render all ~/project/deng-jobs/jobs --output-directory ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} --skip-missing-env 
+              poetry run ally validate all --verbose ~/project/deng-jobs/jobs_rendered_${ENVIRONMENT}
+            done
+
+            echo "Job specs for all environments are valid"
       - persist_to_workspace:
           root: ~/project
           paths:
             - deng-jobs
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   deploy_to_s3:
     docker:
@@ -90,7 +239,7 @@ jobs:
     working_directory: ~/project/deng-jobs
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
@@ -106,12 +255,17 @@ jobs:
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+      - notify-slack-on-deploy:
+          environment: << parameters.environment >>
+          project: deng-jobs
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   build_and_push_docker_image:
     executor: aws-ecr/default
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
@@ -130,6 +284,8 @@ jobs:
           extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
           repo: << parameters.environment >>/deng-jobs
           tag: ${CIRCLE_SHA1}
+      - notify-slack-on-fail:
+          project: deng-jobs
 
   airdna_build_and_test:
     working_directory: ~/project/deng-jobs/airdna
@@ -179,10 +335,26 @@ jobs:
           environment:
             PYTHONPATH: .
             CONFIG_ENV: dev
+      - run:
+          name: Validate Ally Job Specs
+          command: |
+            for ENVIRONMENT in development staging production; do
+              echo "Rendering and validating job specs for ${ENVIRONMENT} environment"
+
+              mkdir -p ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT}
+
+              VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
+              poetry run ally render all ~/project/deng-jobs/airdna/jobs --output-directory ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} 
+              poetry run ally validate all --verbose ~/project/deng-jobs/airdna/jobs_rendered_${ENVIRONMENT}
+            done
+
+            echo "Job specs for all environments are valid"
       - persist_to_workspace:
           root: ~/project
           paths:
             - deng-jobs/airdna
+      - notify-slack-on-fail:
+          project: airdna
 
   airdna_publish_venv:
     docker:
@@ -220,6 +392,8 @@ jobs:
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/daily_properties_import.py
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_extended_properties_import.py
             aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/${ENVIRONMENT}/monthly_performance_import.py
+      - notify-slack-on-fail:
+          project: airdna
 
   airdna_deploy_to_s3:
     docker:
@@ -244,11 +418,17 @@ jobs:
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{docker_image_tag : ("airdna-" + $circle_sha1)}')
             poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+      - notify-slack-on-deploy:
+          environment: << parameters.environment >>
+          project: airdna
+      - notify-slack-on-fail:
+          project: airdna
+
   airdna_build_and_push_docker_image:
     executor: aws-ecr/default
     parameters:
       environment:
-        description: Target environment (i.e. "staging" or "production")
+        description: Target environment (i.e. "development", "staging" or "production")
         default: staging
         type: enum
         enum: [ "development", "staging", "production" ]
@@ -267,6 +447,28 @@ jobs:
           extra-build-args: --target=base --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD
           repo: << parameters.environment >>/deng-jobs
           tag: airdna-${CIRCLE_SHA1}
+      - notify-slack-on-fail:
+          project: airdna
+
+  notify-slack-about-hold:
+    description: >-
+      Send a notification to Slack announcing that the build pipeline will be on hold, waiting
+      for human approval before continuing
+    parameters:
+      project:
+        description: Name of the project
+        type: string
+      environment:
+        description: Target environment (i.e. "development", "staging" or "production")
+        default: development
+        type: enum
+        enum: [ "development", "staging", "production" ]
+    docker:
+      - image: cimg/python:<< pipeline.parameters.image-tag >>
+    steps:
+      - notify-slack-on-hold:
+          environment: << parameters.environment >>
+          project: << parameters.project >>
 
 workflows:
   version: 2
@@ -276,40 +478,6 @@ workflows:
           context:
             - dockerization
             - OIDC
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Development"
-          environment: development
-          requires:
-            - build_and_test
-            - ecr_push_development
-          filters:
-            branches:
-              ignore:
-                - staging
-                - master
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Staging"
-          environment: staging
-          requires:
-            - build_and_test
-            - ecr_push_staging
-          filters:
-            branches:
-              only:
-                - staging
-      - deploy_to_s3:
-          context: dockerization
-          name: "Deploy to S3 - Production"
-          environment: production
-          requires:
-            - build_and_test
-            - ecr_push_prod
-          filters:
-            branches:
-              only:
-                - master
       - build_and_push_docker_image:
           name: ecr_push_development
           context:
@@ -321,8 +489,17 @@ workflows:
           filters:
             branches:
               ignore:
-                - staging
-                - master
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: "Deploy to S3 - Development"
+          environment: development
+          requires:
+            - ecr_push_development
+          filters:
+            branches:
+              ignore:
+                - main
       - build_and_push_docker_image:
           name: ecr_push_staging
           context:
@@ -334,7 +511,31 @@ workflows:
           filters:
             branches:
               only:
-                - staging
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: "Deploy to S3 - Staging"
+          environment: staging
+          requires:
+            - ecr_push_staging
+          filters:
+            branches:
+              only:
+                - main
+      - notify-slack-about-hold:
+          environment: staging
+          project: deng-jobs
+          requires:
+            - "Deploy to S3 - Staging"
+      - approve_push_to_production:
+          type: approval
+          requires:
+            - "Deploy to S3 - Staging"
+            - notify-slack-about-hold
+          filters:
+            branches:
+              only:
+                - main
       - build_and_push_docker_image:
           name: ecr_push_prod
           context:
@@ -342,11 +543,23 @@ workflows:
             - OIDC
           environment: production
           requires:
-            - build_and_test
+            - approve_push_to_production
           filters:
             branches:
               only:
-                - master
+                - main
+      - deploy_to_s3:
+          context: dockerization
+          name: ecr_push_prod
+          environment: production
+          requires:
+            - build_and_test
+            - ecr_push_prod
+          filters:
+            branches:
+              only:
+                - main
+
   airdna_build_test_push:
     jobs:
       - airdna_build_and_test:
@@ -359,40 +572,6 @@ workflows:
             - OIDC
           requires:
             - airdna_build_and_test
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Development"
-          environment: development
-          requires:
-            - airdna_ecr_push_development
-            - airdna_publish_venv
-          filters:
-            branches:
-              ignore:
-                - staging
-                - master
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Staging"
-          environment: staging
-          requires:
-            - airdna_ecr_push_staging
-            - airdna_publish_venv
-          filters:
-            branches:
-              only:
-                - staging
-      - airdna_deploy_to_s3:
-          context: dockerization
-          name: "Deploy AirDNA jobs to S3 - Production"
-          environment: production
-          requires:
-            - airdna_ecr_push_prod
-            - airdna_publish_venv
-          filters:
-            branches:
-              only:
-                - master
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_development
           context:
@@ -404,8 +583,18 @@ workflows:
           filters:
             branches:
               ignore:
-                - staging
-                - master
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Development"
+          environment: development
+          requires:
+            - airdna_ecr_push_development
+            - airdna_publish_venv
+          filters:
+            branches:
+              ignore:
+                - main
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_staging
           context:
@@ -417,7 +606,32 @@ workflows:
           filters:
             branches:
               only:
-                - staging
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Staging"
+          environment: staging
+          requires:
+            - airdna_ecr_push_staging
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - main
+      - notify-slack-about-hold:
+          environment: staging
+          project: airdna
+          requires:
+            - "Deploy AirDNA jobs to S3 - Staging"
+      - airdna_approve_push_to_production:
+          type: approval
+          requires:
+            - "Deploy AirDNA jobs to S3 - Staging"
+            - notify-slack-about-hold
+          filters:
+            branches:
+              only:
+                - main
       - airdna_build_and_push_docker_image:
           name: airdna_ecr_push_prod
           context:
@@ -425,8 +639,19 @@ workflows:
             - OIDC
           environment: production
           requires:
-            - airdna_build_and_test
+            - airdna_approve_push_to_production
           filters:
             branches:
               only:
-                - master
+                - main
+      - airdna_deploy_to_s3:
+          context: dockerization
+          name: "Deploy AirDNA jobs to S3 - Production"
+          environment: production
+          requires:
+            - airdna_ecr_push_prod
+            - airdna_publish_venv
+          filters:
+            branches:
+              only:
+                - main

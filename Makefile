@@ -1,24 +1,15 @@
-.PHONY: env-up clean
+.PHONY: init
 
-docker-hub-login:
-	$$(aws-vault exec sonder_prod -- aws ecr get-login --no-include-email --region us-east-1)
+FETCH_AWS_CODEARTIFACT_CREDS_CMD = aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text
 
-delete_stopped_containers:
-	docker rm $$(docker ps -a -q)
-
-delete_images:
-	docker rmi $$(docker images -q)
-
-clean: delete_images delete_stopped_containers
-
-env-up:
-	docker build --build-arg POETRY_HTTP_BASIC_SONDER_USERNAME --build-arg POETRY_HTTP_BASIC_SONDER_PASSWORD -t deng-jobs:local .
-	docker run -it --rm -u sonder -v ${HOME}/.aws:/home/sonder/.aws --env-file .env -w /app deng-jobs:local /bin/bash
-	#docker run -it --rm  -v ${HOME}/.aws:/home/sonder/.aws --env-file .env -w /app deng-jobs:local /bin/bash
-
-init: export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_EMAIL}
-init: export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_API_KEY}
-init:
+install-python-dependencies:
+	eval $$(sonder config aws sonder-dev/codeartifact-readonly); \
+	POETRY_HTTP_BASIC_SONDER_USERNAME=aws \
+	POETRY_HTTP_BASIC_SONDER_PASSWORD=$$($(FETCH_AWS_CODEARTIFACT_CREDS_CMD)) \
 	poetry install
-	pre-commit install
-	pre-commit install -c .pre-push-config.yaml -t pre-push
+
+set-up-pre-commit:
+	poetry run pre-commit install
+	poetry run pre-commit install -c .pre-push-config.yaml -t pre-push
+
+init: install-python-dependencies set-up-pre-commit
