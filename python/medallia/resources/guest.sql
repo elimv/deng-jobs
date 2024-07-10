@@ -157,7 +157,7 @@ select i.inquiry_id
     , i.table_source
 from core_data_models.fact_inquiry i
     left join core_data_models.dim_unit u on u.id = i.unit_id
-    left join flatbook.flex_lease_tenants inq on inq.lease_inquiry_id = i.inquiry_id 
+    left join flatbook.flex_leases_tenants inq on inq.lease_inquiry_id = i.inquiry_id 
     left join listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
     left join building_display_name on building_display_name.building_id = u.building_id 
