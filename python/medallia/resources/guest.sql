@@ -118,9 +118,9 @@ from core_data_models.fact_inquiry i
     left join listing_ad_name ba ON ba.building_id = u.building_id 
     left join flatbook_ad_name fa on fa.building_id = u.building_id 
     LEFT JOIN building_display_name on building_display_name.building_id = u.building_id 
-where i.table_source in ('inquiries','lease_inquiries')
+where i.table_source in ('inquiries')
     and i.check_out_dt = dateadd('day', -1, current_date)
-    and i.inquiry_type in ('GuestInquiry', 'corporate')
+    and i.inquiry_type in ('GuestInquiry')
     and (a.trust_and_safety_state in ('trusted', 'approved')
             or a.trust_and_safety_state is null)
     and a.email not like '%sonder.com%'
@@ -129,3 +129,40 @@ where i.table_source in ('inquiries','lease_inquiries')
     and i.state_derived = 'booked'
     and pb.child_inquiry_order = 1
 
+union all
+
+select i.inquiry_id
+    , trim(inq.name) as first_name
+    , NULL as last_name
+    , inq.email
+    , i.check_in_dt
+    , i.check_out_dt
+    , u.building_id
+    , coalesce(ba.building_ad_name, fa.building_ad_name, building_display_name.building_display_name) as ad_name
+    , NULL AS confirmation_code
+    , i.unit_id
+    , u.internal_ref
+    , inq.phone as phone
+    , i.state_derived as reservation_status
+    , 'Trusted' AS trust_and_safety_state
+    , i.rental_site_name as channel
+    , NULL as country_of_origin
+    , NULL as age
+    , NULL as marketing_opt_in
+    , i.inquiry_type
+    , NULL as repeat_guest
+    , NULL as previous_bookings
+    , NULL as ts_check_result
+    , concat('https://admin.sonder.com/lease_inquiries/',i.inquiry_id) as inquiry_link
+    , i.table_source
+from core_data_models.fact_inquiry i
+    left join core_data_models.dim_unit u on u.id = i.unit_id
+    left join flatbook.flex_lease_tenants inq on inq.lease_inquiry_id = i.inquiry_id 
+    left join listing_ad_name ba ON ba.building_id = u.building_id 
+    left join flatbook_ad_name fa on fa.building_id = u.building_id 
+    left join building_display_name on building_display_name.building_id = u.building_id 
+where i.table_source in ('lease_inquiries')
+    and i.check_out_dt = dateadd('day', -1, current_date)
+    and inq.email <> ''
+    and i.rental_site_name <> 'Airbnb'
+    and i.state_derived = 'booked'
