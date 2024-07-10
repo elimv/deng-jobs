@@ -4,7 +4,7 @@ from datetime import datetime
 from dengbase.sonder_snowflake import SonderSnowflake
 from typing import Any, Dict
 
-import python.tableau_metadata.tableau_login as login
+import python.tableau.tableau_login as login
 
 SCHEMA: dict[str, str] = {
     "database": os.environ["SNOWFLAKE_DATABASE"],
