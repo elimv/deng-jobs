@@ -107,6 +107,7 @@ select i.inquiry_id
     , pb.booking_order - 1 as previous_bookings
     , ts_check_result
     , concat('https://admin.sonder.com/inquiries/',i.inquiry_id) as inquiry_link
+    , i.table_source
 from core_data_models.fact_inquiry i
     left join flatbook.accounts a on a.id = i.guest_account_id
     left join core_data_models.dim_unit u on u.id = i.unit_id
