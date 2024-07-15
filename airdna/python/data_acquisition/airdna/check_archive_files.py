@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta
-from airdna.python.data_acquisition.airdna.precheck import DailyFileCheck
 import click
+from datetime import datetime, timedelta
+
+from airdna.python.data_acquisition.airdna.precheck import DailyFileCheck
 
 
 @click.option(
@@ -23,9 +24,9 @@ def check_archived_files(bucket: str, database: str):
 
     if len(cal_dfc.archived_files_to_check) == 0 or len(prop_dfc.archived_files_to_check) == 0:
         raise ValueError(
-            f"For {yesterday.strftime('%Y-%m-%d')}, {len(cal_dfc.archived_files_to_check)} calendar files"
-            f" have been ingested, {len(prop_dfc.archived_files_to_check)} property files have been"
-            f" ingested "
+            f"For {yesterday.strftime('%Y-%m-%d')}, {len(cal_dfc.archived_files_to_check)} "
+            f"calendar files have been ingested, {len(prop_dfc.archived_files_to_check)} "
+            f"property files have been ingested."
         )
 
 
