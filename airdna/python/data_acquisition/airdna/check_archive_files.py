@@ -1,7 +1,7 @@
 import click
 from datetime import datetime, timedelta
 
-from airdna.python.data_acquisition.airdna.precheck import DailyFileCheck
+from python.data_acquisition.airdna.precheck import DailyFileCheck
 
 
 @click.option(
