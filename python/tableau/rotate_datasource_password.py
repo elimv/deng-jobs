@@ -1,5 +1,6 @@
 import json
 import os
+import tableauserverclient as tsc
 from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 from typing import Any
@@ -20,7 +21,8 @@ def _get_tableau_snowflake_credentials(secret_name) -> Any:
 
 
 def _update_datasource_passwords(server: Any, tableau_username: str, tableau_password) -> None:
-    all_datasources, pagination_item = server.datasources.get()
+    # Get all published datasources from the server
+    all_datasources = tsc.Pager(server.datasources)
     for datasource in all_datasources:
         server.datasources.populate_connections(datasource)
         for connection in datasource.connections:
@@ -36,13 +38,14 @@ def _update_datasource_passwords(server: Any, tableau_username: str, tableau_pas
 def _update_embedded_datasource_passwords(
     server: Any, tableau_username: str, tableau_password
 ) -> None:
-    all_workbooks, pagination_item = server.workbooks.get()
+    # Get all workbooks from the server
+    all_workbooks = tsc.Pager(server.workbooks)
     for workbook in all_workbooks:
         server.workbooks.populate_connections(workbook)
         for connection in workbook.connections:
             if (
-                connection.connection_type == "snowflake"
-                and connection.username == tableau_username
+                connection.connection_type.lower() == "snowflake"
+                and connection.username.lower() == tableau_username.lower()
             ):
                 connection.password = tableau_password
                 connection.embed_password = True
