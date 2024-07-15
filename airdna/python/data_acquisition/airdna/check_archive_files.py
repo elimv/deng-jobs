@@ -16,6 +16,7 @@ from airdna.python.data_acquisition.airdna.precheck import DailyFileCheck
     help="Specify database name",
     required=True,
 )
+@click.command(help="check archive prefix for previous day ingestion")
 def check_archived_files(bucket: str, database: str):
 
     yesterday = datetime.utcnow() - timedelta(days=1)
