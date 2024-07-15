@@ -1,0 +1,21 @@
+dag:
+  dag_args:
+    dag_name: airdna_missing_files
+    scheduler_interval: {{ env.schedule }}
+    description: "Check for missing markets in AirDNA data"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{docker_image_tag}}
+  default_args:
+    owner : Pricing Data Science
+    retries: 0
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: check_archive_files
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.check_archive_files --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
+  execution_order:
+    - check_archive_files
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - CONFIG_ENV: {{ env.config_env }}
