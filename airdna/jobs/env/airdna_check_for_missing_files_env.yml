@@ -1,6 +1,6 @@
 ---
 development:
-    priority_level: no_alerts
+    priority_level: work_hours
     config_env: dev
     dest_database: dwh_dev
     s3_bucket: sonder-datalake-development
