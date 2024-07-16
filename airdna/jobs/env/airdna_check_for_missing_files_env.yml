@@ -1,0 +1,14 @@
+---
+development:
+    priority_level: work_hours
+    config_env: dev
+    dest_database: dwh_dev
+    s3_bucket: sonder-datalake-development
+    schedule: 'null'
+
+production:
+    priority_level: work_hours
+    config_env: prod
+    dest_database: dwh
+    s3_bucket: sonder-datalake-production
+    schedule:  '0 18 * * *'   # Run at 18h UTC
