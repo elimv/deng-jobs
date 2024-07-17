@@ -6,6 +6,13 @@ development:
     s3_bucket: sonder-datalake-development
     schedule: 'null'
 
+staging:
+    priority_level: no_alerts
+    config_env: dev
+    dest_database: dwh_stage
+    s3_bucket: sonder-datalake-staging
+    schedule: 'null'
+
 production:
     priority_level: work_hours
     config_env: prod
