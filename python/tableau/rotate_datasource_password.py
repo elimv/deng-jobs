@@ -30,9 +30,15 @@ def _update_datasource_passwords(server: Any, tableau_username: str, tableau_pas
                 connection.connection_type == "snowflake"
                 and connection.username == tableau_username
             ):
-                connection.password = tableau_password
-                server.datasources.update_connection(datasource, connection)
-                logger.info(f"Updated password for published datasource {datasource.name}")
+                try:
+                    connection.password = tableau_password
+                    connection.embed_password = True
+                    server.datasources.update_connection(datasource, connection)
+                    logger.info(f"Updated password for published datasource {datasource.name}")
+                except Exception:
+                    logger.error(
+                        f"Failed to update password for published datasource {datasource.name}"
+                    )
 
 
 def _update_embedded_datasource_passwords(
@@ -47,13 +53,19 @@ def _update_embedded_datasource_passwords(
                 connection.connection_type.lower() == "snowflake"
                 and connection.username.lower() == tableau_username.lower()
             ):
-                connection.password = tableau_password
-                connection.embed_password = True
-                server.workbooks.update_connection(workbook, connection)
-                logger.info(
-                    f"Updated password for embedded datasource {connection.datasource_name}"
-                    f"in workbook {workbook.name}"
-                )
+                try:
+                    connection.password = tableau_password
+                    connection.embed_password = True
+                    server.workbooks.update_connection(workbook, connection)
+                    logger.info(
+                        f"Updated password for embedded datasource {connection.datasource_name}"
+                        f"in workbook {workbook.name}"
+                    )
+                except Exception:
+                    logger.error(
+                        f"Failed to update password for embedded datasource "
+                        f"{connection.datasource_name} in workbook {workbook.name}"
+                    )
 
 
 def main():
