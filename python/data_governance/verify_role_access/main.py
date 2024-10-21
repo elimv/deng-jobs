@@ -3,129 +3,12 @@ import logging
 import os
 import sys
 import yaml
-from collections import Counter
 from dengbase import sonder_snowflake
-from enum import Enum
-from pydantic.v1 import BaseModel
-from snowflake.connector import ProgrammingError as SnowflakeProgrammingError
 from typing import List
 
-
-class ResultEnum(str, Enum):
-    success = "success"
-    failure = "failure"
-    error = "error"
-
-
-class VerificationResult:
-    def __init__(self, result: ResultEnum):
-        self._result = result
-
-    def __str__(self) -> str:
-        return self.outcome
-
-    def is_success(self) -> bool:
-        return self._result == ResultEnum.success
-
-    @property
-    def outcome(self) -> str:
-        return self._result.name
-
-
-class RuleTypeEnum(str, Enum):
-    allow = "allow"
-    deny = "deny"
-
-
-class OperationEnum(str, Enum):
-    select = "select"
-
-
-class Rule(BaseModel):
-    type: RuleTypeEnum
-    role: str
-    resource: str
-    operation: OperationEnum
-
-
-def read_rule_file(rule_file_path: str) -> List[Rule]:
-    print(f"Reading {rule_file_path}")
-    with open(rule_file_path, "r") as ff:
-        rule_file_data = yaml.safe_load(ff)
-
-    return [Rule(**data) for data in rule_file_data["rules"]]
-
-
-class RuleVerifier:
-    def __init__(self, snowflake: sonder_snowflake.SonderSnowflake):
-        self._snowflake = snowflake
-
-    def verify(self, rule: Rule):
-        self._snowflake.execute("USE ROLE IDENTIFIER(%s)", sql_params=(rule.role,))
-
-        try:
-            result = self._verify_rule(rule)
-        except:  # noqa: E722
-            return VerificationResult(ResultEnum.error)
-        return VerificationResult(result)
-
-    def _verify_rule(self, rule: Rule) -> ResultEnum:
-        if rule.operation == OperationEnum.select:
-            return self._verify_select_rule(rule)
-
-    def _verify_select_rule(self, rule: Rule) -> ResultEnum:
-        try:
-            self._snowflake.execute(
-                "SELECT * FROM IDENTIFIER(%s) LIMIT 0", sql_params=(rule.resource,)
-            )
-        except SnowflakeProgrammingError:
-            # Role wasn't able to SELECT resource
-            if rule.type == RuleTypeEnum.allow:
-                # Role was supposed to be able to SELECT resource!
-                return ResultEnum.failure
-        else:
-            # Role could SELECT resource
-            if rule.type == RuleTypeEnum.deny:
-                # Role was not supposed to be able to SELECT resource!
-                return ResultEnum.failure
-
-        return ResultEnum.success
-
-
-def format_rule_number(number: int, number_of_rules: int) -> str:
-    width = len(str(number_of_rules))
-    return str(number).rjust(width)
-
-
-def format_rule(rule: Rule) -> str:
-    return f"{rule.type.name} {rule.role} to {rule.operation.name} {rule.resource}"
-
-
-def format_result(result: VerificationResult) -> str:
-    if result.is_success():
-        colour = "green"
-    else:
-        colour = "red"
-    return click.style(str(result), fg=colour)
-
-
-def format_summary(verification_results: List[VerificationResult]) -> str:
-    counter: Counter[str] = Counter()
-
-    for result in verification_results:
-        counter[result.outcome] += 1
-
-    summary = "\nSummary:\n"
-    summary += f"    {' | '.join(enum + ': ' + str(counter[enum]) for enum in ResultEnum)}"
-
-    return summary
-
-
-def any_issues(verification_results: List[VerificationResult]) -> bool:
-    for result in verification_results:
-        if not result.is_success():
-            return True
-    return False
+from python.data_governance.verify_role_access import output_utils
+from python.data_governance.verify_role_access.models import Rule, VerificationResult
+from python.data_governance.verify_role_access.verifier import RuleVerifier
 
 
 @click.command("verify-data-access")
@@ -143,14 +26,33 @@ def main(rules_file_path: str):
     with establish_snowflake_connection() as snowflake:
         verifier = RuleVerifier(snowflake)
         for number, rule in enumerate(rules, 1):
-            print(f"{format_rule_number(number, number_of_rules)} - {format_rule(rule)}", end=": ")
+            print(
+                f"{output_utils.format_rule_number(number, number_of_rules)} - "
+                f"{output_utils.format_rule(rule)}",
+                end=": ",
+            )
             result = verifier.verify(rule)
-            print(format_result(result))
+            print(output_utils.format_result(result))
             verification_results.append(result)
 
-    print(format_summary(verification_results))
+    print(output_utils.format_summary(verification_results))
 
     sys.exit(any_issues(verification_results))
+
+
+def quiet_logging():
+    logger = logging.getLogger("snowflake")
+    logger.setLevel(logging.WARNING)
+    logger = logging.getLogger("dengbase")
+    logger.setLevel(logging.CRITICAL)
+
+
+def read_rule_file(rule_file_path: str) -> List[Rule]:
+    print(f"Reading {rule_file_path}")
+    with open(rule_file_path, "r") as ff:
+        rule_file_data = yaml.safe_load(ff)
+
+    return [Rule(**data) for data in rule_file_data["rules"]]
 
 
 def establish_snowflake_connection():
@@ -163,11 +65,11 @@ def establish_snowflake_connection():
     return snowflake
 
 
-def quiet_logging():
-    logger = logging.getLogger("snowflake")
-    logger.setLevel(logging.WARNING)
-    logger = logging.getLogger("dengbase")
-    logger.setLevel(logging.CRITICAL)
+def any_issues(verification_results: List[VerificationResult]) -> bool:
+    for result in verification_results:
+        if not result.is_success():
+            return True
+    return False
 
 
 if __name__ == "__main__":
