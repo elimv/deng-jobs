@@ -56,6 +56,7 @@ pytest-snowflake = "^0.3.1"
 #issue occurs due to a combination of OpenSSL 3.0.10 or later 3.0.x (with x >= 10), and package oscrypto version 1.3.0 or earlier
 #We are pinning oscrypto to commit which fixes this, since there is no package of oscrypto>1.3.0. 
 oscrypto = { git = "https://github.com/wbond/oscrypto.git", rev = "1547f53" }
+types-pyyaml = "^6.0.12.20240917"
 
 [tool.poetry.scripts]
 merge-yaml = "python.utils.merge_yaml:main"
