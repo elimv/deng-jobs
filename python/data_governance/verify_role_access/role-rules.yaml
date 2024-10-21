@@ -1,0 +1,13 @@
+rules:
+  - type: allow
+    role: analytics
+    operation: select
+    resource: prod_repl.workday.current_reporting_relationships
+  - type: deny
+    role: readonly_general
+    operation: select
+    resource: prod_repl.workday.current_reporting_relationships
+  - type: allow
+    role: analytics
+    operation: select
+    resource: core_data_models.sonder_traffic.fact_sonder_traffic_main_booking_funnel_event
