@@ -25,7 +25,6 @@ DATA_ENG_USER_FULLNAMES = [
     "joe zhou",
     "abhinav aggarwal",
     "pratiksha sathe",
-    "rajesh namdev",
     "niti goel",
 ]
 
