@@ -26,6 +26,7 @@ DATA_ENG_USER_FULLNAMES = [
     "abhinav aggarwal",
     "pratiksha sathe",
     "niti goel",
+    "eliseo moreno",
 ]
 
 # - Initialize asana and snowflake objects
