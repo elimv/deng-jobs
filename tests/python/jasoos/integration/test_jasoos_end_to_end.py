@@ -1,4 +1,5 @@
 import os
+import pytest
 from click.testing import CliRunner
 from datetime import datetime
 
@@ -14,6 +15,7 @@ def get_target_table_row_count(sonder_snowflake):
     return result[0]["ROW_COUNT"]
 
 
+@pytest.mark.live_snowflake
 def test_jasoos_ingestion_with_live_snowflake(
     mock_s3_bucket,
     jasoos_event_list_generator_factory,
