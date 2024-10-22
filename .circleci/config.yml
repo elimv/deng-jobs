@@ -262,7 +262,9 @@ jobs:
           project: deng-jobs
 
   build_and_push_docker_image:
-    executor: aws-ecr/default
+    executor:
+      name: aws-ecr/default
+      image: default
     parameters:
       environment:
         description: Target environment (i.e. "development", "staging" or "production")
@@ -425,7 +427,9 @@ jobs:
           project: airdna
 
   airdna_build_and_push_docker_image:
-    executor: aws-ecr/default
+    executor:
+      name: aws-ecr/default
+      image: default
     parameters:
       environment:
         description: Target environment (i.e. "development", "staging" or "production")
