@@ -1,0 +1,29 @@
+dag:
+  dag_args:
+    dag_name: snowflake_verify_role_access
+    scheduler_interval: {{ env.schedule }}
+    description: "Verify Snowflake roles privileges are set correctly"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 0
+  alerts:
+    {{ env.alerts | indent(4) }}
+  tasks:
+    - task_name: verify_role_access
+      command:
+        python python/data_governance/verify_role_access/main.py 
+          python/data_governance/verify_role_access/role-rules.yaml
+  execution_order:
+    - verify_role_access
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+        name: snowflake/data-platform/role-verifier
+        key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: snowflake/data-platform/role-verifier
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT
+      value: yq44389.us-east-1
