@@ -1,9 +1,15 @@
 ---
-staging:
-    priority_level: no_alerts    
+development:
+    priority_level: no_alerts
+    schedule: 'null'  # only run when manually triggered
     config_env: dev
-    
+
+staging:
+    priority_level: no_alerts
+    schedule: 'null'  # only run when manually triggered
+    config_env: dev
+
 production:
-    priority_level: work_hours    
+    priority_level: work_hours
+    schedule: '0 * * * *'  # only run when manually triggered
     config_env: prod
-    
