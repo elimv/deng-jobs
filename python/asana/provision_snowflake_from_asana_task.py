@@ -5,7 +5,9 @@ from dateutil.relativedelta import relativedelta
 from dengbase.asana_base import AsanaBase
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
+from operator import itemgetter
 from six import print_
+from typing import Optional
 
 CUSTOM_FIELD_NAME_TO_ID = {
     "sonder-gmail": 1134349199788709,
@@ -29,8 +31,44 @@ DATA_ENG_USER_FULLNAMES = [
     "eliseo moreno",
 ]
 
+
+def get_most_recent_comment_by_user_for_task(task_gid: str, user_gid: str) -> Optional[str]:
+    task_comments = list(
+        story
+        for story in asana_obj.client.stories.get_stories_for_task(task_gid)
+        if story["type"] == "comment"
+    )
+    task_comments_by_user = [
+        comment for comment in task_comments if comment["created_by"]["gid"] == user_gid
+    ]
+
+    if not len(task_comments_by_user):
+        # No matching comments
+        return None
+
+    # The `created_at` field is a string formatted like '2024-10-17T13:21:16.629Z'
+    # Conveniently these sort as you would expect to sort date times
+    most_recent_comment_by_bot = min(task_comments_by_user, key=itemgetter("created_at"))
+
+    return most_recent_comment_by_bot["text"]
+
+
+def add_comment_to_task_without_repeating(
+    task_gid: str, comment: str, most_recent_comment: Optional[str]
+) -> None:
+    if most_recent_comment is not None and comment == most_recent_comment:
+        # Comment is the same as previous, so do nothing
+        logger.info("Skip commenting (most recent comment's text is same as text to post)")
+        return
+    asana_obj.client.tasks.add_comment(task_gid, params={"text": asana_comment})
+
+
 # - Initialize asana and snowflake objects
 asana_obj = AsanaBase(access_token_env=os.environ["ASANA_PAT"], workspace="sonder.com")
+
+response = asana_obj.client.users.get_user("me")
+asana_bot_user_gid = response["gid"]
+
 snowflake_obj = SonderSnowflake(
     user=os.environ["AIRFLOW_SNOWFLAKE_ACCTADMIN_USER"],
     password=os.environ["AIRFLOW_SNOWFLAKE_ACCTADMIN_PW"],
@@ -55,6 +93,7 @@ logger.info("Retrieving tasks!")
 custom_field_to_value = {}
 asana_comment = ""
 
+
 for t in tasks:
     # to skip information/Template task
     if t["name"] == "Add new tasks in this section" or t["name"].startswith("[Template]"):
@@ -62,6 +101,8 @@ for t in tasks:
 
     # Each task t is a dictionary with default fields returned to be: id, gid, name, resource_type
     print(json.dumps(t, indent=4))
+
+    most_recent_comment = get_most_recent_comment_by_user_for_task(t["gid"], asana_bot_user_gid)
 
     # Get custom fields
     if "snowflake access request" in t["name"].lower():
@@ -80,7 +121,7 @@ for t in tasks:
             )
             logger.error(asana_comment)
             logger.error(e)
-            asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
+            add_comment_to_task_without_repeating(t["gid"], asana_comment, most_recent_comment)
             continue
 
         # Parse "approved" from tasks comment from one of the DEng members
@@ -133,18 +174,18 @@ for t in tasks:
                     break
         if success:
             logger.info("Completing the task")
-            asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
+            add_comment_to_task_without_repeating(t["gid"], asana_comment, most_recent_comment)
             asana_obj.client.tasks.update(t["gid"], params={"completed": True})
         elif not task_approved:
             logger.info("Skipping this user as the task is still not approved")
             asana_comment = "waiting for approval from DEng"
-            asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
+            add_comment_to_task_without_repeating(t["gid"], asana_comment, most_recent_comment)
             continue
         else:
-            asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
+            add_comment_to_task_without_repeating(t["gid"], asana_comment, most_recent_comment)
     else:
         asana_comment = 'Task name should only say "snowflake access request"! Skipping this user!'
         logger.error('Task name should say "snowflake access request"! Skipping this user!')
-        asana_obj.client.tasks.add_comment(t["gid"], params={"text": asana_comment})
+        add_comment_to_task_without_repeating(t["gid"], asana_comment, most_recent_comment)
 # - End snowflake connection by calling the destroyer
 snowflake_obj.close()
