@@ -1,4 +1,4 @@
-The `verify_role_access` code is used to verify that Snowflake roles have the necessary access.
+The `verify_snowflake_role_access` code is used to verify that Snowflake roles have the necessary access.
 This is done by checking the rules specified in a YAML file.
 
 Usage: main.py [OPTIONS] RULES_FILE_PATH

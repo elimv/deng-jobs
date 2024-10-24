@@ -6,9 +6,9 @@ import yaml
 from dengbase import sonder_snowflake
 from typing import List
 
-from python.data_governance.verify_role_access import output_utils
-from python.data_governance.verify_role_access.models import Rule, VerificationResult
-from python.data_governance.verify_role_access.verifier import RuleVerifier
+from python.data_governance.verify_snowflake_role_access import output_utils
+from python.data_governance.verify_snowflake_role_access.models import Rule, VerificationResult
+from python.data_governance.verify_snowflake_role_access.verifier import RuleVerifier
 
 
 @click.command("verify-data-access")

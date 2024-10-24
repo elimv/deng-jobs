@@ -1,7 +1,7 @@
 from dengbase import sonder_snowflake
 from snowflake.connector import ProgrammingError as SnowflakeProgrammingError
 
-from python.data_governance.verify_role_access.models import (
+from python.data_governance.verify_snowflake_role_access.models import (
     OperationEnum,
     ResultEnum,
     Rule,

@@ -2,7 +2,11 @@ import click
 from collections import Counter
 from typing import List
 
-from python.data_governance.verify_role_access.models import ResultEnum, Rule, VerificationResult
+from python.data_governance.verify_snowflake_role_access.models import (
+    ResultEnum,
+    Rule,
+    VerificationResult,
+)
 
 
 def format_rule_number(number: int, number_of_rules: int) -> str:
