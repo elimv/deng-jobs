@@ -14,12 +14,15 @@ def format_rule(rule: Rule) -> str:
     return f"{rule.type.name} {rule.role} to {rule.operation.name} {rule.resource}"
 
 
-def format_result(result: VerificationResult) -> str:
+def format_result(result: VerificationResult, verbose: bool) -> str:
     if result.is_success():
         colour = "green"
     else:
         colour = "red"
-    return click.style(str(result), fg=colour)
+    output = click.style(result.outcome, fg=colour)
+    if verbose and result.message:
+        output += f"\n    {result.message}"
+    return output
 
 
 def format_summary(verification_results: List[VerificationResult]) -> str:

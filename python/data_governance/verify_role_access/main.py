@@ -13,7 +13,15 @@ from python.data_governance.verify_role_access.verifier import RuleVerifier
 
 @click.command("verify-data-access")
 @click.argument("rules_file_path")
-def main(rules_file_path: str):
+@click.option(
+    "-v",
+    "--verbose",
+    default=False,
+    is_flag=True,
+    show_default=True,
+    help="Show additional information",
+)
+def main(rules_file_path: str, verbose: bool):
     quiet_logging()
 
     rules = read_rule_file(rules_file_path)
@@ -32,7 +40,7 @@ def main(rules_file_path: str):
                 end=": ",
             )
             result = verifier.verify(rule)
-            print(output_utils.format_result(result))
+            print(output_utils.format_result(result, verbose))
             verification_results.append(result)
 
     print(output_utils.format_summary(verification_results))

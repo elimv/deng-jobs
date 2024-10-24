@@ -1,6 +1,5 @@
 from enum import Enum
 from pydantic import BaseModel
-from typing import Optional
 
 
 class ResultEnum(str, Enum):
@@ -10,7 +9,7 @@ class ResultEnum(str, Enum):
 
 
 class VerificationResult:
-    def __init__(self, result: ResultEnum, message: Optional[str] = None):
+    def __init__(self, result: ResultEnum, message: str = ""):
         self._result = result
         self._message = message
 
@@ -23,6 +22,10 @@ class VerificationResult:
     @property
     def outcome(self) -> str:
         return self._result.name
+
+    @property
+    def message(self) -> str:
+        return self._message
 
 
 class RuleTypeEnum(str, Enum):
