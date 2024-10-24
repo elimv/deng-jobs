@@ -62,3 +62,9 @@ def test_cli_with_valid_rules(valid_rules, mock_verifier, results, exit_code):
     runner = CliRunner()
     result = runner.invoke(cli.main, [str(valid_rules)])
     assert result.exit_code == exit_code
+
+
+def test_cli_with_invalid_rules(invalid_rules):
+    runner = CliRunner()
+    result = runner.invoke(cli.main, [str(invalid_rules)], catch_exceptions=False)
+    assert result.exit_code == 1

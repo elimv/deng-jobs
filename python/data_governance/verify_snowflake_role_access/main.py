@@ -1,6 +1,7 @@
 import click
 import logging
 import os
+import pydantic
 import sys
 import yaml
 from dengbase import sonder_snowflake
@@ -24,7 +25,12 @@ from python.data_governance.verify_snowflake_role_access.verifier import RuleVer
 def main(rules_file_path: str, verbose: bool):
     quiet_logging()
 
-    rules = read_rule_file(rules_file_path)
+    try:
+        rules = read_rule_file(rules_file_path)
+    except pydantic.ValidationError as exc:
+        print("Could not load rules file!")
+        print(exc)
+        sys.exit(1)
 
     number_of_rules = len(rules)
     print(f"Checking {number_of_rules} rules\n")
