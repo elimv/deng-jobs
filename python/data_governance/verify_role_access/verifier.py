@@ -10,6 +10,10 @@ from python.data_governance.verify_role_access.models import (
 )
 
 
+class VerificationError(Exception):
+    pass
+
+
 class RuleVerifier:
     def __init__(self, snowflake: sonder_snowflake.SonderSnowflake):
         self._snowflake = snowflake
@@ -18,12 +22,15 @@ class RuleVerifier:
         try:
             self._set_role(rule)
             result = self._verify_rule(rule)
-        except:  # noqa: E722
-            return VerificationResult(ResultEnum.error)
+        except Exception as exc:  # noqa: E722
+            return VerificationResult(ResultEnum.error, message=f"An error occurred: {str(exc)}")
         return VerificationResult(result)
 
     def _set_role(self, rule: Rule) -> None:
-        self._snowflake.execute("USE ROLE IDENTIFIER(%s)", sql_params=(rule.role,))
+        try:
+            self._snowflake.execute("USE ROLE IDENTIFIER(%s)", sql_params=(rule.role,))
+        except SnowflakeProgrammingError:
+            raise VerificationError(f"Could not assume role '{rule.role}'")
 
     def _verify_rule(self, rule: Rule) -> ResultEnum:
         if rule.operation == OperationEnum.select:
