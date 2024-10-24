@@ -45,7 +45,7 @@ def main(rules_file_path: str, verbose: bool):
 
     print(output_utils.format_summary(verification_results))
 
-    sys.exit(any_issues(verification_results))
+    sys.exit(int(any_issues(verification_results)))
 
 
 def quiet_logging():
@@ -68,6 +68,7 @@ def establish_snowflake_connection():
     if "SNOWFLAKE_PASSWORD" in os.environ:
         kwargs["password"] = os.environ["SNOWFLAKE_PASSWORD"]
     else:
+        # Authenticate with an external browser when the CLI is run locally
         kwargs["authenticator"] = "externalbrowser"
     snowflake = sonder_snowflake.SonderSnowflake(**kwargs)
     return snowflake
