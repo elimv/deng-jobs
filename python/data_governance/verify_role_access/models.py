@@ -37,3 +37,4 @@ class Rule(BaseModel):
     role: str
     resource: str
     operation: OperationEnum
+    reason: str
