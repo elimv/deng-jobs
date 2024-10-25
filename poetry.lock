@@ -3351,13 +3351,13 @@ reference = "sonder"
 
 [[package]]
 name = "pytest-snowflake"
-version = "0.3.1"
+version = "0.4.0"
 description = "Python pytest plugin to mock Snowflake connections"
 optional = false
 python-versions = ">=3.8.16,<4.0.0"
 files = [
-    {file = "pytest_snowflake-0.3.1-py3-none-any.whl", hash = "sha256:70e457b4f657fcd6c34f8ed7967b9ecb1c5ce77a3fadd8cc3a5cce360bbd85e0"},
-    {file = "pytest_snowflake-0.3.1.tar.gz", hash = "sha256:3bf83d223459476fa9288a7b068706808ebbb1463125255b0c7dc35976b0c91a"},
+    {file = "pytest_snowflake-0.4.0-py3-none-any.whl", hash = "sha256:6206f43177c3fedfa2d54ed45e0b77b1ab04a23d4de28150fd13adac0e8ad5c4"},
+    {file = "pytest_snowflake-0.4.0.tar.gz", hash = "sha256:786484b692d158648b8fc4ac6a85fa134405d2497b692b021bf4c044d93d49ea"},
 ]
 
 [package.dependencies]
@@ -4759,4 +4759,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11.4"
-content-hash = "21486eda5e7780690a9dba6bde0d028fb7cc73b4085595800e7e84275e7cf9d1"
+content-hash = "820b7d16faa068167cac2fec624373d15535b431a871c6c51d7c21814e0bddd0"
