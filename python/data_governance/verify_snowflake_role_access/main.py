@@ -69,7 +69,7 @@ def read_rule_file(rule_file_path: str) -> List[Rule]:
     return [Rule(**data) for data in rule_file_data["rules"]]
 
 
-def establish_snowflake_connection():
+def establish_snowflake_connection() -> sonder_snowflake.SonderSnowflake:
     kwargs = {"user": os.environ["SNOWFLAKE_USER"], "account": os.environ["SNOWFLAKE_ACCOUNT"]}
     if "SNOWFLAKE_PASSWORD" in os.environ:
         kwargs["password"] = os.environ["SNOWFLAKE_PASSWORD"]
