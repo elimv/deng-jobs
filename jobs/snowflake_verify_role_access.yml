@@ -12,8 +12,8 @@ dag:
   tasks:
     - task_name: verify_role_access
       command:
-        python python/data_governance/verify_role_access/main.py 
-          python/data_governance/verify_role_access/role-rules.yaml
+        python python/data_governance/verify_snowflake_role_access/main.py
+          python/data_governance/verify_snowflake_role_access/role-rules.yaml
   execution_order:
     - verify_role_access
   env:
