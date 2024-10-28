@@ -26,4 +26,6 @@ dag:
         name: snowflake/data-platform/role-verifier
         key: SNOWFLAKE_PASSWORD
     - name: SNOWFLAKE_ACCOUNT
-      value: yq44389.us-east-1
+      secret:
+        name: snowflake/data-platform/role-verifier
+        key: SNOWFLAKE_ACCOUNT
