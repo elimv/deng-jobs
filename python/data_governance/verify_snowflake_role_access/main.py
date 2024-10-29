@@ -11,6 +11,11 @@ from python.data_governance.verify_snowflake_role_access import output_utils
 from python.data_governance.verify_snowflake_role_access.models import Rule, VerificationResult
 from python.data_governance.verify_snowflake_role_access.verifier import RuleVerifier
 
+# The snowflake warehouse specified needs to be usable by all possible roles
+# We set it to the BI_TEAM warehouse is granted to the `PUBLIC` role,
+# which makes it usable by all roles
+SNOWFLAKE_WAREHOUSE = "BI_TEAM"
+
 
 @click.command("verify-data-access")
 @click.argument("rules_file_path")
@@ -70,7 +75,11 @@ def read_rule_file(rule_file_path: str) -> List[Rule]:
 
 
 def establish_snowflake_connection() -> sonder_snowflake.SonderSnowflake:
-    kwargs = {"user": os.environ["SNOWFLAKE_USER"], "account": os.environ["SNOWFLAKE_ACCOUNT"]}
+    kwargs = {
+        "user": os.environ["SNOWFLAKE_USER"],
+        "account": os.environ["SNOWFLAKE_ACCOUNT"],
+        "warehouse": SNOWFLAKE_WAREHOUSE,
+    }
     if "SNOWFLAKE_PASSWORD" in os.environ:
         kwargs["password"] = os.environ["SNOWFLAKE_PASSWORD"]
     else:
