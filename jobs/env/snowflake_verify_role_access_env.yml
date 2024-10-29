@@ -2,11 +2,13 @@
 development:
     schedule: 'null'  # only run when manually triggered
     alerts: |-
+      priority_level: no_alerts
       slack_channel: '#alerts-data'
 
 staging:
     schedule: 'null'  # only run when manually triggered
     alerts: |-
+      priority_level: no_alerts
       slack_channel: '#alerts-data'
 
 production:
