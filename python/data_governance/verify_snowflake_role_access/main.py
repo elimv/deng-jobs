@@ -14,7 +14,7 @@ from python.data_governance.verify_snowflake_role_access.verifier import RuleVer
 # The snowflake warehouse specified needs to be usable by all possible roles
 # We set it to the BI_TEAM warehouse is granted to the `PUBLIC` role,
 # which makes it usable by all roles
-SNOWFLAKE_WAREHOUSE = "BI_TEAM"
+SNOWFLAKE_WAREHOUSE = "DATA_XS"
 
 
 @click.command("verify-data-access")
