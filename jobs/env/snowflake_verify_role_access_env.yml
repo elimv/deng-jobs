@@ -1,0 +1,19 @@
+---
+development:
+    schedule: 'null'  # only run when manually triggered
+    alerts: |-
+      priority_level: no_alerts
+      slack_channel: '#alerts-data'
+
+staging:
+    schedule: 'null'  # only run when manually triggered
+    alerts: |-
+      priority_level: no_alerts
+      slack_channel: '#alerts-data'
+
+production:
+    schedule: "'*/15 * * * *'"  # run every 15 minutes
+    alerts: |-
+      sla:
+        fail: 4h
+      slack_channel: '#alerts-data'

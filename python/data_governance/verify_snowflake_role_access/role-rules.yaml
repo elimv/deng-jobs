@@ -1,0 +1,21 @@
+rules:
+  - type: allow
+    role: analytics
+    operation: select
+    resource: prod_repl.workday.current_reporting_relationships
+    reason: |-
+      Several analyst created views consume workday data.
+      The tableau_creator user uses the analytics role to show workday data in some dashboards.
+  - type: deny
+    role: readonly_general
+    operation: select
+    resource: prod_repl.workday.current_reporting_relationships
+    reason: |-
+      Workday data contains information about employees that is sensitive and should be
+      restricted from general users in Snowflake.
+  - type: allow
+    role: analytics
+    operation: select
+    resource: core_data_models.sonder_traffic.fact_sonder_traffic_main_booking_funnel_event
+    reason: |-
+      The tableau_creator user uses the analytics role to show sonder traffic data in some dashboards.

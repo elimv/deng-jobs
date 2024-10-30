@@ -1,0 +1,24 @@
+The `verify_snowflake_role_access` code is used to verify that Snowflake roles have the necessary access.
+This is done by checking the rules specified in a YAML file.
+
+Usage: main.py [OPTIONS] RULES_FILE_PATH
+
+Options:
+  -v, --verbose  Show additional information  [default: False]
+  --help         Show this message and exit.
+
+The `RULES_FILE_PATH` is a YAML file with the following format:
+```yaml
+rules:
+  - type: (allow | deny)
+    role: <SNOWFLAKE-ROLE-NAME>
+    operation: select
+    resource: <SNOWFLAKE-DATABASE-NAME>.<SNOWFLAKE-SCHEMA-NAME>.<SNOWFLAKE-TABLE-NAME>
+    reason: <REASON-FOR-THIS-RULE>
+  ...
+```
+
+Note, only `operation: select` rules are currently supported.
+
+If all rules pass the CLI will terminate with exit code 0. If any rule fails or results in an
+error the CLI will terminate with exit code 1.
