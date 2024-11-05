@@ -48,7 +48,7 @@ def get_most_recent_comment_by_user_for_task(task_gid: str, user_gid: str) -> Op
 
     # The `created_at` field is a string formatted like '2024-10-17T13:21:16.629Z'
     # Conveniently these sort as you would expect to sort date times
-    most_recent_comment_by_bot = min(task_comments_by_user, key=itemgetter("created_at"))
+    most_recent_comment_by_bot = max(task_comments_by_user, key=itemgetter("created_at"))
 
     return most_recent_comment_by_bot["text"]
 
