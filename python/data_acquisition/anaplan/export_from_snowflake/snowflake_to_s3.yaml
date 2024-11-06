@@ -7,7 +7,7 @@ type: ingestion
 data_items:
   net_suite_actuals:
     source:
-      query:  select * from "PROD_REPL"."DASHBOARDS"."NETSUITE_ACTUALS_FOR ANAPLAN"
+      query:  select * from "PROD_REPL"."DASHBOARDS"."NETSUITE_ACTUALS_FOR_ANAPLAN"
       delimiter: ","
     target:
       bucket: anaplan-integration
@@ -15,4 +15,3 @@ data_items:
       suffix: csv
       latest_file_prefix: anaplan/latest/net_suite_actuals
       static_file_name: net_suite_actuals.csv
-
