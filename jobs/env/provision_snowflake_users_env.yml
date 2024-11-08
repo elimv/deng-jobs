@@ -1,15 +1,22 @@
 ---
 development:
-    priority_level: no_alerts
     schedule: 'null'  # only run when manually triggered
     config_env: dev
+    alerts: |-
+        priority_level: no_alerts
+        slack_channel: '#alerts-data'
 
 staging:
-    priority_level: no_alerts
     schedule: 'null'  # only run when manually triggered
     config_env: dev
+    alerts: |-
+        priority_level: no_alerts
+        slack_channel: '#alerts-data'
 
 production:
-    priority_level: work_hours
     schedule: '0 * * * *'  # only run when manually triggered
     config_env: prod
+    alerts: |-
+        sla:
+          fail: 12h
+        slack_channel: '#alerts-data'
