@@ -13,7 +13,7 @@ profile: 'sonder-snowflake-db'
 # The `source-paths` config, for example, states that source models can be found
 # in the "models/" directory. You probably won't need to change these!
 model-paths: ["root"]
-analysis-paths: ["analysis"] 
+analysis-paths: ["analysis"]
 test-paths: ["tests"]
 seed-paths: ["data"]
 macro-paths: ["macros"]
@@ -28,7 +28,7 @@ clean-targets:         # directories to be removed by `dbt clean`
 
 vars:
   # The `run_date` variable will be accessible in all resources
-  run_date:   
+  run_date:
 
 on-run-start:
   - "{{ create_audit_table() }}"
@@ -43,6 +43,7 @@ on-run-end: "{{ on_run_end_grant_privileges(target.schema) }}"
 # as views (the default). These settings can be overridden in the individual model files
 # using the `{{ config(...) }}` macro.
 models:
+  +query_tag: "{{ env_var('ALLY__TASK_IDENTIFIER', 'deng-jobs') }}"
   #transient: false
   ally:
       pre-hook: "{{ audit_event(this, 'starting model deployment') }}"
@@ -66,7 +67,7 @@ models:
           - "grant select on all views in schema {{ this.schema }} to role readonly_general"
         materialized: table
         core_data_models:
-          tag: exclude      
+          tag: exclude
           #schema: "{{ 'staging' if env_var('DBT_ENV') != 'production' else }}"
         demand360:
           tag: exclude
