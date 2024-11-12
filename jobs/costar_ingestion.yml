@@ -18,4 +18,5 @@ dag:
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_WAREHOUSE: DATA_XS
     - CONFIG_ENV: {{ env.config_env }}
