@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "airdna-deng-jobs"
-version = "0.1.0"
+version = "0.1.1"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "python" }]
@@ -16,7 +16,7 @@ pandas = "1.5.3"
 numpy = "^1.20.0"
 scipy = "1.9.3"
 xlrd = "^2.0.1"
-PyYAML = "^5.4.1"
+PyYAML = "^6.0.1"
 click = "^8"
 Jinja2 = "^2.11.2"
 tabulate = "^0.8.7"
@@ -33,22 +33,21 @@ googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
 deng-base = "^0.6.1"
 
-
 [tool.poetry.group.dev.dependencies]
 pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
 moto = "^1.3.16"
 pre-commit = "^2.10.0"
-mypy = "^0.800"
+mypy = "^1.4.1"
 black = "^22"
 isort = "^5.7.0"
 flake8 = "^3.8.4"
 pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
 responses = "^0.16.0"
-mypy-extensions = "^0.4.3"
+mypy-extensions = "^1.0.0"
 sqlfluff = "^0.13.2"
-ally-cli = "^0.8.0"
+ally-cli = "^0.10.0"
 pytest-snowflake = "^0.3.1"
 
 [tool.poetry.scripts]
