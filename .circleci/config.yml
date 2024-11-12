@@ -185,12 +185,6 @@ jobs:
             python -m black --check .
             python -m flake8 --statistics .
       - run:
-          name: Setup Code Climate test-reporter # download test reporter as a static binary
-          command: |
-            curl -L https://codeclimate.com/downloads/test-reporter/test-reporter-latest-linux-amd64 > ~/cc-test-reporter
-            chmod +x ~/cc-test-reporter
-            ~/cc-test-reporter before-build
-      - run:
           name: Run tests
           working_directory: ~/project/deng-jobs
           command: |
@@ -200,10 +194,6 @@ jobs:
           environment:
             PYTHONPATH: .
             CONFIG_ENV: dev
-      - run:
-          name: Send code coverage report to Code Climate
-          working_directory: ~/project/deng-jobs
-          command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
       - run:
           name: Install dbt packages
           working_directory: ~/project/deng-jobs/sql
