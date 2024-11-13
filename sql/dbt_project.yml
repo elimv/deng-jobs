@@ -45,6 +45,9 @@ on-run-end: "{{ on_run_end_grant_privileges(target.schema) }}"
 models:
   +query_tag: "{{ env_var('ALLY__TASK_IDENTIFIER', 'deng-jobs') }}"
   #transient: false
+  dwh:
+    gsheet:
+      +snowflake_warehouse: DATA_XS
   ally:
       pre-hook: "{{ audit_event(this, 'starting model deployment') }}"
       post-hook: "{{ audit_event(this, 'completed model deployment') }}"
