@@ -1292,12 +1292,12 @@ reference = "sonder"
 
 [[package]]
 name = "googlemaps"
-version = "4.6.0"
+version = "4.10.0"
 description = "Python client library for Google Maps Platform"
 optional = false
 python-versions = ">=3.5"
 files = [
-    {file = "googlemaps-4.6.0.tar.gz", hash = "sha256:2cc88cdf206deccc18e7fdfd23a0ed244209a08b2f0561fd8739c4c277325241"},
+    {file = "googlemaps-4.10.0.tar.gz", hash = "sha256:3055fcbb1aa262a9159b589b5e6af762b10e80634ae11c59495bd44867e47d88"},
 ]
 
 [package.dependencies]
@@ -4521,4 +4521,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.0"
 python-versions = ">=3.8.16,<4.0"
-content-hash = "67d9993b2df413eaa8cb5ef3c757968c4f392416b99e3e224a562304e6cbb09d"
+content-hash = "a2a93e3e8e61c16a09165aa6c9d44c7a45c0ac1def709c876dc04c9e0f676ca6"
