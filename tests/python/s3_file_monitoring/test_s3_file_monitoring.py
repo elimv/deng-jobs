@@ -2,14 +2,14 @@ import boto3
 import moto
 import pytest
 from datetime import datetime, timezone
-from moto import mock_s3
+from moto import mock_aws
 
 from python.s3_file_monitoring.s3_file_monitoring import get_last_updated_date
 
 
 @pytest.fixture()
 def s3_client():
-    with mock_s3():
+    with mock_aws():
         # Set up the mock S3 environment
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket="test_bucket_name")
