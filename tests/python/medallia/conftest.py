@@ -64,7 +64,7 @@ def patched_file_transfer_meta(dt):
 
 @pytest.fixture(scope="function")
 def patched_file_transfer(patched_file_transfer_meta):
-    mock_s3 = MagicMock()
+    mock_aws = MagicMock()
     mock_sftp = MagicMock()
     mock_snowflake = MagicMock()
 
@@ -76,7 +76,7 @@ def patched_file_transfer(patched_file_transfer_meta):
             return mock_snowflake
 
         def get_s3_hook(self):
-            return mock_s3
+            return mock_aws
 
     file_transfer = PatchedFileTransfer(file_transfer_meta=patched_file_transfer_meta)
 

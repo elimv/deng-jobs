@@ -1,7 +1,7 @@
 import boto3
 import os
 import pytest
-from moto import mock_s3
+from moto import mock_aws
 
 TARGET_S3_URI = "s3://target-bucket/summa/"
 SOURCE_S3_URI = "s3://source-bucket"
@@ -24,7 +24,7 @@ def aws_credentials():
 
 @pytest.fixture
 def s3_client(aws_credentials):
-    with mock_s3():
+    with mock_aws():
         conn = boto3.client("s3", region_name="us-east-1")
         yield conn
 

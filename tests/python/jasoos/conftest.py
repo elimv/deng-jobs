@@ -121,23 +121,23 @@ def patch_aiobotocore(request):
     request.addfinalizer(restore_original)
 
 
-@moto.mock_s3
+@moto.mock_aws
 @pytest.fixture
 def mock_s3_resource() -> boto3.resources.base.ServiceResource:
     yield boto3.resource("s3")
 
 
-@moto.mock_s3
+@moto.mock_aws
 @pytest.fixture
 def mock_s3_client() -> boto3.resources.base.ServiceResource:
     yield boto3.client("s3")
 
 
 @pytest.fixture
-def mock_s3_bucket(
+def mock_s3s_bucket(
     set_aws_environment_variables, patch_aiobotocore, bucket_name
 ) -> boto3.resources.base.ServiceResource:
-    with moto.mock_s3():
+    with moto.mock_aws():
         s3_resource = boto3.resource("s3")
         s3_client = boto3.client("s3")
         s3_client.create_bucket(Bucket=bucket_name)

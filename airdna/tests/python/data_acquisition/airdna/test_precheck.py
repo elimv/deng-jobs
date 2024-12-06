@@ -3,7 +3,7 @@ import click.testing
 import pandas as pd
 import pytest
 from datetime import datetime, timedelta
-from moto import mock_s3
+from moto import mock_aws
 from pytest_snowflake.mock_snowflake import MockSnowflake
 
 from airdna.python.data_acquisition.airdna.precheck import ARCHIVE_PREFIX, WORKING_PREFIX
@@ -26,7 +26,7 @@ property_file_pattern = "sonder_{city_name}_property_extended_{date_with_dash}.c
 
 @pytest.fixture
 def create_mock_s3():
-    with mock_s3():
+    with mock_aws():
         s3 = boto3.client("s3")
         s3.create_bucket(Bucket=S3_BUCKET)
         yield s3

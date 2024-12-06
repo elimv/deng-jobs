@@ -17,7 +17,7 @@ def get_target_table_row_count(sonder_snowflake):
 
 @pytest.mark.live_snowflake
 def test_jasoos_ingestion_with_live_snowflake(
-    mock_s3_bucket,
+    mock_aws_bucket,
     jasoos_event_list_generator_factory,
     bucket_event_populator,
     mocker,

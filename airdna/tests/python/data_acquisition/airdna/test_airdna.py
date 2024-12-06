@@ -5,7 +5,7 @@ import pytest
 import re
 import snowflake.connector.pandas_tools as pandas_tools
 import subprocess
-from moto import mock_s3
+from moto import mock_aws
 from pytest_snowflake.mock_snowflake import MockSnowflake
 from typing import Dict
 
@@ -30,7 +30,7 @@ from airdna.python.data_acquisition.airdna.test_airdna_command import (
 
 @pytest.fixture
 def create_mock_s3():
-    with mock_s3():
+    with mock_aws():
         s3 = boto3.client("s3")
         s3.create_bucket(Bucket=S3_BUCKET)
         yield s3

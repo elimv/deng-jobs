@@ -39,7 +39,7 @@ tableauserverclient = "0.26"
 [tool.poetry.group.dev.dependencies]
 pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
-moto = "^4.1.14"
+moto = "^5.0.22"
 pre-commit = "^2.10.0"
 mypy = "^1.4.1"
 black = "^22"

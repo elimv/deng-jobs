@@ -165,7 +165,7 @@ def set_aws_environment_variables(monkeypatch):
 @pytest.fixture
 def s3_connection(set_aws_environment_variables, test_bucket_name):
 
-    with moto.mock_s3():
+    with moto.mock_aws():
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket=test_bucket_name)
 
