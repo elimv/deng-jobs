@@ -143,3 +143,15 @@ models:
 
 * When using Jinja delimiters, use spaces on the inside of your delimiter, like `{{ this }}` instead of `{{this}}`
 * Use newlines to visually indicate logical blocks of Jinja
+
+## Dependency Management
+This project uses `Dependabot` to manage dependencies and keep them up-to-date. 
+`Dependabot` is configured to check for updates daily and will first try to resolve dependencies
+using the public `PyPI` registry then it will check the private `AWS CodeArtifact` registry.
+
+To access the private registry, Dependabot authenticates using a token stored in the `CODE_ARTIFACT_TOKEN` GitHub secret.
+This token is automatically refreshed, ensuring uninterrupted access to the private registry. [Here is the repo for dependabot-secret-updater](https://github.com/Flatbook/dependabot-secret-updater)
+
+The `Dependabot` configuration is defined in the `.github/dependabot.yml` file. 
+
+For more details about `Dependabot`, check the [official documentation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#assignees).
