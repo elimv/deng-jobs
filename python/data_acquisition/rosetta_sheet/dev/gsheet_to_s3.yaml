@@ -1,0 +1,27 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  Property:
+    source:
+      spreadsheet_document: 1VPqaIAgVjjLgPZvRb6z2Ok7hocgNpDEB7Du43wCqisY
+      worksheet_tab: 'Property'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/property
+      archive: gsheet/archive/rosetta/property
+      suffix: csv
+  Room_Type:
+    source:
+      spreadsheet_document: 1VPqaIAgVjjLgPZvRb6z2Ok7hocgNpDEB7Du43wCqisY
+      worksheet_tab: 'Room_Type'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/room_type
+      archive: gsheet/archive/rosetta/room_type
+      suffix: csv

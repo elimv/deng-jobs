@@ -1,0 +1,34 @@
+{
+    "mapping": {
+        "Property_Code": {
+          "column_name": "property_code",
+          "type": "string",
+          "index" : 1
+        },
+        "Room_Type_Code": {
+          "column_name": "room_type_code",
+          "type": "string",
+          "index": 2
+        },
+        "Room_Type_Name": {
+          "column_name": "room_type_name",
+          "type": "string",
+          "index": 3
+        },
+        "Sonder_Collection_ID" : {
+          "column_name": "sonder_collection_id",
+          "type": "number",
+          "index": 4
+        },
+        "Sonder_Collection_Name": {
+          "column_name": "sonder_collection_name",
+          "type": "string",
+          "index": 5
+        },
+        "Sonder_Collection_Primary_Internal_REF": {
+          "column_name": "sonder_collection_primary_internal_ref",
+          "type": "string",
+          "index": 6
+        }
+    }
+}

@@ -1,0 +1,39 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  Property:
+    source:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/property
+      archive: gsheet/archive/rosetta/property
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      schema_file: schema/property.json
+      format: csv
+      table_name: rosetta_property
+      is_truncate_required: TRUE
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
+  Room_Type:
+    source:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/room_type
+      archive: gsheet/archive/rosetta/room_type
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      schema_file: schema/room_type.json
+      format: csv
+      table_name: rosetta_room_type
+      is_truncate_required: TRUE
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER: 1
