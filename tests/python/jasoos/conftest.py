@@ -134,7 +134,7 @@ def mock_s3_client() -> boto3.resources.base.ServiceResource:
 
 
 @pytest.fixture
-def mock_s3s_bucket(
+def mock_s3_bucket(
     set_aws_environment_variables, patch_aiobotocore, bucket_name
 ) -> boto3.resources.base.ServiceResource:
     with moto.mock_aws():
