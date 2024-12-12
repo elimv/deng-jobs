@@ -1,8 +1,9 @@
 import click
+import os
 import shutil
 import subprocess
 from datetime import datetime
-from dengbase import logger
+from dengbase.logger import logger
 from pathlib import Path
 
 
@@ -56,14 +57,14 @@ def sync_files(
     date_str = date.strftime("%Y%m%d")
     temp_dir = setup_temp_dir(feed_name, date_str)
 
-    source_prefix = (
-        f"s3://{source_bucket}/owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str}"
-    )
-    target_prefix = f"s3://{target_bucket}/raw/marriott/{feed_name}/{date_str}"
+    source_prefix = generate_source_prefix(source_bucket, owner_id, feed_name, date_str)
+    source_uri = f"s3://{source_prefix}"
+    target_prefix = generate_target_prefix(target_bucket, feed_name, date_str)
+    target_uri = f"s3://{target_prefix}"
 
     try:
         sync_marriott_s3_to_local(
-            source_prefix=source_prefix,
+            source_uri=source_uri,
             temp_dir=temp_dir,
             marriott_aws_access_key_id=marriott_aws_access_key_id,
             marriott_aws_secret_access_key=marriott_aws_secret_access_key,
@@ -75,7 +76,7 @@ def sync_files(
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
-            target_prefix=target_prefix,
+            target_uri=target_uri,
         )
 
     except subprocess.CalledProcessError as e:
@@ -91,11 +92,11 @@ def sync_files(
 
 def sync_marriott_s3_to_local(
     *,
-    source_prefix: str,
+    source_uri: str,
     temp_dir: str,
-    marriott_aws_access_key_id: str,
-    marriott_aws_secret_access_key: str,
-    marriott_aws_default_region: str,
+    marriott_aws_access_key_id: str = "",
+    marriott_aws_secret_access_key: str = "",
+    marriott_aws_default_region: str = "",
 ) -> None:
 
     credentials_env_dict = {
@@ -104,20 +105,32 @@ def sync_marriott_s3_to_local(
         "AWS_DEFAULT_REGION": marriott_aws_default_region,
     }
 
-    logger.info(f"Syncing from Marriott S3 bucket `{source_prefix}` to local file system")
-    cmd_download = f"aws s3 sync {source_prefix} {temp_dir}"
-    subprocess.run(cmd_download, check=True, env=credentials_env_dict)
+    logger.info(f"Syncing from Marriott S3 bucket `{source_uri}` to local file system")
+    cmd_download = ["aws", "s3", "sync", f"{source_uri}", f"{temp_dir}"]
+
+    env = os.environ.copy()
+    env.update(credentials_env_dict)
+    subprocess.run(args=cmd_download, env=env, capture_output=True, check=True)
+    logger.info("Download completed successfully")
 
 
 def sync_local_to_sonder_s3(
     *,
     temp_dir: Path,
-    target_prefix: str,
+    target_uri: str,
 ) -> None:
-    logger.info(f"Syncing from {temp_dir} to {target_prefix}")
-    cmd_upload = f"aws s3 sync {temp_dir} {target_prefix}"
-    subprocess.run(cmd_upload, shell=True, check=True)
+    logger.info(f"Syncing from {temp_dir} to {target_uri}")
+    cmd_upload = f"aws s3 sync {temp_dir} {target_uri}"
+    subprocess.run(cmd_upload, shell=True, check=True, capture_output=True)
     logger.info("Upload completed successfully")
+
+
+def generate_source_prefix(source_bucket: str, owner_id: str, feed_name: str, date_str: str) -> str:
+    return f"{source_bucket}/owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str}"
+
+
+def generate_target_prefix(target_bucket: str, feed_name: str, date_str: str) -> str:
+    return f"{target_bucket}/raw/marriott/{feed_name}/{date_str}"
 
 
 if __name__ == "__main__":

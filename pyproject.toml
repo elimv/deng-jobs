@@ -11,7 +11,6 @@ url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/p
 
 [tool.poetry.dependencies]
 python = "^3.11.4"
-jsonschema = "3.0.2"
 pandas = "1.5.3"
 numpy = "^1.20.0"
 scipy = "1.9.3"
@@ -32,11 +31,13 @@ SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
 deng-base = "^0.7.1"
-aiobotocore = "^2.7.0"
+aiobotocore = "^2.15.2"
 snowflake-connector-python = {extras = ["pandas"], version = "^3.3.1"}
 tableauserverclient = "0.26"
+moto = {extras = ["server"], version = "^5.0.22"}
 
 [tool.poetry.group.dev.dependencies]
+awscli = "*"
 pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
 moto = "^5.0.22"
