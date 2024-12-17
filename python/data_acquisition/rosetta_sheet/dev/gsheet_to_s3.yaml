@@ -25,3 +25,13 @@ data_items:
       prefix: gsheet/working/rosetta/room_type
       archive: gsheet/archive/rosetta/room_type
       suffix: csv
+  Room:
+    source:
+      spreadsheet_document: 1VPqaIAgVjjLgPZvRb6z2Ok7hocgNpDEB7Du43wCqisY
+      worksheet_tab: 'Room'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/rooms
+      archive: gsheet/archive/rosetta/rooms
+      suffix: csv

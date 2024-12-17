@@ -1,0 +1,44 @@
+{
+    "mapping": {
+        "Property_Code": {
+          "column_name": "property_code",
+          "type": "string",
+          "index" : 1
+        },
+        "Property_Name": {
+          "column_name": "property_name",
+          "type": "string",
+          "index": 2
+        },
+        "Building_Code": {
+          "column_name": "building_code",
+          "type": "string",
+          "index": 3
+        },
+        "Sonder_Building Ref" : {
+          "column_name": "sonder_building_ref",
+          "type": "string",
+          "index": 4
+        },
+        "Sonder_Building_ID": {
+          "column_name": "sonder_building_id",
+          "type": "number",
+          "index": 5
+        },
+        "Sonder_Building Name": {
+          "column_name": "sonder_building_name",
+          "type": "string",
+          "index": 6
+        },
+        "Migration_Date": {
+          "column_name": "migration_date",
+          "type": "date",
+          "index": 7
+        },
+        "Life_Status": {
+          "column_name": "life_status",
+          "type": "string",
+          "index": 8
+        }
+    }
+}

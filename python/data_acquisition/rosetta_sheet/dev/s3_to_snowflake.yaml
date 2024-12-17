@@ -21,6 +21,7 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER : 1
+        NULL_IF: ('NULL', 'NUL', '')
   Room_Type:
     source:
       bucket: sonder-datalake-development
@@ -37,3 +38,21 @@ data_items:
         EMPTY_FIELD_AS_NULL: TRUE
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER: 1
+        NULL_IF: ('NULL', 'NUL', '')
+  Room:
+    source:
+      bucket: sonder-datalake-development
+      prefix: gsheet/working/rosetta/rooms
+      archive: gsheet/archive/rosetta/rooms
+      suffix: csv
+    target:
+      schema: dwh.gsheet
+      schema_file: schema/room.json
+      format: csv
+      table_name: rosetta_room
+      is_truncate_required: TRUE
+      format_options:
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER: 1
+        NULL_IF: ('NULL', 'NUL', '')

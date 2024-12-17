@@ -15,7 +15,7 @@
           "type": "string",
           "index": 3
         },
-        "Sonder_Building_Ref" : {
+        "Sonder_Building Ref" : {
           "column_name": "sonder_building_ref",
           "type": "string",
           "index": 4
@@ -25,7 +25,7 @@
           "type": "number",
           "index": 5
         },
-        "Sonder_Building_Name": {
+        "Sonder_Building Name": {
           "column_name": "sonder_building_name",
           "type": "string",
           "index": 6
@@ -35,7 +35,7 @@
           "type": "date",
           "index": 7
         },
-        "Life Status\n(shared)\nLive NA, Live Int'l, Pipeline, Out of Scope\"": {
+        "Life_Status": {
           "column_name": "life_status",
           "type": "string",
           "index": 8

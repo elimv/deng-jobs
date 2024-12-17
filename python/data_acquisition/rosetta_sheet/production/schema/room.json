@@ -1,0 +1,59 @@
+{
+    "mapping": {
+        "Property_Code": {
+          "column_name": "property_code",
+          "type": "string",
+          "index" : 1
+        },
+        "Building_Code": {
+          "column_name": "building_code",
+          "type": "string",
+          "index": 2
+        },
+        "Room_Number": {
+          "column_name": "room_number",
+          "type": "string",
+          "index": 3
+        },
+        "Opera_Room_Type Code" : {
+          "column_name": "opera_room_type_code",
+          "type": "string",
+          "index": 4
+        },
+        "Room_Type_Ref": {
+          "column_name": "room_type_ref",
+          "type": "string",
+          "index": 5
+        },
+        "Room_Ref": {
+          "column_name": "room_ref",
+          "type": "string",
+          "index": 6
+        },
+        "Sonder_Unit_Internal_Ref": {
+          "column_name": "sonder_unit_internal_ref",
+          "type": "string",
+          "index": 7
+        },
+        "Sonder_Unit_ID": {
+          "column_name": "sonder_unit_id",
+          "type": "string",
+          "index": 8
+        },
+        "CHS_Room_ID": {
+          "column_name": "chs_room_id",
+          "type": "string",
+          "index": 9
+        },
+        "Building_Internal_Ref": {
+          "column_name": "building_internal_ref",
+          "type": "string",
+          "index": 10
+        },
+        "CUF Link": {
+          "column_name": "cuf_link",
+          "type": "string",
+          "index": 11
+        }
+    }
+}
