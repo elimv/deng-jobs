@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: Rosetta_gsheet_ingestion
-    scheduler_interval: '0 20 * * 1'  # At 20 UTC ( 1 PM PDT) every Monday
-    description: "OTAInsight comp set to sonder building mapping ingestion"
+    dag_name: rosetta_gsheet_ingestion
+    scheduler_interval: {{ env.schedule }}
+    description: "Ingesting the Rosetta gsheet"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
