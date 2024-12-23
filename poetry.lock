@@ -301,22 +301,6 @@ url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/p
 reference = "sonder"
 
 [[package]]
-name = "argparse"
-version = "1.4.0"
-description = "Python command-line parsing library"
-optional = false
-python-versions = "*"
-files = [
-    {file = "argparse-1.4.0-py2.py3-none-any.whl", hash = "sha256:c31647edb69fd3d465a847ea3157d37bed1f95f19760b11a47aa91c04b666314"},
-    {file = "argparse-1.4.0.tar.gz", hash = "sha256:62b089a55be1d8949cd2bc7e0df0bddb9e028faefc8c32038cc84862aefdd6e4"},
-]
-
-[package.source]
-type = "legacy"
-url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
-reference = "sonder"
-
-[[package]]
 name = "asana"
 version = "0.10.13"
 description = "Asana API client"
@@ -430,26 +414,6 @@ files = [
 [package.dependencies]
 botocore = ">=1.11.3"
 wrapt = "*"
-
-[package.source]
-type = "legacy"
-url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
-reference = "sonder"
-
-[[package]]
-name = "awscli"
-version = "0.7.0"
-description = "Universal Command Line Environment for AWS."
-optional = false
-python-versions = "*"
-files = [
-    {file = "awscli-0.7.0.tar.gz", hash = "sha256:58f1d62f001942583aa3544d828daf4bf4efa7335be7705aa070c11b3e824d93"},
-]
-
-[package.dependencies]
-argparse = ">=1.1"
-botocore = ">=0.7.0"
-six = ">=1.1.0"
 
 [package.source]
 type = "legacy"
@@ -5483,4 +5447,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11.4"
-content-hash = "6ec33666426a64b45ea6c855e2526debe9adbc74c211ad7e3d6688962f520476"
+content-hash = "83b7f30d188255428dfda3edec2e5fcdd67f8146b9157cb85dfdcdf51d4d4a3e"

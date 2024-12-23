@@ -37,7 +37,6 @@ tableauserverclient = "0.26"
 moto = {extras = ["server"], version = "^5.0.22"}
 
 [tool.poetry.group.dev.dependencies]
-awscli = "*"
 pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
 moto = "^5.0.22"
