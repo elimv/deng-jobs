@@ -56,7 +56,7 @@ def sync_files(
     Sync Marriott feed files from source S3 to local filesystem, then to target S3.
     Expects credentials for Marriott's S3 bucket to be stored in AWS Secret Manager.
     """
-    date_str = date.strftime("%Y%m%d")
+    date_str = date.strftime("%Y-%m-%d")
     temp_dir = setup_temp_dir(feed_name, date_str)
 
     source_uri = generate_source_uri(source_bucket, owner_id, feed_name, date_str)
@@ -126,7 +126,12 @@ def sync_local_to_sonder_s3(
 
 
 def generate_source_uri(source_bucket: str, owner_id: str, feed_name: str, date_str: str) -> str:
-    return f"{source_bucket}/owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str}"
+    source_prefix = generate_source_prefix(owner_id, feed_name, date_str)
+    return f"s3://{source_bucket}/{source_prefix}"
+
+
+def generate_source_prefix(owner_id: str, feed_name: str, date_str: str) -> str:
+    return f"owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str.replace('-', '')}"
 
 
 def generate_target_uri(target_bucket: str, feed_name: str, date_str: str) -> str:

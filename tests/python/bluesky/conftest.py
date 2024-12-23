@@ -46,6 +46,14 @@ def moto_server():
     server.stop()
 
 
+@pytest.fixture(autouse=True)
+def set_moto_server_env_vars(moto_server, monkeypatch):
+    monkeypatch.setenv("AWS_ENDPOINT_URL", moto_server)
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+
 @pytest.fixture
 def mock_s3(moto_server):
     with mock_aws():
