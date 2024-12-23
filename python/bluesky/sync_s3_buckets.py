@@ -6,6 +6,8 @@ from datetime import datetime
 from dengbase.logger import logger
 from pathlib import Path
 
+DESTINATION_PREFIX = "raw/marriott"
+
 
 def setup_temp_dir(feed_name: str, date_str: str) -> Path:
     """Create and return temp directory path"""
@@ -57,10 +59,8 @@ def sync_files(
     date_str = date.strftime("%Y%m%d")
     temp_dir = setup_temp_dir(feed_name, date_str)
 
-    source_prefix = generate_source_prefix(source_bucket, owner_id, feed_name, date_str)
-    source_uri = f"s3://{source_prefix}"
-    target_prefix = generate_target_prefix(target_bucket, feed_name, date_str)
-    target_uri = f"s3://{target_prefix}"
+    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, date_str)
+    target_uri = generate_target_uri(target_bucket, feed_name, date_str)
 
     try:
         sync_marriott_s3_to_local(
@@ -72,7 +72,7 @@ def sync_files(
         )
 
         if not any(temp_dir.iterdir()):
-            raise Exception(f"No files found in source prefix: {source_prefix}")
+            raise Exception(f"No files found in source uri: {source_uri}")
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -125,12 +125,16 @@ def sync_local_to_sonder_s3(
     logger.info("Upload completed successfully")
 
 
-def generate_source_prefix(source_bucket: str, owner_id: str, feed_name: str, date_str: str) -> str:
+def generate_source_uri(source_bucket: str, owner_id: str, feed_name: str, date_str: str) -> str:
     return f"{source_bucket}/owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str}"
 
 
-def generate_target_prefix(target_bucket: str, feed_name: str, date_str: str) -> str:
-    return f"{target_bucket}/raw/marriott/{feed_name}/{date_str}"
+def generate_target_uri(target_bucket: str, feed_name: str, date_str: str) -> str:
+    return f"s3://{target_bucket}/{generate_target_prefix(feed_name, date_str)}"
+
+
+def generate_target_prefix(feed_name: str, date_str: str) -> str:
+    return f"{DESTINATION_PREFIX}/{feed_name}/{date_str}"
 
 
 if __name__ == "__main__":

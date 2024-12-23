@@ -4,43 +4,40 @@ import boto3
 import click
 import os
 import pandas as pd
-import tempfile
 from botocore.response import StreamingBody
 from datetime import datetime
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
-from pathlib import Path
 from snowflake.connector.pandas_tools import write_pandas
+from typing import Literal
+
+from python.bluesky.move_rna_from_s3_sftp import generate_destination_key as get_rna_report_s3_key
+from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
 
 
 @click.command()
-@click.option("--feed-name", required=True, help="Name of feed to be loaded")
+@click.option("--report-type", required=True, type=click.Choice(["oracle_rna", "marriott_fdf"]))
+@click.option("--report-name", required=True, help="Name of report to be loaded")
 @click.option(
-    "--date",
+    "--report-date",
     type=click.DateTime(),
     default=lambda: datetime.now(),
     help="Report date in YYYY-MM-DD format",
 )
-@click.option("--bucket", required=True, help="Source S3 bucket name")
-@click.option("--table-name", required=True, help="Target Snowflake table name")
-def load_feed(feed_name: str, date: datetime, bucket: str, table_name: str):
-    """
-    Load Marriott feed data from S3 to Snowflake.
-    Handles idempotency by checking if data already exists for the given date.
-    """
-
+@click.option("--source-bucket", required=True, help="Source S3 bucket name")
+def ingest_to_snowflake(
+    report_type: str, report_name: str, report_date: datetime, source_bucket: str
+):
     try:
-        date_str = date.strftime("%Y%m%d")
+        date_str = report_date.strftime("%Y%m%d")
         if check_data_exists(date_str):
-            logger.info(
-                f"Data already exists for {date.strftime('%Y-%m-%d')} in {table_name}. Skipping."
-            )
+            logger.info(f"Data already exists for {date_str}. Skipping.")
             return
 
-        file_obj = download_from_s3(bucket, feed_name, date_str)
+        file_obj = download_from_s3(report_type, source_bucket, report_name, date_str)
         report_dataframe = pd.read_csv(file_obj)
-        report_dataframe_with_dates = _add_dates(report_dataframe, date)
+        report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
         _load_to_staging_table(report_dataframe_with_dates)
         _create_target_table()
         _insert_from_staging_table()
@@ -57,9 +54,9 @@ def check_data_exists(report_date: datetime) -> bool:
     connection_params = _get_dwh_connection_params()
 
     sql = """
-        SELECT 1 
-        FROM IDENTIFIER(%s)} 
-        WHERE DATE(report_date) = IDENTIFIER(%s)
+        SELECT 1
+        FROM IDENTIFIER(%s)}
+        WHERE DATE(report_creation_date) = IDENTIFIER(%s)
     """
 
     snowflake_response = sonder_snowflake.ret_query(
@@ -71,7 +68,7 @@ def check_data_exists(report_date: datetime) -> bool:
 def _add_dates(df: pd.DataFrame, report_date: datetime) -> pd.DataFrame:
     """Add ingestion and report dates to DataFrame"""
     df["ingestion_date"] = datetime.now()
-    df["report_date"] = report_date
+    df["report_creation_date"] = report_date
     return df
 
 
@@ -159,12 +156,14 @@ def _get_sonder_snowflake():
     return sonder_snowflake
 
 
-def download_from_s3(bucket: str, feed_name: str, date_str: str) -> StreamingBody:
+def download_from_s3(
+    report_type: str, bucket: str, report_name: str, date_str: str
+) -> StreamingBody:
     s3_client = _get_s3_client()
-    key = f"raw/marriott/{feed_name}/{date_str}/{feed_name}_{date_str}.csv"
+    s3_key = get_report_s3_key(report_type, report_name, date_str)
 
     try:
-        response = s3_client.get_object(Bucket=bucket, Key=key)
+        response = s3_client.get_object(Bucket=bucket, Key=s3_key)
         report_object = response["Body"]
 
     except Exception as e:
@@ -174,54 +173,22 @@ def download_from_s3(bucket: str, feed_name: str, date_str: str) -> StreamingBod
     return report_object
 
 
+def get_report_s3_key(
+    report_type: Literal["oracle_rna", "marriott_fdf"], report_name: str, report_date: str
+) -> str:
+    if report_type == "oracle_rna":
+        s3_key = get_rna_report_s3_key(report_name, report_date)
+    elif report_type == "marriott_fdf":
+        prefix = generate_fdf_prefix(report_name, report_date)
+        s3_key = f"{prefix}/{report_name}_{report_date.replace('-','')}.csv"
+    return s3_key
+
+
 @lru_cache()
 def _get_s3_client():
     s3_client = boto3.client("s3")
     return s3_client
 
 
-def load_to_snowflake(conn, file_path: Path, table_name: str, report_date: datetime):
-    """Load CSV data to Snowflake with additional date columns"""
-    df = pd.read_csv(file_path)
-
-    # Add ingestion and report creation dates
-    df["ingestion_date"] = datetime.now()
-    df["report_date"] = report_date
-
-    # Create temporary stage for file upload
-    stage_name = f"TEMP_STAGE_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-    cursor = conn.cursor()
-
-    try:
-        # Create temporary stage
-        cursor.execute(f"CREATE TEMPORARY STAGE {stage_name}")
-
-        # Write DataFrame to CSV with dates included
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".csv") as tmp_file:
-            enriched_path = Path(tmp_file.name)
-            df.to_csv(enriched_path, index=False)
-
-        # Put file in stage
-        cursor.execute(f"PUT file://{enriched_path} @{stage_name}")
-
-        # Copy into table
-        cursor.execute(
-            f"""
-            COPY INTO {table_name}
-            FROM @{stage_name}
-            FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1)
-        """
-        )
-
-        logger.info(f"Successfully loaded data into {table_name}")
-
-    finally:
-        # Cleanup
-        cursor.execute(f"DROP STAGE IF EXISTS {stage_name}")
-        cursor.close()
-        if enriched_path.exists():
-            enriched_path.unlink()
-
-
 if __name__ == "__main__":
-    load_feed()
+    ingest_to_snowflake()

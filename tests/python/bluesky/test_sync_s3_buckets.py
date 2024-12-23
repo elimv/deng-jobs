@@ -1,4 +1,4 @@
-from python.marriott.sync_s3_buckets import generate_source_prefix, sync_marriott_s3_to_local
+from python.bluesky.sync_s3_buckets import generate_source_prefix, sync_marriott_s3_to_local
 
 
 def test_files_get_downloaded_from_marriott_bucket(
