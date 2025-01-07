@@ -1,7 +1,7 @@
 import boto3
-import os
 import pytest
 from click.testing import CliRunner
+from datetime import datetime
 from moto import mock_aws
 from moto.server import ThreadedMotoServer
 
@@ -17,7 +17,7 @@ def sample_report_csv_body():
 
 
 @pytest.fixture
-def report_factory(sample_report_csv_body):
+def marriott_report_factory(sample_report_csv_body):
     def factory(*, bucket_name, date, feed_name, owner_id):
         return {
             "bucket_name": bucket_name,
@@ -31,8 +31,17 @@ def report_factory(sample_report_csv_body):
 
 
 @pytest.fixture
-def sample_report_key():
-    return "owner_franchise_feed_extract/owner_id/feed_name/dt=20241205/20241205_feed_name.csv"
+def rna_report_factory(sample_report_csv_body):
+    def factory(*, report_name: str, s3_object_datetime: datetime):
+        # additional report data is appended to help with testing S3 ETags
+        additional_report_data = str.encode(f"{s3_object_datetime.strftime('%Y-%m-%d')}, 900, 90\n")
+        return {
+            "report_name": report_name,
+            "last_modified_date": s3_object_datetime,
+            "report_csv_body": sample_report_csv_body + additional_report_data,
+        }
+
+    return factory
 
 
 @pytest.fixture(scope="module")
@@ -59,12 +68,3 @@ def mock_s3(moto_server):
     with mock_aws():
         mock_s3 = boto3.client("s3", endpoint_url=moto_server)
         yield mock_s3
-
-
-def mock_s3_with_marriott_data(mock_s3_with_buckets, sample_report_csv_body, sample_report_key):
-    mock_s3_with_buckets.put_object(
-        Bucket=mock_s3_with_buckets["marriott_bucket_name"],
-        Body=sample_report_csv_body,
-        Key=sample_report_key,
-    )
-    return f"s3://{mock_s3_with_buckets['marriott_bucket_name']}/{sample_report_key}"

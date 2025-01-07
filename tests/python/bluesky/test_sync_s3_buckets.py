@@ -10,14 +10,16 @@ from python.bluesky.sync_s3_buckets import (
 )
 
 
-def test_files_get_downloaded_from_marriott_bucket(report_factory, mock_s3, tmp_path, moto_server):
+def test_files_get_downloaded_from_marriott_bucket(
+    marriott_report_factory, mock_s3, tmp_path, moto_server
+):
     bucket_name = "marriott_bucket"
     mock_s3.create_bucket(Bucket=bucket_name)
 
     date = "20241205"
     owner_id = "12345"
     feed_name = "revenue"
-    report = report_factory(
+    report = marriott_report_factory(
         bucket_name=bucket_name,
         date=date,
         feed_name=feed_name,
@@ -32,7 +34,6 @@ def test_files_get_downloaded_from_marriott_bucket(report_factory, mock_s3, tmp_
         Body=report["report_csv_body"],
         Key=f"{source_prefix}/{date}_{feed_name}.csv",
     )
-    # breakpoint()
 
     sync_marriott_s3_to_local(
         source_uri=source_uri,
@@ -44,14 +45,16 @@ def test_files_get_downloaded_from_marriott_bucket(report_factory, mock_s3, tmp_
     assert (tmp_path / f"{date}_{feed_name}.csv").read_bytes() == report["report_csv_body"]
 
 
-def test_files_get_uploaded_to_sonder_bucket(report_factory, mock_s3, tmp_path, moto_server):
+def test_files_get_uploaded_to_sonder_bucket(
+    marriott_report_factory, mock_s3, tmp_path, moto_server
+):
     bucket_name = "sonder_bucket"
     mock_s3.create_bucket(Bucket=bucket_name)
 
     date = "20241205"
     owner_id = "12345"
     feed_name = "revenue"
-    report = report_factory(
+    report = marriott_report_factory(
         bucket_name=bucket_name,
         date=date,
         feed_name=feed_name,
@@ -77,20 +80,20 @@ def test_files_get_uploaded_to_sonder_bucket(report_factory, mock_s3, tmp_path, 
     )
 
 
-def test_sync_s3_buckets_end_to_end(report_factory, mock_s3, tmp_path, moto_server):
+def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
     source_bucket = "marriott_bucket"
     target_bucket = "sonder_bucket"
     mock_s3.create_bucket(Bucket=source_bucket)
     mock_s3.create_bucket(Bucket=target_bucket)
 
     new_reports = [
-        report_factory(
+        marriott_report_factory(
             bucket_name=source_bucket,
             date="20241205",
             feed_name="revenue",
             owner_id="12345",
         ),
-        report_factory(
+        marriott_report_factory(
             bucket_name=source_bucket,
             date="20241206",
             feed_name="revenue",
@@ -100,7 +103,7 @@ def test_sync_s3_buckets_end_to_end(report_factory, mock_s3, tmp_path, moto_serv
 
     existing_reports = [
         new_reports[0],
-        report_factory(
+        marriott_report_factory(
             bucket_name=target_bucket,
             date="20241204",
             feed_name="revenue",
