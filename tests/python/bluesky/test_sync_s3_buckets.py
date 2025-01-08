@@ -3,7 +3,6 @@ from datetime import date
 
 from python.bluesky.sync_s3_buckets import (
     generate_source_prefix,
-    generate_target_prefix,
     generate_target_uri,
     sync_files,
     sync_local_to_sonder_s3,
