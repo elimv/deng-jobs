@@ -2,16 +2,16 @@ import click
 import os
 import shutil
 import subprocess
-from datetime import datetime
+from datetime import date
 from dengbase.logger import logger
 from pathlib import Path
 
 DESTINATION_PREFIX = "raw/marriott"
 
 
-def setup_temp_dir(feed_name: str, date_str: str) -> Path:
+def setup_temp_dir(feed_name: str, report_date: date) -> Path:
     """Create and return temp directory path"""
-    temp_dir = Path(f"/tmp/marriott_feeds/{feed_name}/{date_str}")
+    temp_dir = Path(f"/tmp/marriott_feeds/{feed_name}/{report_date.strftime('%Y-%m-%d')}")
     temp_dir.mkdir(parents=True, exist_ok=True)
     return temp_dir
 
@@ -19,9 +19,9 @@ def setup_temp_dir(feed_name: str, date_str: str) -> Path:
 @click.command()
 @click.option("--feed-name", required=True, help="Name of feed name to be ingested")
 @click.option(
-    "--date",
+    "--report-date",
     type=click.DateTime(),
-    default=lambda: datetime.now(),
+    default=lambda: date.today(),
     help="Date to process in YYYY-MM-DD format",
 )
 @click.option("--owner-id", required=True, help="Sonder owner ID")
@@ -44,7 +44,7 @@ def setup_temp_dir(feed_name: str, date_str: str) -> Path:
 )
 def sync_files(
     feed_name: str,
-    date: datetime,
+    report_date: date,
     owner_id: str,
     source_bucket: str,
     target_bucket: str,
@@ -56,11 +56,10 @@ def sync_files(
     Sync Marriott feed files from source S3 to local filesystem, then to target S3.
     Expects credentials for Marriott's S3 bucket to be stored in AWS Secret Manager.
     """
-    date_str = date.strftime("%Y-%m-%d")
-    temp_dir = setup_temp_dir(feed_name, date_str)
+    temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, date_str)
-    target_uri = generate_target_uri(target_bucket, feed_name, date_str)
+    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
+    target_uri = generate_target_uri(target_bucket, feed_name, report_date)
 
     try:
         sync_marriott_s3_to_local(
@@ -125,21 +124,25 @@ def sync_local_to_sonder_s3(
     logger.info("Upload completed successfully")
 
 
-def generate_source_uri(source_bucket: str, owner_id: str, feed_name: str, date_str: str) -> str:
-    source_prefix = generate_source_prefix(owner_id, feed_name, date_str)
+def generate_source_uri(
+    source_bucket: str, owner_id: str, feed_name: str, report_date: date
+) -> str:
+    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(owner_id: str, feed_name: str, date_str: str) -> str:
-    return f"owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={date_str.replace('-', '')}"
+def generate_source_prefix(owner_id: str, feed_name: str, report_date: date) -> str:
+    return (
+        f"owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={report_date.strftime('%Y%m%d')}"
+    )
 
 
-def generate_target_uri(target_bucket: str, feed_name: str, date_str: str) -> str:
-    return f"s3://{target_bucket}/{generate_target_prefix(feed_name, date_str)}"
+def generate_target_uri(target_bucket: str, feed_name: str, report_date: date) -> str:
+    return f"s3://{target_bucket}/{generate_target_prefix(feed_name, report_date)}"
 
 
-def generate_target_prefix(feed_name: str, date_str: str) -> str:
-    return f"{DESTINATION_PREFIX}/{feed_name}/{date_str}"
+def generate_target_prefix(feed_name: str, report_date: date) -> str:
+    return f"{DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
 
 
 if __name__ == "__main__":

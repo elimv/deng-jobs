@@ -1,6 +1,6 @@
 import boto3
 import click
-from datetime import datetime
+from datetime import date
 from dengbase.logger import logger
 from functools import lru_cache
 from pathlib import Path
@@ -40,6 +40,7 @@ def get_existing_etags(report_name: str, destination_bucket: str) -> set:
         Bucket=destination_bucket, Prefix=f"{DESTINATION_PREFIX}/{report_name}"
     )
     etags = set()
+
     for page in existing_reports_paginator:
         for object in page.get("Contents", []):
             etags.add(object["ETag"])
@@ -74,10 +75,10 @@ def put_new_reports_in_destination_bucket(
     )
     s3_client = get_s3_client()
     for report in new_reports:
-        report_name = Path(report["Key"]).name
-        report_timestamp = report["LastModified"]
+        report_name = Path(report["Key"]).stem
+        report_date = report["LastModified"].date()
         source_report_key = report["Key"]
-        destination_key = generate_destination_key(report_name, report_timestamp)
+        destination_key = generate_destination_key(report_name, report_date)
         s3_client.copy_object(
             Bucket=destination_bucket,
             Key=destination_key,
@@ -89,12 +90,9 @@ def put_new_reports_in_destination_bucket(
         )
 
 
-def generate_destination_key(report_name: str, report_timestamp: datetime) -> str:
-    report_date = report_timestamp.date().strftime("%Y-%m-%d")
-    return (
-        f"{DESTINATION_PREFIX}/{report_name}/{report_date}/"
-        f"{report_name}_{report_timestamp.strftime('%Y_%m_%d_%H_%M_%S')}.csv"
-    )
+def generate_destination_key(report_name: str, report_date: date) -> str:
+    report_date_str = report_date.strftime("%Y-%m-%d")
+    return f"{DESTINATION_PREFIX}/{report_name}/{report_date_str}/{report_name}.csv"
 
 
 def generate_source_key(source_prefix: str, report_file_name: str) -> str:
