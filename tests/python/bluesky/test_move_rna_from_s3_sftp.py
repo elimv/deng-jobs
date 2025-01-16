@@ -5,12 +5,18 @@ from datetime import date, datetime
 from python.bluesky.move_rna_from_s3_sftp import move_rna_from_s3_sftp
 
 
-def test_move_rna_from_s3_sftp_end_to_end(mock_s3, tmp_path, rna_report_factory):
+def test_move_rna_from_s3_sftp_end_to_end(mock_s3, tmp_path, rna_report_factory, monkeypatch):
 
     source_bucket = "rna_sftp_bucket"
+    monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
     mock_s3.create_bucket(Bucket=source_bucket)
+
+    source_prefix = "test"
+    monkeypatch.setenv("SOURCE_PREFIX", source_prefix)
+
     destination_bucket = "sonder_rna_bucket"
     mock_s3.create_bucket(Bucket=destination_bucket)
+    monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
 
     existing_reports = [
         rna_report_factory(report_name="reservations", report_date=date(2024, 12, 5)),
@@ -43,12 +49,6 @@ def test_move_rna_from_s3_sftp_end_to_end(mock_s3, tmp_path, rna_report_factory)
         [
             "--report-file-name",
             "reservations.csv",
-            "--source-bucket",
-            source_bucket,
-            "--source-prefix",
-            "test",
-            "--destination-bucket",
-            destination_bucket,
         ],
     )
     total_reports_in_destination = mock_s3.list_objects_v2(Bucket=destination_bucket)

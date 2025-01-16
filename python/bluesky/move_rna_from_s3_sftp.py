@@ -1,5 +1,6 @@
 import boto3
 import click
+import os
 from datetime import date
 from dengbase.logger import logger
 from functools import lru_cache
@@ -9,22 +10,37 @@ from typing import Dict, List
 DESTINATION_PREFIX = "raw/oracle"
 
 
+class MissingEnvironmentVariableError(Exception):
+    pass
+
+
 @click.command()
 @click.option("--report-file-name", required=True, help="Name of the report file")
-@click.option("--source-bucket", required=True, help="Source S3 bucket name")
-@click.option("--source-prefix", required=True, help="Source S3 prefix")
-@click.option("--destination-bucket", required=True, help="Destination S3 bucket name")
-def move_rna_from_s3_sftp(
-    report_file_name: str, source_bucket: str, source_prefix: str, destination_bucket: str
-):
+def move_rna_from_s3_sftp(report_file_name: str):
     """
-    Move RNA report from S3 to SFTP.
+    Move RNA report from sFTP S3 to data lake S3.
     """
+    source_bucket, source_prefix, destination_bucket = get_env_vars()
+
     report_name = get_report_name_from_file_name(report_file_name)
     existing_etags = get_existing_etags(report_name, destination_bucket)
     new_reports = get_new_reports(report_name, source_bucket, source_prefix, existing_etags)
     put_new_reports_in_destination_bucket(new_reports, source_bucket, destination_bucket)
-    logger.info(f"RNA report '{report_name}' moved from S3 to SFTP")
+    logger.info(f"RNA report '{report_name}' moved to '{destination_bucket}'")
+
+
+def get_env_vars() -> tuple:
+    source_bucket = os.getenv("SOURCE_BUCKET")
+    if source_bucket is None:
+        raise MissingEnvironmentVariableError("SOURCE_BUCKET environment variable is required")
+    source_prefix = os.getenv("SOURCE_PREFIX")
+    source_prefix.replace("/", "")
+    if source_prefix is None:
+        raise MissingEnvironmentVariableError("SOURCE_PREFIX environment variable is required")
+    destination_bucket = os.getenv("DESTINATION_BUCKET")
+    if destination_bucket is None:
+        raise MissingEnvironmentVariableError("DESTINATION_BUCKET environment variable is required")
+    return source_bucket, source_prefix, destination_bucket
 
 
 def get_report_name_from_file_name(report_file_name: str) -> str:
@@ -102,3 +118,7 @@ def generate_source_key(source_prefix: str, report_file_name: str) -> str:
 @lru_cache
 def get_s3_client():
     return boto3.client("s3")
+
+
+if __name__ == "__main__":
+    move_rna_from_s3_sftp()

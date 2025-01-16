@@ -34,12 +34,11 @@ deng-base = "^0.7.1"
 aiobotocore = "^2.15.2"
 snowflake-connector-python = {extras = ["pandas"], version = "^3.12.4"}
 tableauserverclient = "0.26"
-moto = {extras = ["server"], version = "^5.0.22"}
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
-moto = "^5.0.22"
+moto = {extras = ["server"], version = "^5.0.22"}
 pre-commit = "^2.10.0"
 mypy = "^1.4.1"
 black = "^22"
