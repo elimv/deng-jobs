@@ -9,6 +9,10 @@ from pathlib import Path
 DESTINATION_PREFIX = "raw/marriott"
 
 
+class NoFilesInMarriottBucket(Exception):
+    pass
+
+
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:
     """Create and return temp directory path"""
     temp_dir = Path(f"/tmp/marriott_feeds/{feed_name}/{report_date.strftime('%Y-%m-%d')}")
@@ -16,46 +20,30 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
     return temp_dir
 
 
-@click.command()
+@click.command(
+    help=(
+        """Sync Marriott feed files from source S3 to local filesystem, then to Sonder's S3.
+        Requires credentials for Marriott's S3 bucket to be stored in AWS Secret Manager.
+        """
+    )
+)
 @click.option("--feed-name", required=True, help="Name of feed name to be ingested")
 @click.option(
     "--report-date",
-    type=click.DateTime(),
+    type=click.DateTime(formats=["%Y-%m-%d"]),
     default=lambda: date.today(),
     help="Date to process in YYYY-MM-DD format",
 )
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
-@click.option(
-    "--marriott-aws-access-key-id",
-    required=True,
-    help="Marriott AWS access key ID for source bucket, should come from secret manager",
-)
-@click.option(
-    "--marriott-aws-secret-access-key",
-    required=True,
-    help="Marriott AWS secret access key for source bucket, should come from secret manager",
-)
-@click.option(
-    "--marriott-aws-default-region",
-    required=True,
-    help="Marriott AWS default region for source bucket",
-)
 def sync_files(
     feed_name: str,
     report_date: date,
     owner_id: str,
     source_bucket: str,
     target_bucket: str,
-    marriott_aws_access_key_id: str,
-    marriott_aws_secret_access_key: str,
-    marriott_aws_default_region: str,
 ):
-    """
-    Sync Marriott feed files from source S3 to local filesystem, then to target S3.
-    Expects credentials for Marriott's S3 bucket to be stored in AWS Secret Manager.
-    """
     temp_dir = setup_temp_dir(feed_name, report_date)
 
     source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
@@ -65,13 +53,10 @@ def sync_files(
         sync_marriott_s3_to_local(
             source_uri=source_uri,
             temp_dir=temp_dir,
-            marriott_aws_access_key_id=marriott_aws_access_key_id,
-            marriott_aws_secret_access_key=marriott_aws_secret_access_key,
-            marriott_aws_default_region=marriott_aws_default_region,
         )
 
         if not any(temp_dir.iterdir()):
-            raise Exception(f"No files found in source uri: {source_uri}")
+            raise NoFilesInMarriottBucket(f"No files found in source uri: {source_uri}")
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -93,24 +78,31 @@ def sync_marriott_s3_to_local(
     *,
     source_uri: str,
     temp_dir: str,
-    marriott_aws_access_key_id: str = "",
-    marriott_aws_secret_access_key: str = "",
-    marriott_aws_default_region: str = "",
 ) -> None:
 
-    credentials_env_dict = {
-        "AWS_ACCESS_KEY_ID": marriott_aws_access_key_id,
-        "AWS_SECRET_ACCESS_KEY": marriott_aws_secret_access_key,
-        "AWS_DEFAULT_REGION": marriott_aws_default_region,
-    }
+    aws_credentials = get_marriott_fdf_aws_credentials_from_env()
 
     logger.info(f"Syncing from Marriott S3 bucket `{source_uri}` to local file system")
-    cmd_download = ["aws", "s3", "sync", f"{source_uri}", f"{temp_dir}"]
+    cmd_download = ["aws", "s3", "sync", source_uri, str(temp_dir)]
 
     env = os.environ.copy()
-    env.update(credentials_env_dict)
+    env.update(aws_credentials)
     subprocess.run(args=cmd_download, env=env, capture_output=True, check=True)
     logger.info("Download completed successfully")
+
+
+def get_marriott_fdf_aws_credentials_from_env() -> dict:
+    aws_credentials = {
+        "AWS_ACCESS_KEY_ID": os.environ.get("MARRIOTT_FDF_AWS_ACCESS_KEY_ID"),
+        "AWS_SECRET_ACCESS_KEY": os.environ.get("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY"),
+        "AWS_DEFAULT_REGION": os.environ.get("MARRIOTT_FDF_AWS_DEFAULT_REGION"),
+    }
+    if not all(aws_credentials.values()):
+        raise ValueError(
+            "Missing required environment variables for Marriott FDF AWS credentials: \n"
+            f"{[key for key, value in aws_credentials.items() if not value]}"
+        )
+    return aws_credentials
 
 
 def sync_local_to_sonder_s3(
@@ -119,8 +111,8 @@ def sync_local_to_sonder_s3(
     target_uri: str,
 ) -> None:
     logger.info(f"Syncing from {temp_dir} to {target_uri}")
-    cmd_upload = f"aws s3 sync {temp_dir} {target_uri}"
-    subprocess.run(cmd_upload, shell=True, check=True, capture_output=True)
+    cmd_upload = ["aws", "s3", "sync", str(temp_dir), target_uri]
+    subprocess.run(args=cmd_upload, check=True, capture_output=True)
     logger.info("Upload completed successfully")
 
 

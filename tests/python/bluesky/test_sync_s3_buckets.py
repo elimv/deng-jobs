@@ -1,3 +1,4 @@
+import pytest
 from click.testing import CliRunner
 from datetime import date
 
@@ -8,6 +9,13 @@ from python.bluesky.sync_s3_buckets import (
     sync_local_to_sonder_s3,
     sync_marriott_s3_to_local,
 )
+
+
+@pytest.fixture(autouse=True)
+def marriott_fdf_aws_credentials(monkeypatch):
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID", "test")
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY", "test")
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_DEFAULT_REGION", "us-east-1")
 
 
 def test_files_get_downloaded_from_marriott_bucket(
@@ -38,13 +46,19 @@ def test_files_get_downloaded_from_marriott_bucket(
     sync_marriott_s3_to_local(
         source_uri=source_uri,
         temp_dir=str(tmp_path),
-        marriott_aws_access_key_id="test",
-        marriott_aws_secret_access_key="test",
-        marriott_aws_default_region="us-west-2",
     )
     assert (tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv").read_bytes() == report[
         "report_csv_body"
     ]
+
+
+def test_download_from_marriott_fails_if_missing_env_vars(monkeypatch):
+    monkeypatch.delenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID")
+    with pytest.raises(ValueError):
+        sync_marriott_s3_to_local(
+            source_uri="test",
+            temp_dir="tmp",
+        )
 
 
 def test_files_get_uploaded_to_sonder_bucket(
@@ -140,12 +154,6 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
             source_bucket,
             "--target-bucket",
             target_bucket,
-            "--marriott-aws-access-key-id",
-            "test",
-            "--marriott-aws-secret-access-key",
-            "test",
-            "--marriott-aws-default-region",
-            "us-east-1",
         ],
     )
 
