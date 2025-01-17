@@ -5,6 +5,7 @@ import uuid
 from click.testing import CliRunner
 from datetime import date, datetime
 from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Any, Generator, Literal
 
 from python.bluesky.ingest_to_snowflake import ingest_to_snowflake
 from python.bluesky.move_rna_from_s3_sftp import move_rna_from_s3_sftp
@@ -31,30 +32,23 @@ def clear_loggers():
 
 @pytest.fixture()
 def prepare_environment(monkeypatch):
-    monkeypatch.setenv("SNOWFLAKE_SCHEMA", "BLUESKY")
-    database_suffix = (
-        f"{datetime.now().strftime('%Y%b%dT%Hh%Mm%Ss')}_{str(uuid.uuid4()).split('-')[-1]}"
-    )
-    monkeypatch.setenv("SNOWFLAKE_DATABASE", f"BLUESKY_INGESTION_TEST_{database_suffix}".upper())
     monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_XS")
 
 
 @pytest.fixture()
-def sonder_creator_snowflake(prepare_environment):
+def sonder_creator_snowflake() -> Generator[SonderSnowflake, Any, None]:
     with SonderSnowflake(
         user=os.environ["SNOWFLAKE_CI_TEST_USER"],
         password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
-        warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+        warehouse="DATA_XS",
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         role=CREATOR_ROLE,
-        database=os.environ["SNOWFLAKE_DATABASE"],
-        schema=os.environ["SNOWFLAKE_SCHEMA"],
     ) as sonder_snowflake:
         yield sonder_snowflake
 
 
 @pytest.fixture()
-def sonder_runner_snowflake(prepare_environment, monkeypatch):
+def sonder_runner_snowflake(monkeypatch) -> Generator[SonderSnowflake, Any, None]:
     monkeypatch.setenv("SNOWFLAKE_USER", os.environ["SNOWFLAKE_CI_TEST_USER"])
     monkeypatch.setenv("SNOWFLAKE_PASSWORD", os.environ["SNOWFLAKE_CI_TEST_PASSWORD"])
     monkeypatch.setenv("SNOWFLAKE_ROLE", RUNNER_ROLE)
@@ -64,17 +58,21 @@ def sonder_runner_snowflake(prepare_environment, monkeypatch):
         password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         role=RUNNER_ROLE,
-        database=os.environ["SNOWFLAKE_DATABASE"],
-        schema=os.environ["SNOWFLAKE_SCHEMA"],
+        warehouse="DATA_XS",
     ) as sonder_snowflake:
         yield sonder_snowflake
 
 
 @pytest.fixture()
-def set_up_testing_database(prepare_environment, sonder_creator_snowflake, monkeypatch):
-    database_name = os.environ["SNOWFLAKE_DATABASE"]
-    schema_name = os.environ["SNOWFLAKE_SCHEMA"]
-    assert "BLUESKY_INGESTION_TEST" in database_name
+def set_up_testing_database(
+    sonder_creator_snowflake, prepare_environment
+) -> Generator[tuple[str, Literal["BLUESKY"]], Any, None]:
+    database_suffix = (
+        f"{datetime.now().strftime('%Y%b%dT%Hh%Mm%Ss')}_{str(uuid.uuid4()).split('-')[-1]}"
+    )
+    database_name = f"BLUESKY_INGESTION_TEST_{database_suffix}".upper()
+    schema_name = "BLUESKY"
+
     create_database_query = f"CREATE TRANSIENT DATABASE {database_name}"
     create_schema_query = f"CREATE TRANSIENT SCHEMA {database_name}.{schema_name}"
 
@@ -88,7 +86,8 @@ def set_up_testing_database(prepare_environment, sonder_creator_snowflake, monke
     for grant in grants_sql:
         sonder_creator_snowflake.execute(grant)
 
-    yield
+    yield database_name, schema_name
+
     drop_database_query = f"DROP DATABASE {database_name}"
     sonder_creator_snowflake.execute(drop_database_query)
 
@@ -105,9 +104,10 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     sonder_runner_snowflake,
     clear_loggers,
     monkeypatch,
+    report_config_factory,
 ):
-    assert os.getenv("SNOWFLAKE_DATABASE").startswith("BLUESKY_INGESTION_TEST")
-    monkeypatch.setenv("SNOWFLAKE_TABLE", "MARRIOTT_FDF")
+    snowflake_database, snowflake_schema = set_up_testing_database
+    assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
 
     marriott_report = marriott_report_factory(
         source_bucket_name="marriott",
@@ -115,14 +115,28 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         feed_name="reservation",
         owner_id="12345",
     )
+    snowflake_table = marriott_report.name.upper()
+    report_config = report_config_factory(
+        name="reservation",
+        type="marriott_fdf",
+        # This is the Sonder bucket where the report is ingested from to Snowflake
+        # Not to be confused with the bucket where the report is stored before being moved
+        # to Sonder's S3
+        source_bucket="sonder",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[column for column in marriott_report.body.columns],
+    )
+    report_config.write_yaml_to_report_file_path()
 
     # seed marriott report into marriott bucket
-    mock_s3.create_bucket(Bucket=marriott_report["source_bucket_name"])
+    mock_s3.create_bucket(Bucket="marriott")
     mock_s3.create_bucket(Bucket="sonder")
     mock_s3.put_object(
-        Bucket=marriott_report["source_bucket_name"],
-        Key=marriott_report["source_key"],
-        Body=marriott_report["report_csv_body"],
+        Bucket=marriott_report.source_bucket,
+        Key=marriott_report.source_key,
+        Body=marriott_report.body.to_csv(),
     )
 
     # move marriott report to sonder bucket
@@ -131,21 +145,15 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         sync_files,
         [
             "--feed-name",
-            marriott_report["feed_name"],
+            marriott_report.name,
             "--report-date",
-            marriott_report["report_date"].strftime("%Y-%m-%d"),
+            marriott_report.date.strftime("%Y-%m-%d"),
             "--owner-id",
-            marriott_report["owner_id"],
+            marriott_report.owner_id,
             "--source-bucket",
-            marriott_report["source_bucket_name"],
+            "marriott",
             "--target-bucket",
             "sonder",
-            "--marriott-aws-access-key-id",
-            "test",
-            "--marriott-aws-secret-access-key",
-            "test",
-            "--marriott-aws-default-region",
-            "us-west-2",
         ],
     )
     assert sync_result.exit_code == 0
@@ -154,38 +162,34 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "marriott_fdf",
             "--report-name",
-            marriott_report["feed_name"],
+            marriott_report.name,
             "--report-date",
-            marriott_report["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            marriott_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
     assert ingest_result.exit_code == 0
 
     # assert table created with data
-    assert_table_size(sonder_runner_snowflake, "MARRIOTT_FDF", 2)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
     # run ingestions again to ensure no duplicates
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "marriott_fdf",
             "--report-name",
-            marriott_report["feed_name"],
+            marriott_report.name,
             "--report-date",
-            marriott_report["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            marriott_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
 
     assert ingest_result.exit_code == 0
-    assert_table_size(sonder_runner_snowflake, "MARRIOTT_FDF", 2)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
     # add additional report to marriott bucket
     marriott_report_2 = marriott_report_factory(
@@ -196,30 +200,24 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     )
 
     mock_s3.put_object(
-        Bucket=marriott_report_2["source_bucket_name"],
-        Key=marriott_report_2["source_key"],
-        Body=marriott_report_2["report_csv_body"],
+        Bucket=marriott_report_2.source_bucket,
+        Key=marriott_report_2.source_key,
+        Body=marriott_report_2.body.to_csv(),
     )
     # move marriott report to sonder bucket
     sync_result = runner.invoke(
         sync_files,
         [
             "--feed-name",
-            marriott_report_2["feed_name"],
+            marriott_report_2.name,
             "--report-date",
-            marriott_report_2["report_date"].strftime("%Y-%m-%d"),
+            marriott_report_2.date.strftime("%Y-%m-%d"),
             "--owner-id",
-            marriott_report_2["owner_id"],
+            marriott_report_2.owner_id,
             "--source-bucket",
-            marriott_report_2["source_bucket_name"],
+            marriott_report_2.source_bucket,
             "--target-bucket",
             "sonder",
-            "--marriott-aws-access-key-id",
-            "test",
-            "--marriott-aws-secret-access-key",
-            "test",
-            "--marriott-aws-default-region",
-            "us-west-2",
         ],
     )
     assert sync_result.exit_code == 0
@@ -228,19 +226,17 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "marriott_fdf",
             "--report-name",
-            marriott_report_2["feed_name"],
+            marriott_report_2.name,
             "--report-date",
-            marriott_report_2["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            marriott_report_2.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
     assert ingest_result.exit_code == 0
     # assert table updated with new data
-    assert_table_size(sonder_runner_snowflake, "MARRIOTT_FDF", 4)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 4)
 
 
 def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
@@ -250,109 +246,122 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     sonder_runner_snowflake,
     clear_loggers,
     monkeypatch,
+    report_config_factory,
 ):
-    assert os.getenv("SNOWFLAKE_DATABASE").startswith("BLUESKY_INGESTION_TEST")
-    monkeypatch.setenv("SNOWFLAKE_TABLE", "ORACLE_RNA")
+    snowflake_database, snowflake_schema = set_up_testing_database
+    assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
+
     rna_report = rna_report_factory(report_name="reservations", report_date=date(2024, 12, 5))
+
+    snowflake_table = rna_report.name.upper()
 
     # seed rna report into sftp bucket
     mock_s3.create_bucket(Bucket="rna_sftp_bucket")
     mock_s3.create_bucket(Bucket="sonder")
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
-        Key=rna_report["source_key"],
-        Body=rna_report["report_csv_body"],
+        Key=rna_report.source_key,
+        Body=rna_report.body.to_csv(),
     )
 
     # patch the last modified date of the s3 object
     key = (
         moto.s3.models.s3_backends["123456789012"]["global"]
         .buckets["rna_sftp_bucket"]
-        .keys[rna_report["source_key"]]
+        .keys[rna_report.source_key]
     )
-    key.last_modified = datetime.combine(rna_report["report_date"], datetime.min.time())
+    key.last_modified = datetime.combine(rna_report.date, datetime.min.time())
 
     # move rna report to sonder bucket
+    source_bucket = "rna_sftp_bucket"
+    monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
+    mock_s3.create_bucket(Bucket=source_bucket)
+
+    source_prefix = "test"
+    monkeypatch.setenv("SOURCE_PREFIX", source_prefix)
+
+    destination_bucket = "sonder_rna_bucket"
+    mock_s3.create_bucket(Bucket=destination_bucket)
+    monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
+
     runner = CliRunner()
     move_result = runner.invoke(
         move_rna_from_s3_sftp,
         [
             "--report-file-name",
-            f"{rna_report['report_name']}.csv",
-            "--source-bucket",
-            "rna_sftp_bucket",
-            "--source-prefix",
-            "test",
-            "--destination-bucket",
-            "sonder",
+            f"{rna_report.name}.csv",
         ],
     )
 
     assert move_result.exit_code == 0
 
+    report_config = report_config_factory(
+        name="reservations",
+        type="oracle_rna",
+        # This is the Sonder bucket where the report is ingested from to Snowflake
+        # Not to be confused with the bucket where the report is stored before being moved
+        # to Sonder's S3
+        source_bucket="sonder_rna_bucket",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[column for column in rna_report.body.columns],
+    )
+    report_config.write_yaml_to_report_file_path()
+
     # ingest rna report into snowflake
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "oracle_rna",
             "--report-name",
-            rna_report["report_name"],
+            rna_report.name,
             "--report-date",
-            rna_report["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            rna_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
 
     assert ingest_result.exit_code == 0
-    assert_table_size(sonder_runner_snowflake, "ORACLE_RNA", 3)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
 
     # attempt to ingest the same data again
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "oracle_rna",
             "--report-name",
-            rna_report["report_name"],
+            rna_report.name,
             "--report-date",
-            rna_report["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            rna_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
 
     assert ingest_result.exit_code == 0
-    assert_table_size(sonder_runner_snowflake, "ORACLE_RNA", 3)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
 
     # add additional report to sftp bucket
     rna_report_2 = rna_report_factory(report_name="reservations", report_date=date(2024, 12, 6))
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
-        Key=rna_report_2["source_key"],
-        Body=rna_report_2["report_csv_body"],
+        Key=rna_report_2.source_key,
+        Body=rna_report_2.body.to_csv(),
     )
     # patch the last modified date of the s3 object
     key = (
         moto.s3.models.s3_backends["123456789012"]["global"]
         .buckets["rna_sftp_bucket"]
-        .keys[rna_report_2["source_key"]]
+        .keys[rna_report_2.source_key]
     )
-    key.last_modified = datetime.combine(rna_report_2["report_date"], datetime.min.time())
+    key.last_modified = datetime.combine(rna_report_2.date, datetime.min.time())
 
     # move rna report to sonder bucket
     move_result = runner.invoke(
         move_rna_from_s3_sftp,
         [
             "--report-file-name",
-            f"{rna_report_2['report_name']}.csv",
-            "--source-bucket",
-            "rna_sftp_bucket",
-            "--source-prefix",
-            "test",
-            "--destination-bucket",
-            "sonder",
+            f"{rna_report_2.name}.csv",
         ],
     )
     assert move_result.exit_code == 0
@@ -361,15 +370,13 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     ingest_result = runner.invoke(
         ingest_to_snowflake,
         [
-            "--report-type",
-            "oracle_rna",
             "--report-name",
-            rna_report_2["report_name"],
+            rna_report_2.name,
             "--report-date",
-            rna_report_2["report_date"].strftime("%Y-%m-%d"),
-            "--source-bucket",
-            "sonder",
+            rna_report_2.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
         ],
     )
     assert ingest_result.exit_code == 0
-    assert_table_size(sonder_runner_snowflake, "ORACLE_RNA", 6)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 6)

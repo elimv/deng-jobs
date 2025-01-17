@@ -6,11 +6,9 @@ from datetime import date
 from dengbase.logger import logger
 from pathlib import Path
 
+from .exceptions.exceptions import NoFilesInMarriottBucket
+
 DESTINATION_PREFIX = "raw/marriott"
-
-
-class NoFilesInMarriottBucket(Exception):
-    pass
 
 
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:
@@ -77,7 +75,7 @@ def sync_files(
 def sync_marriott_s3_to_local(
     *,
     source_uri: str,
-    temp_dir: str,
+    temp_dir: Path,
 ) -> None:
 
     aws_credentials = get_marriott_fdf_aws_credentials_from_env()

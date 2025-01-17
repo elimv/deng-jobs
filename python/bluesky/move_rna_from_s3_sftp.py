@@ -7,11 +7,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List
 
+from .exceptions.exceptions import MissingEnvironmentVariableError
+
 DESTINATION_PREFIX = "raw/oracle"
-
-
-class MissingEnvironmentVariableError(Exception):
-    pass
 
 
 @click.command()

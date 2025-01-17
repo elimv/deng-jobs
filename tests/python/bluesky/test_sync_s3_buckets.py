@@ -11,13 +11,6 @@ from python.bluesky.sync_s3_buckets import (
 )
 
 
-@pytest.fixture(autouse=True)
-def marriott_fdf_aws_credentials(monkeypatch):
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID", "test")
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY", "test")
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_DEFAULT_REGION", "us-east-1")
-
-
 def test_files_get_downloaded_from_marriott_bucket(
     marriott_report_factory, mock_s3, tmp_path, moto_server
 ):
@@ -35,21 +28,17 @@ def test_files_get_downloaded_from_marriott_bucket(
     )
 
     source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
-    source_uri = f"s3://{report['source_bucket_name']}/{source_prefix}"
+    source_uri = f"s3://{report.source_bucket}/{source_prefix}"
 
-    mock_s3.put_object(
-        Bucket=bucket_name,
-        Body=report["report_csv_body"],
-        Key=f"{report['source_key']}",
-    )
+    mock_s3.put_object(Bucket=bucket_name, Body=report.body.to_csv(), Key=report.source_key)
 
     sync_marriott_s3_to_local(
         source_uri=source_uri,
         temp_dir=str(tmp_path),
     )
-    assert (tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv").read_bytes() == report[
-        "report_csv_body"
-    ]
+    assert (
+        tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+    ).read_bytes() == report.body.to_csv()
 
 
 def test_download_from_marriott_fails_if_missing_env_vars(monkeypatch):
@@ -78,7 +67,7 @@ def test_files_get_uploaded_to_sonder_bucket(
     )
 
     file_path = tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
-    file_path.write_bytes(report["report_csv_body"])
+    file_path.write_bytes(report.body.to_csv())
 
     target_uri = generate_target_uri(bucket_name, feed_name, report_date)
 
@@ -90,9 +79,9 @@ def test_files_get_uploaded_to_sonder_bucket(
     assert (
         mock_s3.get_object(
             Bucket=bucket_name,
-            Key=report["target_key"],
+            Key=report.target_key,
         )["Body"].read()
-        == report["report_csv_body"]
+        == report.body.to_csv()
     )
 
 
@@ -130,14 +119,14 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
     for report in new_reports:
         mock_s3.put_object(
             Bucket=source_bucket,
-            Body=report["report_csv_body"],
-            Key=report["source_key"],
+            Body=report.body.to_csv(),
+            Key=report.source_key,
         )
     for report in existing_reports:
         mock_s3.put_object(
             Bucket=target_bucket,
-            Body=report["report_csv_body"],
-            Key=report["target_key"],
+            Body=report.body.to_csv(),
+            Key=report.target_key,
         )
 
     runner = CliRunner()
