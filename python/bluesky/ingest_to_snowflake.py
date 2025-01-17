@@ -10,7 +10,7 @@ from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
 from snowflake.connector.pandas_tools import write_pandas
-from typing import Literal
+from typing import List, Literal
 
 from python.bluesky.exceptions.exceptions import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
@@ -49,8 +49,9 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
     try:
         report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
         if _does_data_already_exist(report_date, report_config):
-            logger.info(f"Data already exists for {report_date}. Skipping.")
-            return
+            logger.info(
+                f"Data already exists for {report_date}. This load will overwrite previous data!"
+            )
         file_obj = _download_from_s3(
             report_config.type, report_config.name, report_config.source_bucket, report_date
         )
@@ -77,7 +78,7 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
         staging_table_fqn = report_config.staging_table_fqn
 
         _create_target_table(target_table_fqn, staging_table_fqn)
-        _insert_from_staging_table(target_table_fqn, staging_table_fqn)
+        _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date)
         s3_object_tagger.tag_success()
         _drop_staging_table(staging_table_fqn)
 
@@ -178,19 +179,27 @@ def _create_target_table(target_table_fqn: str, staging_table_fqn: str) -> None:
     )
 
 
-def _insert_from_staging_table(target_table_fqn: str, staging_table_fqn: str) -> None:
-    """Insert data from staging table to target table in Snowflake"""
-    logger.info(f"Inserting data from {staging_table_fqn} to {target_table_fqn}")
+def _insert_from_staging_table(
+    target_table_fqn: str, staging_table_fqn: str, report_creation_date: date
+) -> None:
+    """
+    Deletes data for current report_creation_date
+    and inserts data from staging table to target table
+    """
+    logger.info(f"Inserting/overwriting  data from {staging_table_fqn} to {target_table_fqn}")
     sonder_snowflake = _get_sonder_snowflake()
-    insert_from_staging_table_sql = (
-        "INSERT INTO IDENTIFIER(%s) SELECT * FROM IDENTIFIER(%s) WHERE "
-        "report_creation_date not in (SELECT report_creation_date FROM IDENTIFIER(%s))"
+    delete_insert_transaction = (
+        "BEGIN TRANSACTION;\n"
+        "DELETE FROM IDENTIFIER(%s) WHERE report_creation_date = %s;\n"
+        "INSERT INTO IDENTIFIER(%s) SELECT * FROM IDENTIFIER(%s);\n"
+        "COMMIT;"
     )
-    sonder_snowflake.execute(
-        insert_from_staging_table_sql,
-        sql_params=(target_table_fqn, staging_table_fqn, target_table_fqn),
+    sonder_snowflake.cs.execute(
+        command=delete_insert_transaction,
+        params=(target_table_fqn, report_creation_date, target_table_fqn, staging_table_fqn),
+        num_statements=4,
     )
-    logger.info(f"Data inserted from {staging_table_fqn} to {target_table_fqn}")
+    logger.info(f"Data merged from {staging_table_fqn} to {target_table_fqn}")
 
 
 def _drop_staging_table(staging_table_fqn: str) -> None:
