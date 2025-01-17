@@ -10,8 +10,12 @@ from time import sleep
 from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
 
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
-from python.bluesky.move_rna_from_s3_sftp import generate_destination_key, generate_source_key
+from python.bluesky.move_rna_from_s3_sftp import generate_destination_key
 from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+
+
+def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
+    return f"{source_prefix}/{report_file_name}"
 
 
 @dataclass
@@ -186,7 +190,7 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:
         # additional report data is appended generate different S3 ETags
         sample_report_body = SampleReportBody()
         sample_report_body.add_row([report_date.strftime("%Y-%m-%d"), 900, 90])
-        source_key = generate_source_key("test", f"{report_name}.csv")
+        source_key = generate_rna_source_key("test", f"{report_name}.csv")
         target_key = generate_destination_key(report_name, report_date)
         return SampleReport(
             name=report_name,

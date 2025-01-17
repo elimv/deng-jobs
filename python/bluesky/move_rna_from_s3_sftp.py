@@ -125,10 +125,6 @@ def generate_destination_key(report_name: str, report_date: date) -> str:
     return f"{DESTINATION_PREFIX}/{report_name}/{report_date_str}/{report_name}.csv"
 
 
-def generate_source_key(source_prefix: str, report_file_name: str) -> str:
-    return f"{source_prefix}/{report_file_name}"
-
-
 @lru_cache
 def get_s3_client():
     return boto3.client("s3")
