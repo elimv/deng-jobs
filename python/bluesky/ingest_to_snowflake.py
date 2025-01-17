@@ -51,7 +51,7 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
         if _does_data_already_exist(report_date, report_config):
             logger.info(f"Data already exists for {report_date}. Skipping.")
             return
-        file_obj = download_from_s3(
+        file_obj = _download_from_s3(
             report_config.type, report_config.name, report_config.source_bucket, report_date
         )
 
@@ -60,7 +60,7 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
         s3_object_tagger = S3ObjectTagger(
             s3_client=_get_s3_client(),
             bucket=report_config.source_bucket,
-            key=get_report_s3_key(report_config.type, report_config.name, report_date),
+            key=_get_report_s3_key(report_config.type, report_config.name, report_date),
         )
 
         column_validation_result = _validate_column_names_match(report_dataframe, report_config)
@@ -79,6 +79,7 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
         _create_target_table(target_table_fqn, staging_table_fqn)
         _insert_from_staging_table(target_table_fqn, staging_table_fqn)
         s3_object_tagger.tag_success()
+        _drop_staging_table(staging_table_fqn)
 
     except Exception as e:
         logger.error(f"Failed to load feed: {str(e)}")
@@ -192,6 +193,15 @@ def _insert_from_staging_table(target_table_fqn: str, staging_table_fqn: str) ->
     logger.info(f"Data inserted from {staging_table_fqn} to {target_table_fqn}")
 
 
+def _drop_staging_table(staging_table_fqn: str) -> None:
+    """Drop staging table in Snowflake"""
+    logger.info(f"Dropping staging table {staging_table_fqn}")
+    sonder_snowflake = _get_sonder_snowflake()
+    drop_staging_table_sql = "DROP TABLE IDENTIFIER(%s)"
+    sonder_snowflake.execute(drop_staging_table_sql, sql_params=(staging_table_fqn,))
+    logger.info(f"Dropped staging table {staging_table_fqn}")
+
+
 def _get_dwh_connection_params():
     @dataclass
     class DWHConnectionParams:
@@ -222,11 +232,11 @@ def _get_sonder_snowflake():
     return sonder_snowflake
 
 
-def download_from_s3(
+def _download_from_s3(
     report_type: str, report_name: str, bucket: str, report_date: date
 ) -> StreamingBody:
     logger.info(f"Downloading '{report_name}' from S3")
-    s3_key = get_report_s3_key(report_type, report_name, report_date)
+    s3_key = _get_report_s3_key(report_type, report_name, report_date)
     s3_client = _get_s3_client()
 
     try:
@@ -240,7 +250,7 @@ def download_from_s3(
     return report_object
 
 
-def get_report_s3_key(
+def _get_report_s3_key(
     report_type: Literal["oracle_rna", "marriott_fdf"], report_name: str, report_date: date
 ) -> str:
     if report_type == "oracle_rna":
@@ -255,15 +265,6 @@ def get_report_s3_key(
 def _get_s3_client():
     s3_client = boto3.client("s3")
     return s3_client
-
-
-def _tag_s3_object(bucket: str, key: str, tags: dict) -> None:
-    s3_client = _get_s3_client()
-    s3_client.put_object_tagging(
-        Bucket=bucket,
-        Key=key,
-        Tagging={"TagSet": [{"Key": key, "Value": value} for key, value in tags.items()]},
-    )
 
 
 if __name__ == "__main__":
