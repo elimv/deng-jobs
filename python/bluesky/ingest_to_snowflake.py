@@ -92,7 +92,7 @@ def _does_data_already_exist(report_date: datetime, report_config: BlueSkyReport
 
     sonder_snowflake = _get_sonder_snowflake()
     report_date_string = report_date.strftime("%Y-%m-%d")
-    sql = "SELECT 1 FROM IDENTIFIER(%s) " "WHERE report_creation_date = %s LIMIT 1"
+    sql = "SELECT 1 FROM IDENTIFIER(%s) WHERE report_creation_date = %s LIMIT 1"
     target_table_fqn = report_config.target_table_fqn
     snowflake_response = sonder_snowflake.ret_query(
         sql=sql, params=(target_table_fqn, report_date_string)
