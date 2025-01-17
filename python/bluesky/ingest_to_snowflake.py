@@ -10,7 +10,7 @@ from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
 from snowflake.connector.pandas_tools import write_pandas
-from typing import List, Literal
+from typing import Literal
 
 from python.bluesky.exceptions.exceptions import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
