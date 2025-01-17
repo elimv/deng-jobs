@@ -44,8 +44,11 @@ from python.bluesky.validation.validation_result import (
     type=click.Choice(["development", "staging", "production"]),
     help="Environment to ingest data to",
 )
-def ingest_to_snowflake(report_name: str, report_date: datetime, environment: str):
-    report_date = report_date.date()
+def ingest_to_snowflake(
+    report_name: str,
+    report_date: date,
+    environment: Literal["development", "staging", "production"],
+):
     try:
         report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
         if _does_data_already_exist(report_date, report_config):
@@ -87,7 +90,7 @@ def ingest_to_snowflake(report_name: str, report_date: datetime, environment: st
         raise
 
 
-def _does_data_already_exist(report_date: datetime, report_config: BlueSkyReportConfig) -> bool:
+def _does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
     """Check if data already exists for the given date in Snowflake table"""
     if not _target_table_exists(report_config):
         return False
@@ -137,7 +140,7 @@ def _validate_column_names_match(
         return BlueSkyIngestionValidationResult(ValidationStatus.SUCCESS)
 
 
-def _add_dates(df: pd.DataFrame, report_date: datetime) -> pd.DataFrame:
+def _add_dates(df: pd.DataFrame, report_date: date) -> pd.DataFrame:
     """Add ingestion and report dates to DataFrame"""
     logger.info("Adding ingestion and report dates to DataFrame")
     df["ingestion_date"] = datetime.now(timezone.utc)
@@ -242,7 +245,10 @@ def _get_sonder_snowflake():
 
 
 def _download_from_s3(
-    report_type: str, report_name: str, bucket: str, report_date: date
+    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_name: str,
+    bucket: str,
+    report_date: date,
 ) -> StreamingBody:
     logger.info(f"Downloading '{report_name}' from S3")
     s3_key = _get_report_s3_key(report_type, report_name, report_date)

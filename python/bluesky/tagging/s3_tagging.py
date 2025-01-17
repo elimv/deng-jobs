@@ -35,7 +35,7 @@ class S3ObjectTagger:
     Handles tagging operations for S3 objects
     """
 
-    def __init__(self, s3_client: boto3.client = None, bucket: str = None, key: str = None):
+    def __init__(self, s3_client: boto3.client, bucket: str, key: str):
         self.s3_client = s3_client
         self.bucket = bucket
         self.key = key
@@ -75,7 +75,7 @@ class S3ObjectTagger:
         self._set_tags(tag.to_dict())
         logger.info(f"Tagged s3://{self.bucket}/{self.key} as successfully ingested")
 
-    def tag_failure(self, reason: str) -> None:
+    def tag_failure(self, reason: Optional[str]) -> None:
         """
         Tag an object as failed ingestion
         """

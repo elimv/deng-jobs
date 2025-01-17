@@ -51,9 +51,9 @@ def get_env_vars() -> tuple:
     if source_bucket is None:
         raise MissingEnvironmentVariableError("SOURCE_BUCKET environment variable is required")
     source_prefix = os.getenv("SOURCE_PREFIX")
-    source_prefix.replace("/", "")
     if source_prefix is None:
         raise MissingEnvironmentVariableError("SOURCE_PREFIX environment variable is required")
+    source_prefix.replace("/", "")
     destination_bucket = os.getenv("DESTINATION_BUCKET")
     if destination_bucket is None:
         raise MissingEnvironmentVariableError("DESTINATION_BUCKET environment variable is required")

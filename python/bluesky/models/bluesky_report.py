@@ -41,7 +41,7 @@ class Column(BaseModel):
 
 
 class BlueSkyReportConfig(BaseModel):
-    type: str = Literal["oracle_rna", "marriott_fdf"]
+    type: Literal["oracle_rna", "marriott_fdf"]
     name: str = Field(min_length=3)
     description: str = Field(min_length=10)
     environment: Literal["development", "staging", "production"]
@@ -70,11 +70,13 @@ class BlueSkyReportConfig(BaseModel):
         return columns
 
     @classmethod
-    def from_report_name(cls, report_name: str, environment: str) -> Self:
-        extension = ["yaml", "yml"]
-        reports = []
-        for extension in extension:
-            reports.extend(REPORT_SCHEMA_DIRECTORY.glob(f"{report_name}.{extension}"))
+    def from_report_name(
+        cls, report_name: str, environment: Literal["development", "staging", "production"]
+    ) -> Self:
+        extensions = ["yaml", "yml"]
+        reports: List[Path] = []
+        for extension in extensions:
+            reports.extend(list(REPORT_SCHEMA_DIRECTORY.glob(f"{report_name}.{extension}")))
         if len(list(reports)) == 0:
             raise FileNotFoundError(f"Report {report_name} not found")
         if len(reports) > 1:
