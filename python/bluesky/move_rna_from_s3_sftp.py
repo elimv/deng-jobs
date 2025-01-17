@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import boto3
 import click
 import os
@@ -5,11 +7,28 @@ from datetime import date
 from dengbase.logger import logger
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Self
 
 from .exceptions.exceptions import MissingEnvironmentVariableError
 
 DESTINATION_PREFIX = "raw/oracle"
+
+
+@dataclass
+class S3Report:
+    key: str
+    last_modified: date
+    bucket: str
+
+    @classmethod
+    def from_s3_object(cls, s3_object: Dict, bucket: str) -> Self:
+        return cls(
+            key=s3_object["Key"], last_modified=s3_object["LastModified"].date(), bucket=bucket
+        )
+
+    @property
+    def report_name(self) -> str:
+        return Path(self.key).stem
 
 
 @click.command()
@@ -23,7 +42,7 @@ def move_rna_from_s3_sftp(report_file_name: str):
     report_name = get_report_name_from_file_name(report_file_name)
     existing_etags = get_existing_etags(report_name, destination_bucket)
     new_reports = get_new_reports(report_name, source_bucket, source_prefix, existing_etags)
-    put_new_reports_in_destination_bucket(new_reports, source_bucket, destination_bucket)
+    put_new_reports_in_destination_bucket(new_reports, destination_bucket)
     logger.info(f"RNA report '{report_name}' moved to '{destination_bucket}'")
 
 
@@ -64,7 +83,7 @@ def get_existing_etags(report_name: str, destination_bucket: str) -> set:
 
 def get_new_reports(
     report_name: str, source_bucket: str, source_prefix: str, existing_etags: set
-) -> List[Dict]:
+) -> List[S3Report]:
     new_reports = []
     s3_client = get_s3_client()
     object_paginator = s3_client.get_paginator("list_objects_v2")
@@ -74,14 +93,14 @@ def get_new_reports(
     for page in object_iterator:
         for s3_object in page.get("Contents", []):
             if s3_object["ETag"] not in existing_etags:
-                new_reports.append(s3_object)
+                report = S3Report.from_s3_object(s3_object, page["Name"])
+                new_reports.append(report)
                 logger.info(f"New report key found: s3://{source_bucket}/{s3_object['Key']}")
     return new_reports
 
 
 def put_new_reports_in_destination_bucket(
-    new_reports: List[Dict],
-    source_bucket: str,
+    new_reports: List[S3Report],
     destination_bucket: str,
 ):
     logger.info(
@@ -89,17 +108,14 @@ def put_new_reports_in_destination_bucket(
     )
     s3_client = get_s3_client()
     for report in new_reports:
-        report_name = Path(report["Key"]).stem
-        report_date = report["LastModified"].date()
-        source_report_key = report["Key"]
-        destination_key = generate_destination_key(report_name, report_date)
+        destination_key = generate_destination_key(report.report_name, report.last_modified)
         s3_client.copy_object(
             Bucket=destination_bucket,
             Key=destination_key,
-            CopySource={"Bucket": source_bucket, "Key": source_report_key},
+            CopySource={"Bucket": report.bucket, "Key": report.key},
         )
         logger.info(
-            f"Report s3://{source_bucket}/{source_report_key} copied to "
+            f"Report s3://{report.bucket}/{report.key} copied to "
             f"s3://{destination_bucket}/{destination_key}"
         )
 
