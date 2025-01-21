@@ -108,7 +108,10 @@ def put_new_reports_in_destination_bucket(
     )
     s3_client = get_s3_client()
     for report in new_reports:
-        destination_key = generate_destination_key(report.key, report.last_modified)
+        report_file_name_suffix = Path(report.key).suffix
+        destination_key = generate_destination_key(
+            report.report_name, report_file_name_suffix, report.last_modified
+        )
         s3_client.copy_object(
             Bucket=destination_bucket,
             Key=destination_key,
@@ -120,11 +123,9 @@ def put_new_reports_in_destination_bucket(
         )
 
 
-def generate_destination_key(report_key: str, report_date: date) -> str:
-    report_name = Path(report_key).stem
-    report_file_name = Path(report_key).name
+def generate_destination_key(report_name: str, suffix: str, report_date: date) -> str:
     report_date_str = report_date.strftime("%Y-%m-%d")
-    return f"{DESTINATION_PREFIX}/{report_name}/{report_date_str}/{report_file_name}"
+    return f"{DESTINATION_PREFIX}/{report_name}/{report_date_str}/{report_name}.{suffix.strip('.')}"
 
 
 @lru_cache

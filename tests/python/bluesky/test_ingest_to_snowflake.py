@@ -126,7 +126,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         destination_database=snowflake_database,
         destination_schema=snowflake_schema,
         destination_table=snowflake_table,
-        columns=[column for column in marriott_report.body.columns],
+        columns=[column for column in marriott_report.report_data.columns],
     )
     report_config.write_yaml_to_report_file_path()
 
@@ -136,7 +136,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket=marriott_report.source_bucket,
         Key=marriott_report.source_key,
-        Body=marriott_report.body.to_csv(),
+        Body=marriott_report.report_data.to_csv(),
     )
 
     # move marriott report to sonder bucket
@@ -202,7 +202,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket=marriott_report_2.source_bucket,
         Key=marriott_report_2.source_key,
-        Body=marriott_report_2.body.to_csv(),
+        Body=marriott_report_2.report_data.to_csv(),
     )
     # move marriott report to sonder bucket
     sync_result = runner.invoke(
@@ -261,7 +261,7 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
         Key=rna_report.source_key,
-        Body=rna_report.body.to_csv(),
+        Body=rna_report.report_data.to_xlsx(),
     )
 
     # patch the last modified date of the s3 object
@@ -305,7 +305,7 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
         destination_database=snowflake_database,
         destination_schema=snowflake_schema,
         destination_table=snowflake_table,
-        columns=[column for column in rna_report.body.columns],
+        columns=[column for column in rna_report.report_data.columns],
     )
     report_config.write_yaml_to_report_file_path()
 
@@ -346,7 +346,7 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
         Key=rna_report_2.source_key,
-        Body=rna_report_2.body.to_csv(),
+        Body=rna_report_2.report_data.to_xlsx(),
     )
     # patch the last modified date of the s3 object
     key = (

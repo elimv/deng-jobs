@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 import boto3
 import click
+import io
 import os
 import pandas as pd
 from botocore.response import StreamingBody
@@ -9,14 +10,13 @@ from datetime import date, datetime, timezone
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
+from pathlib import Path
 from snowflake.connector.pandas_tools import write_pandas
 from typing import Literal
 
 from python.bluesky.exceptions.exceptions import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.move_rna_from_s3_sftp import (
-    generate_destination_key as generate_oracle_rna_s3_key,
-)
+from python.bluesky.move_rna_from_s3_sftp import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
 from python.bluesky.validation.validation_result import (
@@ -55,16 +55,17 @@ def ingest_to_snowflake(
             logger.info(
                 f"Data already exists for {report_date}. This load will overwrite previous data!"
             )
-        file_obj = _download_from_s3(
-            report_config.type, report_config.name, report_config.source_bucket, report_date
+        s3_key = _get_report_s3_key(
+            report_config.type, report_name, report_date, report_config.source_bucket
         )
-
-        report_dataframe = pd.read_csv(file_obj)
+        file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
+        file_suffix = Path(s3_key).suffix.lower().replace(".", "")
+        report_dataframe = _generate_dataframe(file_suffix, file_obj)
 
         s3_object_tagger = S3ObjectTagger(
             s3_client=_get_s3_client(),
             bucket=report_config.source_bucket,
-            key=_get_report_s3_key(report_config.type, report_config.name, report_date),
+            key=s3_key,
         )
 
         column_validation_result = _validate_column_names_match(report_dataframe, report_config)
@@ -122,8 +123,8 @@ def _validate_column_names_match(
 ) -> BlueSkyIngestionValidationResult:
     """Validate DataFrame column names match the report configuration"""
     logger.info("Validating DataFrame column names")
-    expected_columns = set([column.name for column in report_config.columns])
-    actual_columns = set(df.columns)
+    expected_columns = set([column.name.lower() for column in report_config.columns])
+    actual_columns = set([str(column).lower() for column in df.columns])
     missing_columns = expected_columns - actual_columns
     unexpected_columns = actual_columns - expected_columns
     if missing_columns or unexpected_columns:
@@ -244,20 +245,14 @@ def _get_sonder_snowflake():
     return sonder_snowflake
 
 
-def _download_from_s3(
-    report_type: Literal["oracle_rna", "marriott_fdf"],
-    report_name: str,
-    bucket: str,
-    report_date: date,
-) -> StreamingBody:
-    logger.info(f"Downloading '{report_name}' from S3")
-    s3_key = _get_report_s3_key(report_type, report_name, report_date)
+def _download_from_s3(bucket: str, key: str) -> StreamingBody:
+    logger.info(f"Downloading '{key}' from bucket '{bucket}'")
     s3_client = _get_s3_client()
 
     try:
-        response = s3_client.get_object(Bucket=bucket, Key=s3_key)
+        response = s3_client.get_object(Bucket=bucket, Key=key)
         report_object = response["Body"]
-        logger.info(f"Downloaded '{report_name}' report from S3")
+        logger.info(f"Downloaded '{key}' from bucket '{bucket}'")
     except Exception as e:
         logger.error(f"Failed to download file from S3: {str(e)}")
         raise
@@ -266,14 +261,44 @@ def _download_from_s3(
 
 
 def _get_report_s3_key(
-    report_type: Literal["oracle_rna", "marriott_fdf"], report_name: str, report_date: date
+    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_name: str,
+    report_date: date,
+    bucket: str,
 ) -> str:
     if report_type == "oracle_rna":
-        s3_key = generate_oracle_rna_s3_key(report_name, report_date)
+        s3_key = _get_oracle_rna_s3_key(report_name, report_date, bucket)
+        if s3_key is None:
+            raise IngestionException(
+                f"RNA report '{report_name}' for {report_date} not found in S3"
+            )
     elif report_type == "marriott_fdf":
         prefix = generate_fdf_prefix(report_name, report_date)
         s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.csv"
     return s3_key
+
+
+def _get_oracle_rna_s3_key(report_name: str, report_date: date, bucket: str) -> str | None:
+    s3_prefix = f"{ORACLE_RNA_PREFIX}/{report_name}/{report_date.strftime('%Y-%m-%d')}"
+    s3_client = _get_s3_client()
+    paginator = s3_client.get_paginator("list_objects_v2")
+    response_iterator = paginator.paginate(Bucket=bucket, Prefix=s3_prefix)
+    for response in response_iterator:
+        if "Contents" in response:
+            for obj in response["Contents"]:
+                return obj["Key"]
+
+
+def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFrame:
+    buffered_obj = io.BytesIO(file_obj.read())
+    logger.info("Generating DataFrame from file")
+    suffix_handlers = {"csv": pd.read_csv, "xlsx": pd.read_excel}
+
+    if file_suffix not in suffix_handlers:
+        raise IngestionException(f"Unsupported file format: {file_suffix}")
+    handler = suffix_handlers[file_suffix]
+    dataframe = handler(buffered_obj)
+    return dataframe
 
 
 @lru_cache()

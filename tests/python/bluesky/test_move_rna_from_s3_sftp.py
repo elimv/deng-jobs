@@ -25,7 +25,7 @@ def test_move_rna_from_s3_sftp_end_to_end(mock_s3, tmp_path, rna_report_factory,
 
     for report in existing_reports:
         mock_s3.put_object(
-            Bucket=destination_bucket, Body=report.body.to_csv(), Key=report.target_key
+            Bucket=destination_bucket, Body=report.report_data.to_csv(), Key=report.target_key
         )
 
     sftp_reports = [
@@ -33,7 +33,9 @@ def test_move_rna_from_s3_sftp_end_to_end(mock_s3, tmp_path, rna_report_factory,
     ]
 
     for report in sftp_reports:
-        mock_s3.put_object(Bucket=source_bucket, Body=report.body.to_csv(), Key=report.source_key)
+        mock_s3.put_object(
+            Bucket=source_bucket, Body=report.report_data.to_csv(), Key=report.source_key
+        )
         key = (
             moto.s3.models.s3_backends["123456789012"]["global"]
             .buckets[source_bucket]

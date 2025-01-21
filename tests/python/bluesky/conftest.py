@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 
 import boto3
+import io
+import pandas
 import pytest
 from click.testing import CliRunner
 from datetime import date
@@ -19,7 +21,7 @@ def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
 
 
 @dataclass
-class SampleReportBody:
+class SampleReportData:
     columns: List[Column] = field(
         default_factory=lambda: [
             Column(name="date", type="varchar", description="date field"),
@@ -31,16 +33,24 @@ class SampleReportBody:
         default_factory=lambda: [["2024-12-05", 1000, 85], ["2024-12-06", 1200, 90]]
     )
 
-    def to_csv(self) -> bytes:
-        column_names_str = ",".join([column.name for column in self.columns])
-        row_values = [",".join([str(value) for value in row]) for row in self.values]
-        row_values_str = "\n".join(row_values)
-        return str.encode(f"{column_names_str}\n{row_values_str}\n")
+    @property
+    def as_dataframe(self) -> pandas.DataFrame:
+        data = self.values
+        columns = [column.name for column in self.columns]
+        return pandas.DataFrame(data=data, columns=columns)
 
-    def add_column(self, column: Column):
+    def to_csv(self) -> bytes:
+        return self.as_dataframe.to_csv(index=False).encode()
+
+    def to_xlsx(self) -> bytes:
+        bytes_buffer = io.BytesIO()
+        self.as_dataframe.to_excel(bytes_buffer, index=False)
+        return bytes_buffer.getvalue()
+
+    def add_column(self, column: Column) -> None:
         self.columns.append(column)
 
-    def add_row(self, row: List[Any]):
+    def add_row(self, row: List[Any]) -> None:
         if len(row) != len(self.columns):
             raise ValueError("Row does not match the number of columns")
         self.values.append(row)
@@ -50,7 +60,7 @@ class SampleReportBody:
 class SampleReport:
     date: date
     name: Optional[str]
-    body: SampleReportBody
+    report_data: SampleReportData
     source_key: str
     target_key: str
     owner_id: Optional[str] = None
@@ -62,13 +72,13 @@ class MarriottReportParams(TypedDict):
     report_date: date
     feed_name: str
     owner_id: str
-    sample_report_body: SampleReportBody
+    sample_report_body: SampleReportData
 
 
 class RNAReportParams(TypedDict):
     report_name: str
     report_date: date
-    sample_report: SampleReportBody
+    sample_report: SampleReportData
 
 
 class BlueSkyReportConfigParams(TypedDict):
@@ -85,13 +95,11 @@ P = TypeVar("P", bound=Dict[str, Any])
 
 
 class ReportFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> SampleReport:
-        ...
+    def __call__(self, **kwargs: P) -> SampleReport: ...
 
 
 class BlueSkyReportConfigFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> BlueSkyReportConfig:
-        ...
+    def __call__(self, **kwargs: P) -> BlueSkyReportConfig: ...
 
 
 @pytest.fixture(autouse=True)
@@ -168,12 +176,12 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
-        sample_report_body = SampleReportBody()
+        sample_report_data = SampleReportData()
         return SampleReport(
             source_bucket=source_bucket_name,
             name=feed_name,
             date=report_date,
-            body=sample_report_body,
+            report_data=sample_report_data,
             owner_id=owner_id,
             source_key=source_key,
             target_key=target_key,
@@ -190,14 +198,14 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:
         report_date: date,
     ) -> SampleReport:
         # additional report data is appended generate different S3 ETags
-        sample_report_body = SampleReportBody()
-        sample_report_body.add_row([report_date.strftime("%Y-%m-%d"), 900, 90])
-        source_key = generate_rna_source_key("test", f"{report_name}.csv")
-        target_key = generate_destination_key(report_name, report_date)
+        sample_report_data = SampleReportData()
+        sample_report_data.add_row([report_date.strftime("%Y-%m-%d"), 900, 90])
+        source_key = generate_rna_source_key("test", f"{report_name}.xlsx")
+        target_key = generate_destination_key(report_name, "xlsx", report_date)
         return SampleReport(
             name=report_name,
             date=report_date,
-            body=sample_report_body,
+            report_data=sample_report_data,
             source_key=source_key,
             target_key=target_key,
         )
