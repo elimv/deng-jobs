@@ -14,7 +14,7 @@ from pathlib import Path
 from snowflake.connector.pandas_tools import write_pandas
 from typing import Literal
 
-from python.bluesky.exceptions.exceptions import IngestionException
+from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
 from python.bluesky.move_rna_from_s3_sftp import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
@@ -23,6 +23,15 @@ from python.bluesky.validation.validation_result import (
     BlueSkyIngestionValidationResult,
     ValidationStatus,
 )
+
+
+@dataclass
+class DWHConnectionParams:
+    user: str
+    password: str
+    warehouse: str
+    account: str
+    role: str
 
 
 @click.command()
@@ -216,14 +225,6 @@ def _drop_staging_table(staging_table_fqn: str) -> None:
 
 
 def _get_dwh_connection_params():
-    @dataclass
-    class DWHConnectionParams:
-        user: str
-        password: str
-        warehouse: str
-        account: str
-        role: str
-
     return DWHConnectionParams(
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],

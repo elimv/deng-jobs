@@ -51,7 +51,7 @@ class S3ObjectTagger:
             logger.error(f"Error deleting tags for s3://{self.bucket}/{self.key}: {str(e)}")
             raise
 
-    def _set_tags(self, tags: Dict[str, str]) -> None:
+    def _sync_tags(self, tags: Dict[str, str]) -> None:
         """
         Set new tags on an S3 object after deleting any existing tags.
         """
@@ -72,7 +72,7 @@ class S3ObjectTagger:
         Tag an object as successfully ingested
         """
         tag = IngestionTag(status=IngestionStatus.SUCCESS, timestamp=datetime.now(pytz.UTC))
-        self._set_tags(tag.to_dict())
+        self._sync_tags(tag.to_dict())
         logger.info(f"Tagged s3://{self.bucket}/{self.key} as successfully ingested")
 
     def tag_failure(self, reason: Optional[str]) -> None:
@@ -82,5 +82,5 @@ class S3ObjectTagger:
         tag = IngestionTag(
             status=IngestionStatus.FAILURE, timestamp=datetime.now(pytz.UTC), reason=reason
         )
-        self._set_tags(tag.to_dict())
+        self._sync_tags(tag.to_dict())
         logger.error(f"Tagged s3://{self.bucket}/{self.key} as failed ingestion: {reason}")

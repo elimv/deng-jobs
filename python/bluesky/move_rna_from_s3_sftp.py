@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Self
 
-from .exceptions.exceptions import MissingEnvironmentVariableError
+from .errors import MissingEnvironmentVariableError
 
 DESTINATION_PREFIX = "raw/oracle"
 
