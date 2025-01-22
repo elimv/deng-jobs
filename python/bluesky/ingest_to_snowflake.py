@@ -58,46 +58,41 @@ def ingest_to_snowflake(
     report_date: date,
     environment: Literal["development", "staging", "production"],
 ):
-    try:
-        report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
-        if _does_data_already_exist(report_date, report_config):
-            logger.info(
-                f"Data already exists for {report_date}. This load will overwrite previous data!"
-            )
-        s3_key = _get_report_s3_key(
-            report_config.type, report_name, report_date, report_config.source_bucket
+    report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
+    if _does_data_already_exist(report_date, report_config):
+        logger.info(
+            f"Data already exists for {report_date}. This load will overwrite previous data!"
         )
-        file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
-        file_suffix = Path(s3_key).suffix.lower().replace(".", "")
-        report_dataframe = _generate_dataframe(file_suffix, file_obj)
+    s3_key = _get_report_s3_key(
+        report_config.type, report_name, report_date, report_config.source_bucket
+    )
+    file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
+    file_suffix = Path(s3_key).suffix.lower().replace(".", "")
+    report_dataframe = _generate_dataframe(file_suffix, file_obj)
 
-        s3_object_tagger = S3ObjectTagger(
-            s3_client=_get_s3_client(),
-            bucket=report_config.source_bucket,
-            key=s3_key,
+    s3_object_tagger = S3ObjectTagger(
+        s3_client=_get_s3_client(),
+        bucket=report_config.source_bucket,
+        key=s3_key,
+    )
+
+    column_validation_result = _validate_column_names_match(report_dataframe, report_config)
+    if column_validation_result.status == ValidationStatus.FAILURE:
+        s3_object_tagger.tag_failure(
+            reason=column_validation_result.reason,
         )
+        raise IngestionException(column_validation_result.reason)
 
-        column_validation_result = _validate_column_names_match(report_dataframe, report_config)
-        if column_validation_result.status == ValidationStatus.FAILURE:
-            s3_object_tagger.tag_failure(
-                reason=column_validation_result.reason,
-            )
-            raise IngestionException(column_validation_result.reason)
+    report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
+    _load_to_staging_table(report_dataframe_with_dates, report_config)
 
-        report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
-        _load_to_staging_table(report_dataframe_with_dates, report_config)
+    target_table_fqn = report_config.target_table_fqn
+    staging_table_fqn = report_config.staging_table_fqn
 
-        target_table_fqn = report_config.target_table_fqn
-        staging_table_fqn = report_config.staging_table_fqn
-
-        _create_target_table(target_table_fqn, staging_table_fqn)
-        _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date)
-        s3_object_tagger.tag_success()
-        _drop_staging_table(staging_table_fqn)
-
-    except Exception as e:
-        logger.error(f"Failed to load feed: {str(e)}")
-        raise
+    _create_target_table(target_table_fqn, staging_table_fqn)
+    _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date)
+    s3_object_tagger.tag_success()
+    _drop_staging_table(staging_table_fqn)
 
 
 def _does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
@@ -294,7 +289,6 @@ def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFra
     buffered_obj = io.BytesIO(file_obj.read())
     logger.info("Generating DataFrame from file")
     suffix_handlers = {"csv": pd.read_csv, "xlsx": pd.read_excel}
-
     if file_suffix not in suffix_handlers:
         raise IngestionException(f"Unsupported file format: {file_suffix}")
     handler = suffix_handlers[file_suffix]
