@@ -6,7 +6,7 @@ from datetime import date
 from dengbase.logger import logger
 from pathlib import Path
 
-from .exceptions.exceptions import NoFilesInMarriottBucket
+from .errors import NoFilesInMarriottBucket
 
 DESTINATION_PREFIX = "raw/marriott"
 

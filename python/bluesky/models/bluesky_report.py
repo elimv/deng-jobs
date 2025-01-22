@@ -1,4 +1,5 @@
 import yaml
+from collections import Counter
 from pathlib import Path
 from pydantic import BaseModel, Field, validator
 from typing import List, Literal, Self
@@ -57,15 +58,18 @@ class BlueSkyReportConfig(BaseModel):
 
     @validator("columns")
     def columns_are_unique(cls, columns: List[Column]) -> List[Column]:
-        column_names = set()
-        duplicate_columns = set()
+        column_counter: Counter = Counter()
         for column in columns:
-            if column.name not in column_names:
-                column_names.add(column.name)
-            else:
-                duplicate_columns.add(column.name)
-        if duplicate_columns:
-            raise ValueError(f"Duplicate columns found: {duplicate_columns}")
+            column_counter[column.name] += 1
+        if column_counter.total() != len(columns):
+            raise ValueError(
+                "Duplicate columns found: ",
+                [
+                    f"column: {column}, count: {count}"
+                    for column, count in column_counter.items()
+                    if count > 1
+                ],
+            )
 
         return columns
 
