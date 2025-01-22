@@ -1,0 +1,287 @@
+from dataclasses import dataclass
+
+import boto3
+import click
+import os
+import pandas as pd
+from botocore.response import StreamingBody
+from datetime import date, datetime, timezone
+from dengbase.logger import logger
+from dengbase.sonder_snowflake import SonderSnowflake
+from functools import lru_cache
+from snowflake.connector.pandas_tools import write_pandas
+from typing import Literal
+
+from python.bluesky.errors import IngestionException
+from python.bluesky.models.bluesky_report import BlueSkyReportConfig
+from python.bluesky.move_rna_from_s3_sftp import (
+    generate_destination_key as generate_oracle_rna_s3_key,
+)
+from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
+from python.bluesky.tagging.s3_tagging import S3ObjectTagger
+from python.bluesky.validation.validation_result import (
+    BlueSkyIngestionValidationResult,
+    ValidationStatus,
+)
+
+
+@dataclass
+class DWHConnectionParams:
+    user: str
+    password: str
+    warehouse: str
+    account: str
+    role: str
+
+
+@click.command()
+@click.option(
+    "--report-name",
+    required=True,
+    help="The filename of the report to be ingested, without the extension",
+)
+@click.option(
+    "--report-date",
+    required=True,
+    type=click.DateTime(formats=["%Y-%m-%d"]),
+    default=lambda: datetime.now(timezone.utc),
+    help="Report date in YYYY-MM-DD format",
+)
+@click.option(
+    "--environment",
+    required=True,
+    type=click.Choice(["development", "staging", "production"]),
+    help="Environment to ingest data to",
+)
+def ingest_to_snowflake(
+    report_name: str,
+    report_date: date,
+    environment: Literal["development", "staging", "production"],
+):
+    try:
+        report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
+        if _does_data_already_exist(report_date, report_config):
+            logger.info(
+                f"Data already exists for {report_date}. This load will overwrite previous data!"
+            )
+        file_obj = _download_from_s3(
+            report_config.type, report_config.name, report_config.source_bucket, report_date
+        )
+
+        report_dataframe = pd.read_csv(file_obj)
+
+        s3_object_tagger = S3ObjectTagger(
+            s3_client=_get_s3_client(),
+            bucket=report_config.source_bucket,
+            key=_get_report_s3_key(report_config.type, report_config.name, report_date),
+        )
+
+        column_validation_result = _validate_column_names_match(report_dataframe, report_config)
+        if column_validation_result.status == ValidationStatus.FAILURE:
+            s3_object_tagger.tag_failure(
+                reason=column_validation_result.reason,
+            )
+            raise IngestionException(column_validation_result.reason)
+
+        report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
+        _load_to_staging_table(report_dataframe_with_dates, report_config)
+
+        target_table_fqn = report_config.target_table_fqn
+        staging_table_fqn = report_config.staging_table_fqn
+
+        _create_target_table(target_table_fqn, staging_table_fqn)
+        _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date)
+        s3_object_tagger.tag_success()
+        _drop_staging_table(staging_table_fqn)
+
+    except Exception as e:
+        logger.error(f"Failed to load feed: {str(e)}")
+        raise
+
+
+def _does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
+    """Check if data already exists for the given date in Snowflake table"""
+    if not _target_table_exists(report_config):
+        return False
+
+    sonder_snowflake = _get_sonder_snowflake()
+    report_date_string = report_date.strftime("%Y-%m-%d")
+    sql = "SELECT 1 FROM IDENTIFIER(%s) WHERE report_creation_date = %s LIMIT 1"
+    target_table_fqn = report_config.target_table_fqn
+    snowflake_response = sonder_snowflake.ret_query(
+        sql=sql, params=(target_table_fqn, report_date_string)
+    )
+    return len(snowflake_response) > 0
+
+
+def _target_table_exists(report_config: BlueSkyReportConfig) -> bool:
+    """Check if target table exists in Snowflake"""
+    sonder_snowflake = _get_sonder_snowflake()
+    target_schema_fqn = report_config.target_schema_fqn
+    target_table = report_config.destination.table
+    sql = "SHOW TABLES LIKE %s IN SCHEMA IDENTIFIER(%s)"
+    snowflake_response = sonder_snowflake.ret_query(
+        sql=sql, params=(target_table, target_schema_fqn)
+    )
+    return len(snowflake_response) > 0
+
+
+def _validate_column_names_match(
+    df: pd.DataFrame, report_config: BlueSkyReportConfig
+) -> BlueSkyIngestionValidationResult:
+    """Validate DataFrame column names match the report configuration"""
+    logger.info("Validating DataFrame column names")
+    expected_columns = set([column.name for column in report_config.columns])
+    actual_columns = set(df.columns)
+    missing_columns = expected_columns - actual_columns
+    unexpected_columns = actual_columns - expected_columns
+    if missing_columns or unexpected_columns:
+        logger.error("DataFrame column names do not match the report configuration!")
+        return BlueSkyIngestionValidationResult(
+            ValidationStatus.FAILURE,
+            reason=(
+                "DataFrame column names do not match the report configuration. "
+                f"Unexpected columns: {unexpected_columns}"
+                f"Missing columns: {missing_columns}"
+            ),
+        )
+    else:
+        return BlueSkyIngestionValidationResult(ValidationStatus.SUCCESS)
+
+
+def _add_dates(df: pd.DataFrame, report_date: date) -> pd.DataFrame:
+    """Add ingestion and report dates to DataFrame"""
+    logger.info("Adding ingestion and report dates to DataFrame")
+    df["ingestion_date"] = datetime.now(timezone.utc)
+    df["report_creation_date"] = report_date
+    return df
+
+
+def _load_to_staging_table(df: pd.DataFrame, report_config: BlueSkyReportConfig) -> None:
+    """Load DataFrame to Snowflake staging table"""
+    logger.info("Loading DataFrame to Snowflake staging table")
+    conn = _get_sonder_snowflake()
+    database = report_config.target_database
+    schema = report_config.destination.database_schema
+    staging_table = report_config.staging_table_name
+    write_pandas(
+        df=df,
+        conn=conn.ctx,
+        database=database,
+        schema=schema,
+        table_name=staging_table,
+        auto_create_table=True,
+        overwrite=True,
+        use_logical_type=True,
+        quote_identifiers=False,
+    )
+    logger.info("DataFrame loaded to Snowflake staging table")
+
+
+def _create_target_table(target_table_fqn: str, staging_table_fqn: str) -> None:
+    """Create target table in Snowflake if it does not exist"""
+    logger.info("Creating target table in Snowflake, if one doesn't exist.")
+    sonder_snowflake = _get_sonder_snowflake()
+    create_target_table_sql = (
+        "CREATE TABLE IF NOT EXISTS IDENTIFIER(%s) LIKE IDENTIFIER(%s) COPY GRANTS"
+    )
+    sonder_snowflake.execute(
+        create_target_table_sql,
+        sql_params=(target_table_fqn, staging_table_fqn),
+    )
+
+
+def _insert_from_staging_table(
+    target_table_fqn: str, staging_table_fqn: str, report_creation_date: date
+) -> None:
+    """
+    Deletes data for current report_creation_date
+    and inserts data from staging table to target table
+    """
+    logger.info(f"Inserting/overwriting  data from {staging_table_fqn} to {target_table_fqn}")
+    sonder_snowflake = _get_sonder_snowflake()
+    delete_insert_transaction = (
+        "BEGIN TRANSACTION;\n"
+        "DELETE FROM IDENTIFIER(%s) WHERE report_creation_date = %s;\n"
+        "INSERT INTO IDENTIFIER(%s) SELECT * FROM IDENTIFIER(%s);\n"
+        "COMMIT;"
+    )
+    sonder_snowflake.cs.execute(
+        command=delete_insert_transaction,
+        params=(target_table_fqn, report_creation_date, target_table_fqn, staging_table_fqn),
+        num_statements=4,
+    )
+    logger.info(f"Data merged from {staging_table_fqn} to {target_table_fqn}")
+
+
+def _drop_staging_table(staging_table_fqn: str) -> None:
+    """Drop staging table in Snowflake"""
+    logger.info(f"Dropping staging table {staging_table_fqn}")
+    sonder_snowflake = _get_sonder_snowflake()
+    drop_staging_table_sql = "DROP TABLE IDENTIFIER(%s)"
+    sonder_snowflake.execute(drop_staging_table_sql, sql_params=(staging_table_fqn,))
+    logger.info(f"Dropped staging table {staging_table_fqn}")
+
+
+def _get_dwh_connection_params():
+    return DWHConnectionParams(
+        user=os.environ["SNOWFLAKE_USER"],
+        password=os.environ["SNOWFLAKE_PASSWORD"],
+        warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        role=os.environ["SNOWFLAKE_ROLE"],
+    )
+
+
+def _get_sonder_snowflake():
+    connection_params = _get_dwh_connection_params()
+    sonder_snowflake = SonderSnowflake(
+        user=connection_params.user,
+        password=connection_params.password,
+        warehouse=connection_params.warehouse,
+        account=connection_params.account,
+        role=connection_params.role,
+    )
+    return sonder_snowflake
+
+
+def _download_from_s3(
+    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_name: str,
+    bucket: str,
+    report_date: date,
+) -> StreamingBody:
+    logger.info(f"Downloading '{report_name}' from S3")
+    s3_key = _get_report_s3_key(report_type, report_name, report_date)
+    s3_client = _get_s3_client()
+
+    try:
+        response = s3_client.get_object(Bucket=bucket, Key=s3_key)
+        report_object = response["Body"]
+        logger.info(f"Downloaded '{report_name}' report from S3")
+    except Exception as e:
+        logger.error(f"Failed to download file from S3: {str(e)}")
+        raise
+
+    return report_object
+
+
+def _get_report_s3_key(
+    report_type: Literal["oracle_rna", "marriott_fdf"], report_name: str, report_date: date
+) -> str:
+    if report_type == "oracle_rna":
+        s3_key = generate_oracle_rna_s3_key(report_name, report_date)
+    elif report_type == "marriott_fdf":
+        prefix = generate_fdf_prefix(report_name, report_date)
+        s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.csv"
+    return s3_key
+
+
+@lru_cache()
+def _get_s3_client():
+    s3_client = boto3.client("s3")
+    return s3_client
+
+
+if __name__ == "__main__":
+    ingest_to_snowflake()

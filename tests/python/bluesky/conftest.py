@@ -1,0 +1,232 @@
+from dataclasses import dataclass, field
+
+import boto3
+import pytest
+from click.testing import CliRunner
+from datetime import date
+from moto import mock_aws
+from moto.server import ThreadedMotoServer
+from time import sleep
+from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
+
+from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
+from python.bluesky.move_rna_from_s3_sftp import generate_destination_key
+from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+
+
+def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
+    return f"{source_prefix}/{report_file_name}"
+
+
+@dataclass
+class SampleReportBody:
+    columns: List[Column] = field(
+        default_factory=lambda: [
+            Column(name="date", type="varchar", description="date field"),
+            Column(name="revenue", type="float", description="revenue field"),
+            Column(name="occupancy", type="int", description="occupancy field"),
+        ]
+    )
+    values: List[List[Any]] = field(
+        default_factory=lambda: [["2024-12-05", 1000, 85], ["2024-12-06", 1200, 90]]
+    )
+
+    def to_csv(self) -> bytes:
+        column_names_str = ",".join([column.name for column in self.columns])
+        row_values = [",".join([str(value) for value in row]) for row in self.values]
+        row_values_str = "\n".join(row_values)
+        return str.encode(f"{column_names_str}\n{row_values_str}\n")
+
+    def add_column(self, column: Column):
+        self.columns.append(column)
+
+    def add_row(self, row: List[Any]):
+        if len(row) != len(self.columns):
+            raise ValueError("Row does not match the number of columns")
+        self.values.append(row)
+
+
+@dataclass
+class SampleReport:
+    date: date
+    name: Optional[str]
+    body: SampleReportBody
+    source_key: str
+    target_key: str
+    owner_id: Optional[str] = None
+    source_bucket: Optional[str] = None
+
+
+class MarriottReportParams(TypedDict):
+    source_bucket_name: str
+    report_date: date
+    feed_name: str
+    owner_id: str
+    sample_report_body: SampleReportBody
+
+
+class RNAReportParams(TypedDict):
+    report_name: str
+    report_date: date
+    sample_report: SampleReportBody
+
+
+class BlueSkyReportConfigParams(TypedDict):
+    report_name: str
+    report_type: str
+    source_bucket: str
+    destination_database: str
+    destination_schema: str
+    destination_table: str
+    columns: List[Dict[str, str]]
+
+
+P = TypeVar("P", bound=Dict[str, Any])
+
+
+class ReportFactory(Protocol[P]):
+    def __call__(self, **kwargs: P) -> SampleReport:
+        ...
+
+
+class BlueSkyReportConfigFactory(Protocol[P]):
+    def __call__(self, **kwargs: P) -> BlueSkyReportConfig:
+        ...
+
+
+@pytest.fixture(autouse=True)
+def marriott_fdf_aws_credentials(monkeypatch):
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID", "test")
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY", "test")
+    monkeypatch.setenv("MARRIOTT_FDF_AWS_DEFAULT_REGION", "us-east-1")
+
+
+@pytest.fixture
+def cli_runner() -> CliRunner:
+    return CliRunner()
+
+
+@pytest.fixture
+def report_config_factory() -> (
+    Generator[BlueSkyReportConfigFactory[BlueSkyReportConfigParams], None, None]
+):
+    generated_report_configs: List[BlueSkyReportConfig] = []
+
+    def factory(
+        *,
+        name: str,
+        type: str,
+        source_bucket: str,
+        destination_database: str,
+        destination_schema: str,
+        destination_table: str,
+        columns: List[Dict[str, str]],
+    ) -> BlueSkyReportConfig:
+        bluesky_report_config = BlueSkyReportConfig(
+            type=type,
+            name=name,
+            description="test report for testing",
+            environment="development",
+            source={
+                "bucket": {
+                    "development": source_bucket,
+                    "staging": source_bucket,
+                    "production": source_bucket,
+                }
+            },
+            destination={
+                "database": {
+                    "development": destination_database,
+                    "staging": destination_database,
+                    "production": destination_database,
+                },
+                "database_schema": destination_schema,
+                "table": destination_table,
+            },
+            columns=columns,
+        )
+        nonlocal generated_report_configs
+        generated_report_configs.append(bluesky_report_config)
+        return bluesky_report_config
+
+    yield factory
+
+    for report in generated_report_configs:
+        report.report_file_path.unlink()
+
+
+@pytest.fixture
+def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
+    def factory(
+        *,
+        source_bucket_name: str,
+        report_date: date,
+        feed_name: str,
+        owner_id: str,
+    ) -> SampleReport:
+        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+        source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+        target_key_prefix = generate_target_prefix(feed_name, report_date)
+        target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+        sample_report_body = SampleReportBody()
+        return SampleReport(
+            source_bucket=source_bucket_name,
+            name=feed_name,
+            date=report_date,
+            body=sample_report_body,
+            owner_id=owner_id,
+            source_key=source_key,
+            target_key=target_key,
+        )
+
+    return factory
+
+
+@pytest.fixture
+def rna_report_factory() -> ReportFactory[RNAReportParams]:
+    def factory(
+        *,
+        report_name: str,
+        report_date: date,
+    ) -> SampleReport:
+        # additional report data is appended generate different S3 ETags
+        sample_report_body = SampleReportBody()
+        sample_report_body.add_row([report_date.strftime("%Y-%m-%d"), 900, 90])
+        source_key = generate_rna_source_key("test", f"{report_name}.csv")
+        target_key = generate_destination_key(report_name, report_date)
+        return SampleReport(
+            name=report_name,
+            date=report_date,
+            body=sample_report_body,
+            source_key=source_key,
+            target_key=target_key,
+        )
+
+    return factory
+
+
+@pytest.fixture(scope="session")
+def moto_server():
+    """Fixture to run a mocked AWS server for testing."""
+    # Note: pass `port=0` to get a random free port.
+    server = ThreadedMotoServer(port=0)
+    server.start()
+    host, port = server.get_host_and_port()
+    yield f"http://{host}:{port}"
+    server.stop()
+    sleep(2)
+
+
+@pytest.fixture()
+def set_moto_server_env_vars(moto_server, monkeypatch):
+    monkeypatch.setenv("AWS_ENDPOINT_URL", moto_server)
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+
+@pytest.fixture
+def mock_s3(moto_server, set_moto_server_env_vars):
+    with mock_aws():
+        mock_s3 = boto3.client("s3", endpoint_url=moto_server)
+        yield mock_s3
