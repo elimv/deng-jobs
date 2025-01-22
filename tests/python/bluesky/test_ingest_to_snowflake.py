@@ -5,8 +5,10 @@ import uuid
 from click.testing import CliRunner
 from datetime import date, datetime
 from dengbase.sonder_snowflake import SonderSnowflake
+from pathlib import Path
 from typing import Any, Generator, Literal
 
+from python.bluesky.errors import IngestionException
 from python.bluesky.ingest_to_snowflake import ingest_to_snowflake
 from python.bluesky.move_rna_from_s3_sftp import move_rna_from_s3_sftp
 from python.bluesky.sync_s3_buckets import sync_files
@@ -97,6 +99,58 @@ def assert_table_size(sonder_snowflake, table_name, expected_size):
     assert result[0]["COUNT(*)"] == expected_size
 
 
+def test_ingestion_fails_for_unsupported_suffixes(
+    mock_s3,
+    set_up_testing_database,
+    rna_report_factory,
+    clear_loggers,
+    monkeypatch,
+    sonder_runner_snowflake,
+    report_config_factory,
+):
+    snowflake_database, snowflake_schema = set_up_testing_database
+    assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
+
+    rna_report = rna_report_factory(report_date=date(2024, 12, 5), report_name="reservation")
+    snowflake_table = rna_report.name.upper()
+    report_config = report_config_factory(
+        name="reservation",
+        type="oracle_rna",
+        # This is the Sonder bucket from which the report is ingested into Snowflake
+        # Not to be confused with the bucket where the report is stored before being moved
+        # to Sonder's S3
+        source_bucket="sonder",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[column for column in rna_report.report_data.columns],
+    )
+    report_config.write_yaml_to_report_file_path()
+
+    # seed marriott report into sonder bucket as a .doc file
+    mock_s3.create_bucket(Bucket="sonder")
+    mock_s3.put_object(
+        Bucket="sonder",
+        Key=Path(rna_report.target_key).with_suffix(".doc").as_posix(),
+        Body=rna_report.report_data.to_csv(),
+    )
+
+    runner = CliRunner()
+    with pytest.raises(IngestionException, match="Unsupported file format: doc"):
+        runner.invoke(
+            ingest_to_snowflake,
+            [
+                "--report-name",
+                rna_report.name,
+                "--report-date",
+                rna_report.date.strftime("%Y-%m-%d"),
+                "--environment",
+                "development",
+            ],
+            catch_exceptions=False,
+        )
+
+
 def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3,
     marriott_report_factory,
@@ -119,14 +173,14 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     report_config = report_config_factory(
         name="reservation",
         type="marriott_fdf",
-        # This is the Sonder bucket where the report is ingested from to Snowflake
+        # This is the Sonder bucket from which the report is ingested into Snowflake
         # Not to be confused with the bucket where the report is stored before being moved
         # to Sonder's S3
         source_bucket="sonder",
         destination_database=snowflake_database,
         destination_schema=snowflake_schema,
         destination_table=snowflake_table,
-        columns=[column for column in marriott_report.body.columns],
+        columns=[column for column in marriott_report.report_data.columns],
     )
     report_config.write_yaml_to_report_file_path()
 
@@ -136,7 +190,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket=marriott_report.source_bucket,
         Key=marriott_report.source_key,
-        Body=marriott_report.body.to_csv(),
+        Body=marriott_report.report_data.to_csv(),
     )
 
     # move marriott report to sonder bucket
@@ -202,7 +256,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket=marriott_report_2.source_bucket,
         Key=marriott_report_2.source_key,
-        Body=marriott_report_2.body.to_csv(),
+        Body=marriott_report_2.report_data.to_csv(),
     )
     # move marriott report to sonder bucket
     sync_result = runner.invoke(
@@ -261,7 +315,7 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
         Key=rna_report.source_key,
-        Body=rna_report.body.to_csv(),
+        Body=rna_report.report_data.to_xlsx(),
     )
 
     # patch the last modified date of the s3 object
@@ -298,14 +352,14 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     report_config = report_config_factory(
         name="reservations",
         type="oracle_rna",
-        # This is the Sonder bucket where the report is ingested from to Snowflake
+        # This is the Sonder bucket from which the report is ingested into Snowflake
         # Not to be confused with the bucket where the report is stored before being moved
         # to Sonder's S3
         source_bucket="sonder_rna_bucket",
         destination_database=snowflake_database,
         destination_schema=snowflake_schema,
         destination_table=snowflake_table,
-        columns=[column for column in rna_report.body.columns],
+        columns=[column for column in rna_report.report_data.columns],
     )
     report_config.write_yaml_to_report_file_path()
 
@@ -346,7 +400,7 @@ def test_ingest_oracle_rna_to_snowflake_with_live_snowflake(
     mock_s3.put_object(
         Bucket="rna_sftp_bucket",
         Key=rna_report_2.source_key,
-        Body=rna_report_2.body.to_csv(),
+        Body=rna_report_2.report_data.to_xlsx(),
     )
     # patch the last modified date of the s3 object
     key = (
