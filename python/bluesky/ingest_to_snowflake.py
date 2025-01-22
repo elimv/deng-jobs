@@ -283,6 +283,7 @@ def _get_oracle_rna_s3_key(report_name: str, report_date: date, bucket: str) -> 
         if "Contents" in response:
             for obj in response["Contents"]:
                 return obj["Key"]
+    return None
 
 
 def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFrame:
