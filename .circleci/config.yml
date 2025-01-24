@@ -409,7 +409,7 @@ jobs:
             export ALLY_JOBS_DIRECTORY=~/project/deng-jobs/airdna/jobs
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{docker_image_tag : ("airdna-" + $circle_sha1)}')
-            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs-airdna
       - notify-slack-on-deploy:
           environment: << parameters.environment >>
           project: airdna
