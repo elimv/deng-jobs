@@ -12,6 +12,7 @@ s3 = boto3.client("s3")
 # S3 bucket name
 bucket_name = "mi-mdp-external-bucket-dev"
 MARRIOTT_ACCESS_TOKEN_SECRET_NAME = "staging/marriott_s3"
+prefix = "owner_franchise_feed_extract/sonder/"
 
 
 def _get_marriott_auth_secret() -> tuple[str, str]:
@@ -33,7 +34,7 @@ def test_s3_connection():
     # logger.info(aws_access_key_id)
     try:
         # List objects in the specified bucket
-        response = s3.list_objects_v2(Bucket=bucket_name)
+        response = s3.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
 
         # Check if the bucket contains objects
         if "Contents" in response:
