@@ -1,22 +1,21 @@
 dag:
   dag_args:
     dag_name: test_marriott_s3_connection
-    scheduler_interval: 'null'
+    scheduler_interval:  {{ env.schedule }}
     description: "Sample job to test s3 connectivity"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
-    retries: 1
+    retries: 0
   alerts:
-    priority_level: no_alerts
+    priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: test_connection
-      command: '/bin/bash -c "PYTHONPATH=. python python/bluesky/test_s3_connection.py"'
+      command: '/bin/bash -c "python -m python.bluesky.test_s3_connection"'
   execution_order:
     - test_connection
+
   env:
-    - CONFIG_ENV: {{ env.config_env }}
-
-
-
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
