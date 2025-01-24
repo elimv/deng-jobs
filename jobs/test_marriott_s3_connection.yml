@@ -1,0 +1,22 @@
+dag:
+  dag_args:
+    dag_name: test_marriott_s3_connection
+    scheduler_interval: 'null'
+    description: "Sample job to test s3 connectivity"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    priority_level: no_alerts
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: test_connection
+      command: '/bin/bash -c "PYTHONPATH=. python python/bluesky/test_s3_connection.py"'
+  execution_order:
+    - test_connection
+  env:
+    - CONFIG_ENV: {{ env.config_env }}
+
+
+
