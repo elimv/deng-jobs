@@ -5,7 +5,7 @@ development:
   priority_level: no_alerts
 
 staging:
-  config_env: staging
+  config_env: stage
   schedule: 'null'  # only run when manually triggered
   priority_level: no_alerts
 
