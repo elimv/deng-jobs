@@ -1,0 +1,15 @@
+---
+development:
+  config_env: dev
+  schedule: 'null'  # only run when manually triggered
+  priority_level: no_alerts
+
+staging:
+  config_env: staging
+  schedule: 'null'  # only run when manually triggered
+  priority_level: no_alerts
+
+production:
+  config_env: production
+  schedule: "0 17 * * 4"  # At 9 am PST, or 10 am PDT every Thursday
+  priority_level: work_hours
