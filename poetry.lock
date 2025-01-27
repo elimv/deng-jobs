@@ -219,14 +219,14 @@ reference = "sonder"
 
 [[package]]
 name = "ally-cli"
-version = "0.10.3b0"
+version = "0.10.3"
 description = "Command line interface for interacting with Ally jobs"
 optional = false
 python-versions = ">=3.8.1,<4.0.0"
 groups = ["dev"]
 files = [
-    {file = "ally_cli-0.10.3b0-py3-none-any.whl", hash = "sha256:3d2b648c981646b8e29072495aeb36b5c4e81527bfaca41276d6b9af7ecdb923"},
-    {file = "ally_cli-0.10.3b0.tar.gz", hash = "sha256:11bf65f788c9e1815dd9c4d2c88db7c3214db5034e74a1a6093d71898d99bb6a"},
+    {file = "ally_cli-0.10.3-py3-none-any.whl", hash = "sha256:8f25f3a146a1419477192eb3080386ca9fae3b896330e67d18aae89588136f75"},
+    {file = "ally_cli-0.10.3.tar.gz", hash = "sha256:41456acb812c7b8db528d13f640066045bba854f9818308abf667e67cb280201"},
 ]
 
 [package.dependencies]
@@ -5676,4 +5676,4 @@ reference = "sonder"
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11.4"
-content-hash = "82a3cfe031df5d1de48a99a6fb7fe3725e2b5a49e1b4fc68d6b279c5f9021d90"
+content-hash = "74a713be6c865aa80b1102bce5ba6afaeb65e3f78c031855c5310c8c02a9e14d"

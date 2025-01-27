@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .errors import NoFilesInMarriottBucket
 
-DESTINATION_PREFIX = "raw/marriott"
+DESTINATION_PREFIX = "marriott-fdf/raw"
 
 
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:

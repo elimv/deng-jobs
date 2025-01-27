@@ -16,9 +16,9 @@ from typing import Literal
 
 from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.move_rna_from_s3_sftp import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
+from python.bluesky.utils.oracle_rna import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.validation.validation_result import (
     BlueSkyIngestionValidationResult,
     ValidationStatus,
@@ -127,7 +127,7 @@ def _validate_column_names_match(
 ) -> BlueSkyIngestionValidationResult:
     """Validate DataFrame column names match the report configuration"""
     logger.info("Validating DataFrame column names")
-    expected_columns = set([column.name.lower() for column in report_config.columns])
+    expected_columns = set([column.name for column in report_config.columns])
     actual_columns = set([str(column).lower() for column in df.columns])
     missing_columns = expected_columns - actual_columns
     unexpected_columns = actual_columns - expected_columns

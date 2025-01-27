@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 
 import boto3
+import email
+import email.message
 import io
 import pandas
 import pytest
@@ -12,8 +14,8 @@ from time import sleep
 from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
 
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
-from python.bluesky.move_rna_from_s3_sftp import generate_destination_key
 from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
 def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
@@ -213,6 +215,25 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:
         )
 
     return factory
+
+
+@pytest.fixture
+def rna_report_to_email_converter():
+    def converter(report: SampleReport) -> email.message.EmailMessage:
+        email_object = email.message.EmailMessage()
+        email_object.add_attachment(
+            report.report_data.to_xlsx(),
+            maintype="application",
+            subtype="octet-stream",
+            filename=report.name.lower() + ".xlsx",
+        )
+        email_object["Subject"] = "RNA Report"
+        email_object["Body"] = "RNA Report"
+        email_object["From"] = "test@test.com"
+        email_object["To"] = "test@data.sndr.to"
+        return email_object
+
+    return converter
 
 
 @pytest.fixture(scope="session")

@@ -9,7 +9,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Self
 
-from .errors import MissingEnvironmentVariableError
+from python.bluesky.errors import MissingEnvironmentVariableError
+from python.bluesky.utils.oracle_rna import generate_destination_key
 
 DESTINATION_PREFIX = "raw/oracle"
 
@@ -121,11 +122,6 @@ def put_new_reports_in_destination_bucket(
             f"Report s3://{report.bucket}/{report.key} copied to "
             f"s3://{destination_bucket}/{destination_key}"
         )
-
-
-def generate_destination_key(report_name: str, suffix: str, report_date: date) -> str:
-    report_date_str = report_date.strftime("%Y-%m-%d")
-    return f"{DESTINATION_PREFIX}/{report_name}/{report_date_str}/{report_name}.{suffix.strip('.')}"
 
 
 @lru_cache
