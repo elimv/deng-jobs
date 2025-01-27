@@ -12,8 +12,8 @@ from time import sleep
 from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
 
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
-from python.bluesky.move_rna_from_s3_sftp import generate_destination_key
 from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
 def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
@@ -95,13 +95,11 @@ P = TypeVar("P", bound=Dict[str, Any])
 
 
 class ReportFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> SampleReport:
-        ...
+    def __call__(self, **kwargs: P) -> SampleReport: ...
 
 
 class BlueSkyReportConfigFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> BlueSkyReportConfig:
-        ...
+    def __call__(self, **kwargs: P) -> BlueSkyReportConfig: ...
 
 
 @pytest.fixture(autouse=True)

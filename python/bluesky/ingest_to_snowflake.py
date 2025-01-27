@@ -127,7 +127,7 @@ def _validate_column_names_match(
 ) -> BlueSkyIngestionValidationResult:
     """Validate DataFrame column names match the report configuration"""
     logger.info("Validating DataFrame column names")
-    expected_columns = set([column.name.lower() for column in report_config.columns])
+    expected_columns = set([column.name for column in report_config.columns])
     actual_columns = set([str(column).lower() for column in df.columns])
     missing_columns = expected_columns - actual_columns
     unexpected_columns = actual_columns - expected_columns
