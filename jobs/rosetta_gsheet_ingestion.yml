@@ -1,0 +1,19 @@
+dag:
+  dag_args:
+    dag_name: rosetta_gsheet_ingestion
+    scheduler_interval: {{ env.schedule }}
+    description: "Ingesting the Rosetta gsheet"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  tasks:
+    - task_name: gsheet_ingestion
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}} python/data_acquisition/rosetta_sheet/{{env.config_env}}"'
+  execution_order:
+    - gsheet_ingestion
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}
