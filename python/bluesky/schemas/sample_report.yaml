@@ -1,0 +1,23 @@
+---
+type: marriott_fdf
+description: |
+  A report of samples.
+source:
+  bucket:
+    development: dev_bucket
+    staging: staging_bucket
+    production: prod_bucket
+destination:
+  database:
+    development: dev_db
+    staging: staging_db
+    production: prod_db
+  database_schema: fdf
+  table: sample_report
+columns:
+  - name: primary_key_id
+    type: int
+    description: The unique identifier for the sample
+  - name: name
+    type: varchar
+    description: The name of the sample
