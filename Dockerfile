@@ -27,6 +27,12 @@ RUN apt-get update -yqq \
     unzip \
     jq \
     locales
+    
+# install aws cli
+RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
+    && unzip awscliv2.zip \
+    && ./aws/install
+
 
 # add user to sudo after sudo is installed
 RUN groupadd --gid $GROUPID $GROUP \
