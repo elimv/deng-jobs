@@ -14,7 +14,7 @@ def airbnb_monthly_performance(**configurations: str) -> str:
         ),
         months AS (
           SELECT DISTINCT month_start_date
-            FROM prod_repl_dev.core_data_models.dim_date
+            FROM prod_repl.core_data_models.dim_date
         ),
         airbnb_property_start_end_dates AS (
           SELECT property_id
