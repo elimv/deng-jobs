@@ -44,14 +44,14 @@ class S3Report:
     type=click.DateTime(formats=["%Y-%m-%d"]),
     default=lambda: datetime.now(timezone.utc),
     help="Report date in YYYY-MM-DD format",
+    callback=lambda ctx, param, value: value.date(),
 )
-def move_rna_from_ses_s3(report_name: str, report_date: datetime):
+def move_rna_from_ses_s3(report_name: str, report_date: date):
     """
     Move RNA report from SES S3 to data lake S3.
     The report is expected to be in the first email attachment.
     """
     report_name = report_name.lower()
-    report_date = report_date.date()
 
     source_bucket, source_prefix, destination_bucket = _get_env_vars()
     logger.info(f"Local variables: {locals()}")
