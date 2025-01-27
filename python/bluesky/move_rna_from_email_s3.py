@@ -119,7 +119,11 @@ def _get_most_recent_report_attachment(
         for message in email_messages:
             if message.get_content_maintype() == "application":
                 attachment_file_name = message.get_filename()
-                if Path(attachment_file_name).stem.lower() == report_name:
+                attachment_suffix = Path(attachment_file_name).suffix
+                if (
+                    Path(attachment_file_name).stem.lower() == report_name
+                    and attachment_suffix in ALLOWED_ATTACHMENT_SUFFIXES
+                ):
                     logger.info(
                         f"Found attachment for '{report_name}' report in s3: {report_email.key}"
                     )
