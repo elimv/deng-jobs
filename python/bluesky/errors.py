@@ -6,7 +6,7 @@ class NoFilesInMarriottBucket(Exception):
     pass
 
 
-class NoEmailsInForReportDate(Exception):
+class NoEmailsForReportDate(Exception):
     pass
 
 

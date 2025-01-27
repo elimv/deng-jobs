@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Self, Tuple
 
-from python.bluesky.errors import MissingEnvironmentVariableError, NoEmailsInForReportDate
+from python.bluesky.errors import MissingEnvironmentVariableError, NoEmailsForReportDate
 from python.bluesky.utils.oracle_rna import generate_destination_key
 
 ALLOWED_ATTACHMENT_SUFFIXES = [".csv", ".xlsx"]
@@ -59,7 +59,7 @@ def move_rna_from_ses_s3(report_name: str, report_date: date):
         source_bucket, source_prefix, report_date
     )
     if not report_email_keys:
-        raise NoEmailsInForReportDate(f"No emails found for {report_date}")
+        raise NoEmailsForReportDate(f"No emails found for {report_date}")
     report_bytes, report_file_name = _get_most_recent_report_attachment(
         report_email_keys, report_name
     )
