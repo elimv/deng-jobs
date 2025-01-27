@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 
 import boto3
+import email
+import email.message
 import io
 import pandas
 import pytest
@@ -213,6 +215,25 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:
         )
 
     return factory
+
+
+@pytest.fixture
+def rna_report_to_email_converter():
+    def converter(report: SampleReport) -> email.message.EmailMessage:
+        email_object = email.message.EmailMessage()
+        email_object.add_attachment(
+            report.report_data.to_xlsx(),
+            maintype="application",
+            subtype="octet-stream",
+            filename=report.name.lower() + ".xlsx",
+        )
+        email_object["Subject"] = "RNA Report"
+        email_object["Body"] = "RNA Report"
+        email_object["From"] = "test@test.com"
+        email_object["To"] = "test@data.sndr.to"
+        return email_object
+
+    return converter
 
 
 @pytest.fixture(scope="session")

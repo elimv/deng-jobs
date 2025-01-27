@@ -1,4 +1,3 @@
-import email
 import hashlib
 import moto
 from datetime import date, datetime, time
@@ -7,7 +6,7 @@ from python.bluesky.move_rna_from_email_s3 import move_rna_from_ses_s3
 
 
 def test_move_new_email_with_one_attachment_from_ses_s3(
-    mocker, mock_s3, cli_runner, rna_report_factory, monkeypatch
+    mocker, mock_s3, cli_runner, rna_report_factory, monkeypatch, rna_report_to_email_converter
 ):
     source_bucket = "rna_sftp_bucket"
     monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
@@ -20,20 +19,8 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
     monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
 
     rna_report = rna_report_factory(report_name="reservations", report_date=date(2024, 12, 7))
-    attachment_filename = f"{rna_report.name}.xlsx"
-    attachment_bytes = rna_report.report_data.to_xlsx()
 
-    email_object = email.message.EmailMessage()
-    email_object.add_attachment(
-        attachment_bytes,
-        maintype="application",
-        subtype="octet-stream",
-        filename=attachment_filename,
-    )
-    email_object["Subject"] = "RNA Report"
-    email_object["Body"] = "RNA Report"
-    email_object["From"] = "test@test.com"
-    email_object["To"] = "test@data.sndr.to"
+    email_object = rna_report_to_email_converter(rna_report)
 
     email_key = f"{source_prefix}/{hashlib.sha256(email_object.as_bytes()).hexdigest()}"
     mock_s3.put_object(Bucket=source_bucket, Body=email_object.as_bytes(), Key=email_key)
@@ -58,11 +45,11 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
     report_bytes = mock_s3.get_object(
         Bucket=destination_bucket, Key=reports_in_destination[0]["Key"]
     )["Body"].read()
-    assert report_bytes == attachment_bytes
+    assert report_bytes == rna_report.report_data.to_xlsx()
 
 
 def test_move_rna_from_email_gets_latest_email_for_given_date(
-    mock_s3, cli_runner, rna_report_factory, monkeypatch
+    mock_s3, cli_runner, rna_report_factory, monkeypatch, rna_report_to_email_converter
 ):
     source_bucket = "rna_sftp_bucket"
     monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
@@ -83,23 +70,9 @@ def test_move_rna_from_email_gets_latest_email_for_given_date(
         rna_report.report_data.add_row(["2024-12-07", 100 * i, 9 * i])
         rna_reports.append(rna_report)
 
-    attachment_filename = f"{report_name}.xlsx"
-
     email_objects = []
-
     for report in rna_reports:
-        email_object = email.message.EmailMessage()
-        email_object.add_attachment(
-            report.report_data.to_xlsx(),
-            maintype="application",
-            subtype="octet-stream",
-            filename=attachment_filename,
-        )
-        email_object["Subject"] = "RNA Report"
-        email_object["Body"] = "RNA Report"
-        email_object["From"] = "test@test.com"
-        email_object["To"] = "test@data.sndr.to"
-        email_objects.append(email_object)
+        email_objects.append(rna_report_to_email_converter(report))
 
     for object_num, email_object in enumerate(email_objects):
         email_key = f"{source_prefix}/{hashlib.sha256(email_object.as_bytes()).hexdigest()}"
