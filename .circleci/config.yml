@@ -244,7 +244,11 @@ jobs:
             export ALLY_JOBS_DIRECTORY=~/project/deng-jobs/jobs
             
             VARIABLES=$(jq -n -r -c --arg circle_sha1 $CIRCLE_SHA1 '{commit_sha1 : $circle_sha1}')
-            poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+            if [ "<< parameters.environment >>" = "development" ]; then
+              poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs --no-sync
+            else
+              poetry run ally push all --environment << parameters.environment >> --variables $VARIABLES --repo deng-jobs
+            fi
       - notify-slack-on-deploy:
           environment: << parameters.environment >>
           project: deng-jobs
