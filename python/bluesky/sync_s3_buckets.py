@@ -62,7 +62,7 @@ def sync_files(
         )
 
     except subprocess.CalledProcessError as e:
-        logger.error(f"Sync failed: {str(e)}")
+        logger.error(f"Sync failed: {e.stderr.decode('utf-8')}")
         raise
     except Exception as e:
         logger.error(f"Error during sync: {str(e)}")
