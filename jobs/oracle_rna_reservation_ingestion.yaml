@@ -13,7 +13,6 @@ dag:
   tasks:
     - task_name: extract_report_attachment_from_ses_email
       command: '/bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 --report-name reservation --report-date {{ logical_date }}"'
-  tasks:
     - task_name: ingest_rna_report_to_snowflake
       command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name reservation --report-date {{ logical_date }} --environment {{ env.config_env }}"'
   execution_order:
