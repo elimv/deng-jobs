@@ -60,4 +60,3 @@ columns:
   - name: guest_account_id
     type: int
     description: The guest account ID
----
