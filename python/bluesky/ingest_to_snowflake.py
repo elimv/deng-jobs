@@ -43,9 +43,10 @@ class DWHConnectionParams:
 @click.option(
     "--report-date",
     required=True,
-    type=click.DateTime(formats=["%Y-%m-%d"]),
+    type=click.DateTime(),
     default=lambda: datetime.now(timezone.utc),
     help="Report date in YYYY-MM-DD format",
+    callback=lambda ctx, param, value: value.date(),
 )
 @click.option(
     "--environment",
