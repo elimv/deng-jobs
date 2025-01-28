@@ -43,10 +43,13 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
     assert result.exit_code == 0
     reports_in_destination = mock_s3.list_objects_v2(Bucket=destination_bucket)["Contents"]
     assert len(reports_in_destination) == 1
-    report_bytes = mock_s3.get_object(
+    s3_report_bytes = mock_s3.get_object(
         Bucket=destination_bucket, Key=reports_in_destination[0]["Key"]
     )["Body"].read()
-    assert report_bytes == rna_report.report_data.to_xlsx()
+
+    s3_report_dataframe = pd.read_excel(s3_report_bytes)
+
+    assert s3_report_dataframe.equals(rna_report.report_data.as_dataframe)
 
 
 def test_move_rna_from_email_gets_latest_email_for_given_date(
