@@ -12,15 +12,16 @@ dag:
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: extract_report_attachment_from_ses_email
-      command: '/bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 --report-date {{ logical_date }}"'
+      command: '/bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 --report-name reservation --report-date {{ logical_date }}"'
   tasks:
     - task_name: ingest_rna_report_to_snowflake
-      command: '/bin/bash -c "python -m python.bluesky.ingest_rna_report_to_snowflake --report-date {{ logical_date }}"'
+      command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name reservation --report-date {{ logical_date }} --environment {{ env.config_env }}"'
   execution_order:
     - extract_report_attachment_from_ses_email
     - ingest_rna_report_to_snowflake
-
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
-    - MARRIOTT_ACCESS_TOKEN_SECRET_NAME: "staging/marriott_s3"
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
