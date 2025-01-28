@@ -41,7 +41,7 @@ class S3Report:
 @click.option(
     "--report-date",
     required=True,
-    type=click.DateTime(),
+    type=click.DateTime(formats=["%Y-%m-%d %H:%M:%S%z", "%Y-%m-%dT%H:%M:%S%z"]),
     default=lambda: datetime.now(timezone.utc),
     help="Report date in YYYY-MM-DD format",
     callback=lambda ctx, param, value: value.date(),
