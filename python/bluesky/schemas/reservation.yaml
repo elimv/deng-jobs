@@ -1,0 +1,205 @@
+---
+type: marriott_fdf
+description: |
+  Report with reservation data from Marriott's MRDW(Marriott Reservations Data Warehouse)
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-development
+    production: sonder-datalake-development
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_DEVELOPMENT
+    production: BLUESKY_DEVELOPMENT
+  database_schema: MARRIOTT_FDF
+  table: reservation
+columns:
+  - name: stay_date
+    type: date
+    description: the date when the stay occurred.
+
+  - name: arr_s_thru_ind
+    type: string
+    description: indicator of the arrival status or period through which the reservation is valid.
+
+  - name: booking_date
+    type: date
+    description: the date when the booking was made.
+
+  - name: brand
+    type: string
+    description: the brand of the hotel.
+
+  - name: property_country_or_region
+    type: string
+    description: the country or region where the property is located.
+
+  - name: hotel_type
+    type: string
+    description: the type/category of the hotel (e.g., boutique, resort, etc.).
+
+  - name: management_type
+    type: string
+    description: the management structure of the hotel (e.g., chain, independent).
+
+  - name: property
+    type: string
+    description: the name or identifier of the property.
+
+  - name: global_region
+    type: string
+    description: the global region in which the property is located.
+
+  - name: global_division
+    type: string
+    description: the global division or business unit of the property.
+
+  - name: market_category
+    type: string
+    description: the category of the market for the property (e.g., luxury, budget).
+
+  - name: market_segment
+    type: string
+    description: the segment of the market the booking belongs to (e.g., corporate, leisure).
+
+  - name: market_prefix_code_and_name
+    type: string
+    description: prefix or designation for a mini-hotel or specific market subcategory.
+
+  - name: rate_program_code
+    type: string
+    description: the code for the rate program applied to the booking.
+
+  - name: rate_program_name
+    type: string
+    description: the name of the rate program applied to the booking.
+
+  - name: rate_program_tier
+    type: string
+    description: the tier level within the rate program.
+
+  - name: market_code
+    type: string
+    description: a unique code to identify the market associated with the booking.
+
+  - name: length_of_accom
+    type: number
+    description: the length of accommodation, typically in number of days or nights.
+
+  - name: loa_tier
+    type: string
+    description: the tier level of the length of accommodation.
+
+  - name: nights_out
+    type: number
+    description: the number of nights the guest is staying outside the property.
+
+  - name: nights_out_tier
+    type: string
+    description: the tier level for the number of nights stayed outside the property.
+
+  - name: channel_aggregate
+    type: string
+    description: the aggregate channel used for the booking (e.g., direct, ota).
+
+  - name: channel_detail
+    type: string
+    description: detailed information about the booking channel.
+
+  - name: channel_type
+    type: string
+    description: the type of channel used for booking (e.g., online, phone).
+
+  - name: channel_site
+    type: string
+    description: the specific site through which the booking was made (e.g., expedia, booking.com).
+
+  - name: channel_partner
+    type: string
+    description: the partner or intermediary involved in the booking process.
+
+  - name: intermediary_type
+    type: string
+    description: the type of intermediary used for the booking (e.g., travel agency, corporate partner).
+
+  - name: room_pool
+    type: string
+    description: the type of room pool allocated for the booking (e.g., standard, deluxe).
+
+  - name: rewards_level
+    type: string
+    description: the rewards level for the guest (e.g., silver, gold, platinum).
+
+  - name: room_nights
+    type: number
+    description: the total number of room nights booked.
+
+  - name: revenue_gross
+    type: number
+    description: the gross revenue generated from the booking.
+
+  - name: adr_gross
+    type: number
+    description: the average daily rate (adr) for the booking, based on gross revenue.
+
+  - name: revenue_net
+    type: number
+    description: the net revenue generated from the booking after adjustments.
+
+  - name: adr_net
+    type: number
+    description: the average daily rate (adr) for the booking, based on net revenue.
+
+  - name: intermediary
+    type: string
+    description: the intermediary involved in the booking (e.g., travel agency).
+
+  - name: res_id
+    type: string
+    description: the unique reservation identifier.
+
+  - name: booking_id
+    type: string
+    description: the unique booking identifier.
+
+  - name: rate_plan_cd
+    type: string
+    description: the code for the rate plan applied to the booking.
+
+  - name: price_plan_cd
+    type: string
+    description: the code for the price plan applied to the booking.
+
+  - name: rate_plan_txt
+    type: string
+    description: the description or name of the rate plan.
+
+  - name: price_plan_txt
+    type: string
+    description: the description or name of the price plan.
+
+  - name: inventory_type_cd
+    type: string
+    description: the code that indicates the type of inventory available (e.g., room, suite).
+
+  - name: prop_owner_txt
+    type: string
+    description: the name or description of the property owner.
+
+  - name: currency_cd
+    type: string
+    description: the currency code used for the booking (e.g., usd, eur).
+
+  - name: confirmation_number
+    type: string
+    description: the unique confirmation number for the booking.
+
+  - name: group_block_code
+    type: string
+    description: the code for a group block of rooms reserved together.
+
+  - name: group_block_name
+    type: string
+    description: the name or description of the group block.
+
