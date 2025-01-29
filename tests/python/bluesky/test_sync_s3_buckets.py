@@ -20,14 +20,16 @@ def test_files_get_downloaded_from_marriott_bucket(
     report_date = date(2024, 12, 5)
     owner_id = "12345"
     feed_name = "revenue"
+    environment = "development"
     report = marriott_report_factory(
         source_bucket_name=bucket_name,
         report_date=report_date,
         feed_name=feed_name,
         owner_id=owner_id,
+        environment=environment,
     )
 
-    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+    source_prefix = generate_source_prefix(owner_id, feed_name, report_date, environment)
     source_uri = f"s3://{report.source_bucket}/{source_prefix}"
 
     mock_s3.put_object(Bucket=bucket_name, Body=report.report_data.to_csv(), Key=report.source_key)
@@ -42,7 +44,7 @@ def test_files_get_downloaded_from_marriott_bucket(
 
 
 def test_download_from_marriott_fails_if_missing_env_vars(monkeypatch):
-    monkeypatch.delenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID")
+    monkeypatch.delenv("MARRIOTT_ACCESS_TOKEN_SECRET_NAME")
     with pytest.raises(ValueError):
         sync_marriott_s3_to_local(
             source_uri="test",
@@ -64,6 +66,7 @@ def test_files_get_uploaded_to_sonder_bucket(
         report_date=report_date,
         feed_name=feed_name,
         owner_id=owner_id,
+        environment="development",
     )
 
     file_path = tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
@@ -97,12 +100,14 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
             report_date=date(2024, 12, 5),
             feed_name="revenue",
             owner_id="12345",
+            environment="development",
         ),
         marriott_report_factory(
             source_bucket_name=source_bucket,
             report_date=date(2024, 12, 6),
             feed_name="revenue",
             owner_id="12345",
+            environment="development",
         ),
     ]
 
@@ -113,6 +118,7 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
             report_date=date(2024, 12, 4),
             feed_name="revenue",
             owner_id="12345",
+            environment="development",
         ),
     ]
 
@@ -141,8 +147,8 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
             "12345",
             "--source-bucket",
             source_bucket,
-            "--target-bucket",
-            target_bucket,
+            "--environment",
+            "development",
         ],
     )
 

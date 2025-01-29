@@ -108,9 +108,10 @@ class BlueSkyReportConfigFactory(Protocol[P]):
 
 @pytest.fixture(autouse=True)
 def marriott_fdf_aws_credentials(monkeypatch):
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID", "test")
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY", "test")
-    monkeypatch.setenv("MARRIOTT_FDF_AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv(
+        "MARRIOTT_ACCESS_TOKEN_SECRET_NAME",
+        """{"AWS_ACCESS_KEY_ID":"123","AWS_SECRET_ACCESS_KEY":"abc","AWS_DEFAULT_REGION":"east"}""",
+    )
 
 
 @pytest.fixture
@@ -175,8 +176,9 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
         report_date: date,
         feed_name: str,
         owner_id: str,
+        environment: str,
     ) -> SampleReport:
-        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date, environment)
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"

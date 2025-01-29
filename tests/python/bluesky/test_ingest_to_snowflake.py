@@ -169,6 +169,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         report_date=date(2024, 12, 5),
         feed_name="reservation",
         owner_id="12345",
+        environment="development",
     )
     snowflake_table = marriott_report.name.upper()
     report_config = report_config_factory(
@@ -208,6 +209,8 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
             "marriott",
             "--target-bucket",
             "sonder",
+            "--environment",
+            "development",
         ],
     )
     assert sync_result.exit_code == 0
@@ -251,6 +254,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         report_date=date(2024, 12, 6),
         feed_name="reservation",
         owner_id="12345",
+        environment="development",
     )
 
     mock_s3.put_object(
@@ -272,6 +276,8 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
             marriott_report_2.source_bucket,
             "--target-bucket",
             "sonder",
+            "--environment",
+            "development",
         ],
     )
     assert sync_result.exit_code == 0
