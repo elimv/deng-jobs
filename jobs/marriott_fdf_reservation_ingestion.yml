@@ -12,9 +12,9 @@ dag:
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: load_fdf_reservation_to_datalake
-      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --feed-name=Reservation --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket}}--target-bucket={{ env.target_bucket}} --environment={{env.config_env}}"'
+      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --feed-name=Reservation --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }}--target-bucket={{ env.target_bucket }} --environment={{ env.config_env }}"'
     - task_name: load_reservation_to_snowflake
-      command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=Reservation --environment={{env.config_env}} --report-date={{ ds }}"'
+      command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=Reservation --environment={{ env.config_env }} --report-date={{ ds }}"'
   execution_order:
     - load_fdf_reservation_to_datalake >> load_reservation_to_snowflake
 
