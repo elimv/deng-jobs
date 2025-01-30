@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: oracle_rna_reservations_ingestion
     scheduler_interval:  {{ env.schedule }}
-    description: "Job to ingest franchise data feed reservation file"
+    description: "Job to ingest reservation data export file from oracle's R&A application"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
