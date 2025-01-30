@@ -119,10 +119,12 @@ def cli_runner() -> CliRunner:
 
 
 @pytest.fixture
-def report_config_factory() -> (
-    Generator[BlueSkyReportConfigFactory[BlueSkyReportConfigParams], None, None]
-):
+def report_config_factory(
+    monkeypatch, tmp_path
+) -> Generator[BlueSkyReportConfigFactory[BlueSkyReportConfigParams], None, None]:
     generated_report_configs: List[BlueSkyReportConfig] = []
+    # patch schema directory to tmp path
+    monkeypatch.setattr("python.bluesky.models.bluesky_report.REPORT_SCHEMA_DIRECTORY", tmp_path)
 
     def factory(
         *,

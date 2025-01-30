@@ -43,9 +43,10 @@ class DWHConnectionParams:
 @click.option(
     "--report-date",
     required=True,
-    type=click.DateTime(formats=["%Y-%m-%d"]),
+    type=click.DateTime(formats=["%Y-%m-%d %H:%M:%S%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d"]),
     default=lambda: datetime.now(timezone.utc),
     help="Report date in YYYY-MM-DD format",
+    callback=lambda ctx, param, value: value.date(),
 )
 @click.option(
     "--environment",
@@ -81,7 +82,7 @@ def ingest_to_snowflake(
         s3_object_tagger.tag_failure(
             reason=column_validation_result.reason,
         )
-        raise IngestionException(column_validation_result.reason)
+        raise IngestionException(column_validation_result.description)
 
     report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
     _load_to_staging_table(report_dataframe_with_dates, report_config)
@@ -134,12 +135,11 @@ def _validate_column_names_match(
     if missing_columns or unexpected_columns:
         logger.error("DataFrame column names do not match the report configuration!")
         return BlueSkyIngestionValidationResult(
-            ValidationStatus.FAILURE,
-            reason=(
-                "DataFrame column names do not match the report configuration. "
-                f"Unexpected columns: {unexpected_columns}"
-                f"Missing columns: {missing_columns}"
-            ),
+            status=ValidationStatus.FAILURE,
+            reason="ReportSchemaMismatch",
+            description="DataFrame column names do not match the report configuration. "
+            f"Unexpected columns: {unexpected_columns}"
+            f"Missing columns: {missing_columns}",
         )
     else:
         return BlueSkyIngestionValidationResult(ValidationStatus.SUCCESS)
