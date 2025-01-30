@@ -74,17 +74,25 @@ class BlueSkyReportConfig(BaseModel):
         return columns
 
     @classmethod
-    def from_report_name(
-        cls, report_name: str, environment: Literal["development", "staging", "production"]
+    def from_yaml(
+        cls,
+        report_name: str,
+        report_type: Literal["oracle_rna", "marriott_fdf"],
+        environment: Literal["development", "staging", "production"],
     ) -> Self:
         extensions = ["yaml", "yml"]
         reports: List[Path] = []
+        report_dir = REPORT_SCHEMA_DIRECTORY / report_type
         for extension in extensions:
-            reports.extend(list(REPORT_SCHEMA_DIRECTORY.glob(f"{report_name}.{extension}")))
+            reports.extend(list(report_dir.glob(f"{report_name}.{extension}")))
         if len(list(reports)) == 0:
-            raise FileNotFoundError(f"Report {report_name} not found")
+            raise FileNotFoundError(
+                f"Report '{report_name}' not found for report type '{report_type}'"
+            )
         if len(reports) > 1:
-            raise ValueError(f"Multiple reports with name {report_name} found!")
+            raise ValueError(
+                f"Multiple reports with name '{report_name}' found for report type '{report_type}'"
+            )
         report_file_path = reports[0]
         with open(report_file_path, "r") as file:
             report_schema = yaml.safe_load(file)
@@ -115,9 +123,15 @@ class BlueSkyReportConfig(BaseModel):
         return getattr(self.source.bucket, self.environment)
 
     @property
+    def report_directory_path(self) -> Path:
+        return REPORT_SCHEMA_DIRECTORY / self.type
+
+    @property
     def report_file_path(self) -> Path:
-        return REPORT_SCHEMA_DIRECTORY / f"{self.name}.yaml"
+        return self.report_directory_path / f"{self.name}.yaml"
 
     def write_yaml_to_report_file_path(self) -> None:
+        if not self.report_directory_path.exists():
+            self.report_directory_path.mkdir(parents=True)
         with open(self.report_file_path, "w") as file:
             yaml.dump(self.dict(exclude={"name", "environment"}), file)
