@@ -84,7 +84,11 @@ class BlueSkyReportConfig(BaseModel):
         reports: List[Path] = []
         report_dir = REPORT_SCHEMA_DIRECTORY / report_type
         for extension in extensions:
-            reports.extend(list(report_dir.glob(f"{report_name}.{extension}")))
+            yaml_files = report_dir.glob(f"*.{extension}")
+            matching_reports = [
+                report for report in yaml_files if report.stem.lower() == report_name
+            ]
+            reports.extend(matching_reports)
         if len(list(reports)) == 0:
             raise FileNotFoundError(
                 f"Report '{report_name}' not found for report type '{report_type}'"
