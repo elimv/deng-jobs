@@ -41,6 +41,12 @@ class DWHConnectionParams:
     help="The filename of the report to be ingested, without the extension",
 )
 @click.option(
+    "--report-type",
+    required=True,
+    type=click.Choice(["oracle_rna", "marriott_fdf"]),
+    help="The type of report to be ingested",
+)
+@click.option(
     "--report-date",
     required=True,
     type=click.DateTime(formats=["%Y-%m-%d %H:%M:%S%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d"]),
@@ -56,10 +62,11 @@ class DWHConnectionParams:
 )
 def ingest_to_snowflake(
     report_name: str,
+    report_type: Literal["oracle_rna", "marriott_fdf"],
     report_date: date,
     environment: Literal["development", "staging", "production"],
 ):
-    report_config = BlueSkyReportConfig.from_report_name(report_name, environment)
+    report_config = BlueSkyReportConfig.from_yaml(report_name, report_type, environment)
     if _does_data_already_exist(report_date, report_config):
         logger.info(
             f"Data already exists for {report_date}. This load will overwrite previous data!"
