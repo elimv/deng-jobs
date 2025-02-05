@@ -49,7 +49,7 @@ pytest-cov = "^2.11.1"
 pytest-freezegun = "^0.4.2"
 responses = "^0.25.6"
 mypy-extensions = "^1.0.0"
-sqlfluff = "^0.13.2"
+sqlfluff = "^3.3.1"
 ally-cli = "^0.10.3"
 pytest-snowflake = "^0.4.0"
 #The following is to fix error in Snowflake Python Connector detecting the version of libcrypto. 
