@@ -41,7 +41,7 @@ pytest = "^6.2.2"
 pytest-mock = "^3.5.1"
 moto = {extras = ["server"], version = "^5.0.22"}
 pre-commit = "^2.10.0"
-mypy = "^1.4.1"
+mypy = "^1.14.1"
 black = "^22"
 isort = "^5.13.2"
 flake8 = "^3.8.4"
