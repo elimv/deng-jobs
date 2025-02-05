@@ -33,7 +33,7 @@ progressbar2 = "^3.55.0"
 deng-base = "^0.7.4"
 aiobotocore = "^2.15.2"
 snowflake-connector-python = {extras = ["pandas"], version = "^3.12.4"}
-tableauserverclient = "0.26"
+tableauserverclient = "^0.25"
 types-pytz = "^2024.2.0.20241221"
 
 [tool.poetry.group.dev.dependencies]
