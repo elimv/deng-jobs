@@ -13,6 +13,7 @@ from moto.server import ThreadedMotoServer
 from time import sleep
 from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
 
+import python.bluesky.sync_s3_buckets
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
 from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
 from python.bluesky.utils.oracle_rna import generate_destination_key
@@ -97,20 +98,23 @@ P = TypeVar("P", bound=Dict[str, Any])
 
 
 class ReportFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> SampleReport:
-        ...
+    def __call__(self, **kwargs: P) -> SampleReport: ...
 
 
 class BlueSkyReportConfigFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> BlueSkyReportConfig:
-        ...
+    def __call__(self, **kwargs: P) -> BlueSkyReportConfig: ...
 
 
 @pytest.fixture(autouse=True)
-def marriott_fdf_aws_credentials(monkeypatch):
-    monkeypatch.setenv(
-        "MARRIOTT_ACCESS_TOKEN_SECRET_NAME",
-        """{"AWS_ACCESS_KEY_ID":"123","AWS_SECRET_ACCESS_KEY":"abc","AWS_DEFAULT_REGION":"east"}""",
+def patch_secrets_retriever(monkeypatch):
+    monkeypatch.setattr(
+        python.bluesky.sync_s3_buckets,
+        "get_marriott_fdf_aws_credentials_from_env",
+        lambda: {
+            "AWS_ACCESS_KEY_ID": "test",
+            "AWS_SECRET_ACCESS_KEY": "test",
+            "AWS_DEFAULT_REGION": "test",
+        },
     )
 
 

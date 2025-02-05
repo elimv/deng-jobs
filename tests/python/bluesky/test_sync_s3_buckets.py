@@ -152,6 +152,6 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
         ],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 0, result.output
     target_s3_objects = mock_s3.list_objects_v2(Bucket=target_bucket)
     assert len(target_s3_objects["Contents"]) == 3
