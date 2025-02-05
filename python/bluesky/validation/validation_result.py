@@ -13,3 +13,4 @@ class ValidationStatus(Enum):
 class BlueSkyIngestionValidationResult:
     status: ValidationStatus
     reason: Optional[str] = None
+    description: Optional[str] = None

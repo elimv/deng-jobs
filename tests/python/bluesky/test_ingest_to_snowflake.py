@@ -143,6 +143,8 @@ def test_ingestion_fails_for_unsupported_suffixes(
             [
                 "--report-name",
                 rna_report.name,
+                "--report-type",
+                "oracle_rna",
                 "--report-date",
                 rna_report.date.strftime("%Y-%m-%d"),
                 "--environment",
@@ -213,7 +215,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
             "development",
         ],
     )
-    assert sync_result.exit_code == 0
+    assert sync_result.exit_code == 0, sync_result.output
 
     # ingest marriott report into snowflake
     ingest_result = cli_runner.invoke(
@@ -221,13 +223,15 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             marriott_report.name,
+            "--report-type",
+            "marriott_fdf",
             "--report-date",
             marriott_report.date.strftime("%Y-%m-%d"),
             "--environment",
             "development",
         ],
     )
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, sync_result.output
 
     # assert table created with data
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
@@ -238,6 +242,8 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             marriott_report.name,
+            "--report-type",
+            "marriott_fdf",
             "--report-date",
             marriott_report.date.strftime("%Y-%m-%d"),
             "--environment",
@@ -245,7 +251,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, sync_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
     # add additional report to marriott bucket
@@ -280,7 +286,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
             "development",
         ],
     )
-    assert sync_result.exit_code == 0
+    assert sync_result.exit_code == 0, sync_result.output
 
     # ingest marriott report into snowflake
     ingest_result = cli_runner.invoke(
@@ -288,13 +294,15 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             marriott_report_2.name,
+            "--report-type",
+            "marriott_fdf",
             "--report-date",
             marriott_report_2.date.strftime("%Y-%m-%d"),
             "--environment",
             "development",
         ],
     )
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, sync_result.output
     # assert table updated with new data
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 4)
 
@@ -353,7 +361,7 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert move_result.exit_code == 0
+    assert move_result.exit_code == 0, move_result.output
 
     report_config = report_config_factory(
         name="reservations",
@@ -375,6 +383,8 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             rna_report.name,
+            "--report-type",
+            "oracle_rna",
             "--report-date",
             rna_report.date.strftime("%Y-%m-%d"),
             "--environment",
@@ -382,7 +392,7 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, ingest_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
 
     # attempt to ingest the same data again
@@ -391,6 +401,8 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             rna_report.name,
+            "--report-type",
+            "oracle_rna",
             "--report-date",
             rna_report.date.strftime("%Y-%m-%d"),
             "--environment",
@@ -398,7 +410,7 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, ingest_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
 
     # add additional report to sftp bucket
@@ -424,7 +436,7 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
             f"{rna_report_2.name}.csv",
         ],
     )
-    assert move_result.exit_code == 0
+    assert move_result.exit_code == 0, move_result.output
 
     # ingest rna report into snowflake
     ingest_result = cli_runner.invoke(
@@ -432,13 +444,15 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             rna_report_2.name,
+            "--report-type",
+            "oracle_rna",
             "--report-date",
             rna_report_2.date.strftime("%Y-%m-%d"),
             "--environment",
             "development",
         ],
     )
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, ingest_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 6)
 
 
@@ -497,7 +511,7 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert move_result.exit_code == 0
+    assert move_result.exit_code == 0, move_result.output
 
     # create report config yaml
 
@@ -521,6 +535,8 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
         [
             "--report-name",
             rna_report.name,
+            "--report-type",
+            "oracle_rna",
             "--report-date",
             rna_report.date.strftime("%Y-%m-%d"),
             "--environment",
@@ -528,5 +544,5 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
         ],
     )
 
-    assert ingest_result.exit_code == 0
+    assert ingest_result.exit_code == 0, ingest_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
