@@ -182,9 +182,8 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
         report_date: date,
         feed_name: str,
         owner_id: str,
-        environment: str,
     ) -> SampleReport:
-        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date, environment)
+        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date)
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"

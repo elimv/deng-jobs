@@ -37,23 +37,16 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
-@click.option(
-    "--environment",
-    required=True,
-    type=click.Choice(["development", "staging", "production"]),
-    help="Specifies which config details to use based on the environment",
-)
 def sync_files(
     feed_name: str,
     report_date: date,
     owner_id: str,
     source_bucket: str,
     target_bucket: str,
-    environment: str,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date, environment)
+    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
     target_uri = generate_target_uri(target_bucket, feed_name, report_date)
     try:
         sync_marriott_s3_to_local(
@@ -92,11 +85,23 @@ def sync_marriott_s3_to_local(
     cmd_download = ["aws", "s3", "sync", source_uri, str(temp_dir)]
     env = os.environ.copy()
     env.update(aws_credentials)
-    subprocess.run(args=cmd_download, env=env, capture_output=True, check=True)
+    run_result = subprocess.run(args=cmd_download, env=env, capture_output=True)
+    if run_result.returncode != 0:
+        breakpoint()
+        raise subprocess.CalledProcessError(
+            run_result.returncode, cmd_download, run_result.stdout, run_result.stderr
+        )
     logger.info("Download completed successfully")
 
 
 def get_marriott_fdf_aws_credentials_from_env() -> dict:
+    try:
+        os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]
+    except KeyError:
+        raise ValueError(
+            "MARRIOTT_ACCESS_TOKEN_SECRET_NAME environment variable, "
+            "pointing to the AWS Secret Manager secret name, is required"
+        )
     secrets_manager = SecretsManager()
     secret = json.loads(secrets_manager.get_secret(os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]))
     aws_credentials = {
@@ -104,11 +109,6 @@ def get_marriott_fdf_aws_credentials_from_env() -> dict:
         "AWS_SECRET_ACCESS_KEY": secret["AWS_SECRET_ACCESS_KEY"],
         "AWS_DEFAULT_REGION": secret["AWS_DEFAULT_REGION"],
     }
-    if not all(aws_credentials.values()):
-        raise ValueError(
-            "Missing required environment variables for Marriott FDF AWS credentials: \n"
-            f"{[key for key, value in aws_credentials.items() if not value]}"
-        )
     return aws_credentials
 
 
@@ -124,23 +124,17 @@ def sync_local_to_sonder_s3(
 
 
 def generate_source_uri(
-    source_bucket: str, owner_id: str, feed_name: str, report_date: date, environment: str
+    source_bucket: str, owner_id: str, feed_name: str, report_date: date
 ) -> str:
-    source_prefix = generate_source_prefix(owner_id, feed_name, report_date, environment)
+    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(
-    owner_id: str, feed_name: str, report_date: date, environment: str
-) -> str:
-
-    if environment.lower() == "production":
-        return (
-            f"owner_franchise_feed_extract/{owner_id}/"
-            f"{feed_name}/dt={report_date.strftime('%Y%m%d')}"
-        )
-    else:
-        return f"owner_franchise_feed_extract/{owner_id}/{feed_name}/"
+def generate_source_prefix(owner_id: str, feed_name: str, report_date: date) -> str:
+    return (
+        f"owner_franchise_feed_extract/{owner_id}/"
+        f"{feed_name}/dt={report_date.strftime('%Y%m%d')}"
+    )
 
 
 def generate_target_uri(target_bucket: str, feed_name: str, report_date: date) -> str:
