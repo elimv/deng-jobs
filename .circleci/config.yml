@@ -204,7 +204,7 @@ jobs:
           command: |
             sudo mkdir -p /var/src/deng-base
             sudo chown -R circleci.circleci /var/src/deng-base
-            pytest --cov=python --cov-report=xml tests/ --ignore=./tests/python/bluesky
+            pytest --cov=python --cov-report=xml tests/
           environment:
             PYTHONPATH: .
             CONFIG_ENV: dev
