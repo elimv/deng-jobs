@@ -47,7 +47,7 @@ def sync_files(
     temp_dir = setup_temp_dir(feed_name, report_date)
 
     source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
-    target_uri = generate_target_uri(target_bucket, feed_name, report_date)
+    target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
     try:
         sync_marriott_s3_to_local(
             source_uri=source_uri,
