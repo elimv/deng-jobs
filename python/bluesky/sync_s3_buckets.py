@@ -87,7 +87,6 @@ def sync_marriott_s3_to_local(
     env.update(aws_credentials)
     run_result = subprocess.run(args=cmd_download, env=env, capture_output=True)
     if run_result.returncode != 0:
-        breakpoint()
         raise subprocess.CalledProcessError(
             run_result.returncode, cmd_download, run_result.stdout, run_result.stderr
         )
