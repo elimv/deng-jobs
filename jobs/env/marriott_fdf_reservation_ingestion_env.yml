@@ -5,6 +5,7 @@ development:
     owner_id: sonder
     source_bucket: mi-mdp-external-bucket-dev
     target_bucket: sonder-datalake-development
+    secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
 
 staging:
@@ -13,6 +14,7 @@ staging:
     owner_id: sonder
     source_bucket: mi-mdp-external-bucket-staging
     target_bucket: sonder-datalake-staging
+    secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
 
 production:
@@ -21,4 +23,5 @@ production:
     owner_id: sonder
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
+    secret_name: prod/aws/marriott
     schedule: 'null'  # only run when manually triggered
