@@ -39,6 +39,7 @@ class DWHConnectionParams:
     "--report-name",
     required=True,
     help="The filename of the report to be ingested, without the extension",
+    callback=lambda ctx, param, value: value.lower(),
 )
 @click.option(
     "--report-type",

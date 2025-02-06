@@ -1,8 +1,10 @@
 import click
+import json
 import os
 import shutil
 import subprocess
 from datetime import date
+from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 from pathlib import Path
 
@@ -45,8 +47,7 @@ def sync_files(
     temp_dir = setup_temp_dir(feed_name, report_date)
 
     source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
-    target_uri = generate_target_uri(target_bucket, feed_name, report_date)
-
+    target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
     try:
         sync_marriott_s3_to_local(
             source_uri=source_uri,
@@ -55,6 +56,8 @@ def sync_files(
 
         if not any(temp_dir.iterdir()):
             raise NoFilesInMarriottBucket(f"No files found in source uri: {source_uri}")
+
+        convert_files_to_lowercase(temp_dir)
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -82,25 +85,39 @@ def sync_marriott_s3_to_local(
 
     logger.info(f"Syncing from Marriott S3 bucket `{source_uri}` to local file system")
     cmd_download = ["aws", "s3", "sync", source_uri, str(temp_dir)]
-
     env = os.environ.copy()
     env.update(aws_credentials)
-    subprocess.run(args=cmd_download, env=env, capture_output=True, check=True)
+    run_result = subprocess.run(args=cmd_download, env=env, capture_output=True)
+    if run_result.returncode != 0:
+        raise subprocess.CalledProcessError(
+            run_result.returncode, cmd_download, run_result.stdout, run_result.stderr
+        )
     logger.info("Download completed successfully")
 
 
 def get_marriott_fdf_aws_credentials_from_env() -> dict:
-    aws_credentials = {
-        "AWS_ACCESS_KEY_ID": os.environ.get("MARRIOTT_FDF_AWS_ACCESS_KEY_ID"),
-        "AWS_SECRET_ACCESS_KEY": os.environ.get("MARRIOTT_FDF_AWS_SECRET_ACCESS_KEY"),
-        "AWS_DEFAULT_REGION": os.environ.get("MARRIOTT_FDF_AWS_DEFAULT_REGION"),
-    }
-    if not all(aws_credentials.values()):
+    try:
+        os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]
+    except KeyError:
         raise ValueError(
-            "Missing required environment variables for Marriott FDF AWS credentials: \n"
-            f"{[key for key, value in aws_credentials.items() if not value]}"
+            "MARRIOTT_ACCESS_TOKEN_SECRET_NAME environment variable, "
+            "pointing to the AWS Secret Manager secret name, is required"
         )
+    secrets_manager = SecretsManager()
+    secret = json.loads(secrets_manager.get_secret(os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]))
+    aws_credentials = {
+        "AWS_ACCESS_KEY_ID": secret["AWS_ACCESS_KEY_ID"],
+        "AWS_SECRET_ACCESS_KEY": secret["AWS_SECRET_ACCESS_KEY"],
+        "AWS_DEFAULT_REGION": secret["AWS_DEFAULT_REGION"],
+    }
     return aws_credentials
+
+
+def convert_files_to_lowercase(temp_dir: Path) -> None:
+    logger.info("Converting file names to lowercase")
+    for file in temp_dir.iterdir():
+        file.rename(file.with_name(file.name.lower()))
+    logger.info("File names converted to lowercase")
 
 
 def sync_local_to_sonder_s3(
@@ -123,7 +140,8 @@ def generate_source_uri(
 
 def generate_source_prefix(owner_id: str, feed_name: str, report_date: date) -> str:
     return (
-        f"owner_franchise_feed_extract/{owner_id}/{feed_name}/dt={report_date.strftime('%Y%m%d')}"
+        f"owner_franchise_feed_extract/{owner_id}/"
+        f"{feed_name}/dt={report_date.strftime('%Y%m%d')}"
     )
 
 

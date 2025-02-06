@@ -1,4 +1,3 @@
-import pytest
 from click.testing import CliRunner
 from datetime import date
 
@@ -39,15 +38,6 @@ def test_files_get_downloaded_from_marriott_bucket(
     assert (
         tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
     ).read_bytes() == report.report_data.to_csv()
-
-
-def test_download_from_marriott_fails_if_missing_env_vars(monkeypatch):
-    monkeypatch.delenv("MARRIOTT_FDF_AWS_ACCESS_KEY_ID")
-    with pytest.raises(ValueError):
-        sync_marriott_s3_to_local(
-            source_uri="test",
-            temp_dir="tmp",
-        )
 
 
 def test_files_get_uploaded_to_sonder_bucket(
@@ -146,6 +136,6 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
         ],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 0, result.output
     target_s3_objects = mock_s3.list_objects_v2(Bucket=target_bucket)
     assert len(target_s3_objects["Contents"]) == 3
