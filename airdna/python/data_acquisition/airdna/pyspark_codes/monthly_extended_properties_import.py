@@ -532,10 +532,8 @@ def copy_to_snowflake(dataset, table_name, options):
     )
 
 
-extract_amenity = (
-    lambda amenities, amenity: True
-    if amenities is not None and amenities.find(amenity) != -1
-    else False
+extract_amenity = lambda amenities, amenity: (
+    True if amenities is not None and amenities.find(amenity) != -1 else False
 )
 
 

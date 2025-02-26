@@ -46,7 +46,7 @@ def augment_dataframe(
             join_on=additional_data_source["join_on"],
         )
         values_to_replace = additional_data_source.get("values_to_replace", {})
-        for (name, replacement_values) in columns.items():
+        for name, replacement_values in columns.items():
             bad_values = values_to_replace.get(name, [])
             series = augmented_df.get(name, pd.Series(index=augmented_df.index, name=name))
 

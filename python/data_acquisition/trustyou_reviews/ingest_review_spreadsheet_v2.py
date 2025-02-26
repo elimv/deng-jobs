@@ -177,7 +177,7 @@ def main():
         "url",
         "key",
         "author",
-        "text"
+        "text",
         # removing the below dedup columns till Nikita gets back to us with updated reports
         # 'hotel_name', 'building_refs',
     ]

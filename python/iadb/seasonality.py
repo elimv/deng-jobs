@@ -9,7 +9,7 @@ from python.snowflake_default_config import get_snowflake_default_config
 
 
 def get_all_seasonality_indices(
-    query_results: List[Dict[str, Any]]
+    query_results: List[Dict[str, Any]],
 ) -> Dict[str, Dict[int, Dict[int, float]]]:
     """Reformat seasonality indices as return by a Snowflake query into a mapping
         of city-bedroom_count to monthly seasonality indices

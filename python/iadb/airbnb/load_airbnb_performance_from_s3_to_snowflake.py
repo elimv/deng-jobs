@@ -37,7 +37,7 @@ def read_manifest() -> Dict[str, Any]:
 
 
 def get_augmented_airbnb_city_performance_data_locations(
-    results_manifest: Dict[str, Any]
+    results_manifest: Dict[str, Any],
 ) -> Iterable[S3Location]:
     for info in results_manifest["city_results"]:
         yield get_augmented_city_data_location(info["city"], results_manifest["job_run"])
