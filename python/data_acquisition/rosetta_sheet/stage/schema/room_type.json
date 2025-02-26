@@ -39,6 +39,11 @@
           "column_name": "sonder_collection_primary_internal_ref",
           "type": "string",
           "index": 8
+        },
+        "VID": {
+          "column_name": "vid",
+          "type": "integer",
+          "index": 9
         }
     }
 }
