@@ -288,9 +288,9 @@ def test_end_to_end_with_outdated_previous_extraction(
     extracted_sheet_updated_datetime = (
         previous_extracted_sheet_updated_datetime + datetime.timedelta(days=1)
     )
-    prepared_monthly_cashflow_by_floorplan[
-        "last_updated_datetime"
-    ] = extracted_sheet_updated_datetime
+    prepared_monthly_cashflow_by_floorplan["last_updated_datetime"] = (
+        extracted_sheet_updated_datetime
+    )
 
     mock_google_sheets.register(
         spreadsheet_url="https://docs.google.com/spreadsheets/d/unique-spreadsheet-key",

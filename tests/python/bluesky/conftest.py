@@ -98,13 +98,11 @@ P = TypeVar("P", bound=Dict[str, Any])
 
 
 class ReportFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> SampleReport:
-        ...
+    def __call__(self, **kwargs: P) -> SampleReport: ...
 
 
 class BlueSkyReportConfigFactory(Protocol[P]):
-    def __call__(self, **kwargs: P) -> BlueSkyReportConfig:
-        ...
+    def __call__(self, **kwargs: P) -> BlueSkyReportConfig: ...
 
 
 @pytest.fixture(autouse=True)

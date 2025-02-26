@@ -22,7 +22,7 @@ class Mapping(typing.NamedTuple):
 
 
 def _generate_overview_metrics_cells(
-    overview_metrics_sheet_data: Dict[str, str]
+    overview_metrics_sheet_data: Dict[str, str],
 ) -> List[List[Cell]]:
     data = [_generate_overview_metric_header()]
     for field_name, field_value in overview_metrics_sheet_data.items():
