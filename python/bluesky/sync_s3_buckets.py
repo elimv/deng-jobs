@@ -38,6 +38,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
 def sync_files(
+    prefix_name: str,
     feed_name: str,
     report_date: date,
     owner_id: str,
@@ -46,7 +47,7 @@ def sync_files(
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
+    source_uri = generate_source_uri(source_bucket, owner_id, prefix_name, report_date)
     target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
     try:
         sync_marriott_s3_to_local(
@@ -132,16 +133,16 @@ def sync_local_to_sonder_s3(
 
 
 def generate_source_uri(
-    source_bucket: str, owner_id: str, feed_name: str, report_date: date
+    source_bucket: str, owner_id: str, prefix_name: str, report_date: date
 ) -> str:
-    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+    source_prefix = generate_source_prefix(owner_id, prefix_name, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(owner_id: str, feed_name: str, report_date: date) -> str:
+def generate_source_prefix(owner_id: str, prefix_name: str, report_date: date) -> str:
     return (
         f"owner_franchise_feed_extract/{owner_id}/"
-        f"{feed_name}/dt={report_date.strftime('%Y%m%d')}"
+        f"{prefix_name}/dt={report_date.strftime('%Y%m%d')}"
     )
 
 

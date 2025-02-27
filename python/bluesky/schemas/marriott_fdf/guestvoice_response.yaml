@@ -1,0 +1,104 @@
+---
+type: marriott_fdf
+description: |
+  Report with GuestVoice Response data from Marriott's MRDW(Marriott Reservations Data Warehouse)
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-development
+    production: sonder-datalake-development
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_DEVELOPMENT
+    production: BLUESKY_DEVELOPMENT
+  database_schema: MARRIOTT_FDF
+  table: guestvoice_response
+columns:
+  - name: response_date
+    type: date
+    description: Date when the survey response was recorded. Data is at a daily level of granularity.
+
+  - name: survey_id
+    type: integer
+    description: Unique numeric identifier for each survey. One Survey ID may be associated with multiple room numbers.
+
+  - name: booking_id
+    type: string
+    description: Unique identifier (often alphanumeric) for the booking linked to this survey.
+
+  - name: confo_num
+    type: integer
+    description: Confirmation number for the booking.
+
+  - name: property
+    type: string
+    description: Property code or short identifier, which may sometimes be blank or unused.
+
+  - name: property_name
+    type: string
+    description: Full name of the property (e.g. Courtyard By Marriott).
+
+  - name: brand
+    type: string
+    description: Brand under which the property operates (e.g. Marriott, Sheraton, etc.).
+
+  - name: survey_language
+    type: string
+    description: Language in which the survey was presented and responded to.
+
+  - name: arrival_date
+    type: date
+    description: Arrival date for the stay associated with this survey response.
+
+  - name: departure_date
+    type: date
+    description: Departure date for the stay associated with this survey response.
+
+  - name: reason_for_trip
+    type: string
+    description: Stated reason for the trip (e.g. Business, Conference, Family). May be NULL if not provided.
+
+  - name: room_number
+    type: string
+    description: Room number assigned to the guest. May be NULL if not provided.
+
+  - name: room_type
+    type: string
+    description: Type or category of the room (e.g., GENR, STQQ). May be NULL if not provided.
+
+  - name: loyalty_program_tier
+    type: string
+    description: Tier level of the guest's loyalty program membership (e.g. Silver, Basic). May be NULL if not provided.
+
+  - name: mobile_check_in
+    type: string
+    description: Indicates if mobile check-in was used (Y or N). May be NULL if not specified.
+
+  - name: score_intent_to_recommend_property
+    type: integer
+    description: Raw score for Intent to Recommend (ITR) from the core-6 survey questions.
+
+  - name: score_elite_appreciation
+    type: integer
+    description: Raw score for Elite Appreciation from the core-6 survey. May be NULL if not answered.
+
+  - name: score_cleanliness
+    type: integer
+    description: Raw score for Cleanliness from the core-6 survey. May be NULL if not answered.
+
+  - name: score_staff_service
+    type: integer
+    description: Raw score for Staff / Service from the core-6 survey. May be NULL if not answered.
+
+  - name: score_food_and_beverage
+    type: integer
+    description: Raw score for Food & Beverage from the core-6 survey. May be NULL if not answered.
+
+  - name: score_maintenance_and_upkeep
+    type: integer
+    description: Raw score for Maintenance & Upkeep from the core-6 survey. May be NULL if not answered.
+
+  - name: extract_create_date
+    type: date
+    description: Date when this record was extracted or created in the system.
