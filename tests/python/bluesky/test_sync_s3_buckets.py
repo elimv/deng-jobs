@@ -123,7 +123,7 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
     result = runner.invoke(
         sync_files,
         [
-            "--prefix_name",
+            "--prefix-name",
             "revenue",
             "--feed-name",
             "revenue",
