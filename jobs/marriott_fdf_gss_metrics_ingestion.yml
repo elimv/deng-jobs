@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: marriott_fdf_guestvoice_metrics_ingestion
+    dag_name: marriott_fdf_gss_metrics_ingestion
     scheduler_interval:  {{ env.schedule }}
     description: "Job to ingest franchise data feed GuestVoice Metrics file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
@@ -11,12 +11,12 @@ dag:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
   tasks:
-    - task_name: load_fdf_guestvoice_metrics_to_datalake
+    - task_name: load_fdf_gss_metrics_to_datalake
       command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --prefix-name=GuestVoice_Metrics --feed-name=GSS_Metrics --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
-    - task_name: load_guestvoice_metrics_to_snowflake
+    - task_name: load_gss_metrics_to_snowflake
       command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=GSS_Metrics --environment={{ env.config_env }} --report-date={{ ds }} --report-type=marriott_fdf"'
   execution_order:
-    - load_fdf_guestvoice_metrics_to_datalake >> load_guestvoice_metrics_to_snowflake
+    - load_fdf_gss_metrics_to_datalake >> load_gss_metrics_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

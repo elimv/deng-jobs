@@ -13,7 +13,7 @@ destination:
     staging: BLUESKY_DEVELOPMENT
     production: BLUESKY_DEVELOPMENT
   database_schema: MARRIOTT_FDF
-  table: guestvoice_metrics
+  table: gss_metrics
 columns:
   - name: property
     type: string
