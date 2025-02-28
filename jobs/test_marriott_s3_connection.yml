@@ -2,7 +2,7 @@ dag:
   dag_args:
     dag_name: test_marriott_s3_connection
     scheduler_interval:  {{ env.schedule }}
-    description: "Sample job to test s3 connectivity"
+    description: "Sample job to test s3 connectivity in dev"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
