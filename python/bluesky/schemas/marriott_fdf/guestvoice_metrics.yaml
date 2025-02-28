@@ -13,7 +13,7 @@ destination:
     staging: BLUESKY_DEVELOPMENT
     production: BLUESKY_DEVELOPMENT
   database_schema: MARRIOTT_FDF
-  table: gss_respones
+  table: guestvoice_metrics
 columns:
   - name: response_date
     type: date
