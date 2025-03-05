@@ -12,7 +12,7 @@ dag:
     opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: load_fdf_oy_daily_revenue_planning_to_datalake
-      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --prefix-name=OY_Daily_Revenue_Planning --feed-name=OY_Daily_Revenue_Planning --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
+      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --prefix-name={{ env.prefix_name }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
     - task_name: load_oy_daily_revenue_planning_to_snowflake
       command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=OY_Daily_Revenue_Planning --environment={{ env.config_env }} --report-date={{ ds }} --report-type=marriott_fdf"'
   execution_order:
