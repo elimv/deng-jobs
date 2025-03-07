@@ -1,7 +1,7 @@
 ---
 type: marriott_fdf
 description: |
-  Report with GuestVoice Metrics data from Marriott's MRDW(Marriott Reservations Data Warehouse)
+  Report with GuestVoice Response data from Marriott's MRDW(Marriott Reservations Data Warehouse)
 source:
   bucket:
     development: sonder-datalake-development
@@ -15,9 +15,25 @@ destination:
   database_schema: MARRIOTT_FDF
   table: guestvoice_responses
 columns:
+  - name: response_date
+    type: date
+    description: Date when the survey response was recorded. Data is at a daily level of granularity.
+
+  - name: survey_id
+    type: integer
+    description: Unique numeric identifier for each survey. One Survey ID may be associated with multiple room numbers.
+
+  - name: booking_id
+    type: string
+    description: Unique identifier (often alphanumeric) for the booking linked to this survey.
+
+  - name: confo_num
+    type: integer
+    description: Confirmation number for the booking.
+
   - name: property
     type: string
-    description: MARSHA code or short property identifier. All records are separated by this property code and the core-6 GSS question.
+    description: Property code or short identifier, which may sometimes be blank or unused.
 
   - name: property_name
     type: string
@@ -25,24 +41,64 @@ columns:
 
   - name: brand
     type: string
-    description: Brand or chain under which the property operates (e.g. Marriott, Sheraton).
+    description: Brand under which the property operates (e.g. Marriott, Sheraton, etc.).
 
-  - name: question
+  - name: survey_language
     type: string
-    description: Core-6 GSS question (Intent to Recommend Property, Elite Appreciation, Cleanliness, Staff Service, Food & Beverage, Maintenance & Upkeep).
+    description: Language in which the survey was presented and responded to.
 
-  - name: response_date
+  - name: arrival_date
     type: date
-    description: Date (daily level) for which the GSS responses are aggregated. Data generally covers a rolling 90-day window and is updated daily.
+    description: Arrival date for the stay associated with this survey response.
 
-  - name: total_9_10_responses
-    type: integer
-    description: Count of responses that scored 9 or 10 for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
+  - name: departure_date
+    type: date
+    description: Departure date for the stay associated with this survey response.
 
-  - name: total_1_10_responses
+  - name: reason_for_trip
+    type: string
+    description: Stated reason for the trip (e.g. Business, Conference, Family). May be NULL if not provided.
+
+  - name: room_number
+    type: string
+    description: Room number assigned to the guest. May be NULL if not provided.
+
+  - name: room_type
+    type: string
+    description: Type or category of the room (e.g., GENR, STQQ). May be NULL if not provided.
+
+  - name: loyalty_program_tier
+    type: string
+    description: Tier level of the guest's loyalty program membership (e.g. Silver, Basic). May be NULL if not provided.
+
+  - name: mobile_check_in
+    type: string
+    description: Indicates if mobile check-in was used (Y or N). May be NULL if not specified.
+
+  - name: score_intent_to_recommend_property
     type: integer
-    description: Total count of responses (1-10) for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
+    description: Raw score for Intent to Recommend (ITR) from the core-6 survey questions.
+
+  - name: score_elite_appreciation
+    type: integer
+    description: Raw score for Elite Appreciation from the core-6 survey. May be NULL if not answered.
+
+  - name: score_cleanliness
+    type: integer
+    description: Raw score for Cleanliness from the core-6 survey. May be NULL if not answered.
+
+  - name: score_staff_service
+    type: integer
+    description: Raw score for Staff / Service from the core-6 survey. May be NULL if not answered.
+
+  - name: score_food_and_beverage
+    type: integer
+    description: Raw score for Food & Beverage from the core-6 survey. May be NULL if not answered.
+
+  - name: score_maintenance_and_upkeep
+    type: integer
+    description: Raw score for Maintenance & Upkeep from the core-6 survey. May be NULL if not answered.
 
   - name: extract_create_date
     type: date
-    description: Date on which this record was extracted or created in the system.
+    description: Date when this record was extracted or created in the system.
