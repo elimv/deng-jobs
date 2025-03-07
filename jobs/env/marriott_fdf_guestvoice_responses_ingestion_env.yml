@@ -8,6 +8,7 @@ development:
     schedule: 'null'  # only run when manually triggered
     prefix_name: GuestVoice_Responses
     feed_name: GuestVoice_Responses
+    date_format: "%Y-%m-%d"
 
 staging:
     config_env: staging
@@ -19,6 +20,7 @@ staging:
     schedule: 'null'  # only run when manually triggered
     prefix_name: GuestVoice_Responses
     feed_name: GuestVoice_Responses
+    date_format: "%Y%m%d"
 
 production:
     config_env: production
@@ -30,3 +32,4 @@ production:
     schedule: 'null'  # only run when manually triggered
     prefix_name: GuestVoice_Responses
     feed_name: GSS_Responses
+    date_format: "%Y%m%d"
