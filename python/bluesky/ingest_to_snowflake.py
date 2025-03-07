@@ -62,7 +62,7 @@ class DWHConnectionParams:
     help="Environment to ingest data to",
 )
 @click.option(
-    "--date-format",
+    "--s3-suffix-date-format",
     default="%Y%m%d",
     help="Date format in the file name. Default format: 'YYYYMMDD'",
 )
@@ -71,7 +71,7 @@ def ingest_to_snowflake(
     report_type: Literal["oracle_rna", "marriott_fdf"],
     report_date: date,
     environment: Literal["development", "staging", "production"],
-    date_format: str,
+    s3_suffix_date_format: str,
 ):
     report_config = BlueSkyReportConfig.from_yaml(report_name, report_type, environment)
     if _does_data_already_exist(report_date, report_config):
@@ -79,7 +79,7 @@ def ingest_to_snowflake(
             f"Data already exists for {report_date}. This load will overwrite previous data!"
         )
     s3_key = _get_report_s3_key(
-        report_config.type, report_name, report_date, report_config.source_bucket, date_format
+        report_config.type, report_name, report_date, report_config.source_bucket, s3_suffix_date_format
     )
     file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
     file_suffix = Path(s3_key).suffix.lower().replace(".", "")
@@ -275,7 +275,7 @@ def _get_report_s3_key(
     report_name: str,
     report_date: date,
     bucket: str,
-    date_format: str,
+    s3_suffix_date_format: str,
 ) -> str:
     if report_type == "oracle_rna":
         s3_key = _get_oracle_rna_s3_key(report_name, report_date, bucket)
@@ -285,7 +285,7 @@ def _get_report_s3_key(
             )
     elif report_type == "marriott_fdf":
         prefix = generate_fdf_prefix(report_name, report_date)
-        s3_key = f"{prefix}/{report_name}_{report_date.strftime(date_format)}.csv"
+        s3_key = f"{prefix}/{report_name}_{report_date.strftime(s3_suffix_date_format)}.csv"
     return s3_key
 
 

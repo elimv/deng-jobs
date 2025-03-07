@@ -6,9 +6,9 @@ development:
     target_bucket: sonder-datalake-development
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: GuestVoice_Metrics
+    source_prefix: GuestVoice_Metrics
     feed_name: GuestVoice_Metrics
-    date_format: "%Y-%m-%d"
+    s3_suffix_date_format: "%Y-%m-%d"
 
 staging:
     config_env: staging
@@ -18,9 +18,9 @@ staging:
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: GuestVoice_Metrics
+    source_prefix: GuestVoice_Metrics
     feed_name: GuestVoice_Metrics
-    date_format: "%Y%m%d"
+    s3_suffix_date_format: "%Y%m%d"
 
 production:
     config_env: production
@@ -30,6 +30,6 @@ production:
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: GuestVoice_Metrics
+    source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
-    date_format: "%Y%m%d"
+    s3_suffix_date_format: "%Y%m%d"

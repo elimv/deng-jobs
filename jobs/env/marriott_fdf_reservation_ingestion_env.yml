@@ -6,7 +6,7 @@ development:
     target_bucket: sonder-datalake-development
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: Reservation
+    source_prefix: Reservation
     feed_name: Reservation
 
 staging:
@@ -17,7 +17,7 @@ staging:
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: Reservation
+    source_prefix: Reservation
     feed_name: Reservation
 
 production:
@@ -28,5 +28,5 @@ production:
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    prefix_name: Reservation
+    source_prefix: Reservation
     feed_name: Reservation
