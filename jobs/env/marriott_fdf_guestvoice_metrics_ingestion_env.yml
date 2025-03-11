@@ -24,7 +24,7 @@ staging:
 
 production:
     config_env: production
-    priority_level: no_alerts
+    priority_level: high
     owner_id: sonder
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production

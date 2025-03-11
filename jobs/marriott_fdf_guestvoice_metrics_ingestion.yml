@@ -9,7 +9,6 @@ dag:
     retries: 0
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: load_fdf_guestvoice_metrics_to_datalake
       command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
@@ -18,11 +17,21 @@ dag:
   execution_order:
     - load_fdf_guestvoice_metrics_to_datalake >> load_guestvoice_metrics_to_snowflake
   env:
-    - SNOWFLAKE_USER
-    - SNOWFLAKE_PASSWORD
-    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
-    - SNOWFLAKE_WAREHOUSE: DATA_ETL
-    - SNOWFLAKE_ROLE: DATA
+    - name: SNOWFLAKE_USER
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT 
+      value: yq44389.us-east-1
+    - name: SNOWFLAKE_WAREHOUSE
+      value: DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value: DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
       value: {{ env.secret_name }}
-    - CONFIG_ENV: {{ env.config_env }}
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}
