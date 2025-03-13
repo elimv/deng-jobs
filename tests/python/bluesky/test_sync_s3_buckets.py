@@ -40,6 +40,52 @@ def test_files_get_downloaded_from_marriott_bucket(
     ).read_bytes() == report.report_data.to_csv()
 
 
+def test_files_get_downloaded_when_date_suffix_is_standardized(
+    marriott_report_factory, mock_s3, tmp_path, moto_server
+):
+    source_bucket = "marriott_bucket_3"
+    target_bucket = "sonder_bucket_3"
+    mock_s3.create_bucket(Bucket=source_bucket)
+    mock_s3.create_bucket(Bucket=target_bucket)
+
+    report_date = date(2024, 12, 5)
+    owner_id = "12345"
+    feed_name = "revenue"
+    report = marriott_report_factory(
+        source_bucket_name=source_bucket,
+        report_date=report_date,
+        feed_name=feed_name,
+        owner_id=owner_id,
+    )
+
+    new_source_key = report.source_key.replace(
+        f"{report_date.strftime('%Y%m%d')}.csv", f"{report_date.strftime('%Y-%m-%d')}.csv", 1
+    )
+    mock_s3.put_object(Bucket=source_bucket, Body=report.report_data.to_csv(), Key=new_source_key)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        sync_files,
+        [
+            "--feed-name",
+            "revenue",
+            "--report-date",
+            "2024-12-05",
+            "--owner-id",
+            "12345",
+            "--source-bucket",
+            source_bucket,
+            "--target-bucket",
+            target_bucket,
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    target_s3_objects = mock_s3.list_objects_v2(Bucket=target_bucket)
+    target_s3_objects["Contents"][0]["Key"] == report.target_key
+    assert len(target_s3_objects["Contents"]) == 1
+
+
 def test_files_get_uploaded_to_sonder_bucket(
     marriott_report_factory, mock_s3, tmp_path, moto_server
 ):
@@ -123,8 +169,6 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
     result = runner.invoke(
         sync_files,
         [
-            "--source-prefix",
-            "revenue",
             "--feed-name",
             "revenue",
             "--report-date",
