@@ -5,13 +5,13 @@ description: |
 source:
   bucket:
     development: sonder-datalake-development
-    staging: sonder-datalake-development
-    production: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
 destination:
   database:
     development: BLUESKY_DEVELOPMENT
-    staging: BLUESKY_DEVELOPMENT
-    production: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
   database_schema: MARRIOTT_FDF
   table: guestvoice_metrics
 columns:
