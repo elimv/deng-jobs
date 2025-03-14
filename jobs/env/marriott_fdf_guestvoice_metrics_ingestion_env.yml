@@ -8,7 +8,6 @@ development:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
     feed_name: GuestVoice_Metrics
-    s3_suffix_date_format: "%Y-%m-%d"
 
 staging:
     config_env: staging
@@ -20,7 +19,6 @@ staging:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
     feed_name: GuestVoice_Metrics
-    s3_suffix_date_format: "%Y%m%d"
 
 production:
     config_env: production
@@ -32,4 +30,3 @@ production:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
-    s3_suffix_date_format: "%Y%m%d"
