@@ -27,7 +27,12 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
         """
     )
 )
-@click.option("--source-prefix", required=True, help="S3 prefix name to use")
+@click.option(
+    "--source-prefix",
+    default=None,
+    help="S3 prefix name to use",
+    callback=lambda c, p, v: v or c.params["feed_name"],
+)
 @click.option("--feed-name", required=True, help="Name of feed name to be ingested")
 @click.option(
     "--report-date",
