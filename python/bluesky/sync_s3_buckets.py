@@ -1,7 +1,6 @@
 import click
 import json
 import os
-import re
 import shutil
 import subprocess
 from datetime import date
@@ -28,6 +27,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
         """
     )
 )
+@click.option("--source-prefix", required=True, help="S3 prefix name to use")
 @click.option("--feed-name", required=True, help="Name of feed name to be ingested")
 @click.option(
     "--report-date",
@@ -39,6 +39,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
 def sync_files(
+    source_prefix: str,
     feed_name: str,
     report_date: date,
     owner_id: str,
@@ -47,7 +48,7 @@ def sync_files(
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, feed_name, report_date)
+    source_uri = generate_source_uri(source_bucket, owner_id, source_prefix, report_date)
     target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
     try:
         sync_marriott_s3_to_local(
@@ -59,7 +60,6 @@ def sync_files(
             raise NoFilesInMarriottBucket(f"No files found in source uri: {source_uri}")
 
         convert_files_to_lowercase(temp_dir)
-        standardize_date_suffix(temp_dir)
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -122,15 +122,6 @@ def convert_files_to_lowercase(temp_dir: Path) -> None:
     logger.info("File names converted to lowercase")
 
 
-def standardize_date_suffix(temp_dir: Path) -> None:
-    logger.info("Standardizing date suffix")
-    for file in temp_dir.iterdir():
-        if match := re.search(r"\d{4}-\d{2}-\d{2}", file.name):
-            new_file_name = file.name.replace(match.group(), match.group().replace("-", ""))
-            file.rename(file.with_name(new_file_name))
-    logger.info("Date suffix standardized")
-
-
 def sync_local_to_sonder_s3(
     *,
     temp_dir: Path,
@@ -143,16 +134,16 @@ def sync_local_to_sonder_s3(
 
 
 def generate_source_uri(
-    source_bucket: str, owner_id: str, feed_name: str, report_date: date
+    source_bucket: str, owner_id: str, source_prefix: str, report_date: date
 ) -> str:
-    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+    source_prefix = generate_source_prefix(owner_id, source_prefix, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(owner_id: str, feed_name: str, report_date: date) -> str:
+def generate_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
     return (
         f"owner_franchise_feed_extract/{owner_id}/"
-        f"{feed_name}/dt={report_date.strftime('%Y%m%d')}"
+        f"{source_prefix}/dt={report_date.strftime('%Y%m%d')}"
     )
 
 

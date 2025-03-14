@@ -11,7 +11,7 @@ dag:
     priority_level: {{ env.priority_level }}
   tasks:
     - task_name: load_fdf_guestvoice_responses_to_datalake
-      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
+      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id=sonder --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
     - task_name: load_guestvoice_responses_to_snowflake
       command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=GuestVoice_Responses --environment={{ env.config_env }} --report-date={{ ds }} --report-type=marriott_fdf"'
   execution_order:
