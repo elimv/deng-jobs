@@ -200,6 +200,8 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     sync_result = cli_runner.invoke(
         sync_files,
         [
+            "--source-prefix",
+            "reservation",
             "--feed-name",
             marriott_report.name,
             "--report-date",
@@ -268,6 +270,8 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     sync_result = cli_runner.invoke(
         sync_files,
         [
+            "--source-prefix",
+            "reservation",
             "--feed-name",
             marriott_report_2.name,
             "--report-date",

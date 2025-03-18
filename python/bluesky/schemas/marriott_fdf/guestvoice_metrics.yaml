@@ -1,0 +1,48 @@
+---
+type: marriott_fdf
+description: |
+  Report with GuestVoice Metrics data from Marriott's MRDW(Marriott Reservations Data Warehouse)
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: MARRIOTT_FDF
+  table: guestvoice_metrics
+columns:
+  - name: property
+    type: string
+    description: MARSHA code or short property identifier. All records are separated by this property code and the core-6 GSS question.
+
+  - name: property_name
+    type: string
+    description: Full name of the property (e.g. Courtyard By Marriott).
+
+  - name: brand
+    type: string
+    description: Brand or chain under which the property operates (e.g. Marriott, Sheraton).
+
+  - name: question
+    type: string
+    description: Core-6 GSS question (Intent to Recommend Property, Elite Appreciation, Cleanliness, Staff Service, Food & Beverage, Maintenance & Upkeep).
+
+  - name: response_date
+    type: date
+    description: Date (daily level) for which the GSS responses are aggregated. Data generally covers a rolling 90-day window and is updated daily.
+
+  - name: total_9_10_responses
+    type: integer
+    description: Count of responses that scored 9 or 10 for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
+
+  - name: total_1_10_responses
+    type: integer
+    description: Total count of responses (1-10) for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
+
+  - name: extract_create_date
+    type: date
+    description: Date on which this record was extracted or created in the system.

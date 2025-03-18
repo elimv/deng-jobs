@@ -1,0 +1,37 @@
+dag:
+  dag_args:
+    dag_name: marriott_fdf_guestvoice_responses_ingestion
+    scheduler_interval:  {{ env.schedule }}
+    description: "Job to ingest franchise data feed GuestVoice Response file"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 0
+  alerts:
+    priority_level: {{ env.priority_level }}
+  tasks:
+    - task_name: load_fdf_guestvoice_responses_to_datalake
+      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id=sonder --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
+    - task_name: load_guestvoice_responses_to_snowflake
+      command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=GuestVoice_Responses --environment={{ env.config_env }} --report-date={{ ds }} --report-type=marriott_fdf"'
+  execution_order:
+    - load_fdf_guestvoice_responses_to_datalake >> load_guestvoice_responses_to_snowflake
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT 
+      value: yq44389.us-east-1
+    - name: SNOWFLAKE_WAREHOUSE
+      value: DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value: DATA
+    - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
+      value: {{ env.secret_name }}
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}

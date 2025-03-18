@@ -73,7 +73,10 @@ def ingest_to_snowflake(
             f"Data already exists for {report_date}. This load will overwrite previous data!"
         )
     s3_key = _get_report_s3_key(
-        report_config.type, report_name, report_date, report_config.source_bucket
+        report_config.type,
+        report_name,
+        report_date,
+        report_config.source_bucket,
     )
     file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
     file_suffix = Path(s3_key).suffix.lower().replace(".", "")
