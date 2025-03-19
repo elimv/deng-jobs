@@ -1,0 +1,25 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+skip: false
+data_items:
+  daily_calendars_v3:
+    source:
+      bucket: sonder-datalake-development
+      prefix: airdna/working/daily_calendars_new_with_ingestion_day
+      archive: airdna/archive/raw/daily_calendars_new_ingestion_day
+      suffix: csv
+    target:
+      schema: dwh.airdna
+      schema_file: schema/daily_calendars_v3.json
+      format: csv
+      table_name: daily_calendars_v3
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_DELIMITER: ''','''
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
+        NULL_IF: ('NULL', 'NUL', 'null', 'nul')

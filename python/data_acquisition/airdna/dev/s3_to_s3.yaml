@@ -1,0 +1,17 @@
+source:
+  name: s3
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  sonder_abudhabi_forward_v3:
+    source:
+      bucket: sonder-datalake-development
+      prefix: airdna/working/daily_calendars_new/sonder_abudhabi_forward_v3_2025-01-18.csv 
+      archive: airdna/archive/raw/daily_calendars_new_original/{{date.date}}/sonder_abudhabi_forward_v3_2025-01-18.csv
+      suffix: csv
+    target:
+      bucket: sonder-datalake-development
+      prefix: airdna/working/daily_calendars_new_with_ingestion_day
+      suffix: csv
