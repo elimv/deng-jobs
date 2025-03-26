@@ -3,7 +3,7 @@ source:
 target:
   name: s3
 type: landing
-skip: false
+skip: true
 data_items:
   sonder_abudhabi_forward_v3:
     source:
