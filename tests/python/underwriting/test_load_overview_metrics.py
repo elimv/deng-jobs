@@ -7,9 +7,7 @@ import numpy as np
 import pandas as pd
 import pathlib
 import pytest
-import re
 from click.testing import CliRunner
-from unittest.mock import MagicMock
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
