@@ -8,7 +8,6 @@ import snowflake
 import sqlalchemy.exc
 import time
 import uuid
-from dengbase.datadog_hook import DatadogHook
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
 from functools import lru_cache
@@ -290,23 +289,14 @@ def _handle_underwriting_extraction_error(
         spreadsheet_id = get_spreadsheet_id_from_url(deal_info["link_to_underwriting"])
     except GoogleSheetsError:
         spreadsheet_id = "error-parsing-spreadsheet-url"
-    datadog_hook = DatadogHook(
-        api_key=os.environ["DATA_ENG_DATADOG_API_KEY"],
-        app_key=os.environ["DATA_ENG_DATADOG_APP_KEY"],
+    logger.warning(
+        f"Error extracting Underwriting Data:\n"
+        f"{message}\n"
+        f"deal_id: {deal_info['deal_id']}\n"
+        f"spreadsheet_id={spreadsheet_id})\n"
+        f"session_id: {get_session_id()}\n"
+        f"exported-data: {underwriting_data_type.__name__.lower()}"
     )
-    datadog_hook.send_event(
-        title="Error extracting Underwriting Data",
-        description=message,
-        tags=[
-            "team:data-eng",
-            "domain:underwriting",
-            f"exported-data:{underwriting_data_type.__name__.lower()}",
-            f"session:{get_session_id()}",
-            f"spreadsheet-id:{spreadsheet_id}",
-            f"deal-id:{deal_info['deal_id']}",
-        ],
-    )
-    logger.warning(message)
 
 
 if __name__ == "__main__":
