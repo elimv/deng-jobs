@@ -1,0 +1,2 @@
+class MissingKeyPiiTags(Exception):
+    pass

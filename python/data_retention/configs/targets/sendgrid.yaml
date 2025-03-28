@@ -1,0 +1,28 @@
+event:
+  - database: prod_repl
+    schema: sendgrid
+    table: event
+    key_column: email
+    pii_columns:
+      - name: email
+        type: string
+salesforce:
+  database: prod_repl
+  schema: salesforce
+  tables: 
+    account:
+      key_column: email
+      pii_columns:
+        - name: email
+          type: string
+        - name: name
+          type: string
+        - name: last_name
+          type: string
+    booking:
+      key_column: email
+      pii_columns:
+        - name: email
+          type: string
+        - name: phone_number
+          type: string

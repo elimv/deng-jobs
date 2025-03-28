@@ -1,0 +1,23 @@
+target_name: salesforce
+production:
+  database: prod_repl
+  schema: salesforce
+  tables: 
+    - table_name: account
+      key_columns: 
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: name
+          type: string
+        - name: last_name
+          type: string
+    - table_name: booking
+      key_columns: 
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: phone_number
+          type: string
