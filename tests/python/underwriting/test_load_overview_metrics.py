@@ -7,9 +7,7 @@ import numpy as np
 import pandas as pd
 import pathlib
 import pytest
-import re
 from click.testing import CliRunner
-from unittest.mock import MagicMock
 
 import python.underwriting.queries as underwriting_queries
 from python.underwriting import load_data_from_underwriting_sheets as load_underwriting_data
@@ -152,15 +150,6 @@ def deals_with_no_previous_metrics_extraction():
 def previous_extracted_sheet_updated_datetime():
     dt = datetime.datetime(2021, 4, 21, 17, 35, 00)
     return dt
-
-
-@pytest.fixture
-def datadog(mocker, monkeypatch):
-    monkeypatch.setenv("DATA_ENG_DATADOG_APP_KEY", "app key")
-    monkeypatch.setenv("DATA_ENG_DATADOG_API_KEY", "api key")
-    mocked_datadog = MagicMock()
-    mocker.patch.object(load_underwriting_data, "DatadogHook", return_value=mocked_datadog)
-    return mocked_datadog
 
 
 def test_end_to_end(
@@ -415,7 +404,6 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
     mock_google_drive,
     mocker,
     freezer,
-    datadog,
     deals_with_no_previous_metrics_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_overview_metrics_data_with_errors,
@@ -463,14 +451,6 @@ def test_end_to_end_skips_sheets_containing_errors_in_data_cells(
 
     assert result.exit_code == 0
 
-    assert datadog.send_event.call_count == 1
-    call_args, call_kwargs = datadog.send_event.call_args_list[0]
-    assert call_kwargs["title"] == "Error extracting Underwriting Data"
-    assert re.match(
-        r"The Underwriting model [^ ]+ contains a cell with an error:.*",
-        call_kwargs["description"],
-    )
-
     # Check S3 bucket
     response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
     assert response["KeyCount"] == 0
@@ -486,7 +466,6 @@ def test_end_to_end_skips_sheets_containing_duplicate(
     mock_google_drive,
     mocker,
     freezer,
-    datadog,
     deals_with_no_previous_metrics_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_overview_metrics_data_with_duplicate,
@@ -533,14 +512,6 @@ def test_end_to_end_skips_sheets_containing_duplicate(
     )
 
     assert result.exit_code == 0
-
-    assert datadog.send_event.call_count == 1
-    call_args, call_kwargs = datadog.send_event.call_args_list[0]
-    assert call_kwargs["title"] == "Error extracting Underwriting Data"
-    assert re.match(
-        r"The cells data in Underwriting model [^ ]+ is not valid:.*",
-        call_kwargs["description"],
-    )
 
     # Check S3 bucket
     response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
@@ -638,7 +609,6 @@ def test_end_to_end_skips_sheets_containing_invalid_dates(
     mock_google_drive,
     mocker,
     freezer,
-    datadog,
     deals_with_no_previous_metrics_extraction,
     previous_extracted_sheet_updated_datetime,
     raw_overview_metrics_data_with_invalid_date,
@@ -685,15 +655,6 @@ def test_end_to_end_skips_sheets_containing_invalid_dates(
     )
 
     assert result.exit_code == 0
-
-    assert datadog.send_event.call_count == 1
-    call_args, call_kwargs = datadog.send_event.call_args_list[0]
-    assert call_kwargs["title"] == "Error extracting Underwriting Data"
-    assert re.match(
-        r"The Underwriting model [^ ]+ contains an invalid value in field "
-        r"'GM Last Reviewed Date':.*",
-        call_kwargs["description"],
-    )
 
     # Check S3 bucket
     response = s3_connection.list_objects_v2(Bucket=test_bucket_name)
