@@ -23,3 +23,22 @@ data_items:
         FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
         SKIP_HEADER : 1
         NULL_IF: ('NULL', 'NUL', 'null', 'nul')
+  daily_properties_v3:
+    source:
+      bucket: sonder-datalake-development
+      prefix: airdna/working/daily_properties_v3_test
+      archive: airdna/archive/raw/daily_properties_v3_test
+      suffix: csv
+    target:
+      schema: dwh.airdna
+      schema_file: schema/daily_properties_v3.json
+      format: csv
+      table_name: daily_properties_v3
+      format_options:
+        TRIM_SPACE: TRUE
+        EMPTY_FIELD_AS_NULL: TRUE
+        FIELD_DELIMITER: ''','''
+        FIELD_OPTIONALLY_ENCLOSED_BY: '''\"'''
+        SKIP_HEADER : 1
+        NULL_IF: ('NULL', 'NUL', 'null', 'nul')
+        ESCAPE_UNENCLOSED_FIELD: '''NONE'''

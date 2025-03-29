@@ -7,91 +7,408 @@
         "index": 1
       },
       "Airbnb Property ID": {
-        "column_name": "airbnb_property_id", 
-        "type": "string",
+        "column_name": "airbnb_property_id",
+        "type": "string", 
         "index": 2
+      },
+      "Airbnb Host ID": {
+        "column_name": "airbnb_host_id",
+        "type": "string",
+        "index": 3
       },
       "VRBO Property ID": {
         "column_name": "vrbo_property_id",
-        "type": "string", 
-        "index": 3
-      },
-      "Date": {
-        "column_name": "date",
-        "type": "date",
-        "format": "YYYY-MM-DD",
+        "type": "string",
         "index": 4
       },
-      "Status": {
-        "column_name": "status",
+      "VRBO Host ID": {
+        "column_name": "vrbo_host_id",
         "type": "string",
         "index": 5
       },
-      "Booked Date": {
-        "column_name": "booked_date",
-        "type": "date",
-        "format": "YYYY-MM-DD", 
+      "Listing Title": {
+        "column_name": "listing_title",
+        "type": "string",
         "index": 6
       },
-      "Reservation ID": {
-        "column_name": "reservation_id",
+      "Property Type": {
+        "column_name": "property_type",
         "type": "string",
         "index": 7
       },
-      "Price (USD)": {
-        "column_name": "price_usd",
-        "type": "double",
+      "Real Estate Property Type": {
+        "column_name": "real_estate_property_type",
+        "type": "string",
         "index": 8
       },
-      "Amortized Cleaning Fee (USD)": {
-        "column_name": "amortized_cleaning_fee_usd",
-        "type": "double",
+      "Listing Type": {
+        "column_name": "listing_type",
+        "type": "string",
         "index": 9
       },
-      "Daily Revenue (USD)": {
-        "column_name": "daily_revenue_usd",
-        "type": "double",
+      "Property Manager": {
+        "column_name": "property_manager",
+        "type": "string",
         "index": 10
       },
-      "Active Listing Night": {
-        "column_name": "active_listing_nights",
-        "type": "bool",
+      "Host Type": {
+        "column_name": "host_type",
+        "type": "string",
         "index": 11
+      },
+      "Country": {
+        "column_name": "country",
+        "type": "string",
+        "index": 12
+      },
+      "State": {
+        "column_name": "state",
+        "type": "string",
+        "index": 13
+      },
+      "City": {
+        "column_name": "city",
+        "type": "string",
+        "index": 14
+      },
+      "Postal Code": {
+        "column_name": "postal_code",
+        "type": "string",
+        "index": 15
+      },
+      "Neighborhood": {
+        "column_name": "neighborhood",
+        "type": "string",
+        "index": 16
+      },
+      "Metropolitan Statistical Area": {
+        "column_name": "metropolitan_statistical_area",
+        "type": "string",
+        "index": 17
+      },
+      "AirDNA Market": {
+        "column_name": "airdna_market",
+        "type": "string",
+        "index": 18
+      },
+      "AirDNA Submarket": {
+        "column_name": "airdna_submarket",
+        "type": "string",
+        "index": 19
+      },
+      "Latitude": {
+        "column_name": "latitude",
+        "type": "double",
+        "index": 20
+      },
+      "Longitude": {
+        "column_name": "longitude",
+        "type": "double",
+        "index": 21
+      },
+      "Exact Location": {
+        "column_name": "exact_location",
+        "type": "bool",
+        "index": 22
+      },
+      "Location Type": {
+        "column_name": "location_type",
+        "type": "string",
+        "index": 23
+      },
+      "Price Tier": {
+        "column_name": "price_tier",
+        "type": "string",
+        "index": 24
+      },
+      "Bedrooms": {
+        "column_name": "bedrooms",
+        "type": "double",
+        "index": 25
+      },
+      "Bathrooms": {
+        "column_name": "bathrooms",
+        "type": "double",
+        "index": 26
+      },
+      "Max Guests": {
+        "column_name": "max_guests",
+        "type": "integer",
+        "index": 27
+      },
+      "Cancellation Policy": {
+        "column_name": "cancellation_policy",
+        "type": "string",
+        "index": 28
+      },
+      "Minimum Stay": {
+        "column_name": "minimum_stay",
+        "type": "integer",
+        "index": 29
+      },
+      "Check in": {
+        "column_name": "check_in",
+        "type": "string",
+        "index": 30
+      },
+      "Check out": {
+        "column_name": "check_out",
+        "type": "string",
+        "index": 31
+      },
+      "Price Variability": {
+        "column_name": "price_variability",
+        "type": "double",
+        "index": 32
+      },
+      "Weekly Discount": {
+        "column_name": "weekly_discount",
+        "type": "double",
+        "index": 33
+      },
+      "Monthly Discount": {
+        "column_name": "monthly_discount",
+        "type": "double",
+        "index": 34
+      },
+      "Host Fee PCT": {
+        "column_name": "host_fee_pct",
+        "type": "double",
+        "index": 35
+      },
+      "Service Fee Structure": {
+        "column_name": "service_fee_structure",
+        "type": "string",
+        "index": 36
+      },
+      "Service Fee Structure Start Date": {
+        "column_name": "service_fee_structure_start_date",
+        "type": "date",
+        "format": "YYYY-MM-DD",
+        "index": 37
+      },
+      "Created Date": {
+        "column_name": "created_date",
+        "type": "date",
+        "format": "YYYY-MM-DD",
+        "index": 38
+      },
+      "Last Scraped Date": {
+        "column_name": "last_scraped_date",
+        "type": "date",
+        "format": "YYYY-MM-DD",
+        "index": 39
+      },
+      "Last Calendar Update": {
+        "column_name": "last_calendar_update",
+        "type": "date",
+        "format": "YYYY-MM-DD",
+        "index": 40
+      },
+      "Response Rate": {
+        "column_name": "response_rate",
+        "type": "double",
+        "index": 41
       },
       "Currency": {
         "column_name": "currency",
         "type": "string",
-        "index": 12
+        "index": 42
       },
-      "Price Native": {
-        "column_name": "price_native",
+      "ADR (USD)": {
+        "column_name": "adr_usd",
         "type": "double",
-        "index": 13
+        "index": 43
       },
-      "Amortized Cleaning Fee (Native)": {
-        "column_name": "amortized_cleaning_fee_native",
+      "Cleaning Fee (USD)": {
+        "column_name": "cleaning_fee_usd",
         "type": "double",
-        "index": 14
+        "index": 44
       },
-      "Daily Revenue (Native)": {
-        "column_name": "daily_revenue_native",
+      "Cleaning Fee LTM (USD)": {
+        "column_name": "cleaning_fee_ltm_usd",
         "type": "double",
-        "index": 15
+        "index": 45
       },
-      "Guest Fee Percentage": {
-        "column_name": "guest_fee_percentage",
+      "Revenue LTM (USD)": {
+        "column_name": "revenue_ltm_usd",
         "type": "double",
-        "index": 16
+        "index": 46
       },
-      "Host Fee Percentage Applied": {
-        "column_name": "host_fee_percentage_applied",
+      "Revenue Potential LTM (USD)": {
+        "column_name": "revenue_potential_ltm_usd",
         "type": "double",
-        "index": 17
+        "index": 47
       },
-      "Percent Discount Applied": {
-        "column_name": "percent_discount_applied",
+      "Occupancy Rate LTM": {
+        "column_name": "occupancy_rate_ltm",
         "type": "double",
-        "index": 18
+        "index": 48
+      },
+      "Active Listing Nights LTM": {
+        "column_name": "active_listing_nights_ltm",
+        "type": "integer",
+        "index": 49
+      },
+      "Number of Bookings LTM": {
+        "column_name": "number_of_bookings_ltm",
+        "type": "integer",
+        "index": 50
+      },
+      "Number of Reviews": {
+        "column_name": "number_of_reviews",
+        "type": "integer",
+        "index": 51
+      },
+      "Count Reservation Days LTM": {
+        "column_name": "count_reservation_days_ltm",
+        "type": "integer",
+        "index": 52
+      },
+      "Count Available Days LTM": {
+        "column_name": "count_available_days_ltm",
+        "type": "integer",
+        "index": 53
+      },
+      "Count Blocked Days LTM": {
+        "column_name": "count_blocked_days_ltm",
+        "type": "integer",
+        "index": 54
+      },
+      "Number of Photos": {
+        "column_name": "number_of_photos",
+        "type": "integer",
+        "index": 55
+      },
+      "Instantbook": {
+        "column_name": "instantbook",
+        "type": "bool",
+        "index": 56
+      },
+      "Airbnb Superhost": {
+        "column_name": "airbnb_superhost",
+        "type": "bool",
+        "index": 57
+      },
+      "Listing URL": {
+        "column_name": "listing_url",
+        "type": "string",
+        "index": 58
+      },
+      "Listing Main Image URL": {
+        "column_name": "listing_main_image_url",
+        "type": "string",
+        "index": 59
+      },
+      "Listing Images": {
+        "column_name": "listing_images",
+        "type": "string",
+        "index": 60
+      },
+      "License": {
+        "column_name": "license",
+        "type": "string",
+        "index": 61
+      },
+      "Overall Rating": {
+        "column_name": "overall_rating",
+        "type": "double",
+        "index": 62
+      },
+      "Communication Rating": {
+        "column_name": "communication_rating",
+        "type": "double",
+        "index": 63
+      },
+      "Accuracy Rating": {
+        "column_name": "accuracy_rating",
+        "type": "double",
+        "index": 64
+      },
+      "Cleanliness Rating": {
+        "column_name": "cleanliness_rating",
+        "type": "double",
+        "index": 65
+      },
+      "Checkin Rating": {
+        "column_name": "checkin_rating",
+        "type": "double",
+        "index": 66
+      },
+      "Location Rating": {
+        "column_name": "location_rating",
+        "type": "double",
+        "index": 67
+      },
+      "Value Rating": {
+        "column_name": "value_rating",
+        "type": "double",
+        "index": 68
+      },
+      "Has Pool": {
+        "column_name": "has_pool",
+        "type": "bool",
+        "index": 69
+      },
+      "Has Hot Tub": {
+        "column_name": "has_hot_tub",
+        "type": "bool",
+        "index": 70
+      },
+      "Has Air Con": {
+        "column_name": "has_air_con",
+        "type": "bool",
+        "index": 71
+      },
+      "Has Gym": {
+        "column_name": "has_gym",
+        "type": "bool",
+        "index": 72
+      },
+      "Pets Allowed": {
+        "column_name": "pets_allowed",
+        "type": "bool",
+        "index": 73
+      },
+      "Has Kitchen": {
+        "column_name": "has_kitchen",
+        "type": "bool",
+        "index": 74
+      },
+      "Has Parking": {
+        "column_name": "has_parking",
+        "type": "bool",
+        "index": 75
+      },
+      "Amenities": {
+        "column_name": "amenities",
+        "type": "string",
+        "index": 76
+      },
+      "ADR (Native)": {
+        "column_name": "adr_native",
+        "type": "double",
+        "index": 77
+      },
+      "Cleaning Fee (Native)": {
+        "column_name": "cleaning_fee_native",
+        "type": "double",
+        "index": 78
+      },
+      "Cleaning Fee LTM (Native)": {
+        "column_name": "cleaning_fee_ltm_native",
+        "type": "double",
+        "index": 79
+      },
+      "Revenue LTM (Native)": {
+        "column_name": "revenue_ltm_native",
+        "type": "double",
+        "index": 80
+      },
+      "Revenue Potential LTM (Native)": {
+        "column_name": "revenue_potential_ltm_native",
+        "type": "double",
+        "index": 81
       }
     }
   }
