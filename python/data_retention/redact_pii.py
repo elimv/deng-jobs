@@ -175,10 +175,6 @@ def _get_sonder_snowflake() -> SonderSnowflake:
     )
 
 
-def parse_json_tags(tags: str) -> Dict[str]:
-    return json.loads(tags)
-
-
 def _get_source_table_info(environment: str, table_key: str) -> SnowflakeTable:
     source_config = _get_source_config()
     return SnowflakeTable(
