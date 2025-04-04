@@ -61,7 +61,7 @@ class DeletionTarget:
     Represents a target for deletion in Snowflake as it is defined in a yaml file
     """
 
-    target_name: str
+    system_name: str
     database: str
     schema: str
     table: str
@@ -160,9 +160,9 @@ class TargetDeletion:
 
     deletion_request: DeletionRequest
     target: DeletionTarget
-    rows_affected: Optional[int]
+    rows_affected: Optional[int] = None
+    error: Optional[str] = None
     status: TargetDeletionResultStatus = TargetDeletionResultStatus.PENDING
-    error: Optional[str]
 
     def validate_key_columns(self):
         missing_tags = []
