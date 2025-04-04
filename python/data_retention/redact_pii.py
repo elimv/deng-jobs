@@ -179,20 +179,6 @@ def parse_json_tags(tags: str) -> Dict[str]:
     return json.loads(tags)
 
 
-def generate_deletion_request_query(
-    deletion_request_table_info: SnowflakeTable, request_statuses: List[DeletionRequestStatus]
-) -> str:
-    return (
-        f"SELECT {','.join(deletion_request_table_info.columns)}\n"
-        f"FROM {deletion_request_table_info.get_table_fqn()}\n"
-        f"WHERE status IN ({','.join([status.value for status in request_statuses])}"
-    )
-
-
-def get_deletion_requests_query(database: str, schema):
-    pass
-
-
 def _get_source_table_info(environment: str, table_key: str) -> SnowflakeTable:
     source_config = _get_source_config()
     return SnowflakeTable(
