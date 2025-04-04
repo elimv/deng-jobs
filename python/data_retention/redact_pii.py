@@ -80,21 +80,21 @@ def get_deletion_requests_from_snowflake(
     )
 
     requests_nums = {
-        "new": len(
+        "new": len([
             request
             for request in deletion_requests
             if request.status == DeletionRequestStatus.REQUESTED.value
-        ),
-        "error": len(
+        ]),
+        "error": len([
             request
             for request in deletion_requests
             if request.status == DeletionRequestStatus.ERROR.value
-        ),
-        "completed": len(
+        ]),
+        "completed": len([
             request
             for request in deletion_requests
             if request.status == DeletionRequestStatus.COMPLETED.value
-        ),
+        ]),
     }
 
     logger.info(f"Found {len(deletion_requests)} deletion requests: " f"{requests_nums}")
