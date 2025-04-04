@@ -1,5 +1,4 @@
 import click
-import json
 import os
 import yaml
 from dengbase.logger import logger
