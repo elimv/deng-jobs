@@ -6,6 +6,8 @@ development:
     target_schema: airdna
     target: dwh_dev
     source_db: dwh_dev
+    alerts: |-
+      priority_level: no_alerts
 
 staging:
     config_env: stage
@@ -14,6 +16,8 @@ staging:
     target_schema: airdna
     target: dwh_stg
     source_db: dwh_stage
+    alerts: |-
+      priority_level: no_alerts
 
 production:
     config_env: production
@@ -22,3 +26,7 @@ production:
     target_schema: airdna
     target: dwh
     source_db: dwh
+    alerts: |-
+      sla:
+        fail: 12h
+        slack_channel: '#data-model-developers'
