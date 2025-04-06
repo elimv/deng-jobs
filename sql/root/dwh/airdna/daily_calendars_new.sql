@@ -17,7 +17,7 @@ SELECT
     airbnb_property_id,
     vrbo_property_id as homeaway_property_id,
     REGEXP_SUBSTR(file_name,'\\d{4}-\\d{2}-\\d{2}') as report_date
-FROM {{ source('airdna_v3_staging', 'daily_calendars_v3') }}
+FROM {{ source('airdna_v3_staging', 'daily_calendars_v3_staging') }}
 )
 
 select * from staging_daily_calendars_v3
