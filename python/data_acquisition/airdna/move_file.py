@@ -65,7 +65,8 @@ class AirdnaDispatcher:
                 destination_key_prefix = self.file_prefix_map[expected_file_prefix]
                 destination_key_new_working = (
                     f"{self.destination_key_type}/working/{destination_key_prefix}/"
-                    f"{datetime.strftime(self.utc_now, '%Y-%m-%d')}/{self.utc_now.strftime('%Y_%m_%d-%H-%M-%S.%f')[:-3]}/{actual_file_name}"
+                    f"{datetime.strftime(self.utc_now, '%Y-%m-%d')}/"
+                    f"{self.utc_now.strftime('%Y_%m_%d-%H-%M-%S.%f')[:-3]}/{actual_file_name}"
                 )
                 break
 
@@ -83,7 +84,7 @@ class AirdnaDispatcher:
         s3_keys = self.s3_hook.list_keys(
             bucket_name=self.source_bucket_name, prefix=self.source_prefix
         )
-        files_with_unexpected_names = False
+
         for source_key in s3_keys:
             if self.file_type not in source_key:
                 logger.info(f"Skipping {source_key} as it is not a {self.file_type} file")
@@ -99,7 +100,7 @@ class AirdnaDispatcher:
                 )
                 logger.info(f"moved file from {source_key} to {destination_bucket_key}")
             else:
-                files_with_unexpected_names = True
+                logger.info(f"{destination_bucket_key} is None. Skipping move file {source_key}")
 
         # if files_with_unexpected_names is True:
         #     raise Exception(
