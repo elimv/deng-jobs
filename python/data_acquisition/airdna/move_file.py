@@ -1,8 +1,8 @@
 import click
 import logging
+from datetime import UTC, datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.logger import logger
-from datetime import datetime, UTC
 
 logger.setLevel(logging.INFO)
 
@@ -12,7 +12,7 @@ class AirdnaDispatcher:
         self.source_bucket_name = "airdna-data-feed"
         self.destination_bucket = destination_bucket
         self.source_prefix = "Raw_data_stream_dc"
-        
+
         self.file_type = "csv"
         self.s3_hook = S3Hook()
         self.file_prefix_map = {
