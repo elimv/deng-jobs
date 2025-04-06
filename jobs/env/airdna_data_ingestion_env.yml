@@ -21,7 +21,7 @@ staging:
 
 production:
     config_env: production
-    scheduler_interval: '0 */6 * * *' # run every 6 hours
+    schedule: '0 */6 * * *' # run every 6 hours
     priority_level: work_hours
     target_schema: airdna
     target: dwh
