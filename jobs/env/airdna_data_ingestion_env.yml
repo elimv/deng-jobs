@@ -1,0 +1,24 @@
+---
+development:
+    config_env: dev
+    schedule: 'null'  # only run when manually triggered
+    priority_level: no_alerts
+    target_schema: airdna
+    target: dwh_dev
+    source_db: dwh_dev
+
+staging:
+    config_env: stage
+    schedule: 'null'  # only run when manually triggered
+    priority_level: no_alerts
+    target_schema: airdna
+    target: dwh_stg
+    source_db: dwh_stage
+
+production:
+    config_env: production
+    scheduler_interval: '0 */6 * * *' # run every 6 hours
+    priority_level: work_hours
+    target_schema: airdna
+    target: dwh
+    source_db: dwh

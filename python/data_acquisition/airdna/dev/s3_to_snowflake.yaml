@@ -8,8 +8,8 @@ data_items:
   daily_calendars_v3:
     source:
       bucket: sonder-datalake-development
-      prefix: airdna/working/daily_calendars_v3_testing
-      archive: airdna/archive/raw/daily_calendars_v3_testing
+      prefix: airdna/working/daily_calendars_v3_test
+      archive: airdna/archive/raw/daily_calendars_v3_test
       suffix: csv
     target:
       schema: dwh.airdna
