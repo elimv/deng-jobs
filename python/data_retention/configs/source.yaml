@@ -18,10 +18,11 @@ tables:
       - id
       - request_id
       - table_name
-      - key_column
-      - key_value
-      - created_at_utc
+      - key_columns
+      - pii_columns
+      - row_affected
       - status
-      - status_dt_utc
+      - errors
+      - created_at_utc
   
   

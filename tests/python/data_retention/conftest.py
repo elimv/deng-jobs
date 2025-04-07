@@ -11,7 +11,7 @@ from python.data_retention.models import DeletionRequest, DeletionTarget, PiiCol
 def deletion_requests_valid_keys_objects() -> List[DeletionRequest]:
     return [
         DeletionRequest(
-            request_id="request-1",
+            id="request-1",
             tags={
                 "email": "user1@example.com",
                 "last_name": "Fake Last Name",
@@ -22,7 +22,7 @@ def deletion_requests_valid_keys_objects() -> List[DeletionRequest]:
             status_dt_utc=datetime(2025, 3, 17, 0, 0, 0),
         ),
         DeletionRequest(
-            request_id="request-2",
+            id="request-2",
             tags={
                 "email": "user2@example.com",
                 "name": "Fake User Name",
@@ -34,7 +34,7 @@ def deletion_requests_valid_keys_objects() -> List[DeletionRequest]:
             status_dt_utc=datetime(2025, 3, 17, 0, 0, 0),
         ),
         DeletionRequest(
-            request_id="request-3",
+            id="request-3",
             tags={
                 "email": "user3@example.com",
                 "last_name": "Fake Last Name",
@@ -51,14 +51,14 @@ def deletion_requests_valid_keys_objects() -> List[DeletionRequest]:
 def deletion_requests_missing_keys_objects() -> List[DeletionRequest]:
     return [
         DeletionRequest(
-            request_id="missing-keys-1",
+            id="missing-keys-1",
             tags={"email": "user3@example.com", "account_id": "456"},
             request_dt_utc=datetime(2025, 3, 15, 0, 0, 0),
             status="requested",
             status_dt_utc=datetime(2025, 3, 15, 0, 0, 0),
         ),
         DeletionRequest(
-            request_id="missing-keys-2",
+            id="missing-keys-2",
             tags={"phone": "555-1234", "customer_id": "789"},
             request_dt_utc=datetime(2025, 3, 16, 0, 0, 0),
             status="requested",
@@ -231,7 +231,7 @@ def source_yaml_file(tmp_path) -> Path:
         "tables": {
             "deletion_requests": {
                 "table_name": "deletion_requests",
-                "columns": ["request_id", "tags", "request_dt_utc", "status", "status_dt_utc"],
+                "columns": ["id", "tags", "request_dt_utc", "status", "status_dt_utc"],
             },
             "deletion_results": {
                 "table_name": "deletion_results",
@@ -239,10 +239,12 @@ def source_yaml_file(tmp_path) -> Path:
                     "id",
                     "request_id",
                     "table_name",
-                    "key_column",
-                    "key_value",
-                    "created_at_utc",
+                    "key_columns",
+                    "pii_columns",
+                    "row_affected",
                     "status",
+                    "errors",
+                    "created_at_utc",
                     "status_dt_utc",
                 ],
             },

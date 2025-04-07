@@ -105,7 +105,7 @@ class DeletionRequest:
     Represents a deletion request row in the Snowflake table
     """
 
-    request_id: str
+    id: str
     tags: Dict[str, str]
     request_dt_utc: datetime
     status: Literal["requested", "completed", "error"]
@@ -120,7 +120,7 @@ class DeletionRequest:
         sql = (
             f"UPDATE {deletion_request_table_info.get_table_fqn()}\n"
             f"SET status = '{status}', status_dt_utc = CURRENT_TIMESTAMP()\n"
-            f"WHERE request_id = '{self.request_id}'"
+            f"WHERE id = '{self.id}'"
         )
         sonder_snowflake.execute(sql)
 
@@ -141,7 +141,7 @@ class DeletionRequest:
         for row in query_result:
             deletion_requests.append(
                 cls(
-                    request_id=row["request_id"],
+                    id=row["id"],
                     tags=row["tags"],
                     request_dt_utc=row["request_dt_utc"],
                     status=row["status"],
@@ -171,7 +171,7 @@ class TargetDeletion:
                 missing_tags.append(column)
         if missing_tags:
             error = (
-                f"Missing key tags in deletion request {self.deletion_request.request_id}: "
+                f"Missing key tags in deletion request {self.deletion_request.id}: "
                 f"{missing_tags}"
             )
             raise MissingKeyPiiTags(error)
@@ -181,11 +181,19 @@ class TargetDeletion:
         sonder_snowflake: SonderSnowflake,
         deletion_results_table_info: SnowflakeTable,
     ) -> None:
+        pii_column_names_array = ", ".join(
+            [f"'{column.name}'" for column in self.target.pii_columns]
+        )
+        key_column_names_array = ", ".join(
+            [f"'{column_name}'" for column_name in self.target.key_columns]
+        )
+        error_value = "NULL" if self.error is None else {self.error}
         sql = (
             f"INSERT INTO {deletion_results_table_info.get_table_fqn()}\n"
-            f"(request_id, target, pii_columns, row_affected, status, errors)\n"
-            f"VALUES ('{self.deletion_request.request_id}','{self.target.table_fqn}'"
-            f",'{self.target.pii_columns}',{self.rows_affected},'{self.status}','{self.error}');"
+            f"(request_id, table_name, key_columns, pii_columns, row_affected, status, errors)\n"
+            f"VALUES ('{self.deletion_request.id}','{self.target.table_fqn}'"
+            f",ARRAY_CONSTRUCT({key_column_names_array}),ARRAY_CONSTRUCT({pii_column_names_array}),"
+            f"{self.rows_affected},'{self.status}','{error_value}');"
         )
         sonder_snowflake.execute(sql)
 

@@ -31,14 +31,14 @@ def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, 
 
     test_data = [
         {
-            "request_id": "request-1",
+            "id": "request-1",
             "tags": {"email": "test@example.com"},
             "request_dt_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
             "status": "requested",
             "status_dt_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
         },
         {
-            "request_id": "request-2",
+            "id": "request-2",
             "tags": {"email": "another@example.com"},
             "request_dt_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
             "status": "error",
@@ -47,7 +47,7 @@ def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, 
     ]
 
     expected_sql = (
-        "SELECT request_id,tags,request_dt_utc,status,status_dt_utc\n"
+        "SELECT id,tags,request_dt_utc,status,status_dt_utc\n"
         f"FROM DATA_PLATFORM_{environment.upper()}.pii.deletion_requests\n"
         "WHERE status IN (requested,error"
     )
@@ -73,7 +73,7 @@ def test_deletion_request_update_status_to_snowflake(
     snowfake: MockSnowflake, source_config, status
 ):
     deletion_request = DeletionRequest(
-        request_id="test-request",
+        id="test-request",
         tags={"email": "user@example.com"},
         request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
         status="requested",
@@ -90,7 +90,7 @@ def test_deletion_request_update_status_to_snowflake(
     update_sql = (
         f"UPDATE DATA_PLATFORM_DEVELOPMENT.pii.deletion_requests\n"
         f"SET status = '{status}', status_dt_utc = CURRENT_TIMESTAMP()\n"
-        f"WHERE request_id = 'test-request'"
+        f"WHERE id = 'test-request'"
     )
 
     snowfake.register_query_from_data(query=update_sql, data=[])
@@ -113,7 +113,7 @@ def test_log_deletion_into_snowflake(
     snowfake: MockSnowflake, source_config, status, rows_affected, error
 ):
     deletion_request = DeletionRequest(
-        request_id="test-request-id",
+        id="test-request-id",
         tags={"email": "user@example.com", "user_id": "123"},
         request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
         status="requested",
@@ -146,12 +146,20 @@ def test_log_deletion_into_snowflake(
         columns=source_config["tables"]["deletion_requests"]["columns"],
     )
 
+    pii_column_names_array = ", ".join(
+        [f"'{column.name}'" for column in target_deletion.target.pii_columns]
+    )
+    key_column_names_array = ", ".join(
+        [f"'{column_name}'" for column_name in target_deletion.target.key_columns]
+    )
+    error_value = "NULL" if target_deletion.error is None else {target_deletion.error}
+
     insert_sql = (
         f"INSERT INTO {deletion_result_table.get_table_fqn()}\n"
-        f"(request_id, target, pii_columns, row_affected, status, errors)\n"
-        f"VALUES ('{target_deletion.deletion_request.request_id}'"
-        f",'{target_deletion.target.table_fqn}','{target_deletion.target.pii_columns}'"
-        f",{target_deletion.rows_affected},'{target_deletion.status}','{target_deletion.error}');"
+        f"(request_id, table_name, key_columns, pii_columns, row_affected, status, errors)\n"
+        f"VALUES ('{target_deletion.deletion_request.id}','{target_deletion.target.table_fqn}'"
+        f",ARRAY_CONSTRUCT({key_column_names_array}),ARRAY_CONSTRUCT({pii_column_names_array}),"
+        f"{target_deletion.rows_affected},'{target_deletion.status}','{error_value}');"
     )
 
     snowfake.register_query_from_data(query=insert_sql, data=[])
@@ -173,14 +181,14 @@ def test_get_deletion_requests_from_snowflake(snowfake: MockSnowflake, source_co
 
     expected_requests = [
         DeletionRequest(
-            request_id="request-1",
+            id="request-1",
             tags={"email": "test1@example.com"},
             request_dt_utc=datetime.datetime(2025, 4, 1, 10, 0, 0),
             status="requested",
             status_dt_utc=datetime.datetime(2025, 4, 1, 10, 0, 0),
         ),
         DeletionRequest(
-            request_id="request-2",
+            id="request-2",
             tags={"email": "test2@example.com"},
             request_dt_utc=datetime.datetime(2025, 4, 1, 11, 0, 0),
             status="error",
@@ -204,7 +212,7 @@ def test_get_deletion_requests_from_snowflake(snowfake: MockSnowflake, source_co
 
 def test_execute_target_deletion_success(mocker):
     deletion_request = DeletionRequest(
-        request_id="test-request-id",
+        id="test-request-id",
         tags={"email": "user@example.com", "user_id": "123"},
         request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
         status="requested",
@@ -241,7 +249,7 @@ def test_execute_target_deletion_success(mocker):
 
 def test_execute_target_deletion_missing_key_tags(mocker):
     deletion_request = DeletionRequest(
-        request_id="test-request-id",
+        id="test-request-id",
         tags={"user_id": "123"},
         request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
         status="requested",
@@ -271,7 +279,7 @@ def test_execute_target_deletion_missing_key_tags(mocker):
 
 def test_execute_target_deletion_snowflake_error(mocker):
     deletion_request = DeletionRequest(
-        request_id="test-request-id",
+        id="test-request-id",
         tags={"email": "user@example.com", "user_id": "123"},
         request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
         status="requested",
