@@ -184,7 +184,7 @@ class TargetDeletion:
         sql = (
             f"INSERT INTO {deletion_results_table_info.get_table_fqn()}\n"
             f"(request_id, target, pii_columns, row_affected, status, errors)\n"
-            f"VALUES ('{self.deletion_request.request_id}','{self.target.table_fqn}'\n"
+            f"VALUES ('{self.deletion_request.request_id}','{self.target.table_fqn}'"
             f",'{self.target.pii_columns}',{self.rows_affected},'{self.status}','{self.error}');"
         )
         sonder_snowflake.execute(sql)

@@ -11,6 +11,7 @@ from python.data_retention.models import (
     DeletionTarget,
     PiiColumn,
     SnowflakeTable,
+    TargetDeletion,
     TargetDeletionResultStatus,
 )
 from python.data_retention.redact_pii import (
@@ -20,7 +21,7 @@ from python.data_retention.redact_pii import (
 
 
 @pytest.mark.parametrize("environment", ["development", "production"])
-def test_requests_from_snowflake(snowfake: MockSnowflake, source_config, environment):
+def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, environment):
     deletion_request_table = SnowflakeTable(
         database=source_config["database"][environment],
         schema=source_config["schema"],
@@ -68,7 +69,9 @@ def test_requests_from_snowflake(snowfake: MockSnowflake, source_config, environ
         DeletionRequestStatus.ERROR.value,
     ],
 )
-def test_update_status_to_snowflake(snowfake: MockSnowflake, source_config, status):
+def test_deletion_request_update_status_to_snowflake(
+    snowfake: MockSnowflake, source_config, status
+):
     deletion_request = DeletionRequest(
         request_id="test-request",
         tags={"email": "user@example.com"},
@@ -96,6 +99,66 @@ def test_update_status_to_snowflake(snowfake: MockSnowflake, source_config, stat
         sonder_snowflake=SonderSnowflake(),
         status=status,
         deletion_request_table_info=deletion_request_table,
+    )
+
+
+@pytest.mark.parametrize(
+    "status,rows_affected,error",
+    [
+        (TargetDeletionResultStatus.SUCCESS.value, 5, None),
+        (TargetDeletionResultStatus.ERROR.value, None, "Error message test."),
+    ],
+)
+def test_log_deletion_into_snowflake(
+    snowfake: MockSnowflake, source_config, status, rows_affected, error
+):
+    deletion_request = DeletionRequest(
+        request_id="test-request-id",
+        tags={"email": "user@example.com", "user_id": "123"},
+        request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+        status="requested",
+        status_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+    )
+
+    deletion_target = DeletionTarget(
+        system_name="test-target",
+        database="test_db",
+        schema="test_schema",
+        table="test_table",
+        key_columns=["email"],
+        pii_columns=[
+            PiiColumn(name="email", data_type="string"),
+            PiiColumn(name="name", data_type="string"),
+        ],
+    )
+    target_deletion = TargetDeletion(
+        deletion_request=deletion_request,
+        target=deletion_target,
+        rows_affected=rows_affected,
+        error=error,
+        status=status,
+    )
+
+    deletion_result_table = SnowflakeTable(
+        database=source_config["database"]["development"],
+        schema=source_config["schema"],
+        table_name=source_config["tables"]["deletion_results"]["table_name"],
+        columns=source_config["tables"]["deletion_requests"]["columns"],
+    )
+
+    insert_sql = (
+        f"INSERT INTO {deletion_result_table.get_table_fqn()}\n"
+        f"(request_id, target, pii_columns, row_affected, status, errors)\n"
+        f"VALUES ('{target_deletion.deletion_request.request_id}'"
+        f",'{target_deletion.target.table_fqn}','{target_deletion.target.pii_columns}'"
+        f",{target_deletion.rows_affected},'{target_deletion.status}','{target_deletion.error}');"
+    )
+
+    snowfake.register_query_from_data(query=insert_sql, data=[])
+
+    target_deletion.log_deletion_into_snowflake(
+        sonder_snowflake=SonderSnowflake(),
+        deletion_results_table_info=deletion_result_table,
     )
 
 
