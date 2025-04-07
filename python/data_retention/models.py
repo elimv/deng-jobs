@@ -170,15 +170,31 @@ class TargetDeletion:
             if column not in self.deletion_request.tags:
                 missing_tags.append(column)
         if missing_tags:
-            error = f"Missing key tags in deletion request {self.deletion_request.request_id}: {missing_tags}"
+            error = (
+                f"Missing key tags in deletion request {self.deletion_request.request_id}: "
+                f"{missing_tags}"
+            )
             raise MissingKeyPiiTags(error)
+
+    def log_deletion_into_snowflake(
+        self,
+        sonder_snowflake: SonderSnowflake,
+        deletion_results_table_info: SnowflakeTable,
+    ) -> None:
+        sql = (
+            f"INSERT INTO {deletion_results_table_info.get_table_fqn()}\n"
+            f"(request_id, target, pii_columns, row_affected, status, errors)\n"
+            f"VALUES ('{self.deletion_request.request_id}','{self.target.table_fqn}'\n"
+            f",'{self.target.pii_columns}',{self.rows_affected},'{self.status}','{self.error}');"
+        )
+        sonder_snowflake.execute(sql)
 
     @property
     def sql(self) -> str:
         key_columns = {key: self.deletion_request.tags[key] for key in self.target.key_columns}
         query = (
             f"UPDATE {self.target.table_fqn}\n"
-            f"SET {','.join([f'{column.name} = {column.redacted_value}' for column in self.target.pii_columns])}\n"
+            f"SET {','.join([f'{column.name} = {column.redacted_value}' for column in self.target.pii_columns])}\n"  # noqa: E501
             f"WHERE {' AND '.join([f'{key} = {value}' for key, value in key_columns.items()])}"
         )
         return query

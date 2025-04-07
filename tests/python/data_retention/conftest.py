@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
-from python.data_retention.models import DeletionRequest, DeletionTarget, PiiColumn, SnowflakeTable
+from python.data_retention.models import DeletionRequest, DeletionTarget, PiiColumn
 
 
 @pytest.fixture

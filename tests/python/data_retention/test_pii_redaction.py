@@ -2,10 +2,19 @@ import datetime
 import pytest
 from dengbase.sonder_snowflake import SonderSnowflake
 from pytest_snowflake.mock_snowflake import MockSnowflake
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-from python.data_retention.models import DeletionRequest, DeletionRequestStatus, SnowflakeTable
+from python.data_retention.errors import SnowflakeError
+from python.data_retention.models import (
+    DeletionRequest,
+    DeletionRequestStatus,
+    DeletionTarget,
+    PiiColumn,
+    SnowflakeTable,
+    TargetDeletionResultStatus,
+)
 from python.data_retention.redact_pii import (
+    execute_target_deletion,
     get_deletion_requests_from_snowflake,
 )
 
@@ -128,3 +137,105 @@ def test_get_deletion_requests_from_snowflake(snowfake: MockSnowflake, source_co
         )
 
         assert result == expected_requests
+
+
+def test_execute_target_deletion_success(mocker):
+    deletion_request = DeletionRequest(
+        request_id="test-request-id",
+        tags={"email": "user@example.com", "user_id": "123"},
+        request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+        status="requested",
+        status_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+    )
+
+    deletion_target = DeletionTarget(
+        system_name="test-target",
+        database="test_db",
+        schema="test_schema",
+        table="test_table",
+        key_columns=["email"],
+        pii_columns=[
+            PiiColumn(name="email", data_type="string"),
+            PiiColumn(name="name", data_type="string"),
+        ],
+    )
+
+    mock_cursor = MagicMock()
+    mock_cursor.rowcount = 2
+
+    mocker.patch(
+        "python.data_retention.redact_pii.execute_deletion_query", return_value=mock_cursor
+    )
+
+    result = execute_target_deletion(
+        deletion_request=deletion_request, deletion_target=deletion_target
+    )
+
+    assert result.status == TargetDeletionResultStatus.SUCCESS
+    assert result.rows_affected == 2
+    assert result.error is None
+
+
+def test_execute_target_deletion_missing_key_tags(mocker):
+    deletion_request = DeletionRequest(
+        request_id="test-request-id",
+        tags={"user_id": "123"},
+        request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+        status="requested",
+        status_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+    )
+
+    deletion_target = DeletionTarget(
+        system_name="test-target",
+        database="test_db",
+        schema="test_schema",
+        table="test_table",
+        key_columns=["email"],
+        pii_columns=[
+            PiiColumn(name="email", data_type="string"),
+            PiiColumn(name="name", data_type="string"),
+        ],
+    )
+
+    result = execute_target_deletion(
+        deletion_request=deletion_request, deletion_target=deletion_target
+    )
+
+    assert result.status == TargetDeletionResultStatus.ERROR
+    assert "Missing key tags" in result.error
+    assert result.rows_affected is None
+
+
+def test_execute_target_deletion_snowflake_error(mocker):
+    deletion_request = DeletionRequest(
+        request_id="test-request-id",
+        tags={"email": "user@example.com", "user_id": "123"},
+        request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+        status="requested",
+        status_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+    )
+
+    deletion_target = DeletionTarget(
+        system_name="test-target",
+        database="test_db",
+        schema="test_schema",
+        table="test_table",
+        key_columns=["email"],
+        pii_columns=[
+            PiiColumn(name="email", data_type="string"),
+            PiiColumn(name="name", data_type="string"),
+        ],
+    )
+
+    mocker.patch(
+        "python.data_retention.redact_pii.execute_deletion_query",
+        side_effect=SnowflakeError("Failed to execute query"),
+    )
+
+    result = execute_target_deletion(
+        deletion_request=deletion_request, deletion_target=deletion_target
+    )
+
+    assert result.status == TargetDeletionResultStatus.ERROR
+    assert "Failed to execute query" in result.error
+    assert result.rows_affected is None
