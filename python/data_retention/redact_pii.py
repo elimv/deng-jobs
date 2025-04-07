@@ -53,14 +53,20 @@ def delete_pii(environment: str, retry_errors: bool, retry_completed: bool) -> N
     )
     logger.info(f"Found {len(deletion_targets)} deletion targets in {environment} environment")
 
-    deletion_requests_table_info = _get_source_table_info(environment, "deletion_requests")
+    deletion_request_table_info = _get_source_table_info(environment, "deletion_requests")
+    deletion_result_table_info = _get_source_table_info(environment, "deletion_results")
     deletion_requests = get_deletion_requests_from_snowflake(
-        deletion_requests_table_info=deletion_requests_table_info,
+        deletion_requests_table_info=deletion_request_table_info,
         retry_errors=retry_errors,
         retry_completed=retry_completed,
     )
     logger.info(f"Found {len(deletion_requests)} deletion requests in {environment} environment")
-    execute_deletion_requests(deletion_requests, deletion_targets)
+    execute_deletion_requests(
+        deletion_requests,
+        deletion_targets,
+        deletion_request_table_info,
+        deletion_result_table_info,
+    )
 
 
 def get_deletion_requests_from_snowflake(
@@ -74,27 +80,34 @@ def get_deletion_requests_from_snowflake(
     sonder_snowflake = _get_sonder_snowflake()
 
     deletion_requests = DeletionRequest.requests_from_snowflake(
+        DeletionRequest,
         sonder_snowflake=sonder_snowflake,
         deletion_requests_table_info=deletion_requests_table_info,
         request_statuses=requests_statuses,
     )
 
     requests_nums = {
-        "new": len([
-            request
-            for request in deletion_requests
-            if request.status == DeletionRequestStatus.REQUESTED.value
-        ]),
-        "error": len([
-            request
-            for request in deletion_requests
-            if request.status == DeletionRequestStatus.ERROR.value
-        ]),
-        "completed": len([
-            request
-            for request in deletion_requests
-            if request.status == DeletionRequestStatus.COMPLETED.value
-        ]),
+        "new": len(
+            [
+                request
+                for request in deletion_requests
+                if request.status == DeletionRequestStatus.REQUESTED.value
+            ]
+        ),
+        "error": len(
+            [
+                request
+                for request in deletion_requests
+                if request.status == DeletionRequestStatus.ERROR.value
+            ]
+        ),
+        "completed": len(
+            [
+                request
+                for request in deletion_requests
+                if request.status == DeletionRequestStatus.COMPLETED.value
+            ]
+        ),
     }
 
     logger.info(f"Found {len(deletion_requests)} deletion requests: " f"{requests_nums}")
@@ -103,7 +116,10 @@ def get_deletion_requests_from_snowflake(
 
 
 def execute_deletion_requests(
-    deletion_requests: List[DeletionRequest], deletion_targets: List[DeletionTarget]
+    deletion_requests: List[DeletionRequest],
+    deletion_targets: List[DeletionTarget],
+    deletion_request_table_info: SnowflakeTable,
+    deletion_result_table_info: SnowflakeTable,
 ) -> None:
     for deletion_request in deletion_requests:
         target_deletions: List[TargetDeletion] = []
@@ -112,17 +128,27 @@ def execute_deletion_requests(
                 deletion_request=deletion_request, deletion_target=deletion_target
             )
             target_deletions.append(target_deletion)
-            # todo: add target_deletion record to snowflake table
-        if not all(
-            [result.status == TargetDeletionResultStatus.SUCCESS for result in target_deletions]
-        ):
-            deletion_request.update_status_to_snowflake(
-                sonder_snowflake=_get_sonder_snowflake(),
-                status=DeletionRequestStatus.ERROR.value,
-                deletion_request_table_info=_get_source_table_info(
-                    "development", "deletion_requests"
-                ),
+            logger.info(
+                f"Logging deletion to Snowflake for request {deletion_request.request_id} "
+                f"and target {deletion_target.table_fqn}"
             )
+            target_deletion.log_deletion_into_snowflake(
+                sonder_snowflake=_get_sonder_snowflake(),
+                deletion_results_table_info=deletion_result_table_info,
+            )
+
+        deletion_request_final_status = _get_deletion_request_final_status(
+            target_deletions, deletion_request
+        )
+        logger.info(
+            f"Updating deletion_request {deletion_request.request_id} status "
+            f"to {deletion_request_final_status}."
+        )
+        deletion_request.update_status_to_snowflake(
+            sonder_snowflake=_get_sonder_snowflake(),
+            status=deletion_request_final_status,
+            deletion_request_table_info=deletion_request_table_info,
+        )
 
 
 def execute_target_deletion(
@@ -157,6 +183,20 @@ def execute_deletion_query(query: str) -> SnowflakeCursor:
         logger.error(f"Error executing deletion query: {e}")
         raise e
     return query_result
+
+
+def _get_deletion_request_final_status(target_deletions, deletion_request):
+    all_successful = all(
+        [result.status == TargetDeletionResultStatus.SUCCESS for result in target_deletions]
+    )
+    if all_successful:
+        logger.info(f"All target deletions successful for request {deletion_request.request_id}.")
+        deletion_request_status = DeletionRequestStatus.COMPLETED
+    else:
+        logger.warning(f"Some target deletions failed for request {deletion_request.request_id}.")
+        deletion_request_status = DeletionRequestStatus.ERROR
+
+    return deletion_request_status.value
 
 
 def _get_source_config() -> Dict:
