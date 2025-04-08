@@ -231,7 +231,7 @@ def source_yaml_file(tmp_path) -> Path:
         "tables": {
             "deletion_requests": {
                 "table_name": "deletion_requests",
-                "columns": ["id", "tags", "request_dt_utc", "status", "status_dt_utc"],
+                "columns": ["id", "tags", "created_at_utc", "status", "status_dt_utc"],
             },
             "deletion_results": {
                 "table_name": "deletion_results",

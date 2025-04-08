@@ -33,23 +33,23 @@ def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, 
         {
             "id": "request-1",
             "tags": {"email": "test@example.com"},
-            "request_dt_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
+            "created_at_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
             "status": "requested",
             "status_dt_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
         },
         {
             "id": "request-2",
             "tags": {"email": "another@example.com"},
-            "request_dt_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
+            "created_at_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
             "status": "error",
             "status_dt_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
         },
     ]
 
     expected_sql = (
-        "SELECT id,tags,request_dt_utc,status,status_dt_utc\n"
+        "SELECT id,tags,created_at_utc,status,status_dt_utc\n"
         f"FROM DATA_PLATFORM_{environment.upper()}.pii.deletion_requests\n"
-        "WHERE status IN (requested,error"
+        "WHERE status IN ('requested','error');"
     )
 
     snowfake.register_query_from_data(query=expected_sql, data=test_data)
@@ -60,6 +60,45 @@ def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, 
         deletion_requests_table_info=deletion_request_table,
         request_statuses=[DeletionRequestStatus.REQUESTED, DeletionRequestStatus.ERROR],
     )
+
+
+def test_execute_deletion_query(snowfake: MockSnowflake, source_config):
+    deletion_request = DeletionRequest(
+        id="test-request-id",
+        tags={"email": "user@example.com", "user_id": "123"},
+        request_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+        status="requested",
+        status_dt_utc=datetime.datetime(2025, 4, 1, 12, 0, 0),
+    )
+
+    deletion_target = DeletionTarget(
+        system_name="test-target",
+        database="test_db",
+        schema="test_schema",
+        table="test_table",
+        key_columns=["email"],
+        pii_columns=[
+            PiiColumn(name="email", data_type="string"),
+            PiiColumn(name="name", data_type="string"),
+        ],
+    )
+
+    target_deletion = TargetDeletion(
+        deletion_request=deletion_request,
+        target=deletion_target,
+    )
+
+    expected_query = (
+        "UPDATE test_db.test_schema.test_table\n"
+        "SET email = 'redacted@example.com',name = 'REDACTED'\n"
+        "WHERE email = 'user@example.com';"
+    )
+
+    snowfake.register_query_from_data(query=expected_query, data=[])
+
+    sonder_snowflake = SonderSnowflake()
+
+    sonder_snowflake.execute(target_deletion.sql)
 
 
 @pytest.mark.parametrize(
@@ -105,7 +144,7 @@ def test_deletion_request_update_status_to_snowflake(
 @pytest.mark.parametrize(
     "status,rows_affected,error",
     [
-        (TargetDeletionResultStatus.SUCCESS.value, 5, None),
+        (TargetDeletionResultStatus.SUCCESS.value, 0, None),
         (TargetDeletionResultStatus.ERROR.value, None, "Error message test."),
     ],
 )
@@ -152,14 +191,15 @@ def test_log_deletion_into_snowflake(
     key_column_names_array = ", ".join(
         [f"'{column_name}'" for column_name in target_deletion.target.key_columns]
     )
-    error_value = "NULL" if target_deletion.error is None else {target_deletion.error}
+    error_value = "NULL" if target_deletion.error is None else f"'{target_deletion.error}'"
+    row_affected = 0 if target_deletion.rows_affected is None else target_deletion.rows_affected
 
     insert_sql = (
         f"INSERT INTO {deletion_result_table.get_table_fqn()}\n"
         f"(request_id, table_name, key_columns, pii_columns, row_affected, status, errors)\n"
         f"VALUES ('{target_deletion.deletion_request.id}','{target_deletion.target.table_fqn}'"
         f",ARRAY_CONSTRUCT({key_column_names_array}),ARRAY_CONSTRUCT({pii_column_names_array}),"
-        f"{target_deletion.rows_affected},'{target_deletion.status}','{error_value}');"
+        f"{row_affected},'{target_deletion.status}','{error_value}');"
     )
 
     snowfake.register_query_from_data(query=insert_sql, data=[])

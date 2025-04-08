@@ -102,8 +102,8 @@ def test_target_deletion_sql_generation(
 
             expected_sql = (
                 f"UPDATE {target.table_fqn}\n"
-                f"SET {','.join([f'{column.name} = {column.redacted_value}' for column in target.pii_columns])}\n"
-                f"WHERE {' AND '.join([f'{key} = {request.tags[key]}' for key in target.key_columns])}"
+                f"SET {','.join([f'{column.name} = {column.redacted_value}' for column in target.pii_columns])}\n"  # noqa: E501
+                f"WHERE {' AND '.join([f'{key} = {request.tags[key]}' for key in target.key_columns])};"  # noqa: E501
             )
 
             assert target_deletion.sql == expected_sql
