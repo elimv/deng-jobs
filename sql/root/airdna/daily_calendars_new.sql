@@ -16,7 +16,7 @@ with cleaned_airdna_v3_staging as (
         reservation_id,
         airbnb_property_id,
         vrbo_property_id as homeaway_property_id,
-        REGEXP_SUBSTR(file_name,'\\d{4}-\\d{2}-\\d{2}') as report_date
+        REGEXP_SUBSTR(file_name, 'forward_v3_(\\d{4}-\\d{2}-\\d{2})\\.csv',  1, 1, 'e', 1) as report_date
     from {{ source('airdna_v3_staging', 'daily_calendars_v3_staging') }}
 ),
 
