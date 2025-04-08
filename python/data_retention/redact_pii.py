@@ -55,10 +55,15 @@ def delete_pii(environment: str, retry_errors: bool, retry_completed: bool) -> N
 
     deletion_request_table_info = _get_source_table_info(environment, "deletion_requests")
     deletion_result_table_info = _get_source_table_info(environment, "deletion_results")
+    logger.info("Loaded deletion_requests and deletion_results table info.")
+
     deletion_requests = get_deletion_requests_from_snowflake(
         deletion_requests_table_info=deletion_request_table_info,
         retry_errors=retry_errors,
         retry_completed=retry_completed,
+    )
+    logger.info(
+        f"deletion_request types: {type(deletion_requests[0].tags), deletion_requests[0].tags}"
     )
     logger.info(f"Found {len(deletion_requests)} deletion requests in {environment} environment")
     execute_deletion_requests(
@@ -127,9 +132,10 @@ def execute_deletion_requests(
             target_deletion = execute_target_deletion(
                 deletion_request=deletion_request, deletion_target=deletion_target
             )
+            logger.info(f"Target deletion executed: {target_deletion}")
             target_deletions.append(target_deletion)
             logger.info(
-                f"Logging deletion to Snowflake for request {deletion_request.request_id} "
+                f"Logging deletion to Snowflake for request {deletion_request.id} "
                 f"and target {deletion_target.table_fqn}"
             )
             target_deletion.log_deletion_into_snowflake(
@@ -141,7 +147,7 @@ def execute_deletion_requests(
             target_deletions, deletion_request
         )
         logger.info(
-            f"Updating deletion_request {deletion_request.request_id} status "
+            f"Updating deletion_request {deletion_request.id} status "
             f"to {deletion_request_final_status}."
         )
         deletion_request.update_status_to_snowflake(
@@ -190,10 +196,10 @@ def _get_deletion_request_final_status(target_deletions, deletion_request):
         [result.status == TargetDeletionResultStatus.SUCCESS for result in target_deletions]
     )
     if all_successful:
-        logger.info(f"All target deletions successful for request {deletion_request.request_id}.")
+        logger.info(f"All target deletions successful for request {deletion_request.id}.")
         deletion_request_status = DeletionRequestStatus.COMPLETED
     else:
-        logger.warning(f"Some target deletions failed for request {deletion_request.request_id}.")
+        logger.warning(f"Some target deletions failed for request {deletion_request.id}.")
         deletion_request_status = DeletionRequestStatus.ERROR
 
     return deletion_request_status.value
