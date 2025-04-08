@@ -100,10 +100,22 @@ def test_target_deletion_sql_generation(
                 error=None,
             )
 
+            key_columns = {
+                key: target_deletion.deletion_request.tags[key]
+                for key in target_deletion.target.key_columns
+            }
+            key_values = [f"{key} = '{value}'" for key, value in key_columns.items()]
+            where_clause = " AND ".join(key_values)
+            pii_values = [
+                f"{column.name} = '{column.redacted_value}'"
+                for column in target_deletion.target.pii_columns
+            ]
+            set_clause = ",".join(pii_values)
+
             expected_sql = (
-                f"UPDATE {target.table_fqn}\n"
-                f"SET {','.join([f'{column.name} = {column.redacted_value}' for column in target.pii_columns])}\n"  # noqa: E501
-                f"WHERE {' AND '.join([f'{key} = {request.tags[key]}' for key in target.key_columns])};"  # noqa: E501
+                f"UPDATE {target_deletion.target.table_fqn}\n"
+                f"SET {set_clause}\n"
+                f"WHERE {where_clause};"
             )
 
             assert target_deletion.sql == expected_sql

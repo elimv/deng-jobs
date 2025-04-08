@@ -31,18 +31,18 @@ def test_select_requests_from_snowflake(snowfake: MockSnowflake, source_config, 
 
     test_data = [
         {
-            "id": "request-1",
-            "tags": {"email": "test@example.com"},
-            "created_at_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
-            "status": "requested",
-            "status_dt_utc": datetime.datetime(2025, 4, 1, 10, 0, 0),
+            "ID": "request-1",
+            "TAGS": {"email": "test@example.com"},
+            "CREATED_AT_UTC": datetime.datetime(2025, 4, 1, 10, 0, 0),
+            "STATUS": "requested",
+            "STATUS_DT_UTC": datetime.datetime(2025, 4, 1, 10, 0, 0),
         },
         {
-            "id": "request-2",
-            "tags": {"email": "another@example.com"},
-            "created_at_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
-            "status": "error",
-            "status_dt_utc": datetime.datetime(2025, 4, 1, 11, 0, 0),
+            "ID": "request-2",
+            "TAGS": {"email": "another@example.com"},
+            "CREATED_AT_UTC": datetime.datetime(2025, 4, 1, 11, 0, 0),
+            "STATUS": "error",
+            "STATUS_DT_UTC": datetime.datetime(2025, 4, 1, 11, 0, 0),
         },
     ]
 
@@ -144,8 +144,8 @@ def test_deletion_request_update_status_to_snowflake(
 @pytest.mark.parametrize(
     "status,rows_affected,error",
     [
-        (TargetDeletionResultStatus.SUCCESS.value, 0, None),
-        (TargetDeletionResultStatus.ERROR.value, None, "Error message test."),
+        (TargetDeletionResultStatus.SUCCESS, 0, None),
+        (TargetDeletionResultStatus.ERROR, None, "Error message test."),
     ],
 )
 def test_log_deletion_into_snowflake(
@@ -191,15 +191,15 @@ def test_log_deletion_into_snowflake(
     key_column_names_array = ", ".join(
         [f"'{column_name}'" for column_name in target_deletion.target.key_columns]
     )
-    error_value = "NULL" if target_deletion.error is None else f"'{target_deletion.error}'"
+    error_value = "" if target_deletion.error is None else f"{target_deletion.error}"
     row_affected = 0 if target_deletion.rows_affected is None else target_deletion.rows_affected
 
     insert_sql = (
         f"INSERT INTO {deletion_result_table.get_table_fqn()}\n"
         f"(request_id, table_name, key_columns, pii_columns, row_affected, status, errors)\n"
-        f"VALUES ('{target_deletion.deletion_request.id}','{target_deletion.target.table_fqn}'"
+        f"SELECT '{target_deletion.deletion_request.id}','{target_deletion.target.table_fqn}'"
         f",ARRAY_CONSTRUCT({key_column_names_array}),ARRAY_CONSTRUCT({pii_column_names_array}),"
-        f"{row_affected},'{target_deletion.status}','{error_value}');"
+        f"{row_affected},'{target_deletion.status.value}','{error_value}';"
     )
 
     snowfake.register_query_from_data(query=insert_sql, data=[])
