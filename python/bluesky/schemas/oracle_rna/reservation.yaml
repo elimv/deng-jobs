@@ -4,13 +4,13 @@ description: |
 source:
   bucket:
     development: sonder-datalake-development
-    staging: staging_bucket
-    production: prod_bucket
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
 destination:
   database:
     development: BLUESKY_DEVELOPMENT
     staging: staging_db
-    production: prod_db
+    production: BLUESKY
   database_schema: ORACLE_RNA
   table: reservation
 columns:

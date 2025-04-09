@@ -2,17 +2,15 @@
 development:
     config_env: development
     source_bucket: sonder-deng-oracle-rna-development
-    source_prefix: group_block
+    source_prefix: data
     destination_bucket: sonder-datalake-development
     priority_level: no_alerts
-    owner_id: sonder
     schedule: 'null'  # only run when manually triggered
 
 production:
-    config_env: development
+    config_env: production
     source_bucket: sonder-oracle-analytics
-    source_prefix: data/group_block
+    source_prefix: data
     destination_bucket: sonder-datalake-development
-    priority_level: no_alerts
-    owner_id: sonder
+    priority_level: work_hours
     schedule: 'null'  # only run when manually triggered

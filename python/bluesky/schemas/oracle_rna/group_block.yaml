@@ -1,0 +1,115 @@
+type: oracle_rna
+description: |
+  Reservation report containing details about room blocks, including status, dates, rates, and occupancy information.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: staging_db
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: group_block
+columns:
+  - name: block_name
+    type: varchar
+    description: The name of the block
+  - name: block_id
+    type: varchar
+    description: The unique identifier for the block
+  - name: block_code
+    type: varchar
+    description: The code associated with the block
+  - name: block_status
+    type: varchar
+    description: The current status of the block (e.g., Active, Closed)
+  - name: start_date
+    type: date
+    description: The start date of the block
+  - name: end_date
+    type: date
+    description: The end date of the block
+  - name: reservation_type
+    type: varchar
+    description: The type of reservation (e.g., group, individual)
+  - name: inventory_control
+    type: varchar
+    description: The inventory control type for the block
+  - name: block_owner_code
+    type: varchar
+    description: The owner code associated with the block
+  - name: master_block_id
+    type: varchar
+    description: The master block ID that groups multiple blocks together
+  - name: created_date
+    type: timestamp
+    description: The date and time when the block was created
+  - name: updated_date
+    type: timestamp
+    description: The date and time when the block was last updated
+  - name: block_deleted_date
+    type: timestamp
+    description: The date when the block was deleted, if applicable
+  - name: market_code
+    type: varchar
+    description: The market code associated with the block
+  - name: market_group
+    type: varchar
+    description: The market group associated with the block
+  - name: rate_code
+    type: varchar
+    description: The rate code associated with the block
+  - name: rate_type
+    type: varchar
+    description: The rate type (e.g., discounted, standard)
+  - name: room_pool
+    type: varchar
+    description: The room pool assigned to the block
+  - name: property
+    type: varchar
+    description: The property associated with the block
+  - name: room_type
+    type: varchar
+    description: The type of room in the block
+  - name: stay_day
+    type: date
+    description: The date representing the stay day for the block
+  - name: blocked_rooms
+    type: integer
+    description: The number of rooms blocked in the block
+  - name: available_rooms
+    type: integer
+    description: The number of available rooms in the block
+  - name: released
+    type: integer
+    description: The number of rooms released from the block
+  - name: pickedup_rooms
+    type: integer
+    description: The number of rooms picked up from the block
+  - name: average_room_rate
+    type: decimal
+    description: The average rate of rooms in the block
+  - name: room_nights_sold
+    type: integer
+    description: The total number of room nights sold in the block
+  - name: actual_room_nights_sold
+    type: integer
+    description: The actual number of room nights sold in the block
+  - name: source_id
+    type: varchar
+    description: The source ID from where the block originated
+  - name: shoulder_start
+    type: date
+    description: The start date for shoulder periods of the block
+  - name: actual_average_room_rate
+    type: decimal
+    description: The actual average room rate for the block
+  - name: room_revenue
+    type: decimal
+    description: The total revenue from the rooms in the block
+  - name: block_type_code_description
+    type: varchar
+    description: The description of the block type code
