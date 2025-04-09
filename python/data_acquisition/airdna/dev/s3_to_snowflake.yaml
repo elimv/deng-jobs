@@ -14,6 +14,7 @@ data_items:
     target:
       schema: dwh.airdna
       schema_file: schema/daily_calendars_v3.json
+      is_truncate_required: TRUE
       format: csv
       table_name: daily_calendars_v3_staging
       format_options:
@@ -32,6 +33,7 @@ data_items:
     target:
       schema: dwh.airdna
       schema_file: schema/daily_properties_v3.json
+      is_truncate_required: TRUE
       format: csv
       table_name: daily_properties_v3_staging
       format_options:
