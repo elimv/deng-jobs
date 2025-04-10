@@ -15,16 +15,19 @@ MARRIOTT_ACCESS_TOKEN_SECRET_NAME = "prod/aws/marriott"
 prefix = "owner_franchise_feed_extract/sonder/"
 
 
-def _get_marriott_auth_secret() -> tuple[str, str]:
+def _get_marriott_auth_secret() -> tuple[str, str, str]:
     secrets_manager = SecretsManager()
     secret = json.loads(secrets_manager.get_secret(MARRIOTT_ACCESS_TOKEN_SECRET_NAME))
     token_name = secret["AWS_ACCESS_KEY_ID"]
     token_value = secret["AWS_SECRET_ACCESS_KEY"]
-    return token_name, token_value
+    env = secret["ENVIRONMENT"]
+    return token_name, token_value, env
 
 
 def test_s3_connection():
-    aws_access_key_id, aws_secret_access_key = _get_marriott_auth_secret()
+    aws_access_key_id, aws_secret_access_key, env = _get_marriott_auth_secret()
+    logger.info(f"env {env}")
+    logger.info(f"bucket_name {bucket_name}")
     s3 = boto3.client(
         "s3",
         aws_access_key_id=aws_access_key_id,
