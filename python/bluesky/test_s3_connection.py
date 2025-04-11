@@ -27,6 +27,8 @@ def _get_marriott_auth_secret() -> tuple[str, str, str]:
 def test_s3_connection():
     aws_access_key_id, aws_secret_access_key, env = _get_marriott_auth_secret()
     logger.info(f"env {env}")
+    logger.info(f"AWS_ACCESS_KEY_ID {aws_access_key_id}")
+    logger.info(f"AWS_SECRET_ACCESS_KEY {aws_secret_access_key}")
     logger.info(f"bucket_name {bucket_name}")
     s3 = boto3.client(
         "s3",
