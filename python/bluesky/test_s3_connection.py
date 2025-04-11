@@ -12,7 +12,7 @@ s3 = boto3.client("s3")
 # S3 bucket name
 bucket_name = "mi-mdp-external-bucket-prod"
 MARRIOTT_ACCESS_TOKEN_SECRET_NAME = "prod/aws/marriott"
-prefix = "owner_franchise_feed_extract/"
+prefix = "owner_franchise_feed_extract/sonder"
 
 
 def _get_marriott_auth_secret() -> tuple[str, str, str]:
@@ -27,9 +27,8 @@ def _get_marriott_auth_secret() -> tuple[str, str, str]:
 def test_s3_connection():
     aws_access_key_id, aws_secret_access_key, env = _get_marriott_auth_secret()
     logger.info(f"env {env}")
-    logger.info(f"AWS_ACCESS_KEY_ID {aws_access_key_id}")
-    logger.info(f"AWS_SECRET_ACCESS_KEY {aws_secret_access_key}")
     logger.info(f"bucket_name {bucket_name}")
+    logger.info(f"prefix {prefix}")
     s3 = boto3.client(
         "s3",
         aws_access_key_id=aws_access_key_id,
