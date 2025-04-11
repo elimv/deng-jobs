@@ -1,0 +1,19 @@
+target_name: iterable
+production:
+  database: prod_repl
+  schema: iterable
+  tables:
+    - table_name: event
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: additional_properties
+          type: variant
+    - table_name: event_extension
+      key_columns:
+        - email_id
+      pii_columns:
+        - name: email_id
+          type: string
