@@ -1,14 +1,14 @@
 dag:
   dag_args:
-    dag_name: marriott_fdf_seasonal_rates_sync
-    scheduler_interval: { { env.schedule } }
+    dag_name: marriott_fdf_seasonal_rates_ingestion
+    scheduler_interval: {{ env.schedule }}
     description: "Job to ingest franchise data feed Seasonal Rates file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
     retries: 0
   alerts:
-    priority_level: { { env.priority_level } }
+    priority_level: {{ env.priority_level }}
   tasks:
     - task_name: load_fdf_seasonal_rates_to_datalake
       command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
