@@ -1,6 +1,7 @@
 ---
 development:
     config_env: dev
+    destination_bucket: sonder-datalake-development
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     target_schema: airdna
@@ -11,6 +12,7 @@ development:
 
 staging:
     config_env: stage
+    destination_bucket: sonder-datalake-staging
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     target_schema: airdna
@@ -21,6 +23,7 @@ staging:
 
 production:
     config_env: production
+    destination_bucket: sonder-datalake-production
     schedule: '0 */6 * * *' # run every 6 hours
     priority_level: work_hours
     target_schema: airdna

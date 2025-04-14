@@ -10,12 +10,14 @@ dag:
   alerts:
     {{ env.alerts | indent(4) }}
   tasks:
+    - task_name: move_airdna_data_to_sonder_datalake_production
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.move_file --environment {{env.config_env}} --destination_bucket {{env.destination_bucket}}"'
     - task_name: airdna_daily_data_ingestion
       command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}}  python/data_acquisition/airdna/{{env.config_env}}"'
     - task_name: airdna_daily_data_merge_into_final_table
       command: '/bin/bash -c "cd sql && dbt run -m airdna --target {{ env.target }} --vars ''{  db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
   execution_order:
-    - airdna_daily_data_ingestion >> airdna_daily_data_merge_into_final_table
+    - move_airdna_data_to_sonder_datalake_production >> airdna_daily_data_ingestion >> airdna_daily_data_merge_into_final_table
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
