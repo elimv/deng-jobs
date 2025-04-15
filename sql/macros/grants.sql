@@ -21,6 +21,8 @@
             grant select on all tables in schema {{ target_schema }} to role {{ role_name }};
             grant select on all views in schema {{ target_schema }} to role {{ role_name }};
         {% endfor %}
+    {% elif target_schema.lower() == 'airdna' %}
+        {{ log("Skip setting grants for airdna", info=True) }}
     {% else %}
          grant usage on schema {{ target_schema }} to role readonly_general;
          grant all privileges on schema {{ target_schema }} to role data;

@@ -852,3 +852,14 @@ sources:
       - name: ctm
       - name: direct_travel
       - name: radius
+
+  - name: airdna_v3_staging
+    database: "{{ var('db_name', 'dwh') }}"
+    schema: airdna
+    loaded_at_field: ingestion_timestamp # configure for all sources
+    quoting:
+      database: false
+      schema: false
+    tables:
+      - name: daily_calendars_v3_staging
+      - name: daily_properties_v3_staging

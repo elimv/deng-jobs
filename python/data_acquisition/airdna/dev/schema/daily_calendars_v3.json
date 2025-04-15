@@ -1,0 +1,97 @@
+
+{
+    "mapping": {
+      "Property ID": {
+        "column_name": "property_id",
+        "type": "string",
+        "index": 1
+      },
+      "Airbnb Property ID": {
+        "column_name": "airbnb_property_id", 
+        "type": "string",
+        "index": 2
+      },
+      "VRBO Property ID": {
+        "column_name": "vrbo_property_id",
+        "type": "string", 
+        "index": 3
+      },
+      "Date": {
+        "column_name": "date",
+        "type": "date",
+        "format": "YYYY-MM-DD",
+        "index": 4
+      },
+      "Status": {
+        "column_name": "status",
+        "type": "string",
+        "index": 5
+      },
+      "Booked Date": {
+        "column_name": "booked_date",
+        "type": "date",
+        "format": "YYYY-MM-DD", 
+        "index": 6
+      },
+      "Reservation ID": {
+        "column_name": "reservation_id",
+        "type": "string",
+        "index": 7
+      },
+      "Price (USD)": {
+        "column_name": "price_usd",
+        "type": "double",
+        "index": 8
+      },
+      "Amortized Cleaning Fee (USD)": {
+        "column_name": "amortized_cleaning_fee_usd",
+        "type": "double",
+        "index": 9
+      },
+      "Daily Revenue (USD)": {
+        "column_name": "daily_revenue_usd",
+        "type": "double",
+        "index": 10
+      },
+      "Active Listing Night": {
+        "column_name": "active_listing_nights",
+        "type": "bool",
+        "index": 11
+      },
+      "Currency": {
+        "column_name": "currency",
+        "type": "string",
+        "index": 12
+      },
+      "Price Native": {
+        "column_name": "price_native",
+        "type": "double",
+        "index": 13
+      },
+      "Amortized Cleaning Fee (Native)": {
+        "column_name": "amortized_cleaning_fee_native",
+        "type": "double",
+        "index": 14
+      },
+      "Daily Revenue (Native)": {
+        "column_name": "daily_revenue_native",
+        "type": "double",
+        "index": 15
+      },
+      "Guest Fee Percentage": {
+        "column_name": "guest_fee_percentage",
+        "type": "double",
+        "index": 16
+      },
+      "Host Fee Percentage Applied": {
+        "column_name": "host_fee_percentage_applied",
+        "type": "double",
+        "index": 17
+      },
+      "Percent Discount Applied": {
+        "column_name": "percent_discount_applied",
+        "type": "double",
+        "index": 18
+      }
+    }
+  }
