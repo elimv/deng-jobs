@@ -13,4 +13,4 @@ production:
     source_prefix: data
     destination_bucket: sonder-datalake-development
     priority_level: work_hours
-    schedule: 'null'  # only run when manually triggered
+    schedule: '0 10 * * *'  # daily at 10 AM
