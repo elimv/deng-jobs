@@ -16,7 +16,7 @@ staging:
     schedule: 'null'  # only run when manually triggered
     priority_level: no_alerts
     target_schema: airdna
-    target: dwh_stg
+    target: dwh_stage
     source_db: dwh_stage
     alerts: |-
       priority_level: no_alerts
