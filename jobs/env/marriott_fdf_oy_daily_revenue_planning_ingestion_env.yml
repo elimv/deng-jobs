@@ -23,7 +23,7 @@ staging:
 production:
     config_env: production
     priority_level: high
-    owner_id: sonder
+    owner_id: 001ap000002eOFNAA2
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott

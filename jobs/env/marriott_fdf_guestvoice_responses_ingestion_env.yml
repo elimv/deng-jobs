@@ -7,6 +7,7 @@ development:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Responses
     feed_name: GuestVoice_Responses
+    owner_id: sonder
 
 staging:
     config_env: staging
@@ -17,6 +18,7 @@ staging:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Responses
     feed_name: GuestVoice_Responses
+    owner_id: sonder
 
 production:
     config_env: production
@@ -27,3 +29,4 @@ production:
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Responses
     feed_name: GSS_Responses
+    owner_id: 001ap000002eOFNAA2
