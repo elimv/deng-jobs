@@ -4,10 +4,12 @@ description: |
 source:
   bucket:
     development: sonder-datalake-development
+    staging: sonder-datalake-staging
     production: sonder-datalake-production
 destination:
   database:
     development: BLUESKY_DEVELOPMENT
+    staging: staging_db
     production: BLUESKY
   database_schema: ORACLE_RNA
   table: group_block
