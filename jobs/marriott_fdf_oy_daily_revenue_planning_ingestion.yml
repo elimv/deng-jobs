@@ -26,11 +26,13 @@ dag:
         name: prod/ally/env
         key: SNOWFLAKE_PASSWORD
     - name: SNOWFLAKE_ACCOUNT 
-      value: yq44389.us-east-1
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value: DATA_ETL
+      value:  {{ env.warehouse }}
     - name: SNOWFLAKE_ROLE
-      value: DATA
+      value:  {{ env.role_name }}
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
       value: {{ env.secret_name }}
     - name: CONFIG_ENV
