@@ -6,7 +6,10 @@ development:
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
-    feed_name: GuestVoice_Metrics
+    feed_name: GSS_Metrics
+    owner_id: sonder
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 staging:
     config_env: staging
@@ -16,14 +19,20 @@ staging:
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
-    feed_name: GuestVoice_Metrics
+    feed_name: GSS_Metrics
+    owner_id: sonder
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 production:
     config_env: production
-    priority_level: high
+    priority_level: work_hours
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
-    schedule: 'null'  # only run when manually triggered
+    schedule: '0 12 * * *'  # At 12:00:00 UTC every day = 8:00:00 EST every day
     source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
+    owner_id: 001ap000002eOFNAA2
+    warehouse: DATA
+    role_name: DATA_ETL

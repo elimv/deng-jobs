@@ -8,6 +8,8 @@ development:
     schedule: 'null'  # only run when manually triggered
     source_prefix: Reservation
     feed_name: Reservation
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 staging:
     config_env: staging
@@ -19,14 +21,18 @@ staging:
     schedule: 'null'  # only run when manually triggered
     source_prefix: Reservation
     feed_name: Reservation
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 production:
     config_env: production
-    priority_level: high
-    owner_id: sonder
+    priority_level: work_hours
+    owner_id: 001ap000002eOFNAA2
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
-    schedule: 'null'  # only run when manually triggered
+    schedule: '0 12 * * *'  # At 12:00:00 UTC every day = 8:00:00 EST every day
     source_prefix: Reservation
     feed_name: Reservation
+    warehouse: DATA
+    role_name: DATA_ETL

@@ -6,8 +6,10 @@ development:
     target_bucket: sonder-datalake-development
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    source_prefix: OY_Daily_Revenue_Planning
+    source_prefix: OneYield
     feed_name: OY_Daily_Revenue_Planning
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 staging:
     config_env: staging
@@ -17,16 +19,20 @@ staging:
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    source_prefix: OY_Daily_Revenue_Planning
+    source_prefix: OneYield
     feed_name: OY_Daily_Revenue_Planning
+    warehouse: DATA_XS
+    role_name: DATA_ETL
 
 production:
     config_env: production
-    priority_level: high
-    owner_id: sonder
+    priority_level: work_hours
+    owner_id: 001ap000002eOFNAA2
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
-    schedule: 'null'  # only run when manually triggered
+    schedule: '0 17 * * *'  # At 17:00:00 UTC every day = 13:00:00 EST every day
     source_prefix: OneYield
     feed_name: OY_Daily_Revenue_Planning
+    warehouse: DATA
+    role_name: DATA_ETL
