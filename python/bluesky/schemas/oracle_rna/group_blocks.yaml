@@ -12,7 +12,7 @@ destination:
     staging: staging_db
     production: BLUESKY
   database_schema: ORACLE_RNA
-  table: group_block
+  table: group_blocks
 columns:
   - name: block_id
     type: varchar
