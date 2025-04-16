@@ -6,7 +6,7 @@ development:
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
-    feed_name: GuestVoice_Metrics
+    feed_name: GSS_Metrics
     owner_id: sonder
     warehouse: DATA_XS
     role_name: DATA_ETL
@@ -19,7 +19,7 @@ staging:
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
     source_prefix: GuestVoice_Metrics
-    feed_name: GuestVoice_Metrics
+    feed_name: GSS_Metrics
     owner_id: sonder
     warehouse: DATA_XS
     role_name: DATA_ETL
