@@ -1,8 +1,8 @@
 ---
 development:
     config_env: development
-    source_bucket: sonder-deng-oracle-rna-development
-    source_prefix: data
+    source_bucket: sonder-oracle-analytics
+    source_prefix: data/out_of_order
     destination_bucket: sonder-datalake-development
     priority_level: no_alerts
     schedule: 'null'  # only run when manually triggered
@@ -10,7 +10,7 @@ development:
 production:
     config_env: production
     source_bucket: sonder-oracle-analytics
-    source_prefix: data
-    destination_bucket: sonder-datalake-development
+    source_prefix: data/out_of_order
+    destination_bucket: sonder-datalake-production
     priority_level: work_hours
     schedule: '0 10 * * *'  # daily at 10 AM
