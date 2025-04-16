@@ -148,11 +148,11 @@ def execute_deletion_requests(
         )
         logger.info(
             f"Updating deletion_request {deletion_request.id} status "
-            f"to {deletion_request_final_status}."
+            f"to {deletion_request_final_status.value}."
         )
         deletion_request.update_status_to_snowflake(
             sonder_snowflake=_get_sonder_snowflake(),
-            status=deletion_request_final_status,
+            status=deletion_request_final_status.value,
             deletion_request_table_info=deletion_request_table_info,
         )
 
@@ -191,7 +191,7 @@ def execute_deletion_query(query: str) -> SnowflakeCursor:
     return query_result
 
 
-def _get_deletion_request_final_status(target_deletions, deletion_request):
+def _get_deletion_request_final_status(target_deletions, deletion_request) -> DeletionRequestStatus:
     all_successful = all(
         [result.status == TargetDeletionResultStatus.SUCCESS for result in target_deletions]
     )
