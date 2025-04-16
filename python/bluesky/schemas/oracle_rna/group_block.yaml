@@ -23,6 +23,9 @@ columns:
   - name: block_status
     type: varchar
     description: The current status of the block
+  - name: stay_date
+    type: date
+    description: Date of the stay
   - name: rate_code
     type: varchar
     description: The rate code associated with the block
