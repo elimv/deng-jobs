@@ -8,8 +8,8 @@ development:
     source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
     owner_id: sonder
-    warehouse: DATA_XS
-    role_name: DATA_ETL
+    warehouse: DATA_ETL
+    role_name: DATA
 
 staging:
     config_env: staging
@@ -21,8 +21,8 @@ staging:
     source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
     owner_id: sonder
-    warehouse: DATA_XS
-    role_name: DATA_ETL
+    warehouse: DATA_ETL
+    role_name: DATA
 
 production:
     config_env: production
@@ -34,5 +34,5 @@ production:
     source_prefix: GuestVoice_Metrics
     feed_name: GSS_Metrics
     owner_id: 001ap000002eOFNAA2
-    warehouse: DATA
-    role_name: DATA_ETL
+    warehouse: DATA_ETL
+    role_name: DATA
