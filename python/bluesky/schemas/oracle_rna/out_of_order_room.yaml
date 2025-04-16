@@ -4,8 +4,8 @@ description: |
 source:
   bucket:
     development: sonder-datalake-development
-    staging: staging_bucket
-    production: prod_bucket
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
 destination:
   database:
     development: BLUESKY_DEVELOPMENT
@@ -14,12 +14,9 @@ destination:
   database_schema: ORACLE_RNA
   table: out_of_order_room
 columns:
-  - name: room
-    type: varchar
-    description: Unique identifier or number of the room
   - name: room_type
     type: varchar
-    description: Type of the room (e.g., studio, 1BR, suite)
+    description: room_type code
   - name: room_class
     type: varchar
     description: Classification of the room
@@ -29,6 +26,9 @@ columns:
   - name: room_condition
     type: varchar
     description: Current condition status of the room
+  - name: property
+    type: varchar
+    description: Property code
   - name: building
     type: varchar
     description: Building identifier where the room is located
@@ -38,9 +38,6 @@ columns:
   - name: front_office_status
     type: varchar
     description: Front office status of the room
-  - name: property
-    type: varchar
-    description: Property associated with the room
   - name: repair_type
     type: varchar
     description: Type of repair assigned to the room
@@ -59,9 +56,12 @@ columns:
   - name: return_status
     type: varchar
     description: Status indicating if the room was returned to service
-  - name: reason_description
-    type: varchar
-    description: Description of the reason for the repair or status change
   - name: remarks
     type: varchar
     description: Additional remarks or notes
+  - name: reason_description
+    type: varchar
+    description: Description of the reason for the repair or status change
+  - name: room
+    type: varchar
+    description: Room number

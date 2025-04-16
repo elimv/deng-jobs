@@ -28,10 +28,10 @@ columns:
     description: The rate code associated with the block
   - name: room_type
     type: varchar
-    description: The type of room in the block
+    description: room_type code
   - name: property
     type: varchar
-    description: The property associated with the block
+    description: Property code
   - name: room_pool
     type: varchar
     description: The room pool assigned to the block
