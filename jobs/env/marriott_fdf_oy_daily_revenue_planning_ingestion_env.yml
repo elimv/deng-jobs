@@ -31,7 +31,7 @@ production:
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
-    schedule: '0 13 * * *'  # At 13:00:00 UTC every day = 9:00:00 EST every day
+    schedule: '0 17 * * *'  # At 17:00:00 UTC every day = 13:00:00 EST every day
     source_prefix: OneYield
     feed_name: OY_Daily_Revenue_Planning
     warehouse: DATA
