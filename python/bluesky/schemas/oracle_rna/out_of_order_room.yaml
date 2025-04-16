@@ -1,0 +1,67 @@
+type: oracle_rna
+description: |
+  Out of order room report including room types, statuses, repair reasons, and relevant dates.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: staging_db
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: out_of_order_room
+columns:
+  - name: room_type
+    type: varchar
+    description: room_type code
+  - name: room_class
+    type: varchar
+    description: Classification of the room
+  - name: room_condition_remarks
+    type: varchar
+    description: Additional remarks on the room condition
+  - name: room_condition
+    type: varchar
+    description: Current condition status of the room
+  - name: property
+    type: varchar
+    description: Property code
+  - name: building
+    type: varchar
+    description: Building identifier where the room is located
+  - name: housekeeping_status
+    type: varchar
+    description: Current housekeeping status of the room
+  - name: front_office_status
+    type: varchar
+    description: Front office status of the room
+  - name: repair_type
+    type: varchar
+    description: Type of repair assigned to the room
+  - name: reason_code
+    type: varchar
+    description: Code representing the reason for repair or out-of-order status
+  - name: from_date
+    type: date
+    description: Start date of the room's status or condition change
+  - name: through_date
+    type: date
+    description: End date or expected end of the status period
+  - name: completed_date
+    type: date
+    description: Date when the repair or condition was completed
+  - name: return_status
+    type: varchar
+    description: Status indicating if the room was returned to service
+  - name: remarks
+    type: varchar
+    description: Additional remarks or notes
+  - name: reason_description
+    type: varchar
+    description: Description of the reason for the repair or status change
+  - name: room
+    type: varchar
+    description: Room number

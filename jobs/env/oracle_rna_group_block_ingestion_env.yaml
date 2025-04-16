@@ -1,0 +1,16 @@
+---
+development:
+    config_env: development
+    source_bucket: sonder-oracle-analytics
+    source_prefix: data/group_block
+    destination_bucket: sonder-datalake-development
+    priority_level: no_alerts
+    schedule: 'null'  # only run when manually triggered
+
+production:
+    config_env: production
+    source_bucket: sonder-oracle-analytics
+    source_prefix: data/group_block
+    destination_bucket: sonder-datalake-production
+    priority_level: work_hours
+    schedule: '0 10 * * *'  # daily at 10 AM

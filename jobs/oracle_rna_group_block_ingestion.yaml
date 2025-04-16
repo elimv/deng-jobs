@@ -1,0 +1,30 @@
+dag:
+  dag_args:
+    dag_name: oracle_rna_group_block_ingestion
+    scheduler_interval:  {{ env.schedule }}
+    description: "Job to ingest group block data export file from oracle's R&A application"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 0
+  alerts:
+    priority_level: {{ env.priority_level }}
+    opsgenie_conn_id: opsgenie_default
+  tasks:
+    - task_name: group_block_data_ingestion
+      command: >
+        /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name group_blocks"
+    - task_name: ingest_rna_report_to_snowflake
+      command: >
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name group_blocks --report-type oracle_rna --report-date '{{ ds }}' --environment {{ env.config_env }}"
+  execution_order:
+    - group_block_data_ingestion >> ingest_rna_report_to_snowflake
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
+    - SOURCE_BUCKET: {{ env.source_bucket }}
+    - SOURCE_PREFIX: {{ env.source_prefix }}
+    - DESTINATION_BUCKET: {{ env.destination_bucket }}
