@@ -39,6 +39,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
     type=click.DateTime(formats=["%Y-%m-%d %H:%M:%S%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d"]),
     default=lambda: date.today(),
     help="Date to process in YYYY-MM-DD format",
+    callback=lambda ctx, param, value: value.date(),
 )
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
