@@ -11,9 +11,15 @@ production:
           type: string
         - name: additional_properties
           type: variant
-    - table_name: event_extension
+    - table_name: user_history
       key_columns:
-        - email_id
+        - email
       pii_columns:
-        - name: email_id
+        - name: email
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: phone_number
           type: string
