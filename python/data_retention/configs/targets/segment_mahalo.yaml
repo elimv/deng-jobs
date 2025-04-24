@@ -1,0 +1,33 @@
+target_name: segment_mahalo
+production:
+  database: prod_repl
+  schema: segment_mahalo
+  tables:
+    - table_name: identifies
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+    - table_name: screens
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: phone_number
+          type: string
+        - name: primary_phone_number
+          type: string
+        - name: date_of_birth
+          type: datetime
+    - table_name: users
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
