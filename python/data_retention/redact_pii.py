@@ -202,7 +202,7 @@ def _get_deletion_request_final_status(target_deletions, deletion_request) -> De
         logger.warning(f"Some target deletions failed for request {deletion_request.id}.")
         deletion_request_status = DeletionRequestStatus.ERROR
 
-    return deletion_request_status.value
+    return deletion_request_status
 
 
 def _get_source_config() -> Dict:
