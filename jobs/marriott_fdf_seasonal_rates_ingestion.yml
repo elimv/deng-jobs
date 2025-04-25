@@ -11,22 +11,22 @@ dag:
     priority_level: { { env.priority_level } }
   tasks:
     - task_name: load_seasonal_rates_to_datalake
-      command: >-
+      command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
         --source-prefix={{ env.source_prefix }} 
         --feed-name={{ env.feed_name }} 
-        --report-date={{ ds }} 
+        --report-date='{{ data_interval_end }}' 
         --owner-id={{ env.owner_id }} 
         --source-bucket={{ env.source_bucket }} 
         --target-bucket={{ env.target_bucket }} 
         --is-encrypted={{ env.is_encrypted }} 
         --is-standalone-report=True"
     - task_name: load_seasonal_rates_to_snowflake
-      command: >-
+      command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
         --report-name=seasonal_rates 
         --environment={{ env.config_env }} 
-        --report-date={{ ds }} 
+        --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
   execution_order:
     - load_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
@@ -39,12 +39,14 @@ dag:
       secret:
         name: prod/ally/env
         key: SNOWFLAKE_PASSWORD
-    - name: SNOWFLAKE_ACCOUNT
-      value: yq44389.us-east-1
+    - name: SNOWFLAKE_ACCOUNT 
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value: DATA_ETL
+      value:  {{ env.warehouse }}
     - name: SNOWFLAKE_ROLE
-      value: DATA
+      value:  {{ env.role_name }}
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
       value: { { env.secret_name } }
     - name: PRIVATE_KEY_SECRET_NAME
