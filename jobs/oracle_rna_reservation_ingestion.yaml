@@ -11,14 +11,14 @@ dag:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
   tasks:
-    - task_name: extract_report_attachment_from_ses_email
+    - task_name: reservation_room_data_ingestion
       command: >
-        /bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 --report-name reservation --report-date '{{ ds }}'"
+        /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name reservation"
     - task_name: ingest_rna_report_to_snowflake
       command: >
-        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name reservation --report-type oracle_rna --report-date '{{ ds }}' --environment {{ env.config_env }}"
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name reservation --report-type oracle_rna --report-date '{{ data_interval_end }}' --environment {{ env.config_env }}"
   execution_order:
-    - extract_report_attachment_from_ses_email >> ingest_rna_report_to_snowflake
+    - reservation_room_data_ingestion >> ingest_rna_report_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD
