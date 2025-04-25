@@ -1,13 +1,29 @@
 from click.testing import CliRunner
 from datetime import date
+from pathlib import Path
 
 from python.bluesky.sync_s3_buckets import (
+    decrypt_files,
     generate_source_prefix,
     generate_target_uri,
     sync_files,
     sync_local_to_sonder_s3,
     sync_marriott_s3_to_local,
 )
+
+
+def test_decrypt_files(encrypted_file, gpg_key_pair, monkeypatch):
+    encrypted_file_path, test_content = encrypted_file
+    _, private_key = gpg_key_pair
+
+    monkeypatch.setattr("python.bluesky.sync_s3_buckets._get_private_key", lambda: private_key)
+
+    decrypt_files(encrypted_file_path.parent)
+
+    decrypted_file_path = Path(str(encrypted_file_path).replace(".gpg", ""))
+
+    assert decrypted_file_path.exists()
+    assert decrypted_file_path.read_text() == test_content
 
 
 def test_files_get_downloaded_from_marriott_bucket(

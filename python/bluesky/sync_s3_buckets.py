@@ -1,3 +1,4 @@
+import base64
 import click
 import json
 import os
@@ -5,6 +6,7 @@ import shutil
 import subprocess
 from datetime import date
 from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.gpg_decryptor import GpgEncryptionHandler
 from dengbase.logger import logger
 from pathlib import Path
 
@@ -43,6 +45,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
+@click.option("--is-encrypted", is_flag=True, default=False, help="Whether the report is encrypted")
 def sync_files(
     source_prefix: str,
     feed_name: str,
@@ -50,6 +53,7 @@ def sync_files(
     owner_id: str,
     source_bucket: str,
     target_bucket: str,
+    is_encrypted: bool,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
@@ -65,6 +69,9 @@ def sync_files(
             raise NoFilesInMarriottBucket(f"No files found in source uri: {source_uri}")
 
         convert_files_to_lowercase(temp_dir)
+
+        if is_encrypted:
+            decrypt_files(temp_dir)
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -136,6 +143,40 @@ def sync_local_to_sonder_s3(
     cmd_upload = ["aws", "s3", "sync", str(temp_dir), target_uri]
     subprocess.run(args=cmd_upload, check=True, capture_output=True)
     logger.info("Upload completed successfully")
+
+
+def _get_private_key():
+    secrets_manager = SecretsManager()
+    private_key_encoded = json.loads(
+        secrets_manager.get_secret(os.environ["PRIVATE_KEY_SECRET_NAME"])
+    )
+
+    string_bytes = private_key_encoded.encode()
+    base64_bytes = base64.b64encode(string_bytes)
+    private_key_decoded = base64_bytes.decode()
+
+    return private_key_decoded
+
+
+def decrypt_files(temp_dir: Path) -> None:
+    private_key = _get_private_key()
+    gpg_handler = GpgEncryptionHandler()
+
+    for file_name in temp_dir.iterdir():
+        file_name_decrypted = Path(str(file_name).replace(".gpg", ""))
+        with open(file_name, "rb") as encrypted_file:
+            file_content = encrypted_file.read()
+
+        decrypted_data = gpg_handler.decrypt_data(file_content, private_key)
+
+        with open(file_name_decrypted, "w") as decrypted_file:
+            decrypted_file.write(decrypted_data)
+
+        if os.path.exists(file_name):
+            logger.info(f"Deleting encrypted file: {file_name}")
+            os.remove(file_name)
+        else:
+            logger.error("The file does not exist")
 
 
 def generate_source_uri(
