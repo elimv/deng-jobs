@@ -4,7 +4,7 @@ from pathlib import Path
 
 from python.bluesky.sync_s3_buckets import (
     decrypt_files,
-    generate_source_prefix,
+    generate_fdf_source_prefix,
     generate_target_uri,
     sync_files,
     sync_local_to_sonder_s3,
@@ -42,7 +42,7 @@ def test_files_get_downloaded_from_marriott_bucket(
         owner_id=owner_id,
     )
 
-    source_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+    source_prefix = generate_fdf_source_prefix(owner_id, feed_name, report_date)
     source_uri = f"s3://{report.source_bucket}/{source_prefix}"
 
     mock_s3.put_object(Bucket=bucket_name, Body=report.report_data.to_csv(), Key=report.source_key)

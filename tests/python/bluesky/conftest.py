@@ -24,7 +24,7 @@ from python.bluesky.models.bluesky_report import (
     Destination,
     Source,
 )
-from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+from python.bluesky.sync_s3_buckets import generate_fdf_source_prefix, generate_target_prefix
 from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
@@ -203,7 +203,7 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:  # type: i
         feed_name: str,
         owner_id: str,
     ) -> SampleReport:
-        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+        source_key_prefix = generate_fdf_source_prefix(owner_id, feed_name, report_date)
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"

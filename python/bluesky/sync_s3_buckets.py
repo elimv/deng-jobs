@@ -45,7 +45,15 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
-@click.option("--is-encrypted", is_flag=True, default=False, help="Whether the report is encrypted")
+@click.option(
+    "--is-encrypted", is_flag=True, default=False, help="If True, it will decrypt the files"
+)
+@click.option(
+    "--is-standalone-report",
+    is_flag=True,
+    default=False,
+    help="If True it will override the default FDF path.",
+)
 def sync_files(
     source_prefix: str,
     feed_name: str,
@@ -54,10 +62,13 @@ def sync_files(
     source_bucket: str,
     target_bucket: str,
     is_encrypted: bool,
+    is_standalone_report: bool,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, source_prefix, report_date)
+    source_uri = generate_source_uri(
+        source_bucket, owner_id, source_prefix, report_date, is_standalone_report
+    )
     target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
     try:
         sync_marriott_s3_to_local(
@@ -180,13 +191,24 @@ def decrypt_files(temp_dir: Path) -> None:
 
 
 def generate_source_uri(
-    source_bucket: str, owner_id: str, source_prefix: str, report_date: date
+    source_bucket: str,
+    owner_id: str,
+    source_prefix: str,
+    report_date: date,
+    is_standalone_report: bool,
 ) -> str:
-    source_prefix = generate_source_prefix(owner_id, source_prefix, report_date)
+    if is_standalone_report:
+        source_prefix = generate_standalone_source_prefix(owner_id, report_date)
+    else:
+        source_prefix = generate_fdf_source_prefix(owner_id, source_prefix, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
+def generate_standalone_source_prefix(owner_id: str, report_date: date) -> str:
+    return f"owner_franchise_feed_extract/{owner_id}/" f"dt={report_date.strftime('%Y%m%d')}"
+
+
+def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
     return (
         f"owner_franchise_feed_extract/{owner_id}/"
         f"{source_prefix}/dt={report_date.strftime('%Y%m%d')}"
