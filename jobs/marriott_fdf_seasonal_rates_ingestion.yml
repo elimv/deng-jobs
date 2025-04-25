@@ -1,21 +1,35 @@
 dag:
   dag_args:
-    dag_name: marriott_fdf_seasonal_rates_ingestion
-    scheduler_interval: {{ env.schedule }}
-    description: "Job to ingest franchise data feed Seasonal Rates file"
+    dag_name: marriott_seasonal_rates_ingestion
+    scheduler_interval: { { env.schedule } }
+    description: "Job to ingest Seasonal Rates file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
     retries: 0
   alerts:
-    priority_level: {{ env.priority_level }}
+    priority_level: { { env.priority_level } }
   tasks:
-    - task_name: load_fdf_seasonal_rates_to_datalake
-      command: '/bin/bash -c "python -m python.bluesky.sync_s3_buckets --source-prefix={{ env.source_prefix }} --feed-name={{ env.feed_name }} --report-date={{ ds }} --owner-id={{ env.owner_id }} --source-bucket={{ env.source_bucket }} --target-bucket={{ env.target_bucket }}"'
+    - task_name: load_seasonal_rates_to_datalake
+      command: >-
+        /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
+        --source-prefix={{ env.source_prefix }} 
+        --feed-name={{ env.feed_name }} 
+        --report-date={{ ds }} 
+        --owner-id={{ env.owner_id }} 
+        --source-bucket={{ env.source_bucket }} 
+        --target-bucket={{ env.target_bucket }} 
+        --is-encrypted={{ env.is_encrypted }} 
+        --is-standalone-report=True"
     - task_name: load_seasonal_rates_to_snowflake
-      command: '/bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name=seasonal_rates --environment={{ env.config_env }} --report-date={{ ds }} --report-type=marriott_fdf"'
+      command: >-
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name=seasonal_rates 
+        --environment={{ env.config_env }} 
+        --report-date={{ ds }} 
+        --report-type=marriott_fdf"
   execution_order:
-    - load_fdf_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
+    - load_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
   env:
     - name: SNOWFLAKE_USER
       secret:
@@ -32,6 +46,8 @@ dag:
     - name: SNOWFLAKE_ROLE
       value: DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
-      value: {{ env.secret_name }}
+      value: { { env.secret_name } }
+    - name: PRIVATE_KEY_SECRET_NAME
+      value: { { env.private_key_secret_name } }
     - name: CONFIG_ENV
-      value: {{ env.config_env }}
+      value: { { env.config_env } }

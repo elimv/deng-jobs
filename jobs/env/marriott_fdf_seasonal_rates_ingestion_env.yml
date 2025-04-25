@@ -22,11 +22,12 @@ staging:
 
 production:
     config_env: production
-    priority_level: high
-    owner_id: 001ap000002eOFNAA2
+    priority_level: work_hours
+    owner_id: sonder
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    source_prefix: seasonal_rates
     feed_name: seasonal_rates
+    is_encrypted: True
+    private_key_secret_name: prod/gpg/marriott
