@@ -166,15 +166,6 @@ def report_config_factory(
             table=destination_table,
         )
 
-        column_objects = [
-            Column(
-                name=col["name"],
-                type=col["type"],
-                description=col.get("description", "Default description with min length"),
-            )
-            for col in columns
-        ]
-
         bluesky_report_config = BlueSkyReportConfig(
             type=type,
             name=name,
@@ -182,7 +173,7 @@ def report_config_factory(
             environment="development",
             source=source,
             destination=destination,
-            columns=column_objects,
+            columns=columns,  # type: ignore
         )
         nonlocal generated_report_configs
         generated_report_configs.append(bluesky_report_config)
