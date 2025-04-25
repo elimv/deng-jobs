@@ -300,7 +300,11 @@ def _get_oracle_rna_s3_key(report_name: str, report_date: date, bucket: str) -> 
 def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFrame:
     buffered_obj = io.BytesIO(file_obj.read())
     logger.info("Generating DataFrame from file")
-    suffix_handlers = {"csv": pd.read_csv, "xlsx": pd.read_excel}
+    suffix_handlers = {
+        "csv": lambda obj: pd.read_csv(obj),
+        "xlsx": pd.read_excel,
+        "txt": lambda obj: pd.read_csv(obj, sep="|"),
+    }
     if file_suffix not in suffix_handlers:
         raise IngestionException(f"Unsupported file format: {file_suffix}")
     handler = suffix_handlers[file_suffix]
