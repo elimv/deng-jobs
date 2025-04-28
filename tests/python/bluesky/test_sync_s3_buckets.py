@@ -16,6 +16,8 @@ def test_decrypt_files(encrypted_file, gpg_key_pair, monkeypatch):
     encrypted_file_path, test_content = encrypted_file
     _, private_key = gpg_key_pair
 
+    encrypted_files = list(encrypted_file_path.parent.glob("*"))
+
     monkeypatch.setattr("python.bluesky.sync_s3_buckets._get_private_key", lambda: private_key)
 
     decrypt_files(encrypted_file_path.parent)
@@ -24,6 +26,16 @@ def test_decrypt_files(encrypted_file, gpg_key_pair, monkeypatch):
 
     assert decrypted_file_path.exists()
     assert decrypted_file_path.read_text() == test_content
+
+    decrypted_files = list(encrypted_file_path.parent.glob("*"))
+    assert len(decrypted_files) == len(
+        encrypted_files
+    ), f"Expected 1 file in temp directory, found {len(decrypted_files)}"
+
+    for decrypted_file in decrypted_files:
+        assert (
+            decrypted_file.suffix == ".txt"
+        ), f"Expected .txt extension, found {decrypted_file.suffix}"
 
 
 def test_files_get_downloaded_from_marriott_bucket(
