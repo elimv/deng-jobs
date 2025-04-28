@@ -46,13 +46,10 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
-@click.option(
-    "--is-encrypted", is_flag=True, default=True, help="If set, it will decrypt the files"
-)
+@click.option("--is-encrypted", is_flag=True, help="If set, it will decrypt the files")
 @click.option(
     "--is-standalone-report",
     is_flag=True,
-    default=True,
     help="If set, it will override the default FDF path.",
 )
 def sync_files(
