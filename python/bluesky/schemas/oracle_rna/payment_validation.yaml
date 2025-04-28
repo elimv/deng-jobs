@@ -17,7 +17,7 @@ columns:
   - name: resort
     type: varchar
     description: Resort or property code
-  - name: creation date
+  - name: creation_date
     type: date
     description: Date when the reservation was created
   - name: resv_status
@@ -26,7 +26,7 @@ columns:
   - name: confirmation_no
     type: varchar
     description: Unique reservation confirmation number
-  - name: deposit_rule_code
+  - name: deposit_rule
     type: varchar
     description: Code representing deposit requirements
   - name: deposit_due_date
@@ -44,13 +44,13 @@ columns:
   - name: guest_account_credit
     type: decimal(15,2)
     description: Credit balance in the guest account
-  - name: check in
+  - name: check_in_date
     type: date
     description: Check-in date for the reservation
-  - name: checkout
+  - name: check_out_date
     type: date
     description: Check-out date for the reservation
-  - name: currency code
+  - name: mobile_preferred_currency
     type: varchar
     description: Currency code for all monetary values
   - name: ota_source
@@ -65,7 +65,7 @@ columns:
   - name: guest_last_name
     type: varchar
     description: Last name of the primary guest
-  - name: payment method
+  - name: payment_method
     type: varchar
     description: Method of payment (VI, MC, AX, CA, etc.)
   - name: credit_card_status
