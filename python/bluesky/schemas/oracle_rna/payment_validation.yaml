@@ -26,7 +26,7 @@ columns:
   - name: confirmation_no
     type: varchar
     description: Unique reservation confirmation number
-  - name: deposit_rule
+  - name: deposit_rule_code
     type: varchar
     description: Code representing deposit requirements
   - name: deposit_due_date
