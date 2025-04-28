@@ -159,11 +159,11 @@ def sync_local_to_sonder_s3(
 
 def _get_private_key():
     secrets_manager = SecretsManager()
-    private_key_encoded = json.loads(
+    encoded_private_key = json.loads(
         secrets_manager.get_secret(os.environ["PRIVATE_KEY_SECRET_NAME"])
     )
 
-    string_bytes = private_key_encoded.encode()
+    string_bytes = encoded_private_key.encode()
     base64_bytes = base64.b64encode(string_bytes)
     private_key_decoded = base64_bytes.decode()
 
@@ -174,19 +174,19 @@ def decrypt_files(temp_dir: Path) -> None:
     private_key = _get_private_key()
     gpg_handler = GpgEncryptionHandler()
 
-    for file_name in temp_dir.iterdir():
-        file_name_decrypted = Path(str(file_name).replace(".gpg", ""))
-        with open(file_name, "rb") as encrypted_file:
-            file_content = encrypted_file.read()
+    for encrypted_file_name in temp_dir.iterdir():
+        decrypted_file_name = Path(str(encrypted_file_name).replace(".gpg", ""))
+        with open(encrypted_file_name, "rb") as efn:
+            encrypted_content = efn.read()
 
-        decrypted_data = gpg_handler.decrypt_data(file_content, private_key)
+        decrypted_content = gpg_handler.decrypt_data(encrypted_content, private_key)
 
-        with open(file_name_decrypted, "w") as decrypted_file:
-            decrypted_file.write(decrypted_data)
+        with open(decrypted_file_name, "w") as dfn:
+            dfn.write(decrypted_content)
 
-        if os.path.exists(file_name):
-            logger.info(f"Deleting encrypted file: {file_name}")
-            os.remove(file_name)
+        if os.path.exists(encrypted_file_name):
+            logger.info(f"Deleting encrypted file: {encrypted_file_name}")
+            os.remove(encrypted_file_name)
         else:
             logger.error("The file does not exist")
 
@@ -206,7 +206,7 @@ def generate_source_uri(
 
 
 def generate_standalone_source_prefix(owner_id: str, report_date: date) -> str:
-    return f"owner_franchise_feed_extract/{owner_id}/" f"dt={report_date.strftime('%Y%m%d')}"
+    return f"owner_franchise_feed_extract/{owner_id}/dt={report_date.strftime('%Y%m%d')}"
 
 
 def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
