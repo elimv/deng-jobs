@@ -12,12 +12,12 @@ destination:
     staging: BLUESKY_STAGING
     production: BLUESKY
   database_schema: ORACLE_RNA
-  table: payment_validation
+  table: reservation_payments
 columns:
   - name: resort
     type: varchar
     description: Resort or property code
-  - name: creation_date
+  - name: creation date
     type: date
     description: Date when the reservation was created
   - name: resv_status
@@ -44,13 +44,13 @@ columns:
   - name: guest_account_credit
     type: decimal(15,2)
     description: Credit balance in the guest account
-  - name: check_in
+  - name: check in
     type: date
     description: Check-in date for the reservation
   - name: checkout
     type: date
     description: Check-out date for the reservation
-  - name: currency_code
+  - name: currency code
     type: varchar
     description: Currency code for all monetary values
   - name: ota_source
@@ -65,7 +65,7 @@ columns:
   - name: guest_last_name
     type: varchar
     description: Last name of the primary guest
-  - name: payment_method
+  - name: payment method
     type: varchar
     description: Method of payment (VI, MC, AX, CA, etc.)
   - name: credit_card_status
