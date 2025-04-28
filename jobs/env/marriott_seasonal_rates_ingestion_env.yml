@@ -6,8 +6,8 @@ development:
     target_bucket: sonder-datalake-development
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    source_prefix: seasonal_rates
     feed_name: seasonal_rates
+    private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA
 
@@ -19,8 +19,8 @@ staging:
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    source_prefix: seasonal_rates
     feed_name: seasonal_rates
+    private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA
 

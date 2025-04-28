@@ -1,7 +1,7 @@
 dag:
   dag_args:
     dag_name: marriott_seasonal_rates_ingestion
-    scheduler_interval: { { env.schedule } }
+    scheduler_interval: {{ env.schedule }}
     description: "Job to ingest Seasonal Rates file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
@@ -9,12 +9,11 @@ dag:
     retries: 1
     retry_delay: 60
   alerts:
-    priority_level: { { env.priority_level } }
+    priority_level: {{ env.priority_level }}
   tasks:
     - task_name: load_seasonal_rates_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
-        --source-prefix={{ env.source_prefix }} 
         --feed-name={{ env.feed_name }} 
         --report-date='{{ data_interval_end }}' 
         --owner-id={{ env.owner_id }} 
@@ -49,8 +48,8 @@ dag:
     - name: SNOWFLAKE_ROLE
       value:  {{ env.role_name }}
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
-      value: { { env.secret_name } }
+      value: {{ env.secret_name }}
     - name: PRIVATE_KEY_SECRET_NAME
-      value: { { env.private_key_secret_name } }
+      value: {{ env.private_key_secret_name }}
     - name: CONFIG_ENV
-      value: { { env.config_env } }
+      value: {{ env.config_env }}
