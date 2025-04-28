@@ -33,7 +33,6 @@ production:
     secret_name: prod/aws/marriott
     schedule: '0 14 * * *'  # At 14:00:00 UTC every day = 10:00:00 EST every day
     feed_name: sesonal_rates
-    is_encrypted: True
     private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA

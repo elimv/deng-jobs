@@ -20,7 +20,7 @@ dag:
         --owner-id={{ env.owner_id }} 
         --source-bucket={{ env.source_bucket }} 
         --target-bucket={{ env.target_bucket }} 
-        --is-encrypted={{ env.is_encrypted }} 
+        --is-encrypted=True
         --is-standalone-report=True"
     - task_name: load_seasonal_rates_to_snowflake
       command: >
