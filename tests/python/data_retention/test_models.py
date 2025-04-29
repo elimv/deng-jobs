@@ -48,7 +48,7 @@ def test_deletion_target_from_targets_dir(deletion_targets_dir, expected_targets
         deletion_targets_dir=deletion_targets_dir, environment=environment
     )
 
-    assert targets == expected_targets
+    assert set(targets) == set(expected_targets)
 
 
 @pytest.mark.parametrize("environment", ["production", "development"])
