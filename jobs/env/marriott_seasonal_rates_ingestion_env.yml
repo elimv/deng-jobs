@@ -2,7 +2,7 @@ development:
     config_env: development
     priority_level: no_alerts
     owner_id: sonder
-    source_bucket: mi-mdp-external-bucket-prod
+    source_bucket: mi-mdp-external-bucket-dev
     target_bucket: sonder-datalake-development
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
