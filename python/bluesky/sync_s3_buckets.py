@@ -203,7 +203,7 @@ def generate_source_uri(
 
 
 def generate_standalone_source_prefix(owner_id: str, report_date: date) -> str:
-    return f"owner_franchise_feed_extract/{owner_id}/dt={report_date.strftime('%Y%m%d')}"
+    return f"{owner_id}/dt={report_date.strftime('%Y%m%d')}"
 
 
 def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
