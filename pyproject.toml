@@ -30,7 +30,7 @@ pygsheets = "^2.0.5"
 SQLAlchemy = "<1.4.23"
 googlemaps = "^4.5.3"
 progressbar2 = "^3.55.0"
-deng-base = "0.8.0b1"
+deng-base = "^0.8.0"
 aiobotocore = "^2.15.2"
 snowflake-connector-python = {extras = ["pandas"], version = "^3.12.4"}
 tableauserverclient = "^0.25"
