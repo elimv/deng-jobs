@@ -11,8 +11,8 @@ destination:
     development: BLUESKY_DEVELOPMENT
     staging: BLUESKY_STAGING
     production: BLUESKY
-database_schema: ORACLE_RNA
-table: reservation_payments
+  database_schema: ORACLE_RNA
+  table: reservation_payments
 columns:
   - name: resort
     type: varchar
