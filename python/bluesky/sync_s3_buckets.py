@@ -156,13 +156,9 @@ def sync_local_to_sonder_s3(
 
 def _get_private_key():
     secrets_manager = SecretsManager()
-    encoded_private_key = json.loads(
-        secrets_manager.get_secret(os.environ["PRIVATE_KEY_SECRET_NAME"])
-    )
+    encoded_private_key = secrets_manager.get_secret(os.environ["PRIVATE_KEY_SECRET_NAME"])
 
-    string_bytes = encoded_private_key.encode()
-    base64_bytes = base64.b64encode(string_bytes)
-    private_key_decoded = base64_bytes.decode()
+    private_key_decoded = base64.b64decode(encoded_private_key).decode()
 
     return private_key_decoded
 
