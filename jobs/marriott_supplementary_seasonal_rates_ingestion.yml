@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: marriott_seasonal_rates_ingestion
+    dag_name: marriott_supplementary_seasonal_rates_ingestion
     scheduler_interval: {{ env.schedule }}
-    description: "Job to ingest Seasonal Rates file"
+    description: "Job to ingest Seasonal Rates supplementary file"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
@@ -20,14 +20,14 @@ dag:
         --source-bucket={{ env.source_bucket }} 
         --target-bucket={{ env.target_bucket }} 
         --is-encrypted
-        --is-standalone-report"
+        --is-supplementary-report"
     - task_name: load_seasonal_rates_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
         --report-name=seasonal_rates 
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
-        --report-type=marriott_fdf"
+        --report-type=marriott_supplementary"
   execution_order:
     - load_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
   env:

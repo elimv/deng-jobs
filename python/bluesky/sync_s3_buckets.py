@@ -12,7 +12,8 @@ from pathlib import Path
 
 from .errors import NoFilesInMarriottBucket
 
-DESTINATION_PREFIX = "marriott-fdf/raw"
+FDF_DESTINATION_PREFIX = "marriott-fdf/raw"
+SUPPLEMENTARY_DESTINATION_PREFIX = "marriott-supplementary/raw"
 
 
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:
@@ -48,7 +49,7 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
 @click.option("--is-encrypted", is_flag=True, help="If set, it will decrypt the files")
 @click.option(
-    "--is-standalone-report",
+    "--is-supplementary-report",
     is_flag=True,
     help="If set, it will override the default FDF path.",
 )
@@ -60,14 +61,16 @@ def sync_files(
     source_bucket: str,
     target_bucket: str,
     is_encrypted: bool,
-    is_standalone_report: bool,
+    is_supplementary_report: bool,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
     source_uri = generate_source_uri(
-        source_bucket, owner_id, source_prefix, report_date, is_standalone_report
+        source_bucket, owner_id, source_prefix, report_date, is_supplementary_report
     )
-    target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
+    target_uri = generate_target_uri(
+        target_bucket, feed_name.lower(), report_date, is_supplementary_report
+    )
     try:
         sync_marriott_s3_to_local(
             source_uri=source_uri,
@@ -189,16 +192,16 @@ def generate_source_uri(
     owner_id: str,
     source_prefix: str,
     report_date: date,
-    is_standalone_report: bool,
+    is_supplementary_report: bool,
 ) -> str:
-    if is_standalone_report:
-        source_prefix = generate_standalone_source_prefix(owner_id, report_date)
+    if is_supplementary_report:
+        source_prefix = generate_supplementary_source_prefix(owner_id, report_date)
     else:
         source_prefix = generate_fdf_source_prefix(owner_id, source_prefix, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_standalone_source_prefix(owner_id: str, report_date: date) -> str:
+def generate_supplementary_source_prefix(owner_id: str, report_date: date) -> str:
     return f"{owner_id}/dt={report_date.strftime('%Y%m%d')}"
 
 
@@ -209,12 +212,23 @@ def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: d
     )
 
 
-def generate_target_uri(target_bucket: str, feed_name: str, report_date: date) -> str:
-    return f"s3://{target_bucket}/{generate_target_prefix(feed_name, report_date)}"
+def generate_target_uri(
+    target_bucket: str, feed_name: str, report_date: date, is_supplementary_report: bool = False
+) -> str:
+    if is_supplementary_report:
+        uri = f"s3://{target_bucket}/{generate_supplementary_target_prefix(feed_name, report_date)}"
+    else:
+        uri = f"s3://{target_bucket}/{generate_fdf_target_prefix(feed_name, report_date)}"
+
+    return uri
 
 
-def generate_target_prefix(feed_name: str, report_date: date) -> str:
-    return f"{DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
+def generate_fdf_target_prefix(feed_name: str, report_date: date) -> str:
+    return f"{FDF_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
+
+
+def generate_supplementary_target_prefix(feed_name: str, report_date: date) -> str:
+    return f"{SUPPLEMENTARY_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
 
 
 if __name__ == "__main__":

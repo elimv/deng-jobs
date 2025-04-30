@@ -42,7 +42,7 @@ class Column(BaseModel):
 
 
 class BlueSkyReportConfig(BaseModel):
-    type: Literal["oracle_rna", "marriott_fdf"]
+    type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"]
     name: str = Field(min_length=3)
     description: str = Field(min_length=10)
     environment: Literal["development", "staging", "production"]
@@ -77,7 +77,7 @@ class BlueSkyReportConfig(BaseModel):
     def from_yaml(
         cls,
         report_name: str,
-        report_type: Literal["oracle_rna", "marriott_fdf"],
+        report_type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
         environment: Literal["development", "staging", "production"],
     ) -> Self:
         extensions = ["yaml", "yml"]

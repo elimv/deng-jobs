@@ -6,7 +6,7 @@ development:
     target_bucket: sonder-datalake-development
     secret_name: prod/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    feed_name: seasonal_rates
+    feed_name: reservation_payments
     private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA
@@ -19,7 +19,7 @@ staging:
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    feed_name: seasonal_rates
+    feed_name: reservation_payments
     private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA
@@ -32,7 +32,7 @@ production:
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
     schedule: '0 14 * * *'  # At 14:00:00 UTC every day = 10:00:00 EST every day
-    feed_name: sesonal_rates
+    feed_name: reservation_payments
     private_key_secret_name: prod/gpg/marriott
     warehouse: DATA_ETL
     role_name: DATA

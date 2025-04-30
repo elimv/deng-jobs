@@ -16,7 +16,10 @@ from typing import Literal
 
 from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
+from python.bluesky.sync_s3_buckets import generate_fdf_target_prefix as generate_fdf_prefix
+from python.bluesky.sync_s3_buckets import (
+    generate_supplementary_target_prefix as generate_supplementary_prefix,
+)
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
 from python.bluesky.utils.oracle_rna import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.validation.validation_result import (
@@ -44,7 +47,7 @@ class DWHConnectionParams:
 @click.option(
     "--report-type",
     required=True,
-    type=click.Choice(["oracle_rna", "marriott_fdf"]),
+    type=click.Choice(["oracle_rna", "marriott_fdf", "marriott_supplementary"]),
     help="The type of report to be ingested",
 )
 @click.option(
@@ -63,7 +66,7 @@ class DWHConnectionParams:
 )
 def ingest_to_snowflake(
     report_name: str,
-    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
     report_date: date,
     environment: Literal["development", "staging", "production"],
 ):
@@ -268,7 +271,7 @@ def _download_from_s3(bucket: str, key: str) -> StreamingBody:
 
 
 def _get_report_s3_key(
-    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
     report_name: str,
     report_date: date,
     bucket: str,
@@ -282,6 +285,11 @@ def _get_report_s3_key(
     elif report_type == "marriott_fdf":
         prefix = generate_fdf_prefix(report_name, report_date)
         s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.csv"
+    elif report_type == "marriott_supplementary":
+        prefix = generate_supplementary_prefix(report_name, report_date)
+        s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.txt"
+    else:
+        raise ValueError(f"Unsupported report type: {report_type}")
     return s3_key
 
 
