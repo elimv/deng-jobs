@@ -12,7 +12,7 @@ from python.bluesky.sync_s3_buckets import (
 )
 
 
-def test_decrypt_files(encrypted_file, gpg_key_pair, monkeypatch):
+def test_files_are_decrypted_in_temp_directory(encrypted_file, gpg_key_pair, monkeypatch):
     encrypted_file_path, test_content = encrypted_file
     _, private_key = gpg_key_pair
 
