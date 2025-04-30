@@ -39,7 +39,7 @@ def test_files_are_decrypted_in_temp_directory(encrypted_file, gpg_key_pair, mon
 
 
 def test_files_get_downloaded_from_marriott_bucket(
-    marriott_report_factory, mock_s3, tmp_path, moto_server
+    marriott_fdf_report_factory, mock_s3, tmp_path, moto_server
 ):
     bucket_name = "marriott_bucket"
     mock_s3.create_bucket(Bucket=bucket_name)
@@ -47,7 +47,7 @@ def test_files_get_downloaded_from_marriott_bucket(
     report_date = date(2024, 12, 5)
     owner_id = "12345"
     feed_name = "revenue"
-    report = marriott_report_factory(
+    report = marriott_fdf_report_factory(
         source_bucket_name=bucket_name,
         report_date=report_date,
         feed_name=feed_name,
@@ -69,7 +69,7 @@ def test_files_get_downloaded_from_marriott_bucket(
 
 
 def test_files_get_downloaded_when_date_suffix_is_standardized(
-    marriott_report_factory, mock_s3, tmp_path, moto_server
+    marriott_fdf_report_factory, mock_s3, tmp_path, moto_server
 ):
     source_bucket = "marriott_bucket_3"
     target_bucket = "sonder_bucket_3"
@@ -79,7 +79,7 @@ def test_files_get_downloaded_when_date_suffix_is_standardized(
     report_date = date(2024, 12, 5)
     owner_id = "12345"
     feed_name = "revenue"
-    report = marriott_report_factory(
+    report = marriott_fdf_report_factory(
         source_bucket_name=source_bucket,
         report_date=report_date,
         feed_name=feed_name,
@@ -115,7 +115,7 @@ def test_files_get_downloaded_when_date_suffix_is_standardized(
 
 
 def test_files_get_uploaded_to_sonder_bucket(
-    marriott_report_factory, mock_s3, tmp_path, moto_server
+    marriott_fdf_report_factory, mock_s3, tmp_path, moto_server
 ):
     bucket_name = "sonder_bucket"
     mock_s3.create_bucket(Bucket=bucket_name)
@@ -123,7 +123,7 @@ def test_files_get_uploaded_to_sonder_bucket(
     report_date = date(2024, 12, 5)
     owner_id = "12345"
     feed_name = "revenue"
-    report = marriott_report_factory(
+    report = marriott_fdf_report_factory(
         source_bucket_name=bucket_name,
         report_date=report_date,
         feed_name=feed_name,
@@ -149,20 +149,20 @@ def test_files_get_uploaded_to_sonder_bucket(
     )
 
 
-def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
+def test_sync_s3_buckets_end_to_end(marriott_fdf_report_factory, mock_s3, tmp_path):
     source_bucket = "marriott_bucket_2"
     target_bucket = "sonder_bucket_2"
     mock_s3.create_bucket(Bucket=source_bucket)
     mock_s3.create_bucket(Bucket=target_bucket)
 
     new_reports = [
-        marriott_report_factory(
+        marriott_fdf_report_factory(
             source_bucket_name=source_bucket,
             report_date=date(2024, 12, 5),
             feed_name="revenue",
             owner_id="12345",
         ),
-        marriott_report_factory(
+        marriott_fdf_report_factory(
             source_bucket_name=source_bucket,
             report_date=date(2024, 12, 6),
             feed_name="revenue",
@@ -172,7 +172,7 @@ def test_sync_s3_buckets_end_to_end(marriott_report_factory, mock_s3, tmp_path):
 
     existing_reports = [
         new_reports[0],
-        marriott_report_factory(
+        marriott_fdf_report_factory(
             source_bucket_name=target_bucket,
             report_date=date(2024, 12, 4),
             feed_name="revenue",

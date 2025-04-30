@@ -24,7 +24,12 @@ from python.bluesky.models.bluesky_report import (
     Destination,
     Source,
 )
-from python.bluesky.sync_s3_buckets import generate_fdf_source_prefix, generate_fdf_target_prefix
+from python.bluesky.sync_s3_buckets import (
+    generate_fdf_source_prefix,
+    generate_fdf_target_prefix,
+    generate_supplementary_source_prefix,
+    generate_supplementary_target_prefix,
+)
 from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
@@ -51,8 +56,8 @@ class SampleReportData:
         columns = [column.name for column in self.columns]
         return pandas.DataFrame(data=data, columns=columns)
 
-    def to_csv(self) -> bytes:
-        return self.as_dataframe.to_csv(index=False).encode()
+    def to_csv(self, separator: str = ",") -> bytes:
+        return self.as_dataframe.to_csv(index=False, sep=separator).encode()
 
     def to_xlsx(self) -> bytes:
         bytes_buffer = io.BytesIO()
@@ -186,7 +191,7 @@ def report_config_factory(
 
 
 @pytest.fixture
-def marriott_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
+def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
     def factory(
         *,
         source_bucket_name: str,
@@ -198,6 +203,33 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:  # type: i
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_fdf_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+        sample_report_data = SampleReportData()
+        return SampleReport(
+            source_bucket=source_bucket_name,
+            name=feed_name,
+            date=report_date,
+            report_data=sample_report_data,
+            owner_id=owner_id,
+            source_key=source_key,
+            target_key=target_key,
+        )
+
+    return factory  # type: ignore
+
+
+@pytest.fixture
+def marriott_supplementary_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
+    def factory(
+        *,
+        source_bucket_name: str,
+        report_date: date,
+        feed_name: str,
+        owner_id: str,
+    ) -> SampleReport:
+        source_key_prefix = generate_supplementary_source_prefix(owner_id, report_date)
+        source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt.gpg"
+        target_key_prefix = generate_supplementary_target_prefix(feed_name, report_date)
+        target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt"
         sample_report_data = SampleReportData()
         return SampleReport(
             source_bucket=source_bucket_name,
