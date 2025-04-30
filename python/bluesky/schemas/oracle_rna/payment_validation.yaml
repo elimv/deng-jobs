@@ -1,0 +1,94 @@
+type: oracle_rna
+description: |
+  Reservation report including booking details, guest information, payment status, and relevant dates.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: reservation_payments
+columns:
+  - name: resort
+    type: varchar
+    description: Resort or property code
+  - name: resv_status
+    type: varchar
+    description: Current status of the reservation (RESERVED, NO SHOW, CHECKED IN, CHECKED OUT)
+  - name: confirmation_no
+    type: varchar
+    description: Unique reservation confirmation number
+  - name: check_in_date
+    type: date
+    description: Check-in date for the reservation
+  - name: check_out_date
+    type: date
+    description: Check-out date for the reservation
+  - name: creation_date
+    type: date
+    description: Date when the reservation was created
+  - name: last_update_date
+    type: date
+    description: Date of the most recent update to the reservation
+  - name: last_update_user_name
+    type: varchar
+    description: Username of the person who last updated the reservation
+  - name: last_update_user_full_name
+    type: varchar
+    description: Full name of the person who last updated the reservation
+  - name: payment_method
+    type: varchar
+    description: Method of payment (VI, MC, AX, CA, etc.)
+  - name: payment_status
+    type: json
+    description: JSON object containing payment processing details
+  - name: guest_last_name
+    type: varchar
+    description: Last name of the primary guest
+  - name: guest_first_name
+    type: varchar
+    description: First name of the primary guest
+  - name: mobile_preferred_currency
+    type: varchar
+    description: Currency code for all monetary values
+  - name: credit_card_status
+    type: varchar
+    description: Status of the credit card verification
+  - name: ota_source
+    type: varchar
+    description: Booking source or OTA (Online Travel Agency) name
+  - name: rate_code
+    type: varchar
+    description: Rate code applied to the reservation
+  - name: external_reference_type
+    type: varchar
+    description: Type of external reference identifier
+  - name: external_reference_id
+    type: varchar
+    description: External reference ID for the reservation
+  - name: deposit_amount_due
+    type: decimal(15,2)
+    description: Amount of deposit required
+  - name: deposit_amount_paid
+    type: decimal(15,2)
+    description: Amount of deposit actually paid
+  - name: reservation_stay_amount
+    type: decimal(15,2)
+    description: Total cost of the reservation stay
+  - name: guest_account_credit
+    type: decimal(15,2)
+    description: Credit balance in the guest account
+  - name: guest_account_debt
+    type: decimal(15,2)
+    description: Debit balance in the guest account
+  - name: deposit_rule_code
+    type: varchar
+    description: Code representing deposit requirements
+  - name: deposit_due_date
+    type: date
+    description: Date when the deposit is due
