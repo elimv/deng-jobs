@@ -1,8 +1,8 @@
 dag:
   dag_args:
-    dag_name: oracle_rna_reservation_payment_validation_ingestion
+    dag_name: oracle_rna_reservation_payments_ingestion
     scheduler_interval:  {{ env.schedule }}
-    description: "Job to ingest reservation payment validation data export file from oracle's R&A application"
+    description: "Job to ingest reservation payments data export file from oracle's R&A application"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
@@ -11,7 +11,7 @@ dag:
     priority_level: {{ env.priority_level }}
     opsgenie_conn_id: opsgenie_default
   tasks:
-    - task_name: reservation_payment_validation_data_ingestion
+    - task_name: reservation_payments_data_ingestion
       command: >
         /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name payment_validation"
     - task_name: ingest_rna_report_to_snowflake
@@ -22,7 +22,7 @@ dag:
         --report-date '{{ data_interval_end }}' 
         --environment {{ env.config_env }}"
   execution_order:
-    - reservation_payment_validation_data_ingestion >> ingest_rna_report_to_snowflake
+    - reservation_payments_data_ingestion >> ingest_rna_report_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

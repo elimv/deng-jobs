@@ -92,7 +92,7 @@ columns:
   - name: guest_account_debt
     type: decimal(15,2)
     description: Debit balance in the guest account
-  - name: deposit_rule
+  - name: deposit_rule_code
     type: varchar
     description: Code representing deposit requirements
   - name: deposit_due_date
