@@ -17,12 +17,6 @@ columns:
   - name: resort
     type: varchar
     description: Resort or property code
-  - name: resv_name_id
-    type: integer
-    description: Reservation name record ID
-  - name: name_id
-    type: integer
-    description: Guest name record ID
   - name: resv_status
     type: varchar
     description: Current status of the reservation (RESERVED, NO SHOW, CHECKED IN, CHECKED OUT)
