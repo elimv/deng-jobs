@@ -11,7 +11,7 @@ destination:
     development: BLUESKY_DEVELOPMENT
     staging: BLUESKY_STAGING
     production: BLUESKY
-  database_schema: MARRIOTT_FDF
+  database_schema: MARRIOTT_SUPPLEMENTARY
   table: seasonal_rates
 columns:
   - name: property_cd
