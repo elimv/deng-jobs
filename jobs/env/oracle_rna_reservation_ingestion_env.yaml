@@ -12,5 +12,5 @@ production:
     source_bucket: sonder-oracle-analytics
     source_prefix: data/reservation
     destination_bucket: sonder-datalake-production
-    priority_level: work_hours
+    priority_level: high
     schedule: '0 10 * * *'  # daily at 10 AM

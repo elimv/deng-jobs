@@ -26,7 +26,7 @@ staging:
 
 production:
     config_env: production
-    priority_level: work_hours
+    priority_level: high
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott

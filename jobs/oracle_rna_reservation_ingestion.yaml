@@ -6,10 +6,11 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
-    retries: 0
+    retry_delay: 180
+    retries: 2
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
+    slack_channel: '#blue-sky-cdm-migration'
   tasks:
     - task_name: reservation_room_data_ingestion
       command: >
