@@ -68,3 +68,6 @@ columns:
   - name: los_maximum_qty
     type: integer
     description: Maximum length of stay allowed (0 for unlimited)
+  - name: load_ts
+    type: timestamp
+    description: Timestamp of when the report was created
