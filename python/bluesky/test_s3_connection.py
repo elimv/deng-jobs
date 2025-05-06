@@ -12,8 +12,7 @@ s3 = boto3.client("s3")
 # S3 bucket name
 bucket_name = "mi-mdp-external-bucket-prod"
 MARRIOTT_ACCESS_TOKEN_SECRET_NAME = "prod/aws/marriott"
-fdf_prefix = "owner_franchise_feed_extract/001ap000002eOFNAA2"
-supplementary_prefix = "sonder"
+prefixes = ["owner_franchise_feed_extract/001ap000002eOFNAA2", "sonder"]
 
 
 def _get_marriott_auth_secret() -> tuple[str, str, str]:
@@ -36,26 +35,20 @@ def test_s3_connection():
         region_name="us-east-1",
     )
     try:
-        logger.info(f"fdf_prefix {fdf_prefix}")
-        response = s3.list_objects_v2(Bucket=bucket_name, Prefix=fdf_prefix)
+        for prefix in prefixes:
+            logger.info(f"Prefix {prefix}")
 
-        # Check if the bucket contains objects
-        if "Contents" in response:
-            for obj in response["Contents"]:
-                logger.info(f"Object Key: {obj['Key']} | Last Modified: {obj['LastModified']}")
-        else:
-            logger.info(f"No objects found in the bucket {bucket_name}.")
+            response = s3.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
 
-        logger.info(f"supplementary_prefix {supplementary_prefix}")
-        response = s3.list_objects_v2(Bucket=bucket_name, Prefix=supplementary_prefix)
-
-        # Check if the bucket contains objects
-        if "Contents" in response:
-            for obj in response["Contents"]:
-                logger.info(f"Object Key: {obj['Key']} | Last Modified: {obj['LastModified']}")
-        else:
-            logger.info(f"No objects found in the bucket {bucket_name}.")
-
+            # Check if the bucket contains objects
+            if "Contents" in response:
+                for obj in response["Contents"]:
+                    logger.info(
+                        f"Object Key: {obj['Key']} | Last Modified: {obj['LastModified']} "
+                        f"| Size: {obj['Size']} | Etag: {obj['ETag']}"
+                    )
+            else:
+                logger.info(f"No objects found in the bucket {bucket_name}.")
     except NoCredentialsError:
         logger.info("No AWS credentials found. Please provide valid credentials.")
     except PartialCredentialsError:
