@@ -311,7 +311,7 @@ def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFra
     buffered_obj = io.BytesIO(file_obj.read())
     logger.info("Generating DataFrame from file")
     suffix_handlers = {
-        "csv": lambda obj: pd.read_csv(obj),
+        "csv": pd.read_csv,
         "xlsx": pd.read_excel,
         "txt": lambda obj: pd.read_csv(obj, sep="|"),
     }
