@@ -1,38 +1,23 @@
 development:
     config_env: development
     priority_level: no_alerts
-    owner_id: sonder
-    source_bucket: mi-mdp-external-bucket-prod
+    source_bucket: mi-mdp-external-bucket-dev
     target_bucket: sonder-datalake-development
-    secret_name: prod/aws/marriott
+    secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    feed_name: seasonal_rates
-    private_key_secret_name: prod/gpg/marriott
-    warehouse: DATA_ETL
-    role_name: DATA
 
 staging:
     config_env: staging
     priority_level: no_alerts
-    owner_id: sonder
     source_bucket: mi-mdp-external-bucket-staging
     target_bucket: sonder-datalake-staging
     secret_name: staging/aws/marriott
     schedule: 'null'  # only run when manually triggered
-    feed_name: seasonal_rates
-    private_key_secret_name: prod/gpg/marriott
-    warehouse: DATA_ETL
-    role_name: DATA
 
 production:
     config_env: production
     priority_level: work_hours
-    owner_id: sonder
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
     schedule: '0 14 * * *'  # At 14:00:00 UTC every day = 10:00:00 EST every day
-    feed_name: seasonal_rates
-    private_key_secret_name: prod/gpg/marriott
-    warehouse: DATA_ETL
-    role_name: DATA

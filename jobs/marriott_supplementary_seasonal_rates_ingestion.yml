@@ -14,9 +14,9 @@ dag:
     - task_name: load_seasonal_rates_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
-        --feed-name={{ env.feed_name }} 
+        --feed-name=seasonal_rates 
         --report-date='{{ data_interval_end }}' 
-        --owner-id={{ env.owner_id }} 
+        --owner-id=sonder 
         --source-bucket={{ env.source_bucket }} 
         --target-bucket={{ env.target_bucket }} 
         --is-encrypted
@@ -44,12 +44,12 @@ dag:
          name: prod/ally/env
          key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value:  {{ env.warehouse }}
+      value:  DATA_ETL
     - name: SNOWFLAKE_ROLE
-      value:  {{ env.role_name }}
+      value:  DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
       value: {{ env.secret_name }}
     - name: PRIVATE_KEY_SECRET_NAME
-      value: {{ env.private_key_secret_name }}
+      value: prod/gpg/marriott
     - name: CONFIG_ENV
       value: {{ env.config_env }}
