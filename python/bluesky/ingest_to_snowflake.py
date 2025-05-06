@@ -16,13 +16,23 @@ from typing import Literal
 
 from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.sync_s3_buckets import generate_target_prefix as generate_fdf_prefix
+from python.bluesky.sync_s3_buckets import FDF_DESTINATION_PREFIX as MARRIOTT_FDF_PREFIX
+from python.bluesky.sync_s3_buckets import (
+    SUPPLEMENTARY_DESTINATION_PREFIX as MARRIOTT_SUPPLEMENTARY_PREFIX,
+)
+from python.bluesky.sync_s3_buckets import generate_fdf_target_prefix as generate_fdf_prefix
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
 from python.bluesky.utils.oracle_rna import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.validation.validation_result import (
     BlueSkyIngestionValidationResult,
     ValidationStatus,
 )
+
+report_prefixes = {
+    "oracle_rna": ORACLE_RNA_PREFIX,
+    "marriott_fdf": MARRIOTT_FDF_PREFIX,
+    "marriott_supplementary": MARRIOTT_SUPPLEMENTARY_PREFIX,
+}
 
 
 @dataclass
@@ -44,7 +54,7 @@ class DWHConnectionParams:
 @click.option(
     "--report-type",
     required=True,
-    type=click.Choice(["oracle_rna", "marriott_fdf"]),
+    type=click.Choice(["oracle_rna", "marriott_fdf", "marriott_supplementary"]),
     help="The type of report to be ingested",
 )
 @click.option(
@@ -63,7 +73,7 @@ class DWHConnectionParams:
 )
 def ingest_to_snowflake(
     report_name: str,
-    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
     report_date: date,
     environment: Literal["development", "staging", "production"],
 ):
@@ -268,25 +278,25 @@ def _download_from_s3(bucket: str, key: str) -> StreamingBody:
 
 
 def _get_report_s3_key(
-    report_type: Literal["oracle_rna", "marriott_fdf"],
+    report_type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
     report_name: str,
     report_date: date,
     bucket: str,
 ) -> str:
-    if report_type == "oracle_rna":
-        s3_key = _get_oracle_rna_s3_key(report_name, report_date, bucket)
+    if report_type in ["oracle_rna", "marriott_supplementary"]:
+        s3_key = _get_s3_key(report_type, report_name, report_date, bucket)
         if s3_key is None:
-            raise IngestionException(
-                f"RNA report '{report_name}' for {report_date} not found in S3"
-            )
+            raise IngestionException(f"Report '{report_name}' for {report_date} not found in S3")
     elif report_type == "marriott_fdf":
         prefix = generate_fdf_prefix(report_name, report_date)
         s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.csv"
+    else:
+        raise ValueError(f"Unsupported report type: {report_type}")
     return s3_key
 
 
-def _get_oracle_rna_s3_key(report_name: str, report_date: date, bucket: str) -> str | None:
-    s3_prefix = f"{ORACLE_RNA_PREFIX}/{report_name}/{report_date.strftime('%Y-%m-%d')}"
+def _get_s3_key(report_type: str, report_name: str, report_date: date, bucket: str) -> str | None:
+    s3_prefix = f"{report_prefixes[report_type]}/{report_name}/{report_date.strftime('%Y-%m-%d')}"
     s3_client = _get_s3_client()
     paginator = s3_client.get_paginator("list_objects_v2")
     response_iterator = paginator.paginate(Bucket=bucket, Prefix=s3_prefix)
@@ -300,7 +310,11 @@ def _get_oracle_rna_s3_key(report_name: str, report_date: date, bucket: str) -> 
 def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFrame:
     buffered_obj = io.BytesIO(file_obj.read())
     logger.info("Generating DataFrame from file")
-    suffix_handlers = {"csv": pd.read_csv, "xlsx": pd.read_excel}
+    suffix_handlers = {
+        "csv": pd.read_csv,
+        "xlsx": pd.read_excel,
+        "txt": lambda obj: pd.read_csv(obj, sep="|"),
+    }
     if file_suffix not in suffix_handlers:
         raise IngestionException(f"Unsupported file format: {file_suffix}")
     handler = suffix_handlers[file_suffix]

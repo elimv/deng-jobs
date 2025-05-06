@@ -1,7 +1,9 @@
+import gnupg
 import hashlib
 import moto
 import os
 import pytest
+import tempfile
 import uuid
 from datetime import date, datetime
 from dengbase.sonder_snowflake import SonderSnowflake
@@ -89,7 +91,7 @@ def set_up_testing_database(
     for grant in grants_sql:
         sonder_creator_snowflake.execute(grant)
 
-    yield database_name, schema_name
+    yield database_name, schema_name  # type: ignore
 
     drop_database_query = f"DROP DATABASE {database_name}"
     sonder_creator_snowflake.execute(drop_database_query)
@@ -156,7 +158,7 @@ def test_ingestion_fails_for_unsupported_suffixes(
 
 def test_ingest_fdf_to_snowflake_with_live_snowflake(
     mock_s3,
-    marriott_report_factory,
+    marriott_fdf_report_factory,
     set_up_testing_database,
     sonder_runner_snowflake,
     cli_runner,
@@ -166,7 +168,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     snowflake_database, snowflake_schema = set_up_testing_database
     assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
 
-    marriott_report = marriott_report_factory(
+    marriott_report = marriott_fdf_report_factory(
         source_bucket_name="marriott",
         report_date=date(2024, 12, 5),
         feed_name="reservation",
@@ -254,7 +256,7 @@ def test_ingest_fdf_to_snowflake_with_live_snowflake(
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
     # add additional report to marriott bucket
-    marriott_report_2 = marriott_report_factory(
+    marriott_report_2 = marriott_fdf_report_factory(
         source_bucket_name="marriott",
         report_date=date(2024, 12, 6),
         feed_name="reservation",
@@ -544,3 +546,194 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
 
     assert ingest_result.exit_code == 0, ingest_result.output
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
+
+
+def test_ingest_marriott_supplementary_report_with_encryption_to_snowflake_with_live_snowflake(
+    mock_s3,
+    marriott_supplementary_report_factory,
+    set_up_testing_database,
+    sonder_runner_snowflake,
+    cli_runner,
+    clear_loggers,
+    report_config_factory,
+    gpg_key_pair,
+    monkeypatch,
+):
+    snowflake_database, snowflake_schema = set_up_testing_database
+    assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
+
+    marriott_supplementary_report = marriott_supplementary_report_factory(
+        source_bucket_name="marriott",
+        report_date=date(2024, 12, 5),
+        feed_name="seasonal_rates",
+        owner_id="12345",
+    )
+    snowflake_table = marriott_supplementary_report.name.upper()
+    report_config = report_config_factory(
+        name="seasonal_rates",
+        type="marriott_supplementary",
+        # This is the Sonder bucket from which the report is ingested into Snowflake
+        # Not to be confused with the bucket where the report is stored before being moved
+        # to Sonder's S3
+        source_bucket="sonder",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[column for column in marriott_supplementary_report.report_data.columns],
+    )
+    report_config.write_yaml_to_report_file_path()
+
+    # seed marriott supplementary report into marriott bucket
+    mock_s3.create_bucket(Bucket="marriott")
+    mock_s3.create_bucket(Bucket="sonder")
+
+    # use the GPG key pair to encrypt the report data
+    public_key, private_key = gpg_key_pair
+
+    # mock the private key retrieval
+    monkeypatch.setattr("python.bluesky.sync_s3_buckets._get_private_key", lambda: private_key)
+
+    # encrypt the report data using the public key
+    with tempfile.TemporaryDirectory() as temp_dir:
+        gpg = gnupg.GPG(gnupghome=temp_dir)
+        gpg.import_keys(public_key)
+
+        report_content = marriott_supplementary_report.report_data.to_csv(separator="|")
+
+        encrypted_data = gpg.encrypt(
+            report_content,
+            recipients=["test@example.com"],
+            always_trust=True,
+        )
+
+        assert encrypted_data.ok, f"Encryption failed: {encrypted_data.status}"
+
+    mock_s3.put_object(
+        Bucket=marriott_supplementary_report.source_bucket,
+        Key=marriott_supplementary_report.source_key,
+        Body=str(encrypted_data).encode("utf-8"),
+    )
+
+    # move marriott supplementary report to sonder bucket
+    sync_result = cli_runner.invoke(
+        sync_files,
+        [
+            "--feed-name",
+            marriott_supplementary_report.name,
+            "--report-date",
+            marriott_supplementary_report.date.strftime("%Y-%m-%d"),
+            "--owner-id",
+            marriott_supplementary_report.owner_id,
+            "--source-bucket",
+            "marriott",
+            "--target-bucket",
+            "sonder",
+            "--is-encrypted",
+            "--is-supplementary-report",
+        ],
+    )
+    assert sync_result.exit_code == 0, sync_result.output
+
+    # ingest marriott suplementary report into snowflake
+    ingest_result = cli_runner.invoke(
+        ingest_to_snowflake,
+        [
+            "--report-name",
+            marriott_supplementary_report.name,
+            "--report-type",
+            "marriott_supplementary",
+            "--report-date",
+            marriott_supplementary_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
+        ],
+    )
+    assert ingest_result.exit_code == 0, sync_result.output
+
+    # assert table created with data
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
+
+    # run ingestions again to ensure no duplicates
+    ingest_result = cli_runner.invoke(
+        ingest_to_snowflake,
+        [
+            "--report-name",
+            marriott_supplementary_report.name,
+            "--report-type",
+            "marriott_supplementary",
+            "--report-date",
+            marriott_supplementary_report.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
+        ],
+    )
+
+    assert ingest_result.exit_code == 0, sync_result.output
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
+
+    # add additional report to marriott bucket
+    marriott_supplementary_report_2 = marriott_supplementary_report_factory(
+        source_bucket_name="marriott",
+        report_date=date(2024, 12, 6),
+        feed_name="seasonal_rates",
+        owner_id="12345",
+    )
+
+    # encrypt the report data using the public key
+    with tempfile.TemporaryDirectory() as temp_dir:
+        gpg = gnupg.GPG(gnupghome=temp_dir)
+        gpg.import_keys(public_key)
+
+        report_content = marriott_supplementary_report_2.report_data.to_csv(separator="|")
+
+        encrypted_data = gpg.encrypt(
+            report_content,
+            recipients=["test@example.com"],
+            always_trust=True,
+        )
+
+        assert encrypted_data.ok, f"Encryption failed: {encrypted_data.status}"
+
+    mock_s3.put_object(
+        Bucket=marriott_supplementary_report_2.source_bucket,
+        Key=marriott_supplementary_report_2.source_key,
+        Body=str(encrypted_data).encode("utf-8"),
+    )
+
+    # move marriott suplementary report to sonder bucket
+    sync_result = cli_runner.invoke(
+        sync_files,
+        [
+            "--feed-name",
+            marriott_supplementary_report_2.name,
+            "--report-date",
+            marriott_supplementary_report_2.date.strftime("%Y-%m-%d"),
+            "--owner-id",
+            marriott_supplementary_report_2.owner_id,
+            "--source-bucket",
+            "marriott",
+            "--target-bucket",
+            "sonder",
+            "--is-encrypted",
+            "--is-supplementary-report",
+        ],
+    )
+    assert sync_result.exit_code == 0, sync_result.output
+
+    # ingest marriott suplementary report into snowflake
+    ingest_result = cli_runner.invoke(
+        ingest_to_snowflake,
+        [
+            "--report-name",
+            marriott_supplementary_report_2.name,
+            "--report-type",
+            "marriott_supplementary",
+            "--report-date",
+            marriott_supplementary_report_2.date.strftime("%Y-%m-%d"),
+            "--environment",
+            "development",
+        ],
+    )
+    assert ingest_result.exit_code == 0, sync_result.output
+    # assert table updated with new data
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 4)

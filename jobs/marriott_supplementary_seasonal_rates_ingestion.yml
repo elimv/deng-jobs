@@ -1,0 +1,55 @@
+dag:
+  dag_args:
+    dag_name: marriott_supplementary_seasonal_rates_ingestion
+    scheduler_interval: {{ env.schedule }}
+    description: "Job to ingest Seasonal Rates supplementary file"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Data Engineering
+    retries: 2
+    retry_delay: 180
+  alerts:
+    priority_level: {{ env.priority_level }}
+  tasks:
+    - task_name: load_seasonal_rates_to_datalake
+      command: >
+        /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
+        --feed-name=seasonal_rates 
+        --report-date='{{ data_interval_end }}' 
+        --owner-id=sonder 
+        --source-bucket={{ env.source_bucket }} 
+        --target-bucket={{ env.target_bucket }} 
+        --is-encrypted
+        --is-supplementary-report"
+    - task_name: load_seasonal_rates_to_snowflake
+      command: >
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name=seasonal_rates 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_supplementary"
+  execution_order:
+    - load_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT 
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_ACCOUNT
+    - name: SNOWFLAKE_WAREHOUSE
+      value:  DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value:  DATA
+    - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
+      value: {{ env.secret_name }}
+    - name: PRIVATE_KEY_SECRET_NAME
+      value: prod/gpg/marriott
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}

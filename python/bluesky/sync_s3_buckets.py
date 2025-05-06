@@ -1,3 +1,4 @@
+import base64
 import click
 import json
 import os
@@ -5,12 +6,14 @@ import shutil
 import subprocess
 from datetime import date
 from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.gpg_decryptor import GpgEncryptionHandler
 from dengbase.logger import logger
 from pathlib import Path
 
 from .errors import NoFilesInMarriottBucket
 
-DESTINATION_PREFIX = "marriott-fdf/raw"
+FDF_DESTINATION_PREFIX = "marriott-fdf/raw"
+SUPPLEMENTARY_DESTINATION_PREFIX = "marriott-supplementary/raw"
 
 
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:
@@ -44,6 +47,12 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
 @click.option("--owner-id", required=True, help="Sonder owner ID")
 @click.option("--source-bucket", required=True, help="Marriott source S3 bucket")
 @click.option("--target-bucket", required=True, help="Sonder target S3 bucket")
+@click.option("--is-encrypted", is_flag=True, help="If set, it will decrypt the files")
+@click.option(
+    "--is-supplementary-report",
+    is_flag=True,
+    help="If set, it will override the default FDF path.",
+)
 def sync_files(
     source_prefix: str,
     feed_name: str,
@@ -51,11 +60,17 @@ def sync_files(
     owner_id: str,
     source_bucket: str,
     target_bucket: str,
+    is_encrypted: bool,
+    is_supplementary_report: bool,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
-    source_uri = generate_source_uri(source_bucket, owner_id, source_prefix, report_date)
-    target_uri = generate_target_uri(target_bucket, feed_name.lower(), report_date)
+    source_uri = generate_source_uri(
+        source_bucket, owner_id, source_prefix, report_date, is_supplementary_report
+    )
+    target_uri = generate_target_uri(
+        target_bucket, feed_name.lower(), report_date, is_supplementary_report
+    )
     try:
         sync_marriott_s3_to_local(
             source_uri=source_uri,
@@ -66,6 +81,9 @@ def sync_files(
             raise NoFilesInMarriottBucket(f"No files found in source uri: {source_uri}")
 
         convert_files_to_lowercase(temp_dir)
+
+        if is_encrypted:
+            decrypt_files(temp_dir)
 
         sync_local_to_sonder_s3(
             temp_dir=temp_dir,
@@ -139,26 +157,78 @@ def sync_local_to_sonder_s3(
     logger.info("Upload completed successfully")
 
 
+def _get_private_key():
+    secrets_manager = SecretsManager()
+    encoded_private_key = secrets_manager.get_secret(os.environ["PRIVATE_KEY_SECRET_NAME"])
+
+    private_key_decoded = base64.b64decode(encoded_private_key).decode()
+
+    return private_key_decoded
+
+
+def decrypt_files(temp_dir: Path) -> None:
+    private_key = _get_private_key()
+    gpg_handler = GpgEncryptionHandler()
+
+    for encrypted_file_name in temp_dir.iterdir():
+        decrypted_file_name = Path(str(encrypted_file_name).replace(".gpg", ""))
+        with open(encrypted_file_name, "rb") as efn:
+            encrypted_content = efn.read()
+
+        decrypted_content = gpg_handler.decrypt_data(encrypted_content, private_key)
+
+        with open(decrypted_file_name, "w") as dfn:
+            dfn.write(decrypted_content)
+
+        if os.path.exists(encrypted_file_name):
+            logger.info(f"Deleting encrypted file: {encrypted_file_name}")
+            os.remove(encrypted_file_name)
+        else:
+            logger.error("The file does not exist")
+
+
 def generate_source_uri(
-    source_bucket: str, owner_id: str, source_prefix: str, report_date: date
+    source_bucket: str,
+    owner_id: str,
+    source_prefix: str,
+    report_date: date,
+    is_supplementary_report: bool,
 ) -> str:
-    source_prefix = generate_source_prefix(owner_id, source_prefix, report_date)
+    if is_supplementary_report:
+        source_prefix = generate_supplementary_source_prefix(owner_id, report_date)
+    else:
+        source_prefix = generate_fdf_source_prefix(owner_id, source_prefix, report_date)
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
+def generate_supplementary_source_prefix(owner_id: str, report_date: date) -> str:
+    return f"{owner_id}/dt={report_date.strftime('%Y%m%d')}"
+
+
+def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
     return (
         f"owner_franchise_feed_extract/{owner_id}/"
         f"{source_prefix}/dt={report_date.strftime('%Y%m%d')}"
     )
 
 
-def generate_target_uri(target_bucket: str, feed_name: str, report_date: date) -> str:
-    return f"s3://{target_bucket}/{generate_target_prefix(feed_name, report_date)}"
+def generate_target_uri(
+    target_bucket: str, feed_name: str, report_date: date, is_supplementary_report: bool = False
+) -> str:
+    if is_supplementary_report:
+        uri = f"s3://{target_bucket}/{generate_supplementary_target_prefix(feed_name, report_date)}"
+    else:
+        uri = f"s3://{target_bucket}/{generate_fdf_target_prefix(feed_name, report_date)}"
+
+    return uri
 
 
-def generate_target_prefix(feed_name: str, report_date: date) -> str:
-    return f"{DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
+def generate_fdf_target_prefix(feed_name: str, report_date: date) -> str:
+    return f"{FDF_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
+
+
+def generate_supplementary_target_prefix(feed_name: str, report_date: date) -> str:
+    return f"{SUPPLEMENTARY_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
 
 
 if __name__ == "__main__":

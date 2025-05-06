@@ -1,0 +1,73 @@
+type: marriott_supplementary
+description: |
+  Report with seasonal rates data from Marriott.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: MARRIOTT_SUPPLEMENTARY
+  table: seasonal_rates
+columns:
+  - name: property_cd
+    type: varchar
+    description: Property code identifier
+  - name: rate_pgm_cd
+    type: varchar
+    description: Rate program code
+  - name: tier_rpgm_cd
+    type: integer
+    description: Tier level within the rate program
+  - name: occupancy_cd
+    type: varchar
+    description: Occupancy code (S for single, D for double)
+  - name: market_segment_cd
+    type: integer
+    description: Market segment code identifier
+  - name: rate_type_cd
+    type: varchar
+    description: Rate type code (P, D)
+  - name: rate_pgm_txt
+    type: varchar
+    description: Rate program text description
+  - name: room_pool_cd
+    type: varchar
+    description: Room pool code identifier
+  - name: capacity_physical_qty
+    type: integer
+    description: Physical capacity quantity
+  - name: rmpl_status_cd
+    type: varchar
+    description: Room pool status code
+  - name: rate_program_start_dt
+    type: date
+    description: Start date of the rate program
+  - name: rate_program_end_dt
+    type: date
+    description: End date of the rate program
+  - name: rate_date_start
+    type: date
+    description: Start date when the rate is applicable
+  - name: rate_date_end
+    type: date
+    description: End date when the rate is applicable
+  - name: daily_gross_rte
+    type: decimal(15,3)
+    description: Daily gross rate amount
+  - name: daily_net_rte
+    type: decimal(15,3)
+    description: Daily net rate amount after discounts
+  - name: los_minimum_qty
+    type: integer
+    description: Minimum length of stay required
+  - name: los_maximum_qty
+    type: integer
+    description: Maximum length of stay allowed (0 for unlimited)
+  - name: load_ts
+    type: timestamp
+    description: Timestamp of when the report was created
