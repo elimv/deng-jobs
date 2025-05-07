@@ -19,7 +19,8 @@ dag:
         --report-date='{{ data_interval_end }}' 
         --owner-id={{ env.owner_id }} 
         --source-bucket={{ env.source_bucket }} 
-        --target-bucket={{ env.target_bucket }}"
+        --target-bucket={{ env.target_bucket }}
+        --date-format='%Y-%m-%d'"
     - task_name: load_guestvoice_metrics_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 

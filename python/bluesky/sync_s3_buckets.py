@@ -53,6 +53,15 @@ def setup_temp_dir(feed_name: str, report_date: date) -> Path:
     is_flag=True,
     help="If set, it will override the default FDF path.",
 )
+@click.option(
+    "--date-format",
+    type=click.Choice(["%Y%m%d", "%Y-%m-%d"]),
+    default="%Y%m%d",
+    help="""
+        Date format (in Python's strftime style) that will be used when formatting dates
+        in the source prefix path. Default: %Y%m%d (e.g., 20240506).
+    """,
+)
 def sync_files(
     source_prefix: str,
     feed_name: str,
@@ -62,11 +71,12 @@ def sync_files(
     target_bucket: str,
     is_encrypted: bool,
     is_supplementary_report: bool,
+    date_format: str,
 ):
     temp_dir = setup_temp_dir(feed_name, report_date)
 
     source_uri = generate_source_uri(
-        source_bucket, owner_id, source_prefix, report_date, is_supplementary_report
+        source_bucket, owner_id, source_prefix, report_date, date_format, is_supplementary_report
     )
     target_uri = generate_target_uri(
         target_bucket, feed_name.lower(), report_date, is_supplementary_report
@@ -192,23 +202,28 @@ def generate_source_uri(
     owner_id: str,
     source_prefix: str,
     report_date: date,
+    date_format: str,
     is_supplementary_report: bool,
 ) -> str:
     if is_supplementary_report:
-        source_prefix = generate_supplementary_source_prefix(owner_id, report_date)
+        source_prefix = generate_supplementary_source_prefix(owner_id, report_date, date_format)
     else:
-        source_prefix = generate_fdf_source_prefix(owner_id, source_prefix, report_date)
+        source_prefix = generate_fdf_source_prefix(
+            owner_id, source_prefix, report_date, date_format
+        )
     return f"s3://{source_bucket}/{source_prefix}"
 
 
-def generate_supplementary_source_prefix(owner_id: str, report_date: date) -> str:
-    return f"{owner_id}/dt={report_date.strftime('%Y%m%d')}"
+def generate_supplementary_source_prefix(owner_id: str, report_date: date, date_format: str) -> str:
+    return f"{owner_id}/dt={report_date.strftime(date_format)}"
 
 
-def generate_fdf_source_prefix(owner_id: str, source_prefix: str, report_date: date) -> str:
+def generate_fdf_source_prefix(
+    owner_id: str, source_prefix: str, report_date: date, date_format: str
+) -> str:
     return (
         f"owner_franchise_feed_extract/{owner_id}/"
-        f"{source_prefix}/dt={report_date.strftime('%Y%m%d')}"
+        f"{source_prefix}/dt={report_date.strftime(date_format)}"
     )
 
 
