@@ -31,7 +31,7 @@ production:
     source_bucket: mi-mdp-external-bucket-prod
     target_bucket: sonder-datalake-production
     secret_name: prod/aws/marriott
-    schedule: '0 16 * * *'  # At 16:00:00 UTC every day = 12:00:00 EST every day
+    schedule: '0 14 * * *'  # At 14:00:00 UTC every day = 10:00:00 EST every day
     source_prefix: Reservation
     feed_name: Reservation
     warehouse: DATA_ETL
