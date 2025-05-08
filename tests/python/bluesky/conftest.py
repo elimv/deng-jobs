@@ -198,8 +198,11 @@ def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # typ
         report_date: date,
         feed_name: str,
         owner_id: str,
+        date_format: str = "%Y%m%d",
     ) -> SampleReport:
-        source_key_prefix = generate_fdf_source_prefix(owner_id, feed_name, report_date)
+        source_key_prefix = generate_fdf_source_prefix(
+            owner_id, feed_name, report_date, date_format
+        )
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         target_key_prefix = generate_fdf_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
@@ -226,7 +229,9 @@ def marriott_supplementary_report_factory() -> ReportFactory[MarriottReportParam
         feed_name: str,
         owner_id: str,
     ) -> SampleReport:
-        source_key_prefix = generate_supplementary_source_prefix(owner_id, report_date)
+        source_key_prefix = generate_supplementary_source_prefix(
+            owner_id, report_date, date_format="%Y%m%d"
+        )
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt.gpg"
         target_key_prefix = generate_supplementary_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt"

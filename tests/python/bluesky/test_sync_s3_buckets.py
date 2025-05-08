@@ -54,7 +54,42 @@ def test_files_get_downloaded_from_marriott_bucket(
         owner_id=owner_id,
     )
 
-    source_prefix = generate_fdf_source_prefix(owner_id, feed_name, report_date)
+    source_prefix = generate_fdf_source_prefix(
+        owner_id, feed_name, report_date, date_format="%Y%m%d"
+    )
+    source_uri = f"s3://{report.source_bucket}/{source_prefix}"
+
+    mock_s3.put_object(Bucket=bucket_name, Body=report.report_data.to_csv(), Key=report.source_key)
+
+    sync_marriott_s3_to_local(
+        source_uri=source_uri,
+        temp_dir=str(tmp_path),
+    )
+    assert (
+        tmp_path / f"{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+    ).read_bytes() == report.report_data.to_csv()
+
+
+def test_files_get_downloaded_from_marriott_bucket_when_date_format_changes(
+    marriott_fdf_report_factory, mock_s3, tmp_path, moto_server
+):
+    bucket_name = "marriott_bucket"
+    mock_s3.create_bucket(Bucket=bucket_name)
+
+    report_date = date(2024, 12, 5)
+    owner_id = "12345"
+    feed_name = "revenue"
+    report = marriott_fdf_report_factory(
+        source_bucket_name=bucket_name,
+        report_date=report_date,
+        feed_name=feed_name,
+        owner_id=owner_id,
+        date_format="%Y-%m-%d",
+    )
+
+    source_prefix = generate_fdf_source_prefix(
+        owner_id, feed_name, report_date, date_format="%Y-%m-%d"
+    )
     source_uri = f"s3://{report.source_bucket}/{source_prefix}"
 
     mock_s3.put_object(Bucket=bucket_name, Body=report.report_data.to_csv(), Key=report.source_key)
