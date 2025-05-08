@@ -20,7 +20,6 @@ from python.bluesky.sync_s3_buckets import FDF_DESTINATION_PREFIX as MARRIOTT_FD
 from python.bluesky.sync_s3_buckets import (
     SUPPLEMENTARY_DESTINATION_PREFIX as MARRIOTT_SUPPLEMENTARY_PREFIX,
 )
-from python.bluesky.sync_s3_buckets import generate_fdf_target_prefix as generate_fdf_prefix
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
 from python.bluesky.utils.oracle_rna import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.validation.validation_result import (
@@ -283,13 +282,10 @@ def _get_report_s3_key(
     report_date: date,
     bucket: str,
 ) -> str:
-    if report_type in ["oracle_rna", "marriott_supplementary"]:
+    if report_type in ["oracle_rna", "marriott_supplementary", "marriott_fdf"]:
         s3_key = _get_s3_key(report_type, report_name, report_date, bucket)
         if s3_key is None:
             raise IngestionException(f"Report '{report_name}' for {report_date} not found in S3")
-    elif report_type == "marriott_fdf":
-        prefix = generate_fdf_prefix(report_name, report_date)
-        s3_key = f"{prefix}/{report_name}_{report_date.strftime('%Y%m%d')}.csv"
     else:
         raise ValueError(f"Unsupported report type: {report_type}")
     return s3_key
