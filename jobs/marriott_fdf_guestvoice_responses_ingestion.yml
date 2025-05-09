@@ -24,7 +24,7 @@ dag:
     - task_name: load_guestvoice_responses_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
-        --report-name=GuestVoice_Responses 
+        --report-name=gss_responses 
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
