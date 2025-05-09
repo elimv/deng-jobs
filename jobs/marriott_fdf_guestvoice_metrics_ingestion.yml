@@ -24,7 +24,7 @@ dag:
     - task_name: load_guestvoice_metrics_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
-        --report-name=GuestVoice_Metrics 
+        --report-name={{ env.feed_name }} 
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
@@ -44,9 +44,9 @@ dag:
          name: prod/ally/env
          key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value:  {{ env.warehouse }}
+      value:  DATA_ETL
     - name: SNOWFLAKE_ROLE
-      value:  {{ env.role_name }}
+      value:  DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
       value: {{ env.secret_name }}
     - name: CONFIG_ENV
