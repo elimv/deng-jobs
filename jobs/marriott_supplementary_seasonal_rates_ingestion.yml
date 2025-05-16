@@ -21,6 +21,11 @@ dag:
         --target-bucket={{ env.target_bucket }} 
         --is-encrypted
         --is-supplementary-report"
+      resources:
+        request_memory: '4Gi'
+        request_cpu: '1000m'
+        limit_memory: '8Gi'
+        limit_cpu: '1500m'
     - task_name: load_seasonal_rates_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
