@@ -8,8 +8,7 @@ dag:
     owner: Money Team
     retries: 1
   alerts:
-    priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default         
+    priority_level: {{ env.priority_level }}         
   tasks:
     - task_name: run_dbt
       command: '/bin/bash -c "python -m python.monitoring.test"'

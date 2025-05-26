@@ -9,7 +9,6 @@ dag:
     retries: 0
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: reservation_payments_data_ingestion
       command: >
