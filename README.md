@@ -68,7 +68,7 @@ dag:
     description: "This is a sample Ally job"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/deng-jobs:{{commit_sha1}} # This shouldn't change for deng-jobs repo
   alerts:
-    # priority_level sets the notification priority level for our paging service (OpsGenie): 
+    # priority_level sets the notification priority level for our observability platform: 
     # 'critical' - always notify failure, Correction of Error (COE) follow-up is necessary
     # 'high' - always notify failure, but no COE necessary
     # 'work_hours' - delay notifications generated after 17:30 until 08:00 the next day

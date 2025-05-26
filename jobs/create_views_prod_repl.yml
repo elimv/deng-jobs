@@ -9,7 +9,6 @@ dag:
     retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: create_backbone_views
       command: '/bin/bash -c "cd sql && dbt run -m prod_repl.backbone_public --target {{ env.target }} --vars '' schema_name: {{ env.backbone_schema_name }} ''  --profiles-dir .dbt"'

@@ -9,7 +9,6 @@ dag:
     retries: 0
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: check_archive_files
       command: '/bin/bash -c "python -m python.data_acquisition.airdna.check_archive_files --bucket={{ env.s3_bucket }} --database={{ env.dest_database }}"'
