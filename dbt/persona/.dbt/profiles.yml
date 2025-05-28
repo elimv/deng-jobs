@@ -1,0 +1,33 @@
+persona:
+  outputs:
+    dev:
+      account: yq44389.us-east-1
+      database: dwh_dev
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: PERSONA_WRITER
+      schema: persona
+      threads: 2
+      type: snowflake
+      warehouse: data
+    stage:
+      account: yq44389.us-east-1
+      database: dwh_stage
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: PERSONA_WRITER_ROLE
+      schema: persona
+      threads: 2
+      type: snowflake
+      warehouse: data
+    prod:
+      account: yq44389.us-east-1
+      database: dwh
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: PERSONA_WRITER_ROLE
+      schema: persona
+      threads: 2
+      type: snowflake
+      warehouse: data
+  target: dev
