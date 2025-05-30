@@ -32,15 +32,6 @@ columns:
   - name: creation_date
     type: date
     description: Date when the reservation was created
-  - name: last_update_date
-    type: date
-    description: Date of the most recent update to the reservation
-  - name: last_update_user_name
-    type: varchar
-    description: Username of the person who last updated the reservation
-  - name: last_update_user_full_name
-    type: varchar
-    description: Full name of the person who last updated the reservation
   - name: payment_method
     type: varchar
     description: Method of payment (VI, MC, AX, CA, etc.)
