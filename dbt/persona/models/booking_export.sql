@@ -21,7 +21,7 @@ WITH persona_ml AS (
       ON pc.verification_process_id = vp.id
     JOIN
       prod_repl.hodor_public.risk_analyses AS ra
-      ON vp.risk_analysis_id = ra.id QUALIFY row_number() OVER (
+      ON vp.risk_analysis_id = ra.id QUALIFY ROW_NUMBER() OVER (
       PARTITION BY pc.persona_account_id
       ORDER BY
         pi.created_at DESC
@@ -37,7 +37,7 @@ WITH persona_ml AS (
   , raw_flags AS (
     SELECT
       risk_report_id
-      , listagg(category, ' | ') WITHIN GROUP (
+      , LISTAGG(category, ' | ') WITHIN GROUP (
         ORDER BY
           category
       ) AS flags
@@ -73,7 +73,7 @@ WITH persona_ml AS (
           THEN b.external_confirmation_code
         WHEN b.booking_engine_source = 'FLATBOOK' THEN b.external_booking_id
       END AS source_res_id
-      , row_number() OVER (
+      , ROW_NUMBER() OVER (
         PARTITION BY b.account_id
         ORDER BY
           b.booked_at
@@ -127,7 +127,7 @@ WITH persona_ml AS (
     FROM
       prod_repl.flatbook.revenue_payment_invoices
     WHERE
-      date(created_at) >= '2022-01-01'
+      DATE(created_at) >= '2022-01-01'
   )
 
   , joined_invoices AS (
@@ -157,7 +157,7 @@ WITH persona_ml AS (
         AND a.table_source = 'inquiries'
     WHERE
       p._fivetran_deleted <> TRUE
-      AND ji.subject_type = 'Inquiry' QUALIFY row_number() OVER (
+      AND ji.subject_type = 'Inquiry' QUALIFY ROW_NUMBER() OVER (
       PARTITION BY parent_inquiry_id
       ORDER BY
         created_at
@@ -168,9 +168,9 @@ WITH persona_ml AS (
     SELECT
       id
       , created_at
-      , parse_json(payload):charges:data[0]:outcome:risk_score::int
+      , PARSE_JSON(payload):charges:data[0]:outcome:risk_score::int
         AS risk_score
-      , parse_json(payload):charges:data[0]:metadata:inquiry_id::string
+      , PARSE_JSON(payload):charges:data[0]:metadata:inquiry_id::string
         AS inquiry_id
     FROM
       prod_repl.chargebud_public.charge
@@ -178,7 +178,7 @@ WITH persona_ml AS (
       type = 'Stripe'
     HAVING
       inquiry_id IS NOT NULL QUALIFY -- get first risk score
-      row_number() OVER (
+      ROW_NUMBER() OVER (
         PARTITION BY inquiry_id
         ORDER BY
           created_at
@@ -191,11 +191,11 @@ WITH persona_ml AS (
     , b.check_out_date
     , b.booked_at AS booked_at_utc
     , p.timezone
-    , convert_timezone('UTC', p.timezone, b.booked_at) AS booked_at_local
-    , dayofweek(booked_at_local) AS booked_day_of_week
-    , replace(
-      lower(
-        coalesce(b.booking_channel, fi.booking_channel, fi.channel_aggregate)
+    , CONVERT_TIMEZONE('UTC', p.timezone, b.booked_at) AS booked_at_local
+    , DAYOFWEEK(booked_at_local) AS booked_day_of_week
+    , REPLACE(
+      LOWER(
+        COALESCE(b.booking_channel, fi.booking_channel, fi.channel_aggregate)
       )
       , '.com'
       , ''
@@ -211,11 +211,11 @@ WITH persona_ml AS (
     , a.external_account_id AS guest_account_id
     , ts.trust_and_safety_state
     , gp.date_of_birth
-    , datediff(YEAR, gp.date_of_birth, b.check_in_date) - CASE
+    , DATEDIFF(YEAR, gp.date_of_birth, b.check_in_date) - CASE
       WHEN
-        dateadd(
+        DATEADD(
           YEAR
-          , datediff(YEAR, gp.date_of_birth, b.check_in_date)
+          , DATEDIFF(YEAR, gp.date_of_birth, b.check_in_date)
           , gp.date_of_birth
         )
         > b.check_in_date
@@ -230,9 +230,9 @@ WITH persona_ml AS (
         -- only flatbook scores outside the 0-100 range, chargebud is always within
         OR frs.stripe_risk_score > 100 THEN NULL
       -- use flatbook score if we have it, otherwise use chargebud info
-      ELSE coalesce(frs.stripe_risk_score, crs.risk_score)
+      ELSE COALESCE(frs.stripe_risk_score, crs.risk_score)
     END AS stripe_risk_score
-    , lower(ts.flags) AS ts_flags
+    , LOWER(ts.flags) AS ts_flags
     , sd.previous_booked_stays
   FROM
     ts_flags AS ts
@@ -279,10 +279,10 @@ WITH persona_ml AS (
   LEFT JOIN prod_repl.hodor_public.guest_profile AS gp ON gp.account_id = a.id
   WHERE
     1 = 1
-    AND lower(ts.trust_and_safety_state) = 'verification_needs_review'
+    AND LOWER(ts.trust_and_safety_state) = 'verification_needs_review'
     AND fi.cancelled_date IS NULL
     AND fi.reservation_state NOT IN ('inquiry', 'dead')
-    AND lower(fi.city_name) NOT IN (
+    AND LOWER(fi.city_name) NOT IN (
       'amsterdam'
       , 'rome'
       , 'venice'
@@ -292,33 +292,33 @@ WITH persona_ml AS (
       , 'barcelona'
       , 'paris'
     )
-    AND NOT lower(ts.flags) ILIKE ANY (
+    AND NOT LOWER(ts.flags) ILIKE ANY (
       '%require_chekin%'
       , '%background_check_required%'
       , '%require_manual_idv%'
     )
-    AND b.check_in_date > dateadd(DAY, 1, current_date())
+    AND b.check_in_date > DATEADD(DAY, 1, CURRENT_DATE())
     AND NOT (
-      lower(ts.flags) ILIKE '%long_booking%'
+      LOWER(ts.flags) ILIKE '%long_booking%'
       AND (
-        lower(fi.booking_channel) ILIKE '%sonder direct%'
-        OR lower(fi.booking_channel) ILIKE '%sonder website%'
+        LOWER(fi.booking_channel) ILIKE '%sonder direct%'
+        OR LOWER(fi.booking_channel) ILIKE '%sonder website%'
       )
     )
-    AND NOT b.booked_at >= dateadd(HOUR, -24, current_timestamp())
-    AND NOT lower(ts.flags) ILIKE ANY (
+    AND NOT b.booked_at >= DATEADD(HOUR, -24, CURRENT_TIMESTAMP())
+    AND NOT LOWER(ts.flags) ILIKE ANY (
       '%rejected_account%'
       , '%banned_name%'
       , '%banned_phone%'
       , '%banned_email%'
     )
-    AND date(b.check_in_date) > current_date()
+    AND DATE(b.check_in_date) > CURRENT_DATE()
     AND NOT ts.id IN (
       SELECT persona_inquiry_id
       FROM
         persona_transactions
-    ) QUALIFY -- exclude any cases where multiple rows are present for the same guest account ID - leave all of those for manual review
-    count(*) OVER (PARTITION BY a.external_account_id) = 1
+    ) QUALIFY
+    COUNT(*) OVER (PARTITION BY a.external_account_id) = 1
 )
 
 SELECT
