@@ -59,7 +59,7 @@ data_items:
             DATE_OF_BIRTH,
             AGE_AT_CHECK_IN,
             PREVIOUS_BOOKED_STAYS
-        from from dwh.persona.booking_export
+        from from dwh_stage.persona.booking_export
       delimiter: ","
     target:
       bucket: sonder-persona-sonder-prod-data
