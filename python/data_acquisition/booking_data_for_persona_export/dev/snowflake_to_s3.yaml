@@ -25,6 +25,6 @@ data_items:
         from dwh_dev.persona.booking_export
       delimiter: ","
     target:
-      bucket: sonder-persona-sonder-staging
+      bucket: sonder-persona-sonder-dev-data
       prefix: sonder-persona/working/booking-data
       suffix: csv
