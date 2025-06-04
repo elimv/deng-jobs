@@ -22,7 +22,7 @@ data_items:
            stripe_risk_score,
            ts_flags,
            previous_booked_stays
-        from dwh_stage.persona.booking_export
+        from dwh.persona.booking_export
       delimiter: ","
     target:
       bucket: sonder-persona-sonder-prod-data
