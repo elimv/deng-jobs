@@ -23,6 +23,9 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
+on-run-end:
+  # Use the `results` variable from dbt's on-run-end context: https://docs.getdbt.com/reference/dbt-jinja-functions/on-run-end-context
+  - "{{ grant_privileges(results) }}"
 
 # Configuring models
 # Full documentation: https://docs.getdbt.com/docs/configuring-models
