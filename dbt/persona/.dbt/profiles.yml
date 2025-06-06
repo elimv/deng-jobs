@@ -5,7 +5,7 @@ persona:
       database: dwh_dev
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
+      role: DWH_DEV_PERSONA_WRITER_ROLE
       schema: persona
       threads: 2
       type: snowflake
@@ -15,7 +15,7 @@ persona:
       database: dwh_stage
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
+      role: DWH_STAGE_PERSONA_WRITER_ROLE
       schema: persona
       threads: 2
       type: snowflake
@@ -25,7 +25,7 @@ persona:
       database: dwh
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: DATA
+      role: DWH_PERSONA_WRITER_ROLE
       schema: persona
       threads: 2
       type: snowflake
