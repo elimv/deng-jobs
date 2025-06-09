@@ -39,6 +39,16 @@
           "column_name": "life_status",
           "type": "string",
           "index": 8
+        },
+        "Expected_Start_Date": {
+          "column_name": "expected_start_date",
+          "type": "date",
+          "index": 9
+        },
+        "Expected_End_Date": {
+          "column_name": "expected_end_date",
+          "type": "date",
+          "index": 10
         }
     }
 }
