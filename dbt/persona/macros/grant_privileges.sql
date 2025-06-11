@@ -16,7 +16,7 @@
                 {% do database_permissions.append([res.node.database,role]) -%}
             {% endif -%}
             {% if [res.node.database,res.node.schema,role] not in schema_permissions -%}
-                grant usage on schema {{ res.node.database }}.{{ res.node.schema }} to role {{ role }};
+                grant usage on schema {{ res.node.database }}.{{ res.node.schema }} to role {{ project_reader_role }};
                 {% do schema_permissions.append([res.node.database,res.node.schema,role]) -%}
             {% endif -%}
         {% endset %}
