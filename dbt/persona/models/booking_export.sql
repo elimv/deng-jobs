@@ -235,48 +235,42 @@ WITH persona_ml AS (
     , LOWER(ts.flags) AS ts_flags
     , sd.previous_booked_stays
   FROM
-    ts_flags AS ts
-  INNER JOIN
-    prod_repl.hodor_public.booking AS b
-    ON ts.risk_analysis_id = b.risk_analysis_id
-  LEFT JOIN core_data_models.common.fact_reservation AS fi
+    ts_flags ts
+  INNER JOIN prod_repl.hodor_public.booking b ON ts.risk_analysis_id = b.risk_analysis_id
+  LEFT JOIN core_data_models.common.fact_reservation fi
     ON
-      fi.source_reservation_id
-      = CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code
+      fi.source_reservation_id::string =
+      CASE
+        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
         WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id
+          THEN b.external_booking_id::string
       END
-  LEFT JOIN stays_data AS sd
+  LEFT JOIN stays_data sd
     ON
-      sd.source_res_id = CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code
+      sd.source_res_id::string = CASE
+        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
         WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id
+          THEN b.external_booking_id::string
       END
   LEFT JOIN flatbook_stripe_first_risk_scores AS frs
     ON CASE
-      WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code
+      WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
       WHEN b.booking_engine_source = 'FLATBOOK'
-        THEN b.external_booking_id
-    END = frs.parent_inquiry_id
+        THEN b.external_booking_id::string
+    END = frs.parent_inquiry_id::string
   LEFT JOIN chargebud_stripe_first_risk_scores AS crs
     ON
-      crs.inquiry_id = CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code
+      crs.inquiry_id::string = CASE
+        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
         WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id
+          THEN b.external_booking_id::string
       END
+  LEFT JOIN core_data_models.common.dim_property p ON fi.property_code = p.property_code
   LEFT JOIN
-    core_data_models.common.dim_property AS p
-    ON fi.property_code = p.property_code
-  LEFT JOIN
-    core_data_models.common.dim_room_type AS rt
-    ON
-      fi.room_type_code = rt.room_type_code
-      AND fi.property_code = rt.property_code
-  LEFT JOIN prod_repl.hodor_public.account AS a ON a.id = b.account_id
-  LEFT JOIN prod_repl.hodor_public.guest_profile AS gp ON gp.account_id = a.id
+    core_data_models.common.dim_room_type rt
+    ON fi.room_type_code = rt.room_type_code AND fi.property_code = rt.property_code
+  LEFT JOIN prod_repl.hodor_public.account a ON a.id = b.account_id
+  LEFT JOIN prod_repl.hodor_public.guest_profile gp ON gp.account_id = a.id
   WHERE
     1 = 1
     AND LOWER(ts.trust_and_safety_state) = 'verification_needs_review'
