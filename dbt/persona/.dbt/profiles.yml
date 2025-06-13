@@ -20,7 +20,7 @@ persona:
       threads: 2
       type: snowflake
       warehouse: data
-    prod:
+    production:
       account: yq44389.us-east-1
       database: dwh
       user: "{{ env_var('SNOWFLAKE_USER') }}"
