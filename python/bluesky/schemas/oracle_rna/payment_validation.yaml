@@ -83,3 +83,12 @@ columns:
   - name: deposit_due_date
     type: date
     description: Date when the deposit is due
+  - name: current_authorized_amount
+    type: decimal(15,2)
+    description: Current authorized amount
+  - name: cancelled_date
+    type: date
+    description: Date when the reservation was cancelled
+  - name: history_authorized_amount
+    type: decimal(15,2)
+    description: History authorized amount
