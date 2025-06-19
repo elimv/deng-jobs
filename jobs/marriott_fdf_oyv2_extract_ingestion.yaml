@@ -47,6 +47,6 @@ dag:
     - name: SNOWFLAKE_ROLE
       value:  DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
-      value: {{ env.secret_name }}
+      value: prod/aws/marriott
     - name: CONFIG_ENV
       value: {{ env.config_env }}
