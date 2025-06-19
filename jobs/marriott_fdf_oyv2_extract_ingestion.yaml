@@ -19,7 +19,8 @@ dag:
         --report-date='{{ data_interval_end }}' 
         --owner-id=001ap000002eOFNAA2 
         --source-bucket=mi-mdp-external-bucket-prod 
-        --target-bucket={{ env.target_bucket }}"
+        --target-bucket={{ env.target_bucket }} 
+        --date-format='%Y-%m-%d'"
     - task_name: load_fdf_oyv2_extract_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
