@@ -1,0 +1,52 @@
+dag:
+  dag_args:
+    dag_name: marriott_fdf_oyv2_extract_ingestion
+    scheduler_interval:  {{ env.schedule }}
+    description: "Job to ingest Demand & Hurdle Revenue Data feed file"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    retry_delay: 180
+  alerts:
+    priority_level: {{ env.priority_level }}
+  tasks:
+    - task_name: load_fdf_oyv2_extract_to_datalake
+      command: >
+        /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
+        --source-prefix=OYv2_extract 
+        --feed-name=OYv2_extract 
+        --report-date='{{ data_interval_end }}' 
+        --owner-id=001ap000002eOFNAA2 
+        --source-bucket=mi-mdp-external-bucket-prod 
+        --target-bucket={{ env.target_bucket }}"
+    - task_name: load_fdf_oyv2_extract_to_snowflake
+      command: >
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name=OYv2_Extract 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_fdf"
+  execution_order:
+    - load_fdf_oyv2_extract_to_datalake >> load_fdf_oyv2_extract_to_snowflake
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT 
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_ACCOUNT
+    - name: SNOWFLAKE_WAREHOUSE
+      value:  DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value:  DATA
+    - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
+      value: {{ env.secret_name }}
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}
