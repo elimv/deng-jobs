@@ -15,7 +15,6 @@ destination:
   database_schema: MARRIOTT_FDF
   table: oyv2_extract
 columns:
-  columns:
   - name: prop_cd
     type: string
     description: The 5-character MARSHA property code on the Reservation.
