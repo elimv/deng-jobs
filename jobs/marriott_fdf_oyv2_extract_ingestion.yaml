@@ -14,8 +14,8 @@ dag:
     - task_name: load_fdf_oyv2_extract_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
-        --source-prefix=OYv2_extract 
-        --feed-name=OYv2_extract 
+        --source-prefix=OYv2_Extract 
+        --feed-name=OYv2_Extract 
         --report-date='{{ data_interval_end }}' 
         --owner-id=001ap000002eOFNAA2 
         --source-bucket=mi-mdp-external-bucket-prod 
