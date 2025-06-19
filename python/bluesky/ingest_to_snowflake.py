@@ -111,7 +111,8 @@ def ingest_to_snowflake(
     staging_table_fqn = report_config.staging_table_fqn
 
     _create_target_table(target_table_fqn, staging_table_fqn)
-    _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date)
+    report_columns = [column for column in report_dataframe_with_dates.columns]
+    _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date, report_columns)
     s3_object_tagger.tag_success()
     _drop_staging_table(staging_table_fqn)
 
@@ -208,7 +209,7 @@ def _create_target_table(target_table_fqn: str, staging_table_fqn: str) -> None:
 
 
 def _insert_from_staging_table(
-    target_table_fqn: str, staging_table_fqn: str, report_creation_date: date
+    target_table_fqn: str, staging_table_fqn: str, report_creation_date: date, columns: list[str]
 ) -> None:
     """
     Deletes data for current report_creation_date
@@ -216,15 +217,24 @@ def _insert_from_staging_table(
     """
     logger.info(f"Inserting/overwriting  data from {staging_table_fqn} to {target_table_fqn}")
     sonder_snowflake = _get_sonder_snowflake()
+    # Create the column list string directly in the SQL to avoid parameter substitution issues
+    columns_str = ", ".join(columns)
     delete_insert_transaction = (
         "BEGIN TRANSACTION;\n"
         "DELETE FROM IDENTIFIER(%s) WHERE report_creation_date = %s;\n"
-        "INSERT INTO IDENTIFIER(%s) SELECT * FROM IDENTIFIER(%s);\n"
+        f"INSERT INTO IDENTIFIER(%s) ({columns_str}) SELECT {columns_str} FROM IDENTIFIER(%s);\n"
         "COMMIT;"
     )
+    params = (
+        target_table_fqn,
+        report_creation_date,
+        target_table_fqn,
+        staging_table_fqn,
+    )
+    logger.info(f"Executing SQL: {delete_insert_transaction} with params: {params}")
     sonder_snowflake.cs.execute(
         command=delete_insert_transaction,
-        params=(target_table_fqn, report_creation_date, target_table_fqn, staging_table_fqn),
+        params=params,
         num_statements=4,
     )
     logger.info(f"Data merged from {staging_table_fqn} to {target_table_fqn}")
