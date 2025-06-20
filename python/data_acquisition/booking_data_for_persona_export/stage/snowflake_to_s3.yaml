@@ -10,7 +10,7 @@ data_items:
       query: >-
         select
            persona_inquiry_id,
-           external_booking_id,
+           external_booking_id as inquiry_id,
            booked_day_of_week,
            rental_site_name,
            city,
