@@ -17,9 +17,6 @@ columns:
   - name: resort
     type: varchar
     description: Property/resort identifier
-  - name: cashier_number
-    type: number
-    description: Identifier for the cashier
   - name: post_user_login
     type: varchar
     description: Login of the user who posted the transaction
@@ -53,7 +50,7 @@ columns:
   - name: trx_subgroup
     type: varchar
     description: Transaction code subgroup
-  - name: amount
+  - name: amount_trx
     type: decimal(15,2)
     description: Posted transaction amount
   - name: currency_code
@@ -71,7 +68,7 @@ columns:
   - name: payment_type
     type: varchar
     description: Payment type
-  - name: cc_last4
+  - name: cc_last_4
     type: varchar
     description: Last four digits of the credit card
   - name: deposit_policy_code
