@@ -1,0 +1,38 @@
+dag:
+  dag_args:
+    dag_name: oracle_rna_sonder_transaction_daily_ingestion
+    scheduler_interval:  {{ env.schedule }}
+    description: "Job to ingest Sonder activity transactional data export file from oracle's R&A application"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 0
+  alerts:
+    priority_level: {{ env.priority_level }}
+  tasks:
+    - task_name: move_from_sftp_to_datalake
+      command: >
+        /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name sonder_transaction_daily"
+    - task_name: ingest_report_into_snowflake
+      command: >
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name sonder_transaction_daily 
+        --report-type oracle_rna 
+        --report-date '{{ data_interval_end }}' 
+        --environment {{ env.config_env }}"
+      resources:
+        request_memory: '1Gi'
+        limit_memory: '2Gi'
+        request_cpu: '1000m'
+        limit_cpu: '2000m'
+  execution_order:
+    - move_from_sftp_to_datalake >> ingest_report_into_snowflake
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_ACCOUNT: yq44389.us-east-1
+    - SNOWFLAKE_WAREHOUSE: DATA_ETL
+    - SNOWFLAKE_ROLE: DATA
+    - SOURCE_BUCKET: sonder-oracle-analytics
+    - SOURCE_PREFIX: data/sonder_transaction_daily
+    - DESTINATION_BUCKET: {{ env.destination_bucket }} 
