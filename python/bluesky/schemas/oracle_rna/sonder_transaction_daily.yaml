@@ -83,9 +83,6 @@ columns:
   - name: external_reference_id
     type: varchar
     description: External reference identifier
-  - name: cashier_number
-    type: number
-    description: Cashier ID that posted the record
   - name: ar_credit_amount
     type: number
     description: Credit to Accounts Receivable ledger
