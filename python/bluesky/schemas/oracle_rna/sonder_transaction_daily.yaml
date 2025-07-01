@@ -38,6 +38,11 @@ columns:
   - name: res_status
     type: varchar
     description: Reservation status
+  - name: trx_no
+    type: number
+    description: |
+      Primary key from the main financial_transactions table.
+      Used to identify unique transactions.
   - name: trx_code
     type: varchar
     description: Transaction code
