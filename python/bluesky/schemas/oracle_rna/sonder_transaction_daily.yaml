@@ -115,3 +115,6 @@ columns:
   - name: inclusive_tax_deduct_yn
     type: char(1)
     description: Y when inclusive taxes were deducted before posting
+  - name: cashier_number
+    type: varchar
+    description: Cashier number associated with the transaction
