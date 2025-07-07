@@ -321,13 +321,13 @@ SELECT
   , booked_day_of_week
   , rental_site_name
   , city
-  , sleeps::int
-  , bedroom_count::int
+  , sleeps::int as sleeps
+  , bedroom_count::int as bedroom_count
   , guest_account_id
   , date_of_birth
-  , age_at_check_in::int
+  , age_at_check_in::int as age_at_check_in
   , stripe_risk_score
   , ts_flags
-  , previous_booked_stays::int
+  , previous_booked_stays::int as previous_booked_stays
 FROM
   persona_ml
