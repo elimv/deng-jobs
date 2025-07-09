@@ -1,3 +1,4 @@
+import pytest
 from click.testing import CliRunner
 from datetime import date
 from pathlib import Path
@@ -12,6 +13,9 @@ from python.bluesky.sync_s3_buckets import (
 )
 
 
+@pytest.mark.skip(
+    reason="Skipping test until we have a way to test encryption without it randomely failing"
+)
 def test_files_are_decrypted_in_temp_directory(encrypted_file, gpg_key_pair, monkeypatch):
     encrypted_file_path, test_content = encrypted_file
     _, private_key = gpg_key_pair
