@@ -321,13 +321,18 @@ SELECT
   , booked_day_of_week
   , rental_site_name
   , city
-  , ifnull(sleeps::varchar, '') as sleeps
-  , ifnull(bedroom_count::varchar, '') as bedroom_count
+  , sleeps
+  , bedroom_count
   , guest_account_id
   , date_of_birth
-  , ifnull(age_at_check_in::varchar, '') as age_at_check_in
+  , age_at_check_in
   , stripe_risk_score
   , ts_flags
-  , ifnull(previous_booked_stays::varchar, '') as previous_booked_stays
+  , previous_booked_stays
 FROM
   persona_ml
+WHERE
+  bedroom_count IS NOT NULL
+  AND booked_day_of_week IS NOT NULL
+  AND sleeps IS NOT NULL
+  AND previous_booked_stays IS NOT NULL
