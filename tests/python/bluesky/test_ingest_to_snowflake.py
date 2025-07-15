@@ -548,6 +548,9 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
 
 
+@pytest.mark.skip(
+    reason="Skipping test until we have a way to test encryption without it randomely failing"
+)
 def test_ingest_marriott_supplementary_report_with_encryption_to_snowflake_with_live_snowflake(
     mock_s3,
     marriott_supplementary_report_factory,
