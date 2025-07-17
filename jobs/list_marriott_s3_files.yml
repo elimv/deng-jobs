@@ -1,0 +1,37 @@
+dag:
+  dag_args:
+    dag_name: list_marriott_s3_files
+    scheduler_interval: { { env.schedule } }
+    description: "Job to list Marriott's s3 files."
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner: Data Engineering
+    retries: 0
+  alerts:
+    priority_level: { { env.priority_level } }
+  tasks:
+    - task_name: list_marriott_fdf
+      command: '/bin/bash -c "python -m python.bluesky.list_marriott_s3_files --source-bucket=mi-mdp-external-bucket-prod --source-prefix=owner_franchise_feed_extract/001ap000002eOFNAA2"'
+    - task_name: list_marriot_supplementary_files
+      command: '/bin/bash -c "python -m python.bluesky.list_oracle_rna_s3_files --source-bucket=mi-mdp-external-bucket-prod --source-prefix=sonder"'
+  execution_order:
+    - list_marriott_fdf
+    - list_marriot_supplementary_files
+
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT
+      value: yq44389.us-east-1
+    - name: SNOWFLAKE_WAREHOUSE
+      value: DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value: DATA
+    - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
+      value: prod/aws/marriott
