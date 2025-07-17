@@ -1,9 +1,10 @@
+import boto3
 import click
 import os
 from botocore.exceptions import NoCredentialsError, PartialCredentialsError
 from dengbase.logger import logger
 
-from python.bluesky import get_marriott_fdf_aws_credentials_from_env, get_s3_client
+from python.bluesky import get_marriott_fdf_aws_credentials_from_env
 
 
 @click.command()
@@ -17,7 +18,12 @@ def list_marriott_s3_files(source_bucket: str, source_prefix: str):
     aws_credentials = get_marriott_fdf_aws_credentials_from_env()
     env = os.environ.copy()
     env.update(aws_credentials)
-    s3_client = get_s3_client()
+    s3_client = boto3.client(
+        "s3",
+        aws_access_key_id=aws_credentials["AWS_ACCESS_KEY_ID"],
+        aws_secret_access_key=aws_credentials["AWS_SECRET_ACCESS_KEY"],
+        region_name=aws_credentials["AWS_DEFAULT_REGION"],
+    )
     try:
         response = s3_client.list_objects_v2(Bucket=source_bucket, Prefix=source_prefix)
 
