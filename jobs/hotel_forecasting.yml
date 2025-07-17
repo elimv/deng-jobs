@@ -9,7 +9,6 @@ dag:
     retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default         
   tasks:
     - task_name: str_hotel_participation
       command: '/bin/bash -c "PYTHONPATH=. python python/hotel_forecasting/str_hotel_participation.py"'

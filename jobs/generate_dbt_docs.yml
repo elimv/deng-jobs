@@ -8,8 +8,7 @@ dag:
     owner : Data Engineering
     retries: 1
   alerts:
-    priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default       
+    priority_level: {{ env.priority_level }}     
   tasks:
     - task_name: dbt_doc_gen
       command: '/bin/bash -c "cd scripts && ./dbt_docgen.sh"'

@@ -3,19 +3,33 @@ from dataclasses import dataclass, field
 import boto3
 import email
 import email.message
+import gnupg
 import io
 import pandas
 import pytest
+import tempfile
 from click.testing import CliRunner
 from datetime import date
 from moto import mock_aws
 from moto.server import ThreadedMotoServer
 from time import sleep
-from typing import Any, Dict, Generator, List, Optional, Protocol, TypedDict, TypeVar
+from typing import Any, Dict, Generator, List, Literal, Optional, Protocol, TypedDict, TypeVar
 
 import python.bluesky.sync_s3_buckets
-from python.bluesky.models.bluesky_report import BlueSkyReportConfig, Column
-from python.bluesky.sync_s3_buckets import generate_source_prefix, generate_target_prefix
+from python.bluesky.models.bluesky_report import (
+    BlueSkyReportConfig,
+    Bucket,
+    Column,
+    Database,
+    Destination,
+    Source,
+)
+from python.bluesky.sync_s3_buckets import (
+    generate_fdf_source_prefix,
+    generate_fdf_target_prefix,
+    generate_supplementary_source_prefix,
+    generate_supplementary_target_prefix,
+)
 from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
@@ -42,8 +56,8 @@ class SampleReportData:
         columns = [column.name for column in self.columns]
         return pandas.DataFrame(data=data, columns=columns)
 
-    def to_csv(self) -> bytes:
-        return self.as_dataframe.to_csv(index=False).encode()
+    def to_csv(self, separator: str = ",") -> bytes:
+        return self.as_dataframe.to_csv(index=False, sep=separator).encode()
 
     def to_xlsx(self) -> bytes:
         bytes_buffer = io.BytesIO()
@@ -94,14 +108,14 @@ class BlueSkyReportConfigParams(TypedDict):
     columns: List[Dict[str, str]]
 
 
-P = TypeVar("P", bound=Dict[str, Any])
+P = TypeVar("P", bound=Dict[str, Any], contravariant=True)
 
 
-class ReportFactory(Protocol[P]):
+class ReportFactory(Protocol[P]):  # type: ignore
     def __call__(self, **kwargs: P) -> SampleReport: ...
 
 
-class BlueSkyReportConfigFactory(Protocol[P]):
+class BlueSkyReportConfigFactory(Protocol[P]):  # type: ignore
     def __call__(self, **kwargs: P) -> BlueSkyReportConfig: ...
 
 
@@ -126,7 +140,7 @@ def cli_runner() -> CliRunner:
 @pytest.fixture
 def report_config_factory(
     monkeypatch, tmp_path
-) -> Generator[BlueSkyReportConfigFactory[BlueSkyReportConfigParams], None, None]:
+) -> Generator[BlueSkyReportConfigFactory[BlueSkyReportConfigParams], None, None]:  # type: ignore
     generated_report_configs: List[BlueSkyReportConfig] = []
     # patch schema directory to tmp path
     monkeypatch.setattr("python.bluesky.models.bluesky_report.REPORT_SCHEMA_DIRECTORY", tmp_path)
@@ -134,58 +148,63 @@ def report_config_factory(
     def factory(
         *,
         name: str,
-        type: str,
+        type: Literal["oracle_rna", "marriott_fdf", "marriott_supplementary"],
         source_bucket: str,
         destination_database: str,
         destination_schema: str,
         destination_table: str,
         columns: List[Dict[str, str]],
     ) -> BlueSkyReportConfig:
+        source = Source(
+            bucket=Bucket(
+                development=source_bucket, staging=source_bucket, production=source_bucket
+            )
+        )
+
+        destination = Destination(
+            database=Database(
+                development=destination_database,
+                staging=destination_database,
+                production=destination_database,
+            ),
+            database_schema=destination_schema,
+            table=destination_table,
+        )
+
         bluesky_report_config = BlueSkyReportConfig(
             type=type,
             name=name,
             description="test report for testing",
             environment="development",
-            source={
-                "bucket": {
-                    "development": source_bucket,
-                    "staging": source_bucket,
-                    "production": source_bucket,
-                }
-            },
-            destination={
-                "database": {
-                    "development": destination_database,
-                    "staging": destination_database,
-                    "production": destination_database,
-                },
-                "database_schema": destination_schema,
-                "table": destination_table,
-            },
-            columns=columns,
+            source=source,
+            destination=destination,
+            columns=columns,  # type: ignore
         )
         nonlocal generated_report_configs
         generated_report_configs.append(bluesky_report_config)
         return bluesky_report_config
 
-    yield factory
+    yield factory  # type: ignore
 
     for report in generated_report_configs:
         report.report_file_path.unlink()
 
 
 @pytest.fixture
-def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
+def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
     def factory(
         *,
         source_bucket_name: str,
         report_date: date,
         feed_name: str,
         owner_id: str,
+        date_format: str = "%Y%m%d",
     ) -> SampleReport:
-        source_key_prefix = generate_source_prefix(owner_id, feed_name, report_date)
+        source_key_prefix = generate_fdf_source_prefix(
+            owner_id, feed_name, report_date, date_format
+        )
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
-        target_key_prefix = generate_target_prefix(feed_name, report_date)
+        target_key_prefix = generate_fdf_target_prefix(feed_name, report_date)
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         sample_report_data = SampleReportData()
         return SampleReport(
@@ -198,11 +217,40 @@ def marriott_report_factory() -> ReportFactory[MarriottReportParams]:
             target_key=target_key,
         )
 
-    return factory
+    return factory  # type: ignore
 
 
 @pytest.fixture
-def rna_report_factory() -> ReportFactory[RNAReportParams]:
+def marriott_supplementary_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
+    def factory(
+        *,
+        source_bucket_name: str,
+        report_date: date,
+        feed_name: str,
+        owner_id: str,
+    ) -> SampleReport:
+        source_key_prefix = generate_supplementary_source_prefix(
+            owner_id, report_date, date_format="%Y%m%d"
+        )
+        source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt.gpg"
+        target_key_prefix = generate_supplementary_target_prefix(feed_name, report_date)
+        target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt"
+        sample_report_data = SampleReportData()
+        return SampleReport(
+            source_bucket=source_bucket_name,
+            name=feed_name,
+            date=report_date,
+            report_data=sample_report_data,
+            owner_id=owner_id,
+            source_key=source_key,
+            target_key=target_key,
+        )
+
+    return factory  # type: ignore
+
+
+@pytest.fixture
+def rna_report_factory() -> ReportFactory[RNAReportParams]:  # type: ignore
     def factory(
         *,
         report_name: str,
@@ -221,18 +269,19 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:
             target_key=target_key,
         )
 
-    return factory
+    return factory  # type: ignore
 
 
 @pytest.fixture
 def rna_report_to_email_converter():
     def converter(report: SampleReport) -> email.message.EmailMessage:
         email_object = email.message.EmailMessage()
+        filename = (report.name or "report").lower() + ".xlsx"
         email_object.add_attachment(
             report.report_data.to_xlsx(),
             maintype="application",
             subtype="octet-stream",
-            filename=report.name.lower() + ".xlsx",
+            filename=filename,
         )
         email_object["Subject"] = "RNA Report"
         email_object["Body"] = "RNA Report"
@@ -268,3 +317,37 @@ def mock_s3(moto_server, set_moto_server_env_vars):
     with mock_aws():
         mock_s3 = boto3.client("s3", endpoint_url=moto_server)
         yield mock_s3
+
+
+@pytest.fixture
+def gpg_key_pair():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        gpg = gnupg.GPG(gnupghome=temp_dir)
+
+        key_input = gpg.gen_key_input(
+            key_type="RSA", key_length=2048, name_email="test@example.com", no_protection=True
+        )
+        key = gpg.gen_key(key_input)
+
+        public_key = gpg.export_keys(key.fingerprint, expect_passphrase=False)
+        private_key = gpg.export_keys(keyids=key.fingerprint, secret=True, expect_passphrase=False)
+
+        yield public_key, private_key
+
+
+@pytest.fixture
+def encrypted_file(tmp_path, gpg_key_pair):
+    public_key, _ = gpg_key_pair
+    test_content = "test data content"
+    encrypted_file_path = tmp_path / "test_file.txt.gpg"
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        gpg = gnupg.GPG(gnupghome=temp_dir)
+        gpg.import_keys(public_key)
+
+        encrypted_data = gpg.encrypt(
+            test_content, recipients=["test@example.com"], always_trust=True
+        )
+        encrypted_file_path.write_bytes(str(encrypted_data).encode())
+
+    return encrypted_file_path, test_content

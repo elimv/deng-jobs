@@ -1,0 +1,113 @@
+target_name: segment_javascript
+production:
+  database: prod_repl
+  schema: segment_javascript
+  tables:
+    - table_name: business_travel_inquiry_form_submitted
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: address
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: phone_number
+          type: string
+        - name: postal_code
+          type: string
+        - name: company_name
+          type: string
+    - table_name: email_collection_modal
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+    - table_name: group_travel_inquiry_form_submitted
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: phone_number
+          type: string
+    - table_name: identifies
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: ip_address
+          type: string
+    - table_name: ota_check_in_flow
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+    - table_name: personal_information_step
+      key_columns:
+        - value_email
+      pii_columns:
+        - name: value_address_apt
+          type: string
+        - name: value_address_city
+          type: string
+        - name: value_address_country
+          type: string
+        - name: value_address_state
+          type: string
+        - name: value_address_street
+          type: string
+        - name: value_address_zipcode
+          type: string
+        - name: value_date_of_birth
+          type: datetime
+        - name: value_email
+          type: string
+        - name: value_first_name
+          type: string
+        - name: value_last_name
+          type: string
+    - table_name: phone_verification_step
+      key_columns:
+        - new_phone_number
+      pii_columns:
+        - name: new_phone_number
+          type: string
+    - table_name: signed_in
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+    - table_name: signed_up
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+    - table_name: users
+      key_columns:
+        - email
+      pii_columns:
+        - name: email
+          type: string
+        - name: first_name
+          type: string
+        - name: last_name
+          type: string
+        - name: ip_address
+          type: string

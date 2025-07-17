@@ -1,0 +1,26 @@
+dag:
+  dag_args:
+    dag_name: airdna_data_ingestion
+    scheduler_interval: {{ env.schedule }}
+    description: "Ingesting airdna data"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 1
+  alerts:
+    {{ env.alerts | indent(4) }}
+  tasks:
+    - task_name: move_airdna_data_to_sonder_datalake_production
+      command: '/bin/bash -c "python -m python.data_acquisition.airdna.move_file --destination_bucket {{env.destination_bucket}}"'
+    - task_name: airdna_daily_data_ingestion
+      command: '/bin/bash -c "python -m python.data_acquisition.data_ingestion --environment {{env.config_env}}  python/data_acquisition/airdna/{{env.config_env}}"'
+    - task_name: airdna_daily_data_merge_into_final_table
+      command: '/bin/bash -c "cd sql && dbt run -m airdna --target {{ env.target }} --vars ''{  db_name: {{ env.source_db }} , schema_name: {{ env.target_schema }} }'' --profiles-dir .dbt --exclude tag:exclude"'
+  execution_order:
+    - move_airdna_data_to_sonder_datalake_production >> airdna_daily_data_ingestion >> airdna_daily_data_merge_into_final_table
+  env:
+    - SNOWFLAKE_USER
+    - SNOWFLAKE_PASSWORD
+    - SNOWFLAKE_WAREHOUSE: DATA
+    - SERVICE_ACCOUNT_ENV_VAR
+    - CONFIG_ENV: {{ env.config_env }}

@@ -9,7 +9,6 @@ dag:
     retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: create_prod_repl_stage
       command: '/bin/bash -c "PYTHONPATH=. python python/core_data_models/clone_db_and_schema.py"'

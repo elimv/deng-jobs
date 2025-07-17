@@ -183,10 +183,6 @@ columns:
     type: string
     description: the code that indicates the type of inventory available (e.g., room, suite).
 
-  - name: prop_owner_txt
-    type: string
-    description: the name or description of the property owner.
-
   - name: currency_cd
     type: string
     description: the currency code used for the booking (e.g., usd, eur).

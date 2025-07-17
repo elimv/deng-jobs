@@ -6,19 +6,29 @@ dag:
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner : Data Engineering
-    retries: 0
+    retry_delay: 180
+    retries: 2
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
+    slack_channel: '#blue-sky-cdm-migration'
   tasks:
-    - task_name: extract_report_attachment_from_ses_email
+    - task_name: reservation_room_data_ingestion
       command: >
-        /bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 --report-name reservation --report-date '{{ ds }}'"
+        /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name reservation"
     - task_name: ingest_rna_report_to_snowflake
       command: >
-        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake --report-name reservation --report-type oracle_rna --report-date '{{ ds }}' --environment {{ env.config_env }}"
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name reservation 
+        --report-type oracle_rna 
+        --report-date '{{ data_interval_end }}' 
+        --environment {{ env.config_env }}"
+      resources:
+        request_memory: '1Gi'
+        limit_memory: '2Gi'
+        request_cpu: '1000m'
+        limit_cpu: '2000m'
   execution_order:
-    - extract_report_attachment_from_ses_email >> ingest_rna_report_to_snowflake
+    - reservation_room_data_ingestion >> ingest_rna_report_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

@@ -9,7 +9,6 @@ dag:
     retries: 1
   alerts:
     priority_level: {{ env.priority_level }}
-    opsgenie_conn_id: opsgenie_default
   tasks:
     - task_name: move_from_landing_to_staging_and_archive
       command: '/bin/bash -c "PYTHONPATH=. python python/data_acquisition/airdna/move_to_working.py --destination_bucket={{ env.s3_bucket }}"'

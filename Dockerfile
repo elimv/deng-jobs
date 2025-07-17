@@ -26,6 +26,7 @@ RUN apt-get update -yqq \
     sudo \
     unzip \
     jq \
+    gnupg \
     locales
     
 # install aws cli

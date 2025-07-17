@@ -1,0 +1,28 @@
+database:
+  development: DATA_PLATFORM_DEVELOPMENT
+  staging: DATA_PLATFORM_STAGING
+  production: DATA_PLATFORM_PRODUCTION
+schema: pii
+tables:
+  deletion_requests:
+    table_name: deletion_requests
+    columns:
+      - id
+      - tags
+      - created_at_utc
+      - status
+      - status_dt_utc
+  deletion_results:
+    table_name: deletion_results 
+    columns:
+      - id
+      - request_id
+      - table_name
+      - key_columns
+      - pii_columns
+      - row_affected
+      - status
+      - errors
+      - created_at_utc
+  
+  

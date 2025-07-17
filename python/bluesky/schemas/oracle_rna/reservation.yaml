@@ -4,58 +4,67 @@ description: |
 source:
   bucket:
     development: sonder-datalake-development
-    staging: staging_bucket
-    production: prod_bucket
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
 destination:
   database:
     development: BLUESKY_DEVELOPMENT
     staging: staging_db
-    production: prod_db
+    production: BLUESKY
   database_schema: ORACLE_RNA
   table: reservation
 columns:
   - name: property
     type: varchar
-    description: Property ID
+    description: Property code
   - name: property_name
     type: varchar
     description: The name of the property
   - name: confirmation_number
     type: varchar
     description: The confirmation number of the reservation
-  - name: reservation_status
-    type: varchar
-    description: The status of the reservation
   - name: reservation_date
     type: timestamp
     description: The date the reservation was made
   - name: arrival_date
     type: timestamp
     description: The date the guest is scheduled to arrive
+  - name: arrival_time
+    type: varchar
+    description: The time the guest is scheduled to arrive
   - name: departure_date
     type: timestamp
     description: The date the guest is scheduled to depart
-  - name: room_type
+  - name: departure_time
     type: varchar
-    description: The type of room reserved
+    description: The time the guest is scheduled to depart
+  - name: reservation_status
+    type: varchar
+    description: The status of the reservation
   - name: room_number
     type: int
     description: The room number
-  - name: number_of_nights
+  - name: room_type
+    type: varchar
+    description: room_type code
+  - name: total_revenue
     type: int
-    description: The number of nights the guest is staying
-  - name: rate_code
-    type: varchar
-    description: The rate code
-  - name: rate_code_description
-    type: varchar
-    description: The description of the rate code
+    description: The total revenue of the reservation
   - name: room_revenue
     type: int
     description: The revenue from the room
-  - name: total_revenue
-    type: int
-    description: The total revenue
+  - name: rate_code
+    type: varchar
+    description: The rate code offered
+  - name: external_reference_number
+    type: varchar
+    description: It can be Sonder/MARSHA confirmation numbers or sonder confirmation code
+  - name: external_reference_type
+    type: varchar
+    description: The type/source of the external reference number
   - name: guest_account_id
     type: int
     description: The guest account ID
+  - name: number_of_nights
+    type: int
+    description: The number of nights the guest is staying

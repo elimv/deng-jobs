@@ -59,7 +59,7 @@ Loads data from S3 into Snowflake staging tables and merges into target tables.
 ```shell
 python ingest_to_snowflake.py \
     --report-name REPORT_NAME \
-    --report-type <oracle_rna|marriott_fdf> \
+    --report-type <oracle_rna|marriott_fdf|marriott_supplementary> \
     --report-date YYYY-MM-DD \
     --environment <development|staging|production>
 ```
@@ -85,7 +85,8 @@ bluesky/
 ├── models/              # Data models and configurations
 ├── schemas/            # Report schema definitions
 │   ├── marriott_fdf/
-│   └── oracle_rna/
+│   |── oracle_rna/
+|   └── marriott_supplementary/
 ├── tagging/            # S3 tagging utilities
 ├── utils/              # Shared utility functions
 ├── validation/         # Data validation logic
