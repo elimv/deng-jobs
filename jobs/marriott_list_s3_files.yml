@@ -1,14 +1,14 @@
 dag:
   dag_args:
-    dag_name: list_marriott_s3_files
-    scheduler_interval: { { env.schedule } }
+    dag_name: marriott_list_s3_files
+    scheduler_interval: {{ env.schedule }}
     description: "Job to list Marriott's s3 files."
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
   default_args:
     owner: Data Engineering
     retries: 0
   alerts:
-    priority_level: { { env.priority_level } }
+    priority_level: {{ env.priority_level }}
   tasks:
     - task_name: list_marriott_fdf
       command: '/bin/bash -c "python -m python.bluesky.list_marriott_s3_files --source-bucket=mi-mdp-external-bucket-prod --source-prefix=owner_franchise_feed_extract/001ap000002eOFNAA2"'
