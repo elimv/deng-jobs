@@ -199,7 +199,7 @@ columns:
     type: integer
     description: Remaining Demand Special Corporate LRA STLY value
 
-  - name: special_corporate_lra_stly_percent
+  - name: rem_dem_special_corporate_lra_stly_percent
     type: decimal
     description: Remaining Demand Special Corporate LRA STLY percent
 
@@ -331,89 +331,261 @@ columns:
     type: integer
     description: Room Collection Row Number as per source file
 
+  - name: room_collection_number
+    type: integer
+    description: Room Collection Number
+
   - name: room_collection_1_hurdle_revenue
     type: decimal
     description: Room Collection 1 Hurdle Revenue
+
+  - name: room_collection_1_hurdle_revenue.1
+    type: decimal
+    description: Room Collection 1 Hurdle Revenue (Instance 1)
+
+  - name: room_collection_1_hurdle_revenue.2
+    type: decimal
+    description: Room Collection 1 Hurdle Revenue (Instance 2)
 
   - name: room_collection_1_transient_otb_ty
     type: integer
     description: Room Collection 1 Transient OTB TY value
 
+  - name: room_collection_1_transient_otb_ty.1
+    type: integer
+    description: Room Collection 1 Transient OTB TY value (Instance 1)
+
+  - name: room_collection_1_transient_otb_ty.2
+    type: integer
+    description: Room Collection 1 Transient OTB TY value (Instance 2)
+
   - name: room_collection_1_transient_otb_stly
     type: integer
     description: Room Collection 1 Transient OTB STLY value
+
+  - name: room_collection_1_transient_otb_stly.1
+    type: integer
+    description: Room Collection 1 Transient OTB STLY value (Instance 1)
+
+  - name: room_collection_1_transient_otb_stly.2
+    type: integer
+    description: Room Collection 1 Transient OTB STLY value (Instance 2)
 
   - name: room_collection_1_rem_dem_ty
     type: decimal
     description: Room Collection 1 Remaining Demand TY Value
 
+  - name: room_collection_1_rem_dem_ty.1
+    type: decimal
+    description: Room Collection 1 Remaining Demand TY Value (Instance 1)
+
+  - name: room_collection_1_rem_dem_ty.2
+    type: decimal
+    description: Room Collection 1 Remaining Demand TY Value (Instance 2)
+
   - name: room_collection_1_rem_dem_ty_percent
     type: decimal
     description: Room Collection 1 Remaining Demand TY Percent
+
+  - name: room_collection_1_rem_dem_ty_percent.1
+    type: decimal
+    description: Room Collection 1 Remaining Demand TY Percent (Instance 1)
+
+  - name: room_collection_1_rem_dem_ty_percent.2
+    type: decimal
+    description: Room Collection 1 Remaining Demand TY Percent (Instance 2)
 
   - name: room_collection_1_rem_dem_stly
     type: decimal
     description: Room Collection 1 Remaining Demand STLY Value
 
+  - name: room_collection_1_rem_dem_stly.1
+    type: decimal
+    description: Room Collection 1 Remaining Demand STLY Value (Instance 1)
+
+  - name: room_collection_1_rem_dem_stly.2
+    type: decimal
+    description: Room Collection 1 Remaining Demand STLY Value (Instance 2)
+
   - name: room_collection_1_rem_dem_stly_percent
     type: decimal
     description: Room Collection 1 Remaining Demand STLY Percent
+
+  - name: room_collection_1_rem_dem_stly_percent.1
+    type: decimal
+    description: Room Collection 1 Remaining Demand STLY Percent (Instance 1)
+
+  - name: room_collection_1_rem_dem_stly_percent.2
+    type: decimal
+    description: Room Collection 1 Remaining Demand STLY Percent (Instance 2)
 
   - name: room_collection_2_hurdle_revenue
     type: decimal
     description: Room Collection 2 Hurdle Revenue
 
+  - name: room_collection_2_hurdle_revenue.1
+    type: decimal
+    description: Room Collection 2 Hurdle Revenue (Instance 1)
+
+  - name: room_collection_2_hurdle_revenue.2
+    type: decimal
+    description: Room Collection 2 Hurdle Revenue (Instance 2)
+
   - name: room_collection_2_transient_otb_ty
     type: integer
     description: Room Collection 2 Transient OTB TY value
+
+  - name: room_collection_2_transient_otb_ty.1
+    type: integer
+    description: Room Collection 2 Transient OTB TY value (Instance 1)
+
+  - name: room_collection_2_transient_otb_ty.2
+    type: integer
+    description: Room Collection 2 Transient OTB TY value (Instance 2)
 
   - name: room_collection_2_transient_otb_stly
     type: integer
     description: Room Collection 2 Transient OTB STLY value
 
+  - name: room_collection_2_transient_otb_stly.1
+    type: integer
+    description: Room Collection 2 Transient OTB STLY value (Instance 1)
+
+  - name: room_collection_2_transient_otb_stly.2
+    type: integer
+    description: Room Collection 2 Transient OTB STLY value (Instance 2)
+
   - name: room_collection_2_rem_dem_ty
     type: decimal
     description: Room Collection 2 Remaining Demand TY Value
+
+  - name: room_collection_2_rem_dem_ty.1
+    type: decimal
+    description: Room Collection 2 Remaining Demand TY Value (Instance 1)
+
+  - name: room_collection_2_rem_dem_ty.2
+    type: decimal
+    description: Room Collection 2 Remaining Demand TY Value (Instance 2)
 
   - name: room_collection_2_rem_dem_ty_percent
     type: decimal
     description: Room Collection 2 Remaining Demand TY Percent
 
+  - name: room_collection_2_rem_dem_ty_percent.1
+    type: decimal
+    description: Room Collection 2 Remaining Demand TY Percent (Instance 1)
+
+  - name: room_collection_2_rem_dem_ty_percent.2
+    type: decimal
+    description: Room Collection 2 Remaining Demand TY Percent (Instance 2)
+
   - name: room_collection_2_rem_dem_stly
     type: decimal
     description: Room Collection 2 Remaining Demand STLY Value
+
+  - name: room_collection_2_rem_dem_stly.1
+    type: decimal
+    description: Room Collection 2 Remaining Demand STLY Value (Instance 1)
+
+  - name: room_collection_2_rem_dem_stly.2
+    type: decimal
+    description: Room Collection 2 Remaining Demand STLY Value (Instance 2)
 
   - name: room_collection_2_rem_dem_stly_percent
     type: decimal
     description: Room Collection 2 Remaining Demand STLY Percent
 
+  - name: room_collection_2_rem_dem_stly_percent.1
+    type: decimal
+    description: Room Collection 2 Remaining Demand STLY Percent (Instance 1)
+
+  - name: room_collection_2_rem_dem_stly_percent.2
+    type: decimal
+    description: Room Collection 2 Remaining Demand STLY Percent (Instance 2)
+
   - name: room_collection_3_hurdle_revenue
     type: decimal
     description: Room Collection 3 Hurdle Revenue
+
+  - name: room_collection_3_hurdle_revenue.1
+    type: decimal
+    description: Room Collection 3 Hurdle Revenue (Instance 1)
+
+  - name: room_collection_3_hurdle_revenue.2
+    type: decimal
+    description: Room Collection 3 Hurdle Revenue (Instance 2)
 
   - name: room_collection_3_transient_otb_ty
     type: integer
     description: Room Collection 3 Transient OTB TY value
 
+  - name: room_collection_3_transient_otb_ty.1
+    type: integer
+    description: Room Collection 3 Transient OTB TY value (Instance 1)
+
+  - name: room_collection_3_transient_otb_ty.2
+    type: integer
+    description: Room Collection 3 Transient OTB TY value (Instance 2)
+
   - name: room_collection_3_transient_otb_stly
     type: integer
     description: Room Collection 3 Transient OTB STLY value
+
+  - name: room_collection_3_transient_otb_stly.1
+    type: integer
+    description: Room Collection 3 Transient OTB STLY value (Instance 1)
+
+  - name: room_collection_3_transient_otb_stly.2
+    type: integer
+    description: Room Collection 3 Transient OTB STLY value (Instance 2)
 
   - name: room_collection_3_rem_dem_ty
     type: decimal
     description: Room Collection 3 Remaining Demand TY Value
 
+  - name: room_collection_3_rem_dem_ty.1
+    type: decimal
+    description: Room Collection 3 Remaining Demand TY Value (Instance 1)
+
+  - name: room_collection_3_rem_dem_ty.2
+    type: decimal
+    description: Room Collection 3 Remaining Demand TY Value (Instance 2)
+
   - name: room_collection_3_rem_dem_ty_percent
     type: decimal
     description: Room Collection 3 Remaining Demand TY Percent
+
+  - name: room_collection_3_rem_dem_ty_percent.1
+    type: decimal
+    description: Room Collection 3 Remaining Demand TY Percent (Instance 1)
+
+  - name: room_collection_3_rem_dem_ty_percent.2
+    type: decimal
+    description: Room Collection 3 Remaining Demand TY Percent (Instance 2)
 
   - name: room_collection_3_rem_dem_stly
     type: decimal
     description: Room Collection 3 Remaining Demand STLY Value
 
+  - name: room_collection_3_rem_dem_stly.1
+    type: decimal
+    description: Room Collection 3 Remaining Demand STLY Value (Instance 1)
+
+  - name: room_collection_3_rem_dem_stly.2
+    type: decimal
+    description: Room Collection 3 Remaining Demand STLY Value (Instance 2)
+
   - name: room_collection_3_rem_dem_stly_percent
     type: decimal
     description: Room Collection 3 Remaining Demand STLY Percent
+
+  - name: room_collection_3_rem_dem_stly_percent.1
+    type: decimal
+    description: Room Collection 3 Remaining Demand STLY Percent (Instance 1)
+
+  - name: room_collection_3_rem_dem_stly_percent.2
+    type: decimal
+    description: Room Collection 3 Remaining Demand STLY Percent (Instance 2)
 
   - name: room_collection_4_hurdle_revenue
     type: decimal
@@ -442,311 +614,3 @@ columns:
   - name: room_collection_4_rem_dem_stly_percent
     type: decimal
     description: Room Collection 4 Remaining Demand STLY Percent
-
-  - name: room_collection_5_hurdle_revenue
-    type: decimal
-    description: Room Collection 5 Hurdle Revenue
-
-  - name: room_collection_5_transient_otb_ty
-    type: integer
-    description: Room Collection 5 Transient OTB TY value
-
-  - name: room_collection_5_transient_otb_stly
-    type: integer
-    description: Room Collection 5 Transient OTB STLY value
-
-  - name: room_collection_5_rem_dem_ty
-    type: decimal
-    description: Room Collection 5 Remaining Demand TY Value
-
-  - name: room_collection_5_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 5 Remaining Demand TY Percent
-
-  - name: room_collection_5_rem_dem_stly
-    type: decimal
-    description: Room Collection 5 Remaining Demand STLY Value
-
-  - name: room_collection_5_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 5 Remaining Demand STLY Percent
-
-  - name: room_collection_6_hurdle_revenue
-    type: decimal
-    description: Room Collection 6 Hurdle Revenue
-
-  - name: room_collection_6_transient_otb_ty
-    type: integer
-    description: Room Collection 6 Transient OTB TY value
-
-  - name: room_collection_6_transient_otb_stly
-    type: integer
-    description: Room Collection 6 Transient OTB STLY value
-
-  - name: room_collection_6_rem_dem_ty
-    type: decimal
-    description: Room Collection 6 Remaining Demand TY Value
-
-  - name: room_collection_6_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 6 Remaining Demand TY Percent
-
-  - name: room_collection_6_rem_dem_stly
-    type: decimal
-    description: Room Collection 6 Remaining Demand STLY Value
-
-  - name: room_collection_6_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 6 Remaining Demand STLY Percent
-
-  - name: room_collection_7_hurdle_revenue
-    type: decimal
-    description: Room Collection 7 Hurdle Revenue
-
-  - name: room_collection_7_transient_otb_ty
-    type: integer
-    description: Room Collection 7 Transient OTB TY value
-
-  - name: room_collection_7_transient_otb_stly
-    type: integer
-    description: Room Collection 7 Transient OTB STLY value
-
-  - name: room_collection_7_rem_dem_ty
-    type: decimal
-    description: Room Collection 7 Remaining Demand TY Value
-
-  - name: room_collection_7_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 7 Remaining Demand TY Percent
-
-  - name: room_collection_7_rem_dem_stly
-    type: decimal
-    description: Room Collection 7 Remaining Demand STLY Value
-
-  - name: room_collection_7_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 7 Remaining Demand STLY Percent
-
-  - name: room_collection_8_hurdle_revenue
-    type: decimal
-    description: Room Collection 8 Hurdle Revenue
-
-  - name: room_collection_8_transient_otb_ty
-    type: integer
-    description: Room Collection 8 Transient OTB TY value
-
-  - name: room_collection_8_transient_otb_stly
-    type: integer
-    description: Room Collection 8 Transient OTB STLY value
-
-  - name: room_collection_8_rem_dem_ty
-    type: decimal
-    description: Room Collection 8 Remaining Demand TY Value
-
-  - name: room_collection_8_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 8 Remaining Demand TY Percent
-
-  - name: room_collection_8_rem_dem_stly
-    type: decimal
-    description: Room Collection 8 Remaining Demand STLY Value
-
-  - name: room_collection_8_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 8 Remaining Demand STLY Percent
-
-  - name: room_collection_9_hurdle_revenue
-    type: decimal
-    description: Room Collection 9 Hurdle Revenue
-
-  - name: room_collection_9_transient_otb_ty
-    type: integer
-    description: Room Collection 9 Transient OTB TY value
-
-  - name: room_collection_9_transient_otb_stly
-    type: integer
-    description: Room Collection 9 Transient OTB STLY value
-
-  - name: room_collection_9_rem_dem_ty
-    type: decimal
-    description: Room Collection 9 Remaining Demand TY Value
-
-  - name: room_collection_9_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 9 Remaining Demand TY Percent
-
-  - name: room_collection_9_rem_dem_stly
-    type: decimal
-    description: Room Collection 9 Remaining Demand STLY Value
-
-  - name: room_collection_9_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 9 Remaining Demand STLY Percent
-
-  - name: room_collection_10_hurdle_revenue
-    type: decimal
-    description: Room Collection 10 Hurdle Revenue
-
-  - name: room_collection_10_transient_otb_ty
-    type: integer
-    description: Room Collection 10 Transient OTB TY value
-
-  - name: room_collection_10_transient_otb_stly
-    type: integer
-    description: Room Collection 10 Transient OTB STLY value
-
-  - name: room_collection_10_rem_dem_ty
-    type: decimal
-    description: Room Collection 10 Remaining Demand TY Value
-
-  - name: room_collection_10_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 10 Remaining Demand TY Percent
-
-  - name: room_collection_10_rem_dem_stly
-    type: decimal
-    description: Room Collection 10 Remaining Demand STLY Value
-
-  - name: room_collection_10_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 10 Remaining Demand STLY Percent
-
-  - name: room_collection_11_hurdle_revenue
-    type: decimal
-    description: Room Collection 11 Hurdle Revenue
-
-  - name: room_collection_11_transient_otb_ty
-    type: integer
-    description: Room Collection 11 Transient OTB TY value
-
-  - name: room_collection_11_transient_otb_stly
-    type: integer
-    description: Room Collection 11 Transient OTB STLY value
-
-  - name: room_collection_11_rem_dem_ty
-    type: decimal
-    description: Room Collection 11 Remaining Demand TY Value
-
-  - name: room_collection_11_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 11 Remaining Demand TY Percent
-
-  - name: room_collection_11_rem_dem_stly
-    type: decimal
-    description: Room Collection 11 Remaining Demand STLY Value
-
-  - name: room_collection_11_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 11 Remaining Demand STLY Percent
-
-  - name: room_collection_12_hurdle_revenue
-    type: decimal
-    description: Room Collection 12 Hurdle Revenue
-
-  - name: room_collection_12_transient_otb_ty
-    type: integer
-    description: Room Collection 12 Transient OTB TY value
-
-  - name: room_collection_12_transient_otb_stly
-    type: integer
-    description: Room Collection 12 Transient OTB STLY value
-
-  - name: room_collection_12_rem_dem_ty
-    type: decimal
-    description: Room Collection 12 Remaining Demand TY Value
-
-  - name: room_collection_12_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 12 Remaining Demand TY Percent
-
-  - name: room_collection_12_rem_dem_stly
-    type: decimal
-    description: Room Collection 12 Remaining Demand STLY Value
-
-  - name: room_collection_12_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 12 Remaining Demand STLY Percent
-
-  - name: room_collection_13_hurdle_revenue
-    type: decimal
-    description: Room Collection 13 Hurdle Revenue
-
-  - name: room_collection_13_transient_otb_ty
-    type: integer
-    description: Room Collection 13 Transient OTB TY value
-
-  - name: room_collection_13_transient_otb_stly
-    type: integer
-    description: Room Collection 13 Transient OTB STLY value
-
-  - name: room_collection_13_rem_dem_ty
-    type: decimal
-    description: Room Collection 13 Remaining Demand TY Value
-
-  - name: room_collection_13_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 13 Remaining Demand TY Percent
-
-  - name: room_collection_13_rem_dem_stly
-    type: decimal
-    description: Room Collection 13 Remaining Demand STLY Value
-
-  - name: room_collection_13_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 13 Remaining Demand STLY Percent
-
-  - name: room_collection_14_hurdle_revenue
-    type: decimal
-    description: Room Collection 14 Hurdle Revenue
-
-  - name: room_collection_14_transient_otb_ty
-    type: integer
-    description: Room Collection 14 Transient OTB TY value
-
-  - name: room_collection_14_transient_otb_stly
-    type: integer
-    description: Room Collection 14 Transient OTB STLY value
-
-  - name: room_collection_14_rem_dem_ty
-    type: decimal
-    description: Room Collection 14 Remaining Demand TY Value
-
-  - name: room_collection_14_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 14 Remaining Demand TY Percent
-
-  - name: room_collection_14_rem_dem_stly
-    type: decimal
-    description: Room Collection 14 Remaining Demand STLY Value
-
-  - name: room_collection_14_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 14 Remaining Demand STLY Percent
-
-  - name: room_collection_15_hurdle_revenue
-    type: decimal
-    description: Room Collection 15 Hurdle Revenue
-
-  - name: room_collection_15_transient_otb_ty
-    type: integer
-    description: Room Collection 15 Transient OTB TY value
-
-  - name: room_collection_15_transient_otb_stly
-    type: integer
-    description: Room Collection 15 Transient OTB STLY value
-
-  - name: room_collection_15_rem_dem_ty
-    type: decimal
-    description: Room Collection 15 Remaining Demand TY Value
-
-  - name: room_collection_15_rem_dem_ty_percent
-    type: decimal
-    description: Room Collection 15 Remaining Demand TY Percent
-
-  - name: room_collection_15_rem_dem_stly
-    type: decimal
-    description: Room Collection 15 Remaining Demand STLY Value
-
-  - name: room_collection_15_rem_dem_stly_percent
-    type: decimal
-    description: Room Collection 15 Remaining Demand STLY Percent
