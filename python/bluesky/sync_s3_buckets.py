@@ -1,14 +1,13 @@
 import click
-import json
 import os
 import shutil
 import subprocess
 from datetime import date
-from dengbase.aws.secrets_manager import SecretsManager
 from dengbase.logger import logger
 from pathlib import Path
 
-from .errors import NoFilesInMarriottBucket
+from python.bluesky import get_marriott_fdf_aws_credentials_from_env
+from python.bluesky.errors import NoFilesInMarriottBucket
 
 DESTINATION_PREFIX = "marriott-fdf/raw"
 
@@ -100,24 +99,6 @@ def sync_marriott_s3_to_local(
             run_result.returncode, cmd_download, run_result.stdout, run_result.stderr
         )
     logger.info("Download completed successfully")
-
-
-def get_marriott_fdf_aws_credentials_from_env() -> dict:
-    try:
-        os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]
-    except KeyError:
-        raise ValueError(
-            "MARRIOTT_ACCESS_TOKEN_SECRET_NAME environment variable, "
-            "pointing to the AWS Secret Manager secret name, is required"
-        )
-    secrets_manager = SecretsManager()
-    secret = json.loads(secrets_manager.get_secret(os.environ["MARRIOTT_ACCESS_TOKEN_SECRET_NAME"]))
-    aws_credentials = {
-        "AWS_ACCESS_KEY_ID": secret["AWS_ACCESS_KEY_ID"],
-        "AWS_SECRET_ACCESS_KEY": secret["AWS_SECRET_ACCESS_KEY"],
-        "AWS_DEFAULT_REGION": secret["AWS_DEFAULT_REGION"],
-    }
-    return aws_credentials
 
 
 def convert_files_to_lowercase(temp_dir: Path) -> None:

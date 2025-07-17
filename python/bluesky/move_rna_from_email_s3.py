@@ -1,18 +1,16 @@
 from dataclasses import dataclass
 
-import boto3
 import click
 import email
 import email.errors
 import os
 from datetime import date, datetime, timezone
 from dengbase.logger import logger
-from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Self, Tuple
 
+from python.bluesky import generate_destination_key, get_s3_client
 from python.bluesky.errors import MissingEnvironmentVariableError, NoEmailsForReportDate
-from python.bluesky.utils.oracle_rna import generate_destination_key
 
 ALLOWED_ATTACHMENT_SUFFIXES = [".csv", ".xlsx"]
 
@@ -86,7 +84,7 @@ def _get_env_vars() -> tuple:
 def _get_report_email_keys_for_report_date(
     source_bucket: str, source_prefix: str, report_date: date
 ) -> List[S3Report]:
-    s3_client = _get_s3_client()
+    s3_client = get_s3_client()
     object_paginator = s3_client.get_paginator("list_objects_v2")
     object_iterator = object_paginator.paginate(Bucket=source_bucket, Prefix=source_prefix)
     keys = []
@@ -106,7 +104,7 @@ def _get_most_recent_report_attachment(
     Get the most recent email attachment that matches the report name for the report name.
     """
     report_email_keys.sort(key=lambda key: key.last_modified, reverse=True)
-    s3_client = _get_s3_client()
+    s3_client = get_s3_client()
     for report_email in report_email_keys:
         response = s3_client.get_object(Bucket=report_email.bucket, Key=report_email.key)
         email_bytes = response["Body"].read()
@@ -143,14 +141,9 @@ def _put_report_in_destination_bucket(
     report_bytes: bytes,
 ) -> None:
     logger.info(f"Copying {key} reports to destination bucket: {destination_bucket}")
-    s3_client = _get_s3_client()
+    s3_client = get_s3_client()
     s3_client.put_object(Bucket=destination_bucket, Key=key, Body=report_bytes)
     logger.info(f"Report copied to s3://{destination_bucket}/{key}")
-
-
-@lru_cache
-def _get_s3_client():
-    return boto3.client("s3")
 
 
 if __name__ == "__main__":
