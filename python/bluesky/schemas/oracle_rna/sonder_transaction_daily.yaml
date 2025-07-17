@@ -1,0 +1,120 @@
+type: oracle_rna
+description: |
+  This report includes transactional data related to Sonder activity.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: sonder_transaction_daily
+columns:
+  - name: resort
+    type: varchar
+    description: Property/resort identifier
+  - name: post_user_login
+    type: varchar
+    description: Login of the user who posted the transaction
+  - name: post_user_name
+    type: varchar
+    description: Full name of the user who posted the transaction
+  - name: confirmation_no
+    type: varchar
+    description: Reservation confirmation number
+  - name: rate_code
+    type: varchar
+    description: Rate code associated with the reservation
+  - name: chk_in_date
+    type: date
+    description: Scheduled check-in date
+  - name: chk_out_date
+    type: date
+    description: Scheduled check-out date
+  - name: res_status
+    type: varchar
+    description: Reservation status
+  - name: trx_no
+    type: number
+    description: |
+      Primary key from the main financial_transactions table.
+      Used to identify unique transactions.
+  - name: trx_code
+    type: varchar
+    description: Transaction code
+  - name: trx_cd_desc
+    type: varchar
+    description: Transaction code description
+  - name: trx_group
+    type: varchar
+    description: Transaction code group
+  - name: trx_subgroup
+    type: varchar
+    description: Transaction code subgroup
+  - name: amount_trx
+    type: decimal(15,2)
+    description: Posted transaction amount
+  - name: currency_code
+    type: varchar
+    description: Currency code of the transaction
+  - name: trx_posted_date
+    type: date
+    description: Date the transaction was posted
+  - name: reference
+    type: varchar
+    description: Transaction reference identifier
+  - name: cc_type
+    type: varchar
+    description: Credit card type
+  - name: payment_type
+    type: varchar
+    description: Payment type
+  - name: cc_last_4
+    type: varchar
+    description: Last four digits of the credit card
+  - name: deposit_policy_code
+    type: varchar
+    description: Deposit policy code
+  - name: deposit_policy_description
+    type: varchar
+    description: Description of the deposit policy
+  - name: external_reference_type
+    type: varchar
+    description: Type of external reference
+  - name: external_reference_id
+    type: varchar
+    description: External reference identifier
+  - name: ar_credit_amount
+    type: number
+    description: Credit to Accounts Receivable ledger
+  - name: ar_debit_amount
+    type: number
+    description: Debit to Accounts Receivable ledger
+  - name: cashier_credit
+    type: number
+    description: Cashier credit component
+  - name: cashier_debit
+    type: number
+    description: Cashier debit component
+  - name: deposit_ledger_credit
+    type: number
+    description: Deposit ledger credit component
+  - name: deposit_ledger_debit
+    type: number
+    description: Deposit ledger debit component
+  - name: guest_account_credit
+    type: number
+    description: Guest account credit component
+  - name: guest_account_debit
+    type: number
+    description: Guest account debit component
+  - name: inclusive_tax_deduct_yn
+    type: char(1)
+    description: Y when inclusive taxes were deducted before posting
+  - name: cashier_number
+    type: varchar
+    description: Cashier number associated with the transaction

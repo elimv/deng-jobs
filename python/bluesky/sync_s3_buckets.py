@@ -180,7 +180,8 @@ def decrypt_files(temp_dir: Path) -> None:
     private_key = _get_private_key()
     gpg_handler = GpgEncryptionHandler()
 
-    for encrypted_file_name in temp_dir.iterdir():
+    encrypted_files = list(temp_dir.glob("*.gpg"))
+    for encrypted_file_name in encrypted_files:
         decrypted_file_name = Path(str(encrypted_file_name).replace(".gpg", ""))
         with open(encrypted_file_name, "rb") as efn:
             encrypted_content = efn.read()

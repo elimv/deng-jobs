@@ -9,19 +9,19 @@ data_items:
     source:
       query: >-
         select
-           persona_inquiry_id,
-           external_booking_id,
-           booked_day_of_week,
-           rental_site_name,
-           city,
-           sleeps,
-           bedroom_count,
-           guest_account_id,
-           date_of_birth,
-           age_at_check_in,
-           stripe_risk_score,
-           ts_flags,
-           previous_booked_stays
+          persona_inquiry_id,
+          external_booking_id as inquiry_id,
+          booked_day_of_week,
+          rental_site_name,
+          city,
+          sleeps,
+          bedroom_count,
+          guest_account_id,
+          date_of_birth,
+          age_at_check_in,
+          stripe_risk_score,
+          ts_flags,
+          previous_booked_stays
         from dwh_stage.persona.booking_export
       delimiter: ","
     target:

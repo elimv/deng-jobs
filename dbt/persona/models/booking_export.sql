@@ -331,3 +331,8 @@ SELECT
   , previous_booked_stays
 FROM
   persona_ml
+WHERE
+  bedroom_count IS NOT NULL
+  AND booked_day_of_week IS NOT NULL
+  AND sleeps IS NOT NULL
+  AND previous_booked_stays IS NOT NULL
