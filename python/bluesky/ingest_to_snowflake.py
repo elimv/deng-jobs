@@ -104,6 +104,9 @@ def ingest_to_snowflake(
         )
         raise IngestionException(column_validation_result.description)
 
+    if report_config.column_mappings:
+        report_dataframe = _apply_column_mappings(report_dataframe, report_config.column_mappings)
+
     report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
     _load_to_staging_table(report_dataframe_with_dates, report_config)
 
@@ -115,6 +118,18 @@ def ingest_to_snowflake(
     _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date, report_columns)
     s3_object_tagger.tag_success()
     _drop_staging_table(staging_table_fqn)
+
+
+def _apply_column_mappings(
+    report_dataframe: pd.DataFrame, column_mappings: dict[str, str]
+) -> pd.DataFrame:
+    """Apply column mappings to DataFrame"""
+    uppercase_dict = {
+        key.upper(): value.upper() if isinstance(value, str) else value
+        for key, value in column_mappings.items()
+    }
+    logger.info("Applying column mappings to DataFrame")
+    return report_dataframe.rename(columns=uppercase_dict)
 
 
 def _does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
