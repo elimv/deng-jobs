@@ -1,14 +1,13 @@
 from dataclasses import dataclass
 
-import boto3
 import click
 import os
 from datetime import date
 from dengbase.logger import logger
-from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Self
 
+from python.bluesky import get_s3_client
 from python.bluesky.errors import MissingEnvironmentVariableError
 from python.bluesky.utils.oracle_rna import generate_destination_key
 
@@ -122,11 +121,6 @@ def put_new_reports_in_destination_bucket(
             f"Report s3://{report.bucket}/{report.key} copied to "
             f"s3://{destination_bucket}/{destination_key}"
         )
-
-
-@lru_cache
-def get_s3_client():
-    return boto3.client("s3")
 
 
 if __name__ == "__main__":

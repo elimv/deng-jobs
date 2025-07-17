@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-import boto3
 import click
 import io
 import os
@@ -9,11 +8,11 @@ from botocore.response import StreamingBody
 from datetime import date, datetime, timezone
 from dengbase.logger import logger
 from dengbase.sonder_snowflake import SonderSnowflake
-from functools import lru_cache
 from pathlib import Path
 from snowflake.connector.pandas_tools import write_pandas
 from typing import Literal
 
+from python.bluesky import get_s3_client
 from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
 from python.bluesky.sync_s3_buckets import FDF_DESTINATION_PREFIX as MARRIOTT_FDF_PREFIX
@@ -92,7 +91,7 @@ def ingest_to_snowflake(
     report_dataframe = _generate_dataframe(file_suffix, file_obj)
 
     s3_object_tagger = S3ObjectTagger(
-        s3_client=_get_s3_client(),
+        s3_client=get_s3_client(),
         bucket=report_config.source_bucket,
         key=s3_key,
     )
@@ -273,7 +272,7 @@ def _get_sonder_snowflake():
 
 def _download_from_s3(bucket: str, key: str) -> StreamingBody:
     logger.info(f"Downloading '{key}' from bucket '{bucket}'")
-    s3_client = _get_s3_client()
+    s3_client = get_s3_client()
 
     try:
         response = s3_client.get_object(Bucket=bucket, Key=key)
@@ -303,7 +302,7 @@ def _get_report_s3_key(
 
 def _get_s3_key(report_type: str, report_name: str, report_date: date, bucket: str) -> str | None:
     s3_prefix = f"{report_prefixes[report_type]}/{report_name}/{report_date.strftime('%Y-%m-%d')}"
-    s3_client = _get_s3_client()
+    s3_client = get_s3_client()
     paginator = s3_client.get_paginator("list_objects_v2")
     response_iterator = paginator.paginate(Bucket=bucket, Prefix=s3_prefix)
     for response in response_iterator:
@@ -326,12 +325,6 @@ def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFra
     handler = suffix_handlers[file_suffix]
     dataframe = handler(buffered_obj)
     return dataframe
-
-
-@lru_cache()
-def _get_s3_client():
-    s3_client = boto3.client("s3")
-    return s3_client
 
 
 if __name__ == "__main__":
