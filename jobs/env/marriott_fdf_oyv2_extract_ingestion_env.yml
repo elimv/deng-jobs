@@ -14,4 +14,4 @@ production:
     config_env: production
     priority_level: high
     target_bucket: sonder-datalake-production
-    schedule: '0 13 * * *'  # At 13:00:00 UTC every day = 09:00:00 EST every day
+    schedule: '0 16 * * 2,4,6'  # Run at 4 PM on Tue, Thu, Sat = 12 PM EST on Tue, Thu, Sat
