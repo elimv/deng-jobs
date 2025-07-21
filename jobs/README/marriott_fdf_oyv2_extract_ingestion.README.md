@@ -14,6 +14,7 @@ The OYv2 Extract provides the latest picture of Demand & Hurdle Revenue Data Ext
 | **Target Schema** | `MARRIOTT_FDF` |
 | **Target Table** | `oyv2_extract` |
 | **Contact** | datafeed.support@marriott.com |
+| **Column renaming** | This job includes column renaming |
 
 ### File Layout
 - **Header**: Contains column headers matching the data dictionary
@@ -30,7 +31,3 @@ The OYv2 Extract provides the latest picture of Demand & Hurdle Revenue Data Ext
 
 ## Processing Issues
 In case on any day the data is not received or processed for the Demand & Hurdle Revenue Data Extract, it will be caught up in the next run.
-
-## Contact
-If you encounter any issues, contact:
-- datafeed.support@marriott.com
