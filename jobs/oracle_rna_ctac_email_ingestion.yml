@@ -39,9 +39,9 @@ dag:
          name: prod/ally/env
          key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value:  {{ env.warehouse }}
+      value: DATA_ETL
     - name: SNOWFLAKE_ROLE
-      value:  {{ env.role_name }}
+      value: DATA
     - name: CONFIG_ENV
       value: {{ env.config_env }}
     - SOURCE_BUCKET: {{ env.source_bucket }}
