@@ -1,0 +1,91 @@
+type: oracle_rna
+description: |
+  Sonder daily commission extract report from Marriott's email.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: sonder_daily_commision_extract
+columns:
+  - name: property code
+    type: varchar
+    description: Property code
+  - name: batch type
+    type: varchar
+    description: Batch type
+  - name: batch id
+    type: varchar
+    description: Batch ID
+  - name: batch date
+    type: date
+    description: Batch date
+  - name: group mh code
+    type: varchar
+    description: Group MH code
+  - name: group name
+    type: varchar
+    description: Group name
+  - name: group arrival
+    type: date
+    description: Group arrival date
+  - name: group departure
+    type: date
+    description: Group departure date
+  - name: group iata#
+    type: varchar
+    description: Group IATA number
+  - name: auto approval date
+    type: date
+    description: Auto approval date
+  - name: booking iata#
+    type: varchar
+    description: Booking IATA number
+  - name: booking iata name
+    type: varchar
+    description: Booking IATA name
+  - name: confo#
+    type: varchar
+    description: Confirmation number
+  - name: arrival date
+    type: date
+    description: Arrival date
+  - name: '#of nights'
+    type: integer
+    description: Number of nights
+  - name: mrkt code/mrkt prfx
+    type: varchar
+    description: Market code/Market prefix
+  - name: rate plan
+    type: varchar
+    description: Rate plan
+  - name: corp id
+    type: varchar
+    description: Corporate ID
+  - name: room rate
+    type: decimal(15,3)
+    description: Room rate
+  - name: room revenue
+    type: decimal(15,3)
+    description: Room revenue
+  - name: commission amount
+    type: decimal(15,3)
+    description: Commission amount
+  - name: commission tax
+    type: decimal(15,3)
+    description: Commission tax
+  - name: ctac batch currency
+    type: varchar
+    description: CTAC batch currency
+  - name: no pay reason
+    type: varchar
+    description: No pay reason
+  - name: adjustment reason
+    type: varchar
+    description: Adjustment reason
