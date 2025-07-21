@@ -16,15 +16,20 @@ This Airflow DAG processes daily commission reports received via email from Marr
 - Ingest the data into Snowflake table `BLUESKY.ORACLE_RNA.DAILY_COMMISION_EXTRACT`
 
 ## Report Details
-| Type | Description |
-| ---- | ----------- |
+| Attribute | Value |
+| --------- | ----- |
 | **Expected file name** | `sonder_daily_commision_extract.csv` |
 | **Frequency** | Daily (early morning) |
 | **Source** | Marriott automated system |
 | **Email recipient** | `ctac-ingestion-production@data.sndr.to`, `ctac-ingestion-staging@data.sndr.to`, `ctac-ingestion-development@data.sndr.to` |
 | **Data format** | CSV with header row |
-| **Target Snowflake table** | `BLUESKY.ORACLE_RNA.DAILY_COMMISION_EXTRACT` |
+| **Target Database** | `BLUESKY` |
+| **Target Schema** | `ORACLE_RNA` |
+| **Target Table** | `DAILY_COMMISION_EXTRACT` |
 | **Retention** | Raw files retained in S3 for audit purposes |
+| **Column renaming** | This job includes column renaming |
+| **Contact** | |
+<!-- TODO: define the support team email -->
 
 ## Potential Failure Points & Resolution
 ### 1. Missing Email or Report
@@ -45,8 +50,3 @@ This Airflow DAG processes daily commission reports received via email from Marr
 **Resolution:**
 - If the error is related to unexpected/missing columns or data type mismatch, contact Marriott's support team to verify report schema
 - Any other error, contact Data Platform team
-
-## Contact Information
-<!-- TODO: define the support team email -->
-- Marriott Support Team:
-
