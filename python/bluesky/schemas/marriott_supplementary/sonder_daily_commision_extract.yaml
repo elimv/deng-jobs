@@ -1,4 +1,4 @@
-type: oracle_rna
+type: marriott_supplementary
 description: |
   Sonder daily commission extract report from Marriott's email.
 source:
@@ -11,7 +11,7 @@ destination:
     development: BLUESKY_DEVELOPMENT
     staging: BLUESKY_STAGING
     production: BLUESKY
-  database_schema: ORACLE_RNA
+  database_schema: MARRIOTT_SUPPLEMENTARY
   table: sonder_daily_commision_extract
 columns:
   - name: property code

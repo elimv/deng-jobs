@@ -8,12 +8,12 @@ This Airflow DAG processes daily commission reports received via email from Marr
 ### Step 2: Email Processing (task `move_ctac_report_from_email_to_s3`)
 - Gets raw email file based on `last_modified_date` from `sonder-datalake-production/bluesky-mcmt-ctac/raw-email`
 - Parses the raw email as a `email.Message` object and extracts the CSV attachment with filename `sonder_daily_commision_extract.csv`
-- Extracted CSV file is stored at `sonder-datalake-production/oracle-rna/raw/sonder_daily_commision_extract/<date>/sonder_daily_commision_extract.csv`
+- Extracted CSV file is stored at `sonder-datalake-production/marriott-supplementary/raw/sonder_daily_commision_extract/<date>/sonder_daily_commision_extract.csv`
 
 ### Step 3: Snowflake Ingestion (task `load_ctac_report_to_snowflake`)
-- Reads the CSV from `sonder-datalake-production/oracle-rna/raw/sonder_daily_commision_extract/<date>/sonder_daily_commision_extract.csv`
+- Reads the CSV from `sonder-datalake-production/marriott-supplementary/raw/sonder_daily_commision_extract/<date>/sonder_daily_commision_extract.csv`
 - Validates the schema and rename the columns if needed
-- Ingest the data into Snowflake table `BLUESKY.ORACLE_RNA.DAILY_COMMISION_EXTRACT`
+- Ingest the data into Snowflake table `BLUESKY.MARRIOTT_SUPPLEMENTARY.DAILY_COMMISION_EXTRACT`
 
 ## Report Details
 | Attribute | Value |
@@ -24,7 +24,7 @@ This Airflow DAG processes daily commission reports received via email from Marr
 | **Email recipient** | `ctac-ingestion-production@data.sndr.to`, `ctac-ingestion-staging@data.sndr.to`, `ctac-ingestion-development@data.sndr.to` |
 | **Data format** | CSV with header row |
 | **Target Database** | `BLUESKY` |
-| **Target Schema** | `ORACLE_RNA` |
+| **Target Schema** | `MARRIOTT_SUPPLEMENTARY` |
 | **Target Table** | `DAILY_COMMISION_EXTRACT` |
 | **Retention** | Raw files retained in S3 for audit purposes |
 | **Column renaming** | This job includes column renaming |
@@ -45,7 +45,7 @@ This Airflow DAG processes daily commission reports received via email from Marr
 - `load_ctac_report_to_snowflake` task fails
 - Schema validation errors in logs
 - Unexpected or missing columns in CSV
-- Data type mismatches in Snowflake table `BLUESKY.ORACLE_RNA.DAILY_COMMISION_EXTRACT`
+- Data type mismatches in Snowflake table `BLUESKY.MARRIOTT_SUPPLEMENTARY.DAILY_COMMISION_EXTRACT`
 
 **Resolution:**
 - If the error is related to unexpected/missing columns or data type mismatch, contact Marriott's support team to verify report schema

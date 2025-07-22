@@ -1,6 +1,6 @@
 dag:
   dag_args:
-    dag_name: oracle_rna_ctac_email_ingestion
+    dag_name: marriott_ctac_email_ingestion
     scheduler_interval:  {{ env.schedule }}
     description: "Job to ingest CTAC report data from email"
     image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
@@ -22,7 +22,7 @@ dag:
         --report-name=sonder_daily_commision_extract 
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
-        --report-type=oracle_rna"
+        --report-type=marriott_supplementary"
   execution_order:
     - move_ctac_report_from_email_to_s3 >> load_ctac_report_to_snowflake
   env:
