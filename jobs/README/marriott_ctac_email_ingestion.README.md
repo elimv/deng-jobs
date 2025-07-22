@@ -28,8 +28,7 @@ This Airflow DAG processes daily commission reports received via email from Marr
 | **Target Table** | `DAILY_COMMISION_EXTRACT` |
 | **Retention** | Raw files retained in S3 for audit purposes |
 | **Column renaming** | This job includes column renaming |
-| **Contact** | |
-<!-- TODO: define the support team email -->
+| **Contact** | `Claudia.Reiger@marriott.com` or `clay.jackson@sonder.com` |
 
 ## Potential Failure Points & Resolution
 ### 1. Missing Email or Report
