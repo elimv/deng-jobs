@@ -3,11 +3,18 @@
 ### Report Description
 The OYv2 Extract provides the latest picture of Demand & Hurdle Revenue Data Extract Revenue and Room Collection data. This feed contains data from one yield. It includes on the book, demand and hurdle data at the day level.
 
-### File Name
-`OYv2_Extract_YYYYMMDD.csv` where YYYYMMDD is the year-month-day the file is created.
+### Key Information
 
-### Frequency
-Daily extract.
+| Attribute | Value |
+|-----------|-------|
+| **File Name** | `OYv2_Extract_YYYYMMDD.csv` |
+| **Frequency** | Daily |
+| **Schedule** | Daily at 8:00 AM EST |
+| **Target Database** | `BLUESKY` |
+| **Target Schema** | `MARRIOTT_FDF` |
+| **Target Table** | `oyv2_extract` |
+| **Contact** | datafeed.support@marriott.com |
+| **Column renaming** | This job includes column renaming |
 
 ### File Layout
 - **Header**: Contains column headers matching the data dictionary
@@ -22,12 +29,5 @@ Daily extract.
 - Extract files will be extracted per owner basis against files received from source per franchise basis
 - Each extract files having data from multiple franchises will have header calculated as Max room collection for that owner among all properties, properties having few room collections will see null columns in case data for room collection is not available beyond the room collection number value
 
-## Schedule
-Daily at 8:00 AM EST.
-
 ## Processing Issues
 In case on any day the data is not received or processed for the Demand & Hurdle Revenue Data Extract, it will be caught up in the next run.
-
-## Contact
-If you encounter any issues, contact:
-- datafeed.support@marriott.com
