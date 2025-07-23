@@ -227,7 +227,9 @@ def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # typ
 
 
 @pytest.fixture
-def marriott_supplementary_report_factory_encrypted() -> ReportFactory[MarriottReportParams]:  # type: ignore
+def marriott_supplementary_report_factory_encrypted() -> (
+    ReportFactory[MarriottReportParams]  # type: ignore
+):
     def factory(
         *,
         source_bucket_name: str,
@@ -258,7 +260,9 @@ def marriott_supplementary_report_factory_encrypted() -> ReportFactory[MarriottR
 
 
 @pytest.fixture
-def marriott_supplementary_report_factory_not_encrypted() -> ReportFactory[MarriottReportParams]:  # type: ignore
+def marriott_supplementary_report_factory_not_encrypted() -> (
+    ReportFactory[MarriottReportParams]  # type: ignore
+):
     def factory(
         *,
         source_bucket_name: str,
