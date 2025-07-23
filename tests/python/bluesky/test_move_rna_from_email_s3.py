@@ -3,13 +3,18 @@ import moto
 import pandas as pd
 from datetime import date, datetime, time
 
-from python.bluesky.move_rna_from_email_s3 import move_rna_from_ses_s3
+from python.bluesky.move_report_from_email_s3 import move_report_from_ses_s3
 
 
 def test_move_new_email_with_one_attachment_from_ses_s3(
-    mocker, mock_s3, cli_runner, rna_report_factory, monkeypatch, rna_report_to_email_converter
+    mocker,
+    mock_s3,
+    cli_runner,
+    marriott_supplementary_report_factory_not_encrypted,
+    monkeypatch,
+    marriott_supplementary_report_to_email_converter,
 ):
-    source_bucket = "rna_sftp_bucket"
+    source_bucket = "supplementary_ses_bucket"
     monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
     mock_s3.create_bucket(Bucket=source_bucket)
     source_prefix = "test"
@@ -19,9 +24,14 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
     mock_s3.create_bucket(Bucket=destination_bucket)
     monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
 
-    rna_report = rna_report_factory(report_name="reservations", report_date=date(2024, 12, 7))
+    report = marriott_supplementary_report_factory_not_encrypted(
+        source_bucket_name="marriott",
+        report_date=date(2024, 12, 5),
+        feed_name="test",
+        owner_id="12345",
+    )
 
-    email_object = rna_report_to_email_converter(rna_report)
+    email_object = marriott_supplementary_report_to_email_converter(report)
 
     email_key = f"{source_prefix}/{hashlib.sha256(email_object.as_bytes()).hexdigest()}"
     mock_s3.put_object(Bucket=source_bucket, Body=email_object.as_bytes(), Key=email_key)
@@ -29,15 +39,15 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
     key = (
         moto.s3.models.s3_backends["123456789012"]["global"].buckets[source_bucket].keys[email_key]
     )
-    key.last_modified = datetime.combine(rna_report.date, datetime.min.time())
+    key.last_modified = datetime.combine(report.date, datetime.min.time())
 
     result = cli_runner.invoke(
-        move_rna_from_ses_s3,
+        move_report_from_ses_s3,
         [
             "--report-name",
-            rna_report.name,
+            report.name,
             "--report-date",
-            rna_report.date.strftime("%Y-%m-%d"),
+            report.date.strftime("%Y-%m-%d"),
         ],
     )
     assert result.exit_code == 0
@@ -49,13 +59,17 @@ def test_move_new_email_with_one_attachment_from_ses_s3(
 
     s3_report_dataframe = pd.read_excel(s3_report_bytes)
 
-    assert s3_report_dataframe.equals(rna_report.report_data.as_dataframe)
+    assert s3_report_dataframe.equals(report.report_data.as_dataframe)
 
 
-def test_move_rna_from_email_gets_latest_email_for_given_date(
-    mock_s3, cli_runner, rna_report_factory, monkeypatch, rna_report_to_email_converter
+def test_move_report_from_ses_s3_gets_latest_email_for_given_date(
+    mock_s3,
+    cli_runner,
+    marriott_supplementary_report_factory_not_encrypted,
+    monkeypatch,
+    marriott_supplementary_report_to_email_converter,
 ):
-    source_bucket = "rna_sftp_bucket"
+    source_bucket = "supplementary_ses_bucket"
     monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
     mock_s3.create_bucket(Bucket=source_bucket)
     source_prefix = "test"
@@ -65,18 +79,23 @@ def test_move_rna_from_email_gets_latest_email_for_given_date(
     mock_s3.create_bucket(Bucket=destination_bucket)
     monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
 
-    report_name = "reservations"
+    report_name = "test"
     report_date = date(2024, 12, 7)
 
-    rna_reports = []
+    reports = []
     for i in range(5):
-        rna_report = rna_report_factory(report_name=report_name, report_date=report_date)
-        rna_report.report_data.add_row(["2024-12-07", 100 * i, 9 * i])
-        rna_reports.append(rna_report)
+        report = marriott_supplementary_report_factory_not_encrypted(
+            source_bucket_name="marriott",
+            report_date=report_date,
+            feed_name="test",
+            owner_id="12345",
+        )
+        report.report_data.add_row(["2024-12-07", 100 * i, 9 * i])
+        reports.append(report)
 
     email_objects = []
-    for report in rna_reports:
-        email_objects.append(rna_report_to_email_converter(report))
+    for report in reports:
+        email_objects.append(marriott_supplementary_report_to_email_converter(report))
 
     for object_num, email_object in enumerate(email_objects):
         email_key = f"{source_prefix}/{hashlib.sha256(email_object.as_bytes()).hexdigest()}"
@@ -90,7 +109,7 @@ def test_move_rna_from_email_gets_latest_email_for_given_date(
         key.last_modified = datetime.combine(report_date, time(minute=object_num))
 
         result = cli_runner.invoke(
-            move_rna_from_ses_s3,
+            move_report_from_ses_s3,
             [
                 "--report-name",
                 report_name.upper(),  # Ensure case insensitivity
@@ -107,4 +126,4 @@ def test_move_rna_from_email_gets_latest_email_for_given_date(
 
     s3_report_dataframe = pd.read_excel(s3_report_bytes)
 
-    assert s3_report_dataframe.equals(rna_reports[-1].report_data.as_dataframe)
+    assert s3_report_dataframe.equals(reports[-1].report_data.as_dataframe)
