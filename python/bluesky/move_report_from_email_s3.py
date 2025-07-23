@@ -11,7 +11,11 @@ from email.message import Message
 from pathlib import Path
 from typing import Dict, List, Self, Tuple
 
-from python.bluesky import generate_destination_key, get_s3_client
+from python.bluesky import (
+    MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
+    generate_destination_key,
+    get_s3_client,
+)
 from python.bluesky.errors import MissingEnvironmentVariableError, NoEmailsForReportDate
 
 ALLOWED_ATTACHMENT_SUFFIXES = [".csv", ".xlsx"]
@@ -46,9 +50,9 @@ class S3Report:
     help="Report date in YYYY-MM-DD format",
     callback=lambda ctx, param, value: value.date(),
 )
-def move_rna_from_ses_s3(report_name: str, report_date: date):
+def move_report_from_ses_s3(report_name: str, report_date: date):
     """
-    Move RNA report from SES S3 to data lake S3.
+    Move report from SES S3 to data lake S3.
     The report is expected to be in the first email attachment.
     """
     report_name = report_name.lower()
@@ -64,7 +68,10 @@ def move_rna_from_ses_s3(report_name: str, report_date: date):
         report_email_keys, report_name
     )
     destination_key = generate_destination_key(
-        report_name, Path(report_file_name).suffix, report_date
+        report_name,
+        Path(report_file_name).suffix,
+        report_date,
+        MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
     )
     _put_report_in_destination_bucket(destination_bucket, destination_key, report_bytes)
 
@@ -159,4 +166,4 @@ def _put_report_in_destination_bucket(
 
 
 if __name__ == "__main__":
-    move_rna_from_ses_s3()
+    move_report_from_ses_s3()

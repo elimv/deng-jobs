@@ -12,24 +12,24 @@ from pathlib import Path
 from snowflake.connector.pandas_tools import write_pandas
 from typing import Literal
 
-from python.bluesky import get_s3_client
+from python.bluesky import (
+    MARRIOTT_FDF_DESTINATION_PREFIX,
+    MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
+    ORACLE_RNA_DESTINATION_PREFIX,
+    get_s3_client,
+)
 from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.sync_s3_buckets import FDF_DESTINATION_PREFIX as MARRIOTT_FDF_PREFIX
-from python.bluesky.sync_s3_buckets import (
-    SUPPLEMENTARY_DESTINATION_PREFIX as MARRIOTT_SUPPLEMENTARY_PREFIX,
-)
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
-from python.bluesky.utils.oracle_rna import DESTINATION_PREFIX as ORACLE_RNA_PREFIX
 from python.bluesky.validation.validation_result import (
     BlueSkyIngestionValidationResult,
     ValidationStatus,
 )
 
 report_prefixes = {
-    "oracle_rna": ORACLE_RNA_PREFIX,
-    "marriott_fdf": MARRIOTT_FDF_PREFIX,
-    "marriott_supplementary": MARRIOTT_SUPPLEMENTARY_PREFIX,
+    "oracle_rna": ORACLE_RNA_DESTINATION_PREFIX,
+    "marriott_fdf": MARRIOTT_FDF_DESTINATION_PREFIX,
+    "marriott_supplementary": MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
 }
 
 

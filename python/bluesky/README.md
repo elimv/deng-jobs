@@ -35,12 +35,12 @@ python move_rna_from_s3_sftp.py --report-file-name REPORT_NAME
 - `SOURCE_PREFIX`
 - `DESTINATION_BUCKET`
 
-### `move_rna_from_ses_s3.py`
+### `move_report_from_ses_s3.py`
 
 Extracts report attachments from emails in SES S3 bucket and moves them to data lake S3.
 
 ```shell
-python move_rna_from_ses_s3.py \
+python move_report_from_ses_s3.py \
     --report-name REPORT_NAME \
     --report-date YYYY-MM-DD
 ```
