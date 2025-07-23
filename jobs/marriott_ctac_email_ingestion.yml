@@ -13,7 +13,7 @@ dag:
   tasks:
     - task_name: move_ctac_report_from_email_to_s3
       command: >
-        /bin/bash -c "python -m python.bluesky.move_rna_from_email_s3 
+        /bin/bash -c "python -m python.bluesky.move_report_from_email_s3 
         --report-name=Sonder_Daily_Commision_Extract 
         --report-date='{{ data_interval_end }}'"
     - task_name: load_ctac_report_to_snowflake
