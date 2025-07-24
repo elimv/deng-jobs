@@ -14,4 +14,6 @@ production:
     config_env: production
     priority_level: high
     target_bucket: sonder-datalake-production
-    schedule: '0 16 * * 2,4,6'  # Run at 4 PM on Tue, Thu, Sat = 12 PM EST on Tue, Thu, Sat
+    # Report runs on Wed, Fri, Sun but processes data for the previous closed business day
+    # (i.e., Wed report covers Tue data, Fri covers Thu data, Sun covers Sat data)
+    schedule: '0 16 * * 3,5,7'  # Run at 4 PM on Wed, Fri, Sun = 12 PM EST on Wed, Fri, Sun

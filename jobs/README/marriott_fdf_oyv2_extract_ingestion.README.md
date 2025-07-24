@@ -8,8 +8,8 @@ The OYv2 Extract provides the latest picture of Demand & Hurdle Revenue Data Ext
 | Attribute | Value |
 |-----------|-------|
 | **File Name** | `OYv2_Extract_YYYYMMDD.csv` |
-| **Frequency** | Daily |
-| **Schedule** | Daily at 8:00 AM EST |
+| **Frequency** | Every other day (except Monday) |
+| **Schedule** | The report is generated every Wednesday, Friday, and Sunday, each time processing and loading data for the previous closed day (i.e., Wednesday's report covers Tuesday, Friday's covers Thursday, and Sunday's covers Saturday). This ensures the report always contains complete data for a fully closed business day. |
 | **Target Database** | `BLUESKY` |
 | **Target Schema** | `MARRIOTT_FDF` |
 | **Target Table** | `oyv2_extract` |
