@@ -8,5 +8,5 @@ development:
 production:
     config_env: production
     destination_bucket: sonder-datalake-production
-    priority_level: high
+    priority_level: work_hours
     schedule: '00 10 * * *'  # 6am EST
