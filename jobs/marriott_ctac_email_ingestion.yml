@@ -1,0 +1,49 @@
+dag:
+  dag_args:
+    dag_name: marriott_ctac_email_ingestion
+    scheduler_interval:  {{ env.schedule }}
+    description: "Job to ingest CTAC report data from email"
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/{{prefix}}/deng-jobs:{{commit_sha1}}
+  default_args:
+    owner : Data Engineering
+    retries: 2
+    retry_delay: 180
+  alerts:
+    priority_level: {{ env.priority_level }}
+  tasks:
+    - task_name: move_ctac_report_from_email_to_s3
+      command: >
+        /bin/bash -c "python -m python.bluesky.move_report_from_email_s3 
+        --report-name=Sonder_Daily_Commision_Extract 
+        --report-date='{{ data_interval_end }}'"
+    - task_name: load_ctac_report_to_snowflake
+      command: >
+        /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
+        --report-name=sonder_daily_commision_extract 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_supplementary"
+  execution_order:
+    - move_ctac_report_from_email_to_s3 >> load_ctac_report_to_snowflake
+  env:
+    - name: SNOWFLAKE_USER
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_USER
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+    - name: SNOWFLAKE_ACCOUNT 
+      secret:
+         name: prod/ally/env
+         key: SNOWFLAKE_ACCOUNT
+    - name: SNOWFLAKE_WAREHOUSE
+      value: DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value: DATA
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}
+    - SOURCE_BUCKET: {{ env.source_bucket }}
+    - SOURCE_PREFIX: {{ env.source_prefix }}
+    - DESTINATION_BUCKET: {{ env.destination_bucket }}

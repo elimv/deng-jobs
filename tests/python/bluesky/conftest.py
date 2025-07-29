@@ -16,6 +16,12 @@ from time import sleep
 from typing import Any, Dict, Generator, List, Literal, Optional, Protocol, TypedDict, TypeVar
 
 import python.bluesky.sync_s3_buckets
+from python.bluesky import (
+    MARRIOTT_FDF_DESTINATION_PREFIX,
+    MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
+    ORACLE_RNA_DESTINATION_PREFIX,
+    generate_destination_key,
+)
 from python.bluesky.models.bluesky_report import (
     BlueSkyReportConfig,
     Bucket,
@@ -26,11 +32,9 @@ from python.bluesky.models.bluesky_report import (
 )
 from python.bluesky.sync_s3_buckets import (
     generate_fdf_source_prefix,
-    generate_fdf_target_prefix,
     generate_supplementary_source_prefix,
-    generate_supplementary_target_prefix,
+    generate_target_prefix,
 )
-from python.bluesky.utils.oracle_rna import generate_destination_key
 
 
 def generate_rna_source_key(source_prefix: str, report_file_name: str) -> str:
@@ -204,7 +208,9 @@ def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # typ
             owner_id, feed_name, report_date, date_format
         )
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
-        target_key_prefix = generate_fdf_target_prefix(feed_name, report_date)
+        target_key_prefix = generate_target_prefix(
+            feed_name, report_date, MARRIOTT_FDF_DESTINATION_PREFIX
+        )
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         sample_report_data = SampleReportData()
         return SampleReport(
@@ -221,7 +227,9 @@ def marriott_fdf_report_factory() -> ReportFactory[MarriottReportParams]:  # typ
 
 
 @pytest.fixture
-def marriott_supplementary_report_factory() -> ReportFactory[MarriottReportParams]:  # type: ignore
+def marriott_supplementary_report_factory_encrypted() -> (
+    ReportFactory[MarriottReportParams]  # type: ignore
+):
     def factory(
         *,
         source_bucket_name: str,
@@ -233,8 +241,43 @@ def marriott_supplementary_report_factory() -> ReportFactory[MarriottReportParam
             owner_id, report_date, date_format="%Y%m%d"
         )
         source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt.gpg"
-        target_key_prefix = generate_supplementary_target_prefix(feed_name, report_date)
+        target_key_prefix = generate_target_prefix(
+            feed_name, report_date, MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX
+        )
         target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.txt"
+        sample_report_data = SampleReportData()
+        return SampleReport(
+            source_bucket=source_bucket_name,
+            name=feed_name,
+            date=report_date,
+            report_data=sample_report_data,
+            owner_id=owner_id,
+            source_key=source_key,
+            target_key=target_key,
+        )
+
+    return factory  # type: ignore
+
+
+@pytest.fixture
+def marriott_supplementary_report_factory_not_encrypted() -> (
+    ReportFactory[MarriottReportParams]  # type: ignore
+):
+    def factory(
+        *,
+        source_bucket_name: str,
+        report_date: date,
+        feed_name: str,
+        owner_id: str,
+    ) -> SampleReport:
+        source_key_prefix = generate_supplementary_source_prefix(
+            owner_id, report_date, date_format="%Y%m%d"
+        )
+        source_key = f"{source_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
+        target_key_prefix = generate_target_prefix(
+            feed_name, report_date, MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX
+        )
+        target_key = f"{target_key_prefix}/{feed_name}_{report_date.strftime('%Y%m%d')}.csv"
         sample_report_data = SampleReportData()
         return SampleReport(
             source_bucket=source_bucket_name,
@@ -260,7 +303,9 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:  # type: ignore
         sample_report_data = SampleReportData()
         sample_report_data.add_row([report_date.strftime("%Y-%m-%d"), 900, 90])
         source_key = generate_rna_source_key("test", f"{report_name}.xlsx")
-        target_key = generate_destination_key(report_name, "xlsx", report_date)
+        target_key = generate_destination_key(
+            report_name, "xlsx", report_date, ORACLE_RNA_DESTINATION_PREFIX
+        )
         return SampleReport(
             name=report_name,
             date=report_date,
@@ -273,7 +318,7 @@ def rna_report_factory() -> ReportFactory[RNAReportParams]:  # type: ignore
 
 
 @pytest.fixture
-def rna_report_to_email_converter():
+def marriott_supplementary_report_to_email_converter():
     def converter(report: SampleReport) -> email.message.EmailMessage:
         email_object = email.message.EmailMessage()
         filename = (report.name or "report").lower() + ".xlsx"
@@ -283,8 +328,8 @@ def rna_report_to_email_converter():
             subtype="octet-stream",
             filename=filename,
         )
-        email_object["Subject"] = "RNA Report"
-        email_object["Body"] = "RNA Report"
+        email_object["Subject"] = "Test Report"
+        email_object["Body"] = "Test Report"
         email_object["From"] = "test@test.com"
         email_object["To"] = "test@data.sndr.to"
         return email_object
