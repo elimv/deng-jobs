@@ -9,11 +9,14 @@ from dengbase.gpg_decryptor import GpgEncryptionHandler
 from dengbase.logger import logger
 from pathlib import Path
 
-from python.bluesky import get_marriott_fdf_aws_credentials_from_env
+from python.bluesky import (
+    MARRIOTT_FDF_DESTINATION_PREFIX,
+    MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX,
+    get_marriott_fdf_aws_credentials_from_env,
+)
 from python.bluesky.errors import NoFilesInMarriottBucket
 
 FDF_DESTINATION_PREFIX = "marriott-fdf/raw"
-SUPPLEMENTARY_DESTINATION_PREFIX = "marriott-supplementary/raw"
 
 
 def setup_temp_dir(feed_name: str, report_date: date) -> Path:
@@ -214,19 +217,21 @@ def generate_target_uri(
     target_bucket: str, feed_name: str, report_date: date, is_supplementary_report: bool = False
 ) -> str:
     if is_supplementary_report:
-        uri = f"s3://{target_bucket}/{generate_supplementary_target_prefix(feed_name, report_date)}"
+        destination_prefix = generate_target_prefix(
+            feed_name, report_date, MARRIOTT_SUPPLEMENTARY_DESTINATION_PREFIX
+        )
+        uri = f"s3://{target_bucket}/{destination_prefix}"
     else:
-        uri = f"s3://{target_bucket}/{generate_fdf_target_prefix(feed_name, report_date)}"
+        destination_prefix = generate_target_prefix(
+            feed_name, report_date, MARRIOTT_FDF_DESTINATION_PREFIX
+        )
+        uri = f"s3://{target_bucket}/{destination_prefix}"
 
     return uri
 
 
-def generate_fdf_target_prefix(feed_name: str, report_date: date) -> str:
-    return f"{FDF_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
-
-
-def generate_supplementary_target_prefix(feed_name: str, report_date: date) -> str:
-    return f"{SUPPLEMENTARY_DESTINATION_PREFIX}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
+def generate_target_prefix(feed_name: str, report_date: date, destination_prefix: str) -> str:
+    return f"{destination_prefix}/{feed_name}/{report_date.strftime('%Y-%m-%d')}"
 
 
 if __name__ == "__main__":

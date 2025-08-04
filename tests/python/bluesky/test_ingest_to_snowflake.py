@@ -12,7 +12,7 @@ from typing import Any, Generator, Literal
 
 from python.bluesky.errors import IngestionException
 from python.bluesky.ingest_to_snowflake import ingest_to_snowflake
-from python.bluesky.move_rna_from_email_s3 import move_rna_from_ses_s3
+from python.bluesky.move_report_from_email_s3 import move_report_from_ses_s3
 from python.bluesky.move_rna_from_s3_sftp import move_rna_from_s3_sftp
 from python.bluesky.sync_s3_buckets import sync_files
 
@@ -456,21 +456,21 @@ def test_ingest_oracle_rna_from_sftp_to_snowflake_with_live_snowflake(
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 6)
 
 
-def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
+def test_ingest_supplementary_report_from_ses_email_to_snowflake_with_live_snowflake(
     mock_s3,
-    rna_report_factory,
+    marriott_supplementary_report_factory_not_encrypted,
     set_up_testing_database,
     sonder_runner_snowflake,
     clear_loggers,
     report_config_factory,
     monkeypatch,
     cli_runner,
-    rna_report_to_email_converter,
+    marriott_supplementary_report_to_email_converter,
 ):
     snowflake_database, snowflake_schema = set_up_testing_database
     assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
 
-    source_bucket = "rna_sftp_bucket"
+    source_bucket = "supplementary_ses_bucket"
     monkeypatch.setenv("SOURCE_BUCKET", source_bucket)
     mock_s3.create_bucket(Bucket=source_bucket)
     source_prefix = "test"
@@ -480,14 +480,19 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
     mock_s3.create_bucket(Bucket=destination_bucket)
     monkeypatch.setenv("DESTINATION_BUCKET", destination_bucket)
 
-    rna_report = rna_report_factory(report_name="reservations", report_date=date(2024, 12, 5))
+    report = marriott_supplementary_report_factory_not_encrypted(
+        source_bucket_name="marriott",
+        report_date=date(2024, 12, 5),
+        feed_name="test",
+        owner_id="12345",
+    )
 
-    snowflake_table = rna_report.name.upper()
+    snowflake_table = report.name.upper()
 
     # seed rna email into SES bucket
-    email_object = rna_report_to_email_converter(rna_report)
+    email_object = marriott_supplementary_report_to_email_converter(report)
     email_key = f"{source_prefix}/{hashlib.sha256(email_object.as_bytes()).hexdigest()}"
-    mock_s3.create_bucket(Bucket="rna_sftp_bucket")
+    mock_s3.create_bucket(Bucket="supplementary_ses_bucket")
     mock_s3.create_bucket(Bucket="sonder")
     mock_s3.put_object(
         Bucket=source_bucket,
@@ -497,17 +502,17 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
     key = (
         moto.s3.models.s3_backends["123456789012"]["global"].buckets[source_bucket].keys[email_key]
     )
-    key.last_modified = datetime.combine(rna_report.date, datetime.min.time())
+    key.last_modified = datetime.combine(report.date, datetime.min.time())
 
     # move rna report to sonder bucket
 
     move_result = cli_runner.invoke(
-        move_rna_from_ses_s3,
+        move_report_from_ses_s3,
         [
             "--report-name",
-            rna_report.name,
+            report.name,
             "--report-date",
-            rna_report.date.strftime("%Y-%m-%d"),
+            report.date.strftime("%Y-%m-%d"),
         ],
     )
 
@@ -516,8 +521,8 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
     # create report config yaml
 
     report_config = report_config_factory(
-        name="reservations",
-        type="oracle_rna",
+        name="test",
+        type="marriott_supplementary",
         # This is the Sonder bucket from which the report is ingested into Snowflake
         # Not to be confused with the bucket where the report is stored before being moved
         # to Sonder's S3
@@ -525,7 +530,7 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
         destination_database=snowflake_database,
         destination_schema=snowflake_schema,
         destination_table=snowflake_table,
-        columns=[column for column in rna_report.report_data.columns],
+        columns=[column for column in report.report_data.columns],
     )
     report_config.write_yaml_to_report_file_path()
 
@@ -534,18 +539,18 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
         ingest_to_snowflake,
         [
             "--report-name",
-            rna_report.name,
+            report.name,
             "--report-type",
-            "oracle_rna",
+            "marriott_supplementary",
             "--report-date",
-            rna_report.date.strftime("%Y-%m-%d"),
+            report.date.strftime("%Y-%m-%d"),
             "--environment",
             "development",
         ],
     )
 
     assert ingest_result.exit_code == 0, ingest_result.output
-    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 3)
+    assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
 
 @pytest.mark.skip(
@@ -553,7 +558,7 @@ def test_ingest_oracle_rna_from_ses_email_to_snowflake_with_live_snowflake(
 )
 def test_ingest_marriott_supplementary_report_with_encryption_to_snowflake_with_live_snowflake(
     mock_s3,
-    marriott_supplementary_report_factory,
+    marriott_supplementary_report_factory_encrypted,
     set_up_testing_database,
     sonder_runner_snowflake,
     cli_runner,
@@ -565,7 +570,7 @@ def test_ingest_marriott_supplementary_report_with_encryption_to_snowflake_with_
     snowflake_database, snowflake_schema = set_up_testing_database
     assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
 
-    marriott_supplementary_report = marriott_supplementary_report_factory(
+    marriott_supplementary_report = marriott_supplementary_report_factory_encrypted(
         source_bucket_name="marriott",
         report_date=date(2024, 12, 5),
         feed_name="seasonal_rates",
@@ -675,7 +680,7 @@ def test_ingest_marriott_supplementary_report_with_encryption_to_snowflake_with_
     assert_table_size(sonder_runner_snowflake, report_config.target_table_fqn, 2)
 
     # add additional report to marriott bucket
-    marriott_supplementary_report_2 = marriott_supplementary_report_factory(
+    marriott_supplementary_report_2 = marriott_supplementary_report_factory_encrypted(
         source_bucket_name="marriott",
         report_date=date(2024, 12, 6),
         feed_name="seasonal_rates",

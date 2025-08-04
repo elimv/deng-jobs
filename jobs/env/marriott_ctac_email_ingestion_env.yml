@@ -1,0 +1,15 @@
+development:
+    config_env: development
+    source_bucket: sonder-datalake-development
+    source_prefix: bluesky-mcmt-ctac/raw-email/
+    destination_bucket: sonder-datalake-development
+    priority_level: no_alerts
+    schedule: 'null'
+
+production:
+    config_env: production
+    source_bucket: sonder-datalake-production
+    source_prefix: bluesky-mcmt-ctac/raw-email/
+    destination_bucket: sonder-datalake-production
+    priority_level: high
+    schedule: '0 9 * * *'  # daily at 9 AM UTC

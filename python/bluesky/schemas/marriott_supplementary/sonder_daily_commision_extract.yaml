@@ -1,0 +1,118 @@
+type: marriott_supplementary
+description: |
+  Sonder daily commission extract report from Marriott's email.
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: MARRIOTT_SUPPLEMENTARY
+  table: sonder_daily_commision_extract
+columns:
+  - name: property code
+    type: varchar
+    description: Property code
+  - name: batch type
+    type: varchar
+    description: Batch type
+  - name: batch id
+    type: varchar
+    description: Batch ID
+  - name: batch date
+    type: date
+    description: Batch date
+  - name: group mh code
+    type: varchar
+    description: Group MH code
+  - name: group name
+    type: varchar
+    description: Group name
+  - name: group arrival
+    type: date
+    description: Group arrival date
+  - name: group departure
+    type: date
+    description: Group departure date
+  - name: group iata#
+    type: varchar
+    description: Group IATA number
+  - name: auto approval date
+    type: date
+    description: Auto approval date
+  - name: booking iata#
+    type: varchar
+    description: Booking IATA number
+  - name: booking iata name
+    type: varchar
+    description: Booking IATA name
+  - name: confo#
+    type: varchar
+    description: Confirmation number
+  - name: arrival date
+    type: date
+    description: Arrival date
+  - name: '#of nights'
+    type: integer
+    description: Number of nights
+  - name: mrkt code/mrkt prfx
+    type: varchar
+    description: Market code/Market prefix
+  - name: rate plan
+    type: varchar
+    description: Rate plan
+  - name: corp id
+    type: varchar
+    description: Corporate ID
+  - name: room rate
+    type: decimal(15,3)
+    description: Room rate
+  - name: room revenue
+    type: decimal(15,3)
+    description: Room revenue
+  - name: commission amount
+    type: decimal(15,3)
+    description: Commission amount
+  - name: commission tax
+    type: decimal(15,3)
+    description: Commission tax
+  - name: ctac batch currency
+    type: varchar
+    description: CTAC batch currency
+  - name: no pay reason
+    type: varchar
+    description: No pay reason
+  - name: adjustment reason
+    type: varchar
+    description: Adjustment reason
+
+column_mappings:
+  'property code': 'property_code'
+  'batch type': 'batch_type'
+  'batch id': 'batch_id'
+  'batch date': 'batch_date'
+  'group mh code': 'group_mh_code'
+  'group name': 'group_name'
+  'group arrival': 'group_arrival'
+  'group departure': 'group_departure'
+  'group iata#': 'group_iata_number'
+  'auto approval date': 'auto_approval_date'
+  'booking iata#': 'booking_iata_number'
+  'booking iata name': 'booking_iata_name'
+  'confo#': 'confo_number'
+  'arrival date': 'arrival_date'
+  '#of nights': 'number_of_nights'
+  'mrkt code/mrkt prfx': 'market_code_market_prefix'
+  'rate plan': 'rate_plan'
+  'corp id': 'corp_id'
+  'room rate': 'room_rate'
+  'room revenue': 'room_revenue'
+  'commission amount': 'commission_amount'
+  'commission tax': 'commission_tax'
+  'ctac batch currency': 'ctac_batch_currency'
+  'no pay reason': 'no_pay_reason'
+  'adjustment reason': 'adjustment_reason'

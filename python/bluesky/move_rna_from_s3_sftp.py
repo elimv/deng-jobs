@@ -7,11 +7,8 @@ from dengbase.logger import logger
 from pathlib import Path
 from typing import Dict, List, Self
 
-from python.bluesky import get_s3_client
+from python.bluesky import ORACLE_RNA_DESTINATION_PREFIX, generate_destination_key, get_s3_client
 from python.bluesky.errors import MissingEnvironmentVariableError
-from python.bluesky.utils.oracle_rna import generate_destination_key
-
-DESTINATION_PREFIX = "raw/oracle"
 
 
 @dataclass
@@ -70,7 +67,7 @@ def get_existing_etags(report_name: str, destination_bucket: str) -> set:
     object_paginator = s3_client.get_paginator("list_objects_v2")
 
     existing_reports_paginator = object_paginator.paginate(
-        Bucket=destination_bucket, Prefix=f"{DESTINATION_PREFIX}/{report_name}"
+        Bucket=destination_bucket, Prefix=f"{ORACLE_RNA_DESTINATION_PREFIX}/{report_name}"
     )
     etags = set()
 
@@ -110,7 +107,10 @@ def put_new_reports_in_destination_bucket(
     for report in new_reports:
         report_file_name_suffix = Path(report.key).suffix
         destination_key = generate_destination_key(
-            report.report_name, report_file_name_suffix, report.last_modified
+            report.report_name,
+            report_file_name_suffix,
+            report.last_modified,
+            ORACLE_RNA_DESTINATION_PREFIX,
         )
         s3_client.copy_object(
             Bucket=destination_bucket,
