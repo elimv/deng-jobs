@@ -1,6 +1,6 @@
 type: oracle_rna
 description: |
-  This report includes transactional data related to Sonder activity.
+  This report includes transactional data related to Sonder activity
 source:
   bucket:
     development: sonder-datalake-development
@@ -14,107 +14,126 @@ destination:
   database_schema: ORACLE_RNA
   table: sonder_transaction_daily
 columns:
-  - name: resort
-    type: varchar
-    description: Property/resort identifier
-  - name: post_user_login
-    type: varchar
-    description: Login of the user who posted the transaction
-  - name: post_user_name
-    type: varchar
-    description: Full name of the user who posted the transaction
-  - name: confirmation_no
-    type: varchar
-    description: Reservation confirmation number
-  - name: rate_code
-    type: varchar
-    description: Rate code associated with the reservation
-  - name: chk_in_date
-    type: date
-    description: Scheduled check-in date
-  - name: chk_out_date
-    type: date
-    description: Scheduled check-out date
-  - name: res_status
-    type: varchar
-    description: Reservation status
   - name: trx_no
+    description: Unique transaction number
     type: number
-    description: |
-      Primary key from the main financial_transactions table.
-      Used to identify unique transactions.
-  - name: trx_code
-    type: varchar
-    description: Transaction code
-  - name: trx_cd_desc
-    type: varchar
-    description: Transaction code description
-  - name: trx_group
-    type: varchar
-    description: Transaction code group
-  - name: trx_subgroup
-    type: varchar
-    description: Transaction code subgroup
-  - name: amount_trx
-    type: decimal(15,2)
-    description: Posted transaction amount
-  - name: currency_code
-    type: varchar
-    description: Currency code of the transaction
-  - name: trx_posted_date
+  - name: trx_date
+    description: Effective date of the transaction
     type: date
-    description: Date the transaction was posted
-  - name: reference
-    type: varchar
-    description: Transaction reference identifier
-  - name: cc_type
-    type: varchar
-    description: Credit card type
-  - name: payment_type
-    type: varchar
-    description: Payment type
-  - name: cc_last_4
-    type: varchar
-    description: Last four digits of the credit card
-  - name: deposit_policy_code
-    type: varchar
-    description: Deposit policy code
-  - name: deposit_policy_description
-    type: varchar
-    description: Description of the deposit policy
-  - name: external_reference_type
-    type: varchar
-    description: Type of external reference
-  - name: external_reference_id
-    type: varchar
-    description: External reference identifier
-  - name: ar_credit_amount
+  - name: resv_name_id
+    description: Internal ID of the reservation record
     type: number
-    description: Credit to Accounts Receivable ledger
-  - name: ar_debit_amount
-    type: number
-    description: Debit to Accounts Receivable ledger
-  - name: cashier_credit
-    type: number
-    description: Cashier credit component
-  - name: cashier_debit
-    type: number
-    description: Cashier debit component
-  - name: deposit_ledger_credit
-    type: number
-    description: Deposit ledger credit component
-  - name: deposit_ledger_debit
-    type: number
-    description: Deposit ledger debit component
-  - name: guest_account_credit
-    type: number
-    description: Guest account credit component
-  - name: guest_account_debit
-    type: number
-    description: Guest account debit component
-  - name: inclusive_tax_deduct_yn
-    type: char(1)
-    description: Y when inclusive taxes were deducted before posting
+  - name: resort
+    description: Hotel / resort code
+    type: varchar
   - name: cashier_number
+    description: Cashier ID that posted the record
+    type: number
+  - name: post_user_login
+    description: OPERA login that created the post (Sonder Integration when system-generated)
     type: varchar
-    description: Cashier number associated with the transaction
+  - name: post_user_name
+    description: Display name of the posting user
+    type: varchar
+  - name: confirmation_no
+    description: Reservation confirmation number
+    type: varchar
+  - name: rate_code
+    description: Highest rate code tied to the reservation
+    type: varchar
+  - name: chk_in_date
+    description: Scheduled check-in date
+    type: date
+  - name: chk_out_date
+    description: Scheduled check-out date
+    type: date
+  - name: res_status
+    description: Reservation status at time of posting
+    type: varchar
+  - name: trx_code
+    description: OPERA transaction code
+    type: varchar
+  - name: trx_cd_desc
+    description: Long description of the transaction code
+    type: varchar
+  - name: trx_group
+    description: Transaction-code group
+    type: varchar
+  - name: trx_subgroup
+    description: Transaction-code subgroup
+    type: varchar
+  - name: amount
+    description: Signed amount posted (hotel currency)
+    type: number
+  - name: currency_code
+    description: ISO-4217 currency code
+    type: varchar
+  - name: trx_posted_date
+    description: Calendar date the transaction was inserted
+    type: date
+  - name: reference
+    description: Free-form reference field from OPERA
+    type: varchar
+  - name: ar_credit_amount
+    description: Credit to Accounts Receivable ledger
+    type: number
+  - name: ar_debit_amount
+    description: Debit to Accounts Receivable ledger
+    type: number
+  - name: cashier_credit
+    description: Cashier credit component
+    type: number
+  - name: cashier_debit
+    description: Cashier debit component
+    type: number
+  - name: guest_account_credit
+    description: Guest account credit component
+    type: number
+  - name: guest_account_debit
+    description: Guest account debit component
+    type: number
+  - name: deposit_ledger_credit
+    description: Deposit ledger credit component
+    type: number
+  - name: deposit_ledger_debit
+    description: Deposit ledger debit component
+    type: number
+  - name: inclusive_tax_deduct_yn
+    description: Y when inclusive taxes were deducted before posting
+    type: char(1)
+  - name: cc_type
+    description: Credit-card brand
+    type: varchar
+  - name: payment_type
+    description: High-level payment method
+    type: varchar
+  - name: cc_last4
+    description: Last four digits of the card
+    type: char(4)
+  - name: deposit_policy_code
+    description: Deposit policy code in force at time of booking
+    type: varchar
+  - name: deposit_policy_description
+    description: Human-readable description of the deposit policy
+    type: varchar
+  - name: deposit_amount_due
+    description: Amount due for the reservation deposit
+    type: number
+  - name: deposit_due_date
+    description: Due date for the reservation deposit
+    type: date
+  - name: cancel_policy_description
+    description: Human-readable description of the cancellation policy
+    type: varchar
+  - name: cancel_charge_pct
+    description: Percentage charge applied on cancellation
+    type: number
+  - name: cancel_charge_amount
+    description: Amount charged on cancellation
+    type: number
+  - name: external_reference_type
+    description: Type for any external reference (e.g. MARSHA)
+    type: varchar
+  - name: external_reference_id
+    description: Reference value inbound from external system
+    type: varchar
