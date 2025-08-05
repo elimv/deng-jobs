@@ -16,7 +16,7 @@ dag:
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
         --source-prefix=OYv2_Extract 
         --feed-name=OYv2_Extract 
-        --report-date='{% raw %}{{ ds_add(ds, -1) }}{% endraw %}' 
+        --report-date='{% raw %}{{ macros.ds_add(ds, -1) }}{% endraw %}' 
         --owner-id=001ap000002eOFNAA2 
         --source-bucket=mi-mdp-external-bucket-prod 
         --target-bucket={{ env.target_bucket }} 
@@ -26,7 +26,7 @@ dag:
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
         --report-name=OYv2_Extract 
         --environment={{ env.config_env }} 
-        --report-date='{% raw %}{{ ds_add(ds, -1) }}{% endraw %}' 
+        --report-date='{% raw %}{{ macros.ds_add(ds, -1) }}{% endraw %}' 
         --report-type=marriott_fdf"
   execution_order:
     - load_fdf_oyv2_extract_to_datalake >> load_fdf_oyv2_extract_to_snowflake
