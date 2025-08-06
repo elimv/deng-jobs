@@ -201,7 +201,7 @@ def _apply_data_types(df: pd.DataFrame, report_config: BlueSkyReportConfig) -> p
     }
 
     for column in report_config.columns:
-        column_name = column.name.lower()
+        column_name = column.name.upper()
         expected_type = column.type.lower()
 
         try:
@@ -371,6 +371,7 @@ def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFra
         raise IngestionException(f"Unsupported file format: {file_suffix}")
     handler = suffix_handlers[file_suffix]
     dataframe = handler(buffered_obj)
+    dataframe.columns = dataframe.columns.str.upper()
     return dataframe
 
 
