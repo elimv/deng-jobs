@@ -16,89 +16,89 @@ destination:
   table: guestvoice_responses
 columns:
   - name: response_date
-    type: date
+    type: varchar
     description: Date when the survey response was recorded. Data is at a daily level of granularity.
 
   - name: survey_id
-    type: integer
+    type: number
     description: Unique numeric identifier for each survey. One Survey ID may be associated with multiple room numbers.
 
   - name: booking_id
-    type: string
+    type: varchar
     description: Unique identifier (often alphanumeric) for the booking linked to this survey.
 
   - name: confo_num
-    type: integer
+    type: number
     description: Confirmation number for the booking.
 
   - name: property
-    type: string
+    type: varchar
     description: Property code or short identifier, which may sometimes be blank or unused.
 
   - name: property_name
-    type: string
+    type: varchar
     description: Full name of the property (e.g. Courtyard By Marriott).
 
   - name: brand
-    type: string
+    type: varchar
     description: Brand under which the property operates (e.g. Marriott, Sheraton, etc.).
 
   - name: survey_language
-    type: string
+    type: varchar
     description: Language in which the survey was presented and responded to.
 
   - name: arrival_date
-    type: date
+    type: varchar
     description: Arrival date for the stay associated with this survey response.
 
   - name: departure_date
-    type: date
+    type: varchar
     description: Departure date for the stay associated with this survey response.
 
   - name: reason_for_trip
-    type: string
+    type: varchar
     description: Stated reason for the trip (e.g. Business, Conference, Family). May be NULL if not provided.
 
   - name: room_number
-    type: string
+    type: number
     description: Room number assigned to the guest. May be NULL if not provided.
 
   - name: room_type
-    type: string
+    type: varchar
     description: Type or category of the room (e.g., GENR, STQQ). May be NULL if not provided.
 
   - name: loyalty_program_tier
-    type: string
+    type: varchar
     description: Tier level of the guest's loyalty program membership (e.g. Silver, Basic). May be NULL if not provided.
 
   - name: mobile_check_in
-    type: string
+    type: varchar
     description: Indicates if mobile check-in was used (Y or N). May be NULL if not specified.
 
   - name: score_intent_to_recommend_property
-    type: integer
+    type: number
     description: Raw score for Intent to Recommend (ITR) from the core-6 survey questions.
 
   - name: score_elite_appreciation
-    type: integer
+    type: number
     description: Raw score for Elite Appreciation from the core-6 survey. May be NULL if not answered.
 
   - name: score_cleanliness
-    type: integer
+    type: number
     description: Raw score for Cleanliness from the core-6 survey. May be NULL if not answered.
 
   - name: score_staff_service
-    type: integer
+    type: number
     description: Raw score for Staff / Service from the core-6 survey. May be NULL if not answered.
 
   - name: score_food_and_beverage
-    type: integer
+    type: number
     description: Raw score for Food & Beverage from the core-6 survey. May be NULL if not answered.
 
   - name: score_maintenance_and_upkeep
-    type: integer
+    type: number
     description: Raw score for Maintenance & Upkeep from the core-6 survey. May be NULL if not answered.
 
   - name: extract_create_date
-    type: date
+    type: varchar
     description: Date when this record was extracted or created in the system.
