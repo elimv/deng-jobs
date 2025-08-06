@@ -5,11 +5,14 @@ import email
 import email.message
 import gnupg
 import io
+import os
 import pandas
 import pytest
 import tempfile
+import uuid
 from click.testing import CliRunner
-from datetime import date
+from datetime import date, datetime
+from dengbase.sonder_snowflake import SonderSnowflake
 from moto import mock_aws
 from moto.server import ThreadedMotoServer
 from time import sleep
@@ -47,7 +50,7 @@ class SampleReportData:
         default_factory=lambda: [
             Column(name="date", type="varchar", description="date field"),
             Column(name="revenue", type="float", description="revenue field"),
-            Column(name="occupancy", type="int", description="occupancy field"),
+            Column(name="occupancy", type="number", description="occupancy field"),
         ]
     )
     values: List[List[Any]] = field(
@@ -396,3 +399,92 @@ def encrypted_file(tmp_path, gpg_key_pair):
         encrypted_file_path.write_bytes(str(encrypted_data).encode())
 
     return encrypted_file_path, test_content
+
+
+# --- Live Snowflake fixtures ---
+
+
+CREATOR_ROLE = "BLUESKY_INGESTION_INTEGRATION_TEST_CREATOR"
+RUNNER_ROLE = "BLUESKY_INGESTION_INTEGRATION_TEST_RUNNER"
+
+
+@pytest.fixture()
+def clear_loggers():
+    """Remove handlers from all loggers
+    https://github.com/pytest-dev/pytest/issues/5502
+    """
+
+    import logging
+
+    loggers = [logging.getLogger()] + list(logging.Logger.manager.loggerDict.values())
+    for logger in loggers:
+        handlers = getattr(logger, "handlers", [])
+        for handler in handlers:
+            logger.removeHandler(handler)
+
+
+@pytest.fixture()
+def prepare_environment(monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_XS")
+
+
+@pytest.fixture()
+def sonder_creator_snowflake() -> Generator[SonderSnowflake, Any, None]:
+    with SonderSnowflake(
+        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
+        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
+        warehouse="DATA_XS",
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        role=CREATOR_ROLE,
+    ) as sonder_snowflake:
+        yield sonder_snowflake
+
+
+@pytest.fixture()
+def sonder_runner_snowflake(monkeypatch) -> Generator[SonderSnowflake, Any, None]:
+    monkeypatch.setenv("SNOWFLAKE_USER", os.environ["SNOWFLAKE_CI_TEST_USER"])
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", os.environ["SNOWFLAKE_CI_TEST_PASSWORD"])
+    monkeypatch.setenv("SNOWFLAKE_ROLE", RUNNER_ROLE)
+
+    with SonderSnowflake(
+        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
+        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        role=RUNNER_ROLE,
+        warehouse="DATA_XS",
+    ) as sonder_snowflake:
+        yield sonder_snowflake
+
+
+@pytest.fixture()
+def set_up_testing_database(
+    sonder_creator_snowflake, prepare_environment
+) -> Generator[tuple[str, Literal["BLUESKY"]], Any, None]:
+    database_suffix = (
+        f"{datetime.now().strftime('%Y%b%dT%Hh%Mm%Ss')}_{str(uuid.uuid4()).split('-')[-1]}"
+    )
+    database_name = f"BLUESKY_INGESTION_TEST_{database_suffix}".upper()
+    schema_name = "BLUESKY"
+
+    create_database_query = f"CREATE TRANSIENT DATABASE {database_name}"
+    create_schema_query = f"CREATE TRANSIENT SCHEMA {database_name}.{schema_name}"
+
+    sonder_creator_snowflake.execute(create_database_query)
+    sonder_creator_snowflake.execute(create_schema_query)
+    grants_sql = [
+        f"GRANT USAGE ON DATABASE {database_name} TO ROLE {RUNNER_ROLE}",
+        f"GRANT USAGE ON SCHEMA {database_name}.{schema_name} TO ROLE {RUNNER_ROLE}",
+        f"GRANT CREATE TABLE ON SCHEMA {database_name}.{schema_name} TO ROLE {RUNNER_ROLE}",
+    ]
+    for grant in grants_sql:
+        sonder_creator_snowflake.execute(grant)
+
+    yield database_name, schema_name  # type: ignore
+
+    drop_database_query = f"DROP DATABASE {database_name}"
+    sonder_creator_snowflake.execute(drop_database_query)
+
+
+def assert_table_size(sonder_snowflake, table_name, expected_size):
+    result = sonder_snowflake.ret_query(sql=f"SELECT COUNT(*) FROM {table_name}")
+    assert result[0]["COUNT(*)"] == expected_size
