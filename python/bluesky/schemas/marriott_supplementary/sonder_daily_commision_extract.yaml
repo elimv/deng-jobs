@@ -21,10 +21,10 @@ columns:
     type: varchar
     description: Batch type
   - name: batch id
-    type: varchar
+    type: number
     description: Batch ID
   - name: batch date
-    type: date
+    type: varchar
     description: Batch date
   - name: group mh code
     type: varchar
@@ -33,31 +33,31 @@ columns:
     type: varchar
     description: Group name
   - name: group arrival
-    type: date
+    type: varchar
     description: Group arrival date
   - name: group departure
-    type: date
+    type: varchar
     description: Group departure date
   - name: group iata#
     type: varchar
     description: Group IATA number
   - name: auto approval date
-    type: date
+    type: varchar
     description: Auto approval date
   - name: booking iata#
-    type: varchar
+    type: number
     description: Booking IATA number
   - name: booking iata name
     type: varchar
     description: Booking IATA name
   - name: confo#
-    type: varchar
+    type: number
     description: Confirmation number
   - name: arrival date
-    type: date
+    type: varchar
     description: Arrival date
   - name: '#of nights'
-    type: integer
+    type: number
     description: Number of nights
   - name: mrkt code/mrkt prfx
     type: varchar
@@ -69,16 +69,16 @@ columns:
     type: varchar
     description: Corporate ID
   - name: room rate
-    type: decimal(15,3)
+    type: float
     description: Room rate
   - name: room revenue
-    type: decimal(15,3)
+    type: float
     description: Room revenue
   - name: commission amount
-    type: decimal(15,3)
+    type: float
     description: Commission amount
   - name: commission tax
-    type: decimal(15,3)
+    type: float
     description: Commission tax
   - name: ctac batch currency
     type: varchar

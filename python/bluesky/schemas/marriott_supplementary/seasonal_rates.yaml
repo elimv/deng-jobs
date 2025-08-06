@@ -21,13 +21,13 @@ columns:
     type: varchar
     description: Rate program code
   - name: tier_rpgm_cd
-    type: integer
+    type: number
     description: Tier level within the rate program
   - name: occupancy_cd
     type: varchar
     description: Occupancy code (S for single, D for double)
   - name: market_segment_cd
-    type: integer
+    type: number
     description: Market segment code identifier
   - name: rate_type_cd
     type: varchar
@@ -39,35 +39,35 @@ columns:
     type: varchar
     description: Room pool code identifier
   - name: capacity_physical_qty
-    type: integer
+    type: number
     description: Physical capacity quantity
   - name: rmpl_status_cd
     type: varchar
     description: Room pool status code
   - name: rate_program_start_dt
-    type: date
+    type: varchar
     description: Start date of the rate program
   - name: rate_program_end_dt
-    type: date
+    type: varchar
     description: End date of the rate program
   - name: rate_date_start
-    type: date
+    type: varchar
     description: Start date when the rate is applicable
   - name: rate_date_end
-    type: date
+    type: varchar
     description: End date when the rate is applicable
   - name: daily_gross_rte
-    type: decimal(15,3)
+    type: float
     description: Daily gross rate amount
   - name: daily_net_rte
-    type: decimal(15,3)
+    type: float
     description: Daily net rate amount after discounts
   - name: los_minimum_qty
-    type: integer
+    type: number
     description: Minimum length of stay required
   - name: los_maximum_qty
-    type: integer
+    type: number
     description: Maximum length of stay allowed (0 for unlimited)
   - name: load_ts
-    type: timestamp
+    type: varchar
     description: Timestamp of when the report was created
