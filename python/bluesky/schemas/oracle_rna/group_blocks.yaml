@@ -15,7 +15,7 @@ destination:
   table: group_blocks
 columns:
   - name: block_id
-    type: varchar
+    type: number
     description: The identifier for the block
   - name: block_name
     type: varchar
@@ -24,7 +24,7 @@ columns:
     type: varchar
     description: The current status of the block
   - name: stay_date
-    type: date
+    type: varchar
     description: Date of the stay
   - name: rate_code
     type: varchar
@@ -36,22 +36,22 @@ columns:
     type: varchar
     description: Property code
   - name: room_pool
-    type: varchar
+    type: float
     description: The room pool assigned to the block
   - name: actual_room_nights_sold
-    type: integer
+    type: float
     description: The actual number of room nights sold in the block
   - name: room_nights_sold
-    type: integer
+    type: number
     description: The estimated total number of room nights sold in the block
   - name: available_rooms
-    type: integer
+    type: number
     description: The number of available rooms in the block
   - name: blocked_rooms
-    type: integer
+    type: number
     description: The number of rooms blocked in the block
   - name: master_block_id
-    type: varchar
+    type: number
     description: The master block ID that groups multiple blocks together
   - name: block_code
     type: varchar
@@ -60,11 +60,11 @@ columns:
     type: varchar
     description: The market code associated with the block
   - name: start_date
-    type: date
+    type: varchar
     description: The start date of the block
   - name: end_date
-    type: date
+    type: varchar
     description: The end date of the block
   - name: created_date
-    type: timestamp
+    type: varchar
     description: The date and time when the block was created

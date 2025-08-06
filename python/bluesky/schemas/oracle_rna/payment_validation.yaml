@@ -17,78 +17,84 @@ columns:
   - name: resort
     type: varchar
     description: Resort or property code
+  - name: creation_date
+    type: varchar
+    description: Date when the reservation was created
   - name: resv_status
     type: varchar
     description: Current status of the reservation (RESERVED, NO SHOW, CHECKED IN, CHECKED OUT)
   - name: confirmation_no
-    type: varchar
+    type: number
     description: Unique reservation confirmation number
+  - name: deposit_rule_code
+    type: varchar
+    description: Code representing deposit requirements
+  - name: deposit_due_date
+    type: varchar
+    description: Date when the deposit is due
+  - name: deposit_amount_due
+    type: float
+    description: Amount of deposit required
+  - name: deposit_amount_paid
+    type: float
+    description: Amount of deposit actually paid
+  - name: reservation_stay_amount
+    type: float
+    description: Total cost of the reservation stay
+  - name: guest_account_debt
+    type: float
+    description: Debit balance in the guest account
+  - name: guest_account_credit
+    type: float
+    description: Credit balance in the guest account
   - name: check_in_date
-    type: date
+    type: varchar
     description: Check-in date for the reservation
   - name: check_out_date
-    type: date
+    type: varchar
     description: Check-out date for the reservation
-  - name: creation_date
-    type: date
-    description: Date when the reservation was created
-  - name: payment_method
-    type: varchar
-    description: Method of payment (VI, MC, AX, CA, etc.)
-  - name: payment_status
-    type: json
-    description: JSON object containing payment processing details
-  - name: guest_last_name
-    type: varchar
-    description: Last name of the primary guest
-  - name: guest_first_name
-    type: varchar
-    description: First name of the primary guest
   - name: mobile_preferred_currency
     type: varchar
     description: Currency code for all monetary values
-  - name: credit_card_status
-    type: varchar
-    description: Status of the credit card verification
   - name: ota_source
     type: varchar
     description: Booking source or OTA (Online Travel Agency) name
   - name: rate_code
     type: varchar
     description: Rate code applied to the reservation
+  - name: guest_first_name
+    type: varchar
+    description: First name of the primary guest
+  - name: guest_last_name
+    type: varchar
+    description: Last name of the primary guest
+  - name: payment_method
+    type: varchar
+    description: Method of payment (VI, MC, AX, CA, etc.)
+  - name: credit_card_status
+    type: varchar
+    description: Status of the credit card verification
+  - name: payment_status
+    type: varchar
+    description: Payment status information
   - name: external_reference_type
     type: varchar
     description: Type of external reference identifier
   - name: external_reference_id
     type: varchar
     description: External reference ID for the reservation
-  - name: deposit_amount_due
-    type: decimal(15,2)
-    description: Amount of deposit required
-  - name: deposit_amount_paid
-    type: decimal(15,2)
-    description: Amount of deposit actually paid
-  - name: reservation_stay_amount
-    type: decimal(15,2)
-    description: Total cost of the reservation stay
-  - name: guest_account_credit
-    type: decimal(15,2)
-    description: Credit balance in the guest account
-  - name: guest_account_debt
-    type: decimal(15,2)
-    description: Debit balance in the guest account
-  - name: deposit_rule_code
-    type: varchar
-    description: Code representing deposit requirements
-  - name: deposit_due_date
+  - name: ingestion_date
+    type: timestamp_ltz
+    description: The date when the data was ingested
+  - name: report_creation_date
     type: date
-    description: Date when the deposit is due
+    description: The date when the report was created
   - name: current_authorized_amount
-    type: decimal(15,2)
+    type: float
     description: Current authorized amount
-  - name: cancelled_date
-    type: date
-    description: Date when the reservation was cancelled
   - name: history_authorized_amount
-    type: decimal(15,2)
+    type: float
     description: History authorized amount
+  - name: cancelled_date
+    type: varchar
+    description: Date when the reservation was cancelled

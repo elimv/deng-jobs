@@ -49,7 +49,7 @@ columns:
     type: varchar
   - name: trx_no
     description: Unique transaction number.
-    type: number
+    type: varchar
   - name: trx_date
     description: Effective date of the transaction.
     type: date
@@ -97,7 +97,7 @@ columns:
     type: number
   - name: inclusive_tax_deduct_yn
     description: Y when inclusive taxes were deducted before posting.
-    type: char(1)
+    type: varchar
   - name: currency_code
     description: ISO-4217 currency code.
     type: varchar
@@ -109,7 +109,7 @@ columns:
     type: varchar
   - name: cc_last_4
     description: Last four digits of the card.
-    type: char(4)
+    type: varchar
   - name: reference
     description: Free-form reference field from OPERA.
     type: varchar

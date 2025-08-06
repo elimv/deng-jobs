@@ -14,6 +14,9 @@ destination:
   database_schema: ORACLE_RNA
   table: out_of_order_room
 columns:
+  - name: room
+    type: varchar
+    description: Room number
   - name: room_type
     type: varchar
     description: room_type code
@@ -21,10 +24,10 @@ columns:
     type: varchar
     description: Classification of the room
   - name: room_condition_remarks
-    type: varchar
+    type: float
     description: Additional remarks on the room condition
   - name: room_condition
-    type: varchar
+    type: float
     description: Current condition status of the room
   - name: property
     type: varchar
@@ -45,13 +48,13 @@ columns:
     type: varchar
     description: Code representing the reason for repair or out-of-order status
   - name: from_date
-    type: date
+    type: varchar
     description: Start date of the room's status or condition change
   - name: through_date
-    type: date
+    type: varchar
     description: End date or expected end of the status period
   - name: completed_date
-    type: date
+    type: varchar
     description: Date when the repair or condition was completed
   - name: return_status
     type: varchar
@@ -62,6 +65,3 @@ columns:
   - name: reason_description
     type: varchar
     description: Description of the reason for the repair or status change
-  - name: room
-    type: varchar
-    description: Room number

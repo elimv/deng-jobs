@@ -24,16 +24,16 @@ columns:
     type: varchar
     description: The confirmation number of the reservation
   - name: reservation_date
-    type: timestamp
+    type: varchar
     description: The date the reservation was made
   - name: arrival_date
-    type: timestamp
+    type: varchar
     description: The date the guest is scheduled to arrive
   - name: arrival_time
     type: varchar
     description: The time the guest is scheduled to arrive
   - name: departure_date
-    type: timestamp
+    type: varchar
     description: The date the guest is scheduled to depart
   - name: departure_time
     type: varchar
@@ -42,16 +42,16 @@ columns:
     type: varchar
     description: The status of the reservation
   - name: room_number
-    type: int
+    type: varchar
     description: The room number
   - name: room_type
     type: varchar
     description: room_type code
   - name: total_revenue
-    type: int
+    type: float
     description: The total revenue of the reservation
   - name: room_revenue
-    type: int
+    type: float
     description: The revenue from the room
   - name: rate_code
     type: varchar
@@ -63,8 +63,8 @@ columns:
     type: varchar
     description: The type/source of the external reference number
   - name: guest_account_id
-    type: int
+    type: varchar
     description: The guest account ID
   - name: number_of_nights
-    type: int
+    type: number
     description: The number of nights the guest is staying
