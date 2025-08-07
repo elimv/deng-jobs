@@ -83,12 +83,6 @@ columns:
   - name: external_reference_id
     type: varchar
     description: External reference ID for the reservation
-  - name: ingestion_date
-    type: timestamp_ltz
-    description: The date when the data was ingested
-  - name: report_creation_date
-    type: date
-    description: The date when the report was created
   - name: current_authorized_amount
     type: float
     description: Current authorized amount
