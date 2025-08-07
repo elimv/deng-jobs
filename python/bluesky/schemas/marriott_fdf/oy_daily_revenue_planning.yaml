@@ -16,105 +16,105 @@ destination:
   table: oy_daily_revenue_planning
 columns:
   - name: au_ooo
-    type: integer
+    type: number
     description: Count of out-of-order rooms or units.
 
   - name: au_grp_rms_tnt
-    type: integer
+    type: number
     description: Number of group rooms for transient (TNT).
 
   - name: au_grp_rms_def
-    type: integer
+    type: number
     description: Number of group rooms marked as definite (DEF).
 
   - name: prop_cd
-    type: string
+    type: varchar
     description: Property code or identifier.
 
   - name: au_trn_rms
-    type: integer
+    type: number
     description: Number of transient rooms.
 
   - name: au_grp_rebates
-    type: integer
+    type: number
     description: Group rebates amount or count.
 
   - name: au_trn_rebates
-    type: integer
+    type: number
     description: Transient rebates amount or count.
 
   - name: au_cnt_rms
-    type: integer
+    type: number
     description: Contract rooms count.
 
   - name: au_cnt_rebates
-    type: integer
+    type: number
     description: Contract rebates amount or count.
 
   - name: au_grp_rev_def
-    type: decimal
+    type: number
     description: Group revenue (definite).
 
   - name: au_grp_rev_tnt
-    type: decimal
+    type: number
     description: Group revenue for transient (tenant).
 
   - name: au_grp_rev_tobe
-    type: decimal
-    description: Group revenue planned or “to be” recognized.
+    type: number
+    description: Group revenue planned or "to be" recognized.
 
   - name: oy_trns_fcst
-    type: integer
+    type: number
     description: One Yield transient forecast figure.
 
   - name: au_other_rev
-    type: integer
+    type: number
     description: Other revenue metric.
 
   - name: au_trn_rev
-    type: integer
+    type: number
     description: Transient revenue.
 
   - name: au_cnt_rev
-    type: integer
+    type: number
     description: Contract revenue.
 
   - name: au_grp_rms_tobe
-    type: integer
-    description: Group rooms planned or “to be” utilized.
+    type: number
+    description: Group rooms planned or "to be" utilized.
 
   - name: capacity
-    type: integer
+    type: number
     description: Total capacity (e.g., room capacity or occupancy limit).
 
   - name: sell_out
-    type: integer
+    type: number
     description: Indicates a sell-out or near sell-out count/status.
 
   - name: comp_rms
-    type: integer
+    type: number
     description: Number of complimentary or comparable rooms.
 
   - name: seg_id
-    type: integer
+    type: number
     description: Segment identifier for grouping or categorization.
 
   - name: timestamp
-    type: date
+    type: varchar
     description: Timestamp associated with this record (in mm/dd/yyyy format).
 
   - name: inv_date
-    type: date
+    type: varchar
     description: Inventory date for which these projections apply.
 
   - name: grp_rms_tot_ovr
-    type: integer
+    type: number
     description: Override value for total group rooms.
 
   - name: grp_rev_tot_ovr
-    type: decimal
+    type: number
     description: Override value for total group revenue.
 
   - name: prop_name
-    type: string
-    description: Full name of the property (e.g., “Marriott XYZ”).
+    type: varchar
+    description: Full name of the property (e.g., "Marriott XYZ").

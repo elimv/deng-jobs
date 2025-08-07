@@ -16,33 +16,33 @@ destination:
   table: guestvoice_metrics
 columns:
   - name: property
-    type: string
+    type: varchar
     description: MARSHA code or short property identifier. All records are separated by this property code and the core-6 GSS question.
 
   - name: property_name
-    type: string
+    type: varchar
     description: Full name of the property (e.g. Courtyard By Marriott).
 
   - name: brand
-    type: string
+    type: varchar
     description: Brand or chain under which the property operates (e.g. Marriott, Sheraton).
 
   - name: question
-    type: string
+    type: varchar
     description: Core-6 GSS question (Intent to Recommend Property, Elite Appreciation, Cleanliness, Staff Service, Food & Beverage, Maintenance & Upkeep).
 
   - name: response_date
-    type: date
+    type: varchar
     description: Date (daily level) for which the GSS responses are aggregated. Data generally covers a rolling 90-day window and is updated daily.
 
   - name: total_9_10_responses
-    type: integer
+    type: number
     description: Count of responses that scored 9 or 10 for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
 
   - name: total_1_10_responses
-    type: integer
+    type: number
     description: Total count of responses (1-10) for the given property and question on this date. Used in the GSS score calculation (total_9_10_responses / total_1_10_responses) * 100.
 
   - name: extract_create_date
-    type: date
+    type: varchar
     description: Date on which this record was extracted or created in the system.

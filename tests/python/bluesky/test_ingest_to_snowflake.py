@@ -1,105 +1,17 @@
 import gnupg
 import hashlib
 import moto
-import os
 import pytest
 import tempfile
-import uuid
 from datetime import date, datetime
-from dengbase.sonder_snowflake import SonderSnowflake
 from pathlib import Path
-from typing import Any, Generator, Literal
 
 from python.bluesky.errors import IngestionException
 from python.bluesky.ingest_to_snowflake import ingest_to_snowflake
 from python.bluesky.move_report_from_email_s3 import move_report_from_ses_s3
 from python.bluesky.move_rna_from_s3_sftp import move_rna_from_s3_sftp
 from python.bluesky.sync_s3_buckets import sync_files
-
-CREATOR_ROLE = "BLUESKY_INGESTION_INTEGRATION_TEST_CREATOR"
-RUNNER_ROLE = "BLUESKY_INGESTION_INTEGRATION_TEST_RUNNER"
-
-
-@pytest.fixture()
-def clear_loggers():
-    """Remove handlers from all loggers
-    https://github.com/pytest-dev/pytest/issues/5502
-    """
-
-    import logging
-
-    loggers = [logging.getLogger()] + list(logging.Logger.manager.loggerDict.values())
-    for logger in loggers:
-        handlers = getattr(logger, "handlers", [])
-        for handler in handlers:
-            logger.removeHandler(handler)
-
-
-@pytest.fixture()
-def prepare_environment(monkeypatch):
-    monkeypatch.setenv("SNOWFLAKE_WAREHOUSE", "DATA_XS")
-
-
-@pytest.fixture()
-def sonder_creator_snowflake() -> Generator[SonderSnowflake, Any, None]:
-    with SonderSnowflake(
-        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
-        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
-        warehouse="DATA_XS",
-        account=os.environ["SNOWFLAKE_ACCOUNT"],
-        role=CREATOR_ROLE,
-    ) as sonder_snowflake:
-        yield sonder_snowflake
-
-
-@pytest.fixture()
-def sonder_runner_snowflake(monkeypatch) -> Generator[SonderSnowflake, Any, None]:
-    monkeypatch.setenv("SNOWFLAKE_USER", os.environ["SNOWFLAKE_CI_TEST_USER"])
-    monkeypatch.setenv("SNOWFLAKE_PASSWORD", os.environ["SNOWFLAKE_CI_TEST_PASSWORD"])
-    monkeypatch.setenv("SNOWFLAKE_ROLE", RUNNER_ROLE)
-
-    with SonderSnowflake(
-        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
-        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
-        account=os.environ["SNOWFLAKE_ACCOUNT"],
-        role=RUNNER_ROLE,
-        warehouse="DATA_XS",
-    ) as sonder_snowflake:
-        yield sonder_snowflake
-
-
-@pytest.fixture()
-def set_up_testing_database(
-    sonder_creator_snowflake, prepare_environment
-) -> Generator[tuple[str, Literal["BLUESKY"]], Any, None]:
-    database_suffix = (
-        f"{datetime.now().strftime('%Y%b%dT%Hh%Mm%Ss')}_{str(uuid.uuid4()).split('-')[-1]}"
-    )
-    database_name = f"BLUESKY_INGESTION_TEST_{database_suffix}".upper()
-    schema_name = "BLUESKY"
-
-    create_database_query = f"CREATE TRANSIENT DATABASE {database_name}"
-    create_schema_query = f"CREATE TRANSIENT SCHEMA {database_name}.{schema_name}"
-
-    sonder_creator_snowflake.execute(create_database_query)
-    sonder_creator_snowflake.execute(create_schema_query)
-    grants_sql = [
-        f"GRANT USAGE ON DATABASE {database_name} TO ROLE {RUNNER_ROLE}",
-        f"GRANT USAGE ON SCHEMA {database_name}.{schema_name} TO ROLE {RUNNER_ROLE}",
-        f"GRANT CREATE TABLE ON SCHEMA {database_name}.{schema_name} TO ROLE {RUNNER_ROLE}",
-    ]
-    for grant in grants_sql:
-        sonder_creator_snowflake.execute(grant)
-
-    yield database_name, schema_name  # type: ignore
-
-    drop_database_query = f"DROP DATABASE {database_name}"
-    sonder_creator_snowflake.execute(drop_database_query)
-
-
-def assert_table_size(sonder_snowflake, table_name, expected_size):
-    result = sonder_snowflake.ret_query(sql=f"SELECT COUNT(*) FROM {table_name}")
-    assert result[0]["COUNT(*)"] == expected_size
+from tests.python.bluesky.conftest import assert_table_size
 
 
 def test_ingestion_fails_for_unsupported_suffixes(

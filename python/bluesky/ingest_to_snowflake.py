@@ -103,8 +103,10 @@ def ingest_to_snowflake(
         )
         raise IngestionException(column_validation_result.description)
 
+    report_dataframe = _apply_data_types(report_dataframe, report_config)
+
     if report_config.column_mappings:
-        report_dataframe = _apply_column_mappings(report_dataframe, report_config.column_mappings)
+        report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
 
     report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
     _load_to_staging_table(report_dataframe_with_dates, report_config)
@@ -119,7 +121,7 @@ def ingest_to_snowflake(
     _drop_staging_table(staging_table_fqn)
 
 
-def _apply_column_mappings(
+def _rename_columns(
     report_dataframe: pd.DataFrame, column_mappings: dict[str, str]
 ) -> pd.DataFrame:
     """Apply column mappings to DataFrame"""
@@ -163,7 +165,7 @@ def _validate_column_names_match(
 ) -> BlueSkyIngestionValidationResult:
     """Validate DataFrame column names match the report configuration"""
     logger.info("Validating DataFrame column names")
-    expected_columns = set([column.name for column in report_config.columns])
+    expected_columns = set([column.name.lower() for column in report_config.columns])
     actual_columns = set([str(column).lower() for column in df.columns])
     missing_columns = expected_columns - actual_columns
     unexpected_columns = actual_columns - expected_columns
@@ -185,6 +187,37 @@ def _add_dates(df: pd.DataFrame, report_date: date) -> pd.DataFrame:
     logger.info("Adding ingestion and report dates to DataFrame")
     df["ingestion_date"] = datetime.now(timezone.utc)
     df["report_creation_date"] = report_date
+    return df
+
+
+def _apply_data_types(df: pd.DataFrame, report_config: BlueSkyReportConfig) -> pd.DataFrame:
+    """Apply data types based on the report schema configuration"""
+    logger.info("Applying schema data types to DataFrame")
+
+    type_converters = {
+        "varchar": lambda col: col.astype("string"),
+        "number": lambda col: pd.to_numeric(col, errors="raise"),
+        "float": lambda col: pd.to_numeric(col, errors="raise").astype("float64"),
+        "date": lambda col: pd.to_datetime(col, errors="raise"),
+    }
+
+    for column in report_config.columns:
+        column_name = column.name.upper()
+        expected_type = column.type.lower()
+
+        try:
+            df[column_name] = type_converters[expected_type](df[column_name])
+            logger.debug(
+                f"Applied {expected_type} type to column {column_name} "
+                f"(dtype: {df[column_name].dtype})"
+            )
+        except Exception as e:
+            logger.error(f"Failed to apply {expected_type} type to column {column_name}: {e}")
+            raise IngestionException(
+                f"Data type conversion failed for column '{column_name}' with type "
+                f"'{expected_type}'. Error: {e}. This indicates invalid data in the source file."
+            )
+
     return df
 
 
@@ -339,6 +372,7 @@ def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFra
         raise IngestionException(f"Unsupported file format: {file_suffix}")
     handler = suffix_handlers[file_suffix]
     dataframe = handler(buffered_obj)
+    dataframe.columns = dataframe.columns.str.upper()
     return dataframe
 
 

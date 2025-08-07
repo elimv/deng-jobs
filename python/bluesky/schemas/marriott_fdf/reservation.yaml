@@ -16,71 +16,71 @@ destination:
   table: reservation
 columns:
   - name: stay_date
-    type: date
+    type: varchar
     description: the date when the stay occurred.
 
   - name: arr_s_thru_ind
-    type: string
+    type: varchar
     description: indicator of the arrival status or period through which the reservation is valid.
 
   - name: booking_date
-    type: date
+    type: varchar
     description: the date when the booking was made.
 
   - name: brand
-    type: string
+    type: varchar
     description: the brand of the hotel.
 
   - name: property_country_or_region
-    type: string
+    type: varchar
     description: the country or region where the property is located.
 
   - name: hotel_type
-    type: string
+    type: varchar
     description: the type/category of the hotel (e.g., boutique, resort, etc.).
 
   - name: management_type
-    type: string
+    type: varchar
     description: the management structure of the hotel (e.g., chain, independent).
 
   - name: property
-    type: string
+    type: varchar
     description: the name or identifier of the property.
 
   - name: global_region
-    type: string
+    type: varchar
     description: the global region in which the property is located.
 
   - name: global_division
-    type: string
+    type: varchar
     description: the global division or business unit of the property.
 
   - name: market_category
-    type: string
+    type: varchar
     description: the category of the market for the property (e.g., luxury, budget).
 
   - name: market_segment
-    type: string
+    type: varchar
     description: the segment of the market the booking belongs to (e.g., corporate, leisure).
 
   - name: market_prefix_code_and_name
-    type: string
+    type: varchar
     description: prefix or designation for a mini-hotel or specific market subcategory.
 
   - name: rate_program_code
-    type: string
+    type: varchar
     description: the code for the rate program applied to the booking.
 
   - name: rate_program_name
-    type: string
+    type: varchar
     description: the name of the rate program applied to the booking.
 
   - name: rate_program_tier
-    type: string
+    type: number
     description: the tier level within the rate program.
 
   - name: market_code
-    type: string
+    type: varchar
     description: a unique code to identify the market associated with the booking.
 
   - name: length_of_accom
@@ -88,7 +88,7 @@ columns:
     description: the length of accommodation, typically in number of days or nights.
 
   - name: loa_tier
-    type: string
+    type: number
     description: the tier level of the length of accommodation.
 
   - name: nights_out
@@ -96,106 +96,105 @@ columns:
     description: the number of nights the guest is staying outside the property.
 
   - name: nights_out_tier
-    type: string
+    type: varchar
     description: the tier level for the number of nights stayed outside the property.
 
   - name: channel_aggregate
-    type: string
+    type: varchar
     description: the aggregate channel used for the booking (e.g., direct, ota).
 
   - name: channel_detail
-    type: string
+    type: varchar
     description: detailed information about the booking channel.
 
   - name: channel_type
-    type: string
+    type: varchar
     description: the type of channel used for booking (e.g., online, phone).
 
   - name: channel_site
-    type: string
+    type: varchar
     description: the specific site through which the booking was made (e.g., expedia, booking.com).
 
   - name: channel_partner
-    type: string
+    type: varchar
     description: the partner or intermediary involved in the booking process.
 
   - name: intermediary_type
-    type: string
+    type: varchar
     description: the type of intermediary used for the booking (e.g., travel agency, corporate partner).
 
   - name: room_pool
-    type: string
+    type: varchar
     description: the type of room pool allocated for the booking (e.g., standard, deluxe).
 
   - name: rewards_level
-    type: string
+    type: varchar
     description: the rewards level for the guest (e.g., silver, gold, platinum).
 
   - name: room_nights
-    type: number
+    type: float
     description: the total number of room nights booked.
 
   - name: revenue_gross
-    type: number
+    type: float
     description: the gross revenue generated from the booking.
 
   - name: adr_gross
-    type: number
+    type: float
     description: the average daily rate (adr) for the booking, based on gross revenue.
 
   - name: revenue_net
-    type: number
+    type: float
     description: the net revenue generated from the booking after adjustments.
 
   - name: adr_net
-    type: number
+    type: float
     description: the average daily rate (adr) for the booking, based on net revenue.
 
   - name: intermediary
-    type: string
+    type: varchar
     description: the intermediary involved in the booking (e.g., travel agency).
 
   - name: res_id
-    type: string
+    type: varchar
     description: the unique reservation identifier.
 
   - name: booking_id
-    type: string
+    type: varchar
     description: the unique booking identifier.
 
   - name: rate_plan_cd
-    type: string
+    type: float
     description: the code for the rate plan applied to the booking.
 
   - name: price_plan_cd
-    type: string
+    type: float
     description: the code for the price plan applied to the booking.
 
   - name: rate_plan_txt
-    type: string
+    type: float
     description: the description or name of the rate plan.
 
   - name: price_plan_txt
-    type: string
+    type: float
     description: the description or name of the price plan.
 
   - name: inventory_type_cd
-    type: string
+    type: float
     description: the code that indicates the type of inventory available (e.g., room, suite).
 
   - name: currency_cd
-    type: string
+    type: varchar
     description: the currency code used for the booking (e.g., usd, eur).
 
   - name: confirmation_number
-    type: string
+    type: number
     description: the unique confirmation number for the booking.
 
   - name: group_block_code
-    type: string
+    type: varchar
     description: the code for a group block of rooms reserved together.
 
   - name: group_block_name
-    type: string
+    type: varchar
     description: the name or description of the group block.
-
