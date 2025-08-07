@@ -104,11 +104,11 @@ def ingest_to_snowflake(
         raise IngestionException(column_validation_result.description)
 
     report_dataframe = _apply_data_types(report_dataframe, report_config)
-    report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
 
     if report_config.column_mappings:
         report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
 
+    report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
     _load_to_staging_table(report_dataframe_with_dates, report_config)
 
     target_table_fqn = report_config.target_table_fqn
