@@ -14,11 +14,11 @@ dag:
     - task_name: load_fdf_oy_daily_revenue_planning_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
-        --source-prefix={{ env.source_prefix }} 
-        --feed-name={{ env.feed_name }} 
+        --source-prefix=OY_Daily_Revenue_Planning 
+        --feed-name=OY_Daily_Revenue_Planning 
         --report-date='{{ data_interval_end }}' 
-        --owner-id={{ env.owner_id }} 
-        --source-bucket={{ env.source_bucket }} 
+        --owner-id=001ap000002eOFNAA2 
+        --source-bucket=mi-mdp-external-bucket-prod 
         --target-bucket={{ env.target_bucket }}"
     - task_name: load_oy_daily_revenue_planning_to_snowflake
       command: >
@@ -43,10 +43,10 @@ dag:
          name: prod/ally/env
          key: SNOWFLAKE_ACCOUNT
     - name: SNOWFLAKE_WAREHOUSE
-      value:  {{ env.warehouse }}
+      value:  DATA_ETL
     - name: SNOWFLAKE_ROLE
-      value:  {{ env.role_name }}
+      value:  DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
-      value: {{ env.secret_name }}
+      value: prod/aws/marriott
     - name: CONFIG_ENV
       value: {{ env.config_env }}

@@ -14,17 +14,17 @@ dag:
     - task_name: load_fdf_guestvoice_metrics_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.sync_s3_buckets 
-        --source-prefix={{ env.source_prefix }} 
-        --feed-name={{ env.feed_name }} 
+        --source-prefix=GuestVoice_Metrics 
+        --feed-name=GSS_Metrics 
         --report-date='{{ data_interval_end }}' 
-        --owner-id={{ env.owner_id }} 
-        --source-bucket={{ env.source_bucket }} 
+        --owner-id=001ap000002eOFNAA2 
+        --source-bucket=mi-mdp-external-bucket-prod 
         --target-bucket={{ env.target_bucket }}
         --date-format='%Y-%m-%d'"
     - task_name: load_guestvoice_metrics_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
-        --report-name={{ env.feed_name }} 
+        --report-name=GSS_Metrics 
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
@@ -48,6 +48,6 @@ dag:
     - name: SNOWFLAKE_ROLE
       value:  DATA
     - name: MARRIOTT_ACCESS_TOKEN_SECRET_NAME
-      value: {{ env.secret_name }}
+      value: prod/aws/marriott
     - name: CONFIG_ENV
       value: {{ env.config_env }}
