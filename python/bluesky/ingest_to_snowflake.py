@@ -115,6 +115,7 @@ def ingest_to_snowflake(
     staging_table_fqn = report_config.staging_table_fqn
 
     _create_target_table(target_table_fqn, staging_table_fqn)
+    _add_missing_columns_to_target(target_table_fqn, staging_table_fqn)
     report_columns = [column for column in report_dataframe_with_dates.columns]
     _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date, report_columns)
     s3_object_tagger.tag_success()
@@ -304,6 +305,43 @@ def _get_dwh_connection_params():
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         role=os.environ["SNOWFLAKE_ROLE"],
     )
+
+
+def _get_table_schema(table_fqn: str) -> dict[str, str]:
+    """Get table schema as dict of column_name: data_type"""
+    sonder_snowflake = _get_sonder_snowflake()
+    sql = "DESCRIBE TABLE IDENTIFIER(%s)"
+    try:
+        result = sonder_snowflake.ret_query(sql=sql, params=(table_fqn,))
+        return {row["name"].upper(): row["type"] for row in result}
+    except Exception:
+        return {}
+
+
+def _add_missing_columns_to_target(target_table_fqn: str, staging_table_fqn: str) -> None:
+    """Add new columns from staging table to target table"""
+    staging_schema = _get_table_schema(staging_table_fqn)
+    target_schema = _get_table_schema(target_table_fqn)
+
+    if not target_schema:
+        logger.info(f"Target table {target_table_fqn} does not exist, will be created from staging")
+        return
+
+    staging_columns = set(staging_schema.keys())
+    target_columns = set(target_schema.keys())
+    columns_to_add = list(staging_columns - target_columns)
+
+    if not columns_to_add:
+        logger.info("Target table schema already contains all staging table columns")
+        return
+
+    sonder_snowflake = _get_sonder_snowflake()
+    logger.info(f"Adding new columns to target table: {columns_to_add}")
+
+    for column in columns_to_add:
+        column_type = staging_schema[column]
+        alter_sql = f"ALTER TABLE IDENTIFIER(%s) ADD COLUMN {column} {column_type}"
+        sonder_snowflake.execute(alter_sql, sql_params=(target_table_fqn,))
 
 
 def _get_sonder_snowflake():
