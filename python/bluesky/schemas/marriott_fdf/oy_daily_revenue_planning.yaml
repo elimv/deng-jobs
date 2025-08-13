@@ -36,11 +36,11 @@ columns:
     description: Number of transient rooms.
 
   - name: au_grp_rebates
-    type: number
+    type: float
     description: Group rebates amount or count.
 
   - name: au_trn_rebates
-    type: number
+    type: float
     description: Transient rebates amount or count.
 
   - name: au_cnt_rms
@@ -48,35 +48,35 @@ columns:
     description: Contract rooms count.
 
   - name: au_cnt_rebates
-    type: number
+    type: float
     description: Contract rebates amount or count.
 
   - name: au_grp_rev_def
-    type: number
+    type: float
     description: Group revenue (definite).
 
   - name: au_grp_rev_tnt
-    type: number
+    type: float
     description: Group revenue for transient (tenant).
 
   - name: au_grp_rev_tobe
-    type: number
+    type: float
     description: Group revenue planned or "to be" recognized.
 
   - name: oy_trns_fcst
-    type: number
+    type: float
     description: One Yield transient forecast figure.
 
   - name: au_other_rev
-    type: number
+    type: float
     description: Other revenue metric.
 
   - name: au_trn_rev
-    type: number
+    type: float
     description: Transient revenue.
 
   - name: au_cnt_rev
-    type: number
+    type: float
     description: Contract revenue.
 
   - name: au_grp_rms_tobe
@@ -88,15 +88,15 @@ columns:
     description: Total capacity (e.g., room capacity or occupancy limit).
 
   - name: sell_out
-    type: number
+    type: float
     description: Indicates a sell-out or near sell-out count/status.
 
   - name: comp_rms
-    type: number
+    type: float
     description: Number of complimentary or comparable rooms.
 
   - name: seg_id
-    type: number
+    type: float
     description: Segment identifier for grouping or categorization.
 
   - name: timestamp
@@ -108,11 +108,11 @@ columns:
     description: Inventory date for which these projections apply.
 
   - name: grp_rms_tot_ovr
-    type: number
+    type: float
     description: Override value for total group rooms.
 
   - name: grp_rev_tot_ovr
-    type: number
+    type: float
     description: Override value for total group revenue.
 
   - name: prop_name
