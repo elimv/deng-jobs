@@ -320,6 +320,7 @@ def _get_table_schema(table_fqn: str) -> dict[str, str]:
 
 def _add_missing_columns_to_target(target_table_fqn: str, staging_table_fqn: str) -> None:
     """Add new columns from staging table to target table"""
+    logger.info(f"Checking for new columns to add to target table: {target_table_fqn}")
     staging_schema = _get_table_schema(staging_table_fqn)
     target_schema = _get_table_schema(target_table_fqn)
 
@@ -328,7 +329,7 @@ def _add_missing_columns_to_target(target_table_fqn: str, staging_table_fqn: str
     columns_to_add = list(staging_columns - target_columns)
 
     if not columns_to_add:
-        logger.info("Target table schema already contains all staging table columns")
+        logger.info("No new columns to add to target table. Skipping.")
         return
 
     sonder_snowflake = _get_sonder_snowflake()
