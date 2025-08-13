@@ -376,11 +376,21 @@ def _generate_dataframe(
         raise IngestionException(f"Unsupported file format: {file_suffix}")
 
     handler = suffix_handlers[file_suffix]
-    dataframe = handler(buffered_obj)
+
+    try:
+        dataframe = handler(buffered_obj)
+    except (ValueError, TypeError) as e:
+        logger.error(f"Failed to parse file with specified data types: {str(e)}")
+        raise ValueError(f"Data type conversion failed: {str(e)}")
+
     dataframe.columns = dataframe.columns.str.upper()
 
     for column in date_columns:
-        dataframe[column] = pd.to_datetime(dataframe[column])
+        try:
+            dataframe[column] = pd.to_datetime(dataframe[column])
+        except (ValueError, TypeError) as e:
+            logger.error(f"Failed to convert column '{column}' to datetime: {str(e)}")
+            raise ValueError(f"Date conversion failed for column '{column}': {str(e)}")
 
     return dataframe
 
