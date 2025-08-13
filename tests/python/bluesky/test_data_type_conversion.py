@@ -40,8 +40,8 @@ def test_data_type_conversion_end_to_end(
         values=[
             ["sample text", "123", "45.67", "2024-01-15"],
             ["sample text1", "1234", "45", "2024-01-15 12:00:00"],
-            ["", 0, "", ""],
-            [None, 0, None, None],
+            ["", "", "", ""],
+            [None, None, None, None],
         ],
     )
 
@@ -101,7 +101,7 @@ def test_generate_dataframe_success():
         values=[
             ["sample text", "123", "45.67", "2024-01-15"],
             ["another text", "456", "12.34", "2024-02-20"],
-            ["", "789", None, "2024-03-10"],
+            ["", None, None, "2024-03-10"],
         ],
     )
 
@@ -136,7 +136,7 @@ def test_generate_dataframe_success():
         result_df = _generate_dataframe("csv", file_obj, report_config)
 
         assert result_df["TEXT_FIELD"].dtype == "string"
-        assert result_df["NUMERIC_FIELD"].dtype == "int64"
+        assert result_df["NUMERIC_FIELD"].dtype == "Int64"
         assert result_df["FLOAT_FIELD"].dtype == "float64"
         assert result_df["DATE_FIELD"].dtype == "datetime64[ns]"
 

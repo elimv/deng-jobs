@@ -339,7 +339,7 @@ def _get_dtypes(report_config: BlueSkyReportConfig) -> dict[str, str]:
         elif column_type == "float":
             pandas_type = "float64"
         elif column_type == "number":
-            pandas_type = "int64"
+            pandas_type = "Int64"
 
         if pandas_type:
             dtype_dict[column.name.lower()] = pandas_type
