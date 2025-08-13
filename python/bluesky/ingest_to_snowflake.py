@@ -323,10 +323,6 @@ def _add_missing_columns_to_target(target_table_fqn: str, staging_table_fqn: str
     staging_schema = _get_table_schema(staging_table_fqn)
     target_schema = _get_table_schema(target_table_fqn)
 
-    if not target_schema:
-        logger.info(f"Target table {target_table_fqn} does not exist, will be created from staging")
-        return
-
     staging_columns = set(staging_schema.keys())
     target_columns = set(target_schema.keys())
     columns_to_add = list(staging_columns - target_columns)
