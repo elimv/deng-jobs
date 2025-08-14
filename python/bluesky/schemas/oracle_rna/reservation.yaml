@@ -14,57 +14,93 @@ destination:
   database_schema: ORACLE_RNA
   table: reservation
 columns:
-  - name: property
+  - name: f836a9a6b
     type: varchar
     description: Property code
-  - name: property_name
+  - name: f5996996a
     type: varchar
     description: The name of the property
-  - name: confirmation_number
+  - name: fc5b94e41
     type: varchar
     description: The confirmation number of the reservation
-  - name: reservation_date
+  - name: f77cafc86
     type: varchar
     description: The date the reservation was made
-  - name: arrival_date
+  - name: fc5c186f3
     type: varchar
     description: The date the guest is scheduled to arrive
-  - name: arrival_time
+  - name: f5bc33317
     type: varchar
     description: The time the guest is scheduled to arrive
-  - name: departure_date
+  - name: fa8973a6e
     type: varchar
     description: The date the guest is scheduled to depart
-  - name: departure_time
+  - name: fdff9f3d2
     type: varchar
     description: The time the guest is scheduled to depart
-  - name: reservation_status
+  - name: f759f1865
     type: varchar
     description: The status of the reservation
-  - name: room_number
+  - name: f93446936
     type: varchar
     description: The room number
-  - name: room_type
+  - name: f741b2ee5
     type: varchar
-    description: room_type code
-  - name: total_revenue
+    description: The room type code
+  - name: f2c4fa0c4
     type: float
     description: The total revenue of the reservation
-  - name: room_revenue
+  - name: f3b283043
     type: float
     description: The revenue from the room
-  - name: rate_code
+  - name: ff1caad86
     type: varchar
     description: The rate code offered
-  - name: external_reference_number
+  - name: f81f0f6a2
     type: varchar
     description: It can be Sonder/MARSHA confirmation numbers or sonder confirmation code
-  - name: external_reference_type
+  - name: f81242751
     type: varchar
     description: The type/source of the external reference number
-  - name: guest_account_id
+  - name: fef14f941
     type: varchar
     description: The guest account ID
-  - name: number_of_nights
+  - name: fdc518f1e
     type: number
     description: The number of nights the guest is staying
+  - name: f90740e2b
+    type: varchar
+    description: Description of the reason code for cancellation
+  - name: f95992e6f
+    type: varchar
+    description: Reason code for cancellation
+  - name: f43aa6ade
+    type: varchar
+    description: Date the reservation was cancelled
+  - name: f302c842
+    type: varchar
+    description: Time the reservation was cancelled, in format hhAM
+
+column_mappings:
+  'f836a9a6b': 'property'
+  'f5996996a': 'property_name'
+  'fc5b94e41': 'confirmation_number'
+  'f77cafc86': 'reservation_date'
+  'fc5c186f3': 'arrival_date'
+  'f5bc33317': 'arrival_time'
+  'fa8973a6e': 'departure_date'
+  'fdff9f3d2': 'departure_time'
+  'f759f1865': 'reservation_status'
+  'f93446936': 'room_number'
+  'f741b2ee5': 'room_type'
+  'f2c4fa0c4': 'total_revenue'
+  'f3b283043': 'room_revenue'
+  'ff1caad86': 'rate_code'
+  'f81f0f6a2': 'external_reference_number'
+  'f81242751': 'external_reference_type'
+  'fef14f941': 'guest_account_id'
+  'fdc518f1e': 'number_of_nights'
+  'f90740e2b': 'cancel_reason'
+  'f95992e6f': 'cancel_reason_description'
+  'f43aa6ade': 'cancel_date'
+  'f302c842': 'cancel_time'
