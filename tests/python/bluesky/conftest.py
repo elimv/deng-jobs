@@ -194,7 +194,7 @@ def report_config_factory(
     yield factory  # type: ignore
 
     for report in generated_report_configs:
-        report.report_file_path.unlink()
+        report.report_file_path.unlink(missing_ok=True)
 
 
 @pytest.fixture
