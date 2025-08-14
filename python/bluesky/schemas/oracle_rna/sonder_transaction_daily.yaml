@@ -19,10 +19,10 @@ columns:
     type: varchar
   - name: resv_name_id
     description: Internal ID of the reservation record.
-    type: number
+    type: float
   - name: confirmation_no
     description: Reservation confirmation number.
-    type: varchar
+    type: float
   - name: res_status
     description: Reservation status at time of posting.
     type: varchar
@@ -40,7 +40,7 @@ columns:
     type: varchar
   - name: external_reference_id
     description: Reference value inbound from external system.
-    type: varchar
+    type: float
   - name: deposit_policy_code
     description: Deposit policy code in force at time of booking.
     type: varchar
@@ -49,10 +49,10 @@ columns:
     type: varchar
   - name: trx_no
     description: Unique transaction number.
-    type: varchar
+    type: number
   - name: trx_date
     description: Effective date of the transaction.
-    type: date
+    type: varchar
   - name: trx_posted_date
     description: Calendar date the transaction was inserted.
     type: date
@@ -70,31 +70,31 @@ columns:
     type: varchar
   - name: amount_trx
     description: Signed amount posted (hotel currency).
-    type: number
+    type: float
   - name: ar_credit_amount
     description: Credit to Accounts Receivable ledger.
-    type: number
+    type: float
   - name: ar_debit_amount
     description: Debit to Accounts Receivable ledger.
-    type: number
+    type: float
   - name: cashier_credit
     description: Cashier credit component.
-    type: number
+    type: float
   - name: cashier_debit
     description: Cashier debit component.
-    type: number
+    type: float
   - name: deposit_ledger_credit
     description: Deposit ledger credit component.
-    type: number
+    type: float
   - name: deposit_ledger_debit
     description: Deposit ledger debit component.
-    type: number
+    type: float
   - name: guest_account_credit
     description: Guest account credit component.
-    type: number
+    type: float
   - name: guest_account_debit
     description: Guest account debit component.
-    type: number
+    type: float
   - name: inclusive_tax_deduct_yn
     description: Y when inclusive taxes were deducted before posting.
     type: varchar
@@ -109,7 +109,7 @@ columns:
     type: varchar
   - name: cc_last_4
     description: Last four digits of the card.
-    type: varchar
+    type: float
   - name: reference
     description: Free-form reference field from OPERA.
     type: varchar

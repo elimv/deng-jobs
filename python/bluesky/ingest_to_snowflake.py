@@ -88,7 +88,7 @@ def ingest_to_snowflake(
     )
     file_obj = _download_from_s3(bucket=report_config.source_bucket, key=s3_key)
     file_suffix = Path(s3_key).suffix.lower().replace(".", "")
-    report_dataframe = _generate_dataframe(file_suffix, file_obj)
+    report_dataframe = _generate_dataframe(file_suffix, file_obj, report_config)
 
     s3_object_tagger = S3ObjectTagger(
         s3_client=get_s3_client(),
@@ -103,12 +103,11 @@ def ingest_to_snowflake(
         )
         raise IngestionException(column_validation_result.description)
 
-    report_dataframe = _apply_data_types(report_dataframe, report_config)
-
     if report_config.column_mappings:
         report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
 
     report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
+
     _load_to_staging_table(report_dataframe_with_dates, report_config)
 
     target_table_fqn = report_config.target_table_fqn
@@ -187,37 +186,6 @@ def _add_dates(df: pd.DataFrame, report_date: date) -> pd.DataFrame:
     logger.info("Adding ingestion and report dates to DataFrame")
     df["ingestion_date"] = datetime.now(timezone.utc)
     df["report_creation_date"] = report_date
-    return df
-
-
-def _apply_data_types(df: pd.DataFrame, report_config: BlueSkyReportConfig) -> pd.DataFrame:
-    """Apply data types based on the report schema configuration"""
-    logger.info("Applying schema data types to DataFrame")
-
-    type_converters = {
-        "varchar": lambda col: col.astype("string"),
-        "number": lambda col: pd.to_numeric(col, errors="raise"),
-        "float": lambda col: pd.to_numeric(col, errors="raise").astype("float64"),
-        "date": lambda col: pd.to_datetime(col, errors="raise"),
-    }
-
-    for column in report_config.columns:
-        column_name = column.name.upper()
-        expected_type = column.type.lower()
-
-        try:
-            df[column_name] = type_converters[expected_type](df[column_name])
-            logger.debug(
-                f"Applied {expected_type} type to column {column_name} "
-                f"(dtype: {df[column_name].dtype})"
-            )
-        except Exception as e:
-            logger.error(f"Failed to apply {expected_type} type to column {column_name}: {e}")
-            raise IngestionException(
-                f"Data type conversion failed for column '{column_name}' with type "
-                f"'{expected_type}'. Error: {e}. This indicates invalid data in the source file."
-            )
-
     return df
 
 
@@ -360,19 +328,70 @@ def _get_s3_key(report_type: str, report_name: str, report_date: date, bucket: s
     return None
 
 
-def _generate_dataframe(file_suffix: str, file_obj: StreamingBody) -> pd.DataFrame:
+def _get_dtypes(report_config: BlueSkyReportConfig) -> dict[str, str]:
+    dtype_dict = {}
+    for column in report_config.columns:
+        column_type = column.type.lower()
+
+        pandas_type = None
+        if column_type == "varchar":
+            pandas_type = "string"
+        elif column_type == "float":
+            pandas_type = "float64"
+        elif column_type == "number":
+            pandas_type = "Int64"
+
+        if pandas_type:
+            dtype_dict[column.name.lower()] = pandas_type
+            dtype_dict[column.name.upper()] = pandas_type
+
+    return dtype_dict
+
+
+def _get_date_columns(report_config: BlueSkyReportConfig) -> set[str]:
+    """Get set of date column names (case-insensitive matching)"""
+    date_columns = set()
+    for column in report_config.columns:
+        if column.type.lower() == "date":
+            date_columns.add(column.name.upper())
+    return date_columns
+
+
+def _generate_dataframe(
+    file_suffix: str, file_obj: StreamingBody, report_config: BlueSkyReportConfig
+) -> pd.DataFrame:
     buffered_obj = io.BytesIO(file_obj.read())
-    logger.info("Generating DataFrame from file")
+    logger.info("Generating DataFrame from file with schema-defined data types")
+
+    dtype_dict = _get_dtypes(report_config)
+    date_columns = _get_date_columns(report_config)
+
     suffix_handlers = {
-        "csv": pd.read_csv,
-        "xlsx": pd.read_excel,
-        "txt": lambda obj: pd.read_csv(obj, sep="|"),
+        "csv": lambda obj: pd.read_csv(obj, dtype=dtype_dict),
+        "xlsx": lambda obj: pd.read_excel(obj, dtype=dtype_dict),
+        "txt": lambda obj: pd.read_csv(obj, sep="|", dtype=dtype_dict),
     }
+
     if file_suffix not in suffix_handlers:
         raise IngestionException(f"Unsupported file format: {file_suffix}")
+
     handler = suffix_handlers[file_suffix]
-    dataframe = handler(buffered_obj)
+
+    try:
+        dataframe = handler(buffered_obj)
+    except (ValueError, TypeError) as e:
+        logger.error(f"Failed to parse file with specified data types: {str(e)}")
+        raise ValueError(f"Data type conversion failed: {str(e)}")
+
     dataframe.columns = dataframe.columns.str.upper()
+
+    for column in date_columns:
+        try:
+            dataframe[column] = pd.to_datetime(dataframe[column])
+        except (ValueError, TypeError) as e:
+            logger.error(f"Failed to convert column '{column}' to datetime: {str(e)}")
+            raise ValueError(f"Date conversion failed for column '{column}': {str(e)}")
+
     return dataframe
 
 
