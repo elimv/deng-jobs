@@ -2,7 +2,7 @@ import pandas as pd
 from datetime import date
 
 from python.bluesky.ingest_to_snowflake import (
-    _add_missing_columns_to_target,
+    _add_new_columns_to_target,
     _get_table_schema,
     ingest_to_snowflake,
 )
@@ -80,7 +80,7 @@ def test_schema_evolution_add_new_columns_to_target(
     initial_target_schema = _get_table_schema(target_fqn)
     assert len(initial_target_schema) == 3
 
-    _add_missing_columns_to_target(target_fqn, staging_fqn)
+    _add_new_columns_to_target(target_fqn, staging_fqn)
 
     final_target_schema = _get_table_schema(target_fqn)
     staging_schema = _get_table_schema(staging_fqn)
@@ -122,7 +122,7 @@ def test_schema_evolution_no_new_columns_to_add(
     assert initial_target_schema == initial_staging_schema
     assert len(initial_target_schema) == 3
 
-    _add_missing_columns_to_target(target_fqn, staging_fqn)
+    _add_new_columns_to_target(target_fqn, staging_fqn)
 
     final_target_schema = _get_table_schema(target_fqn)
     assert final_target_schema == initial_target_schema
@@ -179,7 +179,7 @@ def test_schema_evolution_preserves_existing_data_with_nulls(
     assert len(initial_data) == 1
     assert initial_data == expected_initial_data
 
-    _add_missing_columns_to_target(target_fqn, staging_fqn)
+    _add_new_columns_to_target(target_fqn, staging_fqn)
 
     insert_new_data_sql = f"""
     INSERT INTO {target_fqn}
