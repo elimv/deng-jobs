@@ -1,6 +1,13 @@
+import pandas as pd
 from datetime import date
 
-from python.bluesky.ingest_to_snowflake import _add_missing_columns_to_target, _get_table_schema
+from python.bluesky.ingest_to_snowflake import (
+    _add_missing_columns_to_target,
+    _get_table_schema,
+    ingest_to_snowflake,
+)
+from python.bluesky.models.bluesky_report import Column
+from tests.python.bluesky.conftest import assert_table_size
 
 
 def test_get_table_schema_from_existing_table(
@@ -217,3 +224,130 @@ def test_schema_evolution_preserves_existing_data_with_nulls(
     }
     assert set(final_schema.keys()) == expected_columns
     assert len(final_schema) == 7
+
+
+def test_schema_evolution_with_new_columns_added_to_the_report_config(
+    set_up_testing_database,
+    sonder_runner_snowflake,
+    clear_loggers,
+    cli_runner,
+    report_config_factory,
+    mock_s3,
+    monkeypatch,
+):
+    # Set up testing database
+    snowflake_database, snowflake_schema = set_up_testing_database
+    assert snowflake_database.startswith("BLUESKY_INGESTION_TEST")
+    snowflake_table = "TEST_SCHEMA_EVOLUTION"
+
+    # Set up old report config
+    old_report_config = report_config_factory(
+        name="test_schema_evolution",
+        type="oracle_rna",
+        source_bucket="sonder",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[
+            Column(name="ID", type="number", description="Unique identifier"),
+            Column(name="NAME", type="varchar", description="Record name"),
+            Column(name="CREATED_DATE", type="date", description="Creation date"),
+        ],
+    )
+    old_report_config.write_yaml_to_report_file_path()
+
+    # create first report data to ingest
+    old_data = pd.DataFrame(
+        [
+            {
+                "ID": 1,
+                "NAME": "Test Record 1",
+                "CREATED_DATE": "2024-01-15",
+            },
+        ]
+    )
+
+    mock_s3.create_bucket(Bucket="sonder")
+    old_report_date_str = date(2024, 1, 15).strftime("%Y-%m-%d")
+    old_s3_key = f"oracle-rna/raw/{old_report_config.name}/{old_report_date_str}/{old_report_config.name}.csv"  # noqa: E501
+    mock_s3.put_object(
+        Bucket="sonder",
+        Key=old_s3_key,
+        Body=old_data.to_csv(index=False),
+    )
+    monkeypatch.setattr(
+        "python.bluesky.ingest_to_snowflake._get_s3_key", lambda *args, **kwargs: old_s3_key
+    )
+
+    # ingest old report
+    old_ingest_result = cli_runner.invoke(
+        ingest_to_snowflake,
+        [
+            "--report-name",
+            old_report_config.name,
+            "--report-type",
+            "oracle_rna",
+            "--report-date",
+            old_report_date_str,
+            "--environment",
+            "development",
+        ],
+    )
+    assert old_ingest_result.exit_code == 0
+
+    # Set up new report config with new columns
+    new_report_config = report_config_factory(
+        name="test_schema_evolution",
+        type="oracle_rna",
+        source_bucket="sonder",
+        destination_database=snowflake_database,
+        destination_schema=snowflake_schema,
+        destination_table=snowflake_table,
+        columns=[
+            Column(name="ID", type="number", description="Unique identifier"),
+            Column(name="NAME", type="varchar", description="Record name"),
+            Column(name="CREATED_DATE", type="date", description="Creation date"),
+            Column(name="REVENUE", type="float", description="Revenue amount"),
+            Column(name="DESCRIPTION", type="varchar", description="Record description"),
+        ],
+    )
+    new_report_config.write_yaml_to_report_file_path()
+
+    # create new report data to ingest
+    new_data = pd.DataFrame(
+        [
+            {
+                "ID": 2,
+                "NAME": "Test Record 2",
+                "CREATED_DATE": "2024-01-16",
+                "REVENUE": 1500.50,
+                "DESCRIPTION": "second test record for schema evolution",
+            },
+        ]
+    )
+    new_report_date_str = date(2024, 1, 16).strftime("%Y-%m-%d")
+    new_s3_key = f"oracle-rna/raw/{new_report_config.name}/{new_report_date_str}/{new_report_config.name}.csv"  # noqa: E501
+    mock_s3.put_object(
+        Bucket="sonder",
+        Key=new_s3_key,
+        Body=new_data.to_csv(index=False),
+    )
+    monkeypatch.setattr(
+        "python.bluesky.ingest_to_snowflake._get_s3_key", lambda *args, **kwargs: new_s3_key
+    )
+
+    new_ingest_result = cli_runner.invoke(
+        ingest_to_snowflake,
+        [
+            "--report-name",
+            new_report_config.name,
+            "--report-type",
+            "oracle_rna",
+            "--report-date",
+            new_report_date_str,
+            "--environment",
+            "development",
+        ],
+    )
+    assert new_ingest_result.exit_code == 0
+    assert_table_size(sonder_runner_snowflake, new_report_config.target_table_fqn, 2)
