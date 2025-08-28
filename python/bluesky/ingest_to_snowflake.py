@@ -18,8 +18,6 @@ from python.bluesky.errors import IngestionException
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
 from python.bluesky.tagging.s3_tagging import S3ObjectTagger
 from python.bluesky.utils.snowflake import get_sonder_snowflake
-from python.bluesky.validation import does_data_already_exist, validate_column_names_match
-from python.bluesky.validation.validation_result import ValidationStatus
 
 report_prefixes = {
     "oracle_rna": ORACLE_RNA_DESTINATION_PREFIX,
@@ -62,10 +60,7 @@ def ingest_to_snowflake(
     environment: Literal["development", "staging", "production"],
 ):
     report_config = BlueSkyReportConfig.from_yaml(report_name, report_type, environment)
-    if does_data_already_exist(report_date, report_config):
-        logger.info(
-            f"Data already exists for {report_date}. This load will overwrite previous data!"
-        )
+
     s3_key = _get_report_s3_key(
         report_config.type,
         report_name,
@@ -82,29 +77,38 @@ def ingest_to_snowflake(
         key=s3_key,
     )
 
-    column_validation_result = validate_column_names_match(report_dataframe, report_config)
-    if column_validation_result.status == ValidationStatus.FAILURE:
-        s3_object_tagger.tag_failure(
-            reason=column_validation_result.reason,
-        )
-        raise IngestionException(column_validation_result.description)
+    try:
+        if report_config.column_mappings:
+            logger.info("Applying column mappings...")
+            report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
 
-    if report_config.column_mappings:
-        report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
+        logger.info("Adding ingestion metadata...")
+        report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
 
-    report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
+        logger.info("Loading data to staging table...")
+        _load_to_staging_table(report_dataframe_with_dates, report_config)
 
-    _load_to_staging_table(report_dataframe_with_dates, report_config)
+        target_table_fqn = report_config.target_table_fqn
+        staging_table_fqn = report_config.staging_table_fqn
 
-    target_table_fqn = report_config.target_table_fqn
-    staging_table_fqn = report_config.staging_table_fqn
+        logger.info("Preparing target table structure...")
+        _create_target_table(target_table_fqn, staging_table_fqn)
+        _add_new_columns_to_target(target_table_fqn, staging_table_fqn)
 
-    _create_target_table(target_table_fqn, staging_table_fqn)
-    _add_new_columns_to_target(target_table_fqn, staging_table_fqn)
-    report_columns = [column for column in report_dataframe_with_dates.columns]
-    _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date, report_columns)
-    s3_object_tagger.tag_success()
-    _drop_staging_table(staging_table_fqn)
+        logger.info("Merging data from staging to target table...")
+        report_columns = [column for column in report_dataframe_with_dates.columns]
+        _insert_from_staging_table(target_table_fqn, staging_table_fqn, report_date, report_columns)
+
+        logger.info("Cleaning up staging table...")
+        _drop_staging_table(staging_table_fqn)
+
+        s3_object_tagger.tag_ingestion_success()
+        logger.info(f"Successfully ingested {report_name} to {target_table_fqn}")
+
+    except Exception as e:
+        s3_object_tagger.tag_ingestion_failure(reason="IngestionError")
+        logger.error(f"Ingestion failed: {str(e)}")
+        raise
 
 
 def _rename_columns(
@@ -322,9 +326,6 @@ def _generate_dataframe(
         "txt": lambda obj: pd.read_csv(obj, sep="|", dtype=dtype_dict),
     }
 
-    if file_suffix not in suffix_handlers:
-        raise IngestionException(f"Unsupported file format: {file_suffix}")
-
     handler = suffix_handlers[file_suffix]
 
     try:
@@ -342,6 +343,10 @@ def _generate_dataframe(
             logger.error(f"Failed to convert column '{column}' to datetime: {str(e)}")
             raise ValueError(f"Date conversion failed for column '{column}': {str(e)}")
 
+    logger.info(
+        f"Successfully created DataFrame with {len(dataframe)} rows "
+        f"and {len(dataframe.columns)} columns"
+    )
     return dataframe
 
 
