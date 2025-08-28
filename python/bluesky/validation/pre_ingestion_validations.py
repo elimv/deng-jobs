@@ -1,16 +1,19 @@
-import pandas as pd
 from datetime import date
 from dengbase.logger import logger
+from pathlib import Path
 
+from python.bluesky.errors import EmptyFileError, HeaderMismatchError, InvalidFileExtensionError
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
-from python.bluesky.utils.snowflake import get_sonder_snowflake
-from python.bluesky.validation.validation_result import (
-    BlueSkyIngestionValidationResult,
-    ValidationStatus,
+from python.bluesky.utils.file_readers import (
+    check_file_has_data,
+    get_file_headers,
+    get_supported_extensions,
+    validate_file_extension,
 )
+from python.bluesky.utils.snowflake import get_sonder_snowflake
 
 
-def does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
+def _does_data_already_exist(report_date: date, report_config: BlueSkyReportConfig) -> bool:
     """Check if data already exists for the given date in Snowflake table"""
     if not _target_table_exists(report_config):
         return False
@@ -37,23 +40,93 @@ def _target_table_exists(report_config: BlueSkyReportConfig) -> bool:
     return len(snowflake_response) > 0
 
 
-def validate_column_names_match(
-    df: pd.DataFrame, report_config: BlueSkyReportConfig
-) -> BlueSkyIngestionValidationResult:
-    """Validate DataFrame column names match the report configuration"""
-    logger.info("Validating DataFrame column names")
-    expected_columns = set([column.name.lower() for column in report_config.columns])
-    actual_columns = set([str(column).lower() for column in df.columns])
-    missing_columns = expected_columns - actual_columns
-    unexpected_columns = actual_columns - expected_columns
-    if missing_columns or unexpected_columns:
-        logger.error("DataFrame column names do not match the report configuration!")
-        return BlueSkyIngestionValidationResult(
-            status=ValidationStatus.FAILURE,
-            reason="ReportSchemaMismatch",
-            description="DataFrame column names do not match the report configuration. "
-            f"Unexpected columns: {unexpected_columns}"
-            f"Missing columns: {missing_columns}",
+def validate_file_extension_allowed(file_path: str) -> None:
+    """Validate that file has an allowed extension. Raises InvalidFileExtensionError if not."""
+    allowed_extensions = get_supported_extensions()
+
+    if not validate_file_extension(file_path, allowed_extensions):
+        file_extension = Path(file_path).suffix.lower()
+        error_msg = (
+            f"File extension '{file_extension}' is not allowed. "
+            f"Allowed extensions: {allowed_extensions}"
+        )
+        logger.error(error_msg)
+        raise InvalidFileExtensionError(error_msg)
+
+
+def validate_file_not_empty(file_content: bytes, file_path: str) -> None:
+    """Validate that file has data beyond headers. Raises EmptyFileError if empty."""
+    file_extension = Path(file_path).suffix
+
+    try:
+        headers = get_file_headers(file_content, file_extension)
+
+        if not headers:
+            error_msg = f"File has no headers: {file_path}"
+            logger.error(error_msg)
+            raise EmptyFileError(error_msg)
+
+        has_data = check_file_has_data(file_content, file_extension)
+
+        if not has_data:
+            error_msg = f"File has headers but no data rows: {file_path}"
+            logger.error(error_msg)
+            raise EmptyFileError(error_msg)
+
+    except Exception as e:
+        if isinstance(e, EmptyFileError):
+            raise
+        error_msg = f"Failed to validate file content: {str(e)}"
+        logger.error(error_msg)
+        raise EmptyFileError(error_msg)
+
+
+def validate_column_headers_match(
+    file_content: bytes, file_path: str, report_config: BlueSkyReportConfig
+) -> None:
+    file_extension = Path(file_path).suffix
+
+    try:
+        headers = get_file_headers(file_content, file_extension)
+        expected_columns = set([column.name.upper() for column in report_config.columns])
+        actual_columns = set([header.upper() for header in headers])
+
+        missing_columns = expected_columns - actual_columns
+        unexpected_columns = actual_columns - expected_columns
+
+        if missing_columns or unexpected_columns:
+            error_msg = (
+                f"File headers do not match expected schema. "
+                f"Missing columns: {sorted(missing_columns)}, "
+                f"Unexpected columns: {sorted(unexpected_columns)}"
+            )
+            logger.error(error_msg)
+            raise HeaderMismatchError(error_msg)
+
+    except Exception as e:
+        if isinstance(e, HeaderMismatchError):
+            raise
+        error_msg = f"Failed to validate column headers: {str(e)}"
+        logger.error(error_msg)
+        raise HeaderMismatchError(error_msg)
+
+
+def check_data_overwrite_status(report_date: date, report_config: BlueSkyReportConfig) -> bool:
+    """
+    Check if data already exists for the given date and log appropriate message.
+    Returns True if data exists (will be overwritten), False if new data.
+    """
+    data_exists = _does_data_already_exist(report_date, report_config)
+
+    if data_exists:
+        logger.warning(
+            f"Data already exists for {report_date} in {report_config.target_table_fqn}. "
+            f"This load will OVERWRITE existing data!"
         )
     else:
-        return BlueSkyIngestionValidationResult(ValidationStatus.SUCCESS)
+        logger.info(
+            f"No existing data found for {report_date} in {report_config.target_table_fqn}. "
+            f"This will be a new data load."
+        )
+
+    return data_exists
