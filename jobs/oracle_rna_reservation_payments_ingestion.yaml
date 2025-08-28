@@ -13,6 +13,13 @@ dag:
     - task_name: reservation_payments_data_ingestion
       command: >
         /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name payment_validation"
+    - task_name: validate_payment_validation_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name payment_validation 
+        --report-type oracle_rna 
+        --report-date '{{ data_interval_end }}' 
+        --environment {{ env.config_env }}"
     - task_name: ingest_rna_report_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -26,7 +33,7 @@ dag:
         request_cpu: '1000m'
         limit_cpu: '2000m'
   execution_order:
-    - reservation_payments_data_ingestion >> ingest_rna_report_to_snowflake
+    - reservation_payments_data_ingestion >> validate_payment_validation_file >> ingest_rna_report_to_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

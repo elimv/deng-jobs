@@ -20,6 +20,13 @@ dag:
         --owner-id=001ap000002eOFNAA2 
         --source-bucket=mi-mdp-external-bucket-prod 
         --target-bucket={{ env.target_bucket }}"
+    - task_name: validate_oy_daily_revenue_planning_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name=OY_Daily_Revenue_Planning 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_fdf"
     - task_name: load_oy_daily_revenue_planning_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -28,7 +35,7 @@ dag:
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
   execution_order:
-    - load_fdf_oy_daily_revenue_planning_to_datalake >> load_oy_daily_revenue_planning_to_snowflake
+    - load_fdf_oy_daily_revenue_planning_to_datalake >> validate_oy_daily_revenue_planning_file >> load_oy_daily_revenue_planning_to_snowflake
   env:
     - name: SNOWFLAKE_USER
       secret:

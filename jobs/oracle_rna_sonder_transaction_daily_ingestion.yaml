@@ -14,6 +14,13 @@ dag:
     - task_name: move_from_sftp_to_datalake
       command: >
         /bin/bash -c "python -m python.bluesky.move_rna_from_s3_sftp --report-file-name sonder_transaction_daily"
+    - task_name: validate_sonder_transaction_daily_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name sonder_transaction_daily 
+        --report-type oracle_rna 
+        --report-date '{{ data_interval_end }}' 
+        --environment {{ env.config_env }}"
     - task_name: ingest_report_into_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -27,7 +34,7 @@ dag:
         request_cpu: '1000m'
         limit_cpu: '2000m'
   execution_order:
-    - move_from_sftp_to_datalake >> ingest_report_into_snowflake
+    - move_from_sftp_to_datalake >> validate_sonder_transaction_daily_file >> ingest_report_into_snowflake
   env:
     - SNOWFLAKE_USER
     - SNOWFLAKE_PASSWORD

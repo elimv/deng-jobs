@@ -21,6 +21,13 @@ dag:
         --source-bucket=mi-mdp-external-bucket-prod 
         --target-bucket={{ env.target_bucket }} 
         --date-format='%Y-%m-%d'"
+    - task_name: validate_oyv2_extract_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name=OYv2_Extract 
+        --environment={{ env.config_env }} 
+        --report-date='{% raw %}{{ macros.ds_add(ds, -1) }}{% endraw %}' 
+        --report-type=marriott_fdf"
     - task_name: load_fdf_oyv2_extract_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -29,7 +36,7 @@ dag:
         --report-date='{% raw %}{{ macros.ds_add(ds, -1) }}{% endraw %}' 
         --report-type=marriott_fdf"
   execution_order:
-    - load_fdf_oyv2_extract_to_datalake >> load_fdf_oyv2_extract_to_snowflake
+    - load_fdf_oyv2_extract_to_datalake >> validate_oyv2_extract_file >> load_fdf_oyv2_extract_to_snowflake
   env:
     - name: SNOWFLAKE_USER
       secret:
