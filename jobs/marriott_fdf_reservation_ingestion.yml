@@ -28,6 +28,9 @@ dag:
         --environment={{ env.config_env }} 
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_fdf"
+      resources:
+        request_memory: '2Gi'
+        limit_memory: '4Gi'
     - task_name: load_reservation_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
