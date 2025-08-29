@@ -56,9 +56,9 @@ def get_supported_extensions() -> List[str]:
     return [f".{ext}" for ext in FILE_EXTENSION_HANDLERS.keys()]
 
 
-def _get_csv_headers_from_bytes(file_content: bytes, delimiter: str = ",") -> List[str]:
+def _get_csv_headers_from_bytes(file_content: bytes, delimiter: str) -> List[str]:
     """Read delimited file headers from bytes."""
-    text_content = file_content.decode("utf-8")
+    text_content = file_content.decode("utf-8-sig")
     csv_file = io.StringIO(text_content)
     reader = csv.reader(csv_file, delimiter=delimiter)
 
@@ -73,7 +73,7 @@ def _get_csv_headers_from_bytes(file_content: bytes, delimiter: str = ",") -> Li
 
 def _check_csv_has_data_from_bytes(file_content: bytes, delimiter: str = ",") -> bool:
     """Check if delimited file has data rows beyond headers from bytes."""
-    text_content = file_content.decode("utf-8")
+    text_content = file_content.decode("utf-8-sig")
     csv_file = io.StringIO(text_content)
     reader = csv.reader(csv_file, delimiter=delimiter)
 
