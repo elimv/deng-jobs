@@ -4,7 +4,11 @@ import pytest
 from click.testing import CliRunner
 from unittest.mock import Mock, patch
 
-from python.bluesky.validate_file_pre_ingestion import validate_file_pre_ingestion
+from python.bluesky.errors import CompositeValidationError
+from python.bluesky.validate_file_pre_ingestion import (
+    _run_comprehensive_validation,
+    validate_file_pre_ingestion,
+)
 
 
 @pytest.fixture
@@ -21,14 +25,6 @@ def mock_report_config():
     config.columns = [mock_column1, mock_column2]
 
     return config
-
-
-@pytest.fixture
-def mock_s3_object_tagger():
-    with patch("python.bluesky.validate_file_pre_ingestion.S3ObjectTagger") as mock_tagger_class:
-        mock_tagger = Mock()
-        mock_tagger_class.return_value = mock_tagger
-        yield mock_tagger
 
 
 @pytest.fixture
@@ -158,3 +154,30 @@ def test_csv_file_end_to_end_validation(
     )
 
     assert result.exit_code == 0
+
+
+@patch("python.bluesky.validate_file_pre_ingestion.check_data_overwrite_status")
+@patch("python.bluesky.validate_file_pre_ingestion._download_from_s3")
+def test_comprehensive_validation_all_three_failures(
+    mock_download, mock_overwrite_check, mock_report_config
+):
+    """Test that _run_comprehensive_validation collects all three validation errors"""
+    # Create empty file content with invalid extension - triggers all 3 validation failures
+    invalid_content = b""
+    mock_file_obj = Mock()
+    mock_file_obj.read.return_value = invalid_content
+    mock_download.return_value = mock_file_obj
+    mock_overwrite_check.return_value = False
+
+    # Test with unsupported extension (.doc) and empty file
+    with pytest.raises(CompositeValidationError) as exc_info:
+        _run_comprehensive_validation("test.doc", mock_report_config, Mock())
+
+    composite_error = exc_info.value
+    assert len(composite_error.errors) == 3  # Extension, empty file, header mismatch
+
+    error_message = str(composite_error)
+    assert "Multiple validation errors occurred:" in error_message
+    assert "File extension '.doc' is not allowed" in error_message
+    assert "Failed to validate file content" in error_message
+    assert "Failed to validate column headers" in error_message

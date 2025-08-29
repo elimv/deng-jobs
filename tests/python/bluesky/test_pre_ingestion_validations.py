@@ -3,7 +3,12 @@ import pytest
 from openpyxl import Workbook
 from unittest.mock import Mock
 
-from python.bluesky.errors import EmptyFileError, HeaderMismatchError, InvalidFileExtensionError
+from python.bluesky.errors import (
+    CompositeValidationError,
+    EmptyFileError,
+    HeaderMismatchError,
+    InvalidFileExtensionError,
+)
 from python.bluesky.validation.pre_ingestion_validations import (
     validate_column_headers_match,
     validate_file_extension_allowed,
@@ -99,3 +104,23 @@ def test_comprehensive_validation_success(validation_test_cases, mock_report_con
         validate_file_extension_allowed(file_path)
         validate_file_not_empty(test_case["file_content"], file_path)
         validate_column_headers_match(test_case["file_content"], file_path, mock_report_config)
+
+
+def test_composite_validation_error():
+    """Test that CompositeValidationError combines multiple errors correctly"""
+    error1 = InvalidFileExtensionError("Invalid extension")
+    error2 = EmptyFileError("File is empty")
+    error3 = HeaderMismatchError("Headers don't match")
+
+    composite_error = CompositeValidationError([error1, error2, error3])
+
+    assert len(composite_error.errors) == 3
+    assert composite_error.errors[0] == error1
+    assert composite_error.errors[1] == error2
+    assert composite_error.errors[2] == error3
+
+    error_message = str(composite_error)
+    assert "Multiple validation errors occurred:" in error_message
+    assert "- Invalid extension" in error_message
+    assert "- File is empty" in error_message
+    assert "- Headers don't match" in error_message

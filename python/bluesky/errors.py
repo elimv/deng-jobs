@@ -36,3 +36,15 @@ class HeaderMismatchError(FileValidationError):
     """Raised when file headers don't match expected schema"""
 
     pass
+
+
+class CompositeValidationError(FileValidationError):
+    """Raised when multiple validations fail"""
+
+    def __init__(self, errors: list[FileValidationError]):
+        self.errors = errors
+        error_messages = [str(error) for error in errors]
+        combined_message = "Multiple validation errors occurred:\n" + "\n".join(
+            f"- {msg}" for msg in error_messages
+        )
+        super().__init__(combined_message)
