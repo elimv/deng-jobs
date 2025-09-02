@@ -60,7 +60,6 @@ def sample_csv_content():
     return csv_data.encode("utf-8")
 
 
-@patch("python.bluesky.validate_file_pre_ingestion.get_s3_client")
 @patch("python.bluesky.validate_file_pre_ingestion.BlueSkyReportConfig.from_yaml")
 @patch("python.bluesky.validate_file_pre_ingestion._get_report_s3_key")
 @patch("python.bluesky.validation.pre_ingestion_validations.get_sonder_snowflake")
@@ -68,7 +67,6 @@ def test_xlsx_file_end_to_end_validation(
     mock_snowflake,
     mock_get_key,
     mock_from_yaml,
-    mock_get_s3_client,
     mock_s3,
     mock_report_config,
     sample_xlsx_content,
@@ -78,7 +76,6 @@ def test_xlsx_file_end_to_end_validation(
     bucket_name = "test-bucket"
     s3_key = "reports/sample_report/2024-01-15/sample_report.xlsx"
 
-    mock_get_s3_client.return_value = mock_s3
     mock_s3.create_bucket(Bucket=bucket_name)
     mock_s3.put_object(Bucket=bucket_name, Key=s3_key, Body=sample_xlsx_content)
 
@@ -108,7 +105,6 @@ def test_xlsx_file_end_to_end_validation(
     assert result.exit_code == 0
 
 
-@patch("python.bluesky.validate_file_pre_ingestion.get_s3_client")
 @patch("python.bluesky.validate_file_pre_ingestion.BlueSkyReportConfig.from_yaml")
 @patch("python.bluesky.validate_file_pre_ingestion._get_report_s3_key")
 @patch("python.bluesky.validation.pre_ingestion_validations.get_sonder_snowflake")
@@ -116,7 +112,6 @@ def test_csv_file_end_to_end_validation(
     mock_snowflake,
     mock_get_key,
     mock_from_yaml,
-    mock_get_s3_client,
     mock_s3,
     mock_report_config,
     sample_csv_content,
@@ -126,7 +121,6 @@ def test_csv_file_end_to_end_validation(
     bucket_name = "test-bucket"
     s3_key = "reports/sample_report/2024-01-15/sample_report.csv"
 
-    mock_get_s3_client.return_value = mock_s3
     mock_s3.create_bucket(Bucket=bucket_name)
     mock_s3.put_object(Bucket=bucket_name, Key=s3_key, Body=sample_csv_content)
 
