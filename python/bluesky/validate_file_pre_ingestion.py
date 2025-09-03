@@ -9,6 +9,7 @@ from python.bluesky.models.bluesky_report import BlueSkyReportConfig
 from python.bluesky.validation import (
     check_data_overwrite_status,
     validate_column_headers_match,
+    validate_csv_format,
     validate_file_extension_allowed,
     validate_file_not_empty,
 )
@@ -98,14 +99,25 @@ def _run_comprehensive_validation(
         validation_errors.append(e)
         logger.error(f"Empty file validation failed: {str(e)}")
 
-    logger.info("Step 3: Validating column headers match schema...")
+    file_extension = s3_key.split(".")[-1].lower()
+    if file_extension in ["csv", "txt"]:
+        logger.info("Step 3: Validating CSV format...")
+        try:
+            validate_csv_format(file_content, s3_key)
+        except FileValidationError as e:
+            validation_errors.append(e)
+            logger.error(f"CSV format validation failed: {str(e)}")
+    else:
+        logger.info("Step 3: Skipping CSV format validation (not a CSV or TXT file)")
+
+    logger.info("Step 4: Validating column headers match schema...")
     try:
         validate_column_headers_match(file_content, s3_key, report_config)
     except FileValidationError as e:
         validation_errors.append(e)
         logger.error(f"Header validation failed: {str(e)}")
 
-    logger.info("Step 4: Checking data overwrite status...")
+    logger.info("Step 5: Checking data overwrite status...")
     check_data_overwrite_status(report_date, report_config)
 
     if validation_errors:

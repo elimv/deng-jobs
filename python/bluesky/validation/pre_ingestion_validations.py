@@ -1,8 +1,15 @@
+import csv
+import io
 from datetime import date
 from dengbase.logger import logger
 from pathlib import Path
 
-from python.bluesky.errors import EmptyFileError, HeaderMismatchError, InvalidFileExtensionError
+from python.bluesky.errors import (
+    CsvFormatError,
+    EmptyFileError,
+    HeaderMismatchError,
+    InvalidFileExtensionError,
+)
 from python.bluesky.models.bluesky_report import BlueSkyReportConfig
 from python.bluesky.utils.file_readers import (
     check_file_has_data,
@@ -130,3 +137,63 @@ def check_data_overwrite_status(report_date: date, report_config: BlueSkyReportC
         )
 
     return data_exists
+
+
+def validate_csv_format(file_content: bytes, file_path: str) -> None:
+    file_extension = Path(file_path).suffix.lower().replace(".", "")
+    delimiter_map = {"csv": ",", "txt": "|"}
+    delimiter = delimiter_map[file_extension]
+
+    try:
+        text_content = file_content.decode("utf-8-sig")
+        csv_file = io.StringIO(text_content)
+        reader = csv.reader(csv_file, delimiter=delimiter)
+
+        header_row = None
+        expected_column_count = None
+        malformed_rows = []  # type: ignore
+
+        for row_number, row in enumerate(reader, 1):
+            if not any(cell.strip() for cell in row if cell is not None):
+                continue
+
+            if header_row is None:
+                header_row = row
+                expected_column_count = len(row)
+                continue
+
+            current_column_count = len(row)
+            if current_column_count != expected_column_count:
+                malformed_rows.append(
+                    {
+                        "row_number": row_number,
+                        "expected_columns": expected_column_count,
+                        "actual_columns": current_column_count,
+                    }
+                )
+
+        if malformed_rows:
+            error_details = []
+            for row_info in malformed_rows:
+                error_details.append(
+                    f"Row {row_info['row_number']}: expected {row_info['expected_columns']} "
+                    f"columns but found {row_info['actual_columns']}"
+                )
+
+            error_msg = (
+                f"CSV format validation failed for {file_path}. "
+                f"Found {len(malformed_rows)} malformed rows:\n" + "\n".join(error_details)
+            )
+            logger.error(error_msg)
+            raise CsvFormatError(error_msg)
+
+    except UnicodeDecodeError as e:
+        error_msg = f"Failed to decode file {file_path} as UTF-8: {str(e)}"
+        logger.error(error_msg)
+        raise CsvFormatError(error_msg)
+    except Exception as e:
+        if isinstance(e, CsvFormatError):
+            raise
+        error_msg = f"Failed to validate CSV format for {file_path}: {str(e)}"
+        logger.error(error_msg)
+        raise CsvFormatError(error_msg)

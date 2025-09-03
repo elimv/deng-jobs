@@ -38,6 +38,12 @@ class HeaderMismatchError(FileValidationError):
     pass
 
 
+class CsvFormatError(FileValidationError):
+    """Raised when CSV/TSV/TXT file has malformed rows or inconsistent column counts"""
+
+    pass
+
+
 class CompositeValidationError(FileValidationError):
     """Raised when multiple validations fail"""
 
