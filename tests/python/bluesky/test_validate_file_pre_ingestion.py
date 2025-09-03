@@ -168,7 +168,9 @@ def test_comprehensive_validation_all_three_failures(
         _run_comprehensive_validation("test.doc", mock_report_config, Mock())
 
     composite_error = exc_info.value
-    assert len(composite_error.errors) == 3  # Extension, empty file, header mismatch
+    assert (
+        len(composite_error.errors) == 3
+    )  # Extension, empty file, header mismatch (format validation skipped for non CSV/TXT)
 
     error_message = str(composite_error)
     assert "Multiple validation errors occurred:" in error_message
