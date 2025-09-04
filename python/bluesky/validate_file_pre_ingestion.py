@@ -106,7 +106,7 @@ def _run_comprehensive_validation(
         validation_errors.append(e)
         logger.error(f"File format validation failed: {str(e)}")
 
-    logger.info("Step 4: Validating column headers match schema...")
+    logger.info("Step 4: Validating that file headers match expected columns...")
     try:
         validate_column_headers_match(file_content, s3_key, report_config)
     except FileValidationError as e:
