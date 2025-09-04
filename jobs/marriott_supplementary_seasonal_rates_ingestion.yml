@@ -26,6 +26,16 @@ dag:
         request_cpu: '1000m'
         limit_memory: '8Gi'
         limit_cpu: '1500m'
+    - task_name: validate_seasonal_rates_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name=seasonal_rates 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_supplementary"
+      resources:
+        request_memory: '20Gi'
+        request_cpu: '2000m'
     - task_name: load_seasonal_rates_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -37,7 +47,7 @@ dag:
         request_memory: '20Gi'
         request_cpu: '2000m'
   execution_order:
-    - load_seasonal_rates_to_datalake >> load_seasonal_rates_to_snowflake
+    - load_seasonal_rates_to_datalake >> validate_seasonal_rates_file >> load_seasonal_rates_to_snowflake
   env:
     - name: SNOWFLAKE_USER
       secret:

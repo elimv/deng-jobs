@@ -16,6 +16,13 @@ dag:
         /bin/bash -c "python -m python.bluesky.move_report_from_email_s3 
         --report-name=Sonder_Daily_Commision_Extract 
         --report-date='{{ data_interval_end }}'"
+    - task_name: validate_ctac_report_file
+      command: >
+        /bin/bash -c "python -m python.bluesky.validate_file_pre_ingestion 
+        --report-name=sonder_daily_commision_extract 
+        --environment={{ env.config_env }} 
+        --report-date='{{ data_interval_end }}' 
+        --report-type=marriott_supplementary"
     - task_name: load_ctac_report_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
@@ -24,7 +31,7 @@ dag:
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_supplementary"
   execution_order:
-    - move_ctac_report_from_email_to_s3 >> load_ctac_report_to_snowflake
+    - move_ctac_report_from_email_to_s3 >> validate_ctac_report_file >> load_ctac_report_to_snowflake
   env:
     - name: SNOWFLAKE_USER
       secret:
