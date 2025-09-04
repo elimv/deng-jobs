@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Dict, List, Self
 
 from python.bluesky import ORACLE_RNA_DESTINATION_PREFIX, generate_destination_key, get_s3_client
-from python.bluesky.errors import MissingEnvironmentVariableError
+from python.bluesky.errors import MissingEnvironmentVariableError, NoNewReportsError
 
 
 @dataclass
@@ -39,6 +39,15 @@ def move_rna_from_s3_sftp(report_file_name: str):
     report_name = get_report_name_from_file_name(report_file_name)
     existing_etags = get_existing_etags(report_name, destination_bucket)
     new_reports = get_new_reports(report_name, source_bucket, source_prefix, existing_etags)
+
+    if not new_reports:
+        error_message = (
+            f"No new reports found for '{report_name}'."
+            "The report may have already been processed."
+        )
+        logger.error(error_message)
+        raise NoNewReportsError(error_message)
+
     put_new_reports_in_destination_bucket(new_reports, destination_bucket)
     logger.info(f"RNA report '{report_name}' moved to '{destination_bucket}'")
 
@@ -50,7 +59,7 @@ def get_env_vars() -> tuple:
     source_prefix = os.getenv("SOURCE_PREFIX")
     if source_prefix is None:
         raise MissingEnvironmentVariableError("SOURCE_PREFIX environment variable is required")
-    source_prefix.replace("/", "")
+    source_prefix = source_prefix.replace("/", "")
     destination_bucket = os.getenv("DESTINATION_BUCKET")
     if destination_bucket is None:
         raise MissingEnvironmentVariableError("DESTINATION_BUCKET environment variable is required")
@@ -90,7 +99,7 @@ def get_new_reports(
     for page in object_iterator:
         for s3_object in page.get("Contents", []):
             if s3_object["ETag"] not in existing_etags:
-                report = S3Report.from_s3_object(s3_object, page["Name"])
+                report = S3Report.from_s3_object(s3_object, source_bucket)
                 new_reports.append(report)
                 logger.info(f"New report key found: s3://{source_bucket}/{s3_object['Key']}")
     return new_reports

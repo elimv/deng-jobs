@@ -54,3 +54,7 @@ class CompositeValidationError(FileValidationError):
             f"- {msg}" for msg in error_messages
         )
         super().__init__(combined_message)
+
+
+class NoNewReportsError(Exception):
+    pass
