@@ -17,102 +17,101 @@ columns:
   - name: property code
     type: varchar
     description: Property code
+    target_name: property_code
   - name: batch type
     type: varchar
     description: Batch type
+    target_name: batch_type
   - name: batch id
     type: number
     description: Batch ID
+    target_name: batch_id
   - name: batch date
     type: varchar
     description: Batch date
+    target_name: batch_date
   - name: group mh code
     type: varchar
     description: Group MH code
+    target_name: group_mh_code
   - name: group name
     type: varchar
     description: Group name
+    target_name: group_name
   - name: group arrival
     type: varchar
     description: Group arrival date
+    target_name: group_arrival
   - name: group departure
     type: varchar
     description: Group departure date
+    target_name: group_departure
   - name: group iata#
     type: varchar
     description: Group IATA number
+    target_name: group_iata_number
   - name: auto approval date
     type: varchar
     description: Auto approval date
+    target_name: auto_approval_date
   - name: booking iata#
     type: number
     description: Booking IATA number
+    target_name: booking_iata_number
   - name: booking iata name
     type: varchar
     description: Booking IATA name
+    target_name: booking_iata_name
   - name: confo#
     type: number
     description: Confirmation number
+    target_name: confo_number
   - name: arrival date
     type: varchar
     description: Arrival date
+    target_name: arrival_date
   - name: '#of nights'
     type: number
     description: Number of nights
+    target_name: number_of_nights
   - name: mrkt code/mrkt prfx
     type: varchar
     description: Market code/Market prefix
+    target_name: market_code_market_prefix
   - name: rate plan
     type: varchar
     description: Rate plan
+    target_name: rate_plan
   - name: corp id
     type: varchar
     description: Corporate ID
+    target_name: corp_id
   - name: room rate
     type: float
     description: Room rate
+    target_name: room_rate
   - name: room revenue
     type: float
     description: Room revenue
+    target_name: room_revenue
   - name: commission amount
     type: float
     description: Commission amount
+    target_name: commission_amount
   - name: commission tax
     type: float
     description: Commission tax
+    target_name: commission_tax
   - name: ctac batch currency
     type: varchar
     description: CTAC batch currency
+    target_name: ctac_batch_currency
   - name: no pay reason
     type: varchar
     description: No pay reason
+    target_name: no_pay_reason
   - name: adjustment reason
     type: varchar
     description: Adjustment reason
+    target_name: adjustment_reason
 
-column_mappings:
-  'property code': 'property_code'
-  'batch type': 'batch_type'
-  'batch id': 'batch_id'
-  'batch date': 'batch_date'
-  'group mh code': 'group_mh_code'
-  'group name': 'group_name'
-  'group arrival': 'group_arrival'
-  'group departure': 'group_departure'
-  'group iata#': 'group_iata_number'
-  'auto approval date': 'auto_approval_date'
-  'booking iata#': 'booking_iata_number'
-  'booking iata name': 'booking_iata_name'
-  'confo#': 'confo_number'
-  'arrival date': 'arrival_date'
-  '#of nights': 'number_of_nights'
-  'mrkt code/mrkt prfx': 'market_code_market_prefix'
-  'rate plan': 'rate_plan'
-  'corp id': 'corp_id'
-  'room rate': 'room_rate'
-  'room revenue': 'room_revenue'
-  'commission amount': 'commission_amount'
-  'commission tax': 'commission_tax'
-  'ctac batch currency': 'ctac_batch_currency'
-  'no pay reason': 'no_pay_reason'
-  'adjustment reason': 'adjustment_reason'

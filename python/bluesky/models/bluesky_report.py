@@ -39,6 +39,7 @@ class Column(BaseModel):
     name: str
     type: str
     description: str = Field(min_length=5)
+    target_name: str = Field(default=None)
 
 
 class BlueSkyReportConfig(BaseModel):
@@ -49,7 +50,6 @@ class BlueSkyReportConfig(BaseModel):
     source: Source
     destination: Destination
     columns: List[Column]
-    column_mappings: dict[str, str] = Field(default_factory=dict)
 
     @validator("name")
     def disallow_reserved_sample_name(cls, name: str) -> str:
