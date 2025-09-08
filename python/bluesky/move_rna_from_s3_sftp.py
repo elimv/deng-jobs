@@ -82,8 +82,9 @@ def get_existing_etags(report_name: str, destination_bucket: str) -> set:
 
     for page in existing_reports_paginator:
         for object in page.get("Contents", []):
-            logger.info(f"Object: {object['Key']} | ETag: {object['ETag']}")
-            etags.add(object["ETag"])
+            etag = object["ETag"].strip('"')
+            logger.info(f"Object: {object['Key']} | ETag: {etag}")
+            etags.add(etag)
 
     return etags
 
@@ -99,9 +100,10 @@ def get_new_reports(
     )
     for page in object_iterator:
         for s3_object in page.get("Contents", []):
-            logger.info(f"ETag: {s3_object['ETag']}")
-            logger.info(f"Existing etags: {existing_etags}")
-            if s3_object["ETag"] not in existing_etags:
+            etag = s3_object["ETag"].strip('"')
+            logger.warning(f"Checking ETag: {etag}")
+            logger.warning(f"Existing etags: {existing_etags}")
+            if etag not in existing_etags:
                 report = S3Report.from_s3_object(s3_object, source_bucket)
                 new_reports.append(report)
                 logger.info(f"New report key found: s3://{source_bucket}/{s3_object['Key']}")
