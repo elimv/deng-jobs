@@ -1,0 +1,138 @@
+name: Deploy AirDNA (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+        description: "Deployment environment (development, staging, production)"
+      airflow_url:
+        required: true
+        type: string
+        description: "Airflow environment URL"
+    secrets:
+      SLACK_DEFAULT_CHANNEL:
+        required: true
+      SLACK_ACCESS_TOKEN:
+        required: true
+      AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC:
+        required: true
+      AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC:
+        required: true
+
+env:
+  PYTHON_VERSION: "3.8.16"
+  POETRY_VERSION: "1.4.2"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: airdna
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download EMR environment artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: emr-venv
+          path: airdna
+
+      - name: Download Docker image artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: airdna-docker-image
+          path: airdna
+
+      - name: Upload emr venv and python scripts to S3
+        run: |
+          aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_calendars_import.py s3://deng-jobs/scripts/${{ inputs.environment }}/daily_calendars_import.py
+          aws s3 cp python/data_acquisition/airdna/pyspark_codes/daily_properties_import.py s3://deng-jobs/scripts/${{ inputs.environment }}/daily_properties_import.py
+          aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_extended_properties_import.py s3://deng-jobs/scripts/${{ inputs.environment }}/monthly_extended_properties_import.py
+          aws s3 cp python/data_acquisition/airdna/pyspark_codes/monthly_performance_import.py s3://deng-jobs/scripts/${{ inputs.environment }}/monthly_performance_import.py
+          aws s3 cp deng_jobs.tar.gz s3://deng-jobs/venv/${{ inputs.environment }}/deng_jobs.tar.gz
+        env:
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: abatilo/actions-poetry@v2
+        with:
+          poetry-version: ${{ env.POETRY_VERSION }}
+
+      - name: Configure Poetry
+        run: |
+          poetry config virtualenvs.in-project true
+
+      - name: Get CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Set CodeArtifact username
+        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Install dev dependencies for ally-cli
+        run: poetry install --only=dev --no-interaction --no-ansi
+
+      - name: Login to AWS ECR
+        id: ecr-login
+        uses: Flatbook/actions/ecr-login@v1
+
+      - name: Load and push Ally Docker image
+        run: |
+          REGISTRY=${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG=${{ github.sha }}
+          REPO_NAME=${{ inputs.environment }}/deng-jobs
+
+          # Load Docker image from artifact
+          docker load -i airdna-$IMAGE_TAG.tar
+
+          # Tag and push to environment-specific ECR
+          docker tag airdna:$IMAGE_TAG $REGISTRY/$REPO_NAME:$IMAGE_TAG
+          docker push $REGISTRY/$REPO_NAME:$IMAGE_TAG
+
+      - name: Upload Ally jobspecs to S3
+        run: |
+          export ALLY_JOBS_DIRECTORY=$(pwd)/jobs
+
+          VARIABLES=$(jq -n -r -c --arg commit_sha1 $GITHUB_SHA '{docker_image_tag : $commit_sha1}')
+          poetry run ally push all --environment ${{ inputs.environment }} --variables $VARIABLES --repo deng-jobs-airdna
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}
+          AWS_DEFAULT_REGION: us-east-1
+
+      - name: Notify Slack on deployment success
+        uses: ./.github/actions/slack-notify
+        with:
+          status: success
+          project: airdna
+          environment: ${{ inputs.environment }}
+          airflow_url: ${{ inputs.airflow_url }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: ./.github/actions/slack-notify
+        with:
+          status: failure
+          project: airdna
+          environment: ${{ inputs.environment }}
+          failed_step: ${{ github.job }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
