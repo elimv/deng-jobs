@@ -3,6 +3,7 @@ import pytest
 import uuid
 from datetime import datetime
 from dengbase.sonder_snowflake import SonderSnowflake
+from typing import Any, Generator
 
 CREATOR_ROLE = "JASOOS_INGESTION_INTEGRATION_TEST_CREATOR"
 RUNNER_ROLE = "JASOOS_INGESTION_INTEGRATION_TEST_RUNNER"
@@ -36,10 +37,10 @@ def prepare_environment(monkeypatch):
 
 
 @pytest.fixture()
-def sonder_snowflake(prepare_environment):
+def sonder_creator_snowflake(prepare_environment):
     with SonderSnowflake(
-        user=os.environ["SNOWFLAKE_USER"],
-        password=os.environ["SNOWFLAKE_PASSWORD"],
+        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
+        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
         warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         role=os.environ["SNOWFLAKE_ROLE"],
@@ -50,7 +51,9 @@ def sonder_snowflake(prepare_environment):
 
 
 @pytest.fixture()
-def set_up_testing_database(prepare_environment, clear_loggers, sonder_snowflake, monkeypatch):
+def set_up_testing_database(
+    prepare_environment, clear_loggers, sonder_creator_snowflake, monkeypatch
+):
     database_name = os.environ["SNOWFLAKE_DATABASE"]
     schema_name = os.environ["SNOWFLAKE_SCHEMA"]
     table_name = os.environ["SNOWFLAKE_TABLE"]
@@ -65,9 +68,9 @@ def set_up_testing_database(prepare_environment, clear_loggers, sonder_snowflake
         "VERSION VARCHAR(16777216), PAYLOAD VARIANT, "
         "LAST_MODIFIED_S3_DATETIME_UTC TIMESTAMP_NTZ(9) )"
     )
-    sonder_snowflake.execute(create_database_query)
-    sonder_snowflake.execute(create_schema_query)
-    sonder_snowflake.execute(create_table_query)
+    sonder_creator_snowflake.execute(create_database_query)
+    sonder_creator_snowflake.execute(create_schema_query)
+    sonder_creator_snowflake.execute(create_table_query)
     grants_sql = [
         f"GRANT OWNERSHIP ON DATABASE {database_name} TO ROLE {RUNNER_ROLE}",
         f"GRANT OWNERSHIP ON SCHEMA {database_name}.{schema_name} TO ROLE {RUNNER_ROLE}",
@@ -75,8 +78,24 @@ def set_up_testing_database(prepare_environment, clear_loggers, sonder_snowflake
         f"{RUNNER_ROLE}",
     ]
     for grant in grants_sql:
-        sonder_snowflake.execute(grant)
+        sonder_creator_snowflake.execute(grant)
     monkeypatch.setenv("SNOWFLAKE_ROLE", RUNNER_ROLE)
     yield
     drop_database_query = f"DROP DATABASE {database_name}"
-    sonder_snowflake.execute(drop_database_query)
+    sonder_creator_snowflake.execute(drop_database_query)
+
+
+@pytest.fixture()
+def sonder_runner_snowflake(monkeypatch) -> Generator[SonderSnowflake, Any, None]:
+    monkeypatch.setenv("SNOWFLAKE_USER", os.environ["SNOWFLAKE_CI_TEST_USER"])
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", os.environ["SNOWFLAKE_CI_TEST_PASSWORD"])
+    monkeypatch.setenv("SNOWFLAKE_ROLE", RUNNER_ROLE)
+
+    with SonderSnowflake(
+        user=os.environ["SNOWFLAKE_CI_TEST_USER"],
+        password=os.environ["SNOWFLAKE_CI_TEST_PASSWORD"],
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        role=RUNNER_ROLE,
+        warehouse="DATA_XS",
+    ) as sonder_snowflake:
+        yield sonder_snowflake
