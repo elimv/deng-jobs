@@ -95,18 +95,19 @@ def get_new_reports(
     new_reports = []
     s3_client = get_s3_client()
     object_paginator = s3_client.get_paginator("list_objects_v2")
-    object_iterator = object_paginator.paginate(
-        Bucket=source_bucket, Prefix=f"{source_prefix}/{report_name}"
-    )
-    for page in object_iterator:
-        for s3_object in page.get("Contents", []):
-            etag = s3_object["ETag"].strip('"')
-            logger.warning(f"Checking ETag: {etag}")
-            logger.warning(f"Existing etags: {existing_etags}")
-            if etag not in existing_etags:
-                report = S3Report.from_s3_object(s3_object, source_bucket)
-                new_reports.append(report)
-                logger.info(f"New report key found: s3://{source_bucket}/{s3_object['Key']}")
+    search_prefix = f"{source_prefix}/{report_name}"
+    logger.info(f"Searching key {source_bucket}/{search_prefix}")
+    object_iterator = object_paginator.paginate(Bucket=source_bucket, Prefix=search_prefix)
+    contents = [page.get("Contents", []) for page in object_iterator]
+    logger.info(f"Found {contents} objects in source bucket page")
+    for s3_object in contents:
+        new_etag = s3_object["ETag"].strip('"')
+        logger.info(f"Source object: {s3_object['Key']} | ETag: {new_etag}")
+        logger.info(f"Existing etags: {existing_etags}")
+        if new_etag not in existing_etags:
+            logger.info(f"New report key found: s3://{source_bucket}/{s3_object['Key']}")
+            report = S3Report.from_s3_object(s3_object, source_bucket)
+            new_reports.append(report)
     return new_reports
 
 
