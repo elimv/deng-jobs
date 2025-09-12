@@ -1,0 +1,121 @@
+name: Deploy Deng Jobs (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+        description: "Deployment environment (development, staging, production)"
+      ally_sync_flag:
+        required: false
+        type: string
+        default: ""
+        description: "Additional flags for ally push (e.g., --no-sync)"
+      airflow_url:
+        required: true
+        type: string
+        description: "Airflow environment URL"
+    secrets:
+      SLACK_DEFAULT_CHANNEL:
+        required: true
+      SLACK_ACCESS_TOKEN:
+        required: true
+      AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC:
+        required: true
+      AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC:
+        required: true
+
+env:
+  PYTHON_VERSION: "3.11.4"
+  POETRY_VERSION: "1.4.2"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download Ally Docker image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: deng-jobs-docker-image
+
+      - name: Login to AWS ECR
+        id: ecr-login
+        uses: Flatbook/actions/ecr-login@v1
+
+      - name: Load and push Ally Docker image
+        run: |
+          REGISTRY=${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG=${{ github.sha }}
+          REPO_NAME=${{ inputs.environment }}/deng-jobs
+
+          # Load Docker image from artifact
+          docker load -i deng-jobs-$IMAGE_TAG.tar
+
+          # Tag and push to environment-specific ECR
+          docker tag deng-jobs:$IMAGE_TAG $REGISTRY/$REPO_NAME:$IMAGE_TAG
+          docker push $REGISTRY/$REPO_NAME:$IMAGE_TAG
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: abatilo/actions-poetry@v2
+        with:
+          poetry-version: ${{ env.POETRY_VERSION }}
+
+      - name: Configure Poetry
+        run: |
+          poetry config virtualenvs.in-project true
+
+      - name: Get CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Set CodeArtifact username
+        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Install dev dependencies for ally-cli
+        run: poetry install --only=dev --no-interaction --no-ansi
+
+      - name: Upload Ally jobspecs to S3
+        run: |
+          export ALLY_JOBS_DIRECTORY=$(pwd)/jobs
+
+          VARIABLES=$(jq -n -r -c --arg commit_sha1 $GITHUB_SHA '{commit_sha1 : $commit_sha1}')
+          poetry run ally push all --environment ${{ inputs.environment }} --variables $VARIABLES --repo deng-jobs ${{ inputs.ally_sync_flag }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}
+          AWS_DEFAULT_REGION: us-east-1
+
+      - name: Notify Slack on deployment success
+        uses: ./.github/actions/slack-notify
+        with:
+          status: success
+          project: deng-jobs
+          environment: ${{ inputs.environment }}
+          airflow_url: ${{ inputs.airflow_url }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: ./.github/actions/slack-notify
+        with:
+          status: failure
+          project: deng-jobs
+          environment: ${{ inputs.environment }}
+          failed_step: ${{ github.job }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
