@@ -78,9 +78,8 @@ def ingest_to_snowflake(
     )
 
     try:
-        if report_config.column_mappings:
-            logger.info("Applying column mappings...")
-            report_dataframe = _rename_columns(report_dataframe, report_config.column_mappings)
+        logger.info("Applying column mappings...")
+        report_dataframe = _rename_columns(report_dataframe, report_config)
 
         logger.info("Adding ingestion metadata...")
         report_dataframe_with_dates = _add_dates(report_dataframe, report_date)
@@ -112,9 +111,19 @@ def ingest_to_snowflake(
 
 
 def _rename_columns(
-    report_dataframe: pd.DataFrame, column_mappings: dict[str, str]
+    report_dataframe: pd.DataFrame, report_config: BlueSkyReportConfig
 ) -> pd.DataFrame:
-    """Apply column mappings to DataFrame"""
+    """Apply column mappings to DataFrame using target_name from column definitions"""
+    column_mappings = {}
+
+    for column in report_config.columns:
+        if column.target_name:
+            column_mappings[column.name] = column.target_name
+
+    if not column_mappings:
+        logger.info("No column mappings found, returning original DataFrame")
+        return report_dataframe
+
     uppercase_dict = {
         key.upper(): value.upper() if isinstance(value, str) else value
         for key, value in column_mappings.items()
