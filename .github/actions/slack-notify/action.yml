@@ -45,28 +45,28 @@ runs:
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "✅ **PROJECT** successfully deployed to **ENVIRONMENT**"
+                "text": "The ENVIRONMENT Airflow job for PROJECT has been successfully deployed"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "📋 View commit: <${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>"
+                "text": "View commit: <${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🔗 Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
+                "text": "Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+                "text": "View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
               }
             }
           ]
@@ -83,21 +83,21 @@ runs:
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "❌ **PROJECT** (**ENVIRONMENT**) failed"
+                "text": "The ENVIRONMENT Airflow job for PROJECT has failed"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🚫 **Failed step:** FAILED_STEP"
+                "text": "Failed step: FAILED_STEP"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+                "text": "View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
               }
             }
           ]
@@ -114,21 +114,21 @@ runs:
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "⏸️ **PROJECT** deployment on hold waiting for approval"
+                "text": "The ENVIRONMENT Airflow job for PROJECT deployment is on hold waiting for approval"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🔗 Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
+                "text": "Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
               }
             },
             {
               "type": "section",
               "text": {
                 "type": "mrkdwn",
-                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+                "text": "View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
               }
             }
           ]
