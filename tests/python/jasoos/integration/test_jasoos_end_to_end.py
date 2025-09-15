@@ -10,7 +10,10 @@ from tests.python.jasoos.unittests.test_jasoos_ingestion import (
 
 
 def get_target_table_row_count(sonder_snowflake):
-    query = f"SELECT COUNT(*) AS ROW_COUNT FROM {os.environ['SNOWFLAKE_TABLE']}"
+    database = os.environ["SNOWFLAKE_DATABASE"]
+    schema = os.environ["SNOWFLAKE_SCHEMA"]
+    table = os.environ["SNOWFLAKE_TABLE"]
+    query = f"SELECT COUNT(*) AS ROW_COUNT FROM {database}.{schema}.{table}"
     result = sonder_snowflake.ret_query(query)
     return result[0]["ROW_COUNT"]
 
@@ -21,8 +24,9 @@ def test_jasoos_ingestion_with_live_snowflake(
     jasoos_event_list_generator_factory,
     bucket_event_populator,
     mocker,
+    prepare_environment,
     set_up_testing_database,
-    sonder_snowflake,
+    sonder_runner_snowflake,
 ):
     assert os.getenv("SNOWFLAKE_DATABASE").startswith("JASOOS_TEST")
     all_jasoos_events = []
@@ -43,7 +47,7 @@ def test_jasoos_ingestion_with_live_snowflake(
     )
     assert result.exit_code == 0
     assert loader_spy.spy_return == len(jasoos_events)
-    assert get_target_table_row_count(sonder_snowflake) == len(all_jasoos_events)
+    assert get_target_table_row_count(sonder_runner_snowflake) == len(all_jasoos_events)
 
     # create another event load
 
@@ -70,4 +74,4 @@ def test_jasoos_ingestion_with_live_snowflake(
         generate_latest_snowfake_dataframe_from_jasoos_events(jasoos_events)
     )
     # confirm Snowflake properly dedupes previously ingested events
-    assert get_target_table_row_count(sonder_snowflake) == len(all_jasoos_events)
+    assert get_target_table_row_count(sonder_runner_snowflake) == len(all_jasoos_events)

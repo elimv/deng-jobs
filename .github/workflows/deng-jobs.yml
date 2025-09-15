@@ -1,0 +1,213 @@
+name: Deng Jobs CI/CD Pipeline
+
+on:
+  push:
+
+env:
+  PYTHON_VERSION: "3.11.4"
+  POETRY_VERSION: "1.4.2"
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: abatilo/actions-poetry@v2
+        with:
+          poetry-version: ${{ env.POETRY_VERSION }}
+
+      - name: Configure Poetry
+        run: |
+          poetry config virtualenvs.in-project true
+          poetry config installer.parallel false
+
+      - name: Cache Poetry dependencies
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: python-${{ env.PYTHON_VERSION }}-deng-jobs-v4-${{ hashFiles('poetry.lock') }}
+          restore-keys: |
+            python-${{ env.PYTHON_VERSION }}-deng-jobs-v4-
+
+      - name: Get CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Set CodeArtifact username
+        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Install dev dependencies for linting and validation
+        run: poetry install --only=dev --no-interaction --no-ansi
+
+      - name: Run code validation
+        run: |
+          poetry run python -m isort --check .
+          poetry run python -m black --check .
+          poetry run python -m flake8 --statistics .
+
+      - name: Validate Ally Job Specs
+        run: |
+          for ENVIRONMENT in development staging production; do
+            echo "Rendering and validating job specs for ${ENVIRONMENT} environment"
+            
+            mkdir -p jobs_rendered_${ENVIRONMENT}
+            
+            VARIABLES=$(jq -n -r -c --arg commit_sha1 $GITHUB_SHA '{commit_sha1 : $commit_sha1}')
+            poetry run ally render all jobs --output-directory jobs_rendered_${ENVIRONMENT} --environment ${ENVIRONMENT} --variables ${VARIABLES} --skip-missing-env
+            poetry run ally validate all --verbose jobs_rendered_${ENVIRONMENT}
+          done
+
+          echo "Job specs for all environments are valid"
+
+      - name: Install all dependencies
+        run: poetry install --sync --no-interaction --no-ansi
+
+      - name: Run tests
+        run: |
+          sudo mkdir -p /var/src/deng-base
+          sudo chown -R $USER:$USER /var/src/deng-base
+          poetry run pytest tests/
+        env:
+          PYTHONPATH: .
+          CONFIG_ENV: dev
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_CI_TEST_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
+          SNOWFLAKE_CI_TEST_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
+
+      - name: Install dbt packages
+        working-directory: sql
+        run: poetry run dbt deps
+
+      - name: Compile DBT
+        working-directory: sql
+        run: poetry run dbt compile --target=prod_repl_stage --profiles-dir=.dbt
+        env:
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: ./.github/actions/slack-notify
+        with:
+          status: failure
+          project: deng-jobs
+          environment: ${{ github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+          failed_step: ${{ github.job }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+  build_docker_image:
+    needs: build_and_test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Set CodeArtifact username
+        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Build Docker image
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+
+          docker build --target=base \
+            --build-arg=POETRY_HTTP_BASIC_SONDER_USERNAME=aws \
+            --build-arg=POETRY_HTTP_BASIC_SONDER_PASSWORD="${{ env.POETRY_HTTP_BASIC_SONDER_PASSWORD }}" \
+            -t deng-jobs:$IMAGE_TAG .
+
+          # Save Docker image as tar file
+          docker save deng-jobs:$IMAGE_TAG -o deng-jobs-$IMAGE_TAG.tar
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deng-jobs-docker-image
+          path: deng-jobs-${{ github.sha }}.tar
+          retention-days: 7
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: ./.github/actions/slack-notify
+        with:
+          status: failure
+          project: deng-jobs
+          environment: ${{ github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+          failed_step: Docker build
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+  deploy_development:
+    needs: [build_and_test, build_docker_image]
+    if: github.ref != 'refs/heads/main' && github.event_name == 'push'
+    uses: ./.github/workflows/deploy-deng-jobs.yml
+    with:
+      environment: development
+      ally_sync_flag: --no-sync
+      airflow_url: https://airflow-development.data.sndr.to/
+    secrets:
+      SLACK_DEFAULT_CHANNEL: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+      SLACK_ACCESS_TOKEN: ${{ secrets.SLACK_ACCESS_TOKEN }}
+      AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+      AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}
+
+  deploy_staging:
+    needs: [build_and_test, build_docker_image]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    uses: ./.github/workflows/deploy-deng-jobs.yml
+    with:
+      environment: staging
+      airflow_url: https://airflow-staging.data.sndr.to/
+    secrets:
+      SLACK_DEFAULT_CHANNEL: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+      SLACK_ACCESS_TOKEN: ${{ secrets.SLACK_ACCESS_TOKEN }}
+      AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+      AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}
+
+  notify_staging_hold:
+    needs: deploy_staging
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Notify Slack about hold
+        uses: ./.github/actions/slack-notify
+        with:
+          status: hold
+          project: deng-jobs
+          environment: staging
+          airflow_url: https://airflow-staging.data.sndr.to/
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+  deploy_production:
+    needs: [deploy_staging, notify_staging_hold]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    uses: ./.github/workflows/deploy-deng-jobs.yml
+    with:
+      environment: production
+      airflow_url: https://airflow-prod.data.sndr.to/
+    secrets:
+      SLACK_DEFAULT_CHANNEL: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+      SLACK_ACCESS_TOKEN: ${{ secrets.SLACK_ACCESS_TOKEN }}
+      AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_ACCESS_KEY_ID_DATA_ENGINEERING_S3_SYNC }}
+      AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC: ${{ secrets.AWS_SECRET_ACCESS_KEY_DATA_ENGINEERING_S3_SYNC }}

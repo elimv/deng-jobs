@@ -1,0 +1,152 @@
+name: 'Slack Notification'
+description: 'Send notifications to Slack - supports success, failure, and hold states'
+inputs:
+  status:
+    description: 'Status of the workflow (success, failure, hold)'
+    required: true
+  project:
+    description: 'Project name (e.g., deng-jobs, airdna)'
+    required: true
+  environment:
+    description: 'Environment name (required for all message types)'
+    required: true
+  failed_step:
+    description: 'Name of the failed step (required for failure notifications)'
+    required: false
+  airflow_url:
+    description: 'Airflow URL (required for deployment success and hold notifications)'
+    required: false
+  slack_channel:
+    description: 'Slack channel ID'
+    required: true
+  slack_token:
+    description: 'Slack bot token'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Generate Slack payload
+      id: payload
+      shell: bash
+      run: |
+        STATUS="${{ inputs.status }}"
+        PROJECT="${{ inputs.project }}"
+        ENVIRONMENT="${{ inputs.environment }}"
+        FAILED_STEP="${{ inputs.failed_step }}"
+        AIRFLOW_URL="${{ inputs.airflow_url }}"
+        
+        if [[ "$STATUS" == "success" ]]; then
+          # Deployment success
+          PAYLOAD=$(cat << 'EOF'
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "✅ **PROJECT** successfully deployed to **ENVIRONMENT**"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "📋 View commit: <${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🔗 Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+              }
+            }
+          ]
+        }
+        EOF
+        )
+          PAYLOAD=$(echo "$PAYLOAD" | sed "s/PROJECT/$PROJECT/g" | sed "s/ENVIRONMENT/$ENVIRONMENT/g" | sed "s|AIRFLOW_URL|$AIRFLOW_URL|g")
+        elif [[ "$STATUS" == "failure" ]]; then
+          # Build or deployment failure
+          PAYLOAD=$(cat << 'EOF'
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "❌ **PROJECT** (**ENVIRONMENT**) failed"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🚫 **Failed step:** FAILED_STEP"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+              }
+            }
+          ]
+        }
+        EOF
+        )
+          PAYLOAD=$(echo "$PAYLOAD" | sed "s/PROJECT/$PROJECT/g" | sed "s/ENVIRONMENT/$ENVIRONMENT/g" | sed "s/FAILED_STEP/$FAILED_STEP/g")
+        elif [[ "$STATUS" == "hold" ]]; then
+          # Hold notification
+          PAYLOAD=$(cat << 'EOF'
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "⏸️ **PROJECT** deployment on hold waiting for approval"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🔗 Open Airflow: <AIRFLOW_URL|ENVIRONMENT>"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "🔧 View build: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions>"
+              }
+            }
+          ]
+        }
+        EOF
+        )
+          PAYLOAD=$(echo "$PAYLOAD" | sed "s/PROJECT/$PROJECT/g" | sed "s/ENVIRONMENT/$ENVIRONMENT/g" | sed "s|AIRFLOW_URL|$AIRFLOW_URL|g")
+        fi
+        
+        # Output payload to step output
+        echo "payload<<EOF" >> $GITHUB_OUTPUT
+        echo "$PAYLOAD" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+
+    - name: Send Slack notification
+      uses: slackapi/slack-github-action@v1.26.0
+      with:
+        channel-id: ${{ inputs.slack_channel }}
+        payload: ${{ steps.payload.outputs.payload }}
+      env:
+        SLACK_BOT_TOKEN: ${{ inputs.slack_token }}
