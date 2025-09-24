@@ -54,6 +54,16 @@
           "column_name": "cuf_link",
           "type": "string",
           "index": 11
+        },
+        "Life_Status": {
+          "column_name": "life_status",
+          "type": "string",
+          "index": 12
+        },
+        "Effective_Date": {
+          "column_name": "effective_date",
+          "type": "date",
+          "index": 13
         }
     }
 }
