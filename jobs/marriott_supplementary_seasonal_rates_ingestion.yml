@@ -34,8 +34,8 @@ dag:
         --report-date='{{ data_interval_end }}' 
         --report-type=marriott_supplementary"
       resources:
-        request_memory: '20Gi'
-        request_cpu: '2000m'
+        request_memory: '30Gi'
+        request_cpu: '3000m'
     - task_name: load_seasonal_rates_to_snowflake
       command: >
         /bin/bash -c "python -m python.bluesky.ingest_to_snowflake 
