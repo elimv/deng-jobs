@@ -23,8 +23,8 @@ dag:
         --report-date '{{ data_interval_end }}' 
         --environment {{ env.config_env }}"
       resources:
-        request_memory: '1Gi'
-        limit_memory: '2Gi'
+        request_memory: '2Gi'
+        limit_memory: '4Gi'
         request_cpu: '1000m'
         limit_cpu: '2000m'
     - task_name: ingest_rna_report_to_snowflake
@@ -35,8 +35,8 @@ dag:
         --report-date '{{ data_interval_end }}' 
         --environment {{ env.config_env }}"
       resources:
-        request_memory: '1Gi'
-        limit_memory: '2Gi'
+        request_memory: '2Gi'
+        limit_memory: '4Gi'
         request_cpu: '1000m'
         limit_cpu: '2000m'
   execution_order:
