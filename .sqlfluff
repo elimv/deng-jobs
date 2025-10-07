@@ -1,4 +1,6 @@
 [sqlfluff]
+dialect = snowflake
+templater = dbt
 rules = core, CP01, CP03
 max_line_length = 100
 
