@@ -2,6 +2,10 @@ name: AirDNA CI-CD Pipeline
 
 on:
   push:
+    paths:
+      - 'airdna/**'
+      - '.github/workflows/airdna.yml'
+      - '.github/workflows/deploy-airdna.yml'
 
 env:
   PYTHON_VERSION: "3.8.16"
