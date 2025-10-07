@@ -2,6 +2,18 @@ name: Deng Jobs CI/CD Pipeline
 
 on:
   push:
+    paths:
+      - 'python/**'
+      - 'jobs/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'poetry.lock'
+      - 'Dockerfile'
+      - '.github/workflows/deng-jobs.yml'
+      - '.github/workflows/deploy-deng-jobs.yml'
+      - '.flake8'
+      - '.isort.cfg'
+      - 'mypy.ini'
 
 env:
   PYTHON_VERSION: "3.11.4"
@@ -86,17 +98,6 @@ jobs:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_CI_TEST_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
           SNOWFLAKE_CI_TEST_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
-
-      - name: Install dbt packages
-        working-directory: sql
-        run: poetry run dbt deps
-
-      - name: Compile DBT
-        working-directory: sql
-        run: poetry run dbt compile --target=prod_repl_stage --profiles-dir=.dbt
-        env:
-          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
-          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
 
       - name: Notify Slack on failure
         if: failure()
