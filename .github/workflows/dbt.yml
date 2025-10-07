@@ -5,7 +5,6 @@ on:
     paths:
       - 'sql/**'
       - 'dbt/**'
-      - '.sqlfluff'
       - '.github/workflows/dbt.yml'
 
 env:
@@ -57,8 +56,13 @@ jobs:
       - name: Install dependencies
         run: poetry install --no-interaction --no-ansi
 
-      - name: Run SQL linting
-        run: poetry run sqlfluff lint sql/ dbt/
+      - name: Run SQL linting for sql/ project
+        working-directory: sql
+        run: poetry run sqlfluff lint .
+
+      - name: Run SQL linting for dbt/persona project
+        working-directory: dbt/persona
+        run: poetry run sqlfluff lint .
 
       - name: Install dbt packages for sql/ project
         working-directory: sql
