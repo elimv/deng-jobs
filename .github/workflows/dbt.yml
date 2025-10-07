@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'sql/**'
+      - 'dbt/**'
       - '.sqlfluff'
       - '.github/workflows/dbt.yml'
 
@@ -57,15 +58,26 @@ jobs:
         run: poetry install --only=dev --no-interaction --no-ansi
 
       - name: Run SQL linting
-        run: poetry run sqlfluff lint sql/
+        run: poetry run sqlfluff lint sql/ dbt/
 
-      - name: Install dbt packages
+      - name: Install dbt packages for sql/ project
         working-directory: sql
         run: poetry run dbt deps
 
-      - name: Compile DBT
+      - name: Compile sql/ DBT project
         working-directory: sql
         run: poetry run dbt compile --target=prod_repl_stage --profiles-dir=.dbt
+        env:
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
+
+      - name: Install dbt packages for dbt/persona project
+        working-directory: dbt/persona
+        run: poetry run dbt deps
+
+      - name: Compile dbt/persona project
+        working-directory: dbt/persona
+        run: poetry run dbt compile --target=dev --profiles-dir=.dbt
         env:
           SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
           SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
