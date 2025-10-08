@@ -1,0 +1,102 @@
+name: DBT Projects CI/CD Pipeline
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'sql/**'
+      - 'dbt/**'
+      - '.github/workflows/dbt.yml'
+
+env:
+  PYTHON_VERSION: "3.11.4"
+  POETRY_VERSION: "1.4.2"
+
+jobs:
+  build_and_test_dbt:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: abatilo/actions-poetry@v2
+        with:
+          poetry-version: ${{ env.POETRY_VERSION }}
+
+      - name: Configure Poetry
+        run: |
+          poetry config virtualenvs.in-project true
+          poetry config installer.parallel false
+
+      - name: Cache Poetry dependencies
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: python-${{ env.PYTHON_VERSION }}-dbt-v1-${{ hashFiles('poetry.lock') }}
+          restore-keys: |
+            python-${{ env.PYTHON_VERSION }}-dbt-v1-
+
+      - name: Get CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Set CodeArtifact username
+        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --no-ansi
+
+      - name: Install dbt packages for sql/ project
+        working-directory: sql
+        run: poetry run dbt deps
+
+      - name: Compile sql/ DBT project
+        working-directory: sql
+        run: poetry run dbt compile --target=prod_repl_stage --profiles-dir=.dbt
+        env:
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
+
+      - name: Install dbt packages for dbt/persona project
+        working-directory: dbt/persona
+        run: poetry run dbt deps
+
+      - name: Compile dbt/persona project
+        working-directory: dbt/persona
+        run: poetry run dbt compile --target=dev --profiles-dir=.dbt
+        env:
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_CI_TEST_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_CI_TEST_PASSWORD }}
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: ./.github/actions/slack-notify
+        with:
+          status: failure
+          project: dbt
+          environment: ${{ github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+          failed_step: ${{ github.job }}
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
+
+      - name: Notify Slack on success
+        if: success() && github.ref == 'refs/heads/main'
+        uses: ./.github/actions/slack-notify
+        with:
+          status: success
+          project: dbt
+          environment: staging
+          slack_channel: ${{ secrets.SLACK_DEFAULT_CHANNEL }}
+          slack_token: ${{ secrets.SLACK_ACCESS_TOKEN }}
