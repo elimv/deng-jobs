@@ -2,6 +2,8 @@ name: DBT Projects CI/CD Pipeline
 
 on:
   push:
+    branches-ignore:
+      - main
     paths:
       - 'sql/**'
       - 'dbt/**'
