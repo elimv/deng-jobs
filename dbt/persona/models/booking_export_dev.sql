@@ -1,6 +1,6 @@
-{{ config(materialized='table') }}
-
-WITH persona_ml AS (
+ {{ config(materialized='table') }}
+ 
+ WITH persona_ml AS (
   WITH id_mapping AS (
     SELECT
       pi.persona_inquiry_id
@@ -21,7 +21,8 @@ WITH persona_ml AS (
       ON pc.verification_process_id = vp.id
     JOIN
       prod_repl.hodor_public.risk_analyses AS ra
-      ON vp.risk_analysis_id = ra.id QUALIFY ROW_NUMBER() OVER (
+      ON vp.risk_analysis_id = ra.id
+    QUALIFY ROW_NUMBER() OVER (
       PARTITION BY pc.persona_account_id
       ORDER BY
         pi.created_at DESC
@@ -185,40 +186,94 @@ WITH persona_ml AS (
       ) = 1
   )
 
+  , hodor_and_reservation_joined as (
   SELECT
-    b.id AS booking_id
-    , b.check_in_date
-    , b.check_out_date
-    , b.booked_at AS booked_at_utc
+    bookings.*
+    , reservation.source_reservation_id
+    , reservation.reservation_unique_key
+    , reservation.marsha_confirmation_number
+    , reservation.table_source
+    , reservation.city_name
+    , reservation.property_code
+    , reservation.room_type_code
+    , reservation.cancelled_date
+    , reservation.reservation_state
+  FROM prod_repl.hodor_public.booking AS bookings
+  INNER JOIN core_data_models.common.fact_reservation_revenue_dev AS reservation
+    ON bookings.external_confirmation_code = reservation.reservation_unique_key
+  WHERE bookings.booking_engine_source = 'OPERA' AND bookings.external_confirmation_code LIKE '%-%'
+
+  UNION ALL 
+  
+  SELECT
+    bookings.*
+    , reservation.source_reservation_id
+    , reservation.reservation_unique_key
+    , reservation.marsha_confirmation_number
+    , reservation.table_source
+    , reservation.city_name
+    , reservation.property_code
+    , reservation.room_type_code
+    , reservation.cancelled_date
+    , reservation.reservation_state
+  FROM prod_repl.hodor_public.booking AS bookings
+  INNER JOIN core_data_models.common.fact_reservation_revenue_dev AS reservation
+    ON bookings.external_confirmation_code = reservation.marsha_confirmation_number
+  WHERE bookings.booking_engine_source = 'OPERA' AND bookings.external_confirmation_code NOT LIKE '%-%'
+  
+  UNION ALL 
+
+  SELECT
+    bookings.*
+    , reservation.source_reservation_id
+    , reservation.reservation_unique_key
+    , reservation.marsha_confirmation_number
+    , reservation.table_source
+    , reservation.city_name
+    , reservation.property_code
+    , reservation.room_type_code
+    , reservation.cancelled_date
+    , reservation.reservation_state
+  FROM prod_repl.hodor_public.booking AS bookings
+  INNER JOIN core_data_models.common.fact_reservation_revenue_dev AS reservation
+    ON bookings.external_booking_id = reservation.source_reservation_id
+  WHERE bookings.booking_engine_source = 'FLATBOOK'  
+)
+
+  SELECT
+     hr.id AS booking_id
+    , hr.check_in_date
+    , hr.check_out_date
+    , hr.booked_at AS booked_at_utc
     , p.timezone
-    , CONVERT_TIMEZONE('UTC', p.timezone, b.booked_at) AS booked_at_local
+    , CONVERT_TIMEZONE('UTC', p.timezone, hr.booked_at) AS booked_at_local
     , DAYOFWEEK(booked_at_local) AS booked_day_of_week
     , REPLACE(
       LOWER(
-        COALESCE(b.booking_channel, fi.booking_channel)
+        COALESCE(hr.booking_channel, hr.booking_channel)
       )
       , '.com'
       , ''
     ) AS rental_site_name
-    , b.risk_analysis_id
-    , b.account_id
-    , b.external_booking_id
+    , hr.risk_analysis_id
+    -- , b.account_id
+    , hr.external_booking_id
     , ts.persona_inquiry_id
-    , fi.city_name AS city
+    , hr.city_name AS city
     , rt.sleeps
     , rt.bedroom_count
     , a.id AS account_id
     , a.external_account_id AS guest_account_id
     , ts.trust_and_safety_state
     , gp.date_of_birth
-    , DATEDIFF(YEAR, gp.date_of_birth, b.check_in_date) - CASE
+    , DATEDIFF(YEAR, gp.date_of_birth, hr.check_in_date) - CASE
       WHEN
         DATEADD(
           YEAR
-          , DATEDIFF(YEAR, gp.date_of_birth, b.check_in_date)
+          , DATEDIFF(YEAR, gp.date_of_birth, hr.check_in_date)
           , gp.date_of_birth
         )
-        > b.check_in_date
+        > hr.check_in_date
         THEN 1
       ELSE 0
     END AS age_at_check_in
@@ -235,47 +290,40 @@ WITH persona_ml AS (
     , sd.previous_booked_stays
   FROM
     ts_flags ts
-  INNER JOIN prod_repl.hodor_public.booking b ON ts.risk_analysis_id = b.risk_analysis_id
-  LEFT JOIN core_data_models.common.fact_reservation_revenue_dev fi
-    ON 
-      coalesce(fi.reservation_unique_key::string ,fi.source_reservation_id::string ) =
-      CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
-        WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id::string
-      END
+  INNER JOIN hodor_and_reservation_joined as hr
+    ON ts.risk_analysis_id = hr.risk_analysis_id
   LEFT JOIN stays_data sd
     ON
       sd.source_res_id::string = CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
-        WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id::string
+        WHEN hr.booking_engine_source = 'OPERA' THEN hr.external_confirmation_code::string
+        WHEN hr.booking_engine_source = 'FLATBOOK'
+          THEN hr.external_booking_id::string
       END
   LEFT JOIN flatbook_stripe_first_risk_scores AS frs
     ON CASE
-      WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
-      WHEN b.booking_engine_source = 'FLATBOOK'
-        THEN b.external_booking_id::string
+      WHEN hr.booking_engine_source = 'OPERA' THEN hr.external_confirmation_code::string
+      WHEN hr.booking_engine_source = 'FLATBOOK'
+        THEN hr.external_booking_id::string
     END = frs.parent_inquiry_id::string
   LEFT JOIN chargebud_stripe_first_risk_scores AS crs
     ON
       crs.inquiry_id::string = CASE
-        WHEN b.booking_engine_source = 'OPERA' THEN b.external_confirmation_code::string
-        WHEN b.booking_engine_source = 'FLATBOOK'
-          THEN b.external_booking_id::string
+        WHEN hr.booking_engine_source = 'OPERA' THEN hr.external_confirmation_code::string
+        WHEN hr.booking_engine_source = 'FLATBOOK'
+          THEN hr.external_booking_id::string
       END
-  LEFT JOIN core_data_models.common.dim_property p ON fi.property_code = p.property_code
+  LEFT JOIN core_data_models.common.dim_property p ON hr.property_code = p.property_code
   LEFT JOIN
     core_data_models.common.dim_room_type rt
-    ON fi.room_type_code = rt.room_type_code AND fi.property_code = rt.property_code
-  LEFT JOIN prod_repl.hodor_public.account a ON a.id = b.account_id
+    ON hr.room_type_code = rt.room_type_code AND hr.property_code = rt.property_code
+  LEFT JOIN prod_repl.hodor_public.account a ON a.id = hr.account_id
   LEFT JOIN prod_repl.hodor_public.guest_profile gp ON gp.account_id = a.id
   WHERE
     1 = 1
     AND LOWER(ts.trust_and_safety_state) = 'verification_needs_review'
-    AND fi.cancelled_date IS NULL
-    AND fi.reservation_state NOT IN ('inquiry', 'dead')
-    AND LOWER(fi.city_name) NOT IN (
+    AND hr.cancelled_date IS NULL
+    AND hr.reservation_state NOT IN ('inquiry', 'dead')
+    AND LOWER(hr.city_name) NOT IN (
       'amsterdam'
       , 'rome'
       , 'venice'
@@ -290,27 +338,28 @@ WITH persona_ml AS (
       , '%background_check_required%'
       , '%require_manual_idv%'
     )
-    AND b.check_in_date > DATEADD(DAY, 1, CURRENT_DATE())
+    AND hr.check_in_date > DATEADD(DAY, 1, CURRENT_DATE())
     AND NOT (
       LOWER(ts.flags) ILIKE '%long_booking%'
       AND (
-        LOWER(fi.booking_channel) ILIKE '%sonder direct%'
-        OR LOWER(fi.booking_channel) ILIKE '%sonder website%'
+        LOWER(hr.booking_channel) ILIKE '%sonder direct%'
+        OR LOWER(hr.booking_channel) ILIKE '%sonder website%'
       )
     )
-    AND NOT b.booked_at >= DATEADD(HOUR, -24, CURRENT_TIMESTAMP())
+    AND NOT hr.booked_at >= DATEADD(HOUR, -24, CURRENT_TIMESTAMP())
     AND NOT LOWER(ts.flags) ILIKE ANY (
       '%rejected_account%'
       , '%banned_name%'
       , '%banned_phone%'
       , '%banned_email%'
     )
-    AND DATE(b.check_in_date) > CURRENT_DATE()
+    AND DATE(hr.check_in_date) > CURRENT_DATE()
     AND NOT ts.id IN (
       SELECT persona_inquiry_id
       FROM
         persona_transactions
-    ) QUALIFY
+    ) 
+    QUALIFY
     COUNT(*) OVER (PARTITION BY a.external_account_id) = 1
 )
 
