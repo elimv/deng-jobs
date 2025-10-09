@@ -20,8 +20,8 @@ columns:
     description: Date when the survey response was recorded. Data is at a daily level of granularity.
 
   - name: survey_id
-    type: number
-    description: Unique numeric identifier for each survey. One Survey ID may be associated with multiple room numbers.
+    type: varchar
+    description: Unique identifier for each survey. One Survey ID may be associated with multiple room numbers. Datatype changes from numeric to aplhanumeric from 15th Oct 2025
 
   - name: booking_id
     type: varchar
