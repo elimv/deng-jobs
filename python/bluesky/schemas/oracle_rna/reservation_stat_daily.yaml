@@ -1,0 +1,193 @@
+type: oracle_rna
+description: |
+  This report includes reservation_stat_daily data
+source:
+  bucket:
+    development: sonder-datalake-development
+    staging: sonder-datalake-staging
+    production: sonder-datalake-production
+destination:
+  database:
+    development: BLUESKY_DEVELOPMENT
+    staging: BLUESKY_STAGING
+    production: BLUESKY
+  database_schema: ORACLE_RNA
+  table: reservation_stat_daily
+columns:
+  - name: resort
+    description: Hotel / resort code
+    type: varchar
+  - name: business_date
+    description: 
+    type: date
+  - name: rate_code
+    description: Highest rate code tied to the reservation
+    type: varchar
+  - name: source_code
+    description:
+    type: varchar
+  - name: market_code
+    description:
+    type: varchar
+  - name: room_category
+    description:
+    type: integer
+  - name: resv_status
+    description: Reservation status at time of posting
+    type: varchar
+  - name: trunc_begin_date
+    description:
+    type: date
+  - name: trunc_end_date
+    description:
+    type: date
+  - name: resv_name_id
+    description: Internal ID of the reservation record
+    type: float
+  - name: quantity
+    description:
+    type: integer
+  - name: physical_quantity
+    description:
+    type: integer
+  - name: room_resv_status
+    description:
+    type: varchar
+  - name: room_revenue
+    description:
+    type: float
+  - name: food_revenue
+    description:
+    type: float
+  - name: package_room_revenue
+    description:
+    type: float
+  - name: package_food_revenue
+    description:
+    type: float
+  - name: total_room_tax
+    description:
+    type: float
+  - name: total_food_tax
+    description:
+    type: float
+  - name: total_package_revenue
+    description:
+    type: float
+  - name: total_revenue
+    description:
+    type: float
+  - name: total_tax
+    description:
+    type: float
+  - name: reservation_date
+    description:
+    type: date
+  - name: room_class
+    description:
+    type: varchar
+  - name: room
+    description:
+    type: varchar
+  - name: rate_category
+    description:
+    type: varchar
+  - name: adults_tax_free
+    description:
+    type: integer
+  - name: children_tax_free
+    description:
+    type: integer
+  - name: stay_rooms
+    description:
+    type: integer
+  - name: stay_persons
+    description:
+    type: integer
+  - name: stay_adults
+    description:
+    type: integer
+  - name: stay_children
+    description:
+    type: integer
+  - name: arr_rooms
+    description:
+    type: integer
+  - name: arr_persons
+    description:
+    type: integer
+  - name: dep_rooms
+    description:
+    type: integer
+  - name: dep_persons
+    description:
+    type: integer
+  - name: cancelled_rooms
+    description:
+    type: integer
+  - name: cancelled_persons
+    description:
+    type: integer
+  - name: no_show_room
+    description:
+    type: integer
+  - name: no_show_persons
+    description:
+    type: integer
+  - name: other_revenue
+    description:
+    type: float
+  - name: package_other_revenue
+    description:
+    type: float
+  - name: total_other_tax
+    description:
+    type: float
+  - name: non_revenue
+    description:
+    type: float
+  - name: package_non_revenue
+    description:
+    type: float
+  - name: total_non_revenue_tax
+    description:
+    type: float
+  - name: nights
+    description:
+    type: integer
+  - name: no_of_stays
+    description:
+    type: integer
+  - name: reservation_nights
+    description:
+    type: integer
+  - name: reservation_arrivals
+    description:
+    type: integer
+  - name: reservation_no_of_stays
+    description:
+    type: integer
+  - name: cancelled_reservations
+    description:
+    type: integer
+  - name: booked_room_category
+    description:
+    type: integer
+  - name: business_date_created
+    description:
+    type: date
+  - name: rate_amount
+    description:
+    type: float
+  - name: updated_date
+    description:
+    type: datetime
+  - name: confirmation_no
+    description: Reservation confirmation number
+    type: integer
+  - name: due_out_yn
+    description:
+    type: char
+  - name: cancelled_date
+    description: Date when the reservation was cancelled
+    type: datetime
