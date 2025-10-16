@@ -10,7 +10,7 @@ dag:
     retries: 2
   alerts:
     priority_level: {{ env.priority_level }}
-    slack_channel: '#blue-sky-cdm-migration'
+    slack_channel: '#cdm-collaboration'
   tasks:
     - task_name: reservation_room_data_ingestion
       command: >

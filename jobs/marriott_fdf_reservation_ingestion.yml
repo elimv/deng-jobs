@@ -10,7 +10,7 @@ dag:
     retry_delay: 180
   alerts:
     priority_level: {{ env.priority_level }}
-    slack_channel: '#blue-sky-cdm-migration'
+    slack_channel: '#cdm-collaboration'
   tasks:
     - task_name: load_fdf_reservation_to_datalake
       command: >
