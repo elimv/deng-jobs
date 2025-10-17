@@ -1,0 +1,176 @@
+# ============================================================================
+# ALLY JOBSPEC TEMPLATE
+# ============================================================================
+# This template shows all available configuration options for Ally job specs.
+# Required fields are marked with [REQUIRED]
+# Optional fields show their default values or are marked [OPTIONAL]
+#
+# Quick Start:
+# 1. Copy this template and rename it to match your job (e.g., my_etl_job.yaml)
+# 2. Fill in the required fields (dag_name, description, image, tasks, etc.)
+# 3. Configure your tasks and execution order
+# 4. Set up alerts (optional)
+# 5. Validate: ally validate
+# 6. Push to S3: ally push
+#
+# IMPORTANT VALIDATION RULES:
+# - dag_name and task_name CANNOT contain spaces
+# - slack_channel must start with # and be quoted (e.g., "#channel-name")
+# - priority_level and sla are mutually exclusive (use one or the other)
+# - All tasks in execution_order must be defined in tasks list
+# - Email addresses must use @sonder.com domain
+# - image is required if you have any kubernetes_pod_task tasks
+#
+# JINJA TEMPLATING - Three types of template variables:
+# 1. Environment variables (from env file):
+#    {{ env.variable_name }} → References environment-specific config
+#
+# 2. Airflow variables (built-in):
+#    {{ ds }}                → Execution date as YYYY-MM-DD
+#    Full list: https://airflow.apache.org/docs/apache-airflow/1.10.9/macros.html
+#
+# 3. Airflow macros (requires raw tags):
+#    {% raw %}{{ macros.ds_add(ds, -1) }}{% endraw %}     → Date arithmetic (yesterday)
+#    Full list: https://airflow.apache.org/docs/apache-airflow/1.10.9/macros.html
+# ============================================================================
+
+dag:
+  # --------------------------------------------------------------------------
+  # DAG ARGUMENTS - Core DAG configuration
+  # --------------------------------------------------------------------------
+  dag_args:
+    dag_name: my_example_dag  # [REQUIRED] Unique identifier, no spaces
+    description: "Job to extract, transform, and load data"  # [REQUIRED] Minimum 5 characters
+    image: 382627676829.dkr.ecr.us-east-1.amazonaws.com/my-repo:latest  # [REQUIRED for kubernetes_pod_task]
+    schedule: "0 8 * * *"  # [OPTIONAL] Cron expression or null for manual-only trigger
+    max_active_runs: 1  # [OPTIONAL] Default: 1
+    catchup: false  # [OPTIONAL] Default: false
+    send_dag_success_event: false  # [OPTIONAL] Default: false
+    start_date: "2024-01-01"  # [OPTIONAL] Default: "2019-12-01"
+
+  # --------------------------------------------------------------------------
+  # DEFAULT ARGUMENTS - Apply to all tasks unless overridden
+  # --------------------------------------------------------------------------
+  default_args:
+    owner: Data Engineering  # [OPTIONAL] Default: "no_owner_specified"
+    retries: 2  # [OPTIONAL] Default: 0
+    retry_delay: 5  # [OPTIONAL] Default: 5 (minutes)
+    execution_timeout: 60  # [OPTIONAL] Default: null (no timeout, in minutes)
+    depends_on_past: false  # [OPTIONAL] Default: false
+    email:  # [OPTIONAL] Default: ["data-eng-alerts-all@sonder.com"]
+      - data-eng-alerts-all@sonder.com
+    email_on_failure: false  # [OPTIONAL] Default: false
+    email_on_retry: false  # [OPTIONAL] Default: false
+
+  # --------------------------------------------------------------------------
+  # ALERTS - Configure failure notifications
+  # --------------------------------------------------------------------------
+  alerts:
+    priority_level: high  # [OPTIONAL] Default: "high". Options: critical, high, work_hours, no_alerts
+    slack_channel: "#test-data-eng-bot-slack-alerts"  # [OPTIONAL] Must be quoted if provided, must start with #
+    # SLA-based alerts (mutually exclusive with priority_level):
+    # sla:
+    #   fail: "6h"  # Format: <number><unit> where unit = y, w, d, h, m, s, ms
+
+  # --------------------------------------------------------------------------
+  # TASKS - Define your workflow tasks
+  # --------------------------------------------------------------------------
+  # Notes:
+  # - task_type defaults to kubernetes_pod_task if not specified
+  # - Use multi-line YAML (>) for long commands
+  # --------------------------------------------------------------------------
+  tasks:
+    # Example 1: Simple command
+    - task_name: extract_data
+      command: python scripts/extract.py
+      resources:  # [OPTIONAL] Container resource limits
+        requests:
+          memory: "512Mi"  # Default: "512Mi"
+          cpu: "125m"  # Default: "125m"
+        limits:
+          memory: "1024Mi"  # Default: "1024Mi"
+          cpu: "250m"  # Default: "250m"
+
+    # Example 2: Using Airflow variables and environment variables
+    - task_name: transform_data
+      command: >
+        /bin/bash -c "python scripts/transform.py
+        --date='{{ data_interval_end }}'
+        --execution-date='{{ ds }}'
+        --environment={{ env.config_env }}"
+      execution_timeout: 30  # [OPTIONAL] Minutes, overrides default_args
+      resources:
+        requests:
+          memory: "1Gi"
+          cpu: "500m"
+        limits:
+          memory: "2Gi"
+          cpu: "1000m"
+
+    # Example 3: Using Airflow macros (requires {% raw %} tags)
+    - task_name: load_data
+      command: >
+        /bin/bash -c "python scripts/load.py
+        --start-date='{% raw %}{{ macros.ds_add(ds, -7) }}{% endraw %}'
+        --end-date='{{ ds }}'"
+
+  # --------------------------------------------------------------------------
+  # EXECUTION ORDER - Define task dependencies and parallel execution
+  # --------------------------------------------------------------------------
+  # Format: Use ">>" to define sequential execution within a line
+  # Multiple lines represent parallel execution paths
+  #
+  # Example 1 - Simple sequential (below):
+  #   extract_data >> transform_data >> load_data
+  #
+  # Example 2 - Parallel tasks converging:
+  #   - extract_source_a >> transform >> load
+  #   - extract_source_b >> transform >> load
+  #   (extract_source_a and extract_source_b run in parallel, then transform, then load)
+  # --------------------------------------------------------------------------
+  execution_order:
+    - extract_data >> transform_data >> load_data
+
+  # --------------------------------------------------------------------------
+  # ENVIRONMENT VARIABLES - Available to all tasks
+  # --------------------------------------------------------------------------
+  # Two types supported:
+  # 1. Plain environment variables (name + value)
+  # 2. Secret references from AWS Secrets Manager (name + secret.name + secret.key)
+  #
+  # Note: Values can use Jinja templating (e.g., {{ env.config_env }})
+  # --------------------------------------------------------------------------
+  env:
+    # Secrets from AWS Secrets Manager
+    - name: SNOWFLAKE_USER
+      secret:
+        name: prod/ally/env  # Secret name in AWS Secrets Manager
+        key: SNOWFLAKE_USER  # Key within the secret
+    - name: SNOWFLAKE_PASSWORD
+      secret:
+        name: prod/ally/env
+        key: SNOWFLAKE_PASSWORD
+
+    # Plain environment variables
+    - name: SNOWFLAKE_WAREHOUSE
+      value: DATA_ETL
+    - name: SNOWFLAKE_ROLE
+      value: DATA
+    - name: CONFIG_ENV
+      value: {{ env.config_env }}  # Can reference environment-specific values
+
+  # --------------------------------------------------------------------------
+  # DOCUMENTATION - Optional markdown documentation for the DAG
+  # --------------------------------------------------------------------------
+  # You can provide documentation in two ways:
+  #
+  # OPTION 1: Inline markdown in this file (shown below)
+  # OPTION 2: Create a separate markdown file in a README folder
+  #           - Create folder if not exists: jobs/README/
+  #           - Create file with same name as this jobSpec: my_example_dag.README.md
+  #           - Ally automatically reads and parses the content into readme_markdown
+  #
+  # If you use Option 2, you can omit or comment out the readme_markdown field below
+  # --------------------------------------------------------------------------
+  readme_markdown: |  # [OPTIONAL]
+    # Reference to TEMPLATE.README.md file for template documentation

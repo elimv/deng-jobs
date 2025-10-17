@@ -97,6 +97,21 @@ Above YAML code translates to below dag in Airflow:
 
 ![Image of Ally](https://github.com/Flatbook/deng-jobs/blob/master/img/Ally.png)
 
+### Job Specification Templates
+
+The **jobs/templates/** folder contains comprehensive templates to help you create new jobs:
+
+#### JOBSPEC_TEMPLATE.yml
+A complete reference template showing all available Ally configuration options:
+- All dag_args, default_args, and alert configuration options
+- Task definition examples with resource limits and Jinja templating
+- Environment variable and secrets configuration
+- Execution order patterns for sequential and parallel tasks
+- Built-in validation rules and requirements
+- Documentation on using Airflow variables and macros
+
+#### README Templates
+- ingestion_pipeline.README.md -> A structured template for documenting data ingestion pipelines:
 
 ## dbt/SQL style and coding conventions
 
