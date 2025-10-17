@@ -21,7 +21,7 @@ columns:
     description: The property that the record belongs to
     type: varchar
   - name: considered_date
-    description: Date
+    description: Date.
     type: date
   - name: room_class
     description: Room Class
