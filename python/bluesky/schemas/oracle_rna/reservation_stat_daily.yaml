@@ -128,7 +128,7 @@ columns:
   - name: cancelled_persons
     description: Number of cancelled persons.
     type: integer
-  - name: no_show_room
+  - name: no_show_rooms
     description: Number of no show rooms.
     type: integer
   - name: no_show_persons
@@ -179,7 +179,7 @@ columns:
   - name: rate_amount
     description: Rate amount.
     type: float
-  - name: updated_date
+  - name: update_date
     description: System Date and Time this row was last inserted or updated.
     type: datetime
   - name: confirmation_no
@@ -188,6 +188,6 @@ columns:
   - name: due_out_yn
     description: Due out reservation Y/N.
     type: char
-  - name: cancelled_date
+  - name: cancellation_date
     description: Cancellation date of the reservation.
     type: datetime
