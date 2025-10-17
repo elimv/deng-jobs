@@ -60,6 +60,7 @@ project on Airflow using Ally. All you need to do is fill create a yml file in *
 and fill in the details related to your job.
 
 ### Here is a sample yaml to get you started:
+For a comprehensive template with all available configuration options, see [jobs/templates/JOBSPEC_TEMPLATE.yml](jobs/templates/JOBSPEC_TEMPLATE.yml).
 ```yaml
 dag:
   dag_args:
@@ -126,6 +127,8 @@ https://sonder.help/en/Engineering/Data/Documentation/SqlDbtGuide
 * Lines of YAML should be no longer than 80 characters
   * Use multi-line strings when appropriate (see https://yaml-multiline.info/)
 
+**Recommended Editor Extension**: Install the YAML extension from Red Hat for automatic formatting and validation.
+
 ### Example YAML
 ```yaml
 version: 2
@@ -158,6 +161,34 @@ models:
 
 * When using Jinja delimiters, use spaces on the inside of your delimiter, like `{{ this }}` instead of `{{this}}`
 * Use newlines to visually indicate logical blocks of Jinja
+
+**Recommended Editor Extension**: Install the Better Jinja extension from samuelcolvin for syntax highlighting and formatting.
+
+### Using Airflow Variables and Macros in Job Specs
+
+Ally job specifications support Jinja templating with three types of template variables:
+
+1. **Environment variables** (from env file):
+   ```yaml
+   command: python script.py --environment={{ env.config_env }}
+   ```
+
+2. **Airflow built-in variables**:
+   ```yaml
+   command: python script.py --date='{{ ds }}' --end='{{ data_interval_end }}'
+   ```
+   Common variables: `{{ ds }}` (execution date as YYYY-MM-DD), `{{ data_interval_end }}`, `{{ dag_run }}`
+
+3. **Airflow macros** (requires `{% raw %}` tags):
+   ```yaml
+   command: python script.py --start='{% raw %}{{ macros.ds_add(ds, -7) }}{% endraw %}' --end='{{ ds }}'
+   ```
+   This example calculates a date 7 days before the execution date.
+
+For a complete list of available Airflow variables and macros, see:
+https://airflow.apache.org/docs/apache-airflow/1.10.9/macros.html
+
+For detailed examples, refer to [jobs/templates/JOBSPEC_TEMPLATE.yml](jobs/templates/JOBSPEC_TEMPLATE.yml).
 
 ## Dependency Management
 This project uses `Dependabot` to manage dependencies and keep them up-to-date. 
