@@ -15,179 +15,179 @@ destination:
   table: reservation_stat_daily
 columns:
   - name: resort
-    description: Hotel / resort code
+    description: The property that the record belongs to.
     type: varchar
   - name: business_date
-    description: 
+    description: Business Date.
     type: date
   - name: rate_code
-    description: Highest rate code tied to the reservation
+    description: Rate Code on the reservation.
     type: varchar
   - name: source_code
-    description:
+    description: Source code on the reservation.
     type: varchar
   - name: market_code
-    description:
+    description: Market code on the reservation.
     type: varchar
   - name: room_category
-    description:
+    description: Room Type.
     type: integer
   - name: resv_status
-    description: Reservation status at time of posting
+    description: Internal status of the reservation.
     type: varchar
   - name: trunc_begin_date
-    description:
+    description: Begin Date.
     type: date
   - name: trunc_end_date
-    description:
+    description: End Date.
     type: date
   - name: resv_name_id
-    description: Internal ID of the reservation record
+    description: Internal reservation number.
     type: float
   - name: quantity
-    description:
+    description: Number of Rooms.
     type: integer
   - name: physical_quantity
-    description:
+    description: Total number of rooms.
     type: integer
   - name: room_resv_status
-    description:
+    description: Reservation status for room.
     type: varchar
   - name: room_revenue
-    description:
+    description: Total room revenue.
     type: float
   - name: food_revenue
-    description:
+    description: Total food revenue.
     type: float
   - name: package_room_revenue
-    description:
+    description: Total package room revenue.
     type: float
   - name: package_food_revenue
-    description:
+    description: Total package food revenue.
     type: float
   - name: total_room_tax
-    description:
+    description: Total Tax amount earned through Room Charges for the current record's key value.
     type: float
   - name: total_food_tax
-    description:
+    description: Total food tax.
     type: float
   - name: total_package_revenue
-    description:
+    description: Total package revenue.
     type: float
   - name: total_revenue
-    description:
+    description: Total Revenue Amount for the current record's key value.
     type: float
   - name: total_tax
-    description:
+    description: Total Tax amount for the current record's key value.
     type: float
   - name: reservation_date
-    description:
+    description: Date reservation was made.
     type: date
   - name: room_class
-    description:
+    description: Room class.
     type: varchar
   - name: room
-    description:
+    description: Room number.
     type: varchar
   - name: rate_category
-    description:
+    description: Rate Category on the reservation.
     type: varchar
   - name: adults_tax_free
-    description:
+    description: Number of tax free adults.
     type: integer
   - name: children_tax_free
-    description:
+    description: Number of tax free children.
     type: integer
   - name: stay_rooms
-    description:
+    description: Number of rooms that will be counted in the reports. For example if the reservation is a sharer but not the primary sharer, this column will show 0.
     type: integer
   - name: stay_persons
-    description:
+    description: Number of persons that will be counted in the reports. For example if the reservation is for a pseudo room, this column will show 0.
     type: integer
   - name: stay_adults
-    description:
+    description: Number of adults that will be counted in the reports. For example if the reservation is for a pseudo room, this column will show 0.
     type: integer
   - name: stay_children
-    description:
+    description: Number of children that will be counted in the reports. For example if the reservation is for a pseudo room, this column will show 0.
     type: integer
   - name: arr_rooms
-    description:
+    description: Number of arrival rooms.
     type: integer
   - name: arr_persons
-    description:
+    description: Number of arrival persons.
     type: integer
   - name: dep_rooms
-    description:
+    description: Number of departure rooms.
     type: integer
   - name: dep_persons
-    description:
+    description: Number of departure persons.
     type: integer
   - name: cancelled_rooms
-    description:
+    description: Number of cancelled rooms.
     type: integer
   - name: cancelled_persons
-    description:
+    description: Number of cancelled persons.
     type: integer
   - name: no_show_room
-    description:
+    description: Number of no show rooms.
     type: integer
   - name: no_show_persons
-    description:
+    description: Number of no show persons.
     type: integer
   - name: other_revenue
-    description:
+    description: Other revenue.
     type: float
   - name: package_other_revenue
-    description:
+    description: Total package other revenue.
     type: float
   - name: total_other_tax
-    description:
+    description: Total other tax.
     type: float
   - name: non_revenue
-    description:
+    description: Non revenue.
     type: float
   - name: package_non_revenue
-    description:
+    description: Total package non revenue.
     type: float
   - name: total_non_revenue_tax
-    description:
+    description: Total non revenue tax.
     type: float
   - name: nights
-    description:
+    description: Total number of Nights considering all primary reservations with the current record's key value, excluding No-Shows and Cancellations.
     type: integer
   - name: no_of_stays
-    description:
+    description: Total number of Stays considering all primary reservations with the current record's key value, excluding No-Shows / Cancels.
     type: integer
   - name: reservation_nights
-    description:
+    description: Number of Reservation Nights
     type: integer
   - name: reservation_arrivals
-    description:
+    description: Number of Reservation Arrivals
     type: integer
   - name: reservation_no_of_stays
-    description:
+    description: Number of Stays
     type: integer
   - name: cancelled_reservations
-    description:
+    description: Number of cancelled Reservations
     type: integer
   - name: booked_room_category
-    description:
+    description: Holds the category of room originally booked.
     type: integer
   - name: business_date_created
-    description:
+    description: Busniess date created.
     type: date
   - name: rate_amount
-    description:
+    description: Rate amount.
     type: float
   - name: updated_date
-    description:
+    description: System Date and Time this row was last inserted or updated.
     type: datetime
   - name: confirmation_no
-    description: Reservation confirmation number
+    description: Reservation confirmation number.
     type: integer
   - name: due_out_yn
-    description:
+    description: Due out reservation Y/N.
     type: char
   - name: cancelled_date
-    description: Date when the reservation was cancelled
+    description: Cancellation date of the reservation.
     type: datetime
