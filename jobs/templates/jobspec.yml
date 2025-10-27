@@ -5,14 +5,6 @@
 # Required fields are marked with [REQUIRED]
 # Optional fields show their default values or are marked [OPTIONAL]
 #
-# Quick Start:
-# 1. Copy this template and rename it to match your job (e.g., my_etl_job.yaml)
-# 2. Fill in the required fields (dag_name, description, image, tasks, etc.)
-# 3. Configure your tasks and execution order
-# 4. Set up alerts (optional)
-# 5. Validate: ally validate
-# 6. Push to S3: ally push
-#
 # IMPORTANT VALIDATION RULES:
 # - dag_name and task_name CANNOT contain spaces
 # - slack_channel must start with # and be quoted (e.g., "#channel-name")
