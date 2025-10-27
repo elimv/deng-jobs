@@ -2,7 +2,7 @@
 
 ## 1. Overview
 **Description**: [Brief description of what this pipeline does and its business purpose]
-**Owner Team**: [Team name responsible for this DAG]
+**Owner Team**: [Team name responsible for this DAG - default option: Data team]
 
 ## 2. Schedule & Timing
 **Schedule Interval**: [Cron expression or preset, e.g., `0 8 * * *` (daily at 8 AM UTC)]
@@ -103,3 +103,6 @@
 - [Link to source system docs]
 - [Link to business requirements]
 - [Link to data dictionary]
+
+**Validations Docs**:
+- [BlueSky Pre-Ingestion File Validations](https://github.com/Flatbook/deng-jobs/blob/main/python/bluesky/VALIDATIONS.md) - Comprehensive documentation of all file validation checks performed before ingestion
