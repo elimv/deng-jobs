@@ -2,23 +2,32 @@
 
 ## 1. Overview
 **Description**: [Brief description of what this pipeline does and its business purpose]
+
 **Owner Team**: [Team name responsible for this DAG - default option: Data team]
 
 ## 2. Schedule & Timing
 **Schedule Interval**: [Cron expression or preset, e.g., `0 8 * * *` (daily at 8 AM UTC)]
+
 **SLA**: [Time by which DAG should complete, if applicable]
+
 **Data Freshness Window**: [How recent is the data being processed - 1 day lag, real-time, etc.]
 
 ## 3. Data Source Information
 **Source Type**: [File/API/Database/Stream]
+
 **File Arrival Time**: [If applicable - when files typically arrive, e.g., "Daily at 6:00 AM UTC"]
+
 **Source Location**: [S3 path, API endpoint, database table, etc.]
+
 **Data Time Range**: [What period each run covers - Daily/Weekly/Monthly/Full Snapshot]
+
 **Expected Data Volume**: [Typical row count or file size]
 
 ## 4. Target Information
 **Target Database**: [database_name]
+
 **Target Schema**: [schema_name]
+
 **Target Table(s)**:
 - `[table_name_1]` - [brief description]
 - `[table_name_2]` - [brief description]
@@ -43,7 +52,9 @@
 
 ### Primary Contacts
 **Data Engineering Owner**: [Name] - [Email/Slack handle]
+
 **Source System POC**: [Name] - [Email/Slack handle] - [Timezone]
+
 **Business Stakeholder**: [Name] - [Email/Slack handle] - [Department]
 
 ### Escalation Path
